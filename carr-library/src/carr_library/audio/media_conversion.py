@@ -308,6 +308,7 @@ class MediaConversionService:
                         _notify(progress, count, len(definition['inputs']), 'Converting the selected audio stream')
                         if allowance.disk_bytes - used < 4096:
                             raise ValueError('The remaining job disk allowance cannot hold another verified result.')
+                        ConversionPreset.from_dict(row['preset']).validate_opus_bitrate()
                         budget = AudioBudget(timeout=allowance.timeout_seconds,
                             max_output_bytes=allowance.disk_bytes - used, threads=allowance.threads,
                             max_log_bytes=1024**2, max_alloc_bytes=64 * 1024**2, max_staging_files=4)
@@ -367,6 +368,7 @@ class MediaConversionService:
         if type(preset) is not ConversionPreset:
             raise ValueError('Save a typed media preset.')
         with exclusive_writer(self.library_root):
+            preset.validate_opus_bitrate()
             self._ensure()
             with project_lock(self.root, lock_name='.state.lock'):
                 values = self.presets()
