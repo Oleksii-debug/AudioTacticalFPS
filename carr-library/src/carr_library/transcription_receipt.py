@@ -167,6 +167,7 @@ def _relative(value, label):
     value = _text(value, label)
     relative = PurePosixPath(value)
     if (relative.is_absolute() or relative.as_posix() != value or '\\' in value
+            or len(relative.parts) > 12
             or any(part in ('', '.', '..') for part in value.split('/'))):
         _reject(f'The {label} must be a canonical relative path.')
     try:
@@ -250,6 +251,22 @@ def _verify_file(path, size, checksum, label, watched, cancelled):
         _reject(f'The {label} differs from its captured bytes.')
     watched[path] = _stamp(before), label
     return before.st_dev, before.st_ino
+
+
+def admit_portable_path(path, aliases, directories):
+    """Admit one artifact without portable file/directory or spelling conflicts."""
+    alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
+    if alias in aliases:
+        _reject('The outputs contain duplicate or aliased paths.')
+    if alias in directories:
+        _reject('The output paths collide as files and directories.')
+    for depth in range(1, len(alias)):
+        prefix, spelling = alias[:depth], path.parts[:depth]
+        if prefix in aliases:
+            _reject('The output paths collide as files and directories.')
+        if directories.setdefault(prefix, spelling) != spelling:
+            _reject('The output directory paths have ambiguous spellings.')
+    aliases.add(alias)
 
 
 def _alias(path):
@@ -396,6 +413,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     if type(outputs) is not list or not 1 <= len(outputs) <= MAX_OUTPUTS:
         _reject('The completion output inventory is invalid.')
     coverage, output_aliases, output_inodes, validated = Counter(), set(), set(), []
+    portable_aliases, portable_directories = set(), {}
     reserved = {_alias(path) for path in (*source_paths, config_path, receipt_path,
                                          runtime_path, job / 'job_status.json')}
     for index, row in enumerate(outputs):
@@ -403,6 +421,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         label = f'output {index + 1}'
         _fields(row, _OUTPUT_KEYS, label)
         relative = _relative(row['path'], label + ' relative name')
+        admit_portable_path(relative, portable_aliases, portable_directories)
         format = row['format']
         if (type(format) is not str or format not in ('txt', 'srt', 'vtt', 'json')
                 or relative.suffix.casefold() != '.' + format):
@@ -455,6 +474,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         check_cancelled()
         if _stamp(_regular(path, label)) != identity:
             _reject(f'The {label} changed during verification.')
+    check_cancelled()
     return dict(protocol=PROTOCOL, run_id=run_id, job_root=str(job), results_root=str(result_root),
                 completion_sha256=actual_receipt_sha, job_config_sha256=config_sha,
                 runtime_manifest_sha256=expected_runtime_sha256, model_sha256=expected_model_sha256,
