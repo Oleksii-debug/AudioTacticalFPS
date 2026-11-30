@@ -21,8 +21,9 @@ _MAX_LANGUAGES = 1024
 
 
 def _locale(value):
-    locale = value.casefold().replace('_', '-') if type(value) is str else ''
-    if len(locale) > 36 or not _LANGUAGE.fullmatch(locale):
+    locale = (value.casefold().replace('_', '-')
+              if type(value) is str and len(value) <= 36 and value.isascii() else '')
+    if not _LANGUAGE.fullmatch(locale):
         raise ValueError('Choose an explicit known language for the carrier voice.')
     return locale
 
@@ -38,8 +39,13 @@ def _carrier(registry, identity, language, cancelled):
                       if row.id == identity and row.available), None)
     else:
         voice, fingerprint = paired
-    supported = (() if voice is None or not voice.available or voice.id != identity else
-                 tuple(value.casefold().replace('_', '-') for value in voice.languages))
+    supported = []
+    if voice is not None and voice.available and voice.id == identity:
+        for value in voice.languages:
+            try:
+                supported.append(_locale(value))
+            except ValueError:
+                continue
     if not any(language == item or language.startswith(item + '-') or item.startswith(language + '-')
                for item in supported):
         raise EngineUnavailable('The selected carrier voice and language are unavailable.')
