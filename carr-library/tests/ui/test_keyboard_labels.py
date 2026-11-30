@@ -54,3 +54,84 @@ def test_dialog_labels(source, translated):
 
 def test_unknown_diagnostic_is_not_discarded():
     assert dialog_text('uk', 'disk error 123') == 'disk error 123'
+
+
+def test_native_ukrainian_keyboard_dialog_and_launcher(tmp_path):
+    import sys
+    if sys.platform != 'win32':
+        pytest.skip('Requires native Windows controls; NVDA is separate.')
+    wx = pytest.importorskip('wx')
+    from carr_library.application import LibraryApp
+    from carr_library.ui.desktop_app import DesktopFrame
+    from carr_library.ui.keyboard_settings import KeyboardSettingsDialog, show_command_launcher
+
+    application = wx.GetApp() or wx.App(False)
+    frame = DesktopFrame(LibraryApp(tmp_path / 'library'))
+    manager = frame.keyboard_commands
+    identity = 'library.new'
+    try:
+        manager.apply_overrides({identity: 'Ctrl+Alt+9'})
+        before = manager.store.path.read_bytes()
+        frame.set_interface_language('uk')
+        settings = KeyboardSettingsDialog(frame, manager)
+        try:
+            assert settings.dialog.GetTitle() == 'Клавіатурні скорочення'
+            assert settings.context.GetName() == 'Контекст команди'
+            assert settings.search.GetName() == 'Фільтр клавіатурних команд'
+            assert settings.commands.GetName() == 'Команди та їхні поточні скорочення'
+            assert settings.dialog.FindWindowById(wx.ID_OK).GetLabel() == 'Зберегти (&V)'
+            settings.search.ChangeValue('нова бібліотека')
+            settings.rebuild()
+            assert identity in [row.command_id for row in settings.rows]
+            settings.search.ChangeValue('Ctrl+Alt+9')
+            settings.rebuild()
+            assert [row.command_id for row in settings.rows] == [identity]
+            assert 'Ctrl+Alt+9' in settings.commands.GetString(0)
+            assert settings.shortcut.GetValue() == 'Ctrl+Alt+9'
+            settings.search.ChangeValue('unmatched-probe-string')
+            settings.rebuild()
+            assert not settings.rows
+            assert not settings.shortcut.IsEnabled()
+        finally:
+            settings.dialog.Destroy()
+        observed = []
+        errors = []
+
+        def inspect_and_cancel():
+            dialog = next(window for window in wx.GetTopLevelWindows()
+                          if isinstance(window, wx.Dialog) and window.IsModal())
+            try:
+                assert dialog.GetTitle() == 'Знайти команду'
+                search = next(c for c in dialog.GetChildren()
+                              if c.GetName() == 'Пошук команд за назвою')
+                results = next(c for c in dialog.GetChildren()
+                               if c.GetName() == 'Знайдені команди та скорочення')
+                search.SetValue('Ctrl+Alt+9')
+                assert results.GetCount() == 1
+                observed.append(results.GetString(0))
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(inspect_and_cancel)
+        invoked = []
+        assert not show_command_launcher(frame, manager, invoke=invoked.append,
+                                         available=lambda command_id: command_id == identity)
+        assert not errors, errors
+        assert observed == ['Нова бібліотека — Ctrl+Alt+9']
+        assert not invoked
+        assert manager.store.path.read_bytes() == before
+        frame.set_interface_language('en')
+        settings = KeyboardSettingsDialog(frame, manager)
+        try:
+            assert settings.dialog.GetTitle() == 'Keyboard shortcuts'
+            assert settings.context.GetName() == 'Command context'
+            settings.search.ChangeValue('New library')
+            settings.rebuild()
+            assert identity in [row.command_id for row in settings.rows]
+        finally:
+            settings.dialog.Destroy()
+    finally:
+        frame.Close()
+        wx.YieldIfNeeded()
