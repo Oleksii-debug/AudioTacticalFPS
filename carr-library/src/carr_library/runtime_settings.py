@@ -25,8 +25,8 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
 ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
-                     'supplied-whisper', 'kx47-openvoice'))
-SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice'))
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'))
+SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
 SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -225,6 +225,9 @@ class EngineProfileStore:
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
             profile_parameters(manifest)
+        if manifest.engine == 'kx47-omnivoice':
+            from .audio.kx47_omnivoice import profile_parameters
+            profile_parameters(manifest, library_root=self.library_root, cancelled=cancelled, verify_runtime=True)
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])
@@ -398,12 +401,16 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
     selected = [row for row in snapshot.profiles if row.enabled and row.engine in SPEECH_ENGINES]
     configured = {row.engine for row in selected}
     engines = list(base.engines.values())
-    engines.extend(_ProfileSpeechEngine(store, row) for row in selected if row.engine != 'kx47-openvoice')
+    engines.extend(_ProfileSpeechEngine(store, row) for row in selected
+                   if row.engine not in {'kx47-openvoice', 'kx47-omnivoice'})
     if 'kx47-openvoice' in configured:
         from .audio.kx47_named_voice import NamedOpenVoiceEngine
         carriers = VoiceRegistry(engines)
         engines.extend(NamedOpenVoiceEngine(store, row, carriers) for row in selected
                        if row.engine == 'kx47-openvoice')
+    if 'kx47-omnivoice' in configured:
+        from .audio.kx47_omnivoice import NamedOmniVoiceEngine
+        engines.extend(NamedOmniVoiceEngine(store, row) for row in selected if row.engine == 'kx47-omnivoice')
     notices = [row for row in base.notices if row.get('engine') not in configured]
     if snapshot.legacy:
         notices.append({'engine': 'local-profiles', 'available': False,
