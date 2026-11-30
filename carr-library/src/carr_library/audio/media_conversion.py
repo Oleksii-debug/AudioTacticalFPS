@@ -295,13 +295,30 @@ class MediaConversionService:
                         return True
                 return False
             try:
-                remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
+                # Previously published outputs already occupy disk. Verify their
+                # inventory under a read-only lease before reserving new capacity.
+                with self._admission('media:' + job_id, cancelled=stopped) as inventory_lease:
+                    def inventory_check():
+                        inventory_lease.checkpoint()
+                        return stopped()
+                    observed = verified_results(job, definition, cancelled=inventory_check,
+                                                verify_inputs=False)
+                    if len(observed) < state['completed']:
+                        raise ValueError('A previously acknowledged media output is missing.')
+                remaining = (allowance.disk_bytes - metadata_reserve(definition)
+                             - sum(row['bytes'] for row in definition['inputs'])
+                             - sum(row['output']['bytes'] for row in observed))
+                pending = len(observed) < len(definition['inputs'])
+                disk = remaining if pending else 0
+                media_worker.check(stopped)
                 with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
-                                     disk=remaining, disk_path=job) as lease:
+                                     disk=disk, disk_path=job if disk else None) as lease:
                     def check():
                         lease.checkpoint()
                         return stopped()
                     completed = verified_results(job, definition, cancelled=check)
+                    if digest(list(completed)) != digest(list(observed)):
+                        raise ValueError('The verified media inventory changed during resource admission.')
                     if len(completed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                     count = len(completed)
