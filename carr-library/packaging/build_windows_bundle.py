@@ -289,13 +289,13 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         regular(path)
         if path.suffix != ".whl":
             raise ValueError("wheelhouse must contain wheels only")
-        name, version, metadata = wheel_metadata(path)
+        name, version, _build, _tags = parse_wheel_filename(path.name)
         digest = sha256(path)
         if name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
             raise ValueError(f"wheel not admitted by dependency lock: {path.name}")
         if name in selected:
             raise ValueError("more than one wheel for a dependency")
-        selected[name] = (path, version, metadata)
+        selected[name] = (path, version, None)
         inventory[path.name] = digest
     if set(selected) != set(pins):
         raise ValueError("incomplete wheelhouse")
@@ -303,15 +303,12 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         selected["spylls"] = (spelling["wheel"], spelling["version"], spelling["metadata"])
         inventory[SPELLCHECK_NAME] = SPELLCHECK_SHA256
     regular(wheel)
-    name, version, metadata = wheel_metadata(wheel)
+    name, version, _build, _tags = parse_wheel_filename(wheel.name)
     if name != "universal-research-library" or name in selected:
         raise ValueError("expected the application wheel")
-    with ZipFile(wheel) as archive:
-        if "carr_library/__main__.py" not in archive.namelist():
-            raise ValueError("application wheel has no production entrypoint")
     source_evidence = (verify_application_source(wheel, source_commit)
                        if source_commit is not None else None)
-    selected[name] = (wheel, version, metadata)
+    selected[name] = (wheel, version, None)
     # Retain the digest of the exact bytes inspected by the source verifier.
     # A concurrent build can replace this fixed-name wheel before copying it;
     # the existing copy-time comparison must reject that replacement.
@@ -319,7 +316,11 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             if source_evidence is not None else sha256(wheel))
     if python_archive is not None:
         python_archive = regular(Path(python_archive))
-        runtime = json.loads((HERE / "windows-python.json").read_text(encoding="utf-8"))
+        with regular(HERE / "windows-python.json").open("rb") as stream:
+            runtime_bytes = stream.read(1024 * 1024 + 1)
+        if len(runtime_bytes) > 1024 * 1024:
+            raise ValueError("Python runtime provenance exceeds its build budget")
+        runtime = json.loads(runtime_bytes.decode("utf-8"))
         if sha256(python_archive) != runtime["download"]["sha256"]:
             raise ValueError("Python runtime archive checksum mismatch")
     if (model_dir is None) != (model_manifest is None):
@@ -372,38 +373,52 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         if len(audio_manifest_bytes) > 1024 * 1024:
             raise ValueError("audio runtime manifest exceeds its build budget")
 
-    # Validate active Windows requirements from every wheel. Pip performs the
-    # actual offline resolution again at install time; this is a build preflight.
-    environment = default_environment()
-    environment.update(os_name="nt", sys_platform="win32", platform_system="Windows",
-                       platform_machine="AMD64", python_version="3.11",
-                       python_full_version="3.11.0", implementation_name="cpython",
-                       platform_python_implementation="CPython", extra="")
-    for _path, _version, metadata in selected.values():
-        for raw in metadata.get_all("Requires-Dist", []):
-            req = Requirement(raw)
-            if req.marker and not req.marker.evaluate(environment):
-                continue
-            dependency = selected.get(canonicalize_name(req.name))
-            if req.url or dependency is None or dependency[1] not in req.specifier:
-                raise ValueError(f"unsatisfied Windows dependency: {req}")
-
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:
         staged = Path(scratch)
         staged_wheels = staged / "wheelhouse"
         staged_wheels.mkdir()
         install = []
+        staged_selected = {}
         for name, (source, version, _metadata) in sorted(selected.items()):
             destination = staged_wheels / source.name
-            shutil.copyfile(source, destination)
+            shutil.copyfile(regular(source), destination)
             if sha256(destination) != inventory[source.name]:
                 raise ValueError("wheel changed during bundle assembly")
+            # Inspect the admitted staged bytes, never metadata from an earlier
+            # version of a mutable wheel at the same path.
+            staged_name, staged_version, metadata = wheel_metadata(destination)
+            if (staged_name, staged_version) != (name, version):
+                raise ValueError("staged wheel identity differs from admission")
+            staged_selected[name] = (destination, version, metadata)
+            if name == "universal-research-library":
+                with ZipFile(destination) as archive:
+                    if "carr_library/__main__.py" not in archive.namelist():
+                        raise ValueError("application wheel has no production entrypoint")
             install.append(f"{name}=={version} --hash=sha256:{inventory[source.name]}")
+        # Validate active Windows requirements from every wheel. Pip performs the
+        # actual offline resolution again at install time; this is a build preflight.
+        environment = default_environment()
+        environment.update(os_name="nt", sys_platform="win32", platform_system="Windows",
+                           platform_machine="AMD64", python_version="3.11",
+                           python_full_version="3.11.0", implementation_name="cpython",
+                           platform_python_implementation="CPython", extra="")
+        for _path, _version, metadata in staged_selected.values():
+            for raw in metadata.get_all("Requires-Dist", []):
+                req = Requirement(raw)
+                if req.marker and not req.marker.evaluate(environment):
+                    continue
+                dependency = staged_selected.get(canonicalize_name(req.name))
+                if req.url or dependency is None or dependency[1] not in req.specifier:
+                    raise ValueError(f"unsatisfied Windows dependency: {req}")
         (staged / "install.lock").write_text("\n".join(install) + "\n", encoding="utf-8")
         if python_archive is not None:
+            runtime_input = staged / "_python-input.tar.gz"
+            shutil.copyfile(regular(python_archive), runtime_input)
+            if sha256(runtime_input) != runtime["download"]["sha256"]:
+                raise ValueError("Python runtime archive changed during bundle assembly")
             unpacked = staged / "_python"
-            with tarfile.open(python_archive, "r:gz") as archive:
+            with tarfile.open(runtime_input, "r:gz") as archive:
                 members = archive.getmembers()
                 if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:
                     raise ValueError("Python runtime archive exceeds the build limit")
@@ -413,9 +428,10 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             or not (member.isfile() or member.isdir())):
                         raise ValueError("unexpected Python runtime archive member")
                 archive.extractall(unpacked, filter="data")
+            runtime_input.unlink()
             shutil.move(str(unpacked / "python"), staged / "runtime")
             unpacked.rmdir()
-            shutil.copyfile(HERE / "windows-python.json", staged / "python-provenance.json")
+            (staged / "python-provenance.json").write_bytes(runtime_bytes)
             shutil.copytree(HERE / "runtime-notices", staged / "notices" / "python")
         if launcher_snapshot is not None:
             (staged / "ResearchLibrary.exe").write_bytes(launcher_snapshot[0])
