@@ -96,6 +96,7 @@ class LocalProduction:
         if not isinstance(records, list) or not records:
             raise ValueError('The audio renderer returned no artifact inventory.')
         artifacts, total = [], 0
+        renderer_receipts = []
         for record in records:
             name = record.get('name') if isinstance(record, dict) else None
             if not isinstance(name, str) or Path(name).name != name or '/' in name or '\\' in name:
@@ -108,8 +109,10 @@ class LocalProduction:
             if size != record.get('size') or sha256_file(path, cancelled=cancelled) != record.get('sha256'):
                 raise ValueError('A completed audio artifact failed its renderer checksum.')
             artifacts.append(str(path))
+            renderer_receipts.append({'path': str(path), 'size': size, 'sha256': record['sha256']})
         if str(output) not in artifacts:
             raise ValueError('The audio inventory omits the selected master.')
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
+                '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
                 'duration_seconds': result.get('duration_seconds'), 'run_key': result.get('run_key')}
