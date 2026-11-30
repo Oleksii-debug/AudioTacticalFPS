@@ -466,7 +466,9 @@ class Vault:
                     if _identity(_plain(path)) != expected:
                         raise VaultError('Prepared payload changed before transfer.')
                     digest, chunks, count = sha256(), [], 0
-                    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+                             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                             | getattr(os, 'O_CLOEXEC', 0))
                     with os.fdopen(os.open(path, flags), 'rb') as stream:
                         if _identity(os.fstat(stream.fileno())) != expected:
                             raise VaultError('Prepared payload changed while opening.')
