@@ -198,6 +198,9 @@ def encoding_options(preset):
             options += ['-metadata', name + '=' + getattr(preset, name)]
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
+    if preset.format in ('m4a', 'm4b'):
+        # Avoid millisecond edit-list rounding of the AAC presentation duration.
+        options += ['-movie_timescale', str(preset.sample_rate)]
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
     return options + ['-f', muxer]
 
