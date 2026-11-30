@@ -6,7 +6,7 @@ import threading
 
 from ..operations import OperationFacade, ResourceBroker, ResourceLimits
 from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
-from .operations_labels import task_text, task_accessible_name
+from .operations_labels import task_text, task_accessible_name, operation_row
 
 MIB = 1024**2
 GIB = 1024**3
@@ -390,12 +390,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             current = self.selection()
             selected = current.key if current else None
             rows = tuple(self.controller.jobs)
-            self.listing.Set([f'{row.kind}: {row.id}; {row.status}; '
-                + (f'{row.completed} of {row.total} {row.unit}' if row.total is not None and row.completed is not None
-                   else f'{row.completed} {row.unit}; total unknown' if row.completed is not None
-                   else f'progress unknown ({row.unit})')
-                + ('; live reservation' if row.live is True else '; live state unknown')
-                for row in rows])
+            self.listing.Set([operation_row(self._language, row) for row in rows])
             self._displayed_jobs = rows
             # A vanished selection does not grant control of its former neighbor.
             self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
