@@ -212,3 +212,139 @@ def test_late_cancel_does_not_discard_successful_save_receipt(scenario):
     s.owner.cancelled.set()
     done(committed)
     assert s.queue.review is committed and len(s.results) == 1 and s.results[0].saved
+
+
+@pytest.mark.parametrize('command', ['append', 'clear'])
+@pytest.mark.parametrize('state', ['busy', 'closed'])
+def test_mutation_rejected_before_managed_resolution(scenario, command, state):
+    s = scenario
+    setattr(s.owner, state, True)
+    managed = []
+    s.queue._managed = lambda: managed.append(True) or s.store
+    s.queue.save_now = lambda: True
+    if command == 'append':
+        s.queue.append(['audio.wav'])
+    else:
+        s.queue.clear()
+    assert not managed and not s.jobs
+
+
+def test_append_freezes_selected_paths(scenario):
+    s = scenario
+    s.queue.save_now = lambda: True
+    selected, received = ['first.wav'], []
+    s.store.append = lambda paths, **kw: received.extend(paths) or s.store.receipt()
+    s.queue.append(selected)
+    selected[:] = ['second.wav']
+    s.execute()
+    assert received == ['first.wav'] and not s.errors
+
+
+@pytest.mark.parametrize('command', ['append', 'clear'])
+@pytest.mark.parametrize('change', ['cancel', 'project', 'path', 'store'])
+def test_revoked_mutation_does_not_enter_store(scenario, command, change):
+    s = scenario
+    s.queue.save_now = lambda: True
+    s.store.append = lambda paths, **kw: s.store.calls.append('append') or s.store.receipt()
+    s.store.checkpoint = lambda *a, **kw: s.store.calls.append('checkpoint') or s.store.receipt()
+    if command == 'append': s.queue.append(['audio.wav'])
+    else: s.queue.clear()
+    if change == 'cancel': s.owner.cancelled.set()
+    elif change == 'project': s.owner.controller.project_id = 'two'
+    elif change == 'path': s.owner.controller.project_path = 'two.json'
+    else: s.queue.store = Store()
+    s.execute()
+    assert not s.store.calls and not s.installs and s.errors
+
+
+def test_clear_rechecks_cancel_after_loading_initial_receipt(scenario):
+    s = scenario
+    s.queue.review = None
+    def read(**kw):
+        s.owner.cancelled.set()
+        return s.store.value
+    s.store.review = read
+    s.store.checkpoint = lambda *a, **kw: s.store.calls.append('checkpoint') or s.store.receipt()
+    s.queue.clear()
+    s.execute()
+    assert not s.store.calls and not s.installs and s.errors
+
+
+@pytest.mark.parametrize('change', ['busy', 'project', 'path'])
+def test_sync_save_does_not_enter_stale_store_or_clear_stop(scenario, change):
+    s = scenario
+    s.queue.dirty = lambda: True
+    s.owner.cancelled.set()
+    if change == 'busy': s.owner.busy = True
+    elif change == 'project': s.owner.controller.project_id = 'two'
+    else: s.owner.controller.project_path = 'two.json'
+    with pytest.raises((InterruptedError, RuntimeError)):
+        s.queue.save_now()
+    assert not s.store.calls and s.owner.cancelled.is_set()
+
+
+def test_sync_save_preserves_committed_value_without_adopting_into_new_scope(scenario):
+    s = scenario
+    s.queue.dirty = lambda: True
+    old = s.queue.review
+    committed = s.store.receipt(frame=6000)
+    def checkpoint(*a, **kw):
+        s.store.value = committed
+        s.owner.controller.project_path = 'other.json'
+        return committed
+    s.store.checkpoint = checkpoint
+    with pytest.raises(InterruptedError):
+        s.queue.save_now()
+    assert s.queue.review is old and s.store.value is committed
+
+
+def test_sync_save_updates_confirmed_current_receipt(scenario):
+    s = scenario
+    s.queue.dirty = lambda: True
+    s.queue.cursor = (0, 5000, 'completed_buffers')
+    assert s.queue.save_now() is True
+    assert s.queue.review is s.store.value and s.queue.review.state.frame == 5000
+
+
+@pytest.fixture
+def measured_scenario(scenario, tmp_path):
+    s = scenario
+    s.queue.observe = StudioQueue.observe.__get__(s.queue)
+    s.store.audio = tmp_path
+    item = s.queue.review.state.items[0]
+    item.asset, item.channels = 'audio.wav', 1
+    path = tmp_path / 'assets' / item.asset
+    snapshot = NS(state='playing', path=str(path), total_frames=8000, sample_rate=8000,
+                  channels=1, position_accuracy='driver_reported', position_frames=5000)
+    s.owner.playback.playlist_index = 0
+    s.owner.playback.playlist = (path,)
+    s.owner.playback.path = path
+    s.owner.playback.status = lambda: snapshot
+    s.snapshot = snapshot
+    return s
+
+
+@pytest.mark.parametrize('field,value', [('path', 'other.wav'), ('total_frames', 9000),
+    ('sample_rate', 16000), ('channels', 2), ('channels', True), ('position_frames', True),
+    ('position_frames', -1), ('position_frames', 8001), ('position_frames', 5000.0)])
+def test_measured_cursor_requires_matching_native_geometry(measured_scenario, field, value):
+    s = measured_scenario
+    setattr(s.snapshot, field, value)
+    s.queue.observe()
+    assert s.queue.cursor == (0, 4000, 'historical_cursor')
+
+
+def test_valid_measured_and_external_cursor_are_distinguished(measured_scenario):
+    s = measured_scenario
+    s.queue.observe()
+    assert s.queue.cursor == (0, 5000, 'driver_reported')
+    s.snapshot.position_accuracy = 'external_player'
+    s.queue.observe()
+    assert s.queue.cursor == (0, None, 'external_player')
+
+
+def test_old_native_position_does_not_enter_changed_project(measured_scenario):
+    s = measured_scenario
+    s.owner.controller.project_path = 'other.json'
+    s.queue.observe()
+    assert s.queue.cursor == (0, 4000, 'historical_cursor')
