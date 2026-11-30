@@ -13,7 +13,7 @@ import time
 
 from ..backup_files import local_path, regular
 from .capture_process import run_process, wait_for_cleanup
-from .capture_types import AudioBudget, AudioCleanupPending
+from .capture_types import AudioBudget, AudioCleanupPending, AudioError
 from .ffmpeg import wav_info
 from .jobs import file_identity, verified_reader
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
@@ -202,6 +202,53 @@ def encoding_options(preset):
     return options + ['-f', muxer]
 
 
+def preflight_vorbis(binary, preset, *, cancelled, budget):
+    """Ask the selected encoder, not a guessed cross-build bitrate table."""
+    if type(preset) is not ConversionPreset:
+        raise ValueError('A typed media encoding preset is required.')
+    check(cancelled)
+    if preset.format != 'ogg':
+        return
+    layout = 'mono' if preset.channels == 1 else 'stereo'
+    # Fixed internal silence only: no user expression, source path or output file.
+    command = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-xerror',
+               '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1',
+               '-filter_threads', '1', '-protocol_whitelist', 'file',
+               '-f', 'lavfi', '-i', f'anullsrc=r={preset.sample_rate}:cl={layout}',
+               '-t', '0.1', '-map', '0:a:0', '-threads', '1',
+               *encoding_options(preset), 'pipe:1']
+    try:
+        result = _run(command, cancelled=cancelled, budget=budget)
+    except AudioError as error:
+        if type(error) is not AudioError:
+            raise
+        raise AudioError(f'Vorbis preflight failed for {preset.sample_rate} Hz, '
+                         f'{preset.channels} channel(s), {preset.bitrate_kbps} kbit/s: {error}') from error
+    check(cancelled)
+    if not result.stdout.startswith(b'OggS'):
+        raise AudioError('Vorbis preflight produced no Ogg stream.')
+
+
+def preflight_vorbis_choices(choices, selected=None, *, cancelled):
+    """Check distinct encoder geometries before retaining any source media."""
+    check(cancelled)
+    presets = {}
+    for choice in choices:
+        check(cancelled)
+        preset = choice.preset
+        if preset.format == 'ogg':
+            key = (preset.sample_rate, preset.channels, preset.bitrate_kbps)
+            presets.setdefault(key, preset)
+    if not presets:
+        return
+    budget = AudioBudget(timeout=30, max_log_bytes=1024**2, max_output_bytes=4096,
+                         threads=1, max_alloc_bytes=64 * 1024**2)
+    with processors(selected, expected=choices[0].source.processor, cancelled=cancelled) as (binary, _, __):
+        for preset in presets.values():
+            preflight_vorbis(binary, preset, cancelled=cancelled, budget=budget)
+    check(cancelled)
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -221,6 +268,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
     target = stage / output_name(row)
     verified = stage / 'verification.wav'
     with processors(selected, expected=expected, cancelled=cancelled) as (binary, probe, _):
+        if preset.format == 'ogg':
+            preflight_vorbis(binary, preset, cancelled=cancelled, budget=budget)
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
