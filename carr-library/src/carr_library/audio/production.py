@@ -510,6 +510,36 @@ def _timestamp(frames, rate, *, srt=False):
     return f'{hours:02}:{minutes:02}:{seconds:02}{"," if srt else "."}{ms:03}'
 
 
+def _srt_payload(role, text):
+    # SRT payload is a display derivative. Physical line breaks in literal
+    # source text can otherwise become new subtitle headers. The timeline
+    # retains the exact original role, text and code-point offsets.
+    return ' '.join((role + ': ' + text).splitlines())
+
+
+def _srt_document(subtitles, rate, *, cancelled=lambda: False):
+    srt = []
+    for index, item in enumerate(subtitles, 1):
+        check_cancelled(cancelled)
+        srt.extend([str(index), f"{_timestamp(item['start_frame'], rate, srt=True)} --> {_timestamp(item['end_frame'], rate, srt=True)}",
+                    _srt_payload(item['role'], item['text']), ''])
+    check_cancelled(cancelled)
+    return '\n'.join(srt)
+
+
+def _subtitle_run_revision(plan, *, cancelled=lambda: False):
+    # Only invalidate completed exports whose serialized payload changes.
+    # Audio cache keys and ordinary single-line export identities stay intact.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line) and _srt_payload(event.role, event.text) != event.role + ': ' + event.text:
+                return 1
+    check_cancelled(cancelled)
+    return None
+
+
 def speech_segments(value, maximum=7000):
     """Bound requests at sentence/word boundaries without dropping a character.
 
@@ -737,6 +767,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
+    if subtitle_revision is not None:
+        run_settings['subtitle_revision'] = subtitle_revision
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1201,11 +1234,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 for item in music_info.get('companions', ()):
                     suffix = '.mid' if item['name'].endswith('.mid') else '.music.json'
                     publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)
-            srt = []
-            for index, item in enumerate(subtitles, 1):
-                srt.extend([str(index), f"{_timestamp(item['start_frame'], plan.sample_rate, srt=True)} --> {_timestamp(item['end_frame'], plan.sample_rate, srt=True)}",
-                            item['role'] + ': ' + item['text'], ''])
-            _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
+            _write_text_new(staged_output / 'subtitles.srt',
+                            _srt_document(subtitles, plan.sample_rate, cancelled=cancelled))
             measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
                 'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
             if plan.schema_version == 4:
