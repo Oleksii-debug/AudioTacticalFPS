@@ -128,11 +128,16 @@ class SaveCoordinator:
             # Keep cancellation when work remains or no write was confirmed.
             summary = SaveSummary(tuple(saved), tuple(failures.values()),
                                   stopped and (bool(failures) or not saved))
-            try:
-                completed(summary)
-            finally:
-                for observer in observers:
-                    observer(summary)
+            # One failed UI notification must not strand another pending close
+            # or suppress focus recovery. Preserve the first error for callers
+            # without changing the already established durable save summary.
+            notification_error = None
+            for notify in (completed, *observers):
+                try:
+                    notify(summary)
+                except Exception as exc:
+                    if notification_error is None:
+                        notification_error = exc
             # A late reply belongs to its original registration, not a new
             # document that happens to reuse the same key. Focus only a live
             # failed registration after both completion and close observers.
@@ -146,6 +151,8 @@ class SaveCoordinator:
                 except Exception:
                     continue
                 break
+            if notification_error is not None:
+                raise notification_error
 
         def dispatch(key, participant):
             nonlocal waiting
@@ -158,7 +165,8 @@ class SaveCoordinator:
                     return
                 replied = True
                 waiting = False
-                if not isinstance(result, SaveResult):
+                if (not isinstance(result, SaveResult) or type(result.saved) is not bool
+                        or not isinstance(result.message, str)):
                     failures[(key, participant)] = (participant.label, 'save completion was not confirmed')
                 elif not result.saved:
                     failures[(key, participant)] = (participant.label, result.message or 'save failed; draft retained')
