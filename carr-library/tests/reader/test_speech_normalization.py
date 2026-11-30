@@ -267,3 +267,33 @@ def test_forged_replacement_invalid_unicode_is_refused_before_publication():
     preview = prepare_speech('12', spoken(numbers=True))
     with pytest.raises(ValueError, match='Unicode'):
         validate_preview(replace(preview, edits=(replace(preview.edits[0], after='\ud800'),)))
+
+@pytest.mark.parametrize(('source', 'choices', 'kind'), [
+    ('12', {'numbers': True}, 'number'),
+    ('2026-11-27', {'dates': True}, 'date'),
+    ('2 kg', {'units': True}, 'unit'),
+    ('2 kg', {'numbers': True}, 'unit'),
+    ('25%', {'symbols': True}, 'unit'),
+    ('e.g. example', {'abbreviations': True}, 'abbreviation'),
+    ('2+3', {'math': True}, 'math'),
+    ('A&B', {'symbols': True}, 'symbol'),
+    ('# Heading 2', {'headings': 'read'}, 'heading'),
+    ('| A | B |\n| --- | --- |\n| 1 | 2 |', {'tables': 'read'}, 'table'),
+    ('Text[^a]', {'footnotes': 'read'}, 'footnote'),
+    ('[^a]: note', {'footnotes': 'skip'}, 'footnote'),
+    ('```py\nx=2\n```', {'code': 'read'}, 'code'),
+])
+def test_reviewed_edit_requires_its_explicit_profile_choice(source, choices, kind):
+    preview = prepare_speech(source, spoken(**choices))
+    assert preview.changed and preview.edits[0].kind == kind
+    assert validate_preview(preview) is preview
+    # Source, output, hashes and spans are all valid; only consent changed.
+    with pytest.raises(ValueError, match='not enabled'):
+        validate_preview(replace(preview, options=spoken()))
+
+
+def test_symbol_only_does_not_authorize_a_non_percent_quantity_edit():
+    preview = prepare_speech('2 kg', spoken(units=True))
+    with pytest.raises(ValueError, match='not enabled'):
+        validate_preview(replace(preview, options=spoken(symbols=True)))
+
