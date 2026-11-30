@@ -276,14 +276,24 @@ def input_assets(project_file, project_dir, *, strict=False,
 
 def _inventory(project_file, project_dir, *, include_cache, include_audio,
                file_budget=DEFAULT_FILE_BUDGET, cancelled=lambda: False):
+    check_cancelled(cancelled)
     files = {'studio/project.json': project_file}
     recovery = project_file.with_name(project_file.name + '.recovery.json')
     if recovery.exists() or recovery.is_symlink():
         files['studio/project.json.recovery.json'] = recovery
+    if len(files) > file_budget:
+        raise ValueError('The project exceeds the configured snapshot file budget.')
     files.update(input_assets(project_file, project_dir, file_budget=file_budget, cancelled=cancelled))
+    check_cancelled(cancelled)
+    if len(files) > file_budget:
+        raise ValueError('The project exceeds the configured snapshot file budget.')
     if project_dir is None:
         return files
-    for base, directories, names in os.walk(project_dir, followlinks=False):
+    def scan_error(error):
+        raise error
+
+    for base, directories, names in os.walk(project_dir, followlinks=False, onerror=scan_error):
+        check_cancelled(cancelled)
         directory = Path(base)
         relative = directory.relative_to(project_dir)
         if relative == Path('.'):
@@ -296,14 +306,19 @@ def _inventory(project_file, project_dir, *, include_cache, include_audio,
         else:
             directories[:] = []
         for child in directories:
+            check_cancelled(cancelled)
             _safe(directory / child, directory=True)
         for name in sorted(names):
+            check_cancelled(cancelled)
             path = directory / name
             member = 'audio/' + path.relative_to(project_dir).as_posix()
             if _allowed(member):
+                if member not in files and len(files) >= file_budget:
+                    raise ValueError('The project exceeds the configured snapshot file budget.')
                 _member(member)
                 _safe(path)
                 files[member] = path
+    check_cancelled(cancelled)
     return files
 
 
@@ -347,7 +362,10 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                            file_budget=file_budget, cancelled=cancelled)
         if len(paths) > file_budget:
             raise ValueError('The project exceeds the configured snapshot file budget.')
-        before = {name: file_identity(_safe(path)) for name, path in paths.items()}
+        before = {}
+        for name, path in paths.items():
+            check_cancelled(cancelled)
+            before[name] = file_identity(_safe(path))
         if before['studio/project.json'] != project_identity:
             raise ValueError('The project metadata changed during snapshot admission.')
         total = sum(info[2] for info in before.values())
@@ -388,8 +406,13 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                     on_status(f'Snapshot: saved {number} of {len(paths)} files.')
                 current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
                                      file_budget=file_budget, cancelled=cancelled)
-                if set(current) != set(paths) or any(file_identity(_safe(current[name])) != before[name] for name in paths):
+                if set(current) != set(paths):
                     raise ValueError('The project changed during its snapshot. Try again while it is idle.')
+                for name in paths:
+                    check_cancelled(cancelled)
+                    if file_identity(_safe(current[name])) != before[name]:
+                        raise ValueError('The project changed during its snapshot. Try again while it is idle.')
+                check_cancelled(cancelled)
                 manifest = {'kind': 'audio-studio-snapshot', 'version': 1, 'project_id': project['project_id'],
                             'files': records, 'total_bytes': total, 'include_cache': include_cache,
                             'include_audio': include_audio,
