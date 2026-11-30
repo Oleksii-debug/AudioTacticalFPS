@@ -57,6 +57,22 @@ def regular(path):
     return info
 
 
+def admit_input_path(path, aliases, directories):
+    """Admit one owned input without portable file/directory or spelling conflicts."""
+    alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
+    if alias in aliases:
+        raise ValueError('Duplicate transcription input path.')
+    if alias in directories:
+        raise ValueError('Transcription input paths collide as files and directories.')
+    for depth in range(1, len(alias)):
+        prefix, spelling = alias[:depth], path.parts[:depth]
+        if prefix in aliases:
+            raise ValueError('Transcription input paths collide as files and directories.')
+        if directories.setdefault(prefix, spelling) != spelling:
+            raise ValueError('Transcription input directory paths have ambiguous spellings.')
+    aliases.add(alias)
+
+
 def validate_definition(value, *, identity=None, cancelled=lambda: False):
     check_cancelled(cancelled)
     keys = {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',
@@ -93,18 +109,7 @@ def validate_definition(value, *, identity=None, cancelled=lambda: False):
                 or not re.fullmatch('root-[0-9]{1,4}', root.parts[1]) or path != root / relative
                 or path.suffix.lower() not in EXTENSIONS):
             raise ValueError('A transcription input is outside its owned source folder.')
-        alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
-        if alias in aliases:
-            raise ValueError('Duplicate transcription input path.')
-        if alias in directories:
-            raise ValueError('Transcription input paths collide as files and directories.')
-        for depth in range(1, len(alias)):
-            prefix, spelling = alias[:depth], path.parts[:depth]
-            if prefix in aliases:
-                raise ValueError('Transcription input paths collide as files and directories.')
-            if directories.setdefault(prefix, spelling) != spelling:
-                raise ValueError('Transcription input directory paths have ambiguous spellings.')
-        aliases.add(alias)
+        admit_input_path(path, aliases, directories)
         if type(row['bytes']) is not int or not 0 < row['bytes'] <= MAX_JOB_BYTES:
             raise ValueError('Invalid transcription input size.')
         total += row['bytes']
