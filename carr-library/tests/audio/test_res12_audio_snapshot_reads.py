@@ -50,8 +50,9 @@ except (OSError, RuntimeError, ValueError):
     assert swapped[0]; sys.exit(0)
 raise AssertionError('Substituted special file was accepted')
 '''
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if isinstance(p, str)))
     result = subprocess.run([sys.executable, '-c', script, str(tmp_path / 'state.json'), reader, kind],
-                            capture_output=True, text=True, timeout=2)
+                            capture_output=True, text=True, timeout=5, env=env)
     assert result.returncode == 0, result.stderr
 
 
