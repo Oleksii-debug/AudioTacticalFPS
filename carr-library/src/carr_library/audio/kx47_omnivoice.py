@@ -12,6 +12,8 @@ from tempfile import TemporaryDirectory
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _output,
                       _publish, _request, _run, _wave_info)
 from .kx47_voice_profile import _copy_input
+from .ffmpeg import measure_peak
+from .voice_profiles import quality_warnings
 from .jobs import atomic_json, checked_directory, publish_noreplace
 from .model_manifest import LocalModelManifest, ModelManifestError, local_path, offline_environment
 from .models import digest, text
@@ -82,19 +84,34 @@ def reference_parameters(wav, transcript, *, cancelled=lambda: False):
     text = data.decode('utf-8').strip()
     if not text or '\x00' in text:
         raise ModelManifestError('Provide the exact nonempty reference transcript.')
-    return info
+    measured = measure_peak(wav, cancelled=cancelled)
+    if (measured['frames'], measured['sample_rate'], measured['channels']) != (
+            info['frames'], info['sample_rate'], info['channels']):
+        raise ModelManifestError('The OmniVoice reference geometry changed during review.')
+    if measured['peak'] == 0:
+        raise ModelManifestError('A silent recording cannot be used as an OmniVoice reference.')
+    return {**info, 'peak': measured['peak'], 'warnings': quality_warnings(measured)}
+
+
+def _check_reference_review(info, accepted_warnings):
+    if (type(accepted_warnings) not in (list, tuple)
+            or tuple(accepted_warnings) != info['warnings']):
+        raise ModelManifestError('Listen to the reference and explicitly accept its measured warnings.')
 
 
 def profile_parameters(manifest, *, library_root, cancelled=lambda: False, verify_runtime=False):
     settings = manifest.settings
     if (manifest.engine != ENGINE or not manifest.trusted_weights or not manifest.license_accepted
             or set(dict(manifest.files)) != {'reference.wav', 'reference.txt'}
-            or set(settings) != {'runtime_manifest', 'runtime_sha256', 'owner_authorized'}
+            or set(settings) != {'runtime_manifest', 'runtime_sha256', 'owner_authorized', 'accepted_warnings'}
+            or type(settings['accepted_warnings']) is not list
             or settings['owner_authorized'] is not True
             or type(settings['runtime_manifest']) is not str
             or not Path(settings['runtime_manifest']).is_absolute()
             or type(settings['runtime_sha256']) is not str or not _SHA.fullmatch(settings['runtime_sha256'])):
         raise ModelManifestError('Choose an authorized private OmniVoice reference profile.')
+    if digest({'files': dict(manifest.files), 'settings': settings}) != manifest.revision:
+        raise ModelManifestError('The OmniVoice reference parameters differ from their saved revision.')
     runtime = LocalModelManifest.load(settings['runtime_manifest'], engine=ENGINE,
                                       expected_sha256=settings['runtime_sha256'])
     library_root = Path(library_root).resolve()
@@ -110,7 +127,7 @@ def profile_parameters(manifest, *, library_root, cancelled=lambda: False, verif
 
 
 def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destination, *,
-                              library_root, name, authorized, cancelled=lambda: False):
+                              library_root, name, authorized, accepted_warnings=(), cancelled=lambda: False):
     """Create a private reviewed reference; do not copy the shared model assets."""
     if authorized is not True:
         raise PermissionError('Confirm authorization for the local voice reference.')
@@ -134,9 +151,10 @@ def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destinati
                                           (transcript, 'reference.txt', MAX_TRANSCRIPT_BYTES)):
             _, files[filename] = _copy_input(local_path(source), pending / filename,
                                              maximum=maximum, cancelled=cancelled)
-        reference_parameters(pending / 'reference.wav', pending / 'reference.txt', cancelled=cancelled)
+        info = reference_parameters(pending / 'reference.wav', pending / 'reference.txt', cancelled=cancelled)
+        _check_reference_review(info, accepted_warnings)
         settings = dict(runtime_manifest=str(runtime.path), runtime_sha256=runtime.manifest_sha256,
-                        owner_authorized=True)
+                        owner_authorized=True, accepted_warnings=list(info['warnings']))
         atomic_json(pending / 'manifest.json', dict(schema_version=1, engine=ENGINE, model_id=name,
             revision=digest({'files': files, 'settings': settings}),
             license='Authorized local reference; separate runtime, model and reference rights apply',
@@ -218,7 +236,8 @@ class NamedOmniVoiceEngine:
                 _, checksum = _copy_input(source, stage / name, maximum=maximum, cancelled=cancelled)
                 if checksum != dict(manifest.files)[name]:
                     raise ModelManifestError('The selected reference changed after review.')
-            reference_parameters(stage / 'reference.wav', stage / 'reference.txt', cancelled=cancelled)
+            info = reference_parameters(stage / 'reference.wav', stage / 'reference.txt', cancelled=cancelled)
+            _check_reference_review(info, manifest.settings['accepted_warnings'])
             ready = stage / 'speech.wav'
             command = [python, '-I', '-B', '-u', '-c', _WORKER, runtime.asset('unified_model.py'),
                        PINS['unified_model.py'], runtime.directory('models'), runtime.directory('native'),
