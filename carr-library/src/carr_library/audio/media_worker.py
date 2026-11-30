@@ -184,6 +184,7 @@ def input_options(container):
 def encoding_options(preset):
     if type(preset) is not ConversionPreset:
         raise ValueError('A typed media encoding preset is required.')
+    preset.validate_opus_bitrate()
     codecs = {'wav': 'pcm_s%dle' % preset.pcm_bits, 'aiff': 'pcm_s%dbe' % preset.pcm_bits,
               'flac': 'flac', 'mp3': 'libmp3lame', 'ogg': 'libvorbis', 'opus': 'libopus',
               'm4a': 'aac', 'm4b': 'aac', 'aac': 'aac', 'wma': 'wmav2'}
@@ -198,6 +199,9 @@ def encoding_options(preset):
             options += ['-metadata', name + '=' + getattr(preset, name)]
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
+    if preset.format == 'aac' and any((preset.title, preset.artist, preset.album)):
+        # Raw ADTS has no ordinary container tags; FFmpeg writes ID3v2 explicitly.
+        options += ['-write_id3v2', '1']
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
     return options + ['-f', muxer]
 
