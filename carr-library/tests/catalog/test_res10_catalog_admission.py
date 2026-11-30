@@ -172,3 +172,74 @@ def test_valid_archive_boundary():
     assert oa.validate_office(data,'.epub',max_expanded=sum(sizes),max_members=len(sizes),max_member=max(sizes)) == 'application/epub+zip'
     for kw in [dict(max_expanded=sum(sizes)-1),dict(max_members=len(sizes)-1),dict(max_member=max(sizes)-1)]:
         with pytest.raises(ValueError): oa.validate_office(data,'.epub',**kw)
+
+
+def test_large_mixed_scope_preflight_and_cancel_retry(tmp_path, monkeypatch):
+    from collections import Counter
+    from carr_library.ingest import batch_scan
+
+    sources = {f'текст-{i:04d}.txt': f'Оригінал {i}: café, č, ї, ґ\r\n'.encode()
+               for i in range(700)}
+    for suffix, factory in [('pdf', pdf), ('docx', docx), ('epub', epub)]:
+        samples = [factory(f'Дослідження {i} — café') for i in range(20)]
+        for i in range(100):
+            sources[f'книга-{i:03d}.{suffix}'] = samples[i % 20]
+    damaged = {'помилка.txt': b'\xff', 'помилка.pdf': b'%PDF',
+               'помилка.docx': b'PK\x03\x04broken', 'помилка.epub': b'not epub'}
+    roots = [tmp_path / 'бібліотека-А', tmp_path / 'бібліотека-Б']
+    for root in roots:
+        root.mkdir()
+        for name, data in {**sources, **damaged}.items():
+            (root / name).write_bytes(data)
+    expected = {name: sha256(data).hexdigest() for name, data in sources.items()}
+    all_hashes = {name: sha256(data).hexdigest() for name, data in {**sources, **damaged}.items()}
+    assert len(set(expected.values())) == 760
+    existing_a = tuple(expected[f'текст-{i:04d}.txt'] for i in range(10))
+    existing_b = tuple(expected[f'текст-{i:04d}.txt'] for i in range(10, 30))
+
+    def verify(root, rows, existing, queued):
+        assert len(rows) == 1004 and len({row['source'] for row in rows}) == 1004
+        assert Counter(row['state'] for row in rows) == {
+            'queued': queued, 'duplicate': 1000 - queued, 'rejected': 4}
+        known = {}
+        for row in rows:
+            assert Path(row['source']).parent == root
+            if row['state'] == 'rejected':
+                assert row['file'] in damaged and row['manifest'] is None
+                continue
+            digest = expected[row['file']]
+            assert row['manifest']['sha256'] == digest
+            assert row['manifest']['size'] == len(sources[row['file']])
+            if digest in existing:
+                assert row['duplicate_of'] == 'existing:' + digest
+            elif digest in known:
+                assert row['duplicate_of'] == known[digest]
+            else:
+                assert row['state'] == 'queued'
+                known[digest] = row['source']
+        assert {p.name: sha256(p.read_bytes()).hexdigest() for p in root.iterdir()} == all_hashes
+
+    first = batch_scan.scan_paths([roots[0], roots[0]], existing_assets=existing_a)
+    verify(roots[0], first, existing_a, 750)
+    second = batch_scan.scan_paths([roots[1]], existing_assets=existing_b)
+    verify(roots[1], second, existing_b, 740)
+    actual_snapshot = batch_scan.planned_snapshot
+    admitted = 0
+
+    def counted(path):
+        nonlocal admitted
+        value = actual_snapshot(path)
+        admitted += 1
+        return value
+
+    monkeypatch.setattr(batch_scan, 'planned_snapshot', counted)
+    with pytest.raises(InterruptedError, match='scan cancelled'):
+        batch_scan.scan_paths([roots[0]], existing_assets=existing_a,
+                              cancelled=lambda: admitted >= 50)
+    assert admitted == 50
+    monkeypatch.setattr(batch_scan, 'planned_snapshot', actual_snapshot)
+    retry = batch_scan.scan_paths([roots[0]], existing_assets=existing_a)
+    assert retry == first
+    verify(roots[0], retry, existing_a, 750)
+    print('2008 source files; A 750 queued/250 duplicate/4 rejected; '
+          'B 740 queued/260 duplicate/4 rejected; stop after 50 admissions; exact retry')
