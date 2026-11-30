@@ -1,0 +1,94 @@
+# OmniVoice GGUF — local registration candidate (RES-01)
+
+This source candidate reuses the owner-supplied UnifiedVoiceModel loader and
+existing local-model manifest, local engine registration, voice registry,
+private staging, verified input copy, bounded owned process, PCM validation
+and atomic publication. It is not an installed-build or acoustic qualification.
+
+## Runtime and private reference are separate
+
+Prepare a reviewed local runtime directory outside the library. Its schema-1
+LocalModelManifest uses engine kx47-omnivoice, protocol
+kx47-omnivoice-gguf-a5bd24f-v1, and an exact revision, actual license and
+acceptance flags. List the entire installation, including the chosen Python
+interpreter, NumPy and native dependencies, with SHA-256 in files. The
+adapter additionally requires these exact relative paths and pins:
+
+- unified_model.py
+- native/libomnivoice.dll, native/libc++.dll, native/libunwind.dll
+- models/omnivoice-base-Q4_K_M.gguf
+- models/omnivoice-tokenizer-Q4_K_M.gguf
+- omnivoice_languages.tsv
+
+The first six hashes are those in README.md beside this document. The
+language catalogue is the owner-supplied file
+handoff/resonance/source/multilingual-core/omnivoice_languages.tsv at the
+KX-47 resonance-handoff source snapshot (SHA-256
+0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27).
+Its 646 declared language IDs include uk, en, ja and pl. Only a reviewed
+subset of the catalogue may be selected in runtime.settings.languages.
+This is declared coverage, not validated inference coverage. A runtime
+manifest alone cannot be registered as a voice.
+
+The exact runtime settings fields are protocol, python (inventory-relative
+interpreter path), device (CPU or explicit Vulkan0 etc.), languages
+(nonempty list of distinct catalogue IDs). No automatic fallback.
+
+For source development, call
+carr_library.audio.kx47_omnivoice.prepare_omnivoice_profile(runtime_manifest,
+recording, transcript, destination, library_root=..., name=..., authorized=True)
+with a consented 24 kHz mono PCM16 WAV of 1–30 seconds and the exact UTF-8
+transcript. This is a provisional input bound for this adapter, not a quality
+threshold. The destination is a new private directory, separate from the
+library and shared runtime. No model copy is made. The resulting manifest
+pins both reference files and the runtime manifest. Do not publish the
+runtime, references, transcript or manifest with private paths. The runtime,
+model, interpreter/dependencies and reference rights must all be reviewed
+separately. The generated profile is marked personal/noncommercial.
+
+Choose and review the resulting profile manifest through the existing Tools
+> Local engine profiles dialog. Save the reviewed registration. The same
+named voice ID is exposed through the existing registry for each explicitly
+declared language; the scene uses its normal voice and language fields.
+Only volume is advertised; nonzero rate and pitch fail closed. The current
+source helper is not yet wired to a dedicated native WAV-import dialog.
+
+Each synthesis stages the one reference and transcript, uses the pinned
+loader bytes in an isolated owned child and publishes only validated 24 kHz
+mono PCM16 output after re-admission. The shared runtime is hashed at
+admission and again before publication. This is a trusted local runtime
+boundary, not a native sandbox or a guarantee against a malicious concurrent
+replacement of DLLs/model files during native execution. Python audit hooks
+deny selected network/child-process actions, not all native network access.
+The existing segment cache can consume the adapter's cache identity.
+Cross-process reuse of extracted reference tokens, native cancellation
+callback and resource pressure/latency require separate work. The current
+child is cancelled via existing owned-process termination.
+
+## Evidence, 30 November 2026
+
+Base 355d8f893db21cbb4202af4ca9ed7bdccbc32b90. Adapter blob
+bedabb2781fed795baa2e08452f1c71ba90c1b5f.
+
+The isolated Linux/Python/NumPy test used the exact runtime_parameters and
+reference_parameters fragments (3252 characters, FNV-1a 1ebbbeb1), and the
+exact _WORKER fragment (1470 characters, FNV-1a 47e8dbf0). It used synthetic
+manifest metadata, PCM WAV and an artificial loader, not the real GGUF.
+The existing PCM-reading routine was copied with local-path resolution
+stubbed. Command: python -m pytest -q in /mnt/data/res01-omnivoice.
+Result: 24 passed in 4.08s (source identity, 9 runtime, 8 reference,
+6 child-process cases). The child actually executed and emitted valid PCM
+for the good synthetic case; rejected wrong script hash, NaN, wrong shape,
+wrong sampling rate and empty audio.
+
+The full package suite tests/audio/test_kx47_omnivoice.py is added but
+NOT_RUN here: direct git clone fails DNS. It includes prepared profile,
+registry reopen, same-reference two-language routing, gain, wrong weight,
+wrong language/control and cancelled-publication scenarios. Do not transfer
+the isolated PASS to these unexecuted integration tests.
+
+Actual GGUF/DLL/loader installation hashes, real inference, independent
+acoustic similarity/intelligibility, noise/clipping quality, multi-record
+selection, long scene, actual offline native behavior, resource broker
+integration, native UI/NVDA, and optional LoRA training: NOT_RUN.
+No final compilation or installation has been requested or executed.
