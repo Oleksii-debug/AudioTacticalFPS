@@ -75,13 +75,14 @@ def _verified_snapshot(package, parent, cancelled):
         yield snapshot
 
 
-def _central_budget(stream, max_files):
+def _central_budget(stream, max_files, *, cancelled=lambda: False):
     """Bound the central directory before ZipFile allocates its entry objects.
 
     CPython's bounded EOCD/ZIP64 reader locates the directory. Fixed central
     headers are scanned without constructing ZipInfo objects or reading data.
     Only ordinary, single-volume ZIPs are supported by this update transport.
     """
+    _cancel(cancelled)
     end = zipfile._EndRecData(stream)
     if (end is None or end[zipfile._ECD_DISK_NUMBER] != 0
             or end[zipfile._ECD_DISK_START] != 0
@@ -95,6 +96,7 @@ def _central_budget(stream, max_files):
     stream.seek(offset)
     count = 0
     while stream.tell() < offset + size:
+        _cancel(cancelled)
         header = stream.read(zipfile.sizeCentralDir)
         if len(header) != zipfile.sizeCentralDir:
             raise TrustError('Truncated update archive central directory.')
@@ -109,6 +111,7 @@ def _central_budget(stream, max_files):
         if stream.tell() + following > offset + size:
             raise TrustError('Truncated update archive central directory fields.')
         stream.seek(following, 1)
+    _cancel(cancelled)
     if stream.tell() != offset + size or count != end[zipfile._ECD_ENTRIES_TOTAL]:
         raise TrustError('Update archive central directory count mismatch.')
 
@@ -124,7 +127,7 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
     if os.path.lexists(destination):
         raise FileExistsError('Update staging must use a new directory.')
     with _verified_snapshot(package, destination.parent, cancelled) as snapshot:
-        _central_budget(snapshot, policy.max_files)
+        _central_budget(snapshot, policy.max_files, cancelled=cancelled)
         with zipfile.ZipFile(snapshot) as archive:
             infos = archive.infolist()
             if not 1 <= len(infos) <= policy.max_files:
@@ -133,6 +136,12 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
             members = []
             for info in infos:
                 _cancel(cancelled)
+                # ZipInfo may silently truncate NULs or normalize separators.
+                # A signed member must retain its exact original name.
+                if info.orig_filename != info.filename:
+                    raise TrustError('Update archive contains a normalized or truncated member name.')
+                if info.is_dir() and (info.file_size != 0 or info.CRC != 0):
+                    raise TrustError('Update archive directory contains unexpected data.')
                 name = info.filename[:-1] if info.is_dir() else info.filename
                 parts = relative_path(name)
                 for end in range(1, len(parts) + 1):
@@ -164,6 +173,7 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
                 raise TrustError('Update archive aliases a file with a directory.')
             if shutil.disk_usage(destination.parent).free < total + 16 * 1024**2:
                 raise TrustError('Not enough free space to stage the update.')
+            _cancel(cancelled)
             destination.mkdir(mode=0o700)
             # Never publish this partial directory as the current application.
             for info, parts in members:
@@ -186,6 +196,7 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
                     target.flush()
                     os.fsync(target.fileno())
             sync_directory(destination)
+    _cancel(cancelled)
     return destination
 
 
@@ -379,8 +390,21 @@ class UpdateTransaction:
                 os.rename(self.installed, failed)
             os.rename(previous, self.installed)
             sync_directory(self.installed.parent)
-        elif not self.installed.is_dir():
-            raise TrustError('Previous installation is unavailable. Keep the backup and ask the owner to recover.')
+        else:
+            # The old program may never have moved, or rollback may have
+            # already restored it before a journal-write failure. Without a
+            # retained stage or failed candidate, do not report recovery.
+            stage_exists, failed_exists = os.path.lexists(stage), os.path.lexists(failed)
+            if (not os.path.lexists(self.installed) or stage_exists == failed_exists
+                    or (record['phase'] == 'prepared' and not stage_exists)
+                    or (record['phase'] in ('new-active', 'health-checked') and not failed_exists)):
+                raise TrustError('Previous installation is unavailable. Keep the backup and ask the owner to recover.')
+            for path in (stage, failed):
+                if os.path.lexists(path):
+                    directory(path)
+            directory(self.installed)
+            self.adapter.verify(self.installed)
+            sync_directory(self.installed.parent)
         self._write(record, 'rolled-back')
 
     def recover(self):
