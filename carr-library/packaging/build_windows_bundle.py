@@ -255,6 +255,38 @@ def spellcheck_sbom_bytes(bom, spelling):
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
+def copy_wheel_notices(notices_root, selected, staged):
+    """Seal only wheel notice bytes matching the reviewed source inventory."""
+    with regular(notices_root / "SOURCES.json").open("rb") as stream:
+        raw = stream.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        raise ValueError("wheel notice inventory exceeds its byte bound")
+    notices = json.loads(raw.decode("utf-8"))
+    if type(notices) is not list:
+        raise ValueError("invalid wheel notice inventory")
+    included, filenames = [], set()
+    for record in notices:
+        if (type(record) is not dict or type(record.get("component")) is not str
+                or type(record.get("file")) is not str or type(record.get("sha256")) is not str
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}-LICENSE\.txt", record["file"])
+                or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
+                or record["file"].lower() in filenames):
+            raise ValueError("invalid or duplicate wheel notice identity")
+        filenames.add(record["file"].lower())
+        if record["component"] in selected:
+            included.append(record)
+    if included:
+        notices_destination = staged / "notices" / "wheels"
+        notices_destination.mkdir(parents=True, exist_ok=True)
+        for record in included:
+            target = notices_destination / record["file"]
+            shutil.copyfile(regular(notices_root / record["file"]), target)
+            if sha256(target) != record["sha256"]:
+                raise ValueError("wheel notice differs from its reviewed source checksum")
+        (notices_destination / "SOURCES.json").write_text(
+            json.dumps(included, indent=2) + "\n", encoding="utf-8")
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -440,16 +472,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        notices_root = HERE / "wheel-notices"
-        notices = json.loads((notices_root / "SOURCES.json").read_text(encoding="utf-8"))
-        included = [record for record in notices if record["component"] in selected]
-        if included:
-            notices_destination = staged / "notices" / "wheels"
-            notices_destination.mkdir(parents=True, exist_ok=True)
-            for record in included:
-                shutil.copyfile(regular(notices_root / record["file"]), notices_destination / record["file"])
-            (notices_destination / "SOURCES.json").write_text(
-                json.dumps(included, indent=2) + "\n", encoding="utf-8")
+        copy_wheel_notices(HERE / "wheel-notices", selected, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.
