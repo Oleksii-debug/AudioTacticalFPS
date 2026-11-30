@@ -103,13 +103,20 @@ class ReviewedEngine:
     manifest: LocalModelManifest
     files: int
     bytes: int
+    shared_runtime: LocalModelManifest | None = None
 
     def description(self):
         value = self.manifest
+        runtime = self.shared_runtime
+        details = (f'Shared runtime: {runtime.model_id}\nRuntime revision: {runtime.revision}\n'
+                   f'Runtime license: {runtime.license}\nRuntime manifest SHA-256: {runtime.manifest_sha256}\n'
+                   f'Runtime inventory files: {len(runtime.files)}\n'
+                   f'Declared speech languages: {len(runtime.settings["languages"])}\n'
+                   if runtime is not None else '')
         return (f'Engine: {value.engine}\nModel: {value.model_id}\nRevision: {value.revision}\n'
                 f'License: {value.license}\nManifest SHA-256: {value.manifest_sha256}\n'
                 f'Verified local files: {self.files}; bytes: {self.bytes}\n'
-                'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
+                + details + 'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
 
 
 class EngineProfileStore:
@@ -225,12 +232,14 @@ class EngineProfileStore:
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
             profile_parameters(manifest)
+        runtime = None
         if manifest.engine == 'kx47-omnivoice':
             from .audio.kx47_omnivoice import profile_parameters
-            profile_parameters(manifest, library_root=self.library_root, cancelled=cancelled, verify_runtime=True)
+            runtime, *_ = profile_parameters(manifest, library_root=self.library_root, cancelled=cancelled,
+                                             verify_runtime=True)
         _cancel(cancelled)
         self._root()
-        return ReviewedEngine(manifest, report['files'], report['bytes'])
+        return ReviewedEngine(manifest, report['files'], report['bytes'], runtime)
 
     def register(self, manifest_path, *, name=None, expected_sha256=None, enabled=True, cancelled=lambda: False):
         if type(enabled) is not bool:
