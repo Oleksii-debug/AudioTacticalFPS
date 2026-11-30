@@ -66,7 +66,7 @@ def _stopped(cancelled):
 
 def _read_wav(path, *, minimum=0, maximum=None):
     try:
-        with wave.open(str(path), 'rb') as stream:
+        with verified_reader(path) as source, wave.open(source, 'rb') as stream:
             rate, frames = stream.getframerate(), stream.getnframes()
             if (not 8000 <= rate <= 192000 or frames == 0 or frames < minimum * rate
                     or stream.getnchannels() not in (1, 2)
@@ -74,8 +74,17 @@ def _read_wav(path, *, minimum=0, maximum=None):
                 raise ValueError('Choose a PCM WAV recording of sufficient length.')
             if maximum is not None and frames > maximum * rate:
                 raise ValueError(f'Choose a PCM WAV recording up to {maximum} seconds to retain the full selection.')
+            start = source.tell()
+            frame_bytes = stream.getnchannels() * stream.getsampwidth()
             stream.setpos(frames - 1)
-            if len(stream.readframes(1)) != stream.getnchannels() * stream.getsampwidth():
+            if len(stream.readframes(2)) != frame_bytes:
+                raise ValueError('The selected WAV recording is incomplete.')
+            # wave.getnframes() rounds down a partial declared PCM frame.
+            # Check the data header even if that incomplete tail is absent.
+            source.seek(start - 8)
+            header = source.read(8)
+            if (len(header) != 8 or header[:4] != b'data'
+                    or int.from_bytes(header[4:], 'little') != frames * frame_bytes):
                 raise ValueError('The selected WAV recording is incomplete.')
     except (EOFError, wave.Error) as exc:
         raise ValueError('Choose a readable PCM WAV recording.') from exc
