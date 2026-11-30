@@ -294,9 +294,6 @@ class TranslationService:
             profile = self._binding(job)
             operations = self._operations(job)
             self._check_receipts(job, operations)
-            if profile.provider == LOCAL_TRANSLATION_PROVIDER:
-                rows = self._local_catalog(job, profile)
-                self._check_local_receipt_directions(job, rows)
             if job['pending'] is not None:
                 pending = job['pending']
                 row = operations.get(pending['operation_id'])
@@ -308,6 +305,9 @@ class TranslationService:
                         or row['request_hash'] != expected.fingerprint(profile)
                         or row['estimate_micros'] != job['allocations'][index]):
                     raise ProviderError('A previous translation request is unresolved or its paid output is missing. Review the charge; it was not retried.')
+            if profile.provider == LOCAL_TRANSLATION_PROVIDER:
+                rows = self._local_catalog(job, profile)
+                self._check_local_receipt_directions(job, rows)
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
             job['status'] = 'running'
