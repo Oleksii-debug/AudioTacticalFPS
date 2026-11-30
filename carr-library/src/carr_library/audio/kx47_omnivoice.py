@@ -120,7 +120,8 @@ def profile_parameters(manifest, *, library_root, cancelled=lambda: False, verif
         raise ModelManifestError('Keep the shared runtime, private reference and library separate.')
     python, device, languages = runtime_parameters(runtime)
     wav, transcript = manifest.asset('reference.wav'), manifest.asset('reference.txt')
-    reference_parameters(wav, transcript, cancelled=cancelled)
+    info = reference_parameters(wav, transcript, cancelled=cancelled)
+    _check_reference_review(info, settings['accepted_warnings'])
     if verify_runtime:
         runtime.verify(require_complete=True, cancelled=cancelled)
     return runtime, python, device, languages, wav, transcript
