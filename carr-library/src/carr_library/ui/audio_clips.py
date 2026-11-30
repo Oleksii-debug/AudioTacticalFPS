@@ -1,7 +1,7 @@
 """Accessible clip parameters for the existing Audio Studio worker and draft."""
 from dataclasses import asdict
 
-from .clip_labels import clip_translator, accessible_caption, clip_number
+from .clip_labels import clip_translator, accessible_caption, clip_number, clip_error
 
 from ..audio.models import Clip, CLIP_TRACKS, number, MAX_CLIP_SECONDS
 
@@ -22,13 +22,13 @@ def clip_values(values, *, track, title, text=None):
     if type(values) is not dict or set(values) != {row[0] for row in FIELDS}:
         raise ValueError('Every clip parameter needs an explicit field.')
     parsed = {}
-    for key, _, _ in FIELDS:
+    for key, label, _ in FIELDS:
         raw = values[key]
         if not isinstance(raw, str):
             raise ValueError('Enter clip parameters as finite numbers.')
         raw = raw.strip()
         parsed[key] = (None if key == 'duration' and not raw else
-                       float(raw) if text is None else clip_number(text, raw, dict((k, label) for k, label, _ in FIELDS)[key]))
+                       float(raw) if text is None else clip_number(text, raw, label))
     candidate = Clip('preview', 'retained.wav', track=track, title=title, **parsed)
     data = asdict(candidate)
     return {key: value for key, value in data.items() if key not in ('id', 'asset')}
@@ -187,7 +187,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
             request = result
             dialog.EndModal(wx.ID_OK)
         except (ValueError, TypeError, OverflowError) as exc:
-            status.ChangeValue(text(str(exc)))
+            status.ChangeValue(clip_error(text, exc))
             status.SetFocus()
 
     for specs in (
