@@ -354,3 +354,69 @@ def test_synthesis_destination_directory_replaced(tmp_path, local_runtime, monke
         engine.synthesize('Test', parent / 'out.wav', voice=identity, language='ja')
     assert not (parent / 'out.wav').exists()
     assert not (tmp_path / 'output-old' / 'out.wav').exists()
+
+
+@pytest.mark.parametrize('fault', ['wav', 'transcript', 'manifest', 'extra', 'hardlink', 'cancel'])
+def test_private_profile_revalidated_after_runtime_hashes(tmp_path, local_runtime, monkeypatch, fault):
+    import os
+    from carr_library.audio.model_manifest import LocalModelManifest
+
+    runtime, _, library, wav, transcript = local_runtime
+    originals = wav.read_bytes(), transcript.read_bytes()
+    original_verify = LocalModelManifest.verify
+    stopped = False
+
+    def verify_then_mutate(self, **kwargs):
+        nonlocal stopped
+        result = original_verify(self, **kwargs)
+        if self.path == runtime:
+            pending = next(tmp_path.glob('.kx47-omnivoice-profile-*/profile'))
+            if fault == 'wav':
+                _wav(pending / 'reference.wav', peak=512)
+            elif fault == 'transcript':
+                (pending / 'reference.txt').write_text('Changed.', encoding='utf-8')
+            elif fault == 'manifest':
+                path = pending / 'manifest.json'
+                value = json.loads(path.read_text(encoding='utf-8'))
+                value['model_id'] = 'Changed'
+                path.write_text(json.dumps(value), encoding='utf-8')
+            elif fault == 'extra':
+                (pending / 'unreviewed.txt').write_text('Synthetic extra', encoding='utf-8')
+            elif fault == 'hardlink':
+                os.link(pending / 'reference.wav', tmp_path / 'alias.wav')
+            else:
+                stopped = True
+        return result
+
+    monkeypatch.setattr(LocalModelManifest, 'verify', verify_then_mutate)
+    with pytest.raises((ModelManifestError, InterruptedError)):
+        _prepare(tmp_path, local_runtime, cancelled=lambda: stopped)
+    assert not (tmp_path / 'profile').exists()
+    assert (wav.read_bytes(), transcript.read_bytes()) == originals
+    assert not list(tmp_path.glob('.kx47-omnivoice-profile-*'))
+
+
+@pytest.mark.parametrize('fault', ['wav', 'transcript', 'runtime', 'invalid', 'empty', 'valid'])
+def test_reference_review_receipt(tmp_path, local_runtime, fault):
+    runtime, _, library, wav, transcript = local_runtime
+    runtime_sha = _sha(runtime.read_bytes())
+    files = {'reference.wav': _sha(wav.read_bytes()), 'reference.txt': _sha(transcript.read_bytes())}
+    if fault == 'wav':
+        _wav(wav, peak=512)
+    elif fault == 'transcript':
+        transcript.write_text('Changed.', encoding='utf-8')
+    elif fault == 'runtime':
+        runtime.write_bytes(runtime.read_bytes() + b'\n')
+    elif fault == 'invalid':
+        files['reference.txt'] = 'not a digest'
+    elif fault == 'empty':
+        files = {}
+    kwargs = dict(expected_runtime_sha256=runtime_sha, expected_reference_sha256=files)
+    if fault == 'valid':
+        path = _prepare(tmp_path, local_runtime, **kwargs)
+        assert _sha((path.parent / 'reference.wav').read_bytes()) == files['reference.wav']
+        assert _sha((path.parent / 'reference.txt').read_bytes()) == files['reference.txt']
+    else:
+        with pytest.raises(ModelManifestError):
+            _prepare(tmp_path, local_runtime, **kwargs)
+        assert not (tmp_path / 'profile').exists()
