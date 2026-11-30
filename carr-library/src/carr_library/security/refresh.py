@@ -157,13 +157,17 @@ class RefreshWorker:
             jitter = min(1.0, max(0.0, float(self.jitter())))
             delay = min(3600, 60 * 2 ** min(count - 1, 6))
             value = {'version': 1, 'failures': count,
-                     'next_attempt': int(self.clock()) + int(delay * (0.8 + 0.4 * jitter)), 'review': False}
+                     'next_attempt': int(self.clock()) + min(3600, int(delay * (0.8 + 0.4 * jitter))),
+                     'review': False}
             message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
         if self._stop.is_set() or cancelled.is_set():
             return
         try:
             self._save(value)
         except (TrustError, OSError):
+            # Persistence failure must not reopen admission in this process.
+            # A later restart still requires inspection of the durable state.
+            self._schedule = value
             message = 'Renewal finished, but its retry schedule could not be saved. Review client settings.'
         with self._guard:
             self._last = message
@@ -242,7 +246,7 @@ class IdleRenewalHost:
                 return
             if self._idle.is_set():
                 try:
-                    self.worker.tick()
+                    self.worker.tick(cancelled=lambda: self._stop.is_set() or not self._idle.is_set())
                 except Exception:
                     # Provider/vault diagnostics can include credentials.
                     with self.worker._guard:
