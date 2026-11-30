@@ -301,5 +301,11 @@ class BookBatchService:
             except (InterruptedError, ResourceCancelled):
                 if not stopping():
                     raise
+            except (OSError, ValueError) as error:
+                # A failed passive read must not retract the acknowledged
+                # publications. Preserve an explicit failed scan, never
+                # infer verified output or conceal an unsafe/damaged state.
+                stored.update(scan_error=type(error).__name__,
+                              notice='Status scan failed: ' + str(error))
         return {'batch': batch.id, 'status': 'complete' if complete else 'cancelled' if action == 'cancel' else 'paused',
                 'books': rows, 'stored': stored}
