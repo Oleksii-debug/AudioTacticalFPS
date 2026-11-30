@@ -413,17 +413,27 @@ class TranscriptionService:
 
     def reading_copy(self, identity, output_relative, *, cancelled=lambda: False):
         """Use the existing reading-copy editor; preserve the accepted transcript."""
+        check_cancelled(cancelled)
         verified = self.completed(identity, cancelled=cancelled)
+        check_cancelled(cancelled)
         chosen = next((row for row in verified['outputs'] if row['path'] == output_relative), None)
         if chosen is None or chosen['format'] not in ('txt', 'srt', 'vtt', 'json') or chosen['bytes'] > 8 * 1024**2:
             raise ValueError('Choose a verified text output of at most 8 MiB for the reading editor.')
         check_cancelled(cancelled)
         path = Path(verified['results_root']).joinpath(*relative_path(chosen['path']).parts)
         with verified_reader(path) as stream:
+            check_cancelled(cancelled)
             raw = stream.read(8 * 1024**2 + 1)
+        check_cancelled(cancelled)
         if len(raw) != chosen['bytes'] or hashlib.sha256(raw).hexdigest() != chosen['sha256']:
             raise ValueError('The selected transcript changed before opening the editor.')
+        check_cancelled(cancelled)
+        text = raw.decode('utf-8-sig')
+        check_cancelled(cancelled)
         from .reader.narration import new_project
-        definition = self.definition(identity, verify_inputs=False)
-        return new_project(raw.decode('utf-8-sig'), title=definition['title'][:170] + ' — reading copy',
-                           original_path=str(path))
+        definition = self.definition(identity, verify_inputs=False, cancelled=cancelled)
+        check_cancelled(cancelled)
+        project = new_project(text, title=definition['title'][:170] + ' — reading copy',
+                              original_path=str(path))
+        check_cancelled(cancelled)
+        return project
