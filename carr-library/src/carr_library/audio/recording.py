@@ -220,6 +220,17 @@ def validate_recording_receipt(value, *, recording_id=None):
             position += segment['frames']
         if position != audio['frames']:
             raise ValueError('Recording segments do not cover the retained PCM frames.')
+        # A final nonempty segment either terminates the capture or records a
+        # pause. A stop or a zero-frame device end after a pause may terminate
+        # without another retained segment. The duration limit is exact in
+        # controlled captures; keep the legacy v1 tolerance unchanged.
+        completion = value['completion']
+        last_reason = segments[-1]['ended_by']
+        full = position == options.max_seconds * options.sample_rate
+        if (last_reason != 'paused' and last_reason != completion
+                or completion == 'duration-limit' and not full
+                or full and (last_reason == 'paused' or completion == 'device-ended')):
+            raise ValueError('Recording completion differs from its final retained segment or frame limit.')
         monitoring = value['monitoring']
         if (type(monitoring) is not dict or set(monitoring) != {
                 'enabled', 'output_identity', 'submitted_frames', 'dropped_frames'}
