@@ -48,7 +48,12 @@ def regular(path):
 
 def read_lock(path):
     """Accept named exact pins and SHA256 only, without executable pip options."""
-    text = regular(path).read_text(encoding="utf-8")
+    maximum = 1024 * 1024
+    with regular(path).open("rb") as stream:
+        raw_lock = stream.read(maximum + 1)
+    if len(raw_lock) > maximum:
+        raise ValueError("dependency lock exceeds its byte bound")
+    text = raw_lock.decode("utf-8")
     logical = []
     pending = ""
     for raw in text.splitlines():
@@ -89,12 +94,18 @@ def wheel_metadata(path, *, raw=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
+    expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
         metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
-        if len(metadata) != 1 or archive.getinfo(metadata[0]).file_size > 4 * 1024 * 1024:
+        if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(metadata[0]))
-    if canonicalize_name(parsed["Name"]) != name or parsed["Version"] != str(version):
+        parsed = BytesParser().parsebytes(archive.read(expected))
+    if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
+            "Name", "Version", "Metadata-Version", "Requires-Python", "License",
+            "License-Expression")):
+        raise ValueError("ambiguous wheel metadata headers")
+    if (not isinstance(parsed["Name"], str) or not isinstance(parsed["Version"], str)
+            or canonicalize_name(parsed["Name"]) != name or parsed["Version"] != str(version)):
         raise ValueError("wheel name and metadata differ")
     return name, version, parsed
 
