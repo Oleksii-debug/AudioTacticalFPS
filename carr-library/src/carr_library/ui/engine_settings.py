@@ -1,6 +1,6 @@
 
 """Native local-engine registration, using the shared supervised UI lifecycle."""
-from ..runtime_settings import EngineProfileStore, MUSIC_ENGINES, profile_reference
+from ..runtime_settings import EngineProfileStore, MUSIC_ENGINES, SPEECH_ENGINES, profile_reference
 from .transcription_dialog import TranscriptionSession, _error_text
 
 
@@ -45,13 +45,22 @@ class EngineSettingsDialog:
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 5)
         self.buttons = {}
         row = wx.WrapSizer(wx.HORIZONTAL)
-        for key, label in (
+        from .studio_dialog_language import dialog_translator, accessible_caption
+        tr = dialog_translator(self.frame, {
+            'Prepare &OmniVoice reference...': 'Підготувати референс OmniVoice... (&O)',
+            'S&top operation': 'Зупинити операцію (&T)',
+        })
+        entries = (
             ('choose', 'Choose and &review manifest...'), ('register', '&Save reviewed registration'),
             ('review', 'Rechec&k selected profile'), ('toggle', '&Enable or disable selected'),
             ('remove', 'Remove re&gistration'), ('refresh', 'Re&fresh list'),
-            ('references', 'Managed &voice references...'), ('close', '&Close')):
+            ('references', 'Managed &voice references...'))
+        if 'kx47-omnivoice' in SPEECH_ENGINES:
+            entries += (('omnivoice', tr('Prepare &OmniVoice reference...')),)
+        entries += (('stop', tr('S&top operation')), ('close', '&Close'))
+        for key, label in entries:
             button = wx.Button(window, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
-            button.SetName(label.replace('&', '').replace('...', ''))
+            button.SetName(accessible_caption(label).replace('...', ''))
             self.buttons[key] = button
             row.Add(button, 0, wx.ALL, 3)
         layout.Add(row, 0, wx.EXPAND | wx.ALL, 3)
@@ -63,6 +72,9 @@ class EngineSettingsDialog:
                                  toggle=self.toggle, remove=self.remove, refresh=self.refresh,
                                  references=self.references, close=self.close).items():
             self.buttons[key].Bind(self.wx.EVT_BUTTON, handler)
+        for key in ('omnivoice', 'stop'):
+            if key in self.buttons:
+                self.buttons[key].Bind(self.wx.EVT_BUTTON, getattr(self, key))
         self.list.Bind(self.wx.EVT_LISTBOX, self.selected)
         self.dialog.Bind(self.wx.EVT_CLOSE, self.close)
 
@@ -80,6 +92,11 @@ class EngineSettingsDialog:
         self.name.Enable(idle)
         for key in ('choose', 'refresh', 'references'):
             self.buttons[key].Enable(idle)
+        if 'omnivoice' in self.buttons:
+            self.buttons['omnivoice'].Enable(idle)
+        if 'stop' in self.buttons:
+            self.buttons['stop'].Enable(self.session.busy and self.session.current()
+                and not self.session.operation_finished and not self.session.cancel.is_set())
         self.buttons['register'].Enable(idle and self.reviewed is not None)
         for key in ('review', 'toggle', 'remove'):
             self.buttons[key].Enable(idle and selected)
@@ -193,6 +210,24 @@ class EngineSettingsDialog:
             return show_voice_profiles(self.frame, parent=self.dialog)
         except Exception as exc:
             self.report(_error_text(exc))
+
+    def omnivoice(self, event=None):
+        if self.session.busy or not self.session.current() or 'kx47-omnivoice' not in SPEECH_ENGINES:
+            return
+        from .kx47_omnivoice_dialog import show_omnivoice_reference
+
+        try:
+            return show_omnivoice_reference(self)
+        except Exception as exc:
+            if self.session.current():
+                self.report(_error_text(exc))
+                self.status.SetFocus()
+
+    def stop(self, event=None):
+        self.session.stop()
+        self.controls()
+        if self.session.current():
+            self.status.SetFocus()
 
     def close(self, event=None):
         finished = self.session.request_close()
