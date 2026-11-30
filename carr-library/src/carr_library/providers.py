@@ -837,6 +837,10 @@ class BudgetLedger:
     def reserve(self, identity, approval, request_hash, estimate):
         if not isinstance(identity, str) or not _ID.fullmatch(identity):
             raise ProviderError('Invalid operation identity.')
+        if (type(approval) is not JobApproval or not isinstance(request_hash, str)
+                or not re.fullmatch('[0-9a-f]{64}', request_hash)
+                or request_hash not in approval.request_hashes):
+            raise ProviderError('Reservation must bind an exact approved request hash.')
         if type(estimate) is not int or estimate < 0:
             raise ProviderError('Approve an explicit estimate before calling this provider.')
         with self._db() as db:
@@ -874,9 +878,15 @@ class BudgetLedger:
                 raise ProviderError('Only an unsent reserved operation can be cancelled without charge.')
 
     def finish(self, identity, *, output_sha256=None):
+        if output_sha256 is not None and (not isinstance(output_sha256, str)
+                or not re.fullmatch('[0-9a-f]{64}', output_sha256)):
+            raise ProviderError('Completion requires an exact output SHA-256 or an uncertain result.')
         with self._db() as db:
-            db.execute('UPDATE operation SET state=?, output_sha256=? WHERE id=?',
-                       ('complete' if output_sha256 else 'uncertain', output_sha256, identity))
+            cursor = db.execute(
+                "UPDATE operation SET state=?, output_sha256=? WHERE id=? AND state='reserved'",
+                ('complete' if output_sha256 is not None else 'uncertain', output_sha256, identity))
+            if cursor.rowcount != 1:
+                raise ProviderError('Only a reserved operation can be finalized.')
 
     def report(self, job_id):
         with self._db() as db:
