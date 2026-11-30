@@ -13,9 +13,9 @@ from ..operations import ResourceBroker, ResourceCancelled, ResourceRequest
 from .book_audio import BookAudioService
 from .book_batch import (BookBatchService, MAX_BOOKS, MAX_TOTAL_CHARACTERS, MAX_TOTAL_PARTS,
                          select_books)
-from .book_plan import SplitOptions, capture_plan
+from .book_plan import FORMATS, SplitOptions, _short, capture_plan
 from .jobs import read_json
-from .models import Role
+from .models import Role, SAMPLE_RATES
 
 
 def _write(value, *, stream=None):
@@ -50,39 +50,66 @@ def _hash(value):
     return value
 
 
-def _selection(value):
+def _selection(value, *, cancelled=lambda: False):
+    def check():
+        if cancelled():
+            raise InterruptedError('The Book command was interrupted.')
+    check()
     if (type(value) is not dict or set(value) != {'schema', 'title', 'books'}
             or value['schema'] != 'carr-book-capture-request/1'
             or type(value['title']) is not str or not 0 < len(value['title'].strip()) <= 512
             or type(value['books']) is not list or not 1 <= len(value['books']) <= MAX_BOOKS):
         raise ValueError('Use a bounded carr-book-capture-request/1 with 1 to 32 explicit retained books.')
+    _short(value['title'], 'batch title', 512)
     result = []
     required = {'edition', 'options', 'role'}
     allowed = required | {'format', 'sample_rate', 'topic', 'first', 'last', 'chapter', 'revision', 'bookmark_ids'}
     for row in value['books']:
+        check()
         if type(row) is not dict or not required <= set(row) <= allowed:
             raise ValueError('Each selected retained book requires edition, options and an explicit role.')
         if (type(row['edition']) is not str or not 0 < len(row['edition']) <= 1024
                 or type(row['options']) is not dict or type(row['role']) is not dict):
             raise ValueError('Invalid typed retained source selection.')
+        _short(row['edition'], 'source edition', 1024)
         for key in ('topic', 'revision'):
             if row.get(key) is not None and (type(row[key]) is not str or not 0 < len(row[key]) <= 1024):
                 raise ValueError('Invalid explicit source scope.')
+            if row.get(key) is not None:
+                _short(row[key], key, 1024)
         for key in ('first', 'last', 'chapter'):
             if row.get(key) is not None and (type(row[key]) is not int or not 1 <= row[key] <= 2**31 - 1):
                 raise ValueError('Choose positive exact source positions.')
+        first, last, chapter = (row.get(key) for key in ('first', 'last', 'chapter'))
+        if chapter is not None and (first is not None or last is not None):
+            raise ValueError('Choose an EPUB chapter or a source-position range, not both.')
+        if first is not None and last is not None and first > last:
+            raise ValueError('Choose an ordered source-position range.')
+        rate = row.get('sample_rate', 24000)
+        if row.get('format', 'wav') not in FORMATS or type(rate) is not int or rate not in SAMPLE_RATES:
+            raise ValueError('Choose a supported book audio format and sample rate.')
         bookmarks = row.get('bookmark_ids')
-        if bookmarks is not None and (type(bookmarks) is not list or not 1 <= len(bookmarks) <= 10000
-                or any(type(item) is not str or not 0 < len(item) <= 1024 for item in bookmarks)):
+        if bookmarks is not None and (type(bookmarks) is not list or not 1 <= len(bookmarks) <= 256
+                or any(type(item) is not str or not 0 < len(item) <= 1024 for item in bookmarks)
+                or len(set(bookmarks)) != len(bookmarks)):
             raise ValueError('Choose a bounded exact bookmark selection.')
+        for identity in bookmarks or ():
+            check()
+            _short(identity, 'bookmark identity', 1024)
         try:
             selected = dict(row)
             selected['options'], selected['role'] = SplitOptions(**row['options']), Role.from_dict(row['role'])
         except (TypeError, KeyError) as exc:
             raise ValueError('Invalid explicit split or current voice parameters.') from exc
+        if selected['role'].name != 'Narrator' or not selected['role'].voice:
+            raise ValueError('Choose an explicit Narrator voice for each book.')
+        if (selected['options'].mode == 'bookmarks') != (bookmarks is not None):
+            raise ValueError('Bookmark identities apply only to an explicit bookmark split and are required for it.')
+        check()
         # Runtime availability is deliberately not asserted by this inert
         # source review. The existing renderer admits the live voice at Run.
         result.append(selected)
+    check()
     return value['title'], tuple(result)
 
 
@@ -193,7 +220,8 @@ def main(argv=None):
             def progress(message):
                 _write({'progress': str(message)}, stream=sys.stderr)
             if args.command == 'capture':
-                title, selected = _selection(read_json(args.selection, limit=128 * 1024))
+                check()
+                title, selected = _selection(read_json(args.selection, limit=128 * 1024), cancelled=cancelled)
                 broker = ResourceBroker.for_app(library.root, cancelled=cancelled)
                 with broker.reserve(ResourceRequest(cpu_slots=1, memory_bytes=256 * 1024**2),
                         operation_id='document:' + __import__('uuid').uuid4().hex,
