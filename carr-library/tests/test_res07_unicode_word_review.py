@@ -58,3 +58,19 @@ def test_non_unicode_scalar_text_is_rejected(expected, recognized):
 def test_original_bounds_remain(text):
     with pytest.raises(ValueError):
         _words(text)
+
+
+def test_ascii_tokenization_remains_compatible_with_original_regex():
+    import random
+    import re
+    import string
+    old = re.compile(r"\d+(?:[.,]\d+)?|[^\W\d_]+(?:['-][^\W\d_]+)*")
+    rng = random.Random(707)
+    alphabet = string.ascii_letters + string.digits + "'-.,_!? \t\n"
+    for _ in range(5000):
+        text = ''.join(rng.choices(alphabet, k=rng.randrange(0, 100)))
+        assert _words(text) == tuple(old.findall(text))
+
+
+def test_exact_word_budget_is_accepted():
+    assert len(_words('a ' * 2000)) == 2000
