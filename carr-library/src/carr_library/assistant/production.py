@@ -106,6 +106,7 @@ class LocalProduction:
         if not isinstance(records, list) or not records:
             raise ValueError('The audio renderer returned no artifact inventory.')
         artifacts, seen, identities, total = [], set(), {}, 0
+        renderer_receipts = []
         for record in records:
             name = record.get('name') if isinstance(record, dict) else None
             if not isinstance(name, str) or Path(name).name != name or '/' in name or '\\' in name:
@@ -126,6 +127,7 @@ class LocalProduction:
                 raise ValueError('A completed audio artifact failed its renderer checksum.')
             identities[path] = verified_identity
             artifacts.append(str(path))
+            renderer_receipts.append({'path': str(path), 'size': size, 'sha256': record['sha256']})
         if output not in seen:
             raise ValueError('The audio inventory omits the selected master.')
         # Boundary recheck, not an atomic multi-file snapshot.
@@ -135,5 +137,6 @@ class LocalProduction:
                 raise RuntimeError('A verified renderer artifact changed before acceptance.')
         check_cancelled(cancelled)
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
+                '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
                 'duration_seconds': result.get('duration_seconds'), 'run_key': result.get('run_key')}
