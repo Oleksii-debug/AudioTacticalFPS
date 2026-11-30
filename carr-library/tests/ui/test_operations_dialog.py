@@ -266,9 +266,9 @@ def _native_selection_methods():
     from dataclasses import asdict
     from types import SimpleNamespace
     import json
-    from carr_library.ui.operations_labels import task_text
+    from carr_library.ui.operations_labels import task_text, operation_row
     namespace = {'asdict': asdict, 'json': json, 'wx': SimpleNamespace(NOT_FOUND=-1),
-                 'task_text': task_text}
+                 'task_text': task_text, 'operation_row': operation_row}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[result], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['NativePolicy']
@@ -371,7 +371,7 @@ def test_native_task_window_language(tmp_path, language, title, job_name, status
         pytest.skip('Native Windows wx test')
     wx = pytest.importorskip('wx')
     from carr_library.ui.operations_dialog import create_operations_dialog
-    app = wx.App.Get() or wx.App(False)
+    app = wx.GetApp() or wx.App(False)
     frame = wx.Frame(None)
     frame.library = LibraryApp(tmp_path / 'library')
     frame.ui_language = language
