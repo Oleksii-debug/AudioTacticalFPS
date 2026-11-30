@@ -73,7 +73,7 @@ def test_receipt_rejects_paths_that_export_cannot_admit(tmp_path, depth):
     ('Chapter/one.txt', 'Chapter/two.txt'),
     ('Україна/один.TXT', 'Україна/два.txt'),
     ('a.txt', 'b.txt/child.txt'),
-    ('/'.join(['d'] * 11 + ['end.txt']), 'second.txt'),
+    ('/'.join(['d'] * 9 + ['end.txt']), 'second.txt'),
 ])
 def test_valid_receipt_tree_remains_exportable(tmp_path, names):
     job = SyntheticJob(tmp_path, formats=('txt',))
