@@ -244,7 +244,7 @@ def test_late_oversized_envelope_refused_before_decrypt_output(tmp_path, store, 
     assert_clean(store, tmp_path)
 
 
-@pytest.mark.parametrize('observations', [(10, 11), (10, 10, 11)])
+@pytest.mark.parametrize('observations', [(10, 11), (10, 10, 11), (10, 10, 10, 11)])
 def test_native_change_time_is_checked_around_unpack(tmp_path, store, monkeypatch, observations):
     zipped, _ = make_zip(tmp_path / 'src')
     encrypted = encrypt(zipped, tmp_path / 'sealed.carrvoice')
@@ -286,3 +286,145 @@ def test_persistent_store_rejects_missing_transfer_consent(tmp_path):
     assert not receiving_store.activation_path.exists()
     assert reference.read_bytes() == original
     assert original_store.snapshot().profiles
+
+
+
+def export_ready(tmp_path, store):
+    zipped, row = make_zip(tmp_path / 'export-source')
+    reference = store.root / row['reference']['filename']
+    reference.write_bytes((zipped.parent / 'payload/reference.wav').read_bytes())
+    store.profiles = (dict(id='a' * 32, state='prepared', versions=[row]),)
+    return row, reference
+
+
+def exported(store, destination, **kwargs):
+    return exchange.export_profile(store, 'a' * 32, destination, PASSWORD,
+        expected_revision=0, confirm_export=True, **kwargs)
+
+
+@pytest.mark.parametrize('member', ['reference', 'metadata', 'extra-file'])
+def test_export_checks_actual_archived_member_bytes(tmp_path, store, monkeypatch, member):
+    row, reference = export_ready(tmp_path, store)
+    before = reference.read_bytes()
+    original = archive.pack_directory
+    def modified(source, destination, **kwargs):
+        if member == 'reference':
+            target = source / 'reference.wav'
+            data = bytearray(target.read_bytes())
+            data[-1] ^= 1
+            target.write_bytes(data)
+        elif member == 'metadata':
+            target = source / archive.INVENTORY
+            data = target.read_bytes().replace('Голос А'.encode(), 'Голос Б'.encode())
+            target.write_bytes(data)
+        else:
+            (source / 'unapproved.txt').write_text('not a voice package member')
+        return original(source, destination, **kwargs)
+    monkeypatch.setattr(archive, 'pack_directory', modified)
+    destination = tmp_path / 'export.carrvoice'
+    with pytest.raises(ValueError):
+        exported(store, destination)
+    assert not destination.exists() and reference.read_bytes() == before
+    assert not list(tmp_path.glob('.voice-transfer-*'))
+
+
+def test_export_uses_exact_archive_receipt(tmp_path, store, monkeypatch):
+    export_ready(tmp_path, store)
+    alternate, _ = make_zip(tmp_path / 'other', name='Голос Б')
+    original = archive.pack_directory
+    def modified(source, destination, **kwargs):
+        receipt = original(source, destination, **kwargs)
+        assert alternate.stat().st_size == destination.stat().st_size
+        os.replace(alternate, destination)
+        return receipt
+    monkeypatch.setattr(archive, 'pack_directory', modified)
+    destination = tmp_path / 'export.carrvoice'
+    with pytest.raises(ValueError, match='changed after archiving'):
+        exported(store, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.voice-transfer-*'))
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='POSIX descriptor/path replacement injection')
+def test_export_rejects_replaced_archive_at_encrypt_dispatch(tmp_path, store, monkeypatch):
+    export_ready(tmp_path, store)
+    alternate, _ = make_zip(tmp_path / 'other', name='Голос Б')
+    original = crypto.encrypt_file
+    def modified(source, *args, **kwargs):
+        os.replace(alternate, source)
+        return original(source, *args, **kwargs)
+    monkeypatch.setattr(crypto, 'encrypt_file', modified)
+    destination = tmp_path / 'export.carrvoice'
+    with pytest.raises((ValueError, RuntimeError), match='changed'):
+        exported(store, destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.voice-transfer-*'))
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='POSIX same-size mutation injection')
+def test_export_callback_mutation_is_refused_before_ciphertext_staging(tmp_path, store, monkeypatch):
+    export_ready(tmp_path, store)
+    entered = []
+    real_enter = crypto._Output.__enter__
+    def enter(self):
+        entered.append(self.path)
+        return real_enter(self)
+    monkeypatch.setattr(crypto._Output, '__enter__', enter)
+    def progress(done, total):
+        if done == 0:
+            packed, = tmp_path.glob('.voice-transfer-*/profile.zip')
+            data = bytearray(packed.read_bytes())
+            data[-1] ^= 1
+            packed.write_bytes(data)
+    destination = tmp_path / 'export.carrvoice'
+    with pytest.raises((ValueError, RuntimeError), match='changed'):
+        exported(store, destination, on_progress=progress)
+    assert entered == [] and not destination.exists()
+    assert not list(tmp_path.glob('.voice-transfer-*'))
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='POSIX descriptor/path replacement injection')
+def test_export_keeps_successful_receipt_after_late_archive_change(tmp_path, store, monkeypatch):
+    export_ready(tmp_path, store)
+    alternate, _ = make_zip(tmp_path / 'other', name='Голос Б')
+    original = crypto.encrypt_file
+    def modified(source, *args, **kwargs):
+        receipt = original(source, *args, **kwargs)
+        os.replace(alternate, source)
+        return receipt
+    monkeypatch.setattr(crypto, 'encrypt_file', modified)
+    destination = tmp_path / 'export.carrvoice'
+    result = exported(store, destination)
+    assert result['state'] == 'exported'
+    assert result['sha256'] == sha256(destination.read_bytes()).hexdigest()
+    assert result['cleanup_warning'] == 'RuntimeError'
+    assert not list(tmp_path.glob('.voice-transfer-*'))
+
+
+def test_export_and_reimport_preserve_exact_wav_and_metadata(tmp_path, store):
+    row, reference = export_ready(tmp_path, store)
+    before = reference.read_bytes()
+    destination = tmp_path / 'export.carrvoice'
+    progress = []
+    receipt = exported(store, destination, on_progress=lambda *values: progress.append(values))
+    assert receipt['sha256'] == sha256(destination.read_bytes()).hexdigest()
+    assert receipt['size_bytes'] == destination.stat().st_size
+    assert receipt['cleanup_warning'] is None
+    assert progress[0][0] == 0 and progress[-1][0] == progress[-1][1]
+    target = Store(tmp_path / 'receiver')
+    result = imported(target, destination)
+    assert result['profile']['versions'] == [row]
+    assert (target.root / row['reference']['filename']).read_bytes() == before == reference.read_bytes()
+    assert not list(tmp_path.glob('.voice-transfer-*'))
+
+
+def test_export_competing_destination_is_never_overwritten(tmp_path, store):
+    export_ready(tmp_path, store)
+    destination = tmp_path / 'export.carrvoice'
+    def progress(done, total):
+        if done == 0:
+            destination.write_bytes(b'other user file')
+    with pytest.raises(ValueError):
+        exported(store, destination, on_progress=progress)
+    assert destination.read_bytes() == b'other user file'
+    assert not list(tmp_path.glob('.voice-transfer-*'))
