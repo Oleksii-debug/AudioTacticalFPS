@@ -151,7 +151,7 @@ class StudioController:
         return self
 
     @classmethod
-    def from_production_plan(cls, private_root, plan):
+    def from_production_plan(cls, private_root, plan, *, studio_defaults=None):
         """Open a detached editable copy when its source reconstructs the exact typed plan."""
         from ..audio.models import ProductionPlan
         if not isinstance(plan, ProductionPlan):
@@ -159,9 +159,16 @@ class StudioController:
         narrator = next((role for role in plan.roles if role.name == 'Narrator'), None)
         if narrator is None:
             raise ValueError('The plan needs an explicit script with the default Narrator role.')
+        if studio_defaults is None:
+            voice, language = narrator.voice, narrator.language
+        else:
+            if type(studio_defaults) is not dict or set(studio_defaults) != {'voice', 'language'}:
+                raise ValueError('Invalid Studio parser defaults.')
+            voice = _plain(studio_defaults['voice'], 'local voice', limit=2048)
+            language = _plain(studio_defaults['language'], 'language code', limit=80)
         controller = cls(private_root=private_root)
         controller.new(plan.original_script, title=plan.title, input_kind=plan.input_kind)
-        controller.configure(voice=narrator.voice, language=narrator.language)
+        controller.configure(voice=voice, language=language)
         defaults = controller.plan()
         settings = {key: getattr(plan, key) for key in
                     ('output_format', 'export_stems', 'sample_rate', 'disk_budget_bytes')
@@ -2523,11 +2530,12 @@ class AudioStudioActions:
         except Exception as exc:
             frame.report('Audio Studio could not open: ' + str(exc))
 
-    def open_plan(self, plan):
+    def open_plan(self, plan, *, studio_defaults=None):
         frame = self.frame
         if getattr(frame, '_closing', False) or getattr(frame, 'working', False) or getattr(frame, 'busy', False):
             raise ValueError('Wait for the library operation before opening this plan in Audio Studio.')
-        controller = StudioController.from_production_plan(frame.library.root, plan)
+        controller = StudioController.from_production_plan(frame.library.root, plan,
+                                                           studio_defaults=studio_defaults)
         self.studio_factory(frame, controller).show()
 
     def from_selected_book(self, event=None):
