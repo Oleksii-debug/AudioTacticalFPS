@@ -136,20 +136,24 @@ def validate_checkpoint(record, index, arguments, checkpoint):
     chosen = {name for name in ('txt', 'srt', 'vtt', 'json') if arguments['settings']['output_' + name]}
     if type(rows) is not list or len(rows) != len(chosen):
         raise ValueError('Transcription exports must cover every selected format for the approved input.')
-    paths, formats = set(), set()
+    paths, formats, directories = set(), set(), {}
     for row in rows:
         if type(row) is not dict or set(row) != {'path', 'format', 'source_indexes', 'bytes', 'sha256'}:
             raise ValueError('Invalid transcription export entry.')
         path = relative_path(row['path'])
         if (type(row['format']) is not str or row['format'] not in chosen or row['format'] in formats
                 or row['source_indexes'] != [0] or any(type(i) is not int for i in row['source_indexes'])
-                or path.suffix != '.' + row['format']):
+                or path.suffix.casefold() != '.' + row['format']):
             raise ValueError('Transcription export changed its format or input coverage.')
         # A retained file must not also be a directory for another artifact,
         # including on case-insensitive or Unicode-normalizing filesystems.
         alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
         if any(alias[:len(other)] == other or other[:len(alias)] == alias for other in paths):
             raise ValueError('Transcription export paths collide as files and directories.')
+        for depth in range(1, len(alias)):
+            prefix, spelling = alias[:depth], path.parts[:depth]
+            if directories.setdefault(prefix, spelling) != spelling:
+                raise ValueError('Transcription export directory paths have ambiguous spellings.')
         formats.add(row['format'])
         paths.add(alias)
         _integer(row['bytes'], 'transcription export size', minimum=0, maximum=scope['max_bytes'])
