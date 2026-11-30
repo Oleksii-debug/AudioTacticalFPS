@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import json
+import math
+import ntpath
 import os
-from pathlib import Path
-import re
+from pathlib import Path, PureWindowsPath
 import stat
 import tempfile
 
@@ -23,11 +24,18 @@ class BusyError(TrustError):
     pass
 
 
+def _reserved_windows_name(value: str) -> bool:
+    # Keep Windows device-name screening identical on Linux and Windows,
+    # including on Python versions predating ntpath.isreserved.
+    checker = getattr(ntpath, "isreserved", None)
+    return checker(value) if checker else PureWindowsPath(value).is_reserved()
+
+
 def component(value: str) -> str:
     if (not isinstance(value, str) or not value or len(value) > 240
             or value in ('.', '..') or value[-1] in ' .'
             or any(ord(c) < 32 or c in '/\\:<>"|?*' for c in value)
-            or re.match(r'^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)', value, re.I)):
+            or _reserved_windows_name(value)):
         raise TrustError('Unsafe local filename.')
     return value
 
@@ -131,8 +139,21 @@ def json_value(raw: bytes, *, maximum=65536):
                 raise TrustError('Duplicate JSON field.')
             result[key] = value
         return result
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise TrustError('Non-finite JSON.')
+        return number
+
+    def bounded_int(value):
+        try:
+            return int(value)
+        except ValueError:
+            raise TrustError('Invalid JSON integer.') from None
+
     try:
         return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs,
+                          parse_float=finite_float, parse_int=bounded_int,
                           parse_constant=lambda value: (_ for _ in ()).throw(TrustError('Non-finite JSON.')))
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise TrustError('Invalid UTF-8 JSON document.') from None
