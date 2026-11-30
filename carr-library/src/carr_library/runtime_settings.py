@@ -25,8 +25,8 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
 ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
-                     'supplied-whisper', 'kx47-openvoice'))
-SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice'))
+                     'supplied-whisper', 'kx47-openvoice', 'kx47-omnivoice'))
+SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice', 'kx47-omnivoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
 SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -103,13 +103,20 @@ class ReviewedEngine:
     manifest: LocalModelManifest
     files: int
     bytes: int
+    shared_runtime: LocalModelManifest | None = None
 
     def description(self):
         value = self.manifest
+        runtime = self.shared_runtime
+        details = (f'Shared runtime: {runtime.model_id}\nRuntime revision: {runtime.revision}\n'
+                   f'Runtime license: {runtime.license}\nRuntime manifest SHA-256: {runtime.manifest_sha256}\n'
+                   f'Runtime inventory files: {len(runtime.files)}\n'
+                   f'Declared speech languages: {len(runtime.settings["languages"])}\n'
+                   if runtime is not None else '')
         return (f'Engine: {value.engine}\nModel: {value.model_id}\nRevision: {value.revision}\n'
                 f'License: {value.license}\nManifest SHA-256: {value.manifest_sha256}\n'
                 f'Verified local files: {self.files}; bytes: {self.bytes}\n'
-                'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
+                + details + 'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
 
 
 class EngineProfileStore:
@@ -225,9 +232,14 @@ class EngineProfileStore:
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
             profile_parameters(manifest)
+        runtime = None
+        if manifest.engine == 'kx47-omnivoice':
+            from .audio.kx47_omnivoice import profile_parameters
+            runtime, *_ = profile_parameters(manifest, library_root=self.library_root, cancelled=cancelled,
+                                             verify_runtime=True)
         _cancel(cancelled)
         self._root()
-        return ReviewedEngine(manifest, report['files'], report['bytes'])
+        return ReviewedEngine(manifest, report['files'], report['bytes'], runtime)
 
     def register(self, manifest_path, *, name=None, expected_sha256=None, enabled=True, cancelled=lambda: False):
         if type(enabled) is not bool:
@@ -398,12 +410,16 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
     selected = [row for row in snapshot.profiles if row.enabled and row.engine in SPEECH_ENGINES]
     configured = {row.engine for row in selected}
     engines = list(base.engines.values())
-    engines.extend(_ProfileSpeechEngine(store, row) for row in selected if row.engine != 'kx47-openvoice')
+    engines.extend(_ProfileSpeechEngine(store, row) for row in selected
+                   if row.engine not in {'kx47-openvoice', 'kx47-omnivoice'})
     if 'kx47-openvoice' in configured:
         from .audio.kx47_named_voice import NamedOpenVoiceEngine
         carriers = VoiceRegistry(engines)
         engines.extend(NamedOpenVoiceEngine(store, row, carriers) for row in selected
                        if row.engine == 'kx47-openvoice')
+    if 'kx47-omnivoice' in configured:
+        from .audio.kx47_omnivoice import NamedOmniVoiceEngine
+        engines.extend(NamedOmniVoiceEngine(store, row) for row in selected if row.engine == 'kx47-omnivoice')
     notices = [row for row in base.notices if row.get('engine') not in configured]
     if snapshot.legacy:
         notices.append({'engine': 'local-profiles', 'available': False,
