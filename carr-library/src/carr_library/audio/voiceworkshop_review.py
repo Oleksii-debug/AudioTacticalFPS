@@ -430,11 +430,16 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
                 raise ValueError(f'Review row {index} has no usable language identifier.')
             clips[identifier] = _ReviewedClip(path, checksum, session, transcript, language, frames / rate)
         if checksum in seen_audio:
-            if seen_audio[checksum] != session:
+            prior_session, prior_transcript, prior_language = seen_audio[checksum]
+            if prior_session != session:
                 raise ValueError(f'Review row {index} duplicates a WAV file in a different session.')
+            # VoiceWorkshop retains the first exact WAV digest. Conflicting
+            # approved labels would otherwise make training depend on row order.
+            if prior_transcript != transcript or prior_language != language:
+                raise ValueError(f'Review row {index} duplicates a WAV with conflicting approved labels. Review both rows.')
             duplicates += 1
             continue
-        seen_audio[checksum] = session
+        seen_audio[checksum] = (session, transcript, language)
         counts = sessions.setdefault(session, [0, 0.0])
         counts[0] += 1
         counts[1] += frames / rate
