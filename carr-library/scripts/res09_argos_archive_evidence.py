@@ -23,6 +23,9 @@ MAX_UNPACKED = 4 * 1024**3
 MAX_FILES = 20000
 MAX_METADATA = 1024**2
 BLOCK = 1024**2
+WINDOWS_DEVICES = frozenset({'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} |
+                            {prefix + digit for prefix in ('COM', 'LPT')
+                             for digit in '123456789¹²³'})
 
 
 def unique(items):
@@ -47,11 +50,17 @@ def file_digest(stream, maximum):
 
 def archive_name(info):
     name = info.orig_filename
-    parts = name.rstrip('/').split('/')
+    parts = (name[:-1] if name.endswith('/') else name).split('/')
     if (not name or name.startswith('/') or '\\' in name or ':' in name
             or any(ord(char) < 32 or ord(char) == 127 for char in name)
             or any(part in ('', '.', '..') for part in parts)):
         raise ValueError('Unsafe archive member name.')
+    if any(part.endswith((' ', '.')) or any(char in '<>\"|?*' for char in part)
+           or part.split('.', 1)[0].rstrip(' ').upper() in WINDOWS_DEVICES
+           for part in parts):
+        raise ValueError('Unsafe Windows archive member name.')
+    if info.is_dir() and info.file_size:
+        raise ValueError('Archive directory contains unaccounted payload.')
     mode = stat.S_IFMT(info.external_attr >> 16)
     if mode not in (0, stat.S_IFREG, stat.S_IFDIR):
         raise ValueError('Non-regular archive member.')
@@ -90,7 +99,7 @@ def inspect_archive(path, direction, expected_sha256=None):
                 raise ValueError('Archive member count exceeds the evidence limit.')
             if sum(info.file_size for info in infos) > MAX_UNPACKED:
                 raise ValueError('Archive expanded size exceeds the evidence limit.')
-            files, explicit, prefixes = {}, set(), {}
+            files, directories, explicit, prefixes = {}, set(), set(), {}
             for info in infos:
                 name = archive_name(info)
                 key = str(name).casefold()
@@ -106,16 +115,18 @@ def inspect_archive(path, direction, expected_sha256=None):
                     previous = prefixes.setdefault(normalized, str(prefix))
                     if previous != str(prefix):
                         raise ValueError('Case-colliding archive hierarchy.')
-                if not info.is_dir():
+                if info.is_dir():
+                    directories.add(name)
+                else:
                     files[name] = info
-            if any(parent in files for name in files for parent in name.parents):
+            if any(parent in files for name in (*files, *directories) for parent in name.parents):
                 raise ValueError('Archive file also used as a directory.')
             metadata = [p for p in files if p.name == 'metadata.json' and len(p.parts) in (1, 2)]
             if len(metadata) != 1:
                 raise ValueError('Expected one package-root metadata.json.')
             root = metadata[0].parent
-            if any(not p.is_relative_to(root) for p in files):
-                raise ValueError('Archive contains files outside its package root.')
+            if any(not p.is_relative_to(root) for p in (*files, *directories)):
+                raise ValueError('Archive contains members outside its package root.')
             meta_info = files[metadata[0]]
             if meta_info.file_size > MAX_METADATA:
                 raise ValueError('Oversized package metadata.')
