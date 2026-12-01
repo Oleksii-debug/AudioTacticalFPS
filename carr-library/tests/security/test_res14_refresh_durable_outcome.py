@@ -3,12 +3,11 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import threading
 
 import pytest
 from carr_library.security import _files, refresh
 from carr_library.security.entitlements import ReviewRequired
-from test_res14_refresh_exclusion import NOW, make, settle
+from .test_res14_refresh_exclusion import NOW, make, settle
 
 
 def schedule(worker):
@@ -120,17 +119,17 @@ def test_cancel_after_durable_barrier_before_transport_restores_prior(tmp_path, 
 
 def test_killed_process_leaves_durable_uncertainty_not_just_os_lock(tmp_path):
     command = [sys.executable, '-c', '''
-import sys, time
+import runpy, sys, time
 from pathlib import Path
-from test_res14_refresh_exclusion import NOW, make
-worker, _, authority = make(Path(sys.argv[1]), [NOW])
+helpers = runpy.run_path(sys.argv[2])
+worker, _, authority = helpers['make'](Path(sys.argv[1]), [helpers['NOW']])
 def block():
     print('TRANSPORT_ENTERED', flush=True)
     time.sleep(20)
 authority.on_renew = block
 assert worker.tick(manual=True)
 worker._thread.join()
-''', str(tmp_path)]
+''', str(tmp_path), str(Path(__file__).with_name('test_res14_refresh_exclusion.py'))]
     env = os.environ.copy()
     paths = [str(Path(__file__).resolve().parent), str(Path(refresh.__file__).resolve().parents[2])]
     env['PYTHONPATH'] = os.pathsep.join(paths + [env.get('PYTHONPATH', '')])
@@ -155,7 +154,7 @@ worker._thread.join()
 
 
 # Reuse the real signed-state fixture, not a second signature protocol.
-from test_res14_signed_refresh_composition import (  # noqa: E402
+from .test_res14_signed_refresh_composition import (  # noqa: E402
     client, Authority, PROTECTED, REFERENCE, TERMS,
 )
 
