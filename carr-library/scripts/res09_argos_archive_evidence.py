@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only qualification evidence for the two RES-09 Argos candidates.
 
-No network, installation, extraction, inference, or distribution approval.
+No explicit network client, installation, extraction, inference, or distribution approval.
+Use a locally staged file; mapped/network-mounted volumes require OS-level review.
 This does not attest which weights a running LibreTranslate server has loaded.
 """
 import argparse
@@ -68,6 +69,10 @@ def inspect_archive(path, direction, expected_sha256=None):
     if expected_sha256 is not None and (len(expected_sha256) != 64 or
             any(char not in '0123456789abcdef' for char in expected_sha256)):
         raise ValueError('Expected SHA-256 must be lowercase hexadecimal.')
+    # Reject explicit network/UNC paths before touching the filesystem.
+    # The operating system still determines whether a mapped volume is local.
+    if os.fspath(path).startswith(('\\\\', '//')):
+        raise ValueError('Stage the archive on a local disk; UNC/network paths are not accepted.')
     path = Path(path)
     if path.is_symlink() or not path.is_file():
         raise ValueError('Supply a local regular archive file.')
