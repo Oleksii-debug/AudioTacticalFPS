@@ -2,6 +2,10 @@
 from math import ceil
 
 _UK = {
+    'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+    'Voice selection cancelled. Previous selection retained.': 'Вибір голосу скасовано. Попередній вибір збережено.',
+    'Wait for voice verification to finish or cancel these settings.': 'Дочекайтеся завершення перевірки голосу або скасуйте ці налаштування.',
+
     'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
     '{title}: could not start: {error}': '{title}: не вдалося розпочати: {error}',
     '{title}: result returned.': '{title}: отримано результат.',
@@ -13,6 +17,14 @@ _UK = {
     'Preparing and verifying original source file': 'Підготовка й перевірка оригінального файла джерела',
     'Saving verified quotation': 'Збереження перевіреної цитати',
     'Checking library folder before opening': 'Перевірка папки бібліотеки перед відкриттям',
+    'Choose an existing research-library data folder': 'Виберіть наявну папку даних дослідницької бібліотеки',
+    'Choose an existing research-library data folder containing library.sqlite.': 'Виберіть наявну папку даних дослідницької бібліотеки, що містить library.sqlite.',
+    'The current library folder changed. Choose the folder again.': 'Поточна папка бібліотеки змінилася. Виберіть папку ще раз.',
+    'The selected library folder or catalog changed. Choose the folder again.': 'Вибрана папка бібліотеки або каталог змінилися. Виберіть папку ще раз.',
+    'Library validation finished; opening was cancelled. Any completed schema upgrade was retained.': 'Перевірку бібліотеки завершено; відкриття скасовано. Виконані оновлення схеми збережено.',
+    'Opening the library folder was cancelled before validation.': 'Відкриття папки бібліотеки скасовано до перевірки.',
+    'Opened library folder: {path}': 'Відкрито папку бібліотеки: {path}',
+    'Library folder was not opened: {error}': 'Папку бібліотеки не відкрито: {error}',
     'Importing books': 'Імпортування книжок',
     'Saving original text': 'Збереження оригінального тексту',
     'Resuming import': 'Продовження імпорту',

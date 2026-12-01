@@ -138,6 +138,9 @@ class KeyboardManager:
             self.bindings = {}
             self._unmanaged = {}
             return
+        snapshot = getattr(self.frame, '_job_control_state', None)
+        if snapshot is not None:
+            snapshot.reconcile_menus(self.frame)
         known = {(plain_caption(menu), plain_caption(label)): identity
                  for identity, menu, label, _ in MAIN_COMMANDS}
         current = {}
@@ -274,8 +277,14 @@ class KeyboardManager:
 
             # A cached top index is not authoritative after native menu edits.
             # Reject detached commands, disabled ancestors and ambiguous IDs.
-            matches = [active for index in range(bar.GetMenuCount())
-                       for active in paths(bar.GetMenu(index), bar.IsEnabledTop(index))]
+            snapshot = getattr(self.frame, '_job_control_state', None)
+            matches = []
+            for index in range(bar.GetMenuCount()):
+                menu = bar.GetMenu(index)
+                enabled = bar.IsEnabledTop(index)
+                if snapshot is not None:
+                    enabled = enabled and snapshot.permits_menu(bar, menu)
+                matches.extend(paths(menu, enabled))
             return matches == [True]
         except RuntimeError:
             return False
