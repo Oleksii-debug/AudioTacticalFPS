@@ -97,3 +97,32 @@ def test_completed_step_is_retained_and_resumed_without_duplicate_mutation(bound
     assert resumed.status == 'complete' and resumed.completed == 2
     assert [row.id for row in app.workspaces()] == [workspace]
     assert resumed.results[0] == result.results[0]
+
+
+@pytest.mark.parametrize('command', ['pause', 'cancel'])
+def test_control_after_committed_mutation_retains_result_before_next_step(bounded_job, monkeypatch, command):
+    app, service, _, submit = bounded_job
+    identity = submit(100, list_after=True)
+    execute = service._execute
+    calls = []
+
+    def complete_then_stop(step, *args, **kwargs):
+        calls.append(step.tool)
+        result = execute(step, *args, **kwargs)
+        if step.tool == 'library.create':
+            getattr(service, command)(identity)
+        return result
+
+    monkeypatch.setattr(service, '_execute', complete_then_stop)
+    result = service.run(identity)
+    assert result.status == ('cancelled' if command == 'cancel' else 'paused')
+    assert result.completed == 1 and calls == ['library.create']
+    workspace = result.results[0]['workspace']
+    saved = service.store.load(identity)
+    assert [step['status'] for step in saved['steps']] == ['complete', 'pending']
+    assert [row.id for row in app.workspaces()] == [workspace]
+    resumed = service.resume(identity)
+    assert resumed.status == 'complete' and resumed.completed == 2
+    assert calls == ['library.create', 'library.list']
+    assert resumed.results[0] == result.results[0]
+    assert [row.id for row in app.workspaces()] == [workspace]

@@ -18,8 +18,16 @@ def seed(path):
 
 
 def child(code, *paths):
-    p = subprocess.run([sys.executable, '-c', code, *map(str, paths)],
-                       capture_output=True, text=True, timeout=20)
+    from carr_library.storage import revisions
+    source = Path(revisions.__file__).resolve()
+    prefix = ('import sys, pathlib\n'
+              'expected = pathlib.Path(sys.argv.pop(1))\n'
+              'sys.path.insert(0, str(expected.parents[2]))\n'
+              'from carr_library.storage import revisions\n'
+              'assert pathlib.Path(revisions.__file__).resolve() == expected\n')
+    p = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', prefix + code,
+                        str(source), *map(str, paths)],
+                       capture_output=True, text=True, encoding='utf-8', timeout=20)
     assert p.returncode == 73, (p.returncode, p.stdout, p.stderr)
 
 
