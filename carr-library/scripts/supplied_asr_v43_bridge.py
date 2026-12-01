@@ -15,6 +15,7 @@ import re
 import stat
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from threading import RLock
 from time import sleep
 from types import ModuleType
 
@@ -24,6 +25,7 @@ PREPARED_SHA256 = '992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 OUTPUT_FIELDS = ('output_mode', 'include_headers', *('output_' + name for name in FORMATS))
 MAX_RESULT_BYTES = 16 * 1024**2
+_CHECKPOINT_LOCK = RLock()
 
 
 def canonical(value):
@@ -78,25 +80,64 @@ def bounded_bytes(path, maximum):
     return raw
 
 
+def _checkpoint_parent(path):
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400
+            or path.resolve(strict=True) != path.absolute()):
+        raise ValueError('A transcription checkpoint needs its ordinary local parent.')
+    return info.st_dev, info.st_ino
+
+
+def _checkpoint_binding(path):
+    try:
+        info = regular(path)
+    except FileNotFoundError:
+        return None
+    return file_identity(info), info.st_ctime_ns
+
+
 def publish_json(path, value):
+    # Parallel supplied-worker callbacks must not race each other while a
+    # previous status is waiting for a Windows reader to release it.
+    with _CHECKPOINT_LOCK:
+        return _publish_json(path, value)
+
+
+def _publish_json(path, value):
     encoded = canonical(value)
-    with NamedTemporaryFile(dir=path.parent, prefix='.checkpoint-', delete=False) as stream:
-        stage = Path(stream.name)
-        try:
+    parent = _checkpoint_parent(path.parent)
+    previous = _checkpoint_binding(path)
+    stage = None
+    owned = None
+    published = False
+    try:
+        with NamedTemporaryFile(dir=path.parent, prefix='.checkpoint-', delete=False) as stream:
+            stage = Path(stream.name)
+            created = os.fstat(stream.fileno())
+            # Retain the identity of our own stage even if writing fails.
+            owned = created.st_dev, created.st_ino
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        except BaseException:
-            stream.close()
-            stage.unlink()
-            raise
-    try:
+            written = os.fstat(stream.fileno())
+        captured = _checkpoint_binding(stage)
+        if captured is None or captured[0] != file_identity(written):
+            raise ValueError('The staged transcription checkpoint changed after writing.')
         # A concurrent Windows progress reader can briefly hold the old file.
-        # Keep its snapshot intact and retry the same atomic replacement.
+        # Retry only while the original parent, stage and destination remain
+        # bound. Never overwrite another writer's checkpoint on a later retry.
         delays = iter((0.01, 0.02, 0.04, 0.08, 0.16, 0.32))
         while True:
+            if (_checkpoint_parent(path.parent) != parent
+                    or _checkpoint_binding(stage) != captured
+                    or bounded_bytes(stage, len(encoded)) != encoded
+                    or _checkpoint_binding(stage) != captured
+                    or _checkpoint_binding(path) != previous
+                    or _checkpoint_parent(path.parent) != parent):
+                raise ValueError('A transcription checkpoint changed before publication.')
             try:
                 os.replace(stage, path)
+                published = True
                 break
             except PermissionError as exc:
                 delay = next(delays, None)
@@ -104,7 +145,16 @@ def publish_json(path, value):
                     raise
                 sleep(delay)
     finally:
-        stage.unlink(missing_ok=True)
+        # Do not unlink a replacement stage or a path in a replaced parent.
+        # An abandoned foreign file is safer than deleting someone else's data.
+        if not published and stage is not None and owned is not None:
+            try:
+                if _checkpoint_parent(path.parent) == parent:
+                    info = regular(stage)
+                    if (info.st_dev, info.st_ino) == owned:
+                        stage.unlink()
+            except (OSError, ValueError):
+                pass
     return sha256(encoded).hexdigest()
 
 
