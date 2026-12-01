@@ -94,7 +94,7 @@ def scenario(monkeypatch):
         record(kind)
         return {'status': 'complete', 'parts': [{'id': A, 'accepted': True}]}
 
-    def publications(*args):
+    def publications(*args, **kwargs):
         record('publications')
         def rows():
             for i in range(3):
