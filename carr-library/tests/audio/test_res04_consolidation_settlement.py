@@ -157,3 +157,65 @@ def test_cancelled_verification_does_not_acknowledge(tmp_path, monkeypatch, rate
         consolidation.verify_receipt(tmp_path, receipt, cancelled=lambda: stopped)
     assert calls == ([] if boundary == 'initial' else ['receipt', 'first', 'second', 'output'][:
         ['receipt', 'first', 'second', 'output'].index(boundary)+1])
+
+
+def _reuse(tmp_path, monkeypatch, rate, *, boundary=None, target=None, mode=None):
+    receipt, assets, value = _project(tmp_path, rate, 1, 2)
+    binary = tmp_path / 'fixture-processor'
+    binary.write_bytes(b'Controlled processor identity; no native render on cache hit')
+    monkeypatch.setattr(consolidation.audio, 'trusted_ffmpeg', lambda path: path, raising=False)
+    monkeypatch.setattr(consolidation.audio, 'ffmpeg_identity', lambda *a, **k: value['processor'])
+    monkeypatch.setattr(consolidation, 'process_clip', lambda *a, **k: pytest.fail('Cache hit must not render'))
+    source = dict(zip(('receipt', 'first', 'second', 'output'), (receipt, *assets)))
+    original = {key: sha256_file(path) for key, path in source.items()}
+    sync = consolidation._sync_directory
+    stopped = False
+    calls = []
+    def sync_then_inject(path):
+        nonlocal stopped
+        sync(path)
+        calls.append('assets' if path == tmp_path/'assets' else 'root')
+        if calls[-1] == boundary:
+            if target is None:
+                stopped = True
+            else:
+                _mutate(source[target], mode)
+    monkeypatch.setattr(consolidation, '_sync_directory', sync_then_inject)
+    def run():
+        return consolidation.consolidate_clips(tmp_path, *(Clip(**row['clip']) for row in value['inputs']),
+            ffmpeg=binary, sample_rate=rate, cancelled=lambda: stopped)
+    return run, source, original, calls, receipt
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('boundary', ['assets', 'root'])
+def test_cancelled_directory_settlement_cannot_acknowledge(tmp_path, monkeypatch, rate, boundary):
+    run, source, original, calls, receipt = _reuse(tmp_path, monkeypatch, rate, boundary=boundary)
+    with pytest.raises(RenderCancelled):
+        run()
+    assert calls == (['assets'] if boundary == 'assets' else ['assets', 'root'])
+    assert {key: sha256_file(path) for key,path in source.items()} == original
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='External mutation fault injection is POSIX-specific')
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('boundary', ['assets', 'root'])
+@pytest.mark.parametrize('target', ['receipt', 'first', 'second', 'output'])
+@pytest.mark.parametrize('mode', ['rewrite', 'replace'])
+def test_reuse_rejects_audio_changed_during_directory_settlement(tmp_path, monkeypatch, rate, boundary, target, mode):
+    run, source, original, calls, receipt = _reuse(tmp_path, monkeypatch, rate, boundary=boundary, target=target, mode=mode)
+    with pytest.raises((ValueError, RuntimeError, OSError)):
+        run()
+    assert calls == ['assets', 'root']
+    assert sha256_file(source[target]) != original[target]
+    assert all(sha256_file(path) == original[key] for key,path in source.items() if key != target)
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+def test_unchanged_reuse_is_inert_and_preserves_receipt(tmp_path, monkeypatch, rate):
+    run, source, original, calls, receipt = _reuse(tmp_path, monkeypatch, rate)
+    value = run()
+    assert value['reused'] is True and value['receipt'] == receipt.name
+    assert value['clip'].asset == source['output'].name
+    assert calls == ['assets', 'root']
+    assert {key: sha256_file(path) for key,path in source.items()} == original
