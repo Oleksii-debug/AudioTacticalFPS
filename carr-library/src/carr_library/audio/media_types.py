@@ -284,12 +284,26 @@ def validate_control(value, job_id):
     return value
 
 
-def output_name(row):
+def _legacy_output_name(row):
     # Index is always included, so equal source basenames cannot collide. The
     # source name is display provenance, never directory authority.
     name = row['name'].rsplit('.', 1)[0]
     name = re.sub(r'[\\/:<>"|?*\x00-\x1f\x7f]', '_', name).strip(' .')[:70] or 'audio'
     return f"{row['index']:06d}-{name}.{row['preset']['format']}"
+
+
+def output_name(row):
+    # Keep historical names unchanged when they fit a portable component.
+    stem, dot, extension = _legacy_output_name(row).rpartition('.')
+    suffix = dot + extension
+    budget = 255 - len(suffix.encode('utf-8'))
+    return stem.encode('utf-8')[:budget].decode('utf-8', errors='ignore') + suffix
+
+
+def output_names(row):
+    # Legacy receipts may reference the exact old name on Windows. Do not
+    # infer aliases from arbitrary paths or rewrite previously verified bytes.
+    return (output_name(row), _legacy_output_name(row))
 
 
 def validate_receipt(value, definition, row):
@@ -312,7 +326,7 @@ def validate_receipt(value, definition, row):
         raise ValueError('A media result exceeds its receipt allowance.')
     output = value['output']
     if (type(output) is not dict or set(output) != {'path', 'bytes', 'sha256', 'codec', 'sample_rate',
-            'channels', 'pcm_bits', 'decoded_frames'} or output['path'] != output_name(row)):
+            'channels', 'pcm_bits', 'decoded_frames'} or output['path'] not in output_names(row)):
         raise ValueError('Unsupported verified media output.')
     integer(output['bytes'], 'Output bytes', 1, definition['allowance']['disk_bytes'])
     checksum(output['sha256'])
