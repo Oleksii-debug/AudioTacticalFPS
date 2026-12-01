@@ -41,7 +41,7 @@ def _text(value, label, *, limit=512):
 
 def _timestamp(value):
     if not isinstance(value, str) or not re.fullmatch(
-            r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z', value):
+            r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z', value):
         raise ValueError('Invalid reading-state timestamp.')
     try:
         datetime.strptime(value, '%Y-%m-%dT%H:%M:%S.%fZ')
@@ -189,14 +189,15 @@ def _encode(positions, bookmarks, *, workspace=None):
     return text
 
 
-def _decode_bytes(raw):
+def _decode_bytes(raw, *, cancelled=lambda: False):
+    _check_cancelled(cancelled)
     if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES:
         raise ValueError('Reading-state file is empty or exceeds its size limit.')
     try:
         text = raw.decode('utf-8')
     except UnicodeError as exc:
         raise ValueError('Reading state must be valid UTF-8. The existing file was kept.') from exc
-    return _decode(text)
+    return _decode(text, cancelled=cancelled)
 
 
 def snapshot_locations(raw):
@@ -296,11 +297,13 @@ class ReadingState:
         positions, bookmarks, _ = _decode_bytes(raw)
         return positions, bookmarks, identity, raw
 
-    def _read(self):
+    def _read(self, *, cancelled=lambda: False):
+        _check_cancelled(cancelled)
         raw, identity = self._snapshot()
+        _check_cancelled(cancelled)
         if raw is None:
             return {}, {}, None
-        positions, bookmarks, _ = _decode_bytes(raw)
+        positions, bookmarks, _ = _decode_bytes(raw, cancelled=cancelled)
         return positions, bookmarks, identity
 
     def _publish(self, positions, bookmarks, previous, *, cancelled=lambda: False):
@@ -346,7 +349,7 @@ class ReadingState:
         if type(location) is not ReadingLocation:
             raise ValueError('A validated reading location is required.')
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             _check_cancelled(cancelled)
             key = location.workspace, location.edition
             if key in positions and positions[key][0] == location:
@@ -369,7 +372,7 @@ class ReadingState:
         bookmark = Bookmark(uuid4().hex, _text(label, 'bookmark name', limit=200).strip(),
                             location, stamp, stamp)
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             bookmarks[bookmark.id] = bookmark
             self._publish(positions, bookmarks, previous, cancelled=cancelled)
         return bookmark
@@ -387,7 +390,7 @@ class ReadingState:
         _check_cancelled(cancelled)
         label = _text(label, 'bookmark name', limit=200).strip()
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             item = self._selected(bookmarks, workspace, edition, bookmark_id)
             updated = Bookmark(item.id, label, item.location, item.created_at,
                                max(item.updated_at, _now()))
@@ -398,7 +401,7 @@ class ReadingState:
     def delete_bookmark(self, workspace, edition, bookmark_id, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             item = self._selected(bookmarks, workspace, edition, bookmark_id)
             del bookmarks[item.id]
             self._publish(positions, bookmarks, previous, cancelled=cancelled)
@@ -432,7 +435,7 @@ class ReadingState:
             validate_location(location)
         _check_cancelled(cancelled)
         with exclusive_writer(self.root):
-            positions, bookmarks, previous = self._read()
+            positions, bookmarks, previous = self._read(cancelled=cancelled)
             _check_cancelled(cancelled)
             added = 0
             for key, row in incoming_positions.items():
