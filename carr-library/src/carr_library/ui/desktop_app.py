@@ -608,8 +608,12 @@ class DesktopFrame(WorkspaceFrame):
             self.report(keyboard.load_notice)
 
     def set_interface_language(self, language):
-        from .menu_localization import apply_menu_language
-        apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
+        from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
+        if language not in UI_LANGUAGES:
+            raise ValueError('Choose English or Ukrainian for the desktop interface.')
+        labels = refresh_menu_labels(self.menu_bar, self._canonical_menu_labels)
+        apply_menu_language(self.menu_bar, self.keyboard_commands, labels, language)
+        self._canonical_menu_labels = labels
         self.ui_language = language
         self.apply_workspace_language()
         self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
