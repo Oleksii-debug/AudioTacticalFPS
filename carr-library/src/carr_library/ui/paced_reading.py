@@ -112,11 +112,22 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             if not self.alive:
                 return
             playing = self.model is not None and self.model.state == 'playing'
-            self.buttons['start'].Enable(not playing and not self.invalid)
-            self.buttons['pause'].Enable(playing)
-            for key in ('previous', 'next'):
-                self.buttons[key].Enable(not self.invalid)
-            self.buttons['stop'].Enable(self.model is not None)
+            enabled = {'start': not playing and not self.invalid, 'pause': playing,
+                       'previous': not self.invalid, 'next': not self.invalid,
+                       'stop': self.model is not None}
+            # Enable the destination and move focus before disabling its old
+            # owner. Never steal focus from the source preview or settings.
+            lost_focus = any(not value and self.buttons[key].HasFocus()
+                             for key, value in enabled.items())
+            for key, value in enabled.items():
+                if value:
+                    self.buttons[key].Enable(True)
+            if lost_focus:
+                destination = 'pause' if playing else 'start' if enabled['start'] else 'close'
+                self.buttons[destination].SetFocus()
+            for key, value in enabled.items():
+                if not value:
+                    self.buttons[key].Enable(False)
 
         def _model(self):
             self._check()
@@ -149,6 +160,8 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self.model.pause()
             if self.timer is not None:
                 self.timer.Stop()
+            if self.invalid:
+                self.preview.ChangeValue('Reopen paced reading for the current source.')
             self.report(error)
             self._controls()
 
@@ -157,7 +170,8 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 return
             try:
                 self._show(self._model().play(monotonic()))
-                self.timer.Start(25)
+                if not self.timer.Start(25):
+                    raise RuntimeError('The pacing timer could not start. Press Start to retry.')
             except (OSError, ValueError, RuntimeError) as exc:
                 self._error(exc)
 
@@ -206,12 +220,14 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             if self.model is not None:
                 self.model.stop()
             self.model = None
+            self.preview.ChangeValue('Press Start or Next.')
             try:
                 self._check()
                 restore_selection()
                 self.report('Stopped and rewound; the earlier reader selection is restored.')
             except (OSError, ValueError, RuntimeError) as exc:
                 self.invalid = True
+                self.preview.ChangeValue('Reopen paced reading for the current source.')
                 self.report(exc)
             self._controls()
 
