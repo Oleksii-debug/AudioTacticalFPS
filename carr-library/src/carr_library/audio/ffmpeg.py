@@ -518,7 +518,11 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
             'loudness_range_lu': finite('input_lra'), 'measurement': 'FFmpeg loudnorm input measurements'}
 
 
-def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda: False):
+def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):
+    if type(gain_db) not in (int, float) or not -6 <= gain_db <= 0:
+        raise ValueError('Listening-copy gain must be between -6 and 0 dB.')
+    if gain_db and format in ('flac', 'aiff'):
+        raise ValueError('Lossless exports must preserve the PCM programme.')
     source, output = Path(source).absolute(), _destination(output)
     identities = [(source, file_identity(regular_file(source)))]
     wav_info(source)
@@ -534,6 +538,8 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda
         identities.append((metadata, file_identity(regular_file(metadata))))
         args += ['-protocol_whitelist', 'file', '-f', 'ffmetadata', '-i', str(Path(metadata).absolute()), '-map_metadata', '1', '-map_chapters', '1']
     args += ['-map', '0:a:0', '-c:a', codec]
+    if gain_db:
+        args += ['-af', f'volume={gain_db:.8f}dB']
     if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
         args += ['-b:a', '192k']
     if format == 'wma':
