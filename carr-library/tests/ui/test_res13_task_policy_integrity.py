@@ -26,7 +26,7 @@ def source():
     ui_tree = ast.parse(ui.read_text(encoding='utf-8'))
     run([node for node in ui_tree.body if getattr(node, 'name', None) in
          {'policy_fields', 'policy_from_fields'}], ui)
-    for cls, methods in [('OperationsController', {'_display', '_job'}),
+    for cls, methods in [('OperationsController', {'_display', '_job', 'save', 'control'}),
                          ('OperationsDialog', {'render_controls', 'render'})]:
         node = next(n for n in ast.walk(ui_tree) if isinstance(n, ast.ClassDef) and n.name == cls)
         wrapper = ast.parse(f'class {cls}:\n    pass\n').body[0]
@@ -182,3 +182,79 @@ def test_focus_never_moves_to_closing_or_stale_dialog(source, focus, current, cl
     d.render(focus=focus)
     assert d.status.focused == int(focus and current and not closing)
     assert len(deferred) == int(closing and not busy)
+
+
+
+def action_view(source, fault):
+    view = source.OperationsController()
+    old = source.ResourceLimits(cpu_slots=1)
+    chosen = source.ResourceLimits(cpu_slots=2)
+    row = NS(key='asr:abc', kind='asr', id='abc', workspace='work', controls=('pause','cancel'))
+    view.jobs = (row,); view.policy = old
+    view.snapshot = {'previous': True}; view.status = 'previous'
+    configured, requests = [], []
+    receipt = {'requested': True, 'acknowledged': False}
+    def control(*args, **kwargs):
+        requests.append((args, kwargs)); return receipt
+    view.cancelled = lambda: False
+    view._pair = lambda: (NS(configure=configured.append), NS(control=control))
+    def load():
+        if fault == 'raises': raise InterruptedError('PRIVATE')
+        if fault == 'none': return None
+        if fault == 'list': return ['invalid']
+        value = {'jobs': (), 'resources': {'limits': chosen.to_dict(), 'leases': []}}
+        if fault == 'missing_jobs': del value['jobs']
+        elif fault == 'null_jobs': value['jobs'] = None
+        elif fault == 'missing_resources': del value['resources']
+        elif fault == 'invalid_limits': value['resources']['limits']['cpu_slots'] = 0
+        elif fault == 'missing_leases': del value['resources']['leases']
+        elif fault == 'null_leases': value['resources']['leases'] = None
+        return value
+    view._load = load
+    def run(title, work, done):
+        done(work()); return True
+    view._job = run
+    return view, chosen, configured, requests, receipt
+
+
+@pytest.mark.parametrize('fault', ['raises','none','list','missing_jobs','null_jobs','missing_resources',
+                                  'invalid_limits','missing_leases','null_leases','valid'])
+def test_durable_policy_save_is_not_misreported_by_optional_refresh(source, fault):
+    view, chosen, configured, requests, receipt = action_view(source, fault)
+    old_jobs = view.jobs
+    assert view.save(chosen)
+    assert configured == [chosen] and not requests and view.policy == chosen
+    assert view.status.startswith('Resource allowances saved.')
+    if fault == 'valid':
+        assert view.jobs == () and view.snapshot['limits'] == chosen.to_dict()
+    else:
+        assert view.jobs is old_jobs and view.snapshot is None
+        assert 'Refresh was not completed' in view.status and 'PRIVATE' not in view.status
+
+
+@pytest.mark.parametrize('action', ['pause','cancel'])
+@pytest.mark.parametrize('fault', ['raises','none','list','missing_jobs','null_jobs','missing_resources',
+                                  'invalid_limits','missing_leases','null_leases','valid'])
+def test_admitted_control_is_not_misreported_by_optional_refresh(source, action, fault):
+    view, chosen, configured, requests, receipt = action_view(source, fault)
+    before = view.jobs, view.policy, view.snapshot
+    assert view.control('asr:abc', action)
+    assert not configured and len(requests) == 1
+    assert requests[0][0] == ('asr','abc',action)
+    assert requests[0][1]['workspace'] == 'work'
+    assert view.status.startswith(action.capitalize()+' requested.')
+    assert 'when it stops' in view.status and 'PRIVATE' not in view.status
+    if fault == 'valid':
+        assert view.jobs == () and view.policy == chosen
+    else:
+        assert all(a is b for a,b in zip(before, (view.jobs, view.policy, view.snapshot)))
+
+
+@pytest.mark.parametrize('action', ['pause','cancel'])
+@pytest.mark.parametrize('requested', [False,None,1,'true'])
+def test_missing_control_admission_is_not_reported_as_requested(source, action, requested):
+    view, chosen, configured, requests, receipt = action_view(source, 'valid')
+    receipt['requested'] = requested
+    with pytest.raises(ValueError):
+        view.control('asr:abc', action)
+    assert len(requests) == 1 and view.status == 'previous'
