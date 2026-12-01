@@ -183,3 +183,83 @@ def test_semantic_review_forwards_stop_and_retains_originals(toolkit, tmp_path, 
         call()
     assert recording.read_bytes() == original and sha256(source.read_bytes()).hexdigest() == checksum
     assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('compression', [ZIP_STORED, ZIP_DEFLATED])
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+def test_exact_receipt_refuses_valid_but_substituted_profile(toolkit, tmp_path, monkeypatch, action, compression):
+    root, recording, python = toolkit
+    source = tmp_path / 'selected.npz'
+    checksum = profile(source, compression=compression, schema=1)
+    original = recording.read_bytes()
+    output = tmp_path / ('out.npz' if action == 'enroll' else 'out.wav')
+    if action == 'transfer':
+        check = adapter._check_profile
+        def substitute(path, **kwargs):
+            check(path, **kwargs)
+            profile(path, compression=compression, schema=2)
+        monkeypatch.setattr(adapter, '_check_profile', substitute)
+        monkeypatch.setattr(adapter, '_capture_models', lambda *a, **k: pytest.fail('Substituted profile reached model copy'))
+        call = lambda: adapter.transfer_voice_profile(root, recording, source, output, python=python,
+                                                      expected_profile_sha256=checksum)
+    else:
+        monkeypatch.setattr(adapter, 'run_engine', lambda *a, output, **k: profile(output, compression=compression))
+        digest = adapter.digest_file
+        def substitute(path, **kwargs):
+            result = digest(path, **kwargs)
+            if Path(path).name == 'result.npz':
+                profile(path, compression=compression, schema=2)
+            return result
+        monkeypatch.setattr(adapter, 'digest_file', substitute)
+        call = lambda: adapter.create_voice_profile(root, [recording], output, python=python)
+    with pytest.raises(ValueError, match='changed before admission'):
+        call()
+    assert recording.read_bytes() == original and sha256(source.read_bytes()).hexdigest() == checksum
+    assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('count', [1, 2, 8])
+@pytest.mark.parametrize('channels,width', [(1, 2), (2, 1)])
+def test_multi_reference_staging_preserves_order_and_exact_pcm(toolkit, tmp_path, monkeypatch, count, channels, width):
+    root, _, python = toolkit
+    recordings = []
+    for index in range(count):
+        path = tmp_path / f'reference-{index}.wav'
+        with wave.open(str(path), 'wb') as stream:
+            stream.setparams((channels, width, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(bytes([128 + index, 127 - index]) * (12000 * channels * width // 2))
+        recordings.append(path)
+    original = [path.read_bytes() for path in recordings]
+    seen = []
+    def worker(command, *, output, **kwargs):
+        # Last arguments are precisely the private staged recordings, in order.
+        seen.extend(Path(path).read_bytes() for path in command[-count:])
+        profile(output)
+    monkeypatch.setattr(adapter, 'run_engine', worker)
+    output = tmp_path / 'enrolled.npz'
+    result = adapter.create_voice_profile(root, recordings, output, python=python)
+    assert seen == original
+    assert result['inputs_sha256'] == [sha256(data).hexdigest() for data in original]
+    assert [path.read_bytes() for path in recordings] == original
+    openvoice_npz.check_embedding(output, result['sha256'])
+    assert not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('duplicate_at', [1, 2, 7])
+def test_duplicate_recording_bytes_never_reach_model_copy(toolkit, tmp_path, monkeypatch, duplicate_at):
+    root, recording, python = toolkit
+    recordings = [recording]
+    for index in range(1, duplicate_at + 1):
+        path = tmp_path / f'reference-{index}.wav'
+        if index == duplicate_at:
+            path.write_bytes(recording.read_bytes())
+        else:
+            with wave.open(str(path), 'wb') as stream:
+                stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+                stream.writeframes(pack('<h', index) * 12000)
+        recordings.append(path)
+    monkeypatch.setattr(adapter, '_capture_models', lambda *a, **k: pytest.fail('Duplicate recording reached model copy'))
+    output = tmp_path / 'out.npz'
+    with pytest.raises(ValueError, match='duplicate recording bytes'):
+        adapter.create_voice_profile(root, recordings, output, python=python)
+    assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
