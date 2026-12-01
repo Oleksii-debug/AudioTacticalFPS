@@ -129,3 +129,47 @@ def test_clean_catalog_pending_roundtrip(library, tmp_path):
         path = target / backup.ORIGINALS / entry['filename']
         assert sha256(path.read_bytes()).hexdigest() == entry['sha256']
     assert sha256((target / backup.DATABASE).read_bytes()).hexdigest() == manifest['database']['sha256']
+
+
+@pytest.mark.parametrize('kind', ['flip', 'truncate', 'append', 'extra-file', 'extra-root', 'missing', 'stop'])
+def test_restore_refuses_pending_tree_drift(library, tmp_path, monkeypatch, kind):
+    app, workspace = library
+    source = tmp_path / 'queued.txt'
+    raw = 'Український незавершений імпорт.'.encode('utf-8')
+    source.write_bytes(raw)
+    app.plan_import_batch(workspace, [source])
+    archive, target = tmp_path / 'archive', tmp_path / 'restored'
+    digest = backup.create_backup(app, archive)
+    real = backup.publish_tree
+    injected = []
+
+    def corrupt(incoming, destination, **kwargs):
+        real(incoming, destination, **kwargs)
+        if destination != target / 'import-batches':
+            return
+        batch = next(destination.glob('*.json'))
+        if kind == 'extra-file':
+            (destination / ('a' * 32 + '.json')).write_bytes(b'{}')
+        elif kind == 'extra-root':
+            # No request records in a queued-only fixture is a valid absence.
+            root = target / 'import-requests'
+            if root.exists():
+                (root / ('b' * 32 + '.json')).write_bytes(b'{}')
+            else:
+                root.mkdir()
+        elif kind == 'missing':
+            batch.unlink()
+        elif kind != 'stop':
+            damage(batch, kind)
+        injected.append(batch)
+
+    monkeypatch.setattr(backup, 'publish_tree', corrupt)
+    expected = InterruptedError if kind == 'stop' else ValueError
+    with pytest.raises(expected):
+        backup.restore_backup(archive, target, digest,
+                              cancelled=lambda: kind == 'stop' and bool(injected))
+    assert injected and source.read_bytes() == raw
+    assert (target / backup.INCOMPLETE).exists()
+    assert sha256((archive / backup.MANIFEST).read_bytes()).hexdigest() == digest
+    with pytest.raises(ValueError, match='incomplete'):
+        LibraryApp(target)
