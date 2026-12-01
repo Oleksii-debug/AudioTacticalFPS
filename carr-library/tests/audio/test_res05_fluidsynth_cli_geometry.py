@@ -31,7 +31,7 @@ def test_fluidsynth_cli_requires_full_requested_pcm(tmp_path, monkeypatch, rate,
     conversions = []
     def run(command, **kwargs):
         if '--version' in command:
-            return b'FluidSynth runtime version 2.4.4'
+            return b'FluidSynth runtime version 2.4.4\nFluidSynth executable version 2.4.4\n'
         if '-F' in command:
             raw = Path(command[command.index('-F')+1])
             if case == 'bad_header':
@@ -76,7 +76,7 @@ def test_cli_cancelled_after_worker_returns_does_not_convert(tmp_path, monkeypat
     def run(command, **kwargs):
         nonlocal cancelled
         if '--version' in command:
-            return b'FluidSynth runtime version 2.4.4'
+            return b'FluidSynth runtime version 2.4.4\nFluidSynth executable version 2.4.4\n'
         if '-F' in command:
             fixture_wave(Path(command[command.index('-F')+1]), rate, rate)
             cancelled = True
