@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `5580be9dbb109e3850e1b26705938471392c3f88` (cue preflight, native lock validation and prior integrated boundaries). Initial tested source: `c30df914a03d97a3c354f9f86eaf3565e65f3349`. Попередній PE/OCR/backup source: `12fe5f3c0a975e392fc3151da53824d01bc51b2e`. Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний кандидат source+test SHA: `ae4314ab07a2d189c44696264d79c99680bb5848`, product tree `77f26b6fb8c5364b7edb5b4ff5a3e6b95530c323` (цільовий MP3 receipt CI ще не завершено на момент цього запису). Попередній фактично перевірений source `2b620c25925670caa906abcef3497f0ae66ce757`, product tree `29da9d74f76b23fc8392b1b0fdeb026d6ddb2ce0`. Історичний source: `5580be9dbb109e3850e1b26705938471392c3f88` (cue preflight, native lock validation and prior integrated boundaries). Initial tested source: `c30df914a03d97a3c354f9f86eaf3565e65f3349`. Попередній PE/OCR/backup source: `12fe5f3c0a975e392fc3151da53824d01bc51b2e`. Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Попередній product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (історичне кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,6 +10,46 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
+
+
+## Цикл 2026-12-01 — аудит часткового повного CI та узгодження тестових контрактів
+
+Робочий HEAD `cd79a68cb738df8bef50d9c039be424cb25c9f7f` (повторно звірено compare, identical), інтеграційний parent #837 `e2eebd22615c6a89b1ddf8a31b15a39e3df354e0` (нащадок актуального #828 `2baec13e4a822dabde50d2efd626708abbdabe72`). Новий source `2b620c25925670caa906abcef3497f0ae66ce757`. Змінено тільки два тестові файли, без послаблення виробничих перевірок. #99 merged; #152/#173/#199–202 open. Сім стартових документів отримані, повний повторний детальний перегляд не завершено. Реєстр WORK_STATUS_UK прочитано. Прямий Git DNS exit 128; GitHub API працює.
+
+### Частковий фактичний результат [46749455555](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749455555)
+
+Діагностичний SHA `38e332ae02ee9993663097cb1e2181aaa17f6202`, source `c30df914a03d97a3c354f9f86eaf3565e65f3349`. Підрахунок із рядків junit_passed/failed/skipped/pytest_exit у п'яти завершених job logs, а не перенесення PASS на новий SHA. 435/1042 файлів, 15385 PASS, 153 FAIL/ERROR, 9 SKIP. 6 jobs виконуються, 1 queued. Решта 607 файлів ще не має перевіреного підсумку.
+
+| Shard / job | PASS | FAIL/ERROR | SKIP | Files |
+|---|---:|---:|---:|---:|
+| 0 / 143008219053 | 2712 | 54 | 3 | 87 |
+| 2 / 143008219265 | 2573 | 16 | 2 | 87 |
+| 3 / 143008218419 | 3932 | 20 | 1 | 87 |
+| 4 / 143008219092 | 3873 | 22 | 3 | 87 |
+| 7 / 143008219042 | 2295 | 41 | 0 | 87 |
+
+Пріоритетні групи: 29 native Windows vault failures на Linux (не доказ дефекту Windows vault); 45 standard installer failures (invalid installation target / native package identity), 5 uv wheelhouse failures (trusted executable missing), 9 KX-47 symlink fixture failures, 3 retained-source search cancellation spy failures, 12 OCR identity fixture type errors, 9 spelling optional-component failures. Інші помилки не класифікуються автоматично як fixture-only. Cue admission 2 failures already covered by #828 corrected 473 PASS on Linux/Windows; #837 already contains updated backup crash fixture and recovery boundaries. Усі історичні FAIL зберігаються; підтвердити повторним тестуванням актуального source.
+
+### Патчі тестів
+
+- `tests/e2e/test_retained_source_search_integrity.py`: три spies передають обов'язковий keyword `cancelled` та інші аргументи оригінальному resolve. Додано перевірку callable. Не змінено asserts cache, selection retention, deadline, authorization, exact quote. Коміт `1ba9b106e2f6ef9d551f5563039f6f83b608d99f`. Повторне виконання NOT_RUN на момент публікації.
+- `tests/audio/test_kx47_voice_profile.py`: у synthetic peer tests обрано canonical existing Python executable через Path.resolve(strict=True); production rejection of linked runtime assets unchanged. Коміт `2b620c25925670caa906abcef3497f0ae66ce757`. Повторне виконання NOT_RUN на момент публікації.
+- Підтверджено focused historical CI [46749208235](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749208235): Linux 1922 PASS, 2 SKIP; Windows 154 PASS, 2 SKIP (strict FAIL); 15 academic and 38 production/CLI routes PASS on c30df91, not new source. Exact pinned MP3 144/432 PASS, 288 FAIL remains OPEN. Earlier #828 correction and native isolation preserved below.
+
+Усі 18 напрямів OPEN. Нова мовна кваліфікація, реальний професійний клон, слухова оцінка, інтерактивне Windows/NVDA, цифровий підпис/відкат NOT_RUN. Немає фінального build/install/merge. Наступні незалежні дії: exact-source fixture CI; platform-aware remaining full suite with explicit mandatory Windows/optional components; review separately pinned MP3 runtime correction without altering source PCM.
+
+
+### Фактичні результати та продовження цього циклу
+
+**DONE — #838**, нащадок #837, робоча гілка `resonance/res15-shard-contracts-e2eebd2`. Повне порівняння нетрункованих дерев parent e2eebd2 та e3946955: 2069 записів в обох, 2066 незмінних, два тестові файли й єдина матриця змінені, нуль вилучень і сторонніх змін. #837 успадковує #828 (ahead 3, behind 0); не створено дубліката recovery. #822 вже наявний: ordered token equality в `_matching_ocr_blocks`, test blob e4d1825ff04db16153ca9c1f62022b8d48dd2b8e ідентичний donor b31d22d.
+
+**CI [46753649437](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46753649437) SUCCESS**, diagnostic b19f9cbd123507c30856d58ee042dfb71b8747fd, parent 2b620c25925670caa906abcef3497f0ae66ce757, product tree 29da9d74f76b23fc8392b1b0fdeb026d6ddb2ce0. 5/5 strict suites, 39 PASS, 0 FAIL, 0 SKIP: KX47 13, retained source 11, academic 6+4, research 5. Попередні 9+3 failures не відтворюються після двох fixture patches. Synthetic toolkit child, file/WAV contracts, not actual professional clone. [Artifact 15545350136](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46753649437/artifacts/15545350136), GitHub-reported digest sha256:dd50f2bebbf2e3ed8d4a424f78b15f241433618289cde6340c0da1c5707b79de.
+
+**CI [46754162438](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46754162438) FAILURE**, diagnostic 39a8889908da5288f3a576c9afe60b88d713d85a, identical product parent 2b620c2 asserted. 11 suites, 10 strict PASS, 1 strict FAIL. 610 PASS, 1 FAIL, 0 SKIP: OCR boundaries 387; audio CLI 6; export receipt 10 PASS / 1 FAIL; production 32; job integrity 26; backup metadata 4; project backup 28; pending integration 16; crash backup 5; library backup 42; reading-state backup 54. Both synthetic application routes (15 document/academic/research + 38 production/CLI) now PASS on 2b620c2. The seven recovery files yield 175 PASS. Neither route proves NVDA, actual cloning or language quality. [Artifact 15544821686](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46754162438/artifacts/15544821686), GitHub-reported digest sha256:96701e4c268a0c80d8d3cdb70b7ba8531c1aa0ca5e545828140912959a57aeb9. Combined two nonoverlapping runs: 649 PASS, 1 FAIL, 0 SKIP, 16 files.
+
+**MP3 book receipt failure reproduced and localized**: `tests/audio/test_res03_export_receipt_identity.py::test_source_reuse_and_saved_completion[2-mp3]`, `book_export.py:62`, `production._verified_output` requires `measurement_artifact`, `encoded_measurements`, `encoded_peak_guard`; old fixture wrote placeholder bytes and omitted these fields. Commit ae4314ab07a2d189c44696264d79c99680bb5848 uses actual `encode_peak_guard` on synthetic WAV to produce MP3 and exact receipt, adds four independent negative cases (missing measurement, wrong hash, missing guard, wrong decision). Production verification untouched. [Targeted CI 46754802644](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46754802644), diagnostic 580237e883d40066247f9bb0c4d76e5c6b6a0895, NOT_RUN final results at this record, no claim of fix verified. Separate from pinned FFmpeg 9.1 +529 decoded frame defect, which remains FAIL (288/432 cases).
+
+Commands (carr-library): `python scripts/ci_check.py --jobs 2 tests/e2e/test_retained_source_search_integrity.py tests/audio/test_kx47_voice_profile.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py`; `python scripts/ci_check.py --jobs 3 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/test_res10_ocr_word_boundaries.py tests/audio/test_res03_export_receipt_identity.py`; `python scripts/ci_check.py --jobs 3 tests/audio/test_res12_backup_metadata_admission.py tests/audio/test_project_backup.py tests/audio/test_job_integrity.py tests/storage/test_library_backup.py tests/storage/test_library_backup_reading_state.py tests/storage/test_backup_pending_integration.py tests/storage/test_crash_backup.py`; targeted rerun `python scripts/ci_check.py --jobs 2 tests/audio/test_res03_export_receipt_identity.py`. No local complete source checkout; logs in GitHub Actions. All 18 release gates remain OPEN.
 
 
 ## Цикл 2026-12-01 — межі скасування, literal Markdown, cue lock, citation timeout і реальна кваліфікація FFmpeg 9.1

@@ -4,6 +4,7 @@ from dataclasses import replace
 from hashlib import sha256
 import copy
 import json
+import os
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -16,6 +17,7 @@ from carr_library.audio.book_audio import BookAudioService
 from carr_library.audio.book_plan import encode
 from carr_library.audio.models import digest
 from carr_library.audio.production import plan_narration
+from carr_library.audio.peak_guard import encode_peak_guard
 
 
 RUN = 'a' * 64
@@ -57,6 +59,7 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
     if fmt != 'wav':
         names.append('master.' + fmt)
     files = []
+    measurements = guard = None
     frames = project.sample_rate // 10
     for name in names:
         path = source / name
@@ -64,8 +67,14 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
             with wave.open(str(path), 'wb') as stream:
                 stream.setparams((1, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
                 stream.writeframes(b'\x00\x00' * frames)
+        elif name == 'master.mp3':
+            ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
+            if not ffmpeg.is_file():
+                pytest.skip('Requires an installed FFmpeg executable for the measured MP3 receipt')
+            measurements, guard = encode_peak_guard(source / 'master.wav', path,
+                                                    ffmpeg=ffmpeg, format='mp3')
         else:
-            # Receipt-level fixture only; codec and subtitle quality are not asserted.
+            # Receipt-level fixture only; subtitle quality is not asserted.
             path.write_bytes(('synthetic ' + name).encode())
         files.append({'name': name, 'size': path.stat().st_size,
                       'sha256': sha256(path.read_bytes()).hexdigest()})
@@ -75,6 +84,9 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
                'stem_names': [], 'files': files, 'plan_sha256': digest(project.to_dict()),
                'source_sha256': project.source_sha256, 'input_kind': project.input_kind,
                'extra': {'count': 1}}
+    if fmt == 'mp3':
+        receipt.update(measurement_artifact='master.wav', encoded_measurements=measurements,
+                       encoded_peak_guard=guard)
     (source / 'complete.json').write_bytes(encode(receipt))
     (root / 'render-journal.json').write_bytes(encode({'schema_version': 1, 'state': 'complete',
         'run_key': RUN, 'source_sha256': project.source_sha256}))
@@ -106,6 +118,26 @@ def test_source_reuse_and_saved_completion(tmp_path, chapters, fmt):
     assert out['run_key'] == RUN
     assert Path(out['output']) == source / receipt['output_name']
     assert (target / 'complete.json').read_bytes() == encode(receipt)
+
+
+@pytest.mark.parametrize('damage', ['missing_measurements', 'wrong_hash', 'missing_guard', 'wrong_decision'])
+def test_mp3_receipt_rejects_missing_or_inconsistent_measurement(tmp_path, damage):
+    f = fixture(tmp_path, 2, 'mp3')
+    plan, root, source, _, _, _, receipt, _ = f
+    changed = copy.deepcopy(receipt)
+    if damage == 'missing_measurements':
+        changed.pop('encoded_measurements')
+    elif damage == 'wrong_hash':
+        changed['encoded_measurements']['sha256'] = '0' * 64
+    elif damage == 'missing_guard':
+        changed.pop('encoded_peak_guard')
+    else:
+        changed['encoded_peak_guard']['status'] = 'not-a-valid-decision'
+    marker = source / 'complete.json'
+    marker.write_bytes(encode(changed))
+    with pytest.raises(ValueError, match='completed managed audio differs'):
+        book_export._source(plan, 1, {'run_key': RUN}, root, lambda: False)
+    assert marker.read_bytes() == encode(changed)
 
 
 @pytest.mark.parametrize('field,value', [('quotation_authority', 0), ('quotation_authority', 0.0),
