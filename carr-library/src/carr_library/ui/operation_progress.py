@@ -170,9 +170,13 @@ class OperationProgress:
     def scope_current(self):
         return not self.closed and getattr(self.frame, 'library', None) is self.library
 
-    def _matching(self, token):
-        return (self.scope_current and self.reporter is not None
-                and (token is None or token == self.reporter.operation_id))
+    def _reporter_for(self, token):
+        # Capture once: a worker must never re-read self.reporter after admission.
+        reporter = self.reporter
+        if (not self.scope_current or reporter is None
+                or (token is not None and token != reporter.operation_id)):
+            return None
+        return reporter
 
     def change_root(self):
         if self.closed:
@@ -206,7 +210,7 @@ class OperationProgress:
 
     @contextmanager
     def bind(self, token):
-        reporter = self.reporter if self._matching(token) else None
+        reporter = self._reporter_for(token)
         if reporter is None:
             yield None
         else:
@@ -216,50 +220,60 @@ class OperationProgress:
     def update(self, completed=_UNSET, total=_UNSET, phase=None, *, token=None,
                message=None, unit=None):
         # This method is intentionally safe for an observer on the worker thread.
-        if not self._matching(token) or self.event.terminal:
+        reporter = self._reporter_for(token)
+        if reporter is None:
+            return None
+        event = reporter.event
+        if event.terminal:
             return None
         values = {}
         if completed is not _UNSET:
             values['completed'] = completed
         if total is not _UNSET:
             values['total'] = total
-            if total != self.event.total and self.event.total is not None:
+            if total != event.total and event.total is not None:
                 values['total_changed_reason'] = 'The service reported a revised measured work total.'
         if phase is not None:
             values['phase'] = display_message(phase)
         if message is not None:
             values['message'] = display_message(message)
-        if unit is not None and unit != self.event.unit:
+        if unit is not None and unit != event.unit:
             raise ValueError('Start a new operation when its work unit changes.')
-        return self.reporter.update(**values)
+        return reporter.update(**values)
 
     def finish_result(self, result, *, cancelled=False, token=None):
-        if not self._matching(token) or self.event.terminal:
+        reporter = self._reporter_for(token)
+        if reporter is None or reporter.event.terminal:
             return None
-        return finish_result(self.reporter, result, cancelled=cancelled)
+        return finish_result(reporter, result, cancelled=cancelled)
 
     def fail(self, error, *, token=None):
-        if self._matching(token) and not self.event.terminal:
-            return self.reporter.fail(error)
+        reporter = self._reporter_for(token)
+        if reporter is not None and not reporter.event.terminal:
+            return reporter.fail(error)
 
     def cancel(self, message='The operation acknowledged cancellation.', *, token=None):
-        if self._matching(token) and not self.event.terminal:
-            return self.reporter.cancel(message)
+        reporter = self._reporter_for(token)
+        if reporter is not None and not reporter.event.terminal:
+            return reporter.cancel(message)
 
     def pause(self, message='The operation saved its paused checkpoint.', *, token=None):
-        if self._matching(token) and not self.event.terminal:
-            return self.reporter.pause(message)
+        reporter = self._reporter_for(token)
+        if reporter is not None and not reporter.event.terminal:
+            return reporter.pause(message)
 
     def resume(self, *, token=None):
-        if self._matching(token) and self.event.state == 'paused':
-            return self.reporter.resume()
+        reporter = self._reporter_for(token)
+        if reporter is not None and reporter.event.state == 'paused':
+            return reporter.resume()
 
     def succeed(self, *, token=None):
         return self.finish_result({'state': 'complete'}, token=token)
 
     def request_cancel(self):
-        if self._matching(None) and not self.event.terminal:
-            self.reporter.update(phase='Stopping; waiting for the service result or saved checkpoint.')
+        reporter = self._reporter_for(None)
+        if reporter is not None and not reporter.event.terminal:
+            reporter.update(phase='Stopping; waiting for the service result or saved checkpoint.')
 
     def _foreground(self):
         try:
@@ -448,7 +462,11 @@ class OperationProgress:
             self._last_text = text
 
     def read_status(self, event=None):
+        if self.closed or getattr(self.frame, '_closing', False):
+            return
         self.tick()
+        if self.closed or getattr(self.frame, '_closing', False):
+            return
         value = self.event
         language = getattr(self.frame, 'ui_language', 'en')
         text = progress_text(value, language)
@@ -470,6 +488,14 @@ class OperationProgress:
         self.notifications.close()
         if self._voice_executor is not None:
             self._voice_executor.shutdown(wait=False, cancel_futures=True)
+
+
+def _parse_progress_number(value, language, error):
+    """Use a translatable validation message instead of Python's float diagnostic."""
+    try:
+        return float(value.replace(',', '.') if language == 'uk' else value)
+    except ValueError:
+        raise ValueError(error) from None
 
 
 def _checked_progress_choice(control, values):
@@ -621,8 +647,8 @@ def show_progress_settings(presenter):
             if voice_busy[0]:
                 raise ValueError('Wait for voice verification to finish or cancel these settings.')
             preferences = ProgressPreferences(mode=_checked_progress_choice(mode, modes),
-                interval_seconds=float(interval.GetValue().replace(',', '.') if language == 'uk' else interval.GetValue()),
-                volume=float(volume.GetValue().replace(',', '.') if language == 'uk' else volume.GetValue()),
+                interval_seconds=_parse_progress_number(interval.GetValue(), language, 'Enter a valid notification interval.'),
+                volume=_parse_progress_number(volume.GetValue(), language, 'Enter a valid notification volume.'),
                 **{key: field.GetValue() for key, field in values.items()},
                 voice_id=selected[0], voice_language=selected[1], voice_fingerprint=selected[2])
             presenter.configure(preferences, registry=registry[0])

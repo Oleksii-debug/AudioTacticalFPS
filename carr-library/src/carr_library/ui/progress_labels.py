@@ -2,6 +2,16 @@
 from math import ceil
 
 _UK = {
+    'Enter a valid notification interval.': 'Введіть коректний інтервал повідомлень.',
+    'Enter a valid notification volume.': 'Введіть коректну гучність повідомлень.',
+    'Choose Off, Beep, Speech, or Beep and Speech.': 'Виберіть «Вимкнено», «Сигнал», «Мовлення» або «Сигнал і мовлення».',
+    'Notification interval must be between 0.5 and 120.': 'Інтервал повідомлень має бути від 0,5 до 120 секунд.',
+    'Notification volume must be between 0 and 1.': 'Гучність повідомлень має бути від 0 до 1.',
+    'Progress voice identity must be bounded, readable single-line text.': 'Ідентифікатор голосу повідомлень має бути обмеженим за довжиною читабельним однорядковим текстом.',
+    'Select one verified local voice and its notification language.': 'Виберіть один перевірений локальний голос і мову повідомлень.',
+    'Invalid progress voice selection.': 'Некоректний вибір голосу повідомлень.',
+    'Choose an explicit local voice before enabling progress speech.': 'Явно виберіть локальний голос перед увімкненням мовленнєвих повідомлень.',
+    'Use validated progress preferences.': 'Використовуйте перевірені налаштування повідомлень.',
     'Choose one item from the list.': 'Виберіть один елемент зі списку.',
     'Voice selection cancelled. Previous selection retained.': 'Вибір голосу скасовано. Попередній вибір збережено.',
     'The progress settings are no longer active.': 'Налаштування перебігу більше не активні.',
