@@ -792,6 +792,53 @@ def _auxiliary_stem_labels(role_names):
     return tuple(labels)
 
 
+def _render_role_usage(plan, *, cancelled):
+    used_roles, synthesized_roles = set(), set()
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line):
+                used_roles.add(event.role)
+                if event.selected_take is None:
+                    synthesized_roles.add(event.role)
+    check_cancelled(cancelled)
+    return used_roles, synthesized_roles
+
+
+def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
+    assets, asset_identities = {}, {}
+    music_models, music_identities = {}, {}
+    composer_identity = None
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        if scene.music is not None:
+            if composer_identity is None:
+                from . import music as local_music
+                composer_identity = {'implementation_sha256': sha256_file(local_music.__file__, cancelled=cancelled),
+                                     'version': local_music.COMPOSER_VERSION}
+            if scene.music.model_manifest is not None and scene.music.model_manifest not in music_models:
+                check_cancelled(cancelled)
+                model = selected_music_model(scene.music.model_manifest, scene.music.engine)
+                check_cancelled(cancelled)
+                music_models[scene.music.model_manifest] = model
+                music_identities[scene.music.model_manifest] = model.cache_identity()
+                check_cancelled(cancelled)
+        for events in (scene.events, scene.clips):
+            for event in events:
+                check_cancelled(cancelled)
+                name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
+                if name is not None and name not in assets:
+                    asset = checked_directory(root / 'assets') / name
+                    asset_identities[name] = file_identity(regular_file(asset))
+                    check_cancelled(cancelled)
+                    audio.wav_info(asset)
+                    check_cancelled(cancelled)
+                    assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
+    check_cancelled(cancelled)
+    return assets, asset_identities, music_models, music_identities, composer_identity
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -815,10 +862,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
     segment_limit = getattr(engine, 'segment_limit', None)
-    used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
+    used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
     role_names = [r.name for r in plan.roles if r.name in used_roles]
     sound_stem, music_stem = _auxiliary_stem_labels(role_names)
-    synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
@@ -843,30 +889,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             identities[role.name] = {'unverified_engine_session': uuid.uuid4().hex}
         check_cancelled(cancelled)
     processor = audio.ffmpeg_identity(ffmpeg, cancelled=cancelled)
-    assets, asset_identities = {}, {}
-    music_models, music_identities = {}, {}
 
     def selected_music_model(reference, engine_name):
         return _production_music_manifest(root, reference, engine_name,
             resolver=music_manifest_resolver, cancelled=cancelled)
 
-    composer_identity = None
-    for scene in plan.scenes:
-        if scene.music is not None:
-            from . import music as local_music
-            composer_identity = {'implementation_sha256': sha256_file(local_music.__file__),
-                                 'version': local_music.COMPOSER_VERSION}
-            if scene.music.model_manifest is not None and scene.music.model_manifest not in music_models:
-                model = selected_music_model(scene.music.model_manifest, scene.music.engine)
-                music_models[scene.music.model_manifest] = model
-                music_identities[scene.music.model_manifest] = model.cache_identity()
-        for event in (*scene.events, *scene.clips):
-            name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
-            if name is not None and name not in assets:
-                asset = checked_directory(root / 'assets') / name
-                asset_identities[name] = file_identity(regular_file(asset))
-                audio.wav_info(asset)
-                assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
+    assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
+        plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
