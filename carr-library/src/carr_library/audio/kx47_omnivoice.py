@@ -214,6 +214,13 @@ def portable_binding(manifest):
                    'languages': sorted(cfg['languages']), 'runtime': cfg['runtime']})
 
 
+def _seal_stage(stack, path, expected, cancelled, *, maximum):
+    """Retain the exact private stage through the remaining admission checks."""
+    stack.enter_context(verified_reader(path))
+    if digest_file(path, cancelled=cancelled, max_bytes=maximum) != expected:
+        raise ModelManifestError('The private OmniVoice stage differs from its reviewed bytes.')
+
+
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
                     cancelled=lambda: False, return_manifest_sha=False):
     """Prepare a private profile; optionally return its exact intended manifest SHA."""
@@ -228,7 +235,7 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     transcript = text(transcript, 'Exact reference transcript', maximum=4000).strip()
     destination = local_path(destination, must_exist=False)
     parent = checked_directory(destination.parent).stat()
-    with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp:
+    with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp, ExitStack() as sealed:
         stage = Path(temp) / 'profile'
         stage.mkdir()
         with _runtime(toolkit, cancelled) as (root, _, python_sha, available):
@@ -247,9 +254,14 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             # Hash the intended serialization, not bytes re-read from a published path.
             manifest_sha = sha256(_json_bytes(manifest)).hexdigest()
             atomic_json(stage / 'manifest.json', manifest)
+            for filename, checksum in files.items():
+                _seal_stage(sealed, stage / filename, checksum, cancelled, maximum=_REF_BYTES)
+            _seal_stage(sealed, stage / 'manifest.json', manifest_sha, cancelled, maximum=1024**2)
         _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')
+        # Release Windows read-only leases before the atomic directory move.
+        sealed.close()
         publish_noreplace(stage, destination, cancelled=cancelled)
     path = destination / 'manifest.json'
     return (path, manifest_sha) if return_manifest_sha else path
@@ -280,7 +292,7 @@ class OmniVoiceEngine:
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-3'}
+                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-4'}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
         _cancelled(cancelled)
@@ -297,7 +309,7 @@ class OmniVoiceEngine:
         cfg = manifest.settings
         output = _output(output)
         parent = checked_directory(output.parent).stat()
-        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp, ExitStack() as sealed:
             stage = Path(temp)
             assets = dict(manifest.files)
             for name in (_WAV, _TRANSCRIPT):
@@ -311,15 +323,26 @@ class OmniVoiceEngine:
             device = cfg['device']
             with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (root, python, _, codes):
                 _languages(languages, codes)
+                for name in (_WAV, _TRANSCRIPT):
+                    _seal_stage(sealed, stage / name, assets[name], cancelled, maximum=_REF_BYTES)
                 _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
                       root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
                      data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
+                sealed.enter_context(verified_reader(ready))
                 info = _wave_info(ready, cancelled=cancelled)
                 if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
                     raise ModelManifestError('Unexpected OmniVoice output geometry.')
+                from .ffmpeg import measure_peak
+                from .jobs import RenderCancelled
+                try:
+                    if measure_peak(ready, cancelled=cancelled)['peak'] == 0:
+                        raise ModelManifestError('The OmniVoice worker returned silent PCM.')
+                except RenderCancelled as exc:
+                    raise InterruptedError('Speech operation cancelled.') from exc
                 if volume < 1:
                     adjusted = stage / 'gain.wav'
                     _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+                    sealed.enter_context(verified_reader(adjusted))
                     if _wave_info(adjusted, cancelled=cancelled) != info:
                         raise ModelManifestError('OmniVoice gain changed output geometry.')
                     ready = adjusted
@@ -329,5 +352,7 @@ class OmniVoiceEngine:
             _cancelled(cancelled)
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ModelManifestError('The output folder changed during local synthesis.')
+            # The verified leases cover gain, registration and runtime exit.
+            sealed.close()
             publish_noreplace(ready, output, cancelled=cancelled)
         return output
