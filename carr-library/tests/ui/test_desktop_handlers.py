@@ -81,6 +81,7 @@ def panel(classes):
     env,_ = classes
     value = object.__new__(env['DesktopSearchPanel'])
     value.frame = SimpleNamespace(working=False,report=Mock(),run_job=Mock(),library=Mock(),cancel_event=threading.Event())
+    value.frame._shell_text = lambda message, **values: message.format(**values)
     value.bound_library = value.frame.library
     value.model = SearchModel()
     value.model.set_workspace('a')
