@@ -45,6 +45,21 @@ jobs:
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sha -cne $env:GITHUB_SHA) { throw 'Wrong checkout' }
           $sha | Set-Content res11-source-results/tested-commit.txt
+          $expected = @{
+            'carr-library/src/carr_library/ui/desktop_app.py' = '053d5f3262c1d27fad12f9dfce28299d777c3863'
+            'carr-library/src/carr_library/ui/federated_search.py' = '2a77d410da6e01ec690703d72c64dcf459a979ae'
+            'carr-library/src/carr_library/ui/search_model.py' = 'b17752625741c02badd6beca02b913c65e601caa'
+            'carr-library/src/carr_library/ui/search_panel.py' = '6b214e38e84b22cef0cc03a0aee06e874921f92f'
+            'carr-library/src/carr_library/ui/search_result_notices.py' = '80bcd69543ef189cda85b1d072f1b25ea2a6a634'
+            'carr-library/tests/ui/test_federated_search.py' = '177e47b4e7814a6308931bb7fe5d08d782f63bb2'
+            'carr-library/tests/ui/test_search_panel_accessibility.py' = 'b5e3bad1b19b3a69714fe0567433924a88ac44a1'
+          }
+          $receipt = foreach ($path in $expected.Keys) {
+            $actual = (git rev-parse ("HEAD:" + $path)).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actual -cne $expected[$path]) { throw "Wrong source blob: $path" }
+            "$actual $path"
+          }
+          $receipt | Set-Content res11-source-results/source-blobs.txt
           $venv = Join-Path $env:RUNNER_TEMP 'res11-source-venv'
           python -B -m venv $venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
