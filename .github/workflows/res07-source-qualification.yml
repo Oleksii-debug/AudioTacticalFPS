@@ -49,6 +49,14 @@ jobs:
         run: |
           git rev-parse HEAD
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_video_process_limits.py
+      - name: Prepare independent Linux test decoder (not the product runtime)
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          dpkg-query -W ffmpeg || true
       - name: Test actual Linux video decoding and export comparison
         if: runner.os == 'Linux'
         run: |
