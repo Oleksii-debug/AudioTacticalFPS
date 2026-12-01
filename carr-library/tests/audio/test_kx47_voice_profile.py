@@ -1,7 +1,9 @@
 """Actual child and publication tests with a synthetic KX-47 protocol peer."""
 
 from hashlib import sha256
+from struct import pack
 import shutil
+import subprocess
 import sys
 from threading import Event
 import wave
@@ -14,8 +16,15 @@ from carr_library.audio import kx47_voice_profile as module
 
 TOOLKIT = """
 from zipfile import ZipFile
+from struct import pack
 import os
 from types import SimpleNamespace
+
+def npy(dtype, shape, raw):
+    header = repr(dict(descr=dtype, fortran_order=False, shape=shape)).encode('ascii')
+    header += b' ' * (-(10 + len(header) + 1) % 64) + b'\\n'
+    return b'\\x93NUMPY\\x01\\x00' + pack('<H', len(header)) + header + raw
+
 
 RATE = 22050
 assert os.environ['OMP_NUM_THREADS'] == os.environ['OMP_THREAD_LIMIT'] == '1'
@@ -38,9 +47,9 @@ class CrossLanguageVoice:
     def enroll(self, recordings):
         assert all(path.read_bytes().startswith(b'RIFF') for path in recordings)
         assert (self.engine.models / 'OpenVoiceV2/tone_ref_encoder_q8.onnx').read_bytes() == b'test encoder'
-        return b'synthetic non-personal embedding'
+        return npy('<f4', (1, 256, 1), pack('<256f', *([1.] * 256)))
     def convert(self, clips, profile):
-        assert clips == (b'RIFF',) and profile == b'synthetic non-personal embedding'
+        assert clips == (b'RIFF',) and profile == npy('<f4', (1, 256, 1), pack('<256f', *([1.] * 256)))
         app = self.engine.models / 'OpenVoiceV2'
         assert (app / 'tone_converter.deterministic.onnx').read_bytes() == b'test converter'
         assert not (app / 'tone_converter.fp32.onnx').exists()
@@ -52,7 +61,7 @@ def decode_audio(path, seconds):
 
 def save_profile(path, embedding):
     with ZipFile(path, 'w') as archive:
-        archive.writestr('version.npy', b'synthetic version')
+        archive.writestr('version.npy', npy('<i4', (), pack('<i', 1)))
         archive.writestr('speaker.npy', embedding)
 
 def load_profile(path):
@@ -248,3 +257,61 @@ def test_stop_and_competing_publication_preserve_selected_files(input_data, monk
     else:
         assert profile.read_bytes() == b'Competing private file'
     assert not list(profile.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('swap', [False, True], ids=['ordinary', 'replace-after-read'])
+def test_worker_executes_only_reviewed_source_bytes(input_data, monkeypatch, swap):
+    root, recording, profile = input_data
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    source = script.read_bytes() + b"""
+import sys
+assert __name__ == '<run_path>'
+assert __file__ == sys.argv[0]
+assert sys.modules[__name__].__file__ == __file__
+"""
+    script.write_bytes(source)
+    monkeypatch.setenv('OMP_NUM_THREADS', '1')
+    monkeypatch.setenv('OMP_THREAD_LIMIT', '1')
+    prelude = r'''
+from contextlib import contextmanager
+from pathlib import Path
+import sys
+original_open = Path.open
+target = Path(sys.argv[1])
+@contextmanager
+def replace_after_read(self, *args, **kwargs):
+    with original_open(self, *args, **kwargs) as stream:
+        yield stream
+    if self == target and args == ('rb',):
+        target.write_text("raise RuntimeError('UNVERIFIED REPLACEMENT')", encoding='utf-8')
+Path.open = replace_after_read
+''' if swap else ''
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', prelude + module._WORKER,
+         str(script), sha256(source).hexdigest(), 'enroll', str(profile),
+         str(root / 'Моделі'), str(recording)],
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    with ZipFile(profile) as archive:
+        assert archive.read('speaker.npy').endswith(pack('<256f', *([1.] * 256)))
+    from carr_library.audio.openvoice_npz import check_embedding
+    check_embedding(profile, sha256(profile.read_bytes()).hexdigest())
+    if swap:
+        assert b'UNVERIFIED REPLACEMENT' in script.read_bytes()
+
+
+@pytest.mark.parametrize('oversized', [False, True], ids=['wrong-hash', 'oversized'])
+def test_worker_rejects_unverified_or_oversized_script(input_data, oversized):
+    root, recording, profile = input_data
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    if oversized:
+        script.write_bytes(b' ' * (512 * 1024 + 1))
+    expected = sha256(script.read_bytes()).hexdigest() if oversized else '0' * 64
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', module._WORKER,
+         str(script), expected, 'enroll', str(profile),
+         str(root / 'Моделі'), str(recording)],
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0
+    assert 'reviewed KX-47 script changed' in result.stderr
+    assert not profile.exists()

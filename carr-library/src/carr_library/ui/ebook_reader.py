@@ -9,6 +9,7 @@ import sqlite3
 from ..reader.ebook import EbookSection, list_ebooks, read_ebook_section
 from ..research.topic_tree import TopicTree
 from .research_actions import NativeDialogs
+from .studio_dialog_language import dialog_translator, accessible_caption
 
 
 def _authorized_scope(library, workspace, topic):
@@ -20,6 +21,32 @@ def _authorized_scope(library, workspace, topic):
         return True
     except (OSError, ValueError, sqlite3.Error):
         return False
+
+
+_EPUB_UK = {
+    'Read EPUB book': 'Читати книжку EPUB',
+    'EPUB section': 'Розділ EPUB',
+    'Section information': 'Відомості про розділ',
+    'Extracted section text — unverified': 'Вилучений текст розділу — не перевірено',
+    'Authored image descriptions — separate from quotation text': 'Авторські описи зображень — окремо від тексту цитати',
+    '&Previous section': 'Попередній розділ (&P)',
+    '&Next section': 'Наступний розділ (&N)',
+    '&Back': 'Назад (&B)',
+    '&Cancel loading': 'Скасувати завантаження (&C)',
+    'The EPUB section is unavailable or changed. Return to the library and reopen the book.': 'Розділ EPUB недоступний або змінився. Поверніться до бібліотеки та відкрийте книжку знову.',
+    ' (supplementary)': ' (додатковий)',
+    'EPUB section {position} of {count}: {title}': 'Розділ EPUB {position} з {count}: {title}',
+    'Extracted text is unverified. Printed pages are unknown.': 'Вилучений текст не перевірено. Друковані сторінки невідомі.',
+    'This is supplementary content from the reading order.': 'Це додатковий матеріал із порядку читання.',
+    'Reading notes: ': 'Примітки до читання: ',
+    'Image {number}: {description}': 'Зображення {number}: {description}',
+    'No authored image descriptions in this section.': 'У цьому розділі немає авторських описів зображень.',
+    'Loading the selected EPUB section…': 'Завантаження вибраного розділу EPUB…',
+    'Loading EPUB section': 'Завантаження розділу EPUB',
+    'Loading could not start. Return to the library and reopen the book.': 'Не вдалося почати завантаження. Поверніться до бібліотеки та відкрийте книжку знову.',
+    'Cancellation requested. Waiting for the section loader to finish.': 'Запит на скасування надіслано. Очікування завершення завантажувача розділу.',
+    'Loading cancelled. Return to the library and reopen the book.': 'Завантаження скасовано. Поверніться до бібліотеки та відкрийте книжку знову.',
+}
 
 
 class EbookSession:
@@ -46,81 +73,94 @@ class EbookSession:
 def show_ebook_reader(parent, book, current_scope, load_section, run_job, initial_section):
     import wx
 
+    tr = dialog_translator(parent, _EPUB_UK)
     session = EbookSession(book, current_scope)
-    dialog = wx.Dialog(parent, title='Read EPUB book', size=(820, 680))
+    dialog = wx.Dialog(parent, title=tr('Read EPUB book'), size=(820, 680))
     alive = True
     loading = False
+    pending = None
+    available = False
+    cancellation_requested = False
+    cancel_event = getattr(parent, 'cancel_event', None)
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(dialog, label='EPUB section'), 0, wx.ALL, 6)
+        layout.Add(wx.StaticText(dialog, label=tr('EPUB section')), 0, wx.ALL, 6)
         chooser = wx.Choice(dialog)
-        chooser.SetName('EPUB section')
+        chooser.SetName(tr('EPUB section'))
         layout.Add(chooser, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        layout.Add(wx.StaticText(dialog, label='Section information'), 0, wx.ALL, 6)
+        layout.Add(wx.StaticText(dialog, label=tr('Section information')), 0, wx.ALL, 6)
         status = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        status.SetName('Section information')
+        status.SetName(tr('Section information'))
         status.SetMinSize((-1, 100))
         layout.Add(status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        layout.Add(wx.StaticText(dialog, label='Extracted section text — unverified'), 0, wx.ALL, 6)
+        layout.Add(wx.StaticText(dialog, label=tr('Extracted section text — unverified')), 0, wx.ALL, 6)
         text = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        text.SetName('Extracted section text — unverified')
+        text.SetName(tr('Extracted section text — unverified'))
         layout.Add(text, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        layout.Add(wx.StaticText(dialog, label='Authored image descriptions — separate from quotation text'),
+        layout.Add(wx.StaticText(dialog, label=tr('Authored image descriptions — separate from quotation text')),
                    0, wx.ALL, 6)
         alternatives = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        alternatives.SetName('Authored image descriptions — separate from quotation text')
+        alternatives.SetName(tr('Authored image descriptions — separate from quotation text'))
         alternatives.SetMinSize((-1, 65))
         layout.Add(alternatives, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        previous = wx.Button(dialog, label='&Previous section')
-        following = wx.Button(dialog, label='&Next section')
-        back = wx.Button(dialog, wx.ID_CANCEL, '&Back')
-        for button in (previous, following, back):
+        previous = wx.Button(dialog, label=tr('&Previous section'))
+        following = wx.Button(dialog, label=tr('&Next section'))
+        cancel = wx.Button(dialog, label=tr('&Cancel loading'))
+        back = wx.Button(dialog, wx.ID_CANCEL, tr('&Back'))
+        cancel.Enable(False)
+        for button in (previous, following, cancel, back):
+            button.SetName(accessible_caption(button.GetLabel()))
             buttons.Add(button, 0, wx.ALL, 6)
         layout.Add(buttons, 0)
         dialog.SetSizer(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
 
-        def unavailable(error=None):
-            nonlocal loading
+        def unavailable(message=None):
+            nonlocal loading, available
             if not alive:
                 return
             loading = False
+            available = False
+            cancel.Enable(False)
             text.ChangeValue('')
             alternatives.ChangeValue('')
             chooser.Enable(False)
             previous.Enable(False)
             following.Enable(False)
-            status.ChangeValue('The EPUB section is unavailable or changed. Return to the library and reopen the book.')
+            status.ChangeValue(message or tr('The EPUB section is unavailable or changed. Return to the library and reopen the book.'))
             status.SetInsertionPoint(0)
             status.SetFocus()
 
         def display(section, position):
-            nonlocal loading
+            nonlocal loading, available
             if not alive:
                 return
             loading = False
+            cancel.Enable(False)
             try:
                 value = session.accept(section, position)
             except Exception:
                 unavailable()
                 return
-            chooser.SetItems([f'{c.position}. {c.title}' + (' (supplementary)' if not c.linear else '')
+            available = True
+            chooser.SetItems([f'{c.position}. {c.title}' + (tr(' (supplementary)') if not c.linear else '')
                               for c in value.chapters])
             chooser.SetSelection(position - 1)
             chooser.Enable(True)
-            information = (f'{value.book_title}\nEPUB section {position} of {value.count}: {value.title}\n'
-                           'Extracted text is unverified. Printed pages are unknown.')
+            information = (value.book_title + '\n' + tr('EPUB section {position} of {count}: {title}',
+                           position=position, count=value.count, title=value.title) + '\n'
+                           + tr('Extracted text is unverified. Printed pages are unknown.'))
             if not value.linear:
-                information += '\nThis is supplementary content from the reading order.'
+                information += '\n' + tr('This is supplementary content from the reading order.')
             if value.warnings:
-                information += '\nReading notes: ' + '; '.join(w.replace('_', ' ') for w in value.warnings)
+                information += '\n' + tr('Reading notes: ') + '; '.join(w.replace('_', ' ') for w in value.warnings)
             status.ChangeValue(information)
             text.ChangeValue(value.raw_text)
             text.SetInsertionPoint(0)
-            alternatives.ChangeValue('\n\n'.join(f'Image {number}: {description}'
+            alternatives.ChangeValue('\n\n'.join(tr('Image {number}: {description}', number=number, description=description)
                                                   for number, description in value.alternatives)
-                                     or 'No authored image descriptions in this section.')
+                                     or tr('No authored image descriptions in this section.'))
             alternatives.SetInsertionPoint(0)
             previous.Enable(position > 1)
             following.Enable(position < value.count)
@@ -128,23 +168,67 @@ def show_ebook_reader(parent, book, current_scope, load_section, run_job, initia
             status.SetFocus()
 
         def navigate(position):
-            nonlocal loading
-            if not alive or loading:
+            nonlocal loading, pending, cancellation_requested
+            if not alive or loading or not available:
                 return
             if (not current_scope() or type(position) is not int
                     or not 1 <= position <= book.section_count):
                 unavailable()
                 return
             loading = True
+            ticket = pending = object()
+            cancellation_requested = False
+            cancel.Enable(cancel_event is not None)
             chooser.Enable(False)
             previous.Enable(False)
             following.Enable(False)
             text.ChangeValue('')
             alternatives.ChangeValue('')
-            status.ChangeValue('Loading the selected EPUB section…')
+            status.ChangeValue(tr('Loading the selected EPUB section…'))
+            status.SetInsertionPoint(0)
             status.SetFocus()
-            run_job('Loading EPUB section', lambda: load_section(position),
-                    lambda value: display(value, position), unavailable)
+
+            def settle(value=None, error=None, *, refused=False):
+                nonlocal pending
+                if not alive or pending is not ticket:
+                    return
+                pending = None
+                if cancellation_requested or (cancel_event is not None and cancel_event.is_set()):
+                    unavailable(tr('Loading cancelled. Return to the library and reopen the book.'))
+                elif refused:
+                    unavailable(tr('Loading could not start. Return to the library and reopen the book.'))
+                elif error is not None:
+                    unavailable()
+                else:
+                    try:
+                        display(value, position)
+                    except Exception:
+                        unavailable()
+
+            def work():
+                if not alive or pending is not ticket or cancellation_requested:
+                    raise InterruptedError('EPUB section loading no longer active.')
+                return load_section(position)
+
+            try:
+                accepted = run_job(tr('Loading EPUB section'), work, settle,
+                                   lambda error: settle(error=error))
+                if accepted is None:
+                    settle(refused=True)
+            except Exception as exc:
+                settle(error=exc, refused=True)
+
+        def request_cancel(event):
+            nonlocal cancellation_requested
+            if alive and pending is not None and cancel_event is not None:
+                cancellation_requested = True
+                cancel_event.set()
+                cancel.Enable(False)
+                status.ChangeValue(tr('Cancellation requested. Waiting for the section loader to finish.'))
+                status.SetInsertionPoint(0)
+                status.SetFocus()
+
+        cancel.Bind(wx.EVT_BUTTON, request_cancel)
 
         chooser.Bind(wx.EVT_CHOICE, lambda event: navigate(chooser.GetSelection() + 1))
         previous.Bind(wx.EVT_BUTTON, lambda event: navigate(session.position - 1))

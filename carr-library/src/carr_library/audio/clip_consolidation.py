@@ -60,7 +60,9 @@ def decode_receipt(value, *, name=None):
     """Pure strict schema/timeline validation, safe for restored inert bytes."""
     if (type(value) is not dict or set(value) != _RECIPE | {'output'}
             or value['schema'] != SCHEMA or type(value['clip_revision']) is not int
-            or value['clip_revision'] != CLIP_MIX_REVISION
+            # Revision 1 receipts remain valid historical provenance, but new
+            # consolidation recipes use the current DSP revision in their identity.
+            or value['clip_revision'] not in (1, 2)
             or type(value['sample_rate']) is not int or value['sample_rate'] not in SAMPLE_RATES):
         raise ValueError('Unsupported clip consolidation receipt.')
     processor = value['processor']
@@ -228,12 +230,20 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
     name = PREFIX + digest(recipe) + '.json'
     destination = root / name
     if optional_present(destination):
+        # Settle directory durability before the final retained-byte checks.
+        # A cache hit has no new commit boundary: a Stop during these flushes
+        # or a changed receipt/PCM must not be acknowledged as a verified hit.
+        check_cancelled(cancelled)
+        _sync_directory(root / 'assets')
+        check_cancelled(cancelled)
+        _sync_directory(root)
+        check_cancelled(cancelled)
         value = verify_receipt(root, destination, cancelled=cancelled)
         if {key: value[key] for key in _RECIPE} != recipe:
             raise ValueError('Existing consolidation has different source controls.')
-        _sync_directory(root / 'assets')
-        _sync_directory(root)
-        return {'clip': consolidated_clip(value), 'receipt': name, 'reused': True}
+        result = {'clip': consolidated_clip(value), 'receipt': name, 'reused': True}
+        check_cancelled(cancelled)
+        return result
     # Bound the receipt namespace even when the existing project contains many
     # saved plans. No previous recipe is executed or loaded as a runtime.
     count = 0

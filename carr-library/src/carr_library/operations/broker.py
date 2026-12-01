@@ -37,9 +37,14 @@ def _read(path):
     if regular(path).st_size > _MAX_RECORD_BYTES:
         raise ResourceStateError('Resource policy or lease exceeds its bounded record size.')
     try:
-        return read_json(path)
+        return read_json(path, limit=_MAX_RECORD_BYTES)
     except (ValueError, UnicodeError) as exc:
         raise ResourceStateError('Resource policy or lease is invalid; admission stopped.') from exc
+
+
+def _check_stop(cancelled):
+    if cancelled():
+        raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
 
 
 class ResourceLease:
@@ -138,8 +143,9 @@ class ResourceBroker:
                 if (not _application_policy or not legacy
                         or not legacy_path.is_absolute()
                         or legacy_path.parts[-3:] != ('state', 'operations', 'resources.json')
-                        or self._active()):
+                        or self._active(cancelled=cancelled)):
                     raise ResourceConflict('This runtime coordinator is already bound to another policy path.')
+                _check_stop(cancelled)
                 atomic_json(binding, location, replace=True)
             if not os.path.lexists(self.policy_path):
                 atomic_json(self.policy_path, {'schema': 'carr-resource-policy/1',
@@ -189,16 +195,29 @@ class ResourceBroker:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
             time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
 
-    def _active(self):
+    def _active(self, *, cancelled=lambda: False):
         """Called under the coordinator lock; native lock ownership is decisive."""
+        _check_stop(cancelled)
         local_path(self.leases_root, exists=True)
+        _check_stop(cancelled)
         identities = set()
         with os.scandir(self.leases_root) as entries:
             for index, entry in enumerate(entries):
+                _check_stop(cancelled)
                 if index >= _MAX_RECORDS:
                     raise ResourceStateError('Resource lease inventory exceeds its safety limit.')
                 path = self.leases_root / entry.name
-                regular(path)
+                try:
+                    regular(path)
+                except FileNotFoundError:
+                    # A timed-out owner may release its native lock outside
+                    # _gate; the lock leaf may then vanish during enumeration.
+                    # Only tolerate that exact namespace, not missing JSON,
+                    # pending files, denied paths or invalid directory roots.
+                    if path.suffix != '.lock' or not _IDENTITY.fullmatch(path.stem):
+                        raise
+                    regular(self.leases_root, directory=True)
+                _check_stop(cancelled)
                 if entry.name.startswith('.pending-'):
                     # All publications in this private namespace hold _gate.
                     path.unlink()
@@ -208,16 +227,20 @@ class ResourceBroker:
                 identities.add(path.stem)
         result = []
         for identity in sorted(identities):
+            _check_stop(cancelled)
             path = self.leases_root / (identity + '.json')
             probe = NativeLock(path.with_suffix('.lock'))
             if probe.acquire():
                 try:
+                    _check_stop(cancelled)
                     if os.path.lexists(path):
                         regular(path)
+                        _check_stop(cancelled)
                         path.unlink()
                 finally:
                     probe.release()
                 continue
+            _check_stop(cancelled)
             if not os.path.lexists(path):
                 raise ResourceStateError('A live resource lock has no valid reservation record.')
             value = _read(path)
@@ -242,6 +265,7 @@ class ResourceBroker:
             except ValueError as exc:
                 raise ResourceStateError('Invalid live resource reservation request.') from exc
             result.append(value)
+        _check_stop(cancelled)
         return result
 
     @staticmethod
@@ -338,7 +362,8 @@ class ResourceBroker:
                 raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
             attempted = True
             with self._gate(deadline, cancelled):
-                limits, active = self.limits, self._active()
+                limits, active = self.limits, self._active(cancelled=cancelled)
+                _check_stop(cancelled)
                 if any(item['operation_id'] == operation_id for item in active):
                     raise ResourceConflict('This operation already holds a resource reservation.')
                 reason = self._reason(request, volumes, active, limits)
@@ -372,13 +397,16 @@ class ResourceBroker:
 
     def snapshot(self, *, timeout=5, cancelled=lambda: False):
         with self._gate(time.monotonic() + _seconds(timeout, 'Snapshot timeout'), cancelled):
-            active, limits = self._active(), self.limits
-            return {'schema': 'carr-resource-snapshot/1', 'limits': limits.to_dict(),
+            active, limits = self._active(cancelled=cancelled), self.limits
+            _check_stop(cancelled)
+            result = {'schema': 'carr-resource-snapshot/1', 'limits': limits.to_dict(),
                     'usage': self._usage(active), 'leases': active,
                     'gpu_devices_reserved': sorted(item['request']['gpu_device'] for item in active
                                                    if item['request']['gpu_device'] is not None),
                     'exclusive_devices': sorted(device for item in active for device in item['request']['devices']),
                     'measurement': 'declared cooperative reservations, not measured CPU/RAM/VRAM usage'}
+        _check_stop(cancelled)
+        return result
 
     def capabilities(self):
         return {'schema': 'carr-resource-capabilities/1',

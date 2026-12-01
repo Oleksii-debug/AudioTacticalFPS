@@ -22,14 +22,21 @@ def _after_fork():
     # would unlock the parent's reservation too. Close only the child's copies.
     # This accesses the reviewed, exactly pinned filelock 3.29 context, not a
     # PID-reaping heuristic or a replacement locking implementation.
-    for item in tuple(_LOCKS):
-        context = item.lock._context
-        if context.lock_file_fd is not None:
-            os.close(context.lock_file_fd)
-            context.lock_file_fd = None
-        context.lock_counter = 0
-    _LOCKS.clear()
-    _GUARD.release()
+    first_error = None
+    try:
+        for item in tuple(_LOCKS):
+            try:
+                item._close_only()
+            except OSError as exc:
+                # Still detach every inherited context and release our guard.
+                # An ambiguous descriptor must never be closed a second time.
+                if first_error is None:
+                    first_error = exc
+    finally:
+        _LOCKS.clear()
+        _GUARD.release()
+    if first_error is not None:
+        raise first_error
 
 
 if hasattr(os, 'register_at_fork'):
@@ -45,7 +52,7 @@ def _leaf_present(path):
     return True
 
 
-def _unheld_path(value):
+def _unheld_path(value, *, require_empty=False):
     """A released Windows lock may disappear before our native acquisition.
 
     Absence of the unowned leaf is benign; a recreated leaf is revalidated.
@@ -63,7 +70,9 @@ def _unheld_path(value):
             parent = checked_directory(local_path(path.parent, exists=True))
             checked = parent / path.name
             if _leaf_present(checked):
-                regular(checked)
+                info = regular(checked)
+                if require_empty and info.st_size != 0:
+                    raise ResourceStateError('A resource lock path contains unexpected data; native acquisition refused.')
             return checked
         except FileNotFoundError:
             parent = checked_directory(local_path(path.parent, exists=True))
@@ -90,8 +99,10 @@ class NativeLock:
     def acquire(self):
         if self.pid != os.getpid():
             raise ResourceStateError('A resource lock cannot be reused in a forked child.')
-        _unheld_path(self.path)
         with _GUARD:
+            # Native filelock may truncate an existing leaf on acquisition.
+            # Reject observable foreign payloads before invoking that backend.
+            _unheld_path(self.path, require_empty=True)
             try:
                 self.lock.acquire(timeout=0)
             except Timeout:
@@ -107,14 +118,20 @@ class NativeLock:
             if (info.st_dev, info.st_ino) != (held.st_dev, held.st_ino):
                 self._close_only()
                 raise ResourceStateError('A native resource lock was replaced during admission.')
+            if info.st_size != 0 or held.st_size != 0:
+                self._close_only()
+                raise ResourceStateError('A native resource lock contains unexpected data.')
             return True
 
     def _close_only(self):
         context = self.lock._context
-        if context.lock_file_fd is not None:
-            os.close(context.lock_file_fd)
-            context.lock_file_fd = None
+        descriptor = context.lock_file_fd
+        # Never retain an ambiguous descriptor after close reports an error.
+        # The OS may already have freed (and reused) its numeric value.
+        context.lock_file_fd = None
         context.lock_counter = 0
+        if descriptor is not None:
+            os.close(descriptor)
 
     def release(self):
         if self.pid != os.getpid():
@@ -124,7 +141,8 @@ class NativeLock:
                 return
             try:
                 info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
-                unchanged = (info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                unchanged = ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                             and info.st_size == held.st_size == 0)
             except (OSError, ValueError):
                 unchanged = False
             if not unchanged:

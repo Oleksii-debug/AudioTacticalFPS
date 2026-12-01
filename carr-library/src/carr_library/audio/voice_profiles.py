@@ -11,7 +11,6 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
-import math
 import os
 from pathlib import Path
 import re
@@ -63,7 +62,8 @@ def _languages(values, *, output=False):
     maximum, kind = (1024, 'output') if output else (32, 'reference')
     if type(values) not in (list, tuple) or not 1 <= len(values) <= maximum:
         raise ValueError(f'Choose between one and {maximum} explicit {kind} languages.')
-    if any(type(value) is not str for value in values):
+    if any(type(value) is not str or len(value) > 64 or not value.isascii()
+           for value in values):
         raise ValueError('Use explicit language codes such as uk or en-US.')
     result = tuple(value.lower().replace('_', '-') for value in values)
     if (len(set(result)) != len(result)
@@ -121,14 +121,14 @@ def _consent(value):
 def _audio(value):
     fields = {'peak', 'clipped', 'frames', 'sample_rate', 'channels', 'duration_seconds'}
     if (type(value) is not dict or set(value) != fields
-            or type(value['peak']) not in (int, float) or not math.isfinite(value['peak'])
+            or type(value['peak']) not in (int, float)
             or not 0 <= value['peak'] <= 1 or type(value['clipped']) is not bool
             or type(value['frames']) is not int or value['frames'] < 1
             or type(value['sample_rate']) is not int or not 8000 <= value['sample_rate'] <= 192000
             or type(value['channels']) is not int or value['channels'] not in (1, 2)
             or type(value['duration_seconds']) not in (int, float)
-            or not math.isfinite(value['duration_seconds'])
             or not 0 < value['duration_seconds'] <= MAX_REFERENCE_SECONDS
+            or value['frames'] > MAX_REFERENCE_SECONDS * value['sample_rate']
             or value['duration_seconds'] != value['frames'] / value['sample_rate']
             or value['clipped'] != (value['peak'] >= 32767 / 32768)):
         raise ValueError('Invalid measured reference audio.')
@@ -366,12 +366,24 @@ class VoiceProfileStore:
 
     def inspect_recording(self, identity, *, cancelled=lambda: False):
         from .recording import RecordingService
+        _cancel(cancelled)
+        if type(identity) is not str or not _ID.fullmatch(identity):
+            raise ValueError('Invalid recording identity.')
         service = RecordingService(self.library_root)
-        record = service.get(identity, cancelled=cancelled)
-        review = self.inspect_reference(record['path'], cancelled=cancelled)
         receipt = service.root / (identity + '.json')
+        receipt_identity = file_identity(_regular(receipt))
+        # The receipt must describe the same PCM bytes that were measured for
+        # the reference, not a later replacement of either recording or receipt.
+        with verified_reader(receipt, expected_identity=receipt_identity):
+            record = service.get(identity, cancelled=cancelled)
+            review = self.inspect_reference(record['path'], cancelled=cancelled)
+            if (review.sha256 != record['audio']['sha256']
+                    or review.size_bytes != record['audio']['size_bytes']):
+                raise ValueError('The retained recording changed during reference review.')
+            receipt_sha256 = sha256_file(receipt, cancelled=cancelled, expected_identity=receipt_identity)
+        _cancel(cancelled)
         return replace(review, source=dict(kind='recording', name=_text(record['title'], 255),
-            recording_id=identity, receipt_sha256=sha256_file(receipt, cancelled=cancelled)))
+            recording_id=identity, receipt_sha256=receipt_sha256))
 
     def _fresh(self, review, cancelled):
         if not isinstance(review, ReferenceReview):
@@ -449,6 +461,8 @@ class VoiceProfileStore:
         """Bound actual owned bytes, including inert crash or pending-delete copies."""
         if type(size) is not int or not 0 < size <= MAX_REFERENCE_BYTES:
             raise ValueError('The reference exceeds its byte allowance.')
+        _cancel(cancelled)
+        self._root()
         total = 0
         with os.scandir(self.root) as entries:
             for count, entry in enumerate(entries, 1):
@@ -458,6 +472,8 @@ class VoiceProfileStore:
                 total += _regular(self.root / entry.name).st_size
                 if total + size + MAX_STATE_BYTES > MAX_SNAPSHOT_BYTES:
                     raise ValueError('Reference storage exceeds its total byte allowance.')
+        _cancel(cancelled)
+        self._root()
         if shutil.disk_usage(self.root).free < size + MAX_STATE_BYTES:
             raise ValueError('There is not enough free disk for this reference and its metadata.')
         _cancel(cancelled)
@@ -477,6 +493,8 @@ class VoiceProfileStore:
             if profile['state'] == 'deleted':
                 raise ValueError('The managed voice profile was deleted.')
             version = profile['last_version'] if version is None else version
+            if type(version) is not int or not 1 <= version <= 1_000_000:
+                raise ValueError('Choose a retained voice reference version.')
             row = next((item for item in profile['versions'] if item['version'] == version), None)
             if row is None:
                 raise ValueError('Choose a retained voice reference version.')
@@ -507,12 +525,20 @@ class VoiceProfileStore:
             _hash(row['record_sha256']); _hash(row['engine_sha256']); _time(row['reviewed_utc'])
         return deepcopy(value['bindings'])
 
-    def _save_bindings(self, bindings):
+    def _save_bindings(self, bindings, *, cancelled=lambda: False):
+        _cancel(cancelled)
+        self._root()
+        value = dict(schema=1, library_root=str(self.library_root),
+                     library_identity=list(self.root_identity), bindings=bindings)
+        if len(bindings) > MAX_PROFILES or len(_json_bytes(value)) > MAX_STATE_BYTES:
+            raise ValueError('Local voice bindings exceed their metadata allowance.')
+        _cancel(cancelled)
         checked_directory(self.activation_path.parent, create=True)
         if optional_present(self.activation_path):
             _regular(self.activation_path)
-        atomic_json(self.activation_path, dict(schema=1, library_root=str(self.library_root),
-            library_identity=list(self.root_identity), bindings=bindings))
+        self._root()
+        _cancel(cancelled)
+        atomic_json(self.activation_path, value)
 
     @staticmethod
     def _voice(registry, voice_id, languages, cancelled):
@@ -529,7 +555,14 @@ class VoiceProfileStore:
         if len(matches) != 1:
             raise ValueError('The selected installed voice is no longer available.')
         voice = matches[0]
-        advertised = {value.lower().replace('_', '-') for value in voice.languages}
+        if type(voice.languages) not in (tuple, list) or not 1 <= len(voice.languages) <= 1024:
+            raise ValueError('Invalid installed voice language catalogue.')
+        advertised = set()
+        for value in voice.languages:
+            _cancel(cancelled)
+            if type(value) is not str or len(value) > 64 or not value.isascii():
+                raise ValueError('Invalid installed voice language declaration.')
+            advertised.update(_languages([value], output=True))
         if not set(languages).issubset(advertised):
             raise ValueError('The installed voice does not advertise every selected language; no substitute was used.')
         return voice
@@ -547,17 +580,20 @@ class VoiceProfileStore:
             targets = row['languages'] if output_languages is None else list(_languages(output_languages, output=True))
             if not listened_languages or list(_languages(listened_languages, output=True)) != targets:
                 raise ValueError('Explicitly review the installed voice in each selected output language.')
-            self._verified_version(row, cancelled)
-            self._voice(registry, voice_id, targets, cancelled)
-            engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
-            bindings = self._bindings()
-            bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
-                voice_id=voice_id, engine_sha256=_identity(engine_identity),
-                languages=targets, reviewed_utc=_utc())
-            if self.snapshot().sha256 != before.sha256:
-                raise ValueError('The voice reference changed during installed-voice review.')
+            review = self._verified_version(row, cancelled)
+            # Installed-engine enumeration and identity review can be slow.
+            # Keep the reviewed reference bound to this entire operation.
+            with verified_reader(review.path, expected_identity=review.identity):
+                self._voice(registry, voice_id, targets, cancelled)
+                engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
+                bindings = self._bindings()
+                bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
+                    voice_id=voice_id, engine_sha256=_identity(engine_identity),
+                    languages=targets, reviewed_utc=_utc())
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
             _cancel(cancelled)
-            self._save_bindings(bindings)
+            self._save_bindings(bindings, cancelled=cancelled)
             return dict(profile=profile, revision=before.revision, state='bound',
                         voice_id=f'{ENGINE_ID}:{identity}:{row["version"]}', cloning='NOT_CONFIGURED')
 
@@ -623,7 +659,7 @@ class ManagedVoiceEngine:
         self.store, self.registry = store, registry
 
     @contextmanager
-    def _admitted(self, voice_id, cancelled):
+    def _admitted(self, voice_id, cancelled, *, publish=None):
         from .engines import EngineUnavailable
         pieces = voice_id.split(':') if type(voice_id) is str else ()
         if (len(pieces) != 3 or pieces[0] != self.id or not _ID.fullmatch(pieces[1])
@@ -648,12 +684,24 @@ class ManagedVoiceEngine:
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
                 yield profile, row, binding, installed, identity
-                if self.store.snapshot().sha256 != snapshot.sha256:
-                    raise EngineUnavailable('The managed voice authority changed during use.')
+                if publish is not None and _identity(self.registry.cache_identity(
+                        binding['voice_id'], cancelled=cancelled)) != binding['engine_sha256']:
+                    raise EngineUnavailable('The installed voice changed during synthesis.')
+            _cancel(cancelled)
+            if (self.store.snapshot().sha256 != snapshot.sha256
+                    or self.store._bindings().get(profile['id']) != binding):
+                raise EngineUnavailable('The managed voice authority changed during use.')
+            _cancel(cancelled)
+            if publish is not None:
+                publish()
 
     def voices(self, *, cancelled=lambda: False):
         result = []
-        snapshot, bindings = self.store.snapshot(), self.store._bindings()
+        _cancel(cancelled)
+        snapshot = self.store.snapshot()
+        _cancel(cancelled)
+        bindings = self.store._bindings()
+        _cancel(cancelled)
         for profile in snapshot.profiles:
             _cancel(cancelled)
             if profile['state'] != 'prepared' or profile['id'] not in bindings:
@@ -661,15 +709,17 @@ class ManagedVoiceEngine:
             voice_id = f'{self.id}:{profile["id"]}:{profile["last_version"]}'
             try:
                 with self._admitted(voice_id, cancelled) as (_, row, binding, voice, _):
-                    result.append(replace(voice, id=voice_id, engine=self.id,
+                    candidate = replace(voice, id=voice_id, engine=self.id,
                         name=row['name'] + ' v' + str(row['version']) + ' — installed ' + voice.name,
-                        languages=tuple(binding['languages']), revision=binding['record_sha256']))
+                        languages=tuple(binding['languages']), revision=binding['record_sha256'])
+                result.append(candidate)
             except InterruptedError:
                 raise
             except (OSError, ValueError, RuntimeError):
                 # Invalid profiles are never advertised as usable. Direct old
                 # identifiers still run the same fresh admission and refuse.
                 continue
+        _cancel(cancelled)
         return tuple(result)
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
@@ -683,8 +733,38 @@ class ManagedVoiceEngine:
             return self.registry.segment_limit(binding['voice_id'], cancelled=cancelled)
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
-        with self._admitted(voice, cancelled) as (_, _, binding, _, _):
-            if language.lower().replace('_', '-') not in binding['languages']:
-                raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
-            return self.registry.synthesize(text, output, voice=binding['voice_id'],
-                language=language, cancelled=cancelled, **settings)
+        _cancel(cancelled)
+        if type(language) is not str or len(language) > 64 or not language.isascii():
+            raise ValueError('Use an explicit language code such as uk or en-US.')
+        normalized = _languages([language], output=True)[0]
+        from .engines import _output, _publish, _wave_info
+        from tempfile import TemporaryDirectory
+
+        _cancel(cancelled)
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        stage = TemporaryDirectory(prefix='.managed-voice-', dir=output.parent)
+        retained = False
+        try:
+            ready = Path(stage.name) / 'speech.wav'
+
+            def publish():
+                if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                    raise RuntimeError('The selected voice output directory changed during synthesis.')
+                _publish(ready, output, cancelled=cancelled)
+
+            with self._admitted(voice, cancelled, publish=publish) as (_, _, binding, _, _):
+                _cancel(cancelled)
+                if normalized not in binding['languages']:
+                    raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
+                self.registry.synthesize(text, ready, voice=binding['voice_id'],
+                    language=language, cancelled=cancelled, **settings)
+                _wave_info(ready, cancelled=cancelled)
+            return output
+        except AudioCleanupPending as exc:
+            retained = True
+            exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+            raise
+        finally:
+            if not retained:
+                stage.cleanup()

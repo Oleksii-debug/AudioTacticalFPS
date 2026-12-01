@@ -48,11 +48,23 @@ def master_directive(effect):
 def _ending(line):
     if line.endswith('\r\n'):
         return '\r\n'
-    if line.endswith('\r'):
-        return '\r'
-    if line.endswith('\n'):
-        return '\n'
+    if line and line[-1] in '\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029':
+        return line[-1]
     return ''
+
+
+def _before_line_directives(lines, index):
+    """Keep a new role/effect outside the pending per-line directive group."""
+    while index > 0:
+        previous = lines[index - 1].strip()
+        if previous:
+            if not (previous.startswith('[') and previous.endswith(']')):
+                break
+            parts = shlex.split(previous[1:-1], posix=True)
+            if not parts or parts[0] not in ('take', 'delivery', 'language'):
+                break
+        index -= 1
+    return index
 
 
 def _rewrite_script(script, plan, chains, *, master_effects, master_mix, voice, language):
@@ -90,7 +102,7 @@ def _rewrite_script(script, plan, chains, *, master_effects, master_mix, voice, 
         if len(selected) != len(role.effects):
             raise ValueError('The effect directives no longer match the current plan.')
         insertion = (selected[0] if selected else declared[-1] + 1
-                     if declared else first_speech.get(name, 0))
+                     if declared else _before_line_directives(lines, first_speech.get(name, 0)))
         ending = (_ending(lines[insertion]) if insertion < len(lines) else '') or default_ending
         available = list(zip(role.effects, (lines[index] for index in selected)))
         added = []

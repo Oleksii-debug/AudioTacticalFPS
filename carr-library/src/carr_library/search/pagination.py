@@ -72,7 +72,14 @@ def encode_cursor(value):
 
 
 def _identity(value):
-    return isinstance(value, str) and 0 < len(value) <= 256 and '\x00' not in value
+    return (isinstance(value, str) and 0 < len(value) <= 256 and '\x00' not in value
+            and not any(unicodedata.category(char) == 'Cs' for char in value))
+
+
+def _cursor_integer(value, minimum):
+    # SQLite source IDs and ordinals are signed 64-bit integers. Reject
+    # impossible positions before binding them to a native query.
+    return type(value) is int and minimum <= value <= 2**63 - 1
 
 
 def decode_cursor(value):
@@ -97,14 +104,15 @@ def decode_cursor(value):
             raise ValueError('shape')
         pos = row['position']
         if (type(pos) is not list or len(pos) != 4 or not _identity(pos[0])
-                or any(type(v) is not int or v < 1 for v in pos[1:3])
-                or (pos[3] is not None and (type(pos[3]) is not int or pos[3] < 0))):
+                or any(not _cursor_integer(v, 1) for v in pos[1:3])
+                or (pos[3] is not None and not _cursor_integer(pos[3], 0))):
             raise ValueError('position')
         display = row['display']
         if display is not None and (type(display) is not list or len(display) != 5
                 or not all(_identity(v) for v in display[:2])
-                or any(type(v) is not int for v in display[2:])
-                or display[2] < 1 or not 0 <= display[3] < display[4]):
+                or not _cursor_integer(display[2], 1)
+                or not all(_cursor_integer(v, 0) for v in display[3:])
+                or display[3] >= display[4]):
             raise ValueError('display')
         return row
     except (ValueError, TypeError, UnicodeError, RecursionError) as exc:

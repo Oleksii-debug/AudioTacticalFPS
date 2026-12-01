@@ -1,6 +1,6 @@
 """Bridge authenticated saved anchors to existing export, without cached raw text."""
 from dataclasses import dataclass
-from ..citations.anchors import Anchor, resolve_span
+from ..citations.anchors import Anchor, Metadata, resolve_span
 from .evidence_export import Evidence, export_topic
 
 
@@ -39,6 +39,20 @@ def export_saved(workspace, topic, rows, load_page, *, format='text', title='Res
                 or any(not isinstance(a, Anchor) or a.identity.workspace != workspace
                        for a in row.anchors)):
             raise ValueError('invalid or cross-scope saved evidence')
+        # Validate before resolving any page. Optional metadata is absent only
+        # when None, not when a corrupt non-string happens to be falsey.
+        for anchor in row.anchors:
+            meta = anchor.metadata
+            if (not isinstance(meta, Metadata) or not isinstance(meta.title, str)
+                    or any(value is not None and not isinstance(value, str)
+                           for value in (meta.author, meta.edition, meta.volume))):
+                raise ValueError('invalid saved evidence metadata')
+            for value in (meta.title, meta.author, meta.edition, meta.volume):
+                if value is not None:
+                    try:
+                        value.encode('utf-8', errors='strict')
+                    except UnicodeError as exc:
+                        raise ValueError('invalid saved evidence metadata Unicode') from exc
         seen.add(row.evidence_id)
     resolved = []
     for row in rows:

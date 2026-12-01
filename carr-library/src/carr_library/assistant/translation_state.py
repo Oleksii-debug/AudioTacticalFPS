@@ -217,6 +217,12 @@ def validate_translation_job(value, *, identity=None):
             if row['detected_source'] is not None and (
                     not isinstance(row['detected_source'], str) or not language_pattern.fullmatch(row['detected_source'])):
                 raise ValueError('Invalid detected source language.')
+            if local and ((value['source_language'] == 'auto') != (row['detected_source'] is not None)):
+                raise ValueError('The local receipt must match the explicitly selected detection mode.')
+            if local and row['detected_source'] is not None and (
+                    row['detected_source'].casefold() == 'auto'
+                    or row['detected_source'] == value['target_language']):
+                raise ValueError('The local receipt does not identify a distinct detected source language.')
             if advanced and (row['reported_model'] != google_v3_parent(profile.endpoint) + '/models/' + profile.model
                              or row['glossary'] != glossary):
                 raise ValueError('The saved Advanced v3 result does not match its selected model and glossary.')
@@ -310,11 +316,17 @@ def validate_state_document(name, raw):
 
 def state_paths(root, *, cancelled=lambda: False):
     """Read-only inventory under the caller's application/state snapshot guards."""
+    if cancelled():
+        raise InterruptedError('Translation snapshot cancelled.')
     root = Path(root)
     folder = root
     for part in DIRECTORY.split('/'):
+        if cancelled():
+            raise InterruptedError('Translation snapshot cancelled.')
         folder = folder / part
         if not optional_present(folder):
+            if cancelled():
+                raise InterruptedError('Translation snapshot cancelled.')
             return ()
         local_path(folder)
         if not folder.is_dir():
@@ -339,6 +351,8 @@ def state_paths(root, *, cancelled=lambda: False):
             if jobs > MAX_JOBS or caches > MAX_CACHES or size > MAX_SNAPSHOT_BYTES:
                 raise ValueError('Translation checkpoints exceed their snapshot budget.')
             paths.append(path)
+    if cancelled():
+        raise InterruptedError('Translation snapshot cancelled.')
     return tuple(sorted(paths))
 
 
@@ -362,10 +376,19 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Validate plain selected text and exact historical structured lineage."""
     from .translation_structure import validate_historical_sources
     for path in state_paths(root, cancelled=cancelled):
+        if cancelled():
+            raise InterruptedError('Translation snapshot cancelled.')
         relative = path.relative_to(root).as_posix()
-        value = validate_state_document(path.name, read_bytes(path, maximum=state_limit(relative)))
+        raw = read_bytes(path, maximum=state_limit(relative))
+        if cancelled():
+            raise InterruptedError('Translation snapshot cancelled.')
+        value = validate_state_document(path.name, raw)
+        if cancelled():
+            raise InterruptedError('Translation snapshot cancelled.')
         if value.get('schema') in (STRUCTURED_SCHEMA, LOCAL_SCHEMA):
             validate_historical_sources(db, value['structure'], cancelled=cancelled)
+    if cancelled():
+        raise InterruptedError('Translation snapshot cancelled.')
 
 
 class TranslationStore:
@@ -385,7 +408,7 @@ class TranslationStore:
 
     def cache_path(self, profile):
         if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
-            raise ValueError('Choose a Google Basic v2 or Advanced v3 translation profile.')
+            raise ValueError('Choose a local, Google Basic v2 or Advanced v3 translation profile.')
         return self.directory / ('languages-' + profile.id + '.json')
 
     def load(self, identity):
@@ -397,11 +420,19 @@ class TranslationStore:
         validate_translation_job(value)
         self._publish(self.path(value['id']), value, new=new)
 
-    def save_cache(self, profile, value):
+    def save_cache(self, profile, value, *, before_publish=None):
+        path = self.cache_path(profile)
         validate_language_cache(value, profile_id=profile.id)
-        self._publish(self.cache_path(profile), value)
+        schema = (LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+                  ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+        if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+                or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+                or value['request_hash'] != translation_request(
+                    profile, operation='languages').fingerprint(profile)):
+            raise ValueError('Language inventory must match the exact selected profile and request.')
+        self._publish(path, value, before_publish=before_publish)
 
-    def _publish(self, path, value, *, new=False):
+    def _publish(self, path, value, *, new=False, before_publish=None):
         payload = (canonical(value) + '\n').encode('utf-8')
         relative = path.relative_to(self.root).as_posix()
         if len(payload) > state_limit(relative):
@@ -417,6 +448,10 @@ class TranslationStore:
             caches = sum(bool(_CACHE.fullmatch(item.name)) for item in new_inventory) + bool(_CACHE.fullmatch(path.name))
             if jobs > MAX_JOBS or caches > MAX_CACHES:
                 raise ValueError('Too many saved translation checkpoints.')
+            # The profile store uses the same application writer. Validate the
+            # live admission only after acquiring it, immediately before commit.
+            if before_publish is not None:
+                before_publish()
             atomic_json(path, value)
 
     def lock(self, identity):

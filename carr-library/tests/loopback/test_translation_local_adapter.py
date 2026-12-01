@@ -31,11 +31,11 @@ def profile(**changes):
 
 
 @pytest.fixture
-def local(tmp_path, monkeypatch):
+def local(tmp_path, monkeypatch, request):
     state = SimpleNamespace(calls=[], status=200, raw=None, after=None)
     languages = [
         {'code': 'en', 'name': 'English', 'targets': ['uk']},
-        {'code': 'uk', 'name': 'Ukrainian', 'targets': []}]
+        {'code': 'uk', 'name': 'Ukrainian', 'targets': ['en'] if getattr(request, 'param', False) else []}]
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -300,3 +300,75 @@ def test_actual_cli_local_review_queue_run_and_offline_export(local, tmp_path, c
     assert code == 0 and completed['status'] == 'complete'
     code, exported = invoke('export', '--job', queued['id'], '--destination', str(tmp_path / 'cli-export'))
     assert code == 0 and exported['status'] == 'complete'
+
+
+@pytest.mark.parametrize('sentinel', ['auto', 'AUTO', 'Auto'])
+def test_reserved_auto_is_not_a_declared_language_or_target(sentinel):
+    with pytest.raises(ValueError):
+        request('translation.text', {'q': 'Synthetic text', 'source': 'en', 'target': sentinel})
+    with pytest.raises(ValueError):
+        validate_languages([{'language': sentinel, 'name': 'Automatic', 'targets': []}])
+    raw = json.dumps({'translatedText': 'Synthetic derivative',
+        'detectedLanguage': {'language': sentinel, 'confidence': 90}}).encode()
+    with pytest.raises(ValueError):
+        response(raw, 'translation.text', {'source': 'auto'}, maximum=1000)
+
+
+@pytest.mark.parametrize('confidence', ['1' + '0' * 400, '-1' + '0' * 400, '1e309', '-1e309'])
+def test_out_of_range_confidence_has_controlled_rejection(confidence):
+    raw = ('{"translatedText":"ok","detectedLanguage":{"language":"en","confidence":'
+           + confidence + '}}').encode('ascii')
+    with pytest.raises(ValueError):
+        response(raw, 'translation.text', {'source': 'auto'}, maximum=1000)
+
+
+@pytest.mark.parametrize('local', [True], indirect=True)
+@pytest.mark.parametrize('source,target,paragraph', [
+    ('uk', 'en', 'Олена: 42 грн. «Цитата» &amp; Слово. '),
+    ('en', 'uk', 'Olena: UAH 42. “Quote” &amp; Word. '),
+])
+def test_bidirectional_long_structured_job_resume_and_immutable_export(local, tmp_path, source, target, paragraph):
+    from carr_library.assistant.translation_state import job_parts
+    service, selected, state = local.service, local.profile, local.state
+    value = '# Heading\n\n' + paragraph * 350 + '\n\n```text\nDO NOT TRANSLATE &amp;\n```\n'
+    document = capture_text(value, markdown=True)
+    permit = translation_approval(selected, value, source, target, 0, structure=document)
+    identity = service.submit(selected, value, source, target, approval=permit, structure=document)
+    initial = service.jobs.load(identity)
+    parts, mask = job_parts(initial)
+    expected = [part for part, send in zip(parts, mask) if send]
+    assert len(expected) >= 3
+    assert ''.join(parts) == value
+    stop = Event()
+    def progress(*args):
+        if any(call[0] == 'POST' for call in state.calls):
+            stop.set()
+    assert service.resume(identity, cancelled=stop.is_set, progress=progress)['status'] == 'paused'
+    accepted = deepcopy(service.jobs.load(identity)['receipts'])
+    assert len([call for call in state.calls if call[0] == 'POST']) == 1
+    service.profiles.save(replace(selected, model='different-synthetic-model-label'))
+    with pytest.raises(PermissionError, match='changed'):
+        service.resume(identity)
+    assert len([call for call in state.calls if call[0] == 'POST']) == 1
+    assert service.jobs.load(identity)['receipts'] == accepted
+    service.profiles.save(selected)
+    assert service.resume(identity)['status'] == 'complete'
+    saved = service.jobs.load(identity)
+    assert saved['receipts'][:len(accepted)] == accepted
+    posts = [call for call in state.calls if call[0] == 'POST']
+    assert [call[2]['q'] for call in posts] == expected
+    assert all(call[2]['source'] == source and call[2]['target'] == target for call in posts)
+    assert all('DO NOT TRANSLATE' not in call[2]['q'] for call in posts)
+    assert all(row['estimate_micros'] == 0 for row in service.gateway.ledger.report(identity))
+    output = tmp_path / 'long-export'
+    assert service.export(identity, output)['status'] == 'complete'
+    assert (output / 'original.txt').read_bytes() == value.encode('utf-8')
+    derived = (output / 'translated.txt').read_text(encoding='utf-8')
+    assert 'DO NOT TRANSLATE &amp;' in derived
+    assert derived != value
+    report = json.loads((output / 'translation-provenance.json').read_text(encoding='utf-8'))
+    assert report['source_sha256'] == sha256(value.encode('utf-8')).hexdigest()
+    assert report['source_is_immutable'] and not report['quotation_authority']
+    assert report['local_runtime_identity'] == 'not attested by the local API'
+    assert service.resume(identity)['status'] == 'complete'
+    assert len([call for call in state.calls if call[0] == 'POST']) == len(expected)
