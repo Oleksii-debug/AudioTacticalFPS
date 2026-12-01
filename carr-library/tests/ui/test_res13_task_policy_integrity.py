@@ -184,7 +184,6 @@ def test_focus_never_moves_to_closing_or_stale_dialog(source, focus, current, cl
     assert len(deferred) == int(closing and not busy)
 
 
-
 def action_view(source, fault):
     view = source.OperationsController()
     old = source.ResourceLimits(cpu_slots=1)
