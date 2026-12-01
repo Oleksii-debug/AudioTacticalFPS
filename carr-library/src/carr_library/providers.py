@@ -132,49 +132,25 @@ def _plain(path, *, directory=False):
 
 
 def _atomic_json(path, value):
-    from .security._files import _identity, component, directory, file_info, read_bytes
+    from .security._files import atomic_write, component, directory, sync_directory
     path = Path(path)
     try:
         path = directory(path.parent) / component(path.name)
-
-        def destination_identity():
-            try:
-                return _identity(file_info(path))
-            except FileNotFoundError:
-                return None
-
-        previous = destination_identity()
         raw = _json(value)
         if len(raw) > MAX_REQUEST:
             raise ProviderError('Connection settings exceed their resource budget.')
-        fd, name = tempfile.mkstemp(prefix='.connections-', dir=path.parent)
-        published = False
-        try:
-            with os.fdopen(fd, 'wb') as out:
-                out.write(raw)
-                out.flush()
-                os.fsync(out.fileno())
-                staged = _identity(os.fstat(out.fileno()))
-            if read_bytes(name, MAX_REQUEST) != raw or _identity(file_info(name)) != staged:
-                raise ProviderError('Staged connection settings changed before publication.')
-            if destination_identity() != previous:
-                raise ProviderError('Connection settings changed before publication.')
-            if _identity(file_info(name)) != staged:
-                raise ProviderError('Staged connection settings changed before publication.')
-            os.replace(name, path)
-            # Never report a failure after successful replacement: the caller
-            # would otherwise discard the credential referenced by the new file.
-            published = True
-        finally:
-            if not published:
-                try:
-                    os.unlink(name)
-                except FileNotFoundError:
-                    pass
+        atomic_write(path, raw, prefix='.connections-', sync_parent=False)
     except ProviderError:
         raise
     except (OSError, ValueError, TypeError, RecursionError, OverflowError):
         raise ProviderError('Connection settings could not be saved securely.') from None
+    # The new settings are already visible. Do not compensate by deleting the
+    # new key if synchronizing the directory fails after publication.
+    try:
+        sync_directory(path.parent)
+    except OSError:
+        return False
+    return True
 
 
 @dataclass(frozen=True)
@@ -438,12 +414,26 @@ class ProfileStore:
             raise ProviderError('Reconnect the key when changing the provider, destination, model or account.')
         profiles[profile.id] = profile
         try:
-            _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles.values()]})
+            synced = _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles.values()]})
         except BaseException:
             if secret is not None:
-                self._discard_key(profile)
+                # A replacement may have succeeded before an exception reached
+                # the caller. Delete a new key only if the visible settings can
+                # be read and prove that no profile references it.
+                try:
+                    referenced = any(p.credential_ref == profile.credential_ref for p in self.profiles())
+                except Exception:
+                    referenced = True
+                if referenced:
+                    self.warning = ('Profile settings may already have changed. A credential was retained for review. '
+                                    'Review connection settings and Windows Credential Manager.')
+                else:
+                    self._discard_key(profile)
             raise
-        if previous and previous.credential_ref and previous.credential_ref != profile.credential_ref:
+        if synced is False:
+            self.warning = ('Profile settings were published, but directory synchronization failed. '
+                            'Credentials were retained for review.')
+        elif previous and previous.credential_ref and previous.credential_ref != profile.credential_ref:
             self._discard_key(previous)
         return profile
 
@@ -458,8 +448,11 @@ class ProfileStore:
         found = next((p for p in profiles if p.id == identity), None)
         if found is None:
             raise ProviderError('Profile no longer exists.')
-        _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles if p.id != identity]})
-        if found.credential_ref:
+        synced = _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles if p.id != identity]})
+        if synced is False:
+            self.warning = ('Profile removal was published, but directory synchronization failed. '
+                            'Credentials were retained for review.')
+        elif found.credential_ref:
             self._discard_key(found)
 
     def export_profiles(self):
