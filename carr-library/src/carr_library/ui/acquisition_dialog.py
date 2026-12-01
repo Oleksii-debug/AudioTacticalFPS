@@ -103,6 +103,7 @@ class AcquisitionDialog(wx.Dialog):
         self.selected_selection = selected_selection
         self.preview = None
         self.pending = self._closed = self._close_when_idle = False
+        self._presenting = False
         self.changed = False
         self._request = self._generation = 0
         self._online_allowed = False
@@ -249,7 +250,7 @@ class AcquisitionDialog(wx.Dialog):
             return False
 
     def _enabled(self):
-        idle = not self.pending and not self._closed
+        idle = not self.pending and not self._closed and not self._presenting
         for control in (self.doi, *self.providers.values(), self.collection, self.sources):
             control.Enable(idle)
         self.email.Enable(idle and self.providers['unpaywall'].GetValue())
@@ -325,7 +326,7 @@ class AcquisitionDialog(wx.Dialog):
     def _available(self):
         if self._closed:
             return False
-        if self.pending or self.frame.working or getattr(self.frame, 'busy', False):
+        if self.pending or self._presenting or self.frame.working or getattr(self.frame, 'busy', False):
             self._message('An operation is running. Wait or choose Cancel operation.')
             return False
         if not self._same_host():
@@ -370,19 +371,25 @@ class AcquisitionDialog(wx.Dialog):
             if error is None and not mutation and cancelled():
                 error = InterruptedError('Operation cancelled; the result was not displayed.')
             settled = True
+            self._presenting = True
             self.pending = self._network_job = False
-            if mutation and error is None:
-                self.changed = True
-            if not self._same_host() or generation != self._generation:
-                self._clear_preview()
-                self._message('The library, topic or DOI request changed. Open DOI lookup again before another action.')
-            elif error is not None:
-                self._message(f'{title} was not completed: {error}')
-            else:
-                try:
-                    complete(result)
-                except Exception as exc:
-                    self._message(f'{title} could not be displayed: {exc}')
+            try:
+                if mutation and error is None:
+                    self.changed = True
+                if not self._same_host() or generation != self._generation:
+                    self._clear_preview()
+                    self._message('The library, topic or DOI request changed. Open DOI lookup again before another action.')
+                elif error is not None:
+                    self._message(f'{title} was not completed: {error}')
+                else:
+                    try:
+                        complete(result)
+                    except Exception as exc:
+                        self._message(f'{title} could not be displayed: {exc}')
+            finally:
+                self._presenting = False
+            if self._closed or request != self._request:
+                return
             self._enabled()
             if self._close_when_idle:
                 self._closed = True
