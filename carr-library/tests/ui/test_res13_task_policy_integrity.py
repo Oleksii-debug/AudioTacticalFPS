@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 from threading import Event
 from types import SimpleNamespace as NS
 
@@ -32,7 +33,10 @@ def source():
         wrapper = ast.parse(f'class {cls}:\n    pass\n').body[0]
         wrapper.body = [n for n in node.body if getattr(n, 'name', None) in methods]
         run([ast.fix_missing_locations(wrapper)], ui)
-    env['task_text'] = lambda language, text: text
+    labels = Path(os.environ.get('RES13_POLICY_LABEL_SOURCE', root / 'ui/operations_labels.py'))
+    presentation = runpy.run_path(str(labels))
+    for name in ('task_text', 'operation_row', 'resource_details'):
+        env[name] = presentation[name]
     return NS(**env)
 
 
@@ -131,12 +135,13 @@ def test_closing_controller_never_admits_or_reports_new_request(source, title, c
 
 
 class Control:
-    def __init__(self): self.enabled = None; self.focused = 0
+    def __init__(self): self.enabled = None; self.focused = 0; self.value = ''
     def Enable(self, value): self.enabled = value
     def Set(self, rows): pass
     def SetSelection(self, index): pass
     def SetFocus(self): self.focused += 1
-    def ChangeValue(self, value): pass
+    def GetValue(self): return self.value
+    def ChangeValue(self, value): self.value = value
 
 
 def dialog(source, current, closing, busy, policy, selected):
@@ -148,6 +153,7 @@ def dialog(source, current, closing, busy, policy, selected):
         setattr(d, name, Control())
     d.buttons = {key: Control() for key in ('refresh','save','pause','cancel','close')}
     d._shown_policy = policy.to_dict() if policy else None
+    d._displayed_jobs = ()
     d._language = 'en'; d.selected = lambda: d.render_controls(); d.close = lambda: None
     return d
 
