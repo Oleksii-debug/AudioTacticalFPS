@@ -18,7 +18,7 @@ def make_pcm(path, material):
     rate = 48000
     rng = random.Random(37)
     data = array('h')
-    for i in range(round(rate*2.125)):
+    for i in range(round(rate*(0.2 if material == 'short' else 2.125))):
         if material == 'silence': left = right = 0
         elif material == 'transient':
             amp = 13000 if i % (rate // 8) < rate // 100 else 280
@@ -57,7 +57,7 @@ def test_native_guard(tmp_path, binary, format, material):
     assert not list(tmp_path.glob('.peak-guard-*'))
     print('PEAK '+json.dumps({'format':format,'material':material,'report':report,'decision':decision}))
 
-@pytest.mark.parametrize('peaks,expected', [([0.3,-1.2],-1.3),([0.5,0.2,-0.6],-2.7),([-0.5],0),([None],0)])
+@pytest.mark.parametrize('peaks,expected', [([0.3,-1.2],-1.3),([0.5,0.2,-0.6],-2.7),([-0.5],0),([None],0),([5,-0.1],-6)])
 def test_policy(tmp_path,monkeypatch,peaks,expected):
     source=tmp_path/'master.wav';source.write_bytes(b'PCM')
     target=tmp_path/'master.mp3'; calls=[]; remaining=iter(peaks)
@@ -111,7 +111,7 @@ def test_lossless_attenuation_rejected(tmp_path,format):
     with pytest.raises(ValueError,match='Lossless'):
         audio.transcode(tmp_path/'missing.wav',tmp_path/('master.'+format),ffmpeg=None,format=format,gain_db=-1)
 
-@pytest.mark.parametrize('changed',[{'attempts':True},{'attempts':4},{'gain_db':True},{'gain_db':-7},{'gain_db':float('nan')},{'initial_true_peak_dbfs':None},{'initial_true_peak_dbfs':0},{'status':'within_full_scale'}])
+@pytest.mark.parametrize('changed',[{'attempts':True},{'attempts':4},{'gain_db':True},{'gain_db':-7},{'gain_db':-0.1},{'gain_db':float('nan')},{'initial_true_peak_dbfs':None},{'initial_true_peak_dbfs':0},{'status':'within_full_scale'}])
 def test_malformed_guard_receipt_rejected(changed):
     report={'format':'mp3','true_peak_dbfs':-1.0}
     decision={'attempts':2,'gain_db':-1.2,'initial_true_peak_dbfs':0.2,'status':'corrected'}
@@ -121,3 +121,23 @@ def test_malformed_guard_receipt_rejected(changed):
 @pytest.mark.parametrize('format,peak,status,accepted',[('mp3',None,'unknown',True),('mp3',0,'within_full_scale',True),('mp3',0.1,'over_full_scale',False),('flac',0.1,'over_full_scale',True)])
 def test_uncorrected_receipt(format,peak,status,accepted):
     assert guard.peak_guard_matches({'attempts':1,'gain_db':0,'initial_true_peak_dbfs':peak,'status':status},{'format':format,'true_peak_dbfs':peak}) is accepted
+
+
+@pytest.mark.parametrize('format',['flac','mp3','aac'])
+@pytest.mark.parametrize('material',['silence','short'])
+def test_native_unmeasurable(tmp_path,binary,format,material):
+    source=make_pcm(tmp_path/'master.wav',material)
+    target=tmp_path/('master.'+format)
+    report,decision=guard.encode_peak_guard(source,target,ffmpeg=binary,format=format)
+    assert report['integrated_lufs'] is None
+    assert decision['attempts']==1 and decision['gain_db']==0
+    assert guard.peak_guard_matches(decision,report)
+    if report['true_peak_dbfs'] is None:
+        assert decision['status']=='unknown'
+
+
+def test_third_attempt_receipt():
+    report={'format':'mp3','true_peak_dbfs':-0.6}
+    decision={'attempts':3,'gain_db':-2.7,'initial_true_peak_dbfs':0.5,'status':'corrected'}
+    assert guard.peak_guard_matches(decision,report)
+    assert not guard.peak_guard_matches(dict(decision,gain_db=-1.5),report)
