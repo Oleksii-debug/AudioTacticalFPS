@@ -187,6 +187,8 @@ class MediaConversionService:
                 result.append(media_worker.inspect_file(path, self.ffmpeg, cancelled=check))
                 _notify(progress, number, len(paths), 'Inspected local audio streams')
             media_worker.check(check)
+        self._current()
+        media_worker.check(cancelled)
         return tuple(result)
 
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
