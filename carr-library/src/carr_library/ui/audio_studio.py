@@ -1575,7 +1575,8 @@ class AudioStudioDialog:
 
         try:
             self._capture()
-            original, mode = self.controller.script, self.controller.input_kind
+            controller, draft = self.controller, self.controller.draft
+            original, mode = controller.script, controller.input_kind
             start, end = selected_source_offsets(self.script, original)
             if mode == 'script':
                 _validate_script_stress_selection(original, start, end)
@@ -1585,19 +1586,25 @@ class AudioStudioDialog:
             if root is None:
                 return
 
+            def ensure_current():
+                if self.cancelled.is_set():
+                    raise InterruptedError('Ukrainian stress review cancelled.')
+                if (self.closed or self.controller is not controller or controller.draft is not draft
+                        or controller.script != original or controller.input_kind != mode or self._script_dirty):
+                    raise ValueError('The Studio text or project changed. Preview stress again.')
+
             def finished(proposal):
-                if self.controller.script != original or self.controller.input_kind != mode or self._script_dirty:
-                    raise ValueError('The Studio text changed. Preview stress again.')
+                ensure_current()
                 if not proposal.changed:
                     self._message('The dictionary has no additional unambiguous stress suggestions here.', focus=True)
                     return
                 self._show_text('Reviewed Ukrainian stress proposal', proposal.text)
+                ensure_current()
                 if NativeDialogs().choose(self.dialog, 'Apply Ukrainian stress',
                         'Apply these accents to the current reading text?', ('Apply', 'Cancel')) != 0:
                     return
-                if self.controller.script != original or self.controller.input_kind != mode or self._script_dirty:
-                    raise ValueError('The Studio text changed. Preview stress again.')
-                self.controller.edit_script(original[:start] + proposal.text + original[end:])
+                ensure_current()
+                controller.edit_script(original[:start] + proposal.text + original[end:])
                 self._refresh_text()
                 self._message('Reviewed accents applied. Ctrl+S saves the Studio project. Undo is available.', focus=True)
 
