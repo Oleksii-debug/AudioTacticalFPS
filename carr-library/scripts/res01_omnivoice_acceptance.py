@@ -29,12 +29,75 @@ def sha(path):
 
 
 def clean_source(repo):
-    def git(*args):
-        return subprocess.check_output(['git', '-C', str(repo), *args],
-                                       text=True, timeout=30).strip()
-    require(not git('status', '--porcelain', '--untracked-files=no'), 'Tracked checkout is dirty.')
-    return git('rev-parse', 'HEAD')
+    root = Path(repo).resolve(strict=True)
 
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(root), *args],
+                                       encoding='utf-8', timeout=30)
+    require(not git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none').strip(),
+            'Tracked checkout is dirty.')
+    head = git('rev-parse', 'HEAD').strip()
+    scope = ('carr-library/src', 'carr-library/scripts')
+    indexed = git('ls-files', '-v', '-z', '--', *scope).split('\0')
+    require(all(row.startswith('H ') for row in indexed if row),
+            'Source files are hidden by index flags or are unmerged.')
+    # Inspect ignored paths too: a clean tracked index does not establish that
+    # an untracked Python module cannot shadow a reviewed source module.
+    others = git('ls-files', '-z', '--others', '--exclude-standard', '--', *scope).split('\0')
+    others += git('ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', *scope).split('\0')
+    require(all(Path(row).parent.name == '__pycache__' and Path(row).suffix == '.pyc'
+                for row in others if row), 'Untracked or ignored source-tree files are present.')
+    # carr-library/.gitattributes specifies * -text: verify the exact checkout
+    # bytes against HEAD, not Git's stat cache or a configured clean filter.
+    algorithm = git('rev-parse', '--show-object-format').strip()
+    require(algorithm in ('sha1', 'sha256'), 'Unsupported Git object format.')
+    for row in git('ls-tree', '-r', '-z', head, '--', *scope).split('\0'):
+        if not row:
+            continue
+        metadata, name = row.split('\t', 1)
+        mode, kind, expected = metadata.split()
+        require(mode in ('100644', '100755') and kind == 'blob', 'Non-regular tracked source path.')
+        path = root / name
+        require(path.is_file() and path.resolve(strict=True) == path, 'Redirected tracked source path.')
+        with path.open('rb') as stream:
+            size = os.fstat(stream.fileno()).st_size
+            digest = hashlib.new(algorithm)
+            digest.update(f'blob {size}\0'.encode('ascii'))
+            count = 0
+            while block := stream.read(1024 * 1024):
+                digest.update(block)
+                count += len(block)
+        require(count == size and digest.hexdigest() == expected, 'Tracked source bytes differ from HEAD.')
+    require(git('rev-parse', 'HEAD').strip() == head, 'Checkout HEAD changed during review.')
+    return head
+
+
+def local_path(path, *, strict=True):
+    require(not str(path).startswith(('\\\\', '//')), 'Network paths are not permitted.')
+    resolved = path.resolve(strict=strict)
+    require(not str(resolved).startswith(('\\\\', '//')), 'Resolved network paths are not permitted.')
+    return resolved
+
+
+def fresh_source_imports(output):
+    import sys
+    require(not output.exists(), 'Choose a new private output folder.')
+    require(not any(name == 'carr_library' or name.startswith('carr_library.') for name in sys.modules),
+            'Start a fresh Python process without an imported product package.')
+    # The probe is a standalone process. A new, non-existing cache prefix
+    # avoids reading old source-adjacent bytecode, while suppressing writes.
+    sys.dont_write_bytecode = True
+    sys.pycache_prefix = str(output / '.probe-python-cache')
+
+
+def verify_source_modules(repo):
+    import sys
+    root = (Path(repo) / 'carr-library' / 'src').resolve(strict=True)
+    for name, module in tuple(sys.modules.items()):
+        if name == 'carr_library' or name.startswith('carr_library.'):
+            location = getattr(module, '__file__', None)
+            require(location and Path(location).resolve(strict=True).is_relative_to(root),
+                    'A product module was loaded outside the reviewed source checkout.')
 
 def script_for(voice, languages, *, edited=False, extended=False):
     a, b = languages
@@ -244,6 +307,25 @@ class CountingRegistry:
 
 
 def run(args):
+    require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
+    languages = tuple(args.languages)
+    require(len(set(languages)) == 2, 'Choose two different target languages.')
+    require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
+            'Choose an explicit lowercase reference language code.')
+    require(any(x != args.reference_language for x in languages), 'A target must be absent from the reference.')
+    require(args.authorized and args.personal_noncommercial and args.reference_is_monolingual,
+            'Explicit reference consent, model terms and source-language attestation are required.')
+    repo = Path(__file__).resolve().parents[2]
+    source_sha = clean_source(repo)
+    toolkit = local_path(args.toolkit)
+    reference = local_path(args.reference)
+    ffmpeg = local_path(args.ffmpeg)
+    output = local_path(args.output, strict=False)
+    require(not output.is_relative_to(repo) and not output.is_relative_to(toolkit),
+            'Choose a new private output folder outside the checkout and toolkit.')
+    transcript_path = local_path(args.transcript)
+    fresh_source_imports(output)
+
     from carr_library.audio import kx47_omnivoice as omni
     from carr_library.audio.jobs import RenderCancelled
     from carr_library.audio.production import render_project, speech_segments
@@ -251,28 +333,8 @@ def run(args):
     from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
     from carr_library.ui.audio_studio import StudioController
 
-    require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
-    languages = tuple(args.languages)
-    require(len(set(languages)) == 2, 'Choose two different target languages.')
-    require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
-            'Choose an explicit lowercase reference language code.')
-    require(any(x != args.reference_language for x in languages), 'A target must be absent from the reference.')
+    verify_source_modules(repo)
     require(omni._DEVICE.fullmatch(args.device), 'Choose CPU or an explicit Vulkan device.')
-    require(args.authorized and args.personal_noncommercial and args.reference_is_monolingual,
-            'Explicit reference consent, model terms and source-language attestation are required.')
-    repo = Path(__file__).resolve().parents[2]
-    require(Path(omni.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
-            'Use the source package from this checkout, not an installed copy.')
-    source_sha = clean_source(repo)
-    for p in (args.toolkit, args.reference, args.transcript, args.ffmpeg, args.output):
-        require(not str(p).startswith(('\\\\', '//')), 'Network paths are not permitted.')
-    toolkit = args.toolkit.resolve(strict=True)
-    reference = args.reference.resolve(strict=True)
-    ffmpeg = args.ffmpeg.resolve(strict=True)
-    output = args.output.resolve()
-    require(not output.is_relative_to(repo) and not output.is_relative_to(toolkit),
-            'Choose a new private output folder outside the checkout and toolkit.')
-    transcript_path = args.transcript.resolve(strict=True)
     with transcript_path.open('rb') as stream:
         raw = stream.read(16001)
     require(0 < len(raw) <= 16000, 'Reference transcript exceeds its byte budget.')
@@ -294,9 +356,11 @@ def run(args):
         require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
         omni._reference(reference)
     preflight = {'status': 'PREFLIGHT_PASS', 'source_sha': source_sha, 'device_requested': args.device,
+                 'source_identity': 'exact_tracked_src_and_scripts_git_blobs',
                  'declared_languages': sorted(declared), 'rendered_languages': [],
                  'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
                  'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
+    verify_source_modules(repo)
     require(clean_source(repo) == source_sha and sha(reference) == reference_sha
             and sha(ffmpeg) == ffmpeg_sha and sha(transcript_path) == transcript_sha,
             'An input changed during preflight.')
@@ -379,9 +443,11 @@ def run(args):
     verify_exact_replay(second, replay, expected, new)
     require(studio.draft.source_text == script and sha(reference) == reference_sha
             and sha(transcript_path) == transcript_sha, 'Original source, reference or transcript changed.')
+    verify_source_modules(repo)
     require(clean_source(repo) == source_sha and sha(ffmpeg) == ffmpeg_sha,
             'Checkout or FFmpeg changed during acceptance.')
     receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,
+        'source_identity': 'exact_tracked_src_and_scripts_git_blobs',
         'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
         'reference_language_attested': args.reference_language, 'runtime_hashes': dict(omni._ASSETS),
         'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha,
