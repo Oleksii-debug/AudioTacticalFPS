@@ -99,6 +99,14 @@ def _read_wav(path, *, minimum=0, maximum=None):
             if (len(header) != 8 or header[:4] != b'data'
                     or int.from_bytes(header[4:], 'little') != frames * frame_bytes):
                 raise ValueError('The selected WAV recording is incomplete.')
+            # Bind the Python wave view to the same complete-container rules
+            # used by Studio/FFmpeg, including chunks after the first data.
+            from .ffmpeg import wav_info
+            container = wav_info(path, expected_identity=file_identity(os.fstat(source.fileno())),
+                                 allowed_sample_widths=(1, 2, 3, 4))
+            if (container.rate, container.channels, container.frames, container.data_size) != (
+                    rate, stream.getnchannels(), frames, frames * frame_bytes):
+                raise ValueError('The selected WAV recording has inconsistent PCM geometry.')
     except (EOFError, wave.Error) as exc:
         raise ValueError('Choose a readable PCM WAV recording.') from exc
 

@@ -53,8 +53,11 @@ class WaveInfo:
         return self.frames / self.rate
 
 
-def wav_info(path, *, expected_identity=None):
-    """Validate a complete PCM16 RIFF/RF64 container with bounded header reads.
+def wav_info(path, *, expected_identity=None, allowed_sample_widths=(2,)):
+    """Validate a complete integer PCM RIFF/RF64 container with bounded header reads.
+
+    Studio operations retain the PCM16 default; reference admission can opt
+    into other integer PCM widths without creating a second container parser.
 
     Inspect trailing chunks too: FFmpeg can select a later data/fmt chunk,
     which must never disagree with the duration accepted during preflight.
@@ -83,7 +86,14 @@ def wav_info(path, *, expected_identity=None):
                 if name != b'data' or not rf64 or data64 is None:
                     raise ValueError('Invalid RF64 size reference.')
                 size = data64
-            if at + size + (size & 1) > total:
+            padding = size & 1
+            # Python's wave writer can omit a terminal pad for odd 8/24-bit
+            # PCM data. Preserve that existing reference format, but only at
+            # the exact end of the declared container (no following chunk).
+            if (name == b'data' and padding and allowed_sample_widths != (2,)
+                    and at + size == total):
+                padding = 0
+            if at + size + padding > total:
                 raise ValueError('Truncated WAV chunk.')
             if name == b'ds64':
                 if not rf64 or data64 is not None or not 28 <= size <= 65536:
@@ -100,11 +110,14 @@ def wav_info(path, *, expected_identity=None):
                 if encoding == 65534 and size >= 40:
                     extended = stream.read(24)
                     extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, bits) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
                         raise ValueError('Expected uncompressed integer PCM.')
                     encoding = 1
-                if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
-                    raise ValueError('Expected mono or stereo PCM16 WAV.')
+                if (encoding != 1 or channels not in (1, 2) or bits not in (8, 16, 24, 32)
+                        or bits // 8 not in allowed_sample_widths or not 8000 <= rate <= 192000
+                        or align != channels * (bits // 8) or byte_rate != rate * align):
+                    raise ValueError('Expected mono or stereo PCM16 WAV.' if allowed_sample_widths == (2,)
+                                     else 'Expected mono or stereo integer PCM WAV.')
                 format_info = (rate, channels, align)
             elif name == b'data':
                 if rf64 and declared_chunk_size != 0xffffffff:
@@ -119,7 +132,7 @@ def wav_info(path, *, expected_identity=None):
                 if rf64 and size != data64:
                     raise ValueError('RF64 data size does not match its size table.')
                 result = WaveInfo(rate, channels, size // align, at, size)
-            stream.seek(at + size + (size & 1))
+            stream.seek(at + size + padding)
         if stream.tell() != total:
             raise ValueError('Too many WAV metadata chunks.')
         if result is not None:
