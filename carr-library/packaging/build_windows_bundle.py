@@ -366,6 +366,15 @@ def copy_wheel_notices(notices_root, selected, staged):
             json.dumps(included, indent=2) + "\n", encoding="utf-8")
 
 
+def publish_bundle(stage, output):
+    """Reuse the source-tree exclusive rename without importing app startup."""
+    source = Path(__file__).resolve().parents[1] / "src/carr_library/file_publication.py"
+    spec = importlib.util.spec_from_file_location("carr_bundle_publication", source)
+    publication = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(publication)
+    publication.publish_directory_no_replace(stage, output)
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -488,7 +497,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:
-        staged = Path(scratch)
+        staged = Path(scratch) / "bundle"
+        staged.mkdir()
         staged_wheels = staged / "wheelhouse"
         staged_wheels.mkdir()
         install = []
@@ -623,12 +633,11 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             manifest["source_tree"] = source_evidence["source_tree"]
         (staged / "bundle-manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        # Reserve a fresh destination; never overwrite an existing installation.
-        output.mkdir(exist_ok=False)
-        for item in staged.iterdir():
-            shutil.move(str(item), output / item.name)
+        # Commit the whole verified directory at once, never replace an existing target.
+        manifest_sha256 = sha256(staged / "bundle-manifest.json")
+        publish_bundle(staged, output)
     return {"target": TARGET, "wheels": len(selected), "output": str(output),
-            "manifest_sha256": sha256(output / "bundle-manifest.json")}
+            "manifest_sha256": manifest_sha256}
 
 
 def main():
