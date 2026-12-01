@@ -171,28 +171,48 @@ def test_failed_companion_publication_does_not_charge_or_leave_partial_payload(t
     assert cache.used == 0
 
 
-def test_failed_checkpoint_durability_still_accounts_retained_metadata(tmp_path, monkeypatch):
-    staged = source(tmp_path / 'staging', companions=True)
+@pytest.mark.parametrize('companions', [False, True])
+@pytest.mark.parametrize('phase', ['before-receipt', 'after-receipt', 'corrupt-receipt'])
+def test_failed_checkpoint_durability_preserves_and_accounts_visible_payload(tmp_path, monkeypatch, companions, phase):
+    staged = source(tmp_path / 'staging', companions=companions)
     cache = ChunkCache(tmp_path / 'cache')
+    suffixes = ('.mid', '.music.json') if companions else ()
     write_json = jobs.atomic_json
 
     def write_then_fail(path, value):
-        write_json(path, value)
+        if phase != 'before-receipt':
+            write_json(path, value)
+            if phase == 'corrupt-receipt':
+                corrupt(path.with_suffix('.wav'))
         raise OSError('Synthetic checkpoint durability failure')
 
     monkeypatch.setattr(jobs, 'atomic_json', write_then_fail)
     with pytest.raises(OSError, match='durability failure'):
-        cache.seal(key(), staged, companions=('.mid', '.music.json'))
-    assert [p.name for p in cache.root.iterdir()] == [key() + '.json']
-    assert cache.used == sizes(cache.root) > 0
-    monkeypatch.setattr(jobs, 'atomic_json', write_json)
-    assert cache.get(key()) is None
-    preserved = contents(cache.root / 'quarantine')
-    assert len(preserved) == 1
-    cache.seal(key(), staged, companions=('.mid', '.music.json'))
-    assert cache.get(key()) is not None
-    assert contents(cache.root / 'quarantine') == preserved
+        cache.seal(key(), staged, companions=suffixes)
+    expected = set() if phase == 'before-receipt' else {key() + s for s in ('.wav', '.json', *suffixes)}
+    assert {p.name for p in cache.root.iterdir()} == expected
     assert cache.used == sizes(cache.root)
+    retained = contents(cache.root)
+    monkeypatch.setattr(jobs, 'atomic_json', write_json)
+    reopened = ChunkCache(cache.root, disk_budget_bytes=cache.used if phase == 'after-receipt' else 32 * 1024**3)
+    assert reopened.used == cache.used
+    if phase == 'after-receipt':
+        hit = reopened.get(key())
+        assert hit is not None
+        assert contents(cache.root) == retained
+        with pytest.raises(RuntimeError, match='disk budget'):
+            reopened.reserve(1)
+    else:
+        assert reopened.get(key()) is None
+        if phase == 'corrupt-receipt':
+            preserved = contents(cache.root / 'quarantine')
+            assert len(preserved) == len(expected)
+            assert sorted(preserved.values()) == sorted(retained.values())
+        reopened.seal(key(), staged, companions=suffixes)
+        assert reopened.get(key()) is not None
+        if phase == 'corrupt-receipt':
+            assert contents(cache.root / 'quarantine') == preserved
+    assert reopened.used == sizes(cache.root)
 
 
 @pytest.mark.parametrize('provenance', [{'fixture': 'x' * 65536}, {'invalid': float('nan')}])
