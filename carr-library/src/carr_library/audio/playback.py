@@ -323,10 +323,15 @@ class PCMPlayer:
         with self._lock:
             return self._snapshot
 
-    def _update(self, *, _expected_generation=None, _only_if_cancelled=False, **values):
+    def _update(self, *, _expected_generation=None, _only_if_cancelled=False,
+                _unless_cancelled=False, **values):
         with self._lock:
             if _expected_generation is not None and _expected_generation != self._stop_generation:
                 return
+            if _unless_cancelled and self._cancel.is_set():
+                return
+            if values.get("state") == "completed" and self._cancel.is_set():
+                values.update(state="closed" if self._closed else "stopped", position_frames=0)
             if _only_if_cancelled and not self._cancel.is_set():
                 return  # A newer admitted Play has already cleared the stop.
             # A concurrent close can finish before a pending start notification.
@@ -510,9 +515,13 @@ class PCMPlayer:
                 if self._cancel.is_set():
                     return
                 backend = self._factory(info, device_id)
-                self._update(device_id=backend.device.id, device_name=backend.device.name)
+                self._update(_unless_cancelled=True, device_id=backend.device.id, device_name=backend.device.name)
                 while not self._cancel.is_set():
-                    while True:
+                    # Bound command draining so a producer cannot postpone the
+                    # source/device checks indefinitely. Stop discards queued controls.
+                    for _ in range(self._commands.maxsize):
+                        if self._cancel.is_set():
+                            break
                         try:
                             operation, value = self._commands.get_nowait()
                         except queue.Empty:
@@ -524,12 +533,16 @@ class PCMPlayer:
                             paused = False
                         elif operation == "seek":
                             backend.reset()
+                            if self._cancel.is_set():
+                                break
                             backend.pause()
                             native_paused = True
                             pending.clear()
                             base = cursor = value
                             completed = 0
                             source.seek(info.data_offset + cursor * align)
+                    if self._cancel.is_set():
+                        break
                     if (stream_change_time(source) != expected_change
                             or _identity(os.fstat(source.fileno())) != expected_identity
                             or _identity(regular_file(path)) != expected_identity):
@@ -543,18 +556,32 @@ class PCMPlayer:
                         data = source.read(count * align)
                         if len(data) != count * align:
                             raise PlaybackError("The PCM audio source was truncated during playback.")
+                        if self._cancel.is_set():
+                            break
                         pending.append((backend.submit(data), count))
                         cursor += count
+                    # A blocked native submit may have returned after Stop.
+                    # Never deliberately restart a paused device in that case.
+                    if self._cancel.is_set():
+                        break
                     if not paused and not pending and cursor == end:
+                        # A bounded drain may leave a seek/resume queued.
+                        # Do not discard it merely because the old range ended.
+                        if not self._commands.empty():
+                            continue
                         state = "completed"
                         break
                     if not paused and native_paused:
                         backend.resume()
                         native_paused = False
+                    if self._cancel.is_set():
+                        break
                     position = backend.position()
+                    if self._cancel.is_set():
+                        break
                     precise = position is not None
                     position = max(completed, position if precise else completed)
-                    self._update(state="paused" if paused else "playing",
+                    self._update(_unless_cancelled=True, state="paused" if paused else "playing",
                         position_frames=min(cursor, base + position),
                         buffered_bytes=sum(count * align for _, count in pending),
                         position_accuracy="driver_reported" if precise else "completed_buffers")
@@ -574,6 +601,8 @@ class PCMPlayer:
                     cleanup_error = failure
             with self._lock:
                 self._cleanup_error = cleanup_error
+            if state == "completed" and self._cancel.is_set():
+                state = "stopped"
             final_state = "closed" if self._closed and state in ("completed", "stopped") else state
             self._update(state=final_state, buffered_bytes=0, error=failure,
                          **({"position_frames": end} if state == "completed" else
