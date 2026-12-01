@@ -31,6 +31,15 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 MIX_REVISION = 2
 
 
+# Cache only the DSP steps affected by the loudnorm finite-sample correction.
+LOUDNESS_REVISION = 1
+
+
+def loudness_cache_identity(effects):
+    return {'loudness_revision': LOUDNESS_REVISION} if any(
+        effect.enabled and effect.kind == 'loudness' for effect in effects) else {}
+
+
 @dataclass(frozen=True)
 class WaveInfo:
     rate: int
@@ -258,7 +267,11 @@ def _extended_effect(effect, sample_rate):
     if kind == 'width':
         return [f'extrastereo=m={v["factor"]:.8f}:c=0']
     if kind == 'loudness':
-        return [f'loudnorm=I={v["target_lufs"]:.8f}:TP={v["peak_db"]:.8f}:LRA={v["range_lu"]:.8f}']
+        # Some FFmpeg builds emit NaN for silent or below-gate input. Never
+        # feed a non-finite sample into the safety limiter (which can turn it
+        # into near-full-scale DC). Preserve every finite channel sample.
+        return [f'loudnorm=I={v["target_lufs"]:.8f}:TP={v["peak_db"]:.8f}:LRA={v["range_lu"]:.8f}',
+                "aeval=exprs='if(isnan(val(ch))+isinf(val(ch)),0,val(ch))':channel_layout=same"]
     raise ValueError('Unsupported audio effect.')
 
 

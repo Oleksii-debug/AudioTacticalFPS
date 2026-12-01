@@ -822,6 +822,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
     # A changed segment boundary changes the produced speech, even when the
     # engine's own identity is unchanged. Keep old keys for default geometry.
     if any(limit != 7000 for limit in segment_limits.values()):
@@ -988,6 +989,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             take_settings = {'kind': 'selected_dialogue_take', 'source_sha256': source_hash,
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
+                            take_settings.update(audio.loudness_cache_identity(effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -1010,6 +1012,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
+                            processing.update(audio.loudness_cache_identity(effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
