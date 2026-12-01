@@ -58,8 +58,17 @@ class AssistantService:
         from .templates import WorkflowTemplateStore
         return WorkflowTemplateStore(self.app.root)
 
-    def preview(self, instruction, scope):
-        return self.review(preview(instruction, scope))
+    def preview(self, instruction, scope, *, cancelled=None):
+        if cancelled is None:
+            return self.review(preview(instruction, scope))
+        if not callable(cancelled):
+            raise TypeError('Plan preview needs a callable cancellation signal.')
+        if cancelled() or self.validation_cancelled():
+            raise InterruptedError('Assistant plan preview stopped; no assistant plan was approved.')
+        candidate = preview(instruction, scope)
+        if cancelled() or self.validation_cancelled():
+            raise InterruptedError('Assistant plan preview stopped; no assistant plan was approved.')
+        return self.review(candidate, cancelled=cancelled)
 
     def review(self, plan, *, cancelled=None):
         """Return the exact plan shown for separate, explicit approval."""
@@ -69,9 +78,22 @@ class AssistantService:
             return ((cancelled is not None and cancelled())
                     or getattr(self, 'validation_cancelled', lambda: False)())
 
+        def validate_review(candidate):
+            # Keep custom validators with the original one-argument contract.
+            # The current validator receives both the caller and service signals.
+            if cancelled is None:
+                return self.validate(candidate)
+            from ..audio.engines import _invoke
+            try:
+                return _invoke(self.validate, candidate, cancelled=cancelled)
+            except InterruptedError as exc:
+                if stopped():
+                    raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.') from exc
+                raise
+
         if stopped():
             raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
-        self.validate(plan)
+        validate_review(plan)
         if stopped():
             raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         bind = getattr(getattr(self, 'production', None), 'review_audio_choices', None)
@@ -91,13 +113,22 @@ class AssistantService:
             raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         if tuple(steps) != plan.steps:
             plan = Plan(plan.scope, tuple(steps), plan.summary, plan.schema)
-            self.validate(plan)
+            validate_review(plan)
         if stopped():
             raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         return plan
 
-    def validate(self, plan):
-        if self.validation_cancelled():
+    def validate(self, plan, *, cancelled=None):
+        if cancelled is None:
+            stopped = self.validation_cancelled
+        else:
+            if not callable(cancelled):
+                raise TypeError('Plan validation needs a callable cancellation signal.')
+
+            def stopped():
+                return self.validation_cancelled() or cancelled()
+
+        if stopped():
             raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         if not isinstance(plan, Plan):
             raise TypeError('A typed plan is required.')
@@ -108,7 +139,7 @@ class AssistantService:
             with self.app.read(workspace):
                 pass
         for i, step in enumerate(plan.steps):
-            if self.validation_cancelled():
+            if stopped():
                 raise InterruptedError('Assistant plan validation stopped; no job was approved.')
             _check_arguments(step)
             if step.tool == 'library.create':
@@ -119,7 +150,7 @@ class AssistantService:
                     and step.tool not in INDEPENDENT_TOOLS and not workspace):
                 raise PermissionError('Choose a library before this operation.')
             if step.tool in LOCAL_TOOLS:
-                validate_admission(self, step, plan.scope, cancelled=self.validation_cancelled)
+                validate_admission(self, step, plan.scope, cancelled=stopped)
             if step.tool == 'audio.transcribe':
                 from .transcription import validate_admission as validate_transcription
                 validate_transcription(self, step, plan.scope)
@@ -140,19 +171,34 @@ class AssistantService:
                     raise RuntimeError('The audio production runtime is not configured.')
                 if callable(getattr(self.production, 'plan', None)):
                     plan_production(self, step.arguments, plan.scope,
-                                    cancelled=self.validation_cancelled)
-        if self.validation_cancelled():
+                                    cancelled=stopped)
+        if stopped():
             raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         return plan
 
     def submit(self, plan):
         self.validate(plan)
+        # A text preview without a voice remains a draft for the UI picker.
+        # Never persist such a draft as an executable audio job.
+        production = getattr(self, 'production', None)
+        authority = getattr(production, 'require_render_authority', None)
+        plan_authority = getattr(production, 'require_plan_authority', None)
+        for step in plan.steps:
+            if self.validation_cancelled():
+                raise InterruptedError('Assistant stopped before saving its reviewed plan.')
+            if step.tool == 'audio.produce' and callable(authority):
+                authority(step.arguments, max_bytes=plan.scope.max_bytes,
+                          cancelled=self.validation_cancelled)
+            elif step.tool == 'audio.plan' and callable(plan_authority):
+                plan_authority(step.arguments, cancelled=self.validation_cancelled)
         identity = uuid4().hex
         record = {'schema': 'carr-assistant-job/1', 'id': identity, 'data_dir': str(self.app.root),
                   'plan': plan.to_dict(), 'plan_sha256': plan.digest, 'created': now(), 'updated': now(),
                   'status': 'queued', 'message': '', 'workspace': plan.scope.workspace_id,
                   'steps': [{'status': 'pending', 'intent': {}, 'result': None, 'message': ''}
                             for _ in plan.steps]}
+        if self.validation_cancelled():
+            raise InterruptedError('Assistant stopped before saving its reviewed plan.')
         self.store.save(record)
         return identity
 
