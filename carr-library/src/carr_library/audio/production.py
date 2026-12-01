@@ -14,8 +14,8 @@ import time
 import uuid
 
 from . import ffmpeg as audio
-from .export_measurement import (ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches,
-                                 measure_encoded_output)
+from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches
+from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
@@ -573,7 +573,8 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if result['output_name'] != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
-                    result.get('encoded_measurements'), result['output_name'], result['files'])):
+                    result.get('encoded_measurements'), result['output_name'], result['files'])
+                or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
             return None
         return result
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
@@ -749,6 +750,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     # Version only the completed encoded export, not the reusable audio chunks.
     if plan.output_format != 'wav':
         run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
+        run_settings['encoded_peak_guard_revision'] = 1
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1231,19 +1233,23 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             _write_text_new(staged_output / 'chapters.ffmeta', '\n'.join(metadata) + '\n')
             output_name = 'master.wav'
             encoded_measurements = None
+            encoded_peak_guard = None
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
-                audio.transcode(master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
-                                metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled)
-                on_status('Measuring the decoded listening copy.')
-                encoded_measurements = measure_encoded_output(staged_output / output_name,
-                    format=plan.output_format, ffmpeg=ffmpeg, cancelled=cancelled)
-                if encoded_measurements['true_peak_over_full_scale']:
-                    on_status('The encoded listening copy has a true peak above 0 dBTP.')
+                encoded_measurements, encoded_peak_guard = encode_peak_guard(
+                    master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
+                    metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled, on_status=on_status)
+                if encoded_peak_guard['status'] == 'over_full_scale':
+                    on_status('The lossless listening copy has a true peak above 0 dBTP; PCM was preserved.')
+                elif encoded_peak_guard['status'] == 'unknown':
+                    on_status('The decoded listening-copy true peak could not be measured.')
+                elif encoded_peak_guard['status'] == 'corrected':
+                    on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
             files = [{'name': path.name, 'size': regular_file(path).st_size,
                       'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
-            if encoded_measurements is not None and not encoded_measurement_matches(
-                    encoded_measurements, output_name, files):
+            if encoded_measurements is not None and (not encoded_measurement_matches(
+                    encoded_measurements, output_name, files) or not peak_guard_matches(
+                        encoded_peak_guard, encoded_measurements)):
                 raise RuntimeError('The encoded output changed after its loudness measurement.')
             result = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
                       'input_kind': plan.input_kind,
@@ -1261,6 +1267,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
             if encoded_measurements is not None:
                 result['encoded_measurements'] = encoded_measurements
+                result['encoded_peak_guard'] = encoded_peak_guard
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:
