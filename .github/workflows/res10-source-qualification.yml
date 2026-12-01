@@ -20,7 +20,7 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      EXPECTED_PARENT: b6248a85252414e3b53996d147e65b1fe2cf6f3e
+      EXPECTED_PARENT: fd212818a5b6e62673356b2ecfcfc3a74a726975
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -53,14 +53,25 @@ jobs:
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
           tesseract --version | tee res10-source-results/tesseract.txt
           tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
-      - name: Run real V5 scale qualification with original and citation integrity
+      - name: Run actual mixed and scanned multilingual OCR through V5
         run: |
           set -o pipefail
-          /usr/bin/time -v python scripts/ci_check.py --jobs 1 tests/e2e/test_res10_v5_scale_real.py 2>&1 | tee res10-source-results/scale.txt
+          export RES10_DIAGNOSTIC_REPORT="$PWD/res10-source-results/ocr-quality.jsonl"
+          /usr/bin/time -v python scripts/ci_check.py --jobs 1 tests/e2e/test_res10_multilingual_worker_real.py 2>&1 | tee res10-source-results/ocr.txt
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('res10-source-results/ocr-quality.jsonl')
+          rows=[json.loads(line) for line in p.read_text(encoding='utf-8').splitlines()]
+          assert len(rows)==12
+          for lang in sorted({r['languages'] for r in rows}):
+              group=[r for r in rows if r['languages']==lang]
+              print('RES10 OCR',lang,'cases',len(group),'chars',sum(r['chars'] for r in group),'errors',sum(r['errors'] for r in group))
+          print('RES10 OCR actual worker cases:',len(rows))
+          PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res10-v5-scale-b6248a8
+          name: res10-multilingual-worker-fd21281
           path: carr-library/res10-source-results/
           if-no-files-found: warn
           retention-days: 7
