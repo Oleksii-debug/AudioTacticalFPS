@@ -222,7 +222,18 @@ def capture_text(value, *, title='Selected text', markdown=False, cancelled=lamb
 def capture_library(library, selections, *, markdown=False, cancelled=lambda: False, timeout=60):
     """Use the same current source capture as retained audiobook production."""
     from ..reader.book_source import capture_sources, source_pages
-    _structure_stop(cancelled)
+    from ..audio.models import number
+    number(timeout, .001, 3600, 'Translation source-capture time allowance')
+    deadline = monotonic() + timeout
+
+    def stopped():
+        if cancelled():
+            raise InterruptedError('Translation source capture cancelled.')
+        if monotonic() >= deadline:
+            raise TimeoutError('Translation source capture reached its selected allowance.')
+        return False
+
+    stopped()
     if type(selections) not in (tuple, list) or not 1 <= len(selections) <= MAX_DOCUMENTS:
         raise ValueError('Choose one to 32 explicit ordered sources.')
     for selected in selections:
@@ -232,21 +243,20 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
                 selected.get('first') not in (None, 1) or selected.get('last') is not None):
             raise ValueError('Choose a source range for a partial document.')
     sources = capture_sources(library, selections, max_documents=MAX_DOCUMENTS,
-        max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=cancelled)
-    _structure_stop(cancelled)
+        max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=stopped)
+    stopped()
     documents, count = [], 0
     for selected, source in zip(selections, sources):
-        _structure_stop(cancelled)
+        stopped()
         sections = []
         fence = None  # A new selected document starts an independent Markdown stream.
         for index, page in enumerate(source_pages(source)):
-            if cancelled():
-                raise InterruptedError('Translation source capture cancelled.')
+            stopped()
             if index:
                 sections.append({'kind': 'literal', 'level': 0, 'text': '\n\n', 'origin': None})
             if page['raw_text']:
                 rows, fence = _blocks(page['raw_text'], location=_location(page['location']),
-                    ordinal=page['ordinal'], markdown=markdown, cancelled=cancelled,
+                    ordinal=page['ordinal'], markdown=markdown, cancelled=stopped,
                     initial_fence=fence)
                 sections.extend(rows)
             if count + len(sections) > MAX_SECTIONS:
@@ -255,7 +265,7 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
         documents.append({'title': source['title'], 'kind': selected.get('kind', 'document'),
             'sections': sections, 'context': {key: source[key] for key in
                 ('source_anchor', 'source_metadata', 'source_topic')}})
-    return validate_structure({'schema': SCHEMA, 'documents': documents}, cancelled=cancelled)
+    return validate_structure({'schema': SCHEMA, 'documents': documents}, cancelled=stopped)
 
 
 def validate_current_sources(library, document, *, cancelled=lambda: False, timeout=60):
