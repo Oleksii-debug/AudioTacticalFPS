@@ -63,6 +63,8 @@ def text_dialog(parent, title, label, value='', *, multiline=False):
     dialog = wx.TextEntryDialog(parent, label, title, value,
         style=wx.OK | wx.CANCEL | (wx.TE_MULTILINE if multiline else 0))
     try:
+        from .research_actions import localize_dialog_buttons
+        localize_dialog_buttons(dialog, parent, wx)
         return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
     finally:
         dialog.Destroy()
@@ -75,9 +77,11 @@ def show_text(parent, title, text):
         reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-        back = wx.Button(dialog, wx.ID_CANCEL, '&Close')
+        from .research_actions import close_dialog_button
+        back = close_dialog_button(parent, dialog, wx)
         layout.Add(back, 0, wx.ALL, 8)
         dialog.SetSizer(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
         reader.SetInsertionPoint(0)
         reader.SetFocus()
         dialog.ShowModal()
@@ -85,17 +89,21 @@ def show_text(parent, title, text):
         dialog.Destroy()
 
 
-def format_topic_results(rows):
-    """Readable source slices and notes, without dataclass/debug representations."""
+def format_topic_results(rows, *, tr=None):
+    """Readable source slices and notes, without changing source text."""
+    if tr is None:
+        tr = lambda message, **values: message.format(**values) if values else message
     sections = []
     for number, hit in enumerate(rows,1):
         evidence = hit.evidence
-        parts = [f'Result {number}. Match in ' + ('research note.' if hit.matched_field == 'note' else 'quotation.')]
+        parts = [tr('Result {number}. Match in research note.' if hit.matched_field == 'note'
+                    else 'Result {number}. Match in quotation.', number=number)]
         for anchor in evidence.anchors:
-            parts.extend(['Source: ' + format_citation(anchor), 'Exact quotation:', anchor.quote])
-        parts.extend(['Research note:', evidence.note or '(No note)'])
+            parts.extend([tr('Source: {citation}', citation=format_citation(anchor)),
+                          tr('Exact quotation:'), anchor.quote])
+        parts.extend([tr('Research note:'), evidence.note or tr('(No note)')])
         sections.append('\n\n'.join(parts))
-    return '\n\n'.join(sections) if sections else 'No matching saved evidence.'
+    return '\n\n'.join(sections) if sections else tr('No matching saved evidence.')
 
 
 class DesktopSearchPanel(PagedSearchPanel):
@@ -520,20 +528,21 @@ class DesktopSearchPanel(PagedSearchPanel):
                 raise ValueError('Select one result in the active library.')
             topics = tuple(self.frame.library.topics(hit.workspace))
             if not topics:
-                self.status.ChangeValue('Create a research topic in Topics and Sections first.')
+                self.status.ChangeValue(self.frame._shell_text('Create a research topic in Topics and Sections first.'))
                 self.status.SetFocus()
                 return
             selected_topic = self.frame.active[1] if self.frame.active else None
             if selected_topic is None:
-                labels = scope_labels((hit.workspace, t.id, t.name) for t in topics)
-                dialog = wx.SingleChoiceDialog(self, 'Choose the research topic for this quotation.',
-                                              'Save quotation', labels)
+                tr = self.frame._shell_text
+                labels = scope_labels(((hit.workspace, t.id, t.name) for t in topics), translate=tr)
+                dialog = wx.SingleChoiceDialog(self, tr('Choose the research topic for this quotation.'),
+                                              tr('Save quotation'), labels)
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
                         return
                     index = dialog.GetSelection()
                     if type(index) is not int or not 0 <= index < len(topics):
-                        raise ValueError('Choose a research topic for this quotation.')
+                        raise ValueError(tr('Choose the research topic for this quotation.'))
                     selected_topic = topics[index].id
                 finally:
                     dialog.Destroy()
@@ -602,6 +611,7 @@ class DesktopFrame(WorkspaceFrame):
         from .menu_localization import apply_menu_language
         apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
         self.ui_language = language
+        self.apply_workspace_language()
         self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
         label = 'Скасувати поточну операцію' if language == 'uk' else 'Cancel current operation'
         self.cancel_button.SetLabel(label)
@@ -1329,42 +1339,76 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Export not completed: {exc}')
 
     def save_query(self, event):
+        from .query_manager import QueryActions
+        from .saved_search_labels import saved_search_translator
+        tr = saved_search_translator(self)
+        actions = QueryActions(self)
         try:
-            workspace, topic = self._topic()
-            name = text_dialog(self, 'Save topic search', 'Name for this saved search')
+            scope = actions._scope()
+            library, (workspace, topic) = scope
+            name = text_dialog(self, tr('Save topic search'), tr('Name for this saved search'))
             if name is None:
                 return
-            query = text_dialog(self, 'Save topic search', 'Words to search in saved quotations')
+            actions._same(scope)
+            query = text_dialog(self, tr('Save topic search'), tr('Words to search in saved quotations'))
             if query is not None:
-                self.library.save_query(workspace, topic, name, query)
-                self.report('Topic search saved.')
+                actions._same(scope)
+                library.save_query(workspace, topic, name, query)
+                self.report(tr('Topic search saved.'))
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr('Saved search command not completed: {error}', error=exc))
 
     def run_saved_query(self, event):
+        from .query_manager import QueryActions
+        from .research_actions import localize_dialog_buttons
+        from .saved_search_labels import saved_search_translator
+        tr = saved_search_translator(self)
+        actions = QueryActions(self)
         try:
-            workspace, topic = self._topic()
-            with self.library.evidence_transaction(workspace) as store:
-                rows = SavedTopicQueries(store).list_queries(topic)
+            scope = actions._scope()
+            library, (workspace, topic) = scope
+            with library.evidence_transaction(workspace) as store:
+                rows = tuple(SavedTopicQueries(store).list_queries(topic))
             if not rows:
-                self.report('No saved searches in this topic.')
+                self.report(tr('No saved searches in this topic.'))
                 return
-            dialog = wx.SingleChoiceDialog(self, 'Choose a saved search.', 'Topic searches', [r.name for r in rows])
+            dialog = wx.SingleChoiceDialog(self, tr('Choose a saved search.'), tr('Topic searches'), [r.name for r in rows])
             try:
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                query = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    raise ValueError(tr('Choose a saved search.'))
+                query = rows[index]
             finally:
                 dialog.Destroy()
+            actions._same(scope)
+            cancelled = self.cancel_event.is_set
+            settled = False
+
+            def current():
+                return (self.library is library and self.active == (workspace, topic)
+                        and not self.working and not getattr(self, 'busy', False)
+                        and not getattr(self, '_closing', False))
+
             def done(result):
-                if self.active != (workspace, topic):
+                nonlocal settled
+                if settled:
                     return
-                show_text(self, query.name, format_topic_results(result))
-                self.status.SetFocus()
-            self.run_job('Searching saved quotations', lambda: self.library.run_query(
-                workspace, topic, query.id, cancelled=self.cancel_event.is_set), done)
+                settled = True
+                if not current():
+                    return
+                if cancelled():
+                    self.report(tr('Saved search cancelled. No results were displayed.'))
+                    return
+                show_text(self, query.name, format_topic_results(result, tr=tr))
+                if current():
+                    self.status.SetFocus()
+            self.run_job(tr('Searching saved quotations'), lambda: library.run_query(
+                workspace, topic, query.id, cancelled=cancelled), done)
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr('Saved search command not completed: {error}', error=exc))
 
     def backup(self, event):
         from .backup_capacity import choose_backup_capacity
