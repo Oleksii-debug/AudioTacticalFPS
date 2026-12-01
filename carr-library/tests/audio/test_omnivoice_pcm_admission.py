@@ -19,7 +19,7 @@ def toolkit(tmp_path, monkeypatch):
     for component in omni._ASSETS:
         path = root / component
         path.parent.mkdir(parents=True, exist_ok=True)
-        content = (b'language_id\tname\tja\tJapanese\npl\tPolish\n'
+        content = (b'language_id\tname\nja\tJapanese\npl\tPolish\n'
                    if component == omni._CATALOG else b'synthetic fixture')
         path.write_bytes(content)
         hashes[component] = sha256(content).hexdigest()
