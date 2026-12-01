@@ -325,7 +325,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         print(f'FAIL: missing or out-of-tree required suite: {suite}', flush=True)
         return False
     if allow_loopback and suite not in LOOPBACK_SUITES:
-        print('FAIL: numeric loopback is limited to explicit synthetic local HTTP fixtures.', flush=True)
+        print('FAIL: numeric loopback is limited to the explicit local planning/translation HTTP fixtures.', flush=True)
         return False
     env = dict(os.environ)
     for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
