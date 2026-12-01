@@ -1,0 +1,148 @@
+name: RES-15 sound preflight and native lock verification
+on:
+  push:
+    branches: [resonance/res15-cue-preflight-ci-5580be9]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: 5580be9dbb109e3850e1b26705938471392c3f88
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source identity and provision dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res10-source-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD > res10-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-source-results/product-tree.txt
+          git diff --name-status HEAD^ HEAD > res10-source-results/changes.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('res10-source-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r res10-source-results/requirements.txt 2>&1 | tee res10-source-results/dependency-install.txt
+          python -m pip check
+          python -m pip list --format=json > res10-source-results/packages.json
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
+          tesseract --version | tee res10-source-results/tesseract.txt
+          tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
+          for lang in eng ukr slk; do
+            grep -Fx "$lang" res10-source-results/tesseract-langs.txt
+          done
+          find /usr/share/tesseract-ocr -type f -name '*.traineddata' -exec sha256sum {} + > res10-source-results/tessdata-sha256.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee res10-source-results/ffmpeg.txt
+      - name: Reproduce and verify preflight, disk race and shared cue ownership
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res05_cue_admission.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_cue_lock_nondestructive.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_shared_audio_lock.py tests/audio/test_music.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_scratch_ownership.py tests/audio/test_res15_music_filter_compat.py tests/audio/test_production.py tests/assistant/test_res06_render_stop_contract.py 2>&1 | tee res10-source-results/cue-preflight.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-cue-preflight-linux-5580be9
+          path: carr-library/res10-source-results/
+          if-no-files-found: warn
+          retention-days: 7
+  windows-pinned-mp3:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: 5580be9dbb109e3850e1b26705938471392c3f88
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify identical source tree and provision test dependencies only
+        id: provision
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne $env:EXPECTED_PARENT) { throw 'Unexpected parent' }
+          if ((git rev-parse HEAD:carr-library) -ne (git rev-parse "${env:EXPECTED_PARENT}:carr-library")) { throw 'Product tree changed' }
+          New-Item -ItemType Directory -Force res15-windows-boundaries | Out-Null
+          git rev-parse HEAD | Set-Content res15-windows-boundaries/tested-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res15-windows-boundaries/product-tree.txt
+          python -c "import tomllib,pathlib; p=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']; reqs=list(p['dependencies'])+p['optional-dependencies']['test']+['comtypes==1.5.0']; pathlib.Path('res15-windows-boundaries/requirements.txt').write_text(chr(10).join(dict.fromkeys(reqs))+chr(10),encoding='utf-8')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install -r res15-windows-boundaries/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire and verify existing pinned FFmpeg test runtime
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        id: pinned
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res15-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES15_FFPROBE=$(Join-Path $audioBin 'ffprobe.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Verify native lock release and binary sharing with admitted runtime
+        if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res05_cue_admission.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_cue_lock_nondestructive.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_music_binary_guard.py 2>&1 | Tee-Object res15-windows-boundaries/cue-preflight.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-cue-preflight-windows-5580be9
+          path: carr-library/res15-windows-boundaries/
+          if-no-files-found: warn
+          retention-days: 7
