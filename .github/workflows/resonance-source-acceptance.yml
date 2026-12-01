@@ -1,0 +1,101 @@
+name: Resonance source-only integration acceptance
+
+# Dedicated candidate branch. Do not trigger release builds or arbitrary PRs.
+on:
+  push:
+    branches: [resonance/res15-source-ci-a26a3b3]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-source-only-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and prepare dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p source-ci-results
+          git rev-parse HEAD > source-ci-results/tested-commit.txt
+          python --version | tee source-ci-results/python.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          # No desktop, model downloads, application wheel, or application installation.
+          groups = ('test', 'sync', 'trusted-client', 'language-identification',
+                    'ocr-language-detection', 'semantic')
+          reqs = list(project['dependencies'])
+          for group in groups:
+              reqs.extend(project['optional-dependencies'][group])
+          Path('source-ci-results/requirements.txt').write_text(
+              '\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r source-ci-results/requirements.txt 2>&1 | tee source-ci-results/dependency-install.txt
+          python -m pip check | tee source-ci-results/pip-check.txt
+          python -m pip list --format=json > source-ci-results/dependencies.json
+          if command -v ffmpeg >/dev/null; then ffmpeg -version > source-ci-results/ffmpeg.txt; else echo NOT_RUN > source-ci-results/ffmpeg.txt; fi
+      - name: Exercise all discovered source test paths with existing offline owner
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import tomllib
+          def test_file(p):
+              return p.is_file() and (p.match('test_*.py') or p.match('*_test.py'))
+          roots = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['tool']['pytest']['ini_options']['testpaths']
+          suites = []
+          for root in map(Path, roots):
+              if not root.is_dir():
+                  raise SystemExit(f'Missing configured test root: {root}')
+              for item in sorted(root.iterdir()):
+                  if item == Path('tests/loopback'):
+                      continue
+                  if test_file(item) or (item.is_dir() and any(test_file(p) for p in item.rglob('*.py'))):
+                      suites.append(item.as_posix())
+          if not suites:
+              raise SystemExit('No source suites discovered')
+          Path('source-ci-results/offline-suites.txt').write_text('\n'.join(suites) + '\n', encoding='utf-8')
+          PY
+          mapfile -t suites < source-ci-results/offline-suites.txt
+          set +e
+          python scripts/ci_check.py --jobs 4 "${suites[@]}" 2>&1 | tee source-ci-results/offline.txt
+          offline=${PIPESTATUS[0]}
+          python scripts/ci_check.py --allow-loopback --jobs 2 tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee source-ci-results/loopback.txt
+          loopback=${PIPESTATUS[0]}
+          set -e
+          printf 'offline=%s\nloopback=%s\n' "$offline" "$loopback" | tee source-ci-results/status.txt
+          if (( offline != 0 || loopback != 0 )); then exit 1; fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-source-only-${{ github.sha }}
+          path: carr-library/source-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
