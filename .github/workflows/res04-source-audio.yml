@@ -92,6 +92,21 @@ jobs:
             tests/audio/test_res04_completed_output_set.py \
             tests/audio/test_res04_stage_output_set.py \
             2>&1 | tee res04-source-results/recording-and-inventory.txt
+      - name: Studio controller, resource and native scene lifecycle
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/ui/test_res04_effect_draft_replay.py \
+            tests/ui/test_res04_managed_controller_roundtrip.py \
+            tests/ui/test_res04_effect_editor_admission.py \
+            tests/ui/test_res04_controller_save_admission.py \
+            tests/operations/test_resources.py \
+            tests/audio/test_res04_scene_native_matrix.py \
+            tests/audio/test_res04_positioned_music_fades.py \
+            tests/audio/test_res04_master_stems_reopen.py \
+            tests/audio/test_res04_dry_music_stem.py \
+            2>&1 | tee res04-source-results/studio-lifecycle.txt
       - name: Strict real local DSP and encoding regression
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |

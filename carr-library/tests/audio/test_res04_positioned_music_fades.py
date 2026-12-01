@@ -24,11 +24,13 @@ def _write(path, rate, frames, values):
 def _read(path, rate, frames):
     info = wav_info(path)
     assert (info.rate, info.channels, info.frames) == (rate, 2, frames)
-    with wave.open(str(path), 'rb') as stream:
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
         pcm = array('h')
-        pcm.frombytes(stream.readframes(frames))
+        pcm.frombytes(stream.read(info.data_size))
     if sys.byteorder != 'little':
         pcm.byteswap()
+    assert len(pcm) == frames*2
     return pcm
 
 
