@@ -224,7 +224,7 @@ class EngineProfileStore:
                 raise ModelManifestError('The local engine manifest changed during admission.')
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
-            profile_parameters(manifest)
+            profile_parameters(manifest, cancelled=cancelled)
         if manifest.engine == 'kx47-omnivoice':
             from .audio.kx47_omnivoice import profile_parameters
             profile_parameters(manifest)
