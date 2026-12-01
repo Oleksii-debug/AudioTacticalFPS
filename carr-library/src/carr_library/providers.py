@@ -1067,6 +1067,17 @@ class DirectTransport:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
             if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
+            if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
+                # A local proposal is one complete JSON response. http.client
+                # can silently ignore unsupported transfer codings or choose
+                # chunked over a conflicting Content-Length. Fail closed before
+                # reading bytes or recording a completed provider receipt.
+                transfer = response.headers.get_all('Transfer-Encoding', [])
+                lengths = response.headers.get_all('Content-Length', [])
+                if (len(transfer) > 1 or len(lengths) > 1
+                        or (transfer and (lengths or transfer[0].lower() != 'chunked'))
+                        or (lengths and not re.fullmatch(r'[0-9]+', lengths[0]))):
+                    raise ProviderError('Ambiguous or unsupported local model response framing.')
             declared = response.getheader('Content-Length')
             if declared and (not declared.isdecimal() or int(declared) > maximum):
                 raise ProviderError('Provider response exceeds its resource budget.')

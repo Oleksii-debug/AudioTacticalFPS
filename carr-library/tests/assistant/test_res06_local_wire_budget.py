@@ -122,3 +122,87 @@ def test_injected_transport_cannot_bypass_local_llm_budget(tmp_path, size, monke
 def test_shared_limit_does_not_reduce_other_capability_budgets(provider, local, route, expected):
     selected = SimpleNamespace(provider=provider, local=local)
     assert providers._response_budget(selected, route) == expected
+
+
+# A successful local planning response must have a single unambiguous HTTP
+# framing. http.client ignores unsupported Transfer-Encoding values and can
+# otherwise prefer chunked over an inconsistent Content-Length.
+@pytest.mark.parametrize('transfer,length,chunked,accepted', [
+    ((), (), False, True),
+    ((), ('exact',), False, True),
+    (('chunked',), (), True, True),
+    (('CHUNKED',), (), True, True),
+    (('chunked',), ('exact',), True, False),
+    (('CHUNKED',), ('exact',), True, False),
+    (('chunked',), ('zero',), True, False),
+    (('chunked',), ('empty',), True, False),
+    (('identity',), (), False, False),
+    (('gzip',), (), False, False),
+    (('gzip, chunked',), (), False, False),
+    (('chunked, gzip',), (), False, False),
+    (('chunked, chunked',), (), False, False),
+    (('chunked', 'chunked'), (), True, False),
+    (('chunked', 'identity'), (), True, False),
+    (('identity', 'chunked'), (), False, False),
+    (('',), (), False, False),
+    (('identity',), ('exact',), False, False),
+    ((), ('empty',), False, False),
+    ((), ('exact', 'exact'), False, False),
+    ((), ('comma',), False, False),
+    ((), ('short',), False, False),
+    ((), ('long',), False, False),
+    ((), ('negative',), False, False),
+    ((), ('signed',), False, False),
+])
+def test_local_http_framing_has_no_ambiguous_completion(tmp_path, transfer, length, chunked, accepted):
+    data = b'{"choices":[{"message":{"content":"review"}}]}'
+    lengths = {'exact': str(len(data)), 'zero': '0', 'empty': '',
+               'comma': f'{len(data)}, {len(data)}', 'short': str(len(data) - 1),
+               'long': str(len(data) + 1), 'negative': '-1', 'signed': f'+{len(data)}'}
+    calls = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            calls.append(self.rfile.read(int(self.headers['Content-Length'])))
+            self.send_response(200)
+            self.send_header('Connection', 'close')
+            self.send_header('Content-Type', 'application/json')
+            for value in transfer:
+                self.send_header('Transfer-Encoding', value)
+            for value in length:
+                self.send_header('Content-Length', lengths[value])
+            self.end_headers()
+            try:
+                self.wfile.write(f'{len(data):x}\r\n'.encode() + data + b'\r\n0\r\n\r\n' if chunked else data)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
+        thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+        thread.start()
+        selected = profile(f'http://127.0.0.1:{server.server_port}/v1')
+        request = ProviderRequest('llm', 'Synthetic local review')
+        approval = JobApproval('framing-test', selected.fingerprint,
+                               (request.fingerprint(selected),), allow_loopback=True)
+        ledger = BudgetLedger(tmp_path / 'ledger.sqlite')
+        gateway = ProviderGateway(ledger)
+        kwargs = dict(approval=approval, operation_id='local-framing', estimated_micros=0)
+        try:
+            if accepted:
+                assert gateway.perform(selected, request, **kwargs) == data
+            else:
+                with pytest.raises(ProviderError, match='uncertain'):
+                    gateway.perform(selected, request, **kwargs)
+            row, = ledger.report('framing-test')
+            assert row['state'] == ('complete' if accepted else 'uncertain')
+            assert row['output_sha256'] == (sha256(data).hexdigest() if accepted else None)
+            assert row['estimate_micros'] == 0
+            with pytest.raises(ProviderError):
+                gateway.perform(selected, request, **kwargs)
+            assert len(calls) == 1
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
