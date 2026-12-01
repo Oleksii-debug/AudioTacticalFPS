@@ -43,8 +43,9 @@ import sys
 import wave
 
 script, expected, models, native, device, language, slots, output = sys.argv[1:]
-source = Path(script).read_bytes()
-if sha256(source).hexdigest() != expected:
+with Path(script).open('rb') as stream:
+    source = stream.read(512 * 1024 + 1)
+if len(source) > 512 * 1024 or sha256(source).hexdigest() != expected:
     raise RuntimeError('The reviewed OmniVoice loader changed.')
 
 def offline(event, args):
@@ -68,14 +69,17 @@ if sys.platform == 'win32':
         remaining &= remaining - 1
     if not mask or not kernel.SetProcessAffinityMask(process, mask):
         raise RuntimeError('Could not apply the worker CPU budget.')
+raw = sys.stdin.buffer.read(1601)
+if len(raw) > 1600:
+    raise ValueError('Choose a short OmniVoice speech segment.')
+text = raw.decode('utf-8')
+if not 1 <= len(text) <= 400:
+    raise ValueError('Choose a short OmniVoice speech segment.')
 import numpy as np
 namespace = {'__name__': '_kx47_omnivoice', '__file__': script}
 exec(compile(source, script, 'exec'), namespace)
 model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
 try:
-    text = sys.stdin.buffer.read(1601).decode('utf-8')
-    if not 1 <= len(text) <= 400:
-        raise ValueError('Choose a short OmniVoice speech segment.')
     samples, rate = model.synthesize('sample', language, text, steps=8)
     if (rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
             or not np.isfinite(samples).all()):
@@ -102,8 +106,17 @@ def _language(value):
 
 
 def _catalog(stream):
-    rows = csv.DictReader(stream.read(128 * 1024).decode('utf-8-sig').splitlines(), delimiter='\t')
-    return {row['language_id'] for row in rows if row.get('language_id')}
+    raw = stream.read(128 * 1024 + 1)
+    if len(raw) > 128 * 1024:
+        raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
+    rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t')
+    fields = rows.fieldnames or []
+    if fields.count('language_id') != 1 or len(fields) != len(set(fields)):
+        raise ValueError('The OmniVoice language catalog has an invalid header.')
+    codes = {row['language_id'] for row in rows if row.get('language_id')}
+    if not codes:
+        raise ValueError('The OmniVoice language catalog contains no language IDs.')
+    return codes
 
 
 def _languages(values, available=None):
