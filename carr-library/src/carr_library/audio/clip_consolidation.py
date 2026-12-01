@@ -243,12 +243,20 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
     name = PREFIX + digest(recipe) + '.json'
     destination = root / name
     if optional_present(destination):
+        # Settle directory durability before the final retained-byte checks.
+        # A cache hit has no new commit boundary: a Stop during these flushes
+        # or a changed receipt/PCM must not be acknowledged as a verified hit.
+        check_cancelled(cancelled)
+        _sync_directory(root / 'assets')
+        check_cancelled(cancelled)
+        _sync_directory(root)
+        check_cancelled(cancelled)
         value = verify_receipt(root, destination, cancelled=cancelled)
         if {key: value[key] for key in _RECIPE} != recipe:
             raise ValueError('Existing consolidation has different source controls.')
-        _sync_directory(root / 'assets')
-        _sync_directory(root)
-        return {'clip': consolidated_clip(value), 'receipt': name, 'reused': True}
+        result = {'clip': consolidated_clip(value), 'receipt': name, 'reused': True}
+        check_cancelled(cancelled)
+        return result
     # Bound the receipt namespace even when the existing project contains many
     # saved plans. No previous recipe is executed or loaded as a runtime.
     count = 0
