@@ -1,0 +1,43 @@
+name: RES12 ingest native crash qualification
+on:
+  push:
+    branches:
+      - resonance/res12-ingest-source-ci-da39a07
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: da39a07e934226113f88208aabccc142ee56fb67
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install source test dependencies only
+        run: |
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['test']])"
+      - name: Exact source and focused native ingest qualification
+        run: |
+          git rev-parse HEAD
+          python -m pytest -q tests/ingest/test_guarded_roundtrip.py tests/ingest/test_writer_guard.py tests/ingest/test_res10_txt_checkpoint_source.py tests/ingest/test_res10_v5_receipts.py tests/ingest/test_retained_assets_recovery.py --junitxml=res12-ingest-qualification.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-ingest-${{ matrix.os }}
+          path: carr-library/res12-ingest-qualification.xml
