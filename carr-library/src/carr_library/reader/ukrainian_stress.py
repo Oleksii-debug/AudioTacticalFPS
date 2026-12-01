@@ -7,6 +7,7 @@ from ..audio.jobs import checked_directory
 from ..audio.model_manifest import digest_file, local_path, offline_environment
 
 
+MAX_STRESS_TEXT_CHARACTERS = 24_000
 ACUTE = '\u0301'
 VOWELS = 'аеєиіїоуюяАЕЄИІЇОУЮЯ'
 WORD = re.compile(r"[А-Яа-яІіЇїЄєҐґ́]+(?:['’ʼ-][А-Яа-яІіЇїЄєҐґ́]+)*")
@@ -49,9 +50,21 @@ sys.stdout.buffer.write(json.dumps(re.sub(pattern, process, text), ensure_ascii=
 '''
 
 
+def _checked_source(text, *, require_content=False):
+    if (type(text) is not str or len(text) > MAX_STRESS_TEXT_CHARACTERS
+            or '\x00' in text or require_content and not text.strip()):
+        raise ValueError('Choose valid reading text of up to 24,000 characters to review Ukrainian stress.')
+    try:
+        text.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError('Ukrainian stress requires valid Unicode source text.') from exc
+    return text
+
+
 def validate_stress_result(original, proposed):
     """Admit inserted stress marks, preserving already stressed source words."""
-    if not isinstance(proposed, str) or len(proposed) > 2 * len(original):
+    _checked_source(original)
+    if type(proposed) is not str or len(proposed) > 2 * len(original):
         raise ValueError('The Ukrainian stress worker returned an invalid suggestion.')
     # Match the worker policy: a token containing an explicit stress mark is
     # returned unchanged, including hyphenated and apostrophized words.
@@ -79,9 +92,11 @@ def validate_stress_result(original, proposed):
 def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
     """Use ukrainian-word-stress 2.1.0 in dictionary mode with ambiguous words skipped."""
     _cancelled(cancelled)
-    if not isinstance(text, str) or not text.strip() or len(text) > 24000 or '\x00' in text:
-        raise ValueError('Choose nonempty reading text of up to 24,000 characters to review Ukrainian stress.')
-    if not WORD.search(text):
+    _checked_source(text, require_content=True)
+    # Tokens containing an explicit stress mark are unchanged by the worker.
+    # This includes a combining acute on non-Cyrillic text matched in isolation.
+    if not any(ACUTE not in match.group() for match in WORD.finditer(text)):
+        _cancelled(cancelled)
         return text
     root = checked_directory(local_path(root))
     executable = local_path(root / '.venv-host' / 'Scripts' / 'python.exe')
@@ -101,8 +116,17 @@ def suggest_ukrainian_stress(root, text, *, cancelled=lambda: False):
                timeout=25, cancelled=cancelled)
     verify()
     _cancelled(cancelled)
+    # One JSON string: even ASCII escapes use at most twelve bytes per
+    # source code point (including an optional inserted combining mark).
+    # Reject oversized replies before JSON parsing, not just after decoding.
+    if type(raw) is not bytes or not 0 < len(raw) <= 12 * len(text) + 2:
+        raise ValueError('The Ukrainian stress worker returned an oversized or invalid response.')
+    if not raw.lstrip(b' \t\r\n').startswith(b'"'):
+        raise ValueError('The Ukrainian stress worker returned an unreadable suggestion.')
     try:
         result = json.loads(raw.decode('utf-8'))
-    except (UnicodeError, ValueError) as exc:
+    except (UnicodeError, ValueError, RecursionError) as exc:
         raise ValueError('The Ukrainian stress worker returned an unreadable suggestion.') from exc
-    return validate_stress_result(text, result)
+    result = validate_stress_result(text, result)
+    _cancelled(cancelled)
+    return result
