@@ -99,16 +99,35 @@ def test_failed_body_releases_lock_without_removing_replacement(tmp_path, monkey
     lock = tmp_path / 'cue.wav.music.lock'
     payload = b'new unrelated file'
 
+    replacement_blocked = False
+    original = []
+
     def fail(*args, **kwargs):
+        nonlocal replacement_blocked
+        original.append(lock.stat())
         try:
             lock.unlink()
         except PermissionError:
-            pytest.skip('Host disallows replacement of an open lock')
-        lock.write_bytes(payload)
+            # Verify actual host protection and release, rather than skipping.
+            replacement_blocked = True
+        else:
+            lock.write_bytes(payload)
         raise InterruptedError('cancelled')
 
-    monkeypatch.setattr(music, '_render_music' if kind == 'music' else '_render_sound_cue_bound', fail)
+    renderer_name = '_render_music' if kind == 'music' else '_render_sound_cue_bound'
+    monkeypatch.setattr(music, renderer_name, fail)
     with pytest.raises(InterruptedError, match='cancelled'):
         invoke(kind, target)
-    assert lock.read_bytes() == payload
     assert not target.exists()
+    assert len(original) == 1
+    if replacement_blocked:
+        assert os.path.samestat(original[0], lock.stat())
+        assert lock.read_bytes() == b''
+        monkeypatch.setattr(music, renderer_name, lambda target, **kw: target)
+        assert invoke(kind, target) == target
+        assert lock.read_bytes() == b''
+    else:
+        assert lock.read_bytes() == payload
+        with pytest.raises((OSError, ValueError, RuntimeError)):
+            invoke(kind, target)
+        assert lock.read_bytes() == payload

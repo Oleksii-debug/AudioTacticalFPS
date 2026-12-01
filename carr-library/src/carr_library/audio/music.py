@@ -1293,9 +1293,27 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled,
         raise
 
 
+def _sound_cue_frames(cue, duration, seed):
+    if cue not in SOUND_CUES or type(seed) is not int or not 0 <= seed <= 2**31 - 1:
+        raise ValueError('Choose a supported sound cue and a seed from 0 to 2147483647.')
+    return round(_number(duration, .01, 600, 'Sound cue duration in seconds') * 24000)
+
+
+def _check_sound_cue_capacity(target, frames):
+    # This is only a necessary lower bound, not a reservation of disk space.
+    if shutil.disk_usage(target.parent).free < frames * 2 + 44:
+        raise OSError('Insufficient free disk for the sound cue WAV.')
+
+
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
     """Serialize WAV-last sound cue publication with the music renderer."""
     target = _output(output)
+    frames = _sound_cue_frames(cue, duration, seed)
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
+    # Refuse known invalid work before creating even a coordination file.
+    # The locked implementation repeats capacity/cancellation checks.
+    _check_sound_cue_capacity(target, frames)
     with _audio_cue_lock(target):
         _reject_other_cue_family(target, sound=True)
         return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
@@ -1307,11 +1325,8 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
     from .ffmpeg import wav_info
     from .jobs import _json_bytes, file_identity, sha256_file
 
-    if cue not in SOUND_CUES or type(seed) is not int or not 0 <= seed <= 2**31 - 1:
-        raise ValueError('Choose a supported sound cue and a seed from 0 to 2147483647.')
-    seconds = _number(duration, .01, 600, 'Sound cue duration in seconds')
+    frames = _sound_cue_frames(cue, duration, seed)
     target, binary = _output(output), _binary(ffmpeg)
-    frames = round(seconds * 24000)
     seconds = frames / 24000
     if cue == 'door':
         graph = (f'anoisesrc=c=brown:r=24000:a=0.6:d={seconds:.12g}:s={seed},'
@@ -1336,9 +1351,7 @@ def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
         retained_identity = file_identity(retained)
     if cancelled():
         raise InterruptedError('Sound cue generation cancelled.')
-    # This is only a necessary lower bound, not a reservation of disk space.
-    if shutil.disk_usage(target.parent).free < frames * 2 + 44:
-        raise OSError('Insufficient free disk for the sound cue WAV.')
+    _check_sound_cue_capacity(target, frames)
     binary_identity = file_identity(regular_file(binary))
     binary_digest = sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity)
     with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:
