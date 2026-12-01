@@ -1007,6 +1007,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
     run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
+    run_settings.update(audio.denoise_cache_identity(effect for role in plan.roles for effect in role.effects))
     # A changed segment boundary changes the produced speech, even when the
     # engine's own identity is unchanged. Keep old keys for default geometry.
     if any(limit != 7000 for limit in segment_limits.values()):
@@ -1038,6 +1039,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
     if plan.master_mix != 0:
         run_settings.update(audio.limiter_cache_identity(plan.master_effects))
+        run_settings.update(audio.denoise_cache_identity(plan.master_effects))
     metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
     if metadata_revision is not None:
         run_settings['chapter_metadata_revision'] = metadata_revision
@@ -1188,6 +1190,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
                             take_settings.update(audio.loudness_cache_identity(effects))
                             take_settings.update(audio.limiter_cache_identity(effects))
+                            take_settings.update(audio.denoise_cache_identity(effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -1212,6 +1215,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'processor': processor}
                             processing.update(audio.loudness_cache_identity(effects))
                             processing.update(audio.limiter_cache_identity(effects))
+                            processing.update(audio.denoise_cache_identity(effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -1475,7 +1479,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 mastered, mastered_info = cached({'kind': 'master_processing',
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
                     'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
-                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
+                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ()),
+                    **audio.denoise_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
                         effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
                         reserve=cache.reserve),
