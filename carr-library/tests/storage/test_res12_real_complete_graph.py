@@ -112,6 +112,12 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     calls = len(text_calls(transport))
 
     before = graph(app.database)
+    with sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True) as db:
+        source_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
+                                  (workspace, edition)).fetchone()
+        duplicate_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
+                                     (other, duplicate['edition'])).fetchone()
+        assert source_asset == duplicate_asset and source_asset is not None
     backup = tmp_path / 'complete-graph-backup'
     digest = create_backup(app, backup)
     verify_backup(backup, digest)
