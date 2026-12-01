@@ -108,3 +108,28 @@ def test_actual_cli_resume_and_scene(tmp_path, native_cli):
     print('NATIVE_CLI_RESUME '+json.dumps({'elapsed_seconds':elapsed,'reused_chunks':1,
         'frames':129000,'sha256':sha(target),'scene_sha256':sha(scene['output']),
         **measure_peak(target),**measure_loudness(target,ffmpeg=ffmpeg)}))
+
+
+def test_actual_cli_ignores_ambient_gain_and_preserves_user_config(tmp_path, native_cli, monkeypatch):
+    manifest, ffmpeg = native_cli
+    clean = tmp_path / 'clean-home'
+    poison = tmp_path / 'synthetic-home'
+    clean.mkdir()
+    poison.mkdir()
+    # A legitimate FluidSynth shell setting that would silence this fixture.
+    payload = b'set synth.gain 0\n'
+    user_config = poison / '.fluidsynth'
+    user_config.write_bytes(payload)
+    windows_config = poison / 'fluidsynth.cfg'
+    windows_config.write_bytes(payload)
+    settings = dict(duration=1.125, sample_rate=16000, tempo=120, seed=2601,
+                    mood='bright', engine='fluidsynth', manifest=manifest, ffmpeg=ffmpeg)
+    for home, name in ((clean, 'clean.wav'), (poison, 'ambient.wav')):
+        monkeypatch.setenv('HOME', str(home))
+        monkeypatch.setenv('USERPROFILE', str(home))
+        result = music.render_music(tmp_path/name, **settings)
+        assert wav_info(result['path']).frames == 18000
+        assert measure_peak(result['path'])['peak'] > 0
+    assert sha(tmp_path/'clean.wav') == sha(tmp_path/'ambient.wav')
+    assert user_config.read_bytes() == windows_config.read_bytes() == payload
+    print('NATIVE_CONFIG_ISOLATION_MATCH ' + sha(tmp_path/'clean.wav'), flush=True)
