@@ -74,7 +74,7 @@ def archive_name(info):
 
 def selected_stat(path):
     """Reject visible link/reparse aliases; bind the selected regular file."""
-    for component in (path, *path.parents):
+    for component in (*reversed(path.parents), path):
         current = component.lstat()
         if (stat.S_ISLNK(current.st_mode) or
                 getattr(current, 'st_file_attributes', 0) & 0x400):

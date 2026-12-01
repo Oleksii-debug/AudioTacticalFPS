@@ -165,8 +165,8 @@ def test_archive_inspection_read_only(tmp_path):
 def test_explicit_network_path_rejected_before_access(path, monkeypatch):
     def forbidden(*args):
         pytest.fail('Network path must be rejected before filesystem access.')
-    monkeypatch.setattr(Path, 'is_file', forbidden)
-    monkeypatch.setattr(Path, 'is_symlink', forbidden)
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    monkeypatch.setattr(audit.os, 'open', forbidden)
     with pytest.raises(ValueError, match='UNC/network'):
         inspect_archive(path, 'en-uk')
 
@@ -297,3 +297,24 @@ def test_refuse_malformed_empty_directory(tmp_path, defect):
     path.write_bytes(raw)
     with pytest.raises((ValueError, zipfile.BadZipFile)):
         inspect_archive(path, 'en-uk')
+
+
+def test_linked_ancestor_rejected_before_touching_child(tmp_path, monkeypatch):
+    real = tmp_path / 'real'
+    real.mkdir()
+    model = package(real)
+    alias = tmp_path / 'alias'
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except OSError:
+        pytest.skip('Creating a directory symlink requires local permission.')
+    original_lstat = Path.lstat
+
+    def no_child(self, *args, **kwargs):
+        if alias in self.parents:
+            pytest.fail('A linked ancestor must be rejected before touching its child.')
+        return original_lstat(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', no_child)
+    with pytest.raises(ValueError, match='[Ll]ink|[Rr]eparse'):
+        inspect_archive(alias / model.name, 'en-uk')
