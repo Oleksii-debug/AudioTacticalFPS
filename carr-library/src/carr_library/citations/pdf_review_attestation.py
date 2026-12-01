@@ -42,6 +42,11 @@ def render_document_fingerprint(doc, physical):
     import pypdfium2 as pdfium
     if type(physical) is not int or not 1 <= physical <= len(doc) <= 1000:
         raise ValueError('invalid PDF page')
+    # PDFium opens encrypted documents with an empty user password (or a
+    # supplied password). A successful open is not unencrypted admission.
+    # Match the existing PDF extraction policy on both renderer entry paths.
+    if pdfium.raw.FPDF_GetSecurityHandlerRevision(doc.raw) != -1:
+        raise ValueError('encrypted PDF')
     with closing(doc[physical - 1]) as page:
         w, h = page.get_size()
         if not all(math.isfinite(v) and v > 0 for v in (w, h)):
