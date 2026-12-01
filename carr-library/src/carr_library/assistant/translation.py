@@ -358,12 +358,13 @@ class TranslationService:
                     rows = self._local_catalog(job, profile)
                     self._check_local_receipt_directions(job, rows)
                 except ValueError:
-                    # Binding and ledger admission already succeeded. An invalid
-                    # reviewed local inventory or receipt direction needs review,
-                    # even if Stop arrived concurrently. Preserve all receipts and
-                    # any known-unsent intent; do not enter the execution loop.
-                    job['status'] = 'attention'
-                    self.jobs.save(job)
+                    # Normal preflight rejection is read-only. If Stop arrived
+                    # concurrently, record attention rather than presenting the
+                    # invalid reviewed inventory as an ordinary pause. Binding
+                    # and ledger admission have already succeeded.
+                    if cancelled() and job['status'] != 'attention':
+                        job['status'] = 'attention'
+                        self.jobs.save(job)
                     raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
