@@ -969,18 +969,15 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                     raise ValueError('Music chunk duration does not match its sample-accurate plan.')
                 try:
                     digest = sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity)
-                    # Never accept output from a worker whose reviewed installation
-                    # no longer matches, even if its PCM and receipt look valid.
-                    if model is not None:
-                        model.verify(cancelled=cancelled, require_complete=True)
-                    check_binary()
-                    if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
-                        raise ValueError('Music chunk changed before checkpoint admission.')
-                    # The publication helper checks cancellation before and after
-                    # flushing the stage. Revalidate the same PCM at those boundaries.
+                    # Before and after the durable flush, bind the reviewed installation,
+                    # executable and PCM to this checkpoint. The first publication
+                    # check replaces the former pre-publication asset review.
                     def publication_cancelled():
                         if cancelled():
                             return True
+                        if model is not None:
+                            model.verify(cancelled=cancelled, require_complete=True)
+                        check_binary()
                         if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
                             raise ValueError('Music chunk changed during checkpoint publication.')
                         return cancelled()
@@ -1116,8 +1113,6 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             companions.append((metadata_tmp, metadata))
         # Cached-only resumes and changes during assembly must also fail
         # closed before any final output or provenance companion is published.
-        if model is not None:
-            model.verify(cancelled=cancelled, require_complete=True)
         from .jobs import file_identity, sha256_file
         binary_identity = file_identity(regular_file(binary))
         finish_binary()
@@ -1125,6 +1120,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             raise ValueError('Assembled music changed before publication.')
         # A retained companion may have changed during model verification or staging.
         def verify_retained():
+            # Recheck the reviewed installation before companions and on both
+            # sides of the final WAV flush, including cached-only resumes.
+            if model is not None:
+                model.verify(cancelled=cancelled, require_complete=True)
             if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
                 raise FileExistsError(midi)
             if reuse_metadata:
