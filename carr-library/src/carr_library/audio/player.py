@@ -245,7 +245,10 @@ class WavePlayer:
     def _checked_queue(self, paths, existing=()):
         if not isinstance(paths, (list, tuple)) or len(existing) + len(paths) > self.MAX_PLAYLIST:
             raise ValueError(f'Select a bounded playlist of at most {self.MAX_PLAYLIST} recordings.')
-        return tuple(existing) + tuple(_queue_item(path) for path in paths)
+        selected = tuple(paths)
+        if len(existing) + len(selected) > self.MAX_PLAYLIST:
+            raise ValueError(f'Select a bounded playlist of at most {self.MAX_PLAYLIST} recordings.')
+        return tuple(existing) + tuple(_queue_item(path) for path in selected)
 
     def set_playlist(self, paths):
         """Validate the entire replacement before changing the current queue."""
@@ -361,7 +364,7 @@ class WavePlayer:
         return self.play_index(index) if self._queue and index >= 0 else False
 
     def set_ab_loop(self, start, end):
-        if (self.path is None or any(type(v) not in (int, float) or not math.isfinite(v) for v in (start, end))
+        if (self.path is None or any(type(v) not in (int, float) for v in (start, end))
                 or not 0 <= start < end <= self.duration_seconds or end - start < .05):
             raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
         self._check_current_recording()
@@ -393,7 +396,7 @@ class WavePlayer:
     def set_sleep_timer(self, seconds=None):
         if seconds is None:
             self._sleep_deadline = None
-        elif type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 < seconds <= 7 * 86400:
+        elif type(seconds) not in (int, float) or not 0 < seconds <= 7 * 86400:
             raise ValueError('Choose a sleep timer between zero and seven days, or turn it off.')
         else:
             started = self._clock()
