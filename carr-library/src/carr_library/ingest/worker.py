@@ -46,28 +46,35 @@ def _path(root, request_id):
     return _directory(root) / (request_id + '.json')
 
 
+def _validate_sidecar_value(value):
+    """Apply the same JSON tree constraints before persistence and after reading."""
+    # Import/review state has no recursive document content. Reject values
+    # that cannot be persisted as strict UTF-8 JSON or safely revisited.
+    pending = [(value, 0)]
+    while pending:
+        item, depth = pending.pop()
+        if depth > 64:
+            raise ValueError('Import state is nested too deeply.')
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if not isinstance(key, str):
+                    raise ValueError('Import state keys must be strings.')
+                key.encode('utf-8', errors='strict')
+                pending.append((child, depth + 1))
+        elif isinstance(item, (list, tuple)):
+            pending.extend((child, depth + 1) for child in item)
+        elif isinstance(item, str):
+            item.encode('utf-8', errors='strict')
+        elif isinstance(item, float) and not math.isfinite(item):
+            raise ValueError('Nonfinite import state value.')
+
+
 def _read_sidecar(path, limit, kind):
     """Use the shared bounded snapshot reader for private import state."""
     from ..audio.jobs import read_json
     try:
         value = read_json(path, limit=limit)
-        # Import/review state has no recursive document content. Reject values
-        # that cannot be persisted as strict UTF-8 JSON or safely revisited.
-        pending = [(value, 0)]
-        while pending:
-            item, depth = pending.pop()
-            if depth > 64:
-                raise ValueError('Import state is nested too deeply.')
-            if isinstance(item, dict):
-                for key, child in item.items():
-                    key.encode('utf-8', errors='strict')
-                    pending.append((child, depth + 1))
-            elif isinstance(item, list):
-                pending.extend((child, depth + 1) for child in item)
-            elif isinstance(item, str):
-                item.encode('utf-8', errors='strict')
-            elif isinstance(item, float) and not math.isfinite(item):
-                raise ValueError('Nonfinite import state value.')
+        _validate_sidecar_value(value)
         return value
     except (ValueError, RecursionError) as exc:
         raise ValueError(f'Invalid import {kind} file.') from exc
@@ -114,9 +121,11 @@ def _store(root, request_id, record, *, create=False):
     descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     owner = None
     try:
-        with os.fdopen(descriptor, 'wb') as stream:
-            info = os.fstat(stream.fileno())
-            owner = (info.st_dev, info.st_ino)
+        info = os.fstat(descriptor)
+        owner = (info.st_dev, info.st_ino)
+        stream = os.fdopen(descriptor, 'wb')
+        descriptor = None  # The stream now owns the descriptor.
+        with stream:
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())
@@ -127,6 +136,11 @@ def _store(root, request_id, record, *, create=False):
             os.replace(temporary, path)
             _sync_directory(path.parent)
     finally:
+        if descriptor is not None:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
         _discard_owned_stage(temporary, owner)
 
 
