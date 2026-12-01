@@ -24,7 +24,7 @@ from ..catalog.membership import Catalog
 from ..extract.page_ocr import Config, config_dict
 from ..extract.document_formats import MIME_SUFFIXES
 from .pipeline import canonical
-from .worker import load_request, prepare_request
+from .worker import load_request, prepare_request, _read_sidecar, _validate_sidecar_value
 
 
 MAX_BATCH = 16 * 1024 * 1024
@@ -168,18 +168,8 @@ class ImportBatchStore:
 
     def _load(self, batch_id):
         path = self._path(batch_id)
-        info = _regular(path)
-        if info.st_size > MAX_BATCH:
-            raise ValueError('Import batch journal exceeds its size limit.')
-        with path.open('rb') as stream:
-            opened = os.fstat(stream.fileno())
-            if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
-                raise ValueError('Import batch journal changed during read.')
-            raw = stream.read(MAX_BATCH + 1)
-        if len(raw) > MAX_BATCH:
-            raise ValueError('Import batch journal exceeds its size limit.')
         try:
-            record = json.loads(raw)
+            record = _read_sidecar(path, MAX_BATCH, 'batch journal')
             return self._validate(record, batch_id)
         except (KeyError, TypeError, UnicodeError, RecursionError) as exc:
             raise ValueError('Invalid import batch journal.') from exc
@@ -203,6 +193,7 @@ class ImportBatchStore:
 
     def _store(self, record, *, create=False, paused=False):
         self._refresh(record, paused=paused)
+        _validate_sidecar_value(record)
         self._validate(record, record['batch_id'])
         raw = (canonical(record) + '\n').encode('utf-8')
         if len(raw) > MAX_BATCH:
