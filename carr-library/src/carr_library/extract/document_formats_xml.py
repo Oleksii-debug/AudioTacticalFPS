@@ -8,7 +8,7 @@ is an explicitly incomplete, unverified logical text preview, like DOCX/EPUB.
 from dataclasses import dataclass, field
 from hashlib import sha256
 from io import BytesIO
-import math
+from .document_formats import _finite_deadline
 import posixpath
 import re
 import time
@@ -787,8 +787,7 @@ def extract_xml_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 1024
             or type(max_chars) is not int or not 0 < max_chars <= 10_000_000
             or not isinstance(suffix, str) or suffix not in SUPPORTED_SUFFIXES
             or cancelled is not None and not callable(cancelled)
-            or deadline is not None and (type(deadline) not in (int, float)
-                or not math.isfinite(deadline))):
+            or deadline is not None and not _finite_deadline(deadline)):
         raise ValueError('Invalid document snapshot or extraction budget.')
     budget = _Budget(max_chars=max_chars, cancelled=cancelled, deadline=deadline)
     budget.check()
