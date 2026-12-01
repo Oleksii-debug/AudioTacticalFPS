@@ -1017,6 +1017,74 @@ def _database_digest(path, cancelled):
     return sha256_file(path, cancelled=stopping)
 
 
+def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *, cancelled):
+    """Re-admit the published catalog, originals and sidecars before commit.
+
+    Earlier admission of a private stage does not prove that the bytes at the
+    final paths are still intact after subsequent publication steps.
+    """
+    def stopping():
+        if cancelled():
+            raise InterruptedError('Library final payload verification cancelled.')
+        return False
+
+    def plain_file(path):
+        return _plain(path)
+
+    def verify(path, entry, inspect):
+        stopping()
+        before = inspect(path)
+        if before.st_size != entry['size_bytes']:
+            raise RestoreError('published library payload size mismatch')
+        try:
+            actual = sha256_file(path, cancelled=stopping, expected_identity=file_identity(before))
+        except (ValueError, RuntimeError) as exc:
+            raise RestoreError('published library payload changed during verification') from exc
+        if actual != entry['sha256']:
+            raise RestoreError('published library payload digest mismatch')
+        checked.append((path, inspect, _identity(before)))
+
+    def directory_identity(path):
+        info = _plain(path, directory=True)
+        return info.st_dev, info.st_ino
+
+    stopping()
+    root_identity = directory_identity(root)
+    originals = root / ORIGINALS
+    originals_identity = directory_identity(originals)
+    expected_names = {entry['filename'] for entry in assets}
+
+    def original_names():
+        seen = set()
+        with os.scandir(originals) as children:
+            for child in children:
+                stopping()
+                if child.name not in expected_names:
+                    raise RestoreError('published library original inventory mismatch')
+                seen.add(child.name)
+        return seen
+
+    if original_names() != expected_names:
+        raise RestoreError('published library original inventory mismatch')
+    checked = []
+    verify(root / DATABASE, database, plain_file)
+    for entry in assets:
+        verify(originals / entry['filename'], entry, plain_file)
+    for entry in sidecars:
+        relative = entry['path']
+        verify(sidecar_root / relative, entry,
+               lambda path, name=relative: _sidecar_info(sidecar_root, name))
+    for path, inspect, identity in checked:
+        stopping()
+        if _identity(inspect(path)) != identity:
+            raise RestoreError('published library payload changed during final verification')
+    stopping()
+    if (directory_identity(root) != root_identity
+            or directory_identity(originals) != originals_identity
+            or original_names() != expected_names):
+        raise RestoreError('published library original inventory changed during verification')
+
+
 def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                   max_sidecar_bytes=MAX_SIDECAR_BYTES, capacity_profile=None, cancelled=lambda: False):
     """Back up every library to a fresh folder and return its manifest SHA256.
@@ -1166,6 +1234,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
+            _verify_published_payloads(destination, manifest['database'], manifest['assets'],
+                sidecars, destination / SIDECARS if managed else destination, cancelled=cancelled)
             _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
                 dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
             _sync_directory(destination)
@@ -1689,6 +1759,8 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     # A stop after commit (marker removal) cannot undo the published root.
     if cancelled():
         raise InterruptedError('Library restore cancelled before completion.')
+    _verify_published_payloads(destination, manifest['database'], _asset_manifest(entries) + pending['assets'],
+        sidecars, destination, cancelled=cancelled)
     # Every published file now belongs to the restored namespace.
     (destination / INCOMPLETE).unlink()
     _sync_directory(destination)
