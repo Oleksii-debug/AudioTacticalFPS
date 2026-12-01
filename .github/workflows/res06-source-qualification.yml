@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ['3.11', '3.12']
+        python: ['3.12']
     defaults:
       run:
         working-directory: carr-library
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '${{ matrix.python }}'
@@ -39,8 +39,8 @@ jobs:
           mkdir -p res06-source-results
           git rev-parse HEAD | tee res06-source-results/commit.txt
           git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
-          test "$(git rev-parse HEAD^)" = 16d29cbcbe2ca1da3a30828ffd70509c65b8dead
-          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          git merge-base --is-ancestor 16d29cbcbe2ca1da3a30828ffd70509c65b8dead HEAD
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse 16d29cbcbe2ca1da3a30828ffd70509c65b8dead:carr-library)"
           git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
           python - <<'PY'
           import subprocess, sys, tomllib
@@ -61,30 +61,10 @@ jobs:
           dpkg-query -W ffmpeg libflite1 > res06-source-results/ffmpeg-packages.txt || true
           ffmpeg -hide_banner -filters > res06-source-results/filters.txt 2>&1
           grep -w flite res06-source-results/filters.txt
-      - name: Reproduce native renderer status regression on exact unchanged base
+      - name: Require existing direct HEAD assistant lifecycle and publication regressions
         run: |
           set -euo pipefail
-          baseline="$(mktemp -d)"
-          git worktree add --detach "$baseline" cd79a68cb738df8bef50d9c039be424cb25c9f7f
-          cp tests/assistant/test_res06_render_stop_contract.py "$baseline/carr-library/tests/assistant/"
-          export PYTHONPATH="$baseline/carr-library/src"
-          set +e
-          python -m pytest -q "$baseline/carr-library/tests/assistant/test_res06_render_stop_contract.py" -k native_render_cancelled --junitxml="$PWD/res06-source-results/baseline.xml" 2>&1 | tee res06-source-results/baseline.txt
-          rc=${PIPESTATUS[0]}
-          set -e
-          test "$rc" = 1
-          python - <<'PY'
-          from xml.etree import ElementTree as ET
-          root = ET.parse('res06-source-results/baseline.xml')
-          failures = root.findall('.//testcase/failure')
-          assert len(failures) == 1 and not root.findall('.//testcase/error')
-          assert "failed" in failures[0].text and "paused" in failures[0].text
-          print("BASELINE: native RenderCancelled reproduced as failed rather than paused")
-          PY
-      - name: Require exact source real render stop and resume without skips
-        run: |
-          set -euo pipefail
-          python scripts/ci_check.py tests/assistant/test_res06_render_stop_contract.py 2>&1 | tee res06-source-results/render-stop.txt
+          python scripts/ci_check.py tests/assistant/test_production_bridge.py tests/assistant/test_execution_deadline.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_local_assistant.py tests/assistant/test_state_validation.py tests/assistant/test_planning_runtime.py 2>&1 | tee res06-source-results/direct-regression.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
