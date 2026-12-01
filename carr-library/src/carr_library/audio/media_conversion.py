@@ -17,9 +17,9 @@ from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
 from .jobs import (RenderCancelled, atomic_json, checked_directory, file_identity, project_lock,
-                   publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
+                   publish_new, publish_noreplace, read_json, storage_bytes, verified_reader, _sync_directory)
 from . import media_worker
-from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
+from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_FILES, MAX_ITEMS, MAX_JOBS,
     MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_name, output_names, text, validate_control,
     validate_definition, validate_job, validate_presets, validate_receipt)
 
@@ -105,6 +105,26 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         answer.append(receipt)
     media_worker.check(cancelled)
     return tuple(answer)
+
+
+def _retained_work_bytes(job, *, cancelled, active=None):
+    """Count unfinished conversion stages without claiming or deleting them."""
+    media_worker.check(cancelled)
+    total = 0
+    with os.scandir(job) as entries:
+        for count, entry in enumerate(entries, 1):
+            media_worker.check(cancelled)
+            if count > MAX_FILES:
+                raise ValueError('The media job exceeds its entry allowance.')
+            if not entry.name.startswith('.work-'):
+                continue
+            path = Path(entry.path)
+            if path == active:
+                continue  # The worker separately enforces the active stage budget.
+            regular(path, directory=True)
+            total += storage_bytes(path, cancelled=cancelled)
+    media_worker.check(cancelled)
+    return total
 
 
 class MediaConversionService:
@@ -319,12 +339,15 @@ class MediaConversionService:
                         return stopped()
                     observed = verified_results(job, definition, cancelled=inventory_check,
                                                 verify_inputs=False)
+                    retained_work = _retained_work_bytes(job, cancelled=inventory_check)
                     if len(observed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                 remaining = (allowance.disk_bytes - metadata_reserve(definition)
                              - sum(row['bytes'] for row in definition['inputs'])
-                             - sum(row['output']['bytes'] for row in observed))
+                             - sum(row['output']['bytes'] for row in observed) - retained_work)
                 pending = len(observed) < len(definition['inputs'])
+                if pending and remaining < 4096:
+                    raise ValueError('The remaining job disk allowance cannot hold another verified result; unfinished stages are retained.')
                 disk = remaining if pending else 0
                 media_worker.check(stopped)
                 with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
@@ -333,6 +356,8 @@ class MediaConversionService:
                         lease.checkpoint()
                         return stopped()
                     completed = verified_results(job, definition, cancelled=check)
+                    if _retained_work_bytes(job, cancelled=check) != retained_work:
+                        raise ValueError('Unfinished media stages changed during resource admission.')
                     if digest(list(completed)) != digest(list(observed)):
                         raise ValueError('The verified media inventory changed during resource admission.')
                     if len(completed) < state['completed']:
@@ -342,9 +367,11 @@ class MediaConversionService:
                     # failure; matching bytes alone are not durable success.
                     _sync_directory(job / 'results')
                     used = metadata_reserve(definition) + sum(row['bytes'] for row in definition['inputs'])
-                    used += sum(row['output']['bytes'] for row in completed)
+                    used += sum(row['output']['bytes'] for row in completed) + retained_work
                     for row in definition['inputs'][count:]:
                         media_worker.check(check)
+                        if _retained_work_bytes(job, cancelled=check) != retained_work:
+                            raise ValueError('Unfinished media stages changed before conversion.')
                         ConversionPreset.from_dict(row['preset']).validate_encoder()
                         _notify(progress, count, len(definition['inputs']), 'Converting the selected audio stream')
                         if allowance.disk_bytes - used < 4096:
@@ -364,6 +391,8 @@ class MediaConversionService:
                             atomic_json(stage / 'receipt.json', receipt)
                             _hash(stage / output['path'], output, check)
                             media_worker.check(check)
+                            if _retained_work_bytes(job, cancelled=check, active=stage) != retained_work:
+                                raise ValueError('Unfinished media stages changed during conversion.')
                             publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=check)
                             count += 1
                             used += output['bytes']
