@@ -978,8 +978,10 @@ def _verify_sidecar_tree(root, entries, max_files, ignored=(), *, output_directo
                 pending.append(child)
             else:
                 raise RestoreError('unexpected file or directory in sidecar backup')
-    if seen != expected or not required_directories <= seen_directories:
-        raise RestoreError('missing file or required directory in sidecar backup')
+    if seen != expected:
+        raise RestoreError('missing file in sidecar backup')
+    if not required_directories <= seen_directories:
+        raise RestoreError('missing required directory in sidecar backup')
     _check_internal_links(root, identities, cancelled=cancelled)
 
 
