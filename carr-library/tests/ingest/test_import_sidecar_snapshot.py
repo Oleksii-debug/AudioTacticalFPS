@@ -70,43 +70,67 @@ def test_preexisting_oversize_rejected(sidecar):
         load(root, rid)
 
 
-@pytest.mark.skipif(sys.platform == 'win32', reason='POSIX Path.open interception; Windows uses native handles')
-def test_growth_after_initial_stat_rejected(sidecar, monkeypatch):
+@pytest.mark.parametrize('phase', ['before-open', 'after-open'])
+def test_growth_after_initial_stat_rejected(sidecar, monkeypatch, phase):
+    from carr_library.audio import jobs
     root, rid, path, _, load, limit = sidecar
-    original_open = Path.open
+    original_open = jobs._open_json_file
     mutated = []
 
-    def grow(self, mode='r', *args, **kwargs):
-        if self == path and mode.startswith('r') and not mutated:
-            with original_open(self, 'ab') as stream:
+    def grow(candidate):
+        if candidate != path or mutated:
+            return original_open(candidate)
+        def mutate():
+            with path.open('ab') as stream:
                 stream.write(b' ' * limit)
             mutated.append(True)
-        return original_open(self, mode, *args, **kwargs)
+        if phase == 'before-open':
+            mutate()
+            return original_open(candidate)
+        stream = original_open(candidate)
+        try:
+            mutate()
+        except BaseException:
+            stream.close()
+            raise
+        return stream
 
-    monkeypatch.setattr(Path, 'open', grow)
-    with pytest.raises(ValueError):
+    monkeypatch.setattr(jobs, '_open_json_file', grow)
+    with pytest.raises(ValueError, match='Invalid import'):
         load(root, rid)
     assert mutated and path.stat().st_size > limit
 
 
-@pytest.mark.skipif(sys.platform == 'win32', reason='POSIX Path.open interception; Windows uses native handles')
-def test_atomic_replacement_is_a_complete_snapshot(sidecar, monkeypatch):
+@pytest.mark.parametrize('phase', ['before-open', 'after-open'])
+def test_atomic_replacement_is_a_complete_snapshot(sidecar, monkeypatch, phase):
+    from carr_library.audio import jobs
     root, rid, path, record, load, _ = sidecar
-    original_open = Path.open
+    original_open = jobs._open_json_file
     replacement = path.with_suffix('.tmp')
     updated = dict(record, note='Нова контрольна точка')
     replacement.write_text(json.dumps(updated, ensure_ascii=False), encoding='utf-8')
     swapped = []
 
-    def replace(self, mode='r', *args, **kwargs):
-        if self == path and mode.startswith('r') and not swapped:
+    def replace(candidate):
+        if candidate != path or swapped:
+            return original_open(candidate)
+        def mutate():
             os.replace(replacement, path)
             swapped.append(True)
-        return original_open(self, mode, *args, **kwargs)
+        if phase == 'before-open':
+            mutate()
+            return original_open(candidate)
+        stream = original_open(candidate)
+        try:
+            mutate()
+        except BaseException:
+            stream.close()
+            raise
+        return stream
 
-    monkeypatch.setattr(Path, 'open', replace)
-    assert load(root, rid) == updated
-    assert swapped
+    monkeypatch.setattr(jobs, '_open_json_file', replace)
+    assert load(root, rid) == (updated if phase == 'before-open' else record)
+    assert swapped and load(root, rid) == updated
 
 
 def test_hardlink_rejected_without_touching_target(sidecar):
