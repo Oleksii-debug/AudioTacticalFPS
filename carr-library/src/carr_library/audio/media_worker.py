@@ -606,6 +606,46 @@ def check_mp3_extent(stream, *, cancelled):
     finally:
         stream.seek(position)
 
+def check_mov_extent(stream, *, cancelled):
+    """Validate declared top-level ISO BMFF/QuickTime box extents.
+
+    Fast-start and fragmented files can decode a shortened complete packet
+    prefix successfully. A zero-sized box explicitly extends to EOF and
+    provides no independent evidence of completeness. Seek over payloads;
+    never load an entire mdat, moov or user-defined box into memory.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared MOV box is truncated or invalid.'
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        offset = 0
+        while offset < total:
+            check(cancelled)
+            stream.seek(offset)
+            head = stream.read(8)
+            if len(head) != 8:
+                raise AudioError(error)
+            size = int.from_bytes(head[:4], 'big')
+            header_size = 8
+            if size == 1:
+                extended = stream.read(8)
+                if len(extended) != 8:
+                    raise AudioError(error)
+                size = int.from_bytes(extended, 'big')
+                header_size += 8
+            elif size == 0:
+                size = total - offset
+            if head[4:] == b'uuid':
+                header_size += 16
+            if size < header_size or size > total - offset:
+                raise AudioError(error)
+            offset += size
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -630,6 +670,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
+            if row['container'] == 'mov':
+                check_mov_extent(incoming, cancelled=cancelled)
             source_extent = check_declared_extent(incoming, row['container'], cancelled=cancelled)
             if row['container'] == 'ogg':
                 check_ogg_extent(incoming, cancelled=cancelled)
@@ -653,6 +695,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
+                if OUTPUT_CONTAINERS[preset.format] == 'mov':
+                    check_mov_extent(output, cancelled=cancelled)
                 output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format], cancelled=cancelled)
                 if OUTPUT_CONTAINERS[preset.format] == 'ogg':
                     check_ogg_extent(output, cancelled=cancelled)
