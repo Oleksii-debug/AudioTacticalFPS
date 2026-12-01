@@ -3,6 +3,20 @@ from .menu_localization import _ACTION_UK, UI_LANGUAGES
 from .builtin_keyboard_commands import plain_caption
 
 _TEXT_UK = {
+    'Keyboard guide': 'Посібник з керування клавіатурою',
+    'Keyboard command registry is not ready. Use Alt for the menus and Tab or Shift+Tab to move between controls. Reopen the guide after the registry is available.': 'Реєстр клавіатурних команд ще не готовий. Натисніть Alt для меню, Tab або Shift+Tab для переходу між елементами. Відкрийте посібник повторно, коли реєстр буде доступний.',
+    'Alt opens the native menus. Alt+O opens Options. Tab and Shift+Tab move between controls.': 'Alt відкриває системні меню програми. Alt+O відкриває Параметри. Tab і Shift+Tab переміщують між елементами керування.',
+    'Use Options, Find a command to search commands by name and run the selected action.': 'У меню Параметри виберіть Знайти команду, щоб шукати команди за назвою та виконати вибрану дію.',
+    'Options, Keyboard shortcuts edits separate Main window and Reading Desk bindings.': 'Параметри, Клавіатурні скорочення дають змогу окремо налаштувати Головне вікно та Читальний стіл.',
+    'These shortcuts work inside this application. Your usual text-editing and screen-reader keys remain available.': 'Ці скорочення діють у межах програми. Звичні клавіші редагування тексту та програми екранного доступу залишаються доступними.',
+    'Current Main window shortcuts:': 'Поточні скорочення головного вікна:',
+    'Within the Reading Desk, open Reader keyboard guide for its current contextual bindings.': 'У Читальному столі відкрийте Посібник з клавіатури читача, щоб переглянути його поточні контекстні скорочення.',
+    'Choose a library or research topic before running scoped actions. The original handlers still check access and selections.': 'Виберіть бібліотеку або дослідницьку тему перед виконанням дій у цьому контексті. Початкові обробники й надалі перевіряють доступ і вибрані елементи.',
+    'Library, Import Center manages files, folders and resumable import queues.': 'Бібліотека, Центр імпорту керує файлами, папками й чергами імпорту з можливістю продовження.',
+    'Academic library manages references, reading progress, tags and notes. Bibliography exports references.': 'Академічна бібліотека керує посиланнями, перебігом читання, мітками й нотатками. Бібліографія експортує посилання.',
+    'Research Search Center searches only the libraries you explicitly select.': 'Центр дослідницького пошуку шукає лише в явно вибраних бібліотеках.',
+    'Original source text stays read-only. Put your commentary in Evidence and Notes.': 'Оригінальний текст джерела доступний лише для читання. Додавайте коментарі в розділі Свідчення й нотатки.',
+    'Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.': 'Читання або закладки не підтверджують цитат. Невідома друкована нумерація сторінок залишається невідомою.',
     'Keyboard shortcuts': 'Клавіатурні скорочення',
     'Choose a context and command. Type a combination such as Ctrl+Shift+J; leave it empty to remove it. Changes take effect only when you choose Save.': 'Виберіть контекст і команду. Введіть комбінацію, наприклад Ctrl+Shift+J; залиште поле порожнім, щоб вилучити її. Зміни набудуть чинності лише після збереження.',
     'Main window': 'Головне вікно', 'Reading Desk': 'Читальний стіл',

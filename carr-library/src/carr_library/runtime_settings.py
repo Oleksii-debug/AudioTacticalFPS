@@ -231,11 +231,11 @@ class EngineProfileStore:
                 raise ModelManifestError('The local engine manifest changed during admission.')
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
-            profile_parameters(manifest)
+            profile_parameters(manifest, cancelled=cancelled)
         if manifest.engine == 'kx47-omnivoice':
             from .audio.kx47_omnivoice import profile_parameters, _runtime, _languages
             from .audio.model_manifest import local_path
-            languages = profile_parameters(manifest)
+            languages = profile_parameters(manifest, cancelled=cancelled)
             cfg = manifest.settings
             toolkit = local_path(cfg['toolkit_root'])
             if (toolkit.is_relative_to(self.library_root)

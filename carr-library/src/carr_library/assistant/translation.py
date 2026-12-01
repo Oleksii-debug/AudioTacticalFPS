@@ -120,6 +120,16 @@ class TranslationService:
                 or value['request_hash'] != translation_request(
                     profile, operation='languages').fingerprint(profile)):
             raise ValueError('Explicitly refresh languages for this exact account and model.')
+        # A shape-valid historical cache is inspectable by the state/backup
+        # validator, but live admission requires the matching completed
+        # discovery operation in the current provider ledger. Never refresh
+        # implicitly or replay the previous approval to repair this mismatch.
+        operation = value['operation_id']
+        expected = {'id': operation, 'job': operation, 'state': 'complete',
+                    'request_hash': value['request_hash'], 'estimate_micros': 0,
+                    'output_sha256': value['response_sha256']}
+        if self.gateway.ledger.report(operation) != [expected]:
+            raise ValueError('Explicitly refresh languages; the live discovery receipt is missing or changed.')
         return tuple(value['languages'])
 
     def refresh_languages(self, profile, *, approval, cancelled=lambda: False):

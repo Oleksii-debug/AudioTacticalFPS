@@ -160,7 +160,8 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
         yield root, python, python_sha, _catalog(streams[_CATALOG])
 
 
-def profile_parameters(manifest):
+def profile_parameters(manifest, *, cancelled=lambda: False):
+    _cancelled(cancelled)
     cfg = manifest.settings
     if (manifest.engine != ENGINE or set(dict(manifest.files)) != {_WAV, _TRANSCRIPT}
             or set(cfg) != {'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime'}
@@ -170,13 +171,16 @@ def profile_parameters(manifest):
             or type(cfg['interpreter_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', cfg['interpreter_sha256'])
             or cfg['runtime'] != digest(_ASSETS) or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
         raise ModelManifestError('Choose an authorized profile for the reviewed personal OmniVoice GGUF package.')
-    _reference(manifest.asset(_WAV))
+    _reference(manifest.asset(_WAV), cancelled=cancelled)
     with verified_reader(manifest.asset(_TRANSCRIPT)) as transcript:
         raw = transcript.read(16001)
+    _cancelled(cancelled)
     if len(raw) > 16000:
         raise ValueError('The OmniVoice transcript exceeds its byte budget.')
     text(raw.decode('utf-8'), 'Exact reference transcript', maximum=4000)
-    return _languages(cfg['languages'])
+    languages = _languages(cfg['languages'])
+    _cancelled(cancelled)
+    return languages
 
 
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
@@ -225,7 +229,7 @@ class OmniVoiceEngine:
         if voice != self.voice_id:
             raise ValueError('Choose the named voice in this registered OmniVoice profile.')
         manifest = self.store.admit(self.profile_id, engine=ENGINE, cancelled=cancelled).manifest
-        return manifest, profile_parameters(manifest)
+        return manifest, profile_parameters(manifest, cancelled=cancelled)
 
     def voices(self, *, cancelled=lambda: False):
         manifest, languages = self._selected(self.voice_id, cancelled)

@@ -89,10 +89,28 @@ class CountedTransport:
         return raw
 
 
+def _observed_json(raw):
+    # Match the accepted UTF-8 BOM policy while keeping evidence decoding
+    # independent of the production decoder. Ambiguous JSON is not evidence.
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate observed JSON field.')
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError('Non-finite observed JSON constant.')
+
+    return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=unique,
+                      parse_constant=reject_constant)
+
+
 def response_evidence(raw):
     """Observe hashes without changing the gateway's response or error handling."""
     try:
-        value = json.loads(raw.decode('utf-8'))
+        value = _observed_json(raw)
         translated = value['translatedText']
         text_hash = digest(translated.encode('utf-8')) if type(translated) is str else None
     except (UnicodeError, ValueError, TypeError, KeyError, RecursionError):
@@ -108,7 +126,7 @@ def catalog_digest(rows):
 def discovery_evidence(raw):
     """Independently normalize the observed wire catalog, retaining hashes only."""
     try:
-        value = json.loads(raw.decode('utf-8'))
+        value = _observed_json(raw)
         if type(value) is not list or any(type(row) is not dict or set(row) != {'code', 'name', 'targets'}
                                            for row in value):
             raise ValueError('Invalid discovery shape.')

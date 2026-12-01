@@ -1516,17 +1516,27 @@ def verify_backup(source, expected_manifest_sha256, *, max_sidecar_files=MAX_SID
 
 def restore_backup(source, destination, expected_manifest_sha256, *,
                    max_sidecar_files=MAX_SIDECAR_FILES, max_sidecar_bytes=MAX_SIDECAR_BYTES,
-                   cancelled=lambda: False):
+                   cancelled=lambda: False, _pending_destination=None):
     """Restore a trusted backup into a new data root; return that root's Path.
 
     Keep the expected digest independently of the backup. The source is never
     opened writable. A failed/terminated publication retains .restore-incomplete;
     the application must reject such a root instead of opening partial data.
+
+    The internal portable restore route may prepare a private, non-runnable
+    tree for atomic publication at a separately validated final destination.
+    Only pending-import location bindings use that final root.
     """
     _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
     source = local_path(source, exists=True)
     _plain(source, directory=True)
     destination = _destination(destination, source)
+    pending_destination = destination
+    if _pending_destination is not None:
+        pending_destination = _destination(_pending_destination, source)
+        if pending_destination != destination and (pending_destination.is_relative_to(destination)
+                or destination.is_relative_to(pending_destination)):
+            raise RestoreError('Pending import destination must be separate from private restore staging.')
     manifest = _read_manifest(source, expected_manifest_sha256,
         max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes, cancelled=cancelled)
     with TemporaryDirectory(prefix='.carr-library-restore-', dir=destination.parent) as tmp:
@@ -1536,7 +1546,7 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         pending = {'assets': [], 'paths': []}
         if manifest.get('pending') is not None:
             from .pending_backup import restore_pending
-            pending = restore_pending(source / PENDING, stage, destination, manifest['pending'],
+            pending = restore_pending(source / PENDING, stage, pending_destination, manifest['pending'],
                                       cancelled=cancelled)
         snapshot = stage / DATABASE
         _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)

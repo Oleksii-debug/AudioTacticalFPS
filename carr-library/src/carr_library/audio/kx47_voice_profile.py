@@ -79,7 +79,7 @@ def _stopped(cancelled):
 
 def _read_wav(path, *, minimum=0, maximum=None):
     try:
-        with wave.open(str(path), 'rb') as stream:
+        with verified_reader(path) as source, wave.open(source, 'rb') as stream:
             rate, frames = stream.getframerate(), stream.getnframes()
             if (not 8000 <= rate <= 192000 or frames == 0 or frames < minimum * rate
                     or stream.getnchannels() not in (1, 2)
@@ -87,9 +87,26 @@ def _read_wav(path, *, minimum=0, maximum=None):
                 raise ValueError('Choose a PCM WAV recording of sufficient length.')
             if maximum is not None and frames > maximum * rate:
                 raise ValueError(f'Choose a PCM WAV recording up to {maximum} seconds to retain the full selection.')
+            start = source.tell()
+            frame_bytes = stream.getnchannels() * stream.getsampwidth()
             stream.setpos(frames - 1)
-            if len(stream.readframes(1)) != stream.getnchannels() * stream.getsampwidth():
+            if len(stream.readframes(2)) != frame_bytes:
                 raise ValueError('The selected WAV recording is incomplete.')
+            # wave.getnframes() rounds down a partial declared PCM frame.
+            # Check the data header even if that incomplete tail is absent.
+            source.seek(start - 8)
+            header = source.read(8)
+            if (len(header) != 8 or header[:4] != b'data'
+                    or int.from_bytes(header[4:], 'little') != frames * frame_bytes):
+                raise ValueError('The selected WAV recording is incomplete.')
+            # Bind the Python wave view to the same complete-container rules
+            # used by Studio/FFmpeg, including chunks after the first data.
+            from .ffmpeg import wav_info
+            container = wav_info(path, expected_identity=file_identity(os.fstat(source.fileno())),
+                                 allowed_sample_widths=(1, 2, 3, 4))
+            if (container.rate, container.channels, container.frames, container.data_size) != (
+                    rate, stream.getnchannels(), frames, frames * frame_bytes):
+                raise ValueError('The selected WAV recording has inconsistent PCM geometry.')
     except (EOFError, wave.Error) as exc:
         raise ValueError('Choose a readable PCM WAV recording.') from exc
 
@@ -265,9 +282,14 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
 def create_voice_profile(root, recordings, output, *, python=None, cancelled=lambda: False, progress=None,
                          expected_runtime=None):
     """Create a reusable OpenVoice embedding from explicit same-speaker PCM references."""
+    _stopped(cancelled)
     if not isinstance(recordings, (list, tuple)) or not 1 <= len(recordings) <= MAX_REFERENCES:
         raise ValueError(f'Choose one to {MAX_REFERENCES} local WAV recordings of the same speaker.')
-    sources = [local_path(path) for path in recordings]
+    sources = []
+    for path in recordings:
+        _stopped(cancelled)
+        sources.append(local_path(path))
+    _stopped(cancelled)
     if len(set(sources)) != len(sources) or any(path.suffix.casefold() != '.wav' for path in sources):
         raise ValueError('Select each local WAV reference once.')
     return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
@@ -277,7 +299,11 @@ def create_voice_profile(root, recordings, output, *, python=None, cancelled=lam
 def transfer_voice_profile(root, recording, profile, output, *, python=None, cancelled=lambda: False, progress=None,
                            expected_runtime=None, expected_profile_sha256=None):
     """Apply a reviewed OpenVoice profile to one existing local speech recording."""
-    recording, profile = (local_path(path) for path in (recording, profile))
+    _stopped(cancelled)
+    recording = local_path(recording)
+    _stopped(cancelled)
+    profile = local_path(profile)
+    _stopped(cancelled)
     if recording.suffix.casefold() != '.wav' or profile.suffix.casefold() != '.npz':
         raise ValueError('Choose a local speech WAV and an OpenVoice NPZ profile.')
     return _run(root, (recording, profile), output, action='transfer', python=python,
