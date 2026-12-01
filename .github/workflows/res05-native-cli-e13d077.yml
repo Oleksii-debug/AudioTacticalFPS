@@ -26,8 +26,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res05-cli-results
-          git rev-parse HEAD HEAD:carr-library | tee res05-cli-results/tree.txt
-          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse e13d077705cd4ea5fd11dd2165c433e653055195:carr-library)"
+          git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD HEAD:carr-library | tee res05-cli-results/tree.txt
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD:carr-library)" = "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse e13d077705cd4ea5fd11dd2165c433e653055195:carr-library)"
           dpkg-query -W ffmpeg fluidsynth libfluidsynth3 timgm6mb-soundfont libseccomp2 | tee res05-cli-results/packages.txt
           fluidsynth --version 2>&1 | tee res05-cli-results/runtime.txt
           ffmpeg -version | tee -a res05-cli-results/runtime.txt
