@@ -317,6 +317,43 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 '''
 
 
+@contextmanager
+def _musicgen_context(previous, directory, cancelled):
+    """Give older isolated Python workers a bounded canonical PCM16 context."""
+    if previous is None:
+        yield None
+        return
+    from .ffmpeg import wav_info, _write_header
+    from .jobs import verified_reader
+
+    def check():
+        if cancelled():
+            raise InterruptedError('Music generation cancelled before context preparation.')
+
+    check()
+    with tempfile.TemporaryDirectory(prefix='.musicgen-context-', dir=directory) as temporary:
+        context = Path(temporary) / 'previous.wav'
+        # Keep the verified source open across container validation and copying.
+        with verified_reader(previous) as source:
+            info = wav_info(previous)
+            if info.channels != 1:
+                raise ValueError('Expected mono PCM16 MusicGen continuation context.')
+            frames = min(info.frames, info.rate * 5)
+            remaining = frames * 2
+            source.seek(info.data_offset + (info.frames - frames) * 2)
+            with context.open('xb') as target:
+                _write_header(target, frames, info.rate, 1)
+                while remaining:
+                    check()
+                    block = source.read(min(remaining, 65536))
+                    if not block:
+                        raise ValueError('MusicGen continuation context was truncated.')
+                    target.write(block)
+                    remaining -= len(block)
+        check()
+        yield context
+
+
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
                           manifest, previous, cancelled, description='', direction=None):
     options = manifest.settings
@@ -347,13 +384,15 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
         stage = Path(temporary)
         raw = stage / 'raw.wav'
         request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
-                   'duration': frame_count / sample_rate, 'previous': str(previous) if previous else None,
+                   'duration': frame_count / sample_rate, 'previous': None,
                    'prompt': prompt, 'output': str(raw)}
         check = lambda: _stage_budget(stage, cancelled)
-        result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
-                      data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-                      timeout=options.get('timeout_seconds', 3600), cancelled=check,
-                      env=environment, cwd=manifest.root, output=raw)
+        with _musicgen_context(previous, stage, cancelled) as context:
+            request['previous'] = str(context) if context is not None else None
+            result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+                          data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
+                          timeout=options.get('timeout_seconds', 3600), cancelled=check,
+                          env=environment, cwd=manifest.root, output=raw)
         if check():
             raise InterruptedError('Music generation cancelled before chunk validation.')
         from .model_manifest import _unique_object
