@@ -184,3 +184,36 @@ def test_completion_decision_is_atomic_with_seek(material, monkeypatch):
         if seeker.ident is not None:
             seeker.join(3)
         player.close()
+
+
+def test_seek_admitted_before_completion_is_executed(material):
+    path, rate = material
+    released, continue_release, reset_seen = (threading.Event() for _ in range(3))
+
+    class GatedSink(Sink):
+        def release(self, token):
+            if not released.is_set():
+                released.set()
+                if not continue_release.wait(5):
+                    raise RuntimeError('test final buffer barrier timed out')
+
+        def reset(self):
+            super().reset()
+            reset_seen.set()
+
+    sink = GatedSink()
+    sink.release_close.set()
+    player = playback.PCMPlayer(buffer_ms=10, _backend_factory=lambda *_: sink)
+    try:
+        player.play(path)
+        assert released.wait(3)
+        player.seek(16 / rate)
+        continue_release.set()
+        assert reset_seen.wait(3)
+        player._thread.join(3)
+        assert not player._thread.is_alive()
+        assert player.status().state == 'completed'
+        assert player.status().position_frames == 64
+    finally:
+        continue_release.set()
+        player.close()
