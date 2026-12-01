@@ -1,0 +1,145 @@
+name: RES-15 UI PE and native SAPI source evidence (diagnostic only)
+on:
+  push:
+    branches: [resonance/res15-ui-pe-ci-12fe5f3]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: 12fe5f3c0a975e392fc3151da53824d01bc51b2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source identity and provision dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res10-source-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD > res10-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-source-results/product-tree.txt
+          git diff --name-status HEAD^ HEAD > res10-source-results/changes.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('res10-source-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r res10-source-results/requirements.txt 2>&1 | tee res10-source-results/dependency-install.txt
+          python -m pip check
+          python -m pip list --format=json > res10-source-results/packages.json
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
+          tesseract --version | tee res10-source-results/tesseract.txt
+          tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
+          for lang in eng ukr slk; do
+            grep -Fx "$lang" res10-source-results/tesseract-langs.txt
+          done
+          find /usr/share/tesseract-ocr -type f -name '*.traineddata' -exec sha256sum {} + > res10-source-results/tessdata-sha256.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee res10-source-results/ffmpeg.txt
+      - name: Required PE and UI component suites
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/packaging/test_res14_pe_admission.py \
+            tests/ui/test_res13_ocr_job_lifetime.py \
+            tests/ui/test_res13_ocr_selector_locale.py \
+            tests/ui/test_backup_dialog_accessibility.py \
+            2>&1 | tee res10-source-results/ui-pe.txt
+      - name: Both synthetic integration routes
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_academic_workflow.py \
+            tests/e2e/test_academic_workflows.py \
+            tests/e2e/test_research_workflows.py \
+            tests/e2e/test_audio_cli.py \
+            tests/audio/test_production.py \
+            2>&1 | tee res10-source-results/routes.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-ui-pe-linux-12fe5f3
+          path: carr-library/res10-source-results/
+          if-no-files-found: warn
+          retention-days: 7
+  windows-sapi:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: 12fe5f3c0a975e392fc3151da53824d01bc51b2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify identical source tree and provision test dependencies only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne $env:EXPECTED_PARENT) { throw 'Unexpected parent' }
+          if ((git rev-parse HEAD:carr-library) -ne (git rev-parse "${env:EXPECTED_PARENT}:carr-library")) { throw 'Product tree changed' }
+          New-Item -ItemType Directory -Force res15-windows-sapi | Out-Null
+          git rev-parse HEAD | Set-Content res15-windows-sapi/tested-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res15-windows-sapi/product-tree.txt
+          python -c "import tomllib,pathlib; p=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']; reqs=list(p['dependencies'])+p['optional-dependencies']['test']+['comtypes==1.5.0']; pathlib.Path('res15-windows-sapi/requirements.txt').write_text(chr(10).join(dict.fromkeys(reqs))+chr(10),encoding='utf-8')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install -r res15-windows-sapi/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real installed SAPI voice (not NVDA, not final build)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -q -p no:cacheprovider tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice --junitxml=res15-windows-sapi/native-sapi.xml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import xml.etree.ElementTree as ET; cases=ET.parse('res15-windows-sapi/native-sapi.xml').findall('.//testcase'); assert len(cases)==1 and cases[0].get('name')=='test_actual_installed_windows_sapi_voice' and not any(cases[0].find(x) is not None for x in ('failure','error','skipped')); print('PASS: one actual native SAPI case; zero skips')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-native-sapi-windows-12fe5f3
+          path: carr-library/res15-windows-sapi/
+          if-no-files-found: warn
+          retention-days: 7
