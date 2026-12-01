@@ -344,6 +344,21 @@ class ProductionRenderTests(unittest.TestCase):
         self.assertEqual(len(self.engine.calls), 3)
         self.assertTrue((self.root / 'cache' / 'quarantine').is_dir())
 
+    def test_incomplete_receipt_rebuilds_missing_chapter_without_new_speech(self):
+        first = self.run_plan()
+        marker = Path(first['manifest'])
+        missing = marker.parent / 'chapter-000002.wav'
+        data = json.loads(marker.read_text('utf-8'))
+        expected = next(record for record in data['files'] if record['name'] == missing.name)
+        missing.unlink()
+        data['files'] = [record for record in data['files'] if record['name'] != missing.name]
+        marker.write_text(json.dumps(data), encoding='utf-8')
+        repaired = self.run_plan()
+        self.assertEqual(first['run_key'], repaired['run_key'])
+        self.assertEqual(hashlib.sha256(missing.read_bytes()).hexdigest(), expected['sha256'])
+        self.assertEqual(len(self.engine.calls), 2)
+        self.assertTrue(any((self.root / 'quarantine').iterdir()))
+
     def test_output_corruption_is_not_returned_as_success(self):
         first = self.run_plan()
         Path(first['output']).write_bytes(b'broken')
