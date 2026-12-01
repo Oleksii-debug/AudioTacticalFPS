@@ -413,16 +413,20 @@ def test_interruption_while_publishing_reading_state_keeps_restore_unopenable(
     folder = tmp_path / 'backup'
     digest = create_backup(app, folder)
     destination = tmp_path / 'interrupted'
-    original = os.link
+    from carr_library.audio import jobs
+    original = jobs.publish_noreplace
+    calls = []
 
     def interrupt(source, target, *args, **kwargs):
-        if target == destination / FILENAME:
+        if Path(target) == destination / FILENAME:
+            calls.append(target)
             raise OSError('synthetic reading-state publication interruption')
         return original(source, target, *args, **kwargs)
 
-    monkeypatch.setattr(os, 'link', interrupt)
+    monkeypatch.setattr(jobs, 'publish_noreplace', interrupt)
     with pytest.raises(OSError, match='publication interruption'):
         restore_backup(folder, destination, digest)
+    assert len(calls) == 1
     assert (destination / INCOMPLETE).exists()
     with pytest.raises(ValueError, match='restore is incomplete'):
         LibraryApp(destination)
