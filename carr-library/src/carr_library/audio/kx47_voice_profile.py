@@ -1,5 +1,6 @@
 """Local OpenVoice enrollment and timbre transfer using the reviewed KX-47 toolkit."""
 
+from contextlib import ExitStack
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -65,7 +66,17 @@ else:
     recording, profile = map(Path, sources)
     signal = engine.convert((toolkit['decode_audio'](recording, 600),),
                             toolkit['load_profile'](profile))
-    pcm = (signal * 32767).round().astype('<i2').tobytes()
+    import numpy as np
+    if (not isinstance(signal, np.ndarray) or signal.ndim != 1 or not signal.size
+            or signal.dtype.kind != 'f' or not np.isfinite(signal).all()):
+        raise ValueError('OpenVoice returned invalid PCM.')
+    # Saturate instead of wrapping at the signed PCM16 boundary. Promote
+    # float16 before multiplication so 32767 cannot round to 32768.
+    signal = np.clip(signal, -1, 1).astype(np.result_type(signal.dtype, np.float32), copy=False)
+    pcm = (signal * 32767).round().astype('<i2')
+    if not pcm.any():
+        raise ValueError('OpenVoice returned silent PCM.')
+    pcm = pcm.tobytes()
     with wave.open(str(output), 'wb') as stream:
         stream.setparams((1, 2, toolkit['RATE'], 0, 'NONE', 'not compressed'))
         stream.writeframes(pcm)
@@ -77,7 +88,8 @@ def _stopped(cancelled):
         raise InterruptedError('KX-47 voice operation cancelled.')
 
 
-def _read_wav(path, *, minimum=0, maximum=None):
+def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False):
+    _stopped(cancelled)
     try:
         with verified_reader(path) as source, wave.open(source, 'rb') as stream:
             rate, frames = stream.getframerate(), stream.getnframes()
@@ -107,6 +119,25 @@ def _read_wav(path, *, minimum=0, maximum=None):
             if (container.rate, container.channels, container.frames, container.data_size) != (
                     rate, stream.getnchannels(), frames, frames * frame_bytes):
                 raise ValueError('The selected WAV recording has inconsistent PCM geometry.')
+            # Integer PCM8 is unsigned; the other supported widths are signed.
+            # Inspect audio only, not nonzero RIFF headers or metadata. Bound
+            # memory and allow cancellation even for a long silent recording.
+            stream.rewind()
+            silence = b'\x80' if stream.getsampwidth() == 1 else b'\x00'
+            remaining = frames
+            while remaining:
+                _stopped(cancelled)
+                count = min(remaining, 65536)
+                block = stream.readframes(count)
+                _stopped(cancelled)
+                if len(block) != count * frame_bytes:
+                    raise ValueError('The selected WAV recording is incomplete.')
+                remaining -= count
+                if block.strip(silence):
+                    break
+            else:
+                raise ValueError('The selected WAV recording is silent.')
+            _stopped(cancelled)
     except (EOFError, wave.Error) as exc:
         raise ValueError('Choose a readable PCM WAV recording.') from exc
 
@@ -212,6 +243,9 @@ def _capture_models(root, stage, action, cancelled):
 def _run(root, paths, output, *, action, python, cancelled, progress,
          expected_runtime=None, expected_profile_sha256=None):
     _stopped(cancelled)
+    # The named-profile route already uses this semantic NPZ admission. Import
+    # locally because the validator shares MAX_PROFILE_BYTES with this module.
+    from .openvoice_npz import check_embedding
     root, script, executable, interpreter = _runtime_files(root, python, cancelled)
     output = local_path(output, must_exist=False)
     suffix = '.npz' if action == 'enroll' else '.wav'
@@ -237,9 +271,10 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 if expected_profile_sha256 is not None and identity != expected_profile_sha256:
                     raise ValueError('The selected voice embedding changed before use.')
                 _check_profile(candidate)
+                check_embedding(candidate, identity, cancelled=cancelled)
             else:
                 _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
-                          maximum=60 if action == 'enroll' else 600)
+                          maximum=60 if action == 'enroll' else 600, cancelled=cancelled)
                 if action == 'enroll' and identity in identities:
                     raise ValueError('Select each distinct WAV reference once; duplicate recording bytes add no evidence.')
             ready.append(candidate)
@@ -259,19 +294,38 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             progress('Creating the local OpenVoice timbre profile' if action == 'enroll'
                      else 'Transferring the selected timbre to local speech')
         try:
-            run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
-                        action, result, models, *ready], cwd=stage, env=env, output=result,
-                       timeout=600, cancelled=cancelled)
-            if action == 'enroll':
-                _check_profile(result, generated=True)
-            else:
-                _read_wav(result)
-            if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
-                    or digest_file(executable, cancelled=cancelled) != interpreter):
-                raise ValueError('The KX-47 entry files changed during the operation.')
-            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
-                raise ValueError('The selected output directory changed during the operation.')
-            identity = digest_file(result, cancelled=cancelled)
+            # Re-admit the copied inputs after progress callbacks and keep
+            # their reader fences active until the child finishes. A changed
+            # stage must not produce an output with the original input receipt.
+            with ExitStack() as guard:
+                for candidate, expected in zip(ready, identities):
+                    _stopped(cancelled)
+                    guard.enter_context(verified_reader(candidate))
+                    if digest_file(candidate, cancelled=cancelled, max_bytes=MAX_INPUT_BYTES) != expected:
+                        raise ValueError('A staged KX-47 input changed before launch.')
+                run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+                            action, result, models, *ready], cwd=stage, env=env, output=result,
+                           timeout=600, cancelled=cancelled)
+            # Bind structure, signal and semantic review to the same output
+            # bytes as the final receipt. Release readers before Windows rename.
+            result_identity = file_identity(regular_file(result))
+            with verified_reader(result, expected_identity=result_identity):
+                if action == 'enroll':
+                    _check_profile(result, generated=True)
+                else:
+                    _read_wav(result, cancelled=cancelled)
+                if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
+                        or digest_file(executable, cancelled=cancelled) != interpreter):
+                    raise ValueError('The KX-47 entry files changed during the operation.')
+                if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                    raise ValueError('The selected output directory changed during the operation.')
+                identity = digest_file(result, cancelled=cancelled)
+                if action == 'enroll':
+                    # Validate the exact output receipt, not only the ZIP structure
+                    # or a successful child exit, before exposing a reusable profile.
+                    check_embedding(result, identity, cancelled=cancelled)
+            if file_identity(regular_file(result)) != result_identity:
+                raise RuntimeError('The staged KX-47 result changed before publication.')
             publish_noreplace(result, output, cancelled=cancelled)
         except RenderCancelled as exc:
             raise InterruptedError('KX-47 voice operation cancelled.') from exc
