@@ -87,6 +87,7 @@ def test_stop_before_quarantine_preserves_existing_incomplete_cache(tmp_path):
 
 
 @pytest.mark.parametrize('point', ['before-ready', 'after-ready', 'after-rename'])
+@pytest.mark.usefixtures('source_child_path')
 def test_real_process_exit_at_private_cache_commit_boundary(tmp_path, point):
     job, transient, backup = inputs(tmp_path)
     script = r'''

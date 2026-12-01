@@ -16,6 +16,7 @@ def invoke(root, *arguments, password=None):
 
 
 @pytest.mark.parametrize('encrypted', [False, True])
+@pytest.mark.usefixtures('source_child_path')
 def test_cli_real_publish_inspect_restore_without_echoing_password(tmp_path, encrypted):
     app = LibraryApp(tmp_path / 'data')
     workspace = app.create_workspace('CLI synthetic library')
@@ -45,6 +46,7 @@ def test_cli_real_publish_inspect_restore_without_echoing_password(tmp_path, enc
     assert app.search(workspace, 'precise source')
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_publish_requires_explicit_plain_or_hidden_secret_and_parent(tmp_path):
     app = LibraryApp(tmp_path / 'data')
     result = invoke(app.root, 'publish', '--folder', str(tmp_path / 'portable'), '--empty')
@@ -54,6 +56,7 @@ def test_publish_requires_explicit_plain_or_hidden_secret_and_parent(tmp_path):
     assert result.returncode == 2 and '--empty' in result.stderr
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_password_never_accepted_as_argument_or_printed_on_failure(tmp_path):
     app = LibraryApp(tmp_path / 'data')
     secret = 'Wrong password stays private'
@@ -64,6 +67,7 @@ def test_password_never_accepted_as_argument_or_printed_on_failure(tmp_path):
     assert 'Traceback' not in result.stderr
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_missing_library_does_not_initialize_data_on_read_request(tmp_path):
     result = invoke(tmp_path / 'missing-data', 'list', '--folder', str(tmp_path / 'portable'))
     assert result.returncode == 2
