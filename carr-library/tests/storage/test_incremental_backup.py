@@ -361,6 +361,7 @@ import os
 from pathlib import Path
 import sys
 # Preserve the exact tested adapter origin across an isolated crash process.
+sys.path.insert(0, str(Path(sys.argv[5]).resolve().parents[2]))  # repository-owned bootstrap
 sys.path.insert(0, str(Path(sys.argv[5]).resolve().parents[1]))
 from carr_library.application import LibraryApp
 from carr_library import incremental_backup as m
