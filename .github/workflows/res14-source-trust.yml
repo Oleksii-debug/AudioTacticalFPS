@@ -1,0 +1,98 @@
+name: RES-14 source-only trust qualification
+
+# Never use the acceptance branch pattern: its native release jobs compile
+# and install complete applications, which are outside this source-only gate.
+on:
+  push:
+    branches:
+      - resonance/res14-compose-633-650-653-d1949c9
+      - 'resonance/res14-source-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-source-trust-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-trust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire test dependencies only, never build or install the application
+        run: |
+          set -euo pipefail
+          mkdir -p res14-source-results
+          git rev-parse HEAD | tee res14-source-results/tested-commit.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
+          python - <<'PY'
+          import importlib.metadata as m
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+                                 *config['dependencies'], *config['optional-dependencies']['test']])
+          for spec in config['optional-dependencies']['trusted-client']:
+              name, version = spec.split('==')
+              assert m.version(name) == version, (name, m.version(name), version)
+          try:
+              m.distribution(config['name'])
+          except m.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires source-only application testing.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res14-source-results/dependencies.json
+      - name: Required actual TUF and signed source contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/security/test_updates.py \
+            tests/security/test_independent_review_boundaries.py \
+            tests/security/test_res14_release_review_binding.py \
+            tests/security/test_res14_receipt_binding.py \
+            tests/security/test_res14_clock_recovery.py \
+            tests/security/test_res14_refresh_durable_outcome.py \
+            tests/security/test_res14_final_state_admission.py \
+            tests/security/test_res14_data_access_contract.py \
+            tests/packaging/test_res14_sbom_authority.py \
+            tests/e2e/test_res14_profile_owned_publication.py \
+            2>&1 | tee res14-source-results/strict-contracts.txt
+      - name: Full portable security source inventory, including recovery
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 1 tests/security/test_installation.py tests/security/test_res14_stage_recovery.py tests/security/test_res14_update_commit_authority.py tests/security/test_managed_installation.py tests/security/test_managed_registration.py 2>&1 | tee res14-source-results/recovery-contracts.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res14-source-trust-${{ github.sha }}
+          path: carr-library/res14-source-results/
+          if-no-files-found: warn
+          retention-days: 7
