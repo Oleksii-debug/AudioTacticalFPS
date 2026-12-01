@@ -18,7 +18,7 @@ spec.loader.exec_module(builder)
 def _record(source, component, body):
     filename = component + "-LICENSE.txt"
     (source / filename).write_bytes(body)
-    return {"component": component, "file": filename,
+    return {"component": component, "version": "1.0", "file": filename,
             "sha256": sha256(body).hexdigest(), "commit": "a" * 40,
             "source": "https://example.invalid/repo/blob/" + "a" * 40 + "/LICENSE"}
 
@@ -53,7 +53,7 @@ def _setup(tmp_path, body, companion):
 def test_invalid_selected_notice_does_not_stage_any_files(tmp_path, body, companion):
     source, stage, _ = _setup(tmp_path, body, companion)
     with pytest.raises(ValueError, match="text document"):
-        builder.copy_wheel_notices(source, {"fixture", "other"}, stage)
+        builder.copy_wheel_notices(source, {"fixture": "1.0", "other": "1.0"}, stage)
     assert list(stage.iterdir()) == []
     assert (source / "fixture-LICENSE.txt").read_bytes() == body
 
@@ -66,7 +66,7 @@ def test_invalid_selected_notice_does_not_stage_any_files(tmp_path, body, compan
         "bom", "html-text", "rtf-text"])
 def test_valid_selected_notice_stages_exact_bytes(tmp_path, body):
     source, stage, records = _setup(tmp_path, body, "before")
-    builder.copy_wheel_notices(source, {"fixture", "other"}, stage)
+    builder.copy_wheel_notices(source, {"fixture": "1.0", "other": "1.0"}, stage)
     target = stage / "notices" / "wheels"
     assert (target / "fixture-LICENSE.txt").read_bytes() == body
     assert (target / "other-LICENSE.txt").read_bytes() == b"Other license"
@@ -76,7 +76,7 @@ def test_valid_selected_notice_stages_exact_bytes(tmp_path, body):
 @pytest.mark.parametrize("body", [b"12345", b"\x00", b"\xff", "\u200b".encode()])
 def test_unselected_material_not_copied(tmp_path, body):
     source, stage, records = _setup(tmp_path, body, "after")
-    builder.copy_wheel_notices(source, {"other"}, stage)
+    builder.copy_wheel_notices(source, {"other": "1.0"}, stage)
     target = stage / "notices" / "wheels"
     assert set(p.name for p in target.iterdir()) == {"other-LICENSE.txt", "SOURCES.json"}
     assert json.loads((target / "SOURCES.json").read_text(encoding="utf-8")) == records[1:]

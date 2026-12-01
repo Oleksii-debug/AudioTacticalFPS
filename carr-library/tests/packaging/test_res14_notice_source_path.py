@@ -24,7 +24,7 @@ def _prepare(tmp_path, source_url):
     stage.mkdir()
     body = b"Synthetic license"
     (source / "fixture-LICENSE.txt").write_bytes(body)
-    record = {"component": "fixture", "file": "fixture-LICENSE.txt",
+    record = {"component": "fixture", "version": "1.0", "file": "fixture-LICENSE.txt",
               "sha256": sha256(body).hexdigest(), "commit": PIN,
               "source": source_url}
     (source / "SOURCES.json").write_text(json.dumps([record]), encoding="utf-8")
@@ -50,7 +50,7 @@ def _prepare(tmp_path, source_url):
 def test_ambiguous_path_cannot_authorize_supplemental_notice(tmp_path, path):
     source, stage, _ = _prepare(tmp_path, "https://example.invalid" + path)
     with pytest.raises(ValueError, match="provenance"):
-        builder.copy_wheel_notices(source, {"fixture"}, stage)
+        builder.copy_wheel_notices(source, {"fixture": "1.0"}, stage)
     assert list(stage.iterdir()) == []
 
 
@@ -65,7 +65,7 @@ def test_ambiguous_path_cannot_authorize_supplemental_notice(tmp_path, path):
 ])
 def test_unambiguous_pinned_path_preserves_exact_source(tmp_path, url):
     source, stage, record = _prepare(tmp_path, url)
-    builder.copy_wheel_notices(source, {"fixture"}, stage)
+    builder.copy_wheel_notices(source, {"fixture": "1.0"}, stage)
     target = stage / "notices" / "wheels"
     assert (target / "fixture-LICENSE.txt").read_bytes() == b"Synthetic license"
     assert json.loads((target / "SOURCES.json").read_text(encoding="utf-8")) == [record]

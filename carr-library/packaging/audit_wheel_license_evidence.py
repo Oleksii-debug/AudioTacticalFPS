@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import tempfile
 import stat
 import os
+import re
 from zipfile import ZipFile
 
 import build_windows_bundle as bundle
@@ -19,6 +20,21 @@ import build_windows_bundle as bundle
 MAX_LICENSE_BYTES = 4 * 1024 * 1024
 MAX_LICENSE_FILES = 128
 MAX_LICENSE_TOTAL = 32 * 1024 * 1024
+
+# A reviewed text encoding is not legal clearance. Bind the exception to the
+# exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
+REVIEWED_NOTICE_ENCODINGS = {
+    ("pypdfium2-5.13.0-py3-none-win_amd64.whl",
+     "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/freetype.txt"): {
+        "encoding": "iso-8859-1",
+        "wheel_sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",
+        "member_sha256": "f4b133e25df1f86ad3ffea453aa0e613f0474f34778dbbb3e437e7b2724937d8",
+        "source_utf8_sha256": "4a9a548027a2c1d37788519dea833294c9c81f1ebc280e817f41f50d0c642d78",
+        "source_commit": "a4659102e4c258ee18c661232c0f9763f6c85ad0",
+        "source": "https://github.com/pypdfium2-team/pypdfium2/blob/"
+                  "a4659102e4c258ee18c661232c0f9763f6c85ad0/BUILD_LICENSES/freetype.txt",
+    },
+}
 
 
 def _safe_notice_path(name):
@@ -80,6 +96,21 @@ def _notice_text_candidate(raw):
     return bundle.notice_text_candidate(text)
 
 
+def _reviewed_notice_encoding(path, member, raw):
+    review = REVIEWED_NOTICE_ENCODINGS.get((path.name, member))
+    if (review is None or review["encoding"] != "iso-8859-1"
+            or sha256(raw).hexdigest() != review["member_sha256"]
+            or not re.fullmatch(r"[0-9a-f]{40}", review["source_commit"])
+            or not bundle._notice_source_is_pinned(review["source"], review["source_commit"])):
+        return None
+    text = raw.decode("iso-8859-1")
+    if (not bundle.notice_text_candidate(text)
+            or sha256(text.encode("utf-8")).hexdigest() != review["source_utf8_sha256"]
+            or bundle.sha256(path) != review["wheel_sha256"]):
+        return None
+    return dict(review)
+
+
 def _license_members(path, metadata):
     prefix = "-".join(path.name.split("-")[:2]) + ".dist-info/"
     declared = metadata.get_all("License-File", [])
@@ -131,7 +162,8 @@ def _license_members(path, metadata):
                 raise ValueError("unsafe license archive member")
             if info.is_dir() or info.file_size > MAX_LICENSE_BYTES:
                 raise ValueError("license member exceeds byte budget or is a directory")
-            if info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):
+            if (info.external_attr & 0x10 or (info.create_system == 3
+                    and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG))):
                 raise ValueError("expected an ordinary license document")
             total += info.file_size
             if total > MAX_LICENSE_TOTAL:
@@ -140,9 +172,13 @@ def _license_members(path, metadata):
                 raw = stream.read(info.file_size + 1)
             if len(raw) != info.file_size:
                 raise ValueError("license member length differs from its ZIP record")
-            evidence.append({"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
-                             "nonblank": bool(raw.strip()),
-                             "text_candidate": _notice_text_candidate(raw)})
+            candidate = _notice_text_candidate(raw)
+            review = None if candidate else _reviewed_notice_encoding(path, name, raw)
+            entry = {"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+                     "nonblank": bool(raw.strip()), "text_candidate": candidate or review is not None}
+            if review is not None:
+                entry["reviewed_encoding"] = review
+            evidence.append(entry)
     return declared, missing, evidence
 
 
@@ -181,7 +217,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
     if notices is not None:
         with tempfile.TemporaryDirectory(prefix="carr-notice-audit-") as directory:
             stage = Path(directory)
-            bundle.copy_wheel_notices(Path(notices), selected, stage)
+            bundle.copy_wheel_notices(Path(notices),
+                                      {name: str(version) for name, (_, version, _) in selected.items()}, stage)
             source = stage / "notices" / "wheels" / "SOURCES.json"
             if source.exists():
                 for entry in json.loads(source.read_text(encoding="utf-8")):

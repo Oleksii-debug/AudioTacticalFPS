@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 import math
+from collections.abc import Mapping
 from pathlib import Path
 import re
 import shutil
@@ -27,6 +28,7 @@ from packaging.markers import default_environment
 from packaging.requirements import Requirement
 from packaging.tags import compatible_tags, cpython_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
+from packaging.version import InvalidVersion, Version
 
 
 TARGET = "Windows x64 / CPython 3.11"
@@ -92,30 +94,54 @@ def read_lock(path):
     return pins
 
 
-def _archive_path_key(name):
-    # Conservative Windows collision key, not a claim about every NTFS locale.
-    return tuple(part.rstrip(" .").casefold()
-                 for part in name.replace("\\", "/").rstrip("/").split("/"))
+def _archive_path_keys(name):
+    """Conservative aliases under Windows and common ZIP path normalization."""
+    parts = name.replace("\\", "/").split("/")
+    keys = set()
+    # ZIP extraction may drop parent segments, while ordinary path resolution
+    # may resolve them. Detect either interpretation, not one assumed extractor.
+    for resolve_parent in (False, True):
+        normalized = []
+        for part in parts:
+            if not normalized and re.fullmatch(r"[A-Za-z]:", part):
+                continue
+            part = part.split(":", 1)[0].rstrip(" ")
+            if part == "..":
+                if resolve_parent and normalized:
+                    normalized.pop()
+                continue
+            part = part.rstrip(" .")
+            if part:
+                normalized.append(part.casefold())
+        keys.add(tuple(normalized))
+    return keys
 
 
 def reject_archive_aliases(archive, names, *, label):
     """Reject aliases and file/directory conflicts involving a selected member."""
-    keys = {_archive_path_key(name) for name in names}
-    if len(keys) != len(names):
-        raise ValueError(f"ambiguous {label} archive member")
+    keys = set()
+    for name in names:
+        variants = _archive_path_keys(name)
+        if len(variants) != 1 or variants & keys:
+            raise ValueError(f"ambiguous {label} archive member")
+        keys.update(variants)
     seen = set()
     for info in archive.infolist():
-        key = _archive_path_key(info.filename)
-        if key in keys:
-            if key in seen or info.is_dir():
+        variants = _archive_path_keys(info.filename)
+        matches = variants & keys
+        if matches:
+            if len(matches) != 1 or matches & seen or info.is_dir():
                 raise ValueError(f"ambiguous {label} archive member")
-            seen.add(key)
-        if any(key[:length] in keys for length in range(1, len(key))):
-            raise ValueError(f"ambiguous {label} archive member")
-        # A regular archive member may not be a parent directory of a notice.
-        if not info.is_dir() and any(len(notice) > len(key) and notice[:len(key)] == key
-                                     for notice in keys):
-            raise ValueError(f"ambiguous {label} archive member")
+            seen.update(matches)
+        ordinary_directory = info.is_dir() and (info.create_system != 3
+            or stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFDIR))
+        for key in variants:
+            if any(key[:length] in keys for length in range(1, len(key))):
+                raise ValueError(f"ambiguous {label} archive member")
+            # Directory spelling alone is not sufficient for a parent member.
+            if not ordinary_directory and any(len(member) > len(key) and member[:len(key)] == key
+                                              for member in keys):
+                raise ValueError(f"ambiguous {label} archive member")
 
 
 def wheel_metadata(path, *, raw=None):
@@ -435,8 +461,20 @@ def _notice_source_is_pinned(source, commit):
         return False
 
 
-def copy_wheel_notices(notices_root, selected, staged):
-    """Seal only bounded notice bytes matching a pinned source inventory."""
+def _canonical_notice_version(value):
+    if type(value) is not str or not 0 < len(value) <= 128:
+        return False
+    try:
+        return str(Version(value)) == value
+    except InvalidVersion:
+        return False
+
+
+def copy_wheel_notices(notices_root, selected_versions, staged):
+    """Seal bounded notices for the exact selected wheel versions."""
+    if (not isinstance(selected_versions, Mapping)
+            or any(not _canonical_notice_version(version) for version in selected_versions.values())):
+        raise ValueError("invalid selected wheel notice version")
     with regular(notices_root / "SOURCES.json").open("rb") as stream:
         raw = stream.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024:
@@ -444,22 +482,30 @@ def copy_wheel_notices(notices_root, selected, staged):
     notices = load_runtime_sbom(raw, label="wheel notice inventory")
     if type(notices) is not list or len(notices) > MAX_WHEEL_NOTICE_RECORDS:
         raise ValueError("invalid wheel notice inventory")
-    included, filenames = [], set()
+    included, filenames, known, matched = [], set(), set(), set()
     for record in notices:
         if (type(record) is not dict
-                or set(record) != {"component", "file", "sha256", "commit", "source"}
+                or set(record) != {"component", "version", "file", "sha256", "commit", "source"}
                 or any(type(value) is not str for value in record.values())
                 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", record["component"])
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}-LICENSE\.txt", record["file"])
                 or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
                 or record["file"].lower() in filenames):
             raise ValueError("invalid or duplicate wheel notice identity")
+        if not _canonical_notice_version(record["version"]):
+            raise ValueError("invalid wheel notice version")
         if (not re.fullmatch(r"[0-9a-f]{40}", record["commit"])
                 or not _notice_source_is_pinned(record["source"], record["commit"])):
             raise ValueError("invalid wheel notice provenance")
         filenames.add(record["file"].lower())
-        if record["component"] in selected:
-            included.append(record)
+        component = record["component"]
+        if component in selected_versions:
+            known.add(component)
+            if record["version"] == selected_versions[component]:
+                included.append(record)
+                matched.add(component)
+    if known != matched:
+        raise ValueError("supplemental notice does not match selected wheel version")
     # Admit all selected source bytes before creating any staged notice file.
     snapshots, total = [], 0
     for record in included:
@@ -728,7 +774,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        copy_wheel_notices(HERE / "wheel-notices", selected, staged)
+        copy_wheel_notices(HERE / "wheel-notices",
+                           {name: str(version) for name, (_, version, _) in selected.items()}, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.
