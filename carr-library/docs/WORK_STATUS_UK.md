@@ -10,3 +10,18 @@
 - `PASS`, `FAIL`, `NOT_RUN` — результати окремих перевірок. Їх можна вказати в записі про роботу, зокрема коли ширша перевірка виходить за межі виконаної ділянки.
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
+
+## 1 грудня 2026
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрями 1–3. Керований голосовий профіль передає ліміт рушія студії та читалці | [Код і тести](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/12e84a1c724867a5d7a919472e00a33fe1c61ce6) | `PASS` — 10 цільових тестів на Windows із синтетичним PCM. Перевірено ліміт 400, повний текст у субтитрах, відновлення позиції читання, повторне використання кешу інших реплік, скасування й відмову після відкликання профілю. `NOT_RUN` — довгий синтез керованим профілем на реальних вагах, слухове приймання та NVDA. |
+| `DONE` | Спільне правило `DONE` для виконавців і чатів | [Коренева інструкція, автоматизація та передача](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/12e84a1c724867a5d7a919472e00a33fe1c61ce6) | `PASS` — 4 точки входу посилаються на реєстр, усі 15 підготовлених промптів вказують на кореневу інструкцію. |
+
+Дерево перевіреного коду — `e3edbfdf286dcfa1795161005df4cff284e48eb5`. SHA-256 локального JUnit XML — `dc6fba36d7a8d2712b194de977cc8e4ba3e505b2d42251fef95758282f2b14ad`.
+
+Для повтору з каталогу продукту використайте наявний Python, залежності проєкту й шлях до FFmpeg у `CARR_FFMPEG`.
+
+```text
+python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_production.py tests/reader/test_live_speech.py tests/audio/test_kx47_omnivoice.py -k "not hardlink and (managed_voice or existing_registry_delegation or omnivoice or long_line_uses_bounded or language_routing or switching_a_line_language or cancellation_retains_no_partial)"
+```
