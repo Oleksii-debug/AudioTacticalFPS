@@ -91,11 +91,17 @@ _UK = {
 _STATES = {'running': 'Робота триває', 'paused': 'Призупинено',
            'complete': 'Завершено', 'failed': 'Помилка', 'cancelled': 'Скасовано'}
 _UNITS = {'items': 'од.', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
-          'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав'}
+          'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав',
+          'checkpoints': 'контрольних точок'}
 
 
 def caption(language, value):
-    return _UK.get(value, value) if language == 'uk' else value
+    if language != 'uk' or not isinstance(value, str):
+        return value
+    if value in _UK:
+        return _UK[value]
+    from .operations_labels import task_text
+    return task_text(language, value)
 
 
 def progress_text(event, language, error=''):
