@@ -4,6 +4,7 @@ from dataclasses import replace
 from hashlib import sha256
 import copy
 import json
+import os
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -16,6 +17,7 @@ from carr_library.audio.book_audio import BookAudioService
 from carr_library.audio.book_plan import encode
 from carr_library.audio.models import digest
 from carr_library.audio.production import plan_narration
+from carr_library.audio.peak_guard import encode_peak_guard
 
 
 RUN = 'a' * 64
@@ -54,8 +56,8 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
     source.mkdir(parents=True)
     names = ['master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta']
     names += [f'chapter-{i:06d}.wav' for i in range(1, chapters + 1)]
-    if fmt != 'wav':
-        names.append('master.' + fmt)
+    if fmt != 'wav' and fmt != 'mp3':
+        raise ValueError('Unsupported fixture format')
     files = []
     frames = project.sample_rate // 10
     for name in names:
@@ -65,7 +67,7 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
                 stream.setparams((1, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
                 stream.writeframes(b'\x00\x00' * frames)
         else:
-            # Receipt-level fixture only; codec and subtitle quality are not asserted.
+            # This fixture asserts receipt identity, not subtitle quality.
             path.write_bytes(('synthetic ' + name).encode())
         files.append({'name': name, 'size': path.stat().st_size,
                       'sha256': sha256(path.read_bytes()).hexdigest()})
@@ -75,6 +77,17 @@ def fixture(tmp_path, chapters=2, fmt='wav'):
                'stem_names': [], 'files': files, 'plan_sha256': digest(project.to_dict()),
                'source_sha256': project.source_sha256, 'input_kind': project.input_kind,
                'extra': {'count': 1}}
+    if fmt == 'mp3':
+        binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
+        if not binary:
+            pytest.skip('Real encoded book completion requires FFmpeg')
+        output = source / 'master.mp3'
+        report, decision = encode_peak_guard(source / 'master.wav', output,
+                                            ffmpeg=Path(binary).resolve(), format='mp3')
+        files.append({'name': output.name, 'size': output.stat().st_size,
+                      'sha256': sha256(output.read_bytes()).hexdigest()})
+        receipt.update(measurement_artifact='master.wav', encoded_measurements=report,
+                       encoded_peak_guard=decision)
     (source / 'complete.json').write_bytes(encode(receipt))
     (root / 'render-journal.json').write_bytes(encode({'schema_version': 1, 'state': 'complete',
         'run_key': RUN, 'source_sha256': project.source_sha256}))

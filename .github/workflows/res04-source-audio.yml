@@ -87,6 +87,17 @@ jobs:
           "$ffmpeg_path" -version | tee res04-source-results/ffmpeg.txt
           "$ffprobe_path" -version | tee res04-source-results/ffprobe.txt
           sha256sum "$ffmpeg_path" "$ffprobe_path" | tee res04-source-results/native-sha256.txt
+      - name: Cross-component completion and procedural music scene regression
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res03_completion_receipt.py \
+            tests/audio/test_res03_export_receipt_identity.py \
+            tests/audio/test_res15_music_filter_compat.py \
+            tests/audio/test_music_directions.py \
+            tests/audio/test_production.py \
+            2>&1 | tee res04-source-results/scene-completion-compatibility.txt
       - name: Strict new recording and output inventory regression
         run: |
           set -euo pipefail
