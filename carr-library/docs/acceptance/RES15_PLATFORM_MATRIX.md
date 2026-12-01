@@ -1,13 +1,86 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `12fe5f3c0a975e392fc3151da53824d01bc51b2e` (PE/OCR/backup dialog convergence). Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
 Статус усіх 18 напрямів для фінального релізу: OPEN; жоден локальний пробний тест,
 PR чи історичний лог не переносить PASS на інший SHA. Докази PR нижче — звірені
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
+
+
+
+## Цикл 2026-12-01 — завершений повторний CI, PE і локалізовані діалоги
+
+Робочий HEAD перевірено: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`. Поточний новий складений source: `12fe5f3c0a975e392fc3151da53824d01bc51b2e`, root tree `215706c6d8edb8c3ea64ada146e022bfe9c65473`, окрема гілка `resonance/res15-ui-pe-5f820aa`, parent #790 `5f820aac1697877d41f6e4f91519126ee2c906ed` (258 ahead, 0 behind робочої бази). Три донори складено цілими точними blobs: #791 `a84546a6ff0b61ae51e1bd928166af56dca0bc33`, #802 `c6e421a1ef69ab3d2ab0ce91b7582fcaaa348bd7`, #794 `8285dc61e4c682a6ff54d2e7d0063458283bf077`. Нетрунковані дерева Git: усі 2039 leaf entries точно збігаються з очікуваною композицією, 11 змін щодо parent (7 нових, 4 змінені), 0 видалень, 0 змін поза carr-library. Спільний studio_dialog_language.py `7b36b90dd7da4b5cae2bda8e794068ec53f5e066` ідентичний в обох донорах і parent, повторно не записаний. #99 merged; #152/#173/#199–202 open. #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` separate conflicting candidate, not blindly merged. #798 assistant/service.py та #789 translation_structure.py відрізняються від прямої бази в інтегрованому дереві; #799/#792 змінюють спільний music.py. Не перезаписувати їх цілком. #796 також потребує окремої reconciliation.
+
+**DONE — повторний CI попереднього source, не фінальне приймання:** [46728362037](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46728362037), job 142932542336, diagnostic `b69103343dcf1306637378a8eaeec66cba09debe`, exact tested product source `47ea78549415e1d4cd4af35da38138aabfad33e4`. All 34 planned suites executed; 33/34 suites PASS, 3418 junit PASS, 0 FAIL/ERROR, 1 SKIP. Nine previous fixture errors no longer reproduced. Eight previously NOT_RUN suites executed (151 PASS). Overall job FAILURE solely because Linux skips test_actual_installed_windows_sapi_voice and strict ci_check rejects required skips. Keep the native gate open; do not loosen ci_check. Source group 309 PASS + 1 skip; workers 151 PASS; document component 2905 PASS; routes 53 PASS. Subtests and previous duplicate runs not added. Exact [artifact 15533326660](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46728362037/artifacts/15533326660), SHA256 `8069bbb418e299d5aa435cce7f18bdcdfcd5395f16ccf9c8ccedbc839d62f24e`, 14 files, GitHub log receipts:
+
+| Suite | PASS | FAIL | SKIP |
+|---|---:|---:|---:|
+| tests/audio/test_kx47_omnivoice.py | 4 | 0 | 0 |
+| tests/audio/test_engines.py | 26 | 0 | 1 |
+| tests/audio/test_res01_managed_admission.py | 27 | 0 | 0 |
+| tests/audio/test_res01_omnivoice_final_admission.py | 31 | 0 | 0 |
+| tests/audio/test_voice_profiles.py | 26 | 0 | 0 |
+| tests/audio/test_res01_voice_final_admission.py | 42 | 0 | 0 |
+| tests/reader/test_res02_live_source_boundaries.py | 20 | 0 | 0 |
+| tests/reader/test_res02_reader_lifecycle.py | 34 | 0 | 0 |
+| tests/reader/test_live_speech.py | 50 | 0 | 0 |
+| tests/ui/test_live_reading.py | 27 | 0 | 0 |
+| tests/ui/test_managed_voice_profiles.py | 15 | 0 | 0 |
+| tests/storage/test_live_reading_backup.py | 7 | 0 | 0 |
+| tests/e2e/test_import_worker.py | 11 | 0 | 0 |
+| tests/e2e/test_import_batches.py | 20 | 0 | 0 |
+| tests/e2e/test_import_worker_publication.py | 34 | 0 | 0 |
+| tests/e2e/test_import_scan_pages.py | 11 | 0 | 0 |
+| tests/e2e/test_pdf_review_cancellation.py | 4 | 0 | 0 |
+| tests/ingest/test_res10_v5_receipts.py | 17 | 0 | 0 |
+| tests/e2e/test_extended_document_workflows.py | 36 | 0 | 0 |
+| tests/ingest/test_res10_batch_crash_matrix.py | 18 | 0 | 0 |
+| tests/test_res10_scan_control_signal.py | 80 | 0 | 0 |
+| tests/test_res10_metadata_cancel.py | 217 | 0 | 0 |
+| tests/catalog/test_res10_catalog_admission.py | 60 | 0 | 0 |
+| tests/extract/test_ocr_preset_boundaries.py | 283 | 0 | 0 |
+| tests/citations/test_res10_encrypted_pdf_review.py | 1056 | 0 | 0 |
+| tests/extract/test_res10_runtime_control_signals.py | 104 | 0 | 0 |
+| tests/reader/test_res02_fragment_admission.py | 18 | 0 | 0 |
+| tests/catalog/test_res11_catalog_report_boundaries.py | 15 | 0 | 0 |
+| tests/extract/test_res10_epub_control_signal.py | 1072 | 0 | 0 |
+| tests/e2e/test_academic_workflow.py | 6 | 0 | 0 |
+| tests/e2e/test_academic_workflows.py | 4 | 0 | 0 |
+| tests/e2e/test_audio_cli.py | 6 | 0 | 0 |
+| tests/e2e/test_research_workflows.py | 5 | 0 | 0 |
+| tests/audio/test_production.py | 32 | 0 | 0 |
+
+**Дельта поточної композиції, не автоматичний PASS нового SHA:** #791 PE parser verifies mapped RT_MANIFEST, rejects truncated/overlapping ranges and decoy XML; 205 donor-reported synthetic tests, not independent executions on this SHA. #802 OCR pack job lifetime/settlement and bilingual selector, 53 donor-reported tests with fake wx. #794 backup modal scope/identity, explicit choice and localized receipts, 178 donor-reported tests with fake wx/storage. All donor evidence is distinct from full-tree qualification. New [diagnostic CI 46737107790](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790) uses same product tree at diagnostic commit `c54a4281d904d417690be8ef9b09b0a60fdf78a2`; Linux job 142963861152 runs 4 component files plus 5 integration route files, Windows job 142963860670 runs exact real installed SAPI case with mandatory zero skips. **DONE — both diagnostic jobs SUCCESS** (2026-12-01 20:24 UTC). Exact source/product-tree checks and dependency installation PASS in both jobs. Linux 9/9 suites, 764 PASS, zero FAIL/SKIP; Windows Server 2025 actual installed SAPI case 1 PASS, zero FAIL/SKIP (pytest 6.26 s, JUnit assertion exactly one named case without failure/error/skip). 765 total executions on this source; 53 route tests repeat prior suite identities, 711 new component checks and one previously skipped native SAPI case are additional. No final installer/build, no actual NVDA or user recordings. Actual local SAPI generated nonzero WAV and refused two wrong token/identity requests; selected voice/language not logged, no listening or cloning quality claimed. Historical Linux ci_check skip remains a truthful prior result, not erased.
+
+| Exact new-source suite | PASS |
+|---|---:|
+| tests/ui/test_res13_ocr_job_lifetime.py | 53 |
+| tests/packaging/test_res14_pe_admission.py | 205 |
+| tests/ui/test_res13_ocr_selector_locale.py | 275 |
+| tests/ui/test_backup_dialog_accessibility.py | 178 |
+| tests/e2e/test_academic_workflows.py | 4 |
+| tests/e2e/test_academic_workflow.py | 6 |
+| tests/e2e/test_audio_cli.py | 6 |
+| tests/e2e/test_research_workflows.py | 5 |
+| tests/audio/test_production.py | 32 |
+| tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice (Windows Server 2025) | 1 |
+
+Linux command: `python scripts/ci_check.py --jobs 2 tests/packaging/test_res14_pe_admission.py tests/ui/test_res13_ocr_job_lifetime.py tests/ui/test_res13_ocr_selector_locale.py tests/ui/test_backup_dialog_accessibility.py` (711 PASS) and `python scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/e2e/test_audio_cli.py tests/audio/test_production.py` (53 PASS). Windows command: `python -m pytest -q -p no:cacheprovider tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice --junitxml=res15-windows-sapi/native-sapi.xml`, followed by explicit no-skip JUnit assertion. Linux [artifact 15536731767](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790/artifacts/15536731767) SHA256 `9b5c12c999da95ca1d719de8ace8b8a0908ca61ac7d97c1de5d39acd30305aad`; Windows [artifact 15535932755](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790/artifacts/15535932755) SHA256 `b5c64e8a841f62a8b81163b4e193c77b0ca1ab92b5465eeb869f02621241d9ff`. [Stacked draft #803](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/803) preserves #790 and canonical branches. Direct local clone failed DNS exit 128; no local full suite.
+
+| Direction | Current evidence and remaining action |
+|---|---|
+| 1–3 | Previous voice/reader and production CI confirmed; native SAPI 1 PASS on new source, actual professional cloning/listening remain open. |
+| 10 | #802 exact UI composition; previous document and import suites all executed. New OCR job/selector tests 328 PASS with controlled wx; real varied OCR accuracy remains separate. |
+| 11–13 | Synthetic document→library→search→citation 15 PASS repeated on new source. |
+| 15 | #794 exact source composition; 151 import/worker and 7 reading backup cases on previous source; 178 new backup modal component PASS; real complete recovery graph remains open. |
+| 16 | OCR and backup dialog translation/settlement 506 component PASS (controlled wx). Native keyboard/UIA/MSAA/NVDA NOT_RUN. |
+| 17 | #791 exact PE probe composition; 205 synthetic PE tests PASS on new SHA. Authenticode, installed native execution, rights and rollback remain NOT_RUN. |
+| 18 | No new per-language acoustic/OCR/ASR/translation/search qualification. Ukrainian/English interface claims separate from executed component tests. |
+All 18 final rows remain OPEN. Full integrated suite, 144 historical MP3 geometry failures, actual new-source cloning, independent listening, complete language catalog, native interactive Windows/NVDA, signed delivery and rollback not closed.
 
 
 ## Результат свіжої конвергенції — фактичний CI та виправлення тестів
