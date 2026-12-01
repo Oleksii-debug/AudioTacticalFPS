@@ -5,7 +5,7 @@ import re
 
 from ..audio.engines import _cancelled, _invoke
 from ..audio.jobs import check_cancelled, file_identity, regular_file, sha256_file
-from ..audio.models import ProductionPlan
+from ..audio.models import Line, ProductionPlan
 from ..audio.production import parse_script, plan_narration, render_project
 from ..audio.runtime import resolve_ffmpeg
 from .models import local_path
@@ -26,6 +26,37 @@ def _synthesis_voice_ids(plan):
     used = plan.synthesis_roles
     return tuple(dict.fromkeys(role.voice for role in plan.roles if role.name in used))
 
+
+
+def _primary_language(value):
+    return value.lower().replace('_', '-').split('-', 1)[0]
+
+
+def _review_synthesis_languages(plan, selected, cancelled):
+    # Match the renderer's effective line language, not an unused role default.
+    # This is catalogue admission, not a guarantee of inference or dialect quality.
+    roles = {role.name: role for role in plan.roles}
+    supported = {}
+    for identity, voice in selected.items():
+        _cancelled(cancelled)
+        if voice is None:  # Legacy SAPI default is resolved by its engine.
+            continue
+        languages = getattr(voice, 'languages', None)
+        if (not isinstance(languages, (tuple, list)) or not languages
+                or any(not isinstance(value, str) or not _primary_language(value)
+                       for value in languages)):
+            raise ValueError('The selected local voice does not advertise a valid language inventory: ' + identity)
+        supported[identity] = {_primary_language(value) for value in languages}
+    for scene in plan.scenes:
+        for event in scene.events:
+            _cancelled(cancelled)
+            if isinstance(event, Line) and event.selected_take is None:
+                role = roles[event.role]
+                language = event.language or role.language
+                if role.voice in supported and _primary_language(language) not in supported[role.voice]:
+                    raise ValueError('The selected local voice does not advertise this language: '
+                                     + role.voice + ' / ' + language)
+    _cancelled(cancelled)
 
 def _voice_inventory(rows, cancelled):
     inventory = []
@@ -56,10 +87,11 @@ def _refresh_render_voices(plan, registry, cancelled):
     if not identities:
         return  # Do not enumerate speech for voice-free rendering.
     inventory = _voice_inventory(registry.voices(refresh=True, cancelled=cancelled), cancelled)
+    selected = {}
     for voice in identities:
         _cancelled(cancelled)
-        _review_voice(inventory, voice)
-    _cancelled(cancelled)
+        selected[voice] = _review_voice(inventory, voice)
+    _review_synthesis_languages(plan, selected, cancelled)
 
 
 class LocalProduction:
@@ -173,9 +205,11 @@ class LocalProduction:
             if identities:
                 if inventory is None:
                     inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
+                selected = {}
                 for voice in identities:
                     _cancelled(cancelled)
-                    _review_voice(inventory, voice)
+                    selected[voice] = _review_voice(inventory, voice)
+                _review_synthesis_languages(plan, selected, cancelled)
         _cancelled(cancelled)
         return args
 
