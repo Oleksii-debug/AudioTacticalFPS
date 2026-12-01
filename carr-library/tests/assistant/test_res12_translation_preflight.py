@@ -54,9 +54,10 @@ def test_local_review_rejection_preserves_checkpoint(monkeypatch, status, gate, 
     service._check_local_receipt_directions = fail if gate == 'direction' else lambda *a: None
     with pytest.raises(ValueError, match='reviewed local ' + gate + ' changed'):
         service.resume('job', cancelled=cancelled.is_set)
-    expected = dict(job, status='attention')
+    changed = stop and status != 'attention'
+    expected = dict(job, status='attention') if changed else job
     assert service.jobs.value == expected
-    assert service.jobs.history == [expected]
+    assert service.jobs.history == ([expected] if changed else [])
     assert service.jobs.value['receipts'] == accepted
     assert service.jobs.value['pending'] == intent
 
