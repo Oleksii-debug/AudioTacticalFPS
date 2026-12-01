@@ -225,8 +225,18 @@ def _temporary_music_text(directory, *, suffix, text):
         path.unlink(missing_ok=True)
 
 
+def _legacy_filter_script(build):
+    """Select the file-valued filter option for the observed FFmpeg 6 family.
+
+    Modern FFmpeg (including the packaged Windows runtime) retains the new
+    option. No retry after an engine failure and no unbounded inline graph.
+    """
+    return re.match(rb'ffmpeg version n?6\.', build) is not None
+
+
 def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total_frames, sample_rate,
-                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None):
+                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None,
+                             legacy_filter_script=False):
     notes = _notes_for_bars(first_bar, 4, sample_rate=sample_rate, tempo=tempo,
                             mood=mood, seed=seed, total_frames=total_frames, **_direction_options(direction))
     graph, labels = [], []
@@ -248,13 +258,14 @@ def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total
     graph.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,'
                  f'volume={gain:.8f},apad=whole_len={frame_count},atrim=end_sample={frame_count}[music]')
     # Keep the numeric filter graph outside the Windows command-line limit.
-    # FFmpeg 9 removed filter_complex_script; the file-valued option is supported.
+    # FFmpeg 6 needs the legacy file option; FFmpeg 9 removed it.
+    filter_option = '-filter_complex_script' if legacy_filter_script else '-/filter_complex'
     filters = ';\n'.join(graph)
     if len(filters) > 24000:
         raise ValueError('The bounded music filter graph exceeds its size budget.')
     with _temporary_music_text(Path(path).parent, suffix='.filters', text=filters) as script:
         _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
-              '-/filter_complex', script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
+              filter_option, script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
               '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              timeout=max(120, frame_count / sample_rate * 10), cancelled=cancelled,
              env=offline_environment())
@@ -935,7 +946,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 if engine == 'procedural':
                     _render_procedural_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, total_frames=frames, sample_rate=sample_rate, tempo=tempo,
-                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled, **direction_options)
+                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled,
+                        legacy_filter_script=_legacy_filter_script(build), **direction_options)
                 elif engine == 'fluidsynth':
                     _render_fluidsynth_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, sample_rate=sample_rate, tempo=tempo, mood=mood, seed=seed,
@@ -964,9 +976,18 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                     check_binary()
                     if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
                         raise ValueError('Music chunk changed before checkpoint admission.')
+                    # The publication helper checks cancellation before and after
+                    # flushing the stage. Revalidate the same PCM at those boundaries.
+                    def publication_cancelled():
+                        if cancelled():
+                            return True
+                        if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
+                            raise ValueError('Music chunk changed during checkpoint publication.')
+                        return cancelled()
+
+                    _publish(partial, chunk, cancelled=publication_cancelled)
                 except RenderCancelled as exc:
                     raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
-                _publish(partial, chunk)
                 state['chunks'][str(number)] = {'frames': count, 'sha256': digest,
                                                 'parent_sha256': expected_parent}
                 _atomic_json(state_path, state)

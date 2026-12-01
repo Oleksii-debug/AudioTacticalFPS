@@ -22,7 +22,9 @@ def _check(cancelled):
 
 
 def _identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    # ctime can have differing representations in lstat and fstat on Windows.
+    # Compare ctime within each API only, and the remaining identity across APIs.
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
 
 
 def _read(stream, size):
@@ -85,7 +87,8 @@ def verify_pcm_observation(media, expected_sha256, expected_duration_ms, *, canc
         raise ValueError('Expected a bounded ordinary media file.')
     digest = hashlib.sha256()
     with path.open('rb') as stream:
-        if _identity(os.fstat(stream.fileno())) != _identity(info):
+        opened = os.fstat(stream.fileno())
+        if _identity(opened) != _identity(info):
             raise ValueError('Media changed before reading.')
         result = _pcm_structure(stream, info.st_size, cancelled)
         stream.seek(0)
@@ -95,8 +98,12 @@ def verify_pcm_observation(media, expected_sha256, expected_duration_ms, *, canc
             chunk = _read(stream, min(remaining, 1024**2))
             digest.update(chunk)
             remaining -= len(chunk)
-        if (stream.read(1) or _identity(os.fstat(stream.fileno())) != _identity(info)
-                or _identity(path.lstat()) != _identity(info)):
+        extra = stream.read(1)
+        current, after = os.fstat(stream.fileno()), path.lstat()
+        if (extra or _identity(current) != _identity(info)
+                or _identity(after) != _identity(info)
+                or current.st_ctime_ns != opened.st_ctime_ns
+                or after.st_ctime_ns != info.st_ctime_ns):
             raise ValueError('Media changed during reading.')
     _check(cancelled)
     if digest.hexdigest() != expected_sha256:

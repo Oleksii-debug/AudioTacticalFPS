@@ -10,6 +10,8 @@ Use short, lawful, single-line documents and gold labels fixed before model use.
 Exact query text must be unique across all languages; language tags are grouped
 case-insensitively. Use actual search concepts, not punctuation-only queries.
 Only aggregate metrics and ordinal case evidence are printed, not source/query text.
+Returned document ordinals refer to the fixture document order (1-based);
+include duplicates so source-hit counts and exact order can be audited.
 Precision@k uses k as denominator, with missing ranks treated as misses.
 Binary nDCG@k uses all gold-relevant editions for the ideal ranking.
 Positive metrics exclude negative queries; source verification is counted separately.
@@ -158,6 +160,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         if thematic_only:
             raise ValueError('Diagnostic prominence requires a model.')
     docs, queries = load_gold(raw)
+    document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
     from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
@@ -213,6 +216,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                 ranked = verify_hit_sources(app, workspace, docs, by_edition, hits)
                 row = {'ordinal': index + 1, 'language': language,
                        'milliseconds': elapsed, 'source_verified_hits': len(ranked),
+                       'returned_document_ordinals': [document_ordinals[key] for key in ranked],
                        **score(ranked, relevant, k)}
                 if mode == 'semantic':
                     row['cache'] = dict(ranker.cache_statistics)
@@ -254,6 +258,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             'gold_independence': 'NOT_ESTABLISHED_BY_HARNESS', 'qualification': 'NOT_DECIDED',
             'timing_scope': 'search of up to 100 hits; sequential queries, cache may warm; excludes copy verification',
             'ranking_scope': 'first k unique editions among up to 100 returned hits; missing ranks count as misses',
+            'ranking_evidence': 'FIXTURE_DOCUMENT_ORDINALS_V1',
             'modes': {mode: {'overall': aggregate(rows), 'cases': rows,
                              'by_language': {lang: aggregate([r for r in rows if r['language'] == lang])
                                              for lang in languages}}

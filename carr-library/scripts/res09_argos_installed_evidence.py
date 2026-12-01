@@ -13,7 +13,8 @@ import stat
 import zipfile
 
 from res09_argos_archive_evidence import (
-    MAX_FILES, archive_name, file_digest, identity, inspect_archive, selected_stat,
+    MAX_FILES, archive_name, archive_pair_snapshot, file_digest, identity,
+    inspect_archive, require_archive_pair, selected_stat,
 )
 
 
@@ -114,11 +115,9 @@ def run(en_archive, uk_archive, en_root, uk_root, en_pin=None, uk_pin=None):
     # Freeze both selected archive identities before either archive is read.
     # inspect_archive binds its own read, but its receipt alone does not
     # establish that the same selected file survives the rest of this audit.
-    archive_paths = [local_root(p) for p in (en_archive, uk_archive)]
-    archive_initial = [identity(selected_stat(p)) for p in archive_paths]
+    archive_paths, archive_initial = archive_pair_snapshot((en_archive, uk_archive))
     def check_archives():
-        if [identity(selected_stat(p)) for p in archive_paths] != archive_initial:
-            raise ValueError('A selected archive changed before the combined report.')
+        require_archive_pair(archive_paths, archive_initial)
     archives = []
     for path, direction, pin in zip(archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin)):
         check_archives()

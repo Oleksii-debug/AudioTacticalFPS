@@ -220,7 +220,13 @@ def input_assets(project_file, project_dir, *, strict=False,
     if len(required) + len(consolidation) > file_budget:
         raise ValueError('Sound inputs and provenance exceed the snapshot file budget.')
     from .legacy_playlist_state import provenance_assets
-    original_queue = provenance_assets(project_dir, project['project_id'], cancelled=cancelled)
+    # Preserve the snapshot cancellation contract while verifying a legacy queue.
+    # The legacy helper calls its cancellation predicate before each read.
+    def snapshot_cancelled():
+        check_cancelled(cancelled)
+        return False
+
+    original_queue = provenance_assets(project_dir, project['project_id'], cancelled=snapshot_cancelled)
     required.update(name.removeprefix('assets/') for name in original_queue if name.startswith('assets/'))
     from .playlist import inspect_queue
     queue = inspect_queue(project_dir, project['project_id'], cancelled=cancelled)
@@ -551,6 +557,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                 if size != record['size'] or checksum.hexdigest() != record['sha256']:
                     raise ValueError('A snapshot file failed its SHA256 integrity check.')
                 on_status(f'Restore: verified {number} of {len(records)} files.')
+                check_cancelled(cancelled)
         project_path = stage / 'studio' / 'project.json'
         project = _studio(_read_json(project_path))
         if project['project_id'] != manifest['project_id']:

@@ -49,7 +49,7 @@ def test_idle_withdrawal_during_local_check_prevents_late_transport(
 
 
 @pytest.mark.parametrize('changed_terms', [False, True])
-def test_failed_schedule_write_retains_in_process_admission_guard(
+def test_failed_schedule_write_retains_durable_admission_guard(
         tmp_path, signer, policy, clock, monkeypatch, changed_terms):
     store = EntitlementStore(tmp_path / 'client', policy, MemoryAnchor(), clock=clock)
     original = envelope(signer, grant(clock))
@@ -64,8 +64,11 @@ def test_failed_schedule_write_retains_in_process_admission_guard(
                                               request_nonce=request.nonce))
             raise OSError('SYNTHETIC-SECRET')
 
+    write = refresh.atomic_write
     def unavailable(*args, **kwargs):
-        raise OSError('SYNTHETIC-DISK-FAILURE')
+        if calls:
+            raise OSError('SYNTHETIC-DISK-FAILURE')
+        return write(*args, **kwargs)
 
     worker = RefreshWorker(store, Provider(), REFERENCE, profile_id='trust-test',
                            clock=clock, jitter=lambda: .5)
@@ -75,9 +78,11 @@ def test_failed_schedule_write_retains_in_process_admission_guard(
         worker._thread.join(2)
         assert not worker.running
         assert store.current_path.read_bytes() == original
-        assert worker._schedule['failures'] == 1
-        assert worker._schedule['review'] is changed_terms
-        assert not worker.tick(manual=changed_terms)
+        assert worker._schedule['review'] is True
+        assert not worker.tick(manual=True)
+        restarted = RefreshWorker(store, Provider(), REFERENCE, profile_id='trust-test', clock=clock)
+        assert restarted._schedule['review'] is True
+        assert not restarted.tick(manual=True)
         assert len(calls) == 1
         assert 'SYNTHETIC-' not in worker.message
         assert 'could not be saved' in worker.message

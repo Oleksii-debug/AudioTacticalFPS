@@ -171,6 +171,18 @@ def test_mutated_source_stops_and_cleans_up_without_rewriting_it(tmp_path):
     try:
         player.play(path)
         wait(player, lambda status: status.state == "playing")
+        if sys.platform == "win32":
+            original = path.read_bytes()
+            # The retained native input handle excludes writes while the
+            # playback worker owns it. A denied write is the expected result.
+            with pytest.raises(OSError):
+                with path.open("r+b") as stream:
+                    stream.truncate(64)
+            assert path.read_bytes() == original
+            assert player.status().state == "playing"
+            player.stop()
+            assert devices[0].closed
+            return
         with path.open("r+b") as stream:
             stream.truncate(64)
         result = wait(player, lambda status: status.state == "error")
