@@ -1,8 +1,8 @@
-name: RES-11 notebook admission and broad source qualification
+name: RES-11 composed notebook and model-adapter qualification
 
 on:
   push:
-    branches: [resonance/res11-notebook-qualification-60a97f2]
+    branches: [resonance/res11-model-contract-qualification-fcbe6f4]
   workflow_dispatch:
 
 permissions:
@@ -67,7 +67,9 @@ jobs:
             'carr-library/tests/search/test_res11_rank_receipt.py' = '9f36bd6df32e8e7a8257c530d9c9ab731f2e29f1'
             'carr-library/tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json' = '84eb746b714ac6b82f6f58ec5ee486970fef3948'
             'carr-library/scripts/project_retrieval_intents.py' = '1e98cc2d5cdbf60edb1617661f577b7d39487879'
-            'carr-library/src/carr_library/semantic.py' = '029d5d7ae8a4bd3a3f778919e7e34fe5b851f1cb'
+            'carr-library/src/carr_library/semantic.py' = 'c4874cbbe463a4ab3c76be268c96ec7c29e4e910'
+            'carr-library/src/carr_library/search/semantic_windows.py' = 'a09678388506ec6c121094c0e50c69b8ef815143'
+            'carr-library/tests/search/test_res11_model_adapter_contract.py' = 'ef05a3466db07c355f57d9d39e8d823e0cd7bf70'
             'carr-library/tests/search/test_res11_semantic_source_id.py' = '01093560b7a8dc27171351c59eadd75425b17b18'
             'carr-library/src/carr_library/search/thematic.py' = 'a34d25dc8b3327cc866bd0f52057612f1f90938b'
             'carr-library/packaging/windows-semantic-cp311.lock' = '0d0e0bce3e3d2ee5201729a93f5f624460a3c4e8'
@@ -129,6 +131,7 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-source-results/model-verification.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_SOURCE_MODEL=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Evaluate actual source app with explicit Python program egress blocks
         if: always() && steps.dependencies.outcome == 'success'
         timeout-minutes: 30
@@ -236,7 +239,10 @@ jobs:
             'tests/ui/test_notebook_search_actions.py',
             'tests/research/test_review_matrix.py',
             'tests/research/test_academic_library.py',
-            'tests/storage/test_research_schema.py'
+            'tests/storage/test_research_schema.py',
+            'tests/search/test_res11_model_adapter_contract.py',
+            'tests/search/test_thematic_semantic_windows.py',
+            'tests/search/test_semantic_window_page_ranking.py'
           )
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

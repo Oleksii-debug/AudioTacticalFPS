@@ -7,6 +7,7 @@ Model scores rank source slices; they do not verify quotations or citations.
 from contextlib import ExitStack, contextmanager
 import hashlib
 import importlib.metadata
+from itertools import islice
 import json
 import math
 import os
@@ -89,7 +90,7 @@ def _verified_model_bundle(directory, manifest):
 
 
 def _unit(vector):
-    vector = tuple(float(value) for value in vector)
+    vector = tuple(float(value) for value in islice(vector, 385))
     if len(vector) != 384 or not all(map(math.isfinite, vector)):
         raise ValueError('Invalid MiniLM embedding.')
     norm = math.hypot(*vector)
@@ -174,12 +175,27 @@ class OfflineSemanticRanker:
             if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
                 raise ValueError('Untruncated semantic coverage tokenizer required.')
             complete = self.tokenizer.encode(text, add_special_tokens=True)
-            if len(complete.ids) > TOKEN_LIMIT or complete.overflowing:
+            if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
+                raise ValueError('Untruncated semantic coverage tokenizer required.')
+            complete_ids = complete.ids
+            if len(complete_ids) > TOKEN_LIMIT or complete.overflowing:
                 raise ValueError('Semantic text exceeds complete token budget.')
+            if not complete_ids or any(type(token) is not int or token < 0 for token in complete_ids):
+                raise ValueError('Invalid semantic coverage token IDs.')
             actual = runtime_tokenizer.encode(text, add_special_tokens=True)
-            ids = [token for token, active in zip(actual.ids, actual.attention_mask) if active]
-            if actual.overflowing or ids != complete.ids:
+            actual_ids, mask = actual.ids, actual.attention_mask
+            # zip alone silently ignores surplus values. Only binary integer
+            # attention masks and one contiguous active region are valid here.
+            if (actual.overflowing or not len(actual_ids) == len(mask) <= TOKEN_LIMIT
+                    or any(type(token) is not int or token < 0 for token in actual_ids)
+                    or any(type(active) is not int or active not in (0, 1) for active in mask)):
+                raise ValueError('Invalid runtime tokenizer encoding.')
+            ids = [token for token, active in zip(actual_ids, mask) if active]
+            if ids != complete_ids:
                 raise ValueError('Runtime tokenizer changed or truncated source text.')
+            first = mask.index(1)
+            if mask[first:first + len(ids)] != [1] * len(ids):
+                raise ValueError('Runtime attention mask splits active source tokens.')
         # Cache keys include the exact model/preprocessor, current source text
         # and workspace/revision/window. Authorization and complete token checks
         # above are never replaced by cache membership.
@@ -202,7 +218,12 @@ class OfflineSemanticRanker:
         for start in range(0, len(missing), 16):
             indices = missing[start:start + 16]
             check()
-            batch = tuple(self.engine.embed([texts[i] for i in indices], batch_size=16))
+            batch = []
+            for vector in self.engine.embed([texts[i] for i in indices], batch_size=16):
+                check()
+                if len(batch) >= len(indices):
+                    raise ValueError('Semantic embedding count mismatch.')
+                batch.append(vector)
             check()
             if len(batch) != len(indices):
                 raise ValueError('Semantic embedding count mismatch.')

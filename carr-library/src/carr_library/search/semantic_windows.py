@@ -17,12 +17,14 @@ def _encoding(tokenizer, text):
         raise ValueError('untruncated, unpadded tokenizer required')
     enc = tokenizer.encode(text, add_special_tokens=True)
     if (tokenizer.truncation is not None or tokenizer.padding is not None
-            or enc.overflowing or not len(enc.ids) == len(enc.offsets) == len(enc.special_tokens_mask)):
+            or enc.overflowing or not enc.ids
+            or any(type(token) is not int or token < 0 for token in enc.ids)
+            or not len(enc.ids) == len(enc.offsets) == len(enc.special_tokens_mask)):
         raise ValueError('invalid untruncated encoding')
     starts = []
     for (a, b), special in zip(enc.offsets, enc.special_tokens_mask):
         if (type(a) is not int or type(b) is not int or not 0 <= a <= b <= len(text)
-                or special not in (0, 1)):
+                or type(special) is not int or special not in (0, 1)):
             raise ValueError('invalid source character offsets')
         if not special and a < b:
             if starts and a < starts[-1]:
