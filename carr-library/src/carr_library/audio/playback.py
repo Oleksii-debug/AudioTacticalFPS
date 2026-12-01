@@ -341,9 +341,18 @@ class PCMPlayer:
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
-        self._thread = threading.Thread(target=self._run, args=(selected, identity, info, start, end, device_id),
-                                        name="CARR native PCM playback", daemon=True)
-        self._thread.start()
+        try:
+            self._thread = threading.Thread(target=self._run, args=(selected, identity, info, start, end, device_id),
+                                            name="CARR native PCM playback", daemon=True)
+            self._thread.start()
+        except Exception as exc:
+            # No worker or device was launched. Publish a retryable failure.
+            self._thread = None
+            self._cancel.set()
+            self._wake.set()
+            message = "Could not start playback worker: " + str(exc)
+            self._update(state="error", buffered_bytes=0, error=message)
+            raise PlaybackError(message) from exc
 
     @staticmethod
     def _frame(seconds, rate, total):
