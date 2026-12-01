@@ -17,6 +17,7 @@ SCHEMA = 'res07-observation-batch-v1'
 MAX_MANIFEST = 256 * 1024
 MAX_CASES = 64
 MAX_TOTAL_BYTES = 2 * 1024**3
+MAX_TOTAL_CASE_BYTES = 8 * 1024**3
 DIGEST = re.compile('[0-9a-f]{64}')
 ID = re.compile('[A-Za-z0-9][A-Za-z0-9_-]{0,63}')
 LANGUAGES = {'uk', 'en', 'mixed', 'none', 'other'}
@@ -73,7 +74,7 @@ def _load(manifest, expected_sha, cancelled):
 
 
 def _prepare(manifest, rows, cancelled):
-    records, seen, cases, total = {}, set(), [], 0
+    records, seen, cases, total, case_bytes = {}, set(), [], 0, 0
     for row in rows:
         check(cancelled)
         if (type(row) is not dict or set(row) != FIELDS or type(row['id']) is not str
@@ -99,6 +100,9 @@ def _prepare(manifest, rows, cancelled):
             else:
                 limit = MAX_ANNOTATION
             size = path.lstat().st_size
+            case_bytes += size
+            if case_bytes > MAX_TOTAL_CASE_BYTES:
+                raise ValueError('Batch exceeds the total processing byte budget.')
             if size > limit:
                 raise ValueError('Batch input exceeds the qualification byte budget.')
             if path not in records:
@@ -207,18 +211,6 @@ def score_batch(manifest, *, expected_manifest_sha256, ffprobe=None, ffmpeg=None
                             media_kind='video' if video else 'pcm', media_verification=verification,
                             sha256=hashes, duration_ms=report['duration_ms'], reference_origin=report['reference_origin'],
                             hypothesis_origin=report['hypothesis_origin'], metrics=_compact(report['metrics'])))
-    # Detect ordinary edits to earlier cases and the manifest before returning.
-    for path, (digest, size) in records.items():
-        try:
-            actual, _ = read_bound(path, size, cancelled)
-        except (OSError, ValueError) as error:
-            raise ValueError('Batch input changed or became unavailable during scoring.') from error
-        if actual != digest:
-            raise ValueError('Batch input changed during scoring.')
-    actual, _ = read_bound(manifest, MAX_MANIFEST, cancelled)
-    if actual != expected_manifest_sha256:
-        raise ValueError('Batch manifest changed during scoring.')
-    check(cancelled)
     groups = {f'by_{key}': {label: _pool([case for case in results if case[key] == label])
                             for label in sorted({case[key] for case in results})}
               for key in ('language', 'mode', 'condition', 'media_kind',
@@ -227,9 +219,26 @@ def score_batch(manifest, *, expected_manifest_sha256, ffprobe=None, ffmpeg=None
         if case['language'] == language and case['mode'] == mode])
         for mode in sorted({case['mode'] for case in results if case['language'] == language})}
         for language in groups['by_language']}
+    overall = _pool(results)
+    triples = {tuple(case['sha256'][k] for k in INPUTS) for case in results}
+    input_reuse = dict(cases=len(results), unique_media_digests=len({t[0] for t in triples}),
+                       unique_observation_triples=len(triples), repeated_observation_cases=len(results) - len(triples))
+    # Detect ordinary edits to earlier cases and the manifest before returning.
+    for path, (digest, size) in records.items():
+        try:
+            actual, _ = read_bound(path, size, cancelled)
+        except InterruptedError:
+            raise
+        except (OSError, ValueError) as error:
+            raise ValueError('Batch input changed or became unavailable during scoring.') from error
+        if actual != digest:
+            raise ValueError('Batch input changed during scoring.')
+    actual, _ = read_bound(manifest, MAX_MANIFEST, cancelled)
+    if actual != expected_manifest_sha256:
+        raise ValueError('Batch manifest changed during scoring.')
     check(cancelled)
     return dict(schema='res07-observation-batch-score-v1', manifest_sha256=actual,
-                cases=results, overall=_pool(results), **groups,
+                cases=results, overall=overall, input_reuse=input_reuse, **groups,
                 scenario_labels='DECLARED_NOT_VERIFIED', provenance='DECLARED_NOT_AUTHENTICATED',
                 independent_runs='NOT_VERIFIED', model_identity='NOT_VERIFIED', inference='NOT_RUN',
                 listening='NOT_RUN', native_accessibility='NOT_RUN', acceptance='NOT_CERTIFIED')

@@ -40,7 +40,10 @@ The annotations use the existing observation contract in
 zero error. An explicitly empty reference means known silence. Keep synthetic
 controls separate from independently reviewed reference and observed output
 when interpreting metrics. The labels and provenance fields are declarations,
-not authenticated evidence. Repeated inputs are not independent trials.
+not authenticated evidence. Repeated inputs are not independent trials. `input_reuse` counts distinct media
+digests and distinct (media, reference, hypothesis) digest triples. Repeated
+triples are counted explicitly; the pooled metrics still include all declared
+cases and must not be interpreted as independent trials.
 
 ## Aggregation
 
@@ -55,7 +58,7 @@ rates. Overlap and zero-reference false-alarm time are separate. Cue timing pool
 absolute errors over two endpoints per matched cue, counting missing and extra
 cues separately. No threshold or pass/fail for acoustic quality is implied.
 
-Input budgets: 256 KiB manifest, 64 cases, 2 GiB unique input bytes and existing
+Input budgets: 256 KiB manifest, 64 cases, 2 GiB unique input bytes, 8 GiB cumulative case input bytes (including reuse) and existing
 per-file media/annotation bounds. Files are hash-checked before and after the
 batch; this is not a filesystem transaction. Cancelled or changed observations
 cannot produce a successful report. Exact result hashes, authorized reference
@@ -70,3 +73,12 @@ python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_r
 
 Synthetic PCM and MOV tests establish metric arithmetic and input admission,
 not recognition accuracy. Video tests require installed FFmpeg/FFprobe.
+
+## Video speaker-label repeatability
+
+`score_speaker_repeatability.py` accepts two pinned hypothesis annotations for
+the same MOV/MP4 as well as PCM WAV. For video supply both `--ffprobe` and
+`--ffmpeg` pointing to trusted local tools. It reuses the bounded video snapshot
+and actual PCM frame verification; header-only probing is insufficient.
+The original PCM result remains compatible. Aligned and literal label
+disagreement measure repeatability, not identity, accuracy or independent runs.
