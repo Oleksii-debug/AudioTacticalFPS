@@ -43,6 +43,21 @@ _SHELL_UK = {
     'Evidence and Notes': 'Джерельні свідчення й нотатки',
     'Research library opened.': 'Дослідницьку бібліотеку відкрито.',
     'Scope unavailable. View closed; unsaved edits not saved.': 'Бібліотека або тема недоступна. Подання закрито; незбережені зміни не записано.',
+    'New library': 'Нова бібліотека',
+    'Library name': 'Назва бібліотеки',
+    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+    'Rename library': 'Перейменувати бібліотеку',
+    'Describe library': 'Описати бібліотеку',
+    'Archive library': 'Архівувати бібліотеку',
+    'Archive library "{name}"? Its sources and notes will be preserved.': 'Архівувати бібліотеку «{name}»? Її джерела й нотатки буде збережено.',
+    'Archive': 'Архівувати',
+    'Keep library': 'Залишити бібліотеку',
+    'There are no archived libraries.': 'Немає архівованих бібліотек.',
+    'Choose a library to restore.': 'Виберіть бібліотеку для відновлення.',
+    'Archived libraries': 'Архівовані бібліотеки',
+    'The library view changed. Open the command again.': 'Подання бібліотеки змінилося. Відкрийте команду повторно.',
+    'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
+    'Open a library first.': 'Спочатку відкрийте бібліотеку.',
 }
 
 
@@ -134,14 +149,35 @@ class WorkspaceFrame(wx.Frame):
         return p is not None and p.displayed is not None and p.note.GetValue() != p.displayed.note
 
     def _confirm(self):
-        if not self._dirty():
+        # Consent covers exactly this draft, not another note/view which a
+        # nested native message loop may have installed in the meantime.
+        evidence, scope = self.evidence, self.active
+        library = getattr(self, 'library', None)
+        if evidence is None:
+            return True
+        try:
+            displayed = evidence.displayed
+            if displayed is None:
+                return True
+            draft = evidence.note.GetValue()
+        except RuntimeError:
+            return False
+        if draft == displayed.note:
             return True
         confirmed = wx.MessageBox(
             self._shell_text('Discard the unsaved research note?'), self._shell_text('Unsaved note'),
             wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) == wx.YES
         if not confirmed:
             return False
-        discard = getattr(self.evidence, 'discard_recovery', None)
+        try:
+            if (self.evidence is not evidence or self.active != scope
+                    or getattr(self, 'library', None) is not library
+                    or evidence.displayed is not displayed or evidence.note.GetValue() != draft):
+                return False
+        except RuntimeError:
+            # A destroyed native editor cannot confirm a later draft.
+            return False
+        discard = getattr(evidence, 'discard_recovery', None)
         return discard() if callable(discard) else True
 
     def _restore_note_focus(self):
@@ -233,7 +269,13 @@ class WorkspaceFrame(wx.Frame):
             if scope not in live:
                 raise ValueError('scope no longer authorized')
             if not self._confirm():
-                self.choice.SetSelection(self.scopes.index(self.active))
+                # Cancelling a modal command must not destroy the live note
+                # merely because selection restoration is no longer possible.
+                try:
+                    index = self.scopes.index(self.active) if self.active in self.scopes else -1
+                    self.choice.SetSelection(index)
+                except Exception:
+                    pass
                 self._restore_note_focus()
                 return
             services = self.bind_scope(*scope)
