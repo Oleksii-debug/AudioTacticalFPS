@@ -108,6 +108,123 @@ def verify_render(result, expected):
     return [event['sha256'] for event in events]
 
 
+def verify_production_render(result, expected):
+    """Independent checks of the specific two-chapter, one-role probe fixture."""
+    hashes = verify_render(result, expected)
+    folder = Path(result['output']).parent
+    manifest = read_json(folder / 'complete.json')
+    timeline = read_json(folder / 'timeline.json')
+    require(all(result.get(key) == manifest.get(key) for key in (
+        'status', 'frames', 'sample_rate', 'output_name', 'run_key', 'source_sha256',
+        'chapters', 'files', 'stem_names', 'stem_labels')), 'Result differs from completion receipt.')
+    frames = result['frames']
+    require(type(frames) is int and frames > 0 and manifest.get('sample_rate') == 24000
+            and manifest.get('output_name') == 'master.mp3', 'Invalid programme identity.')
+    for key in ('run_key', 'source_sha256'):
+        value = manifest.get(key)
+        require(isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value), 'Invalid programme hash.')
+    require(timeline.get('source_sha256') == manifest['source_sha256'], 'Timeline source identity mismatch.')
+    require(len(expected) in (2, 3), 'Unexpected probe fixture size.')
+    names = {row['name'] for row in manifest['files']}
+    chapter_names = ['chapter-000001.wav', 'chapter-000002.wav']
+    stem_name = 'stem-001.wav'
+    require(set(chapter_names + [stem_name, 'chapters.ffmeta']) <= names,
+            'Missing chapter, metadata or narrator stem.')
+    require(manifest.get('stem_names') == [stem_name]
+            and manifest.get('stem_labels') in ({stem_name: 'Narrator'}, {stem_name: 'Narrator (pre-master)'}),
+            'Unexpected narrator stem routing.')
+    require({n for n in names if n.startswith('stem-') or n.startswith('chapter-')}
+            == set(chapter_names + [stem_name]), 'Unexpected chapter or stem file.')
+    chapters = timeline.get('chapters')
+    scenes = timeline.get('scenes')
+    lines = timeline['lines']
+    require(isinstance(chapters, list) and len(chapters) == 2 and chapters == manifest.get('chapters')
+            and isinstance(scenes, list) and len(scenes) == 2, 'Invalid chapter or scene receipt.')
+    cursor = 0
+    line_index = 0
+    scene_ids, event_ids = set(), set()
+    for chapter, scene, title, count in zip(chapters, scenes, ('First chapter', 'Second chapter'), (1, len(expected)-1)):
+        start, end = chapter['start_frame'], chapter['end_frame']
+        require(type(start) is int and type(end) is int and start == cursor and start < end <= frames
+                and chapter.get('title') == title and chapter.get('sample_rate') == 24000,
+                'Invalid chapter frame partition.')
+        scene_id = chapter.get('id')
+        require(isinstance(scene_id, str) and bool(scene_id) and scene_id not in scene_ids
+                and scene.get('scene_id') == scene_id, 'Invalid scene identity.')
+        scene_ids.add(scene_id)
+        events = scene.get('events')
+        require(isinstance(events, list) and len(events) == count, 'Unexpected scene events.')
+        for event in events:
+            line = lines[line_index]
+            event_id = event.get('event_id')
+            offset, length = event.get('start_frame'), event.get('frames')
+            require(event.get('kind') == 'line' and isinstance(event_id, str) and bool(event_id)
+                    and event_id not in event_ids and line.get('event_id') == event_id
+                    and line.get('role') == 'Narrator', 'Invalid line-event identity.')
+            event_ids.add(event_id)
+            require(type(offset) is int and type(length) is int and offset >= 0 and length > 0
+                    and type(line['start_frame']) is int and type(line['end_frame']) is int
+                    and line['start_frame'] == start + offset
+                    and line['end_frame'] == start + offset + length <= end,
+                    'Line timing differs from its scene event.')
+            line_index += 1
+        cursor = end
+    require(cursor == frames and line_index == len(expected), 'Incomplete programme partition.')
+
+    def timestamp(frame):
+        ms = round(frame * 1000 / 24000)
+        seconds, ms = divmod(ms, 1000)
+        minutes, seconds = divmod(seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+        return f'{hours:02}:{minutes:02}:{seconds:02},{ms:03}'
+
+    srt = []
+    for index, line in enumerate(lines, 1):
+        srt.extend([str(index), f"{timestamp(line['start_frame'])} --> {timestamp(line['end_frame'])}",
+                    ' '.join(('Narrator: ' + line['text']).splitlines()), ''])
+    require((folder / 'subtitles.srt').read_text(encoding='utf-8') == '\n'.join(srt),
+            'Subtitle text, numbering or timing differs from timeline.')
+
+    def check_pcm(audio, expected_frames):
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (24000, 2, 2, expected_frames), 'Invalid chapter or stem PCM geometry.')
+
+    with wave.open(str(folder / 'master.wav'), 'rb') as master:
+        for name, chapter in zip(chapter_names, chapters):
+            remaining = chapter['end_frame'] - chapter['start_frame']
+            with wave.open(str(folder / name), 'rb') as audio:
+                check_pcm(audio, remaining)
+                while remaining:
+                    count = min(remaining, 16384)
+                    raw = audio.readframes(count)
+                    require(len(raw) == count * 4 and raw == master.readframes(count),
+                            'Chapter PCM differs from its master partition.')
+                    remaining -= count
+    with wave.open(str(folder / stem_name), 'rb') as stem:
+        check_pcm(stem, frames)
+        stem.setpos(frames - 1)
+        require(len(stem.readframes(1)) == 4, 'Incomplete narrator stem.')
+        for line in lines:
+            stem.setpos(line['start_frame'])
+            remaining = line['end_frame'] - line['start_frame']
+            audible = False
+            while remaining:
+                count = min(remaining, 16384)
+                raw = stem.readframes(count)
+                require(len(raw) == count * 4, 'Incomplete narrator stem interval.')
+                audible = audible or any(raw)
+                remaining -= count
+            require(audible, 'Narrator stem is silent during a dialogue interval.')
+    return hashes
+
+
+def verify_exact_replay(second, replay, expected, hashes):
+    require(replay['run_key'] == second['run_key'] and replay.get('files') == second.get('files'),
+            'Exact replay changed its completed artifact receipt.')
+    require(verify_production_render(replay, expected) == hashes,
+            'Exact replay changed its measured line identities.')
+
+
 class CountingRegistry:
     """Observes the normal registry call; never substitutes the engine."""
     def __init__(self, registry):
@@ -235,7 +352,7 @@ def run(args):
     if args.extended:
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
-    old = verify_render(first, expected)
+    old = verify_production_render(first, expected)
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
                    check=True, timeout=300, capture_output=True)
     pieces = [expected[1]]
@@ -249,7 +366,7 @@ def run(args):
     studio.open(saved)
     expected[1] = CASES[languages[1]][1]
     second = render()
-    new = verify_render(second, expected)
+    new = verify_production_render(second, expected)
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(second['output']), '-f', 'null', '-'],
                    check=True, timeout=300, capture_output=True)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
@@ -259,6 +376,7 @@ def run(args):
     replay = render()
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
+    verify_exact_replay(second, replay, expected, new)
     require(studio.draft.source_text == script and sha(reference) == reference_sha
             and sha(transcript_path) == transcript_sha, 'Original source, reference or transcript changed.')
     require(clean_source(repo) == source_sha and sha(ffmpeg) == ffmpeg_sha,
