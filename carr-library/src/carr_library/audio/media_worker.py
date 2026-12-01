@@ -188,6 +188,10 @@ def input_options(container):
               '-analyzeduration', '10000000', '-f', container]
     if container == 'mov':
         values += ['-enable_drefs', '0', '-use_absolute_path', '0']
+    elif container == 'flac':
+        # FLAC can decode altered samples at the correct frame count unless
+        # checksum validation is enabled and decoder errors are fatal.
+        values += ['-err_detect', 'crccheck+explode']
     return values
 
 
