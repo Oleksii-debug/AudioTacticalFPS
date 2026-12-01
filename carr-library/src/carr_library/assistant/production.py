@@ -75,7 +75,9 @@ class LocalProduction:
     def _registry(self):
         if self.registry is None:
             from ..runtime_settings import configured_voice_registry
-            self.registry = configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
+            # Configured registrations can change while the Assistant remains open.
+            # Keep one registry for each dispatch, not a stale application snapshot.
+            return configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
         return self.registry
 
     def voices(self, *, cancelled=None):
@@ -83,7 +85,11 @@ class LocalProduction:
         _cancelled(cancelled)
         registry = self._registry()
         _cancelled(cancelled)
-        voices = _invoke(registry.voices, cancelled=cancelled)
+        from ..audio.engines import VoiceRegistry
+        if isinstance(registry, VoiceRegistry):
+            voices = registry.voices(refresh=True, cancelled=cancelled)
+        else:
+            voices = _invoke(registry.voices, cancelled=cancelled)
         _cancelled(cancelled)
         return voices
 

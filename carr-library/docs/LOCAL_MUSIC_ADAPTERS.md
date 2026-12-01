@@ -145,6 +145,37 @@ https://github.com/ace-step/ACE-Step-1.5/tree/ca1e85fe9430179831e6bc6be790c33219
 Public implementation reused for interface integration:
 https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9efc5a7f439f63fa2c822771d081eaba0221ccdb
 
+## Mastering a local music scene
+
+The existing studio master effect `loudness` accepts its typed LUFS and
+true-peak settings. Master processing revision 3 additionally measures the
+private PCM master and may make one constant-gain correction, only when
+dry/wet is 100% wet and loudness is the last enabled effect. It does not
+normalize otherwise, alter the order of effects, add compression, or change
+the measured timeline. The correction is at most 12 dB in either direction.
+Admission requires enough project disk budget and free space for a second
+private WAV; acceptance requires exact frame/rate/channel geometry, measured
+error within 0.1 LU, and predicted and remeasured true peak below the requested
+ceiling and existing safety limit with 0.1 dB headroom. These tolerances are
+engineering choices, not a normative broadcast certification.
+
+Silence, very short or otherwise unmeasurable material, insufficient peak
+headroom, excessive gain or a trial missing the target retain the original
+stage. Cancellation, malformed output or an I/O failure abort publication.
+The production report's `master_processing.loudness_target` records the actual
+measured values and status (`within_target`, `outside_target` or
+`unmeasurable`); the status is derived from the final master, including cached
+output, rather than a claimed successful gain adjustment. Existing dry/wet
+mixing remains linear and does not normalize by default. Revision 3 separates
+new master-processing and completed-render cache identities from revision 2.
+
+This does not qualify neural music, musical aesthetics, native Windows
+controls, NVDA, encoded-output loudness or distribution rights.
+
+Focused source tests:
+
+    python -m pytest -q tests/audio/test_master_loudness.py tests/audio/test_master_cache_loudness.py tests/audio/test_loudness_silence.py --import-mode=importlib
+
 ## Reproduce the focused tests
 
     python -m pytest -q tests/audio/test_music_adapters.py tests/audio/test_music.py tests/audio/test_model_manifest.py tests/audio/test_production.py --import-mode=importlib
