@@ -705,7 +705,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     fade_out_frames = max(1, round(direction.fade_out * sample_rate)) if direction and direction.fade_out else 0
     if fade_in_frames + fade_out_frames > frames:
         raise ValueError('Music transition fades exceed the measured cue duration.')
-    if type(max_output_bytes) is not int or max_output_bytes < 1 or frames * 2 > max_output_bytes:
+    if type(max_output_bytes) is not int or max_output_bytes < 1 or frames * 2 + 44 > max_output_bytes:
         raise ValueError('Music exceeds the selected output disk budget; raise it explicitly or split the project.')
     if engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):
         raise EngineUnavailable('This local music engine is not implemented; select a supported engine explicitly.')
@@ -740,6 +740,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     prompt_arguments = {'description': description} if description else {}
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
+    fades = fade_in_frames or fade_out_frames
+    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024
+    if shutil.disk_usage(target.parent).free < bytes_needed:
+        raise OSError('Insufficient free disk for music chunks and the final output.')
     work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
     work.mkdir(exist_ok=True)
     state_path = work / 'state.json'
@@ -750,10 +754,6 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     else:
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
-    fades = fade_in_frames or fade_out_frames
-    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024
-    if shutil.disk_usage(target.parent).free < bytes_needed:
-        raise OSError('Insufficient free disk for music chunks and the final output.')
     if engine in ('procedural', 'fluidsynth'):
         chunk_size = sample_rate * (4 * _bar_beats(direction)) * 60 / tempo
     elif engine == 'ace-step':
@@ -786,6 +786,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         if valid:
             reused += 1
         else:
+            # A status callback or another process may have changed installed
+            # weights, runtime code or the SoundFont since the initial review.
+            if model is not None:
+                model.verify(cancelled=cancelled, require_complete=True)
             # Only the deterministic generated cache filename is replaced. Source
             # audio, other files and any linked paths are never removed.
             chunk.unlink(missing_ok=True)
@@ -813,6 +817,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 if info['frames'] != count or info['sample_rate'] != sample_rate:
                     raise ValueError('Music chunk duration does not match its sample-accurate plan.')
                 digest = digest_file(partial, cancelled=cancelled)
+                # Never accept output from a worker whose reviewed installation
+                # no longer matches, even if its PCM and receipt look valid.
+                if model is not None:
+                    model.verify(cancelled=cancelled, require_complete=True)
                 _publish(partial, chunk)
                 state['chunks'][str(number)] = {'frames': count, 'sha256': digest,
                                                 'parent_sha256': expected_parent}
@@ -857,6 +865,8 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 os.replace(faded, assembled)
             finally:
                 faded.unlink(missing_ok=True)
+        if assembled.stat().st_size > max_output_bytes:
+            raise ValueError('Music exceeds the selected output disk budget including WAV headers.')
         midi = None
         reuse_midi = False
         if engine in ('procedural', 'fluidsynth'):
@@ -907,6 +917,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+        # Cached-only resumes and changes during assembly must also fail
+        # closed before any final output or provenance companion is published.
+        if model is not None:
+            model.verify(cancelled=cancelled, require_complete=True)
         companions = []
         if midi is not None and not reuse_midi:
             companions.append((midi_tmp, midi))
