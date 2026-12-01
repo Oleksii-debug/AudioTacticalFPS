@@ -19,7 +19,7 @@ permissions:
 jobs:
   source-audio:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     defaults:
       run:
         shell: bash
@@ -89,6 +89,8 @@ jobs:
             tests/audio/test_res04_recording_reopen.py \
             tests/audio/test_res04_recording_publication.py \
             tests/audio/test_res04_segment_settlement.py \
+            tests/audio/test_res04_capture_lifecycle.py \
+            tests/audio/test_res04_capture_settlement_boundary.py \
             tests/audio/test_res04_completed_output_set.py \
             tests/audio/test_res04_stage_output_set.py \
             2>&1 | tee res04-source-results/recording-and-inventory.txt
@@ -122,12 +124,29 @@ jobs:
             tests/audio/test_res04_silent_sidechain_master_matrix.py \
             tests/audio/test_res04_limiter_file_native.py \
             2>&1 | tee res04-source-results/native-dsp.txt
-      - name: Full portable source audio inventory (skips remain non-green)
+      - name: Sharded portable source audio inventory (skips remain non-green)
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 1 tests/audio \
-            2>&1 | tee res04-source-results/full-audio.txt
+          # Each tracked pytest module gets its own existing 600-second
+          # deadline, JUnit verdict and cleanup. A slow or failing module
+          # must not hide the rest of the audio inventory.
+          git ls-files -z -- tests/audio > res04-source-results/audio-tracked.nul
+          python - <<'PY' 2>&1 | tee res04-source-results/full-audio.txt
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+          evidence = Path('res04-source-results')
+          paths = [os.fsdecode(p) for p in (evidence / 'audio-tracked.nul').read_bytes().split(b'\0') if p]
+          suites = sorted(p for p in paths if p.endswith('.py')
+                          and (Path(p).name.startswith('test_') or Path(p).name.endswith('_test.py')))
+          if not suites or len(suites) != len(set(suites)):
+              raise SystemExit('Missing or duplicate tracked audio test inventory')
+          (evidence / 'audio-suites.txt').write_text('\n'.join(suites) + '\n', encoding='utf-8')
+          print(f'Audio test inventory: {len(suites)} modules', flush=True)
+          subprocess.check_call([sys.executable, 'scripts/ci_check.py', '--jobs', '2', *suites])
+          PY
       - name: Upload source-only evidence, including failures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

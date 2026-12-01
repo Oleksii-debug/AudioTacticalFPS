@@ -22,7 +22,7 @@ def write_pcm(path, rate, channels, frames):
 
 
 def read_pcm(path):
-    info = audio.wav_info(path)
+    info = wav_info(path)
     with path.open('rb') as stream:
         stream.seek(info.data_offset)
         raw = stream.read(info.data_size)
