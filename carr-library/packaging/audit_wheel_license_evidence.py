@@ -88,6 +88,27 @@ def _copy_wheel_snapshot(path, snapshot):
     return digest.hexdigest(), info.st_size
 
 
+def _notice_text_candidate(raw):
+    """Classify readable text conservatively; never infer legal clearance."""
+    # UTF-32 signatures overlap the UTF-16 little-endian signature.
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        encoding = "utf-32"
+    elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encoding = "utf-16"
+    else:
+        encoding = "utf-8-sig"
+    try:
+        text = raw.decode(encoding)
+    except UnicodeDecodeError:
+        return False
+    # Preserve hashes even for unknown encodings or opaque documents; they
+    # require human review rather than being accepted as sufficient notices.
+    if any((ord(char) < 32 or 127 <= ord(char) <= 159)
+           and char not in "\t\n\r\f" for char in text):
+        return False
+    return any(char.isalpha() for char in text)
+
+
 def _license_members(path, metadata):
     prefix = "-".join(path.name.split("-")[:2]) + ".dist-info/"
     declared = metadata.get_all("License-File", [])
@@ -149,7 +170,8 @@ def _license_members(path, metadata):
             if len(raw) != info.file_size:
                 raise ValueError("license member length differs from its ZIP record")
             evidence.append({"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
-                             "nonblank": bool(raw.strip())})
+                             "nonblank": bool(raw.strip()),
+                             "text_candidate": _notice_text_candidate(raw)})
     return declared, missing, evidence
 
 
@@ -207,7 +229,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
                    declared_license_files=declared, missing_declared_files=missing,
                    license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
                    source_sbom_licenses=sbom_components[name].get('licenses', []))
-        row["notice_review_required"] = bool(missing or any(not item["nonblank"] for item in files)
+        row["notice_review_required"] = bool(missing or any(not item["text_candidate"] for item in files)
                                              or not (files or extra_notices.get(name)))
         records.append(row)
     for path, _version, _metadata in selected.values():
