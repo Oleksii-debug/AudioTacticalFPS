@@ -1,0 +1,129 @@
+name: RES-15 fresh-head voice reader and both routes (diagnostic only)
+on:
+  push:
+    branches: [resonance/res15-rebase-ci-0af2e85]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: 0af2e85c9b4a8c79c9f543240169e29ec251e8c2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source identity and provision dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res10-source-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD > res10-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-source-results/product-tree.txt
+          git diff --name-status HEAD^ HEAD > res10-source-results/changes.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('res10-source-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r res10-source-results/requirements.txt 2>&1 | tee res10-source-results/dependency-install.txt
+          python -m pip check
+          python -m pip list --format=json > res10-source-results/packages.json
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
+          tesseract --version | tee res10-source-results/tesseract.txt
+          tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
+          for lang in eng ukr slk; do
+            grep -Fx "$lang" res10-source-results/tesseract-langs.txt
+          done
+          find /usr/share/tesseract-ocr -type f -name '*.traineddata' -exec sha256sum {} + > res10-source-results/tessdata-sha256.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee res10-source-results/ffmpeg.txt
+      - name: Reconciled voice profiles, reader boundaries, UI and backup
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_engines.py \
+            tests/audio/test_kx47_omnivoice.py \
+            tests/audio/test_voice_profiles.py \
+            tests/audio/test_res01_managed_admission.py \
+            tests/audio/test_res01_omnivoice_final_admission.py \
+            tests/audio/test_res01_voice_final_admission.py \
+            tests/reader/test_live_speech.py \
+            tests/reader/test_res02_live_source_boundaries.py \
+            tests/reader/test_res02_reader_lifecycle.py \
+            tests/ui/test_live_reading.py \
+            tests/ui/test_managed_voice_profiles.py \
+            tests/storage/test_live_reading_backup.py \
+            2>&1 | tee res10-source-results/voice-reader.txt
+      - name: Run actual worker, publication, batch, recovery and format routes
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_import_worker.py \
+            tests/e2e/test_import_worker_publication.py \
+            tests/e2e/test_import_batches.py \
+            tests/e2e/test_import_scan_pages.py \
+            tests/e2e/test_extended_document_workflows.py \
+            tests/e2e/test_pdf_review_cancellation.py \
+            tests/ingest/test_res10_v5_receipts.py \
+            tests/ingest/test_res10_batch_crash_matrix.py \
+            2>&1 | tee res10-source-results/worker.txt
+      - name: Run cancellation and encrypted PDF component regressions
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/test_res10_metadata_cancel.py \
+            tests/test_res10_scan_control_signal.py \
+            tests/catalog/test_res10_catalog_admission.py \
+            tests/citations/test_res10_encrypted_pdf_review.py \
+            tests/extract/test_ocr_preset_boundaries.py \
+            tests/extract/test_res10_runtime_control_signals.py \
+            tests/extract/test_res10_epub_control_signal.py \
+            tests/reader/test_res02_fragment_admission.py \
+            tests/catalog/test_res11_catalog_report_boundaries.py \
+            2>&1 | tee res10-source-results/components.txt
+      - name: Both synthetic integration routes
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_academic_workflow.py \
+            tests/e2e/test_academic_workflows.py \
+            tests/e2e/test_research_workflows.py \
+            tests/e2e/test_audio_cli.py \
+            tests/audio/test_production.py \
+            2>&1 | tee res10-source-results/routes.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-rebased-source-0af2e85
+          path: carr-library/res10-source-results/
+          if-no-files-found: warn
+          retention-days: 7
