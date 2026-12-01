@@ -18,6 +18,10 @@ _MENU_UK = {
 }
 
 _ACTION_UK = {
+    'Rename or describe library': 'Перейменувати бібліотеку або змінити опис',
+    'Resume interrupted import': 'Продовжити перерваний імпорт',
+    'Edit selected book metadata': 'Редагувати метадані вибраної книжки',
+    'Edit selected evidence tags': 'Редагувати мітки вибраного джерельного свідчення',
     'Save current changes': 'Зберегти поточні зміни',
     'Save all changes': 'Зберегти всі зміни',
     'New reading copy...': 'Нова копія для читання...',
