@@ -79,6 +79,13 @@ def _error_text(error):
         return 'The resource coordinator is busy. Retry after its current short update finishes.'
     if isinstance(error, ResourceConflict):
         return 'The new allowances conflict with active reservations. Existing reservations remain active.'
+    # The worker forwards only these redacted messages through RuntimeError.
+    # Preserve their category on the UI thread, never arbitrary diagnostics.
+    if (type(error) is RuntimeError and len(error.args) == 1
+            and type(error.args[0]) is str and error.args in (
+            ('The resource coordinator is busy. Retry after its current short update finishes.',),
+            ('The new allowances conflict with active reservations. Existing reservations remain active.',))):
+        return error.args[0]
     return 'The task view could not complete this request. Review the original workflow and retry.'
 
 
@@ -142,6 +149,7 @@ class OperationsController:
             return
         self.operation_finished = True
         if self.close_pending or not self.current():
+            self._token = None
             self.busy = False
             self.close_pending = True
             self.changed(False)
@@ -160,9 +168,14 @@ class OperationsController:
         token = self._token = object()
         self.report(title + '…')
 
+        terminal_error = False
+
         def arrived(result=None, error=None):
+            nonlocal terminal_error
             if self.closed or self._token is not token:
                 return
+            self._token = None
+            terminal_error = error is not None
             self.busy, self.operation_finished = False, True
             if self.close_pending or not self.current():
                 self.close_pending = True
@@ -181,7 +194,7 @@ class OperationsController:
         def work():
             try:
                 self.guard()
-                if self.cancelled():
+                if self._token is not token or self.cancelled():
                     raise InterruptedError('The task-view request was cancelled.')
                 return operation()
             except (InterruptedError, ResourceCancelled) as exc:
@@ -207,11 +220,13 @@ class OperationsController:
             return False
         if started is False or (self.busy and not getattr(self.frame, 'working', False)
                                 and not self.operation_finished):
-            self.busy = False
-            self._stop.set()
-            self.report('The task-view request did not start.', focus=True)
+            if self._token is token:
+                self._token = None
+                self.busy = False
+                self._stop.set()
+                self.report('The task-view request did not start.', focus=True)
             return False
-        return True
+        return not terminal_error
 
     def refresh(self):
         return self._job('Loading tasks and allowances', self._load, self._display)

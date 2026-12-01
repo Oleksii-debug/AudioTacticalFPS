@@ -167,13 +167,53 @@ def _show_comparison(studio, dialogs):
     studio._run('Measuring both local voice recordings', work, finished)
 
 
+_REVIEW_UK = {
+    'Voice corpus review': 'Перевірка голосового корпусу',
+    'Candidate number, session and review state': 'Номер кандидата, сеанс і стан перевірки',
+    'Reviewed speaker label': 'Позначення перевіреного мовця',
+    'Transcript language code, for example uk or en': 'Код мови транскрипту, наприклад uk або en',
+    'Verbatim words': 'Дослівний текст',
+    'Speaker and permission to use this recording confirmed': 'Особу мовця й дозвіл на використання запису підтверджено',
+    'Transcript is verbatim': 'Транскрипт дослівний',
+    'Clean single-speaker recording': 'Чистий запис одного мовця',
+    'Exclude this candidate from training': 'Виключити цього кандидата з навчання',
+    'Voice corpus review status': 'Стан перевірки голосового корпусу',
+    '{number} of {total}; session {session}; {state}': '{number} з {total}; сеанс {session}; {state}',
+    'pending': 'очікує перевірки',
+    'approved': 'схвалено',
+    'excluded': 'виключено',
+    'This is the first candidate.': 'Це перший кандидат.',
+    'This is the last candidate.': 'Це останній кандидат.',
+    'There are no more pending candidates after this one.': 'Після цього кандидата більше немає неперевірених.',
+    'Could not play the candidate. {error}': 'Не вдалося відтворити запис кандидата. {error}',
+    'Playback requested for candidate {number}.': 'Запитано відтворення запису кандидата {number}.',
+    'Save a new reviewed VoiceWorkshop copy': 'Зберегти нову перевірену копію VoiceWorkshop',
+    'JSON files (*.json)|*.json': 'Файли JSON (*.json)|*.json',
+    'Reviewed copy saved. {path}': 'Перевірену копію збережено. {path}',
+    'Save the reviewed copy before closing?': 'Зберегти перевірену копію перед закриттям?',
+    'Unsaved corpus review': 'Незбережена перевірка корпусу',
+    'Save': 'Зберегти',
+    'Discard': 'Не зберігати',
+    'Cancel': 'Скасувати',
+    'Previous candidate': 'Попередній кандидат',
+    'Next candidate': 'Наступний кандидат',
+    'Find next pending': 'Знайти наступного неперевіреного',
+    'Listen to candidate': 'Прослухати запис кандидата',
+    'Stop playback': 'Зупинити відтворення',
+    'Save reviewed copy (Ctrl+S)': 'Зберегти перевірену копію (Ctrl+S)',
+    'Close': 'Закрити',
+}
+
+
 def show_voice_corpus_review(studio, review):
     import wx
     from ..audio.player import WavePlayer
 
     parent = studio.dialog
+    from .studio_dialog_language import dialog_translator
+    tr = dialog_translator(parent, _REVIEW_UK)
 
-    dialog = wx.Dialog(parent, title='Voice corpus review', size=(790, 650),
+    dialog = wx.Dialog(parent, title=tr('Voice corpus review'), size=(790, 650),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
     observer = studio.operation_progress
@@ -182,6 +222,7 @@ def show_voice_corpus_review(studio, review):
     baseline = None
 
     def field(label, *, proportion=0, **kwargs):
+        label = tr(label)
         layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.TOP, 6)
         control = wx.TextCtrl(dialog, **kwargs)
         control.SetName(label)
@@ -202,6 +243,7 @@ def show_voice_corpus_review(studio, review):
         ('clean_verified', 'Clean single-speaker recording'),
         ('excluded', 'Exclude this candidate from training'),
     ):
+        label = tr(label)
         flags[key] = wx.CheckBox(dialog, label=label)
         flags[key].SetName(label)
         layout.Add(flags[key], 0, wx.ALL, 5)
@@ -229,8 +271,10 @@ def show_voice_corpus_review(studio, review):
         stop()
         index = destination
         row = review.row(index)
-        position.ChangeValue(f'{index + 1} of {len(review)}; session {row.get("session", "")}; '
-                             f'{row.get("review_status", "pending")}')
+        state = row.get('review_status', 'pending')
+        state = tr(state) if state in ('pending', 'approved', 'excluded') else str(state)
+        position.ChangeValue(tr('{number} of {total}; session {session}; {state}',
+                                number=index + 1, total=len(review), session=row.get('session', ''), state=state))
         speaker.ChangeValue(str(row.get('speaker') or ''))
         language.ChangeValue(str(row.get('language_id', 'uk') or ''))
         transcript.ChangeValue(str(row.get('text') or ''))
@@ -251,13 +295,13 @@ def show_voice_corpus_review(studio, review):
             apply_current()
             show_row(destination)
         else:
-            report('This is the first candidate.' if step < 0 else 'This is the last candidate.')
+            report(tr('This is the first candidate.' if step < 0 else 'This is the last candidate.'))
 
     def next_pending():
         apply_current()
         found = review.next_pending(index)
         if found is None:
-            report('There are no more pending candidates after this one.')
+            report(tr('There are no more pending candidates after this one.'))
         else:
             show_row(found)
 
@@ -273,15 +317,15 @@ def show_voice_corpus_review(studio, review):
             player.play(source)
         else:
             request = observer.media_action(lambda: player.play(source), alive=lambda: alive,
-                failed=lambda error: report(f'Could not play the candidate. {error}'))
-        report(f'Playback requested for candidate {index + 1}.', focus=False)
+                failed=lambda error: report(tr('Could not play the candidate. {error}', error=error)))
+        report(tr('Playback requested for candidate {number}.', number=index + 1), focus=False)
 
     def save():
         apply_current()
         if review.output is None:
-            chooser = wx.FileDialog(dialog, 'Save a new reviewed VoiceWorkshop copy',
+            chooser = wx.FileDialog(dialog, tr('Save a new reviewed VoiceWorkshop copy'),
                                     defaultDir=str(review.source.parent), defaultFile='reviewed-corpus.json',
-                                    wildcard='JSON files (*.json)|*.json', style=wx.FD_SAVE)
+                                    wildcard=tr('JSON files (*.json)|*.json'), style=wx.FD_SAVE)
             try:
                 if chooser.ShowModal() != wx.ID_OK:
                     return False
@@ -290,14 +334,17 @@ def show_voice_corpus_review(studio, review):
                 chooser.Destroy()
         else:
             review.save()
-        report(f'Reviewed copy saved. {review.output}')
+        report(tr('Reviewed copy saved. {path}', path=review.output))
         return True
 
     def close():
         if review.dirty or form() != baseline:
-            chooser = wx.MessageDialog(dialog, 'Save the reviewed copy before closing?',
-                                       'Unsaved corpus review', wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION)
+            chooser = wx.MessageDialog(dialog, tr('Save the reviewed copy before closing?'),
+                                       tr('Unsaved corpus review'), wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION)
             try:
+                labels = getattr(chooser, 'SetYesNoCancelLabels', None)
+                if callable(labels):
+                    labels(tr('Save'), tr('Discard'), tr('Cancel'))
                 result = chooser.ShowModal()
             finally:
                 chooser.Destroy()
@@ -322,6 +369,7 @@ def show_voice_corpus_review(studio, review):
     ):
         row = wx.BoxSizer(wx.HORIZONTAL)
         for label, action in actions:
+            label = tr(label)
             button = wx.Button(dialog, label=label)
             button.SetName(label)
             button.Bind(wx.EVT_BUTTON, invoke(action))
