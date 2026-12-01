@@ -401,13 +401,28 @@ class PCMPlayer:
         # new device after the observer returns.
         # Publish and start the thread atomically with respect to stop/close.
         # Never hold this lock while joining or invoking a status observer.
+        launch_error = None
         with self._lock:
             if self._cancel.is_set() or self._closed or generation != self._stop_generation:
                 return
-            self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
-                                            name="CARR native PCM playback", daemon=True)
-            self._thread.start()
-            self._commands_open = True
+            try:
+                self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
+                                                name="CARR native PCM playback", daemon=True)
+                self._thread.start()
+            except Exception as exc:
+                # A failed launch owns no live worker or native device. Do not
+                # leave a phantom starting state or admit controls to it.
+                self._thread = None
+                self._commands_open = False
+                self._cancel.set()
+                self._wake.set()
+                launch_error = exc
+            else:
+                self._commands_open = True
+        if launch_error is not None:
+            message = "Could not start playback worker: " + str(launch_error)
+            self._update(_expected_generation=generation, state="error", buffered_bytes=0, error=message)
+            raise PlaybackError(message) from launch_error
 
     @staticmethod
     def _frame(seconds, rate, total):
