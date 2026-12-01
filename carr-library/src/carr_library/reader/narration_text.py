@@ -11,6 +11,10 @@ import hashlib
 import json
 from pathlib import Path
 import stat
+import os
+import sys
+
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 from ..research.export_file import write_export
 
@@ -47,18 +51,35 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
     if type(byte_budget) is not int or byte_budget <= 0:
         raise ValueError('A positive document loading budget is required.')
     selected = Path(path)
+
+    def identity(info):
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
+                getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)):
+            raise ValueError('Choose a regular local file without links.')
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                identity_timestamp_ns(info))
+
     info = selected.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
-            getattr(info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)):
-        raise ValueError('Choose a regular local file without links.')
-    if info.st_size > byte_budget:
+    expected = identity(info)
+    if info.st_size > byte_budget or info.st_size >= sys.maxsize:
         raise ValueError('This document exceeds the configured loading memory budget.')
-    # Opening a regular file in this local desktop workflow is not a sandbox
-    # against a hostile process that can replace the directory simultaneously.
-    with selected.open('rb') as stream:
-        payload = stream.read(byte_budget + 1)
-    if len(payload) > byte_budget:
-        raise ValueError('This document exceeds the configured loading memory budget.')
+    # Compare both the opened descriptor and the selected name. This is a
+    # local snapshot check, not a sandbox against hostile directory changes.
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+    try:
+        descriptor = os.open(selected, flags)
+    except OSError as exc:
+        raise ValueError('The selected document could not be opened safely.') from exc
+    with os.fdopen(descriptor, 'rb') as stream:
+        if identity(os.fstat(stream.fileno())) != expected:
+            raise ValueError('The selected document changed while opening.')
+        native_before = stream_change_time(stream)
+        payload = stream.read(info.st_size + 1)
+        if (len(payload) != info.st_size or stream_change_time(stream) != native_before
+                or identity(os.fstat(stream.fileno())) != expected
+                or identity(selected.lstat()) != expected):
+            raise ValueError('The selected document changed while reading.')
     return payload
 
 
