@@ -317,3 +317,42 @@ def test_terminal_publication_is_cancel_aware(tmp_path, rate, channels, action):
         if stopper is not None:
             stopper.join(4)
         player.close()
+
+
+@pytest.mark.parametrize('rate,channels', [(8000,1),(44100,2),(192000,2)])
+@pytest.mark.parametrize('buffer_ms,count', [(10,2),(80,4)])
+@pytest.mark.parametrize('target_frame', [0,5])
+def test_bounded_control_drain_preserves_admitted_seek_at_endpoint(tmp_path, rate, channels, buffer_ms, count, target_frame):
+    source = tmp_path / 'кінець сегмента.wav'
+    with wave.open(str(source), 'wb') as out:
+        out.setparams((channels,2,rate,17,'NONE','PCM'))
+        out.writeframes(bytes(17*channels*2))
+    sink = Sink('none')
+    sink.completed = lambda _: True
+    started = threading.Event()
+    commands = []
+    def observer(status):
+        if status.state == 'paused' and not started.is_set():
+            started.set()
+            for _ in range(31):
+                player.pause()
+            player.resume()
+    player = playback.PCMPlayer(buffer_ms=buffer_ms, buffer_count=count,
+        on_status=observer, _backend_factory=lambda *_: sink)
+    def pause():
+        if not commands:
+            commands.append('seek')
+            player.seek(target_frame / rate)
+    sink.pause = pause
+    try:
+        player.play(source, start_paused=True)
+        wait_until(lambda: player.status().state == 'completed')
+        player._thread.join(4)
+        assert not player._thread.is_alive()
+        assert commands == ['seek']
+        assert sink.calls.count('reset') == 1
+        assert sink.calls.count('submit') == 2
+        assert sink.calls.count('close') == 1
+        assert player.status().position_frames == 17
+    finally:
+        player.close()
