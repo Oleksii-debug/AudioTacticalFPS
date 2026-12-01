@@ -1,0 +1,338 @@
+"""Synthetic archives and actual filesystem receipts; no model inference."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import zipfile
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[2] / 'scripts'
+sys.path.insert(0, str(SCRIPTS))
+import res09_argos_installed_evidence as audit
+from res09_argos_archive_evidence import CANDIDATES, inspect_archive
+sys.path.pop(0)
+
+
+ASSETS = ('metadata.json', 'model/model.bin', 'model/config.json',
+          'model/shared_vocabulary.json', 'sentencepiece.model',
+          'README.md', 'LICENSE', 'minisbd/model.onnx')
+
+
+def package(tmp_path, direction, compression=zipfile.ZIP_DEFLATED):
+    source, target, version, runtime = CANDIDATES[direction]
+    files = {name: (direction + ':' + name).encode() for name in ASSETS}
+    files['metadata.json'] = json.dumps(dict(from_code=source, to_code=target,
+        package_version=version, argos_version=runtime)).encode()
+    root = tmp_path / direction
+    archive = tmp_path / (direction + '.argosmodel')
+    with zipfile.ZipFile(archive, 'w', compression=compression) as z:
+        for name, value in files.items():
+            z.writestr(direction + '/' + name, value)
+    for name, value in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(value)
+    return archive, root, files
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('compression', (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED))
+@pytest.mark.parametrize('pinned', (False, True))
+def test_exact_tree(tmp_path, direction, compression, pinned):
+    archive, root, files = package(tmp_path, direction, compression)
+    pin = hashlib.sha256(archive.read_bytes()).hexdigest() if pinned else None
+    (root / 'empty').mkdir()
+    before = audit.scan(root)
+    report, _ = audit.verify_tree(root, inspect_archive(archive, direction, pin))
+    assert report['status'] == 'SELECTED_TREE_MATCH'
+    assert report['files'] == len(files)
+    assert report['bytes'] == sum(map(len, files.values()))
+    assert report['archive_identity'] == ('PIN_MATCH' if pinned else 'MEASURED_UNPINNED')
+    assert audit.scan(root) == before
+    assert {row['path']: row['sha256'] for row in report['member_evidence']} == {
+        k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('asset', ASSETS)
+@pytest.mark.parametrize('mutation', ('missing', 'append', 'truncate', 'same_size', 'rename', 'directory'))
+def test_changed_asset(tmp_path, direction, asset, mutation):
+    archive, root, files = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    path = root / asset
+    value = files[asset]
+    if mutation == 'missing':
+        path.unlink()
+    elif mutation == 'append':
+        path.write_bytes(value + b'!')
+    elif mutation == 'truncate':
+        path.write_bytes(value[:-1])
+    elif mutation == 'same_size':
+        path.write_bytes(bytes([value[0] ^ 1]) + value[1:])
+    elif mutation == 'rename':
+        path.rename(path.with_name(path.name + '.old'))
+    else:
+        path.unlink()
+        path.mkdir()
+    with pytest.raises(ValueError):
+        audit.verify_tree(root, expected)
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('asset', ASSETS)
+def test_linked_asset(tmp_path, direction, asset):
+    archive, root, files = package(tmp_path, direction)
+    target = tmp_path / 'outside'
+    target.write_bytes(files[asset])
+    path = root / asset
+    path.unlink()
+    try:
+        path.symlink_to(target)
+    except OSError:
+        pytest.skip('Creating symbolic links is not permitted.')
+    with pytest.raises(ValueError, match='Linked'):
+        audit.verify_tree(root, inspect_archive(archive, direction))
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('name', ('stale.bin', 'model/old.bin', 'LICENSE.old', 'README.MD',
+                                  'model/CON.txt', 'model/LPT¹', 'model/extra.', 'model/extra '))
+def test_extra_file(tmp_path, direction, name):
+    archive, root, _ = package(tmp_path, direction)
+    path = root / name
+    if path.exists():
+        pytest.skip('Filesystem aliases this name.')
+    try:
+        path.write_bytes(b'extra')
+    except OSError:
+        pytest.skip('Filesystem rejects this name.')
+    with pytest.raises(ValueError):
+        audit.verify_tree(root, inspect_archive(archive, direction))
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('kind', ('root', 'ancestor', 'subdirectory'))
+def test_linked_directory(tmp_path, direction, kind):
+    archive, root, _ = package(tmp_path, direction)
+    try:
+        if kind == 'root':
+            link = tmp_path / 'alias'
+            link.symlink_to(root, target_is_directory=True)
+            root = link
+        elif kind == 'ancestor':
+            link = tmp_path / 'alias'
+            link.symlink_to(tmp_path, target_is_directory=True)
+            root = link / direction
+        else:
+            (root / 'alias').symlink_to(root / 'model', target_is_directory=True)
+    except OSError:
+        pytest.skip('Creating symbolic links is not permitted.')
+    with pytest.raises(ValueError, match='Linked'):
+        audit.verify_tree(root, inspect_archive(archive, direction))
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('asset', ASSETS)
+def test_file_changed_after_hash(tmp_path, monkeypatch, direction, asset):
+    archive, root, files = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    original = audit.verify_member
+    def mutate(path, row, before):
+        original(path, row, before)
+        if path == root / asset:
+            path.write_bytes(files[asset] + b'!')
+    monkeypatch.setattr(audit, 'verify_member', mutate)
+    with pytest.raises(ValueError, match='tree changed'):
+        audit.verify_tree(root, expected)
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('asset', ASSETS)
+def test_file_replaced_before_open(tmp_path, monkeypatch, direction, asset):
+    archive, root, files = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    original = audit.selected_stat
+    def replace(path):
+        info = original(path)
+        if path == root / asset:
+            other = path.with_name(path.name + '.tmp')
+            other.write_bytes(files[asset])
+            os.replace(other, path)
+        return info
+    monkeypatch.setattr(audit, 'selected_stat', replace)
+    with pytest.raises(ValueError, match='changed before hashing'):
+        audit.verify_tree(root, expected)
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_tree_limit(tmp_path, monkeypatch, direction):
+    archive, root, _ = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    monkeypatch.setattr(audit, 'MAX_FILES', 3)
+    with pytest.raises(ValueError, match='entry limit'):
+        audit.verify_tree(root, expected)
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+@pytest.mark.parametrize('mutation', ('extra', 'remove', 'replace_root'))
+def test_tree_changed_after_last_hash(tmp_path, monkeypatch, direction, mutation):
+    archive, root, _ = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    original = audit.verify_member
+    def mutate(path, row, before):
+        original(path, row, before)
+        if row['path'] == sorted(ASSETS)[-1]:
+            if mutation == 'extra':
+                (root / 'unexpected').write_bytes(b'!')
+            elif mutation == 'remove':
+                path.unlink()
+            else:
+                root.rename(root.with_name('old'))
+                root.mkdir()
+    monkeypatch.setattr(audit, 'verify_member', mutate)
+    with pytest.raises(ValueError, match='tree changed'):
+        audit.verify_tree(root, expected)
+
+
+def pair(tmp_path):
+    en, er, _ = package(tmp_path, 'en-uk')
+    uk, ur, _ = package(tmp_path, 'uk-en')
+    return en, uk, er, ur
+
+
+def test_two_directions(tmp_path):
+    report = audit.run(*pair(tmp_path))
+    assert [row['direction'] for row in report['packages']] == ['en-uk', 'uk-en']
+    assert report['runtime_discovery'] == 'NOT_RUN'
+    assert report['server_loaded_weights'] == 'NOT_ATTESTED'
+    assert report['inference'] == 'NOT_RUN'
+    assert report['distribution'] == 'NOT_CLEARED'
+    assert report['rights'] == 'REVIEW_REQUIRED'
+
+
+@pytest.mark.parametrize('kind', ('same', 'nested', 'reverse_nested', 'swapped', 'bad_en_pin', 'bad_uk_pin'))
+def test_invalid_pair(tmp_path, kind):
+    en, uk, er, ur = pair(tmp_path)
+    args = [en, uk, er, ur, None, None]
+    if kind == 'same':
+        args[3] = er
+    elif kind == 'nested':
+        args[3] = er / 'model'
+    elif kind == 'reverse_nested':
+        args[2] = ur / 'model'
+    elif kind == 'swapped':
+        args[2:4] = [ur, er]
+    elif kind == 'bad_en_pin':
+        args[4] = '0' * 64
+    else:
+        args[5] = '0' * 64
+    with pytest.raises(ValueError):
+        audit.run(*args)
+
+
+@pytest.mark.parametrize('kind', ('archive', 'second_tree'))
+def test_combined_snapshot(tmp_path, monkeypatch, kind):
+    en, uk, er, ur = pair(tmp_path)
+    if kind == 'archive':
+        original = audit.inspect_archive
+        def mutate(path, direction, pin):
+            report = original(path, direction, pin)
+            if direction == 'uk-en':
+                er.rename(er.with_name('old'))
+                er.mkdir()
+            return report
+        monkeypatch.setattr(audit, 'inspect_archive', mutate)
+    else:
+        original = audit.verify_tree
+        def mutate(root, archive, **kwargs):
+            result = original(root, archive, **kwargs)
+            if root == ur:
+                (er / 'model/model.bin').write_bytes(b'new')
+            return result
+        monkeypatch.setattr(audit, 'verify_tree', mutate)
+    with pytest.raises(ValueError, match='changed'):
+        audit.run(en, uk, er, ur)
+
+
+@pytest.mark.parametrize('value', ('//host/share', r'\\host\share', '../model', 'a/../b'))
+def test_local_root(value):
+    with pytest.raises(ValueError, match='explicit local'):
+        audit.local_root(value)
+
+
+@pytest.mark.parametrize('fail', (False, True))
+def test_cli_atomic_report(tmp_path, fail):
+    en, uk, er, ur = pair(tmp_path)
+    if fail:
+        (ur / 'model/model.bin').write_bytes(b'bad')
+    result = subprocess.run([sys.executable, str(SCRIPTS / 'res09_argos_installed_evidence.py'),
+        '--en-uk', str(en), '--uk-en', str(uk), '--en-uk-installed', str(er),
+        '--uk-en-installed', str(ur)], capture_output=True, text=True, timeout=30)
+    if fail:
+        assert result.returncode == 2 and not result.stdout
+        assert 'qualification failed' in result.stderr
+    else:
+        assert result.returncode == 0 and not result.stderr
+        assert len(json.loads(result.stdout)['packages']) == 2
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_fifo(tmp_path, direction):
+    if not hasattr(os, 'mkfifo'):
+        pytest.skip('FIFO not available on this platform.')
+    archive, root, _ = package(tmp_path, direction)
+    path = root / 'model/model.bin'
+    path.unlink()
+    os.mkfifo(path)
+    with pytest.raises(ValueError, match='non-regular'):
+        audit.verify_tree(root, inspect_archive(archive, direction))
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_directory_case_alias(tmp_path, direction):
+    archive, root, _ = package(tmp_path, direction)
+    if (root / 'MODEL').exists():
+        pytest.skip('Case-insensitive filesystem.')
+    (root / 'MODEL').mkdir()
+    with pytest.raises(ValueError, match='Case-colliding'):
+        audit.verify_tree(root, inspect_archive(archive, direction))
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_mutation_during_hash(tmp_path, monkeypatch, direction):
+    archive, root, files = package(tmp_path, direction)
+    expected = inspect_archive(archive, direction)
+    original = audit.file_digest
+    def mutate(stream, maximum):
+        result = original(stream, maximum)
+        path = root / 'model/model.bin'
+        if Path(stream.name) == path:
+            value = files['model/model.bin']
+            path.write_bytes(bytes([value[0] ^ 1]) + value[1:])
+        return result
+    monkeypatch.setattr(audit, 'file_digest', mutate)
+    with pytest.raises(ValueError, match='digest or identity'):
+        audit.verify_tree(root, expected)
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_invalid_unicode_directory(tmp_path, direction):
+    if os.name == 'nt':
+        pytest.skip('POSIX byte-name test.')
+    archive, root, _ = package(tmp_path, direction)
+    os.mkdir(os.fsencode(root) + b'/\xff')
+    with pytest.raises(UnicodeError):
+        audit.verify_tree(root, inspect_archive(archive, direction))
+
+
+def test_two_valid_pins(tmp_path):
+    en, uk, er, ur = pair(tmp_path)
+    pins = [hashlib.sha256(path.read_bytes()).hexdigest() for path in (en, uk)]
+    report = audit.run(en, uk, er, ur, *pins)
+    assert [row['archive_sha256'] for row in report['packages']] == pins
+    assert all(row['archive_identity'] == 'PIN_MATCH' for row in report['packages'])
+    assert all(row['reviewed_index_commit'] == 'ff90de60728f7c1338ff6b75974e4c89b2442d22'
+               for row in report['packages'])
