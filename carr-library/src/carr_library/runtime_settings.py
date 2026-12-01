@@ -249,11 +249,16 @@ class EngineProfileStore:
             elif manifest.engine in SPEECH_ENGINES:
                 # A restored scene keeps its voice links after the exact local
                 # speech profile and any carrier profiles are registered again.
-                binding = ('kx47-openvoice-profile:' + manifest.revision if manifest.engine == 'kx47-openvoice'
-                           else manifest.engine + '-profile:' + manifest.manifest_sha256)
+                portable = None
+                if manifest.engine == 'kx47-openvoice':
+                    portable = manifest.revision
+                elif manifest.engine == 'kx47-omnivoice':
+                    from .audio.kx47_omnivoice import portable_binding
+                    portable = portable_binding(manifest)
+                binding = manifest.engine + '-profile:' + (portable or manifest.manifest_sha256)
                 identity = hashlib.sha256(binding.encode('ascii')).hexdigest()[:32]
                 same = next((row for row in snapshot.profiles if row.id == identity), None)
-                if same is not None and (same.engine != manifest.engine or (manifest.engine != 'kx47-openvoice'
+                if same is not None and (same.engine != manifest.engine or (portable is None
                         and same.manifest_sha256 != manifest.manifest_sha256)):
                     raise ValueError('The restored voice identity conflicts with another local engine.')
             else:

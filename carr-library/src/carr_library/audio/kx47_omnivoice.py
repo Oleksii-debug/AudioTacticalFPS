@@ -33,6 +33,7 @@ _ASSETS = {
 _LOCALE = re.compile(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*\Z')
 _DEVICE = re.compile(r'CPU|Vulkan[0-9]{1,2}')
 _MAX_TEXT = 400
+_PROFILE_FIELDS = {'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime'}
 
 
 _WORKER = r'''
@@ -147,8 +148,10 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
 
 def profile_parameters(manifest):
     cfg = manifest.settings
+    portable = (set(cfg) == _PROFILE_FIELDS | {'profile_format'}
+                and type(cfg['profile_format']) is int and cfg['profile_format'] == 2)
     if (manifest.engine != ENGINE or set(dict(manifest.files)) != {_WAV, _TRANSCRIPT}
-            or set(cfg) != {'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime'}
+            or (not portable and set(cfg) != _PROFILE_FIELDS)
             or cfg['owner_authorized'] is not True or not manifest.personal_noncommercial
             or type(cfg['toolkit_root']) is not str or not Path(cfg['toolkit_root']).is_absolute()
             or type(cfg['device']) is not str or not _DEVICE.fullmatch(cfg['device'])
@@ -164,6 +167,15 @@ def profile_parameters(manifest):
     return _languages(cfg['languages'])
 
 
+def portable_binding(manifest):
+    """Keep v2 scene links portable while each installation is verified locally."""
+    cfg = manifest.settings
+    if cfg.get('profile_format') != 2:
+        return None
+    return digest({'profile_format': 2, 'name': manifest.model_id, 'files': dict(manifest.files),
+                   'languages': sorted(cfg['languages']), 'runtime': cfg['runtime']})
+
+
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
                     cancelled=lambda: False):
     if authorized is not True:
@@ -175,7 +187,7 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     destination = local_path(destination, must_exist=False)
     checked_directory(destination.parent)
     with _runtime(toolkit, cancelled) as (root, _, python_sha, available):
-        settings = {'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
+        settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
                     'languages': list(_languages(languages, available)), 'interpreter_sha256': python_sha,
                     'runtime': digest(_ASSETS)}
     with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp:
