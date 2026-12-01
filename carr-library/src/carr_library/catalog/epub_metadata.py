@@ -70,6 +70,8 @@ def preview_epub(snapshot):
                 raise ValueError('missing or ambiguous metadata')
             return EpubHints(snapshot.digest, *(_values(metadata[0], tag) for tag in
                 ('title', 'creator', 'language', 'identifier', 'publisher')))
+    except (InterruptedError, TimeoutError):
+        raise
     except ImportError:
         raise ValueError('EPUB metadata support unavailable') from None
     except Exception:
