@@ -5,51 +5,23 @@ on:
 permissions:
   contents: read
 jobs:
-  direct:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    env:
-      PYTHONUTF8: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 5e0ecdf5b271a12b304c8df15166952578a32052
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.13'
-      - name: Verify source and install declared dependencies
-        working-directory: carr-library
-        shell: bash
-        run: |
-          git rev-parse HEAD
-          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
-      - name: Direct candidate
-        working-directory: carr-library
-        shell: bash
-        run: |
-          python -m pytest -ra -q tests/audio/test_res12_restore_metadata_binding.py tests/audio/test_res12_snapshot_metadata_stop.py tests/audio/test_project_backup.py tests/audio/test_input_asset_backup.py tests/audio/test_audio_backup.py --junitxml=res12-results.xml
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: res12-direct-${{ matrix.os }}
-          path: carr-library/res12-results.xml
   convergence:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        suite: [audio, storage, operations, ingest, assistant]
+        suite: [audio, storage, operations, ingest, assistant, deadline]
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 2ffb1c4ebbe3692119a2b8e77b442465ae52a900
+          ref: ffee13830e072fd76b8d7513c75b70174615548a
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -58,8 +30,38 @@ jobs:
         working-directory: carr-library
         shell: bash
         run: |
+          test "$(git rev-parse HEAD)" = ffee13830e072fd76b8d7513c75b70174615548a
           git rev-parse HEAD
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Admit local media test runtime (Linux)
+        if: (matrix.suite == 'audio' || matrix.suite == 'storage') && runner.os == 'Linux'
+        working-directory: carr-library
+        shell: bash
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+          printf 'CARR_FFMPEG=%s\n' "$(readlink -f "$(command -v ffmpeg)")" >> "$GITHUB_ENV"
+      - name: Admit reviewed local media test runtime (Windows)
+        if: (matrix.suite == 'audio' || matrix.suite == 'storage') && runner.os == 'Windows'
+        working-directory: carr-library
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content -Raw -LiteralPath 'packaging/audio-runtime/source-lock.json' | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'res12-pinned-ffmpeg.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'res12-reviewed-ffmpeg'
+          Invoke-WebRequest -Uri $lock.archive.url -OutFile $archive -TimeoutSec 300
+          if ((Get-Item -LiteralPath $archive).Length -ne $lock.archive.size_bytes) { throw 'Archive length mismatch' }
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.archive.sha256) { throw 'Archive SHA-256 mismatch' }
+          python packaging/prepare_ffmpeg_runtime.py --archive "$archive" --destination "$destination" --verify-native
+          if ($LASTEXITCODE -ne 0) { throw 'Reviewed runtime failed native preflight' }
+          $binary = Join-Path $destination 'ffmpeg.exe'
+          if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) { throw 'Verified runtime missing ffmpeg.exe' }
+          "CARR_FFMPEG=$binary" >> $env:GITHUB_ENV
       - name: Combined source qualification
         working-directory: carr-library
         shell: bash
@@ -69,6 +71,7 @@ jobs:
             storage) args=(tests/storage) ;;
             operations) args=(tests/operations tests/sync tests/ui/test_res12_save_generation.py tests/ui/test_evidence_draft_recovery.py) ;;
             ingest) args=(tests/ingest) ;;
+            deadline) args=(tests/assistant/test_execution_deadline.py tests/assistant/test_typed_local_tools.py tests/storage/test_crash_backup.py tests/storage/test_state_json_reader.py tests/audio/test_res12_restore_metadata_binding.py) ;;
             assistant) args=(tests/assistant tests/test_transcription_service.py) ;;
           esac
           printf '%s\n' "${args[@]}"
