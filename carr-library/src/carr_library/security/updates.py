@@ -17,7 +17,8 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
-from ._files import TrustError, _identity, component, directory, file_info, locked, read_bytes
+from ._files import (TrustError, _identity, component, directory, file_info, locked,
+                     read_bytes, require_snapshot, snapshot_reader, owned_stream)
 
 
 class UpdateCancelled(TrustError):
@@ -222,26 +223,75 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                 raise DownloadHTTPError('Offline metadata or target is absent.', 404) from None
             if before.st_size > maximum:
                 raise TrustError('Offline repository object exceeds its resource budget.')
-            fd = os.open(source, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-            with os.fdopen(fd, 'rb') as stream:
-                if _identity(os.fstat(stream.fileno())) != _identity(before):
-                    raise TrustError('Offline repository file changed while opening.')
-                used = 0
-                while block := stream.read(65536):
+            with snapshot_reader(source, before) as stream:
+                remaining = before.st_size
+                while remaining:
                     _cancel(cancelled)
-                    used += len(block)
-                    if used > maximum:
-                        raise TrustError('Offline repository object exceeded its resource budget.')
+                    require_snapshot(source, stream, before)
+                    block = stream.read(min(65536, remaining))
+                    if not block:
+                        raise TrustError('Offline repository object was truncated.')
+                    remaining -= len(block)
+                    require_snapshot(source, stream, before)
                     yield block
                 _cancel(cancelled)
-                try:
-                    unchanged = (_identity(os.fstat(stream.fileno())) == _identity(before)
-                                 and _identity(file_info(source)) == _identity(before))
-                except FileNotFoundError:
-                    unchanged = False
-                if not unchanged:
-                    raise TrustError('Offline repository file changed while reading.')
+                require_snapshot(source, stream, before)
+                if stream.read(1):
+                    raise TrustError('Offline repository object grew while reading.')
     return LocalOnlyFetcher()
+
+
+def _target_stamp(info):
+    changed = getattr(info, 'st_changetime_ns', None)
+    if changed is None and os.name == 'posix':
+        changed = info.st_ctime_ns
+    return _identity(info), changed
+
+
+def _target_admission(path, release):
+    try:
+        info = file_info(path)
+    except FileNotFoundError:
+        raise TrustError('Update package disappeared during verification.') from None
+    if info.st_size != release.length:
+        raise TrustError('Update package length differs from the signed target.')
+    return _target_stamp(info)
+
+
+def _require_target_stamp(path, release, expected):
+    if _target_admission(path, release) != expected:
+        raise TrustError('Update package changed during verification or publication.')
+
+
+def _verify_download_bytes(path, release, cancelled, *, expected=None):
+    """Check the exact signed length and SHA-256 on a held, bounded stream."""
+    _cancel(cancelled)
+    before = _target_admission(path, release)
+    if expected is not None and before != expected:
+        raise TrustError('Update package changed during verification or publication.')
+    flags = (os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
+    fd = os.open(path, flags)
+    with owned_stream(fd, 'rb') as stream:
+        if _target_stamp(os.fstat(stream.fileno())) != before:
+            raise TrustError('Update package changed while opening.')
+        remaining = release.length
+        digest = hashlib.sha256()
+        while remaining:
+            _cancel(cancelled)
+            block = stream.read(min(1024 * 1024, remaining))
+            if not block:
+                raise TrustError('Update package was truncated during verification.')
+            digest.update(block)
+            remaining -= len(block)
+        if stream.read(1) or digest.hexdigest() != release.sha256:
+            raise TrustError('Update package bytes differ from the signed target.')
+        _cancel(cancelled)
+        if _target_stamp(os.fstat(stream.fileno())) != before:
+            raise TrustError('Update package changed during verification.')
+    _require_target_stamp(path, release, before)
+    _cancel(cancelled)
+    return before
 
 
 class LocalRepositoryClient:
@@ -309,9 +359,9 @@ class LocalRepositoryClient:
             _cancel(cancelled)
             destination = self.downloads / (release.sha256 + '.zip')
             if os.path.lexists(destination):
-                file_info(destination)
+                before = _target_admission(destination, release)
                 if updater.find_cached_target(info, str(destination)):
-                    _cancel(cancelled)
+                    _verify_download_bytes(destination, release, cancelled, expected=before)
                     return _verified_package(release, destination)
                 raise TrustError('Cached package is corrupt. Remove it explicitly before retrying.')
             if shutil.disk_usage(self.cache).free < release.length + 16 * 1024**2:
@@ -320,10 +370,30 @@ class LocalRepositoryClient:
                 candidate = Path(tmp) / 'package.zip'
                 updater.download_target(info, str(candidate))
                 _cancel(cancelled)
-                with candidate.open('r+b') as stream:
+                before = _target_admission(candidate, release)
+                flags = (os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+                         | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
+                fd = os.open(candidate, flags)
+                with owned_stream(fd, 'r+b') as stream:
+                    if _target_stamp(os.fstat(stream.fileno())) != before:
+                        raise TrustError('Update package changed while opening.')
                     info.verify_length_and_hashes(stream)
+                    _cancel(cancelled)
                     os.fsync(stream.fileno())
+                    if _target_stamp(os.fstat(stream.fileno())) != before:
+                        raise TrustError('Update package changed during verification.')
+                admitted = _verify_download_bytes(candidate, release, cancelled, expected=before)
                 from ..audio.jobs import publish_noreplace
-                _cancel(cancelled)
-                publish_noreplace(candidate, destination, cancelled=lambda: _cancel(cancelled))
+
+                def before_publication():
+                    _cancel(cancelled)
+                    _require_target_stamp(candidate, release, admitted)
+                    return False
+
+                publish_noreplace(candidate, destination, cancelled=before_publication)
+            # Publication is the commit boundary. A late Stop does not undo it.
+            # Rename can legitimately change ctime: bind inode and signed bytes.
+            published = _verify_download_bytes(destination, release, lambda: False)
+            if published[0] != admitted[0]:
+                raise TrustError('Published update package has a different file identity.')
             return _verified_package(release, destination)
