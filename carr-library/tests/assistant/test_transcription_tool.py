@@ -179,10 +179,20 @@ def test_completed_export_tampering_is_visible_and_never_retranscribes(environme
         (destination / 'transcription-export.json').write_bytes(b'{}')
     else:
         (destination / 'unexpected.txt').write_bytes(b'Not this completed job')
+    monkeypatch.setattr(asr.TranscriptionService, 'prepare', forbid)
     monkeypatch.setattr(asr.TranscriptionService, 'run', forbid)
     monkeypatch.setattr(transcription_exports, 'export_results', forbid)
-    result = service.resume(identity)
-    assert result.status == 'failed' and result.completed == 0 and len(launches) == 1
+    retained = service.store.load(identity)['steps'][0]['result']
+    damaged = {p.relative_to(destination): p.read_bytes()
+               for p in destination.rglob('*') if p.is_file()}
+    for _ in range(2):
+        result = service.resume(identity)
+        assert result.status == 'attention' and 'receipt is retained' in result.message
+        checkpoint = service.store.load(identity)['steps'][0]
+        assert checkpoint['status'] == 'complete' and checkpoint['result'] == retained
+        assert len(launches) == 1
+        assert {p.relative_to(destination): p.read_bytes()
+                for p in destination.rglob('*') if p.is_file()} == damaged
 
 
 def test_published_export_before_acknowledgement_recovers_without_copy_or_inference(environment, monkeypatch):

@@ -633,21 +633,33 @@ def _inventory(root, *, cancelled=lambda: False):
     return found
 
 
-def _records(root, data_dir, db, names, *, cancelled=lambda: False):
+def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_files=None):
     requests, batches, reviews = {}, {}, {}
     for name in sorted(names):
         _check(cancelled)
         if name == 'imports.sqlite' or name.startswith('originals/'):
             continue
         path = root / name
-        if name.startswith('import-batches/'):
-            value = _decode(_read(path, MAX_BATCH))
+        batch = name.startswith('import-batches/')
+        review = name.startswith('import-requests/reviews/')
+        maximum = MAX_BATCH if batch else MAX_REVIEWS if review else MAX_REQUEST
+        raw = _read(path, maximum, cancelled=cancelled)
+        _check(cancelled)
+        if expected_files is not None:
+            # Parse only the exact manifest-bound bytes. A prior hash pass and
+            # matching path metadata cannot authorize a different second read.
+            expected = expected_files[name]
+            if len(raw) != expected['size_bytes'] or sha256(raw).hexdigest() != expected['sha256']:
+                raise ValueError('Pending import record checksum mismatch during validation.')
+        _check(cancelled)
+        value = _decode(raw)
+        _check(cancelled)
+        if batch:
             _batch(value, path.stem, data_dir, db)
             batches[path.stem] = value
-        elif name.startswith('import-requests/reviews/'):
-            reviews[path.stem] = _decode(_read(path, MAX_REVIEWS))
+        elif review:
+            reviews[path.stem] = value
         else:
-            value = _decode(_read(path, MAX_REQUEST))
             _request(value, path.stem, data_dir, db)
             requests[path.stem] = value
     _check(cancelled)
@@ -871,7 +883,8 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 entry = _write(target / name, raw)
                 entry['filename'] = name
                 files.append(entry)
-            requests, batches, reviews = _records(target, str(root), catalog, before, cancelled=cancelled)
+            requests, batches, reviews = _records(target, str(root), catalog, before, cancelled=cancelled,
+                                                   expected_files={entry['filename']: entry for entry in files})
             _relations(requests, batches, reviews, jobs, journal)
 
             def retain(expected=None, known=None, source=None, profile=None):
@@ -1125,7 +1138,8 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
             jobs = {}
             if 'imports.sqlite' in names:
                 journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
-            requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled)
+            requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled,
+                                                   expected_files={entry['filename']: entry for entry in metadata['files']})
             _relations(requests, batches, reviews, jobs, journal)
             summaries = _scan_manifest(batches)
             if (metadata.get('scan_pages', []) != summaries
