@@ -121,17 +121,21 @@ def atomic_write(path, raw: bytes):
     fd, name = tempfile.mkstemp(prefix='.trust-', dir=parent)
     owned = None
     try:
-        with os.fdopen(fd, 'w+b') as stream:
+        with os.fdopen(fd, 'wb') as stream:
             owned = _object_identity(os.fstat(stream.fileno()))
             stream.write(raw)
             stream.flush()
             sealed = _publication_stamp(os.fstat(stream.fileno()))
             os.fsync(stream.fileno())
-            stream.seek(0)
-            if (stream.read(len(raw) + 1) != raw
-                    or _publication_stamp(os.fstat(stream.fileno())) != sealed):
+            if os.name == 'posix' and _publication_stamp(os.fstat(stream.fileno())) != sealed:
                 raise TrustError('Staged client state changed before publication.')
-        if _publication_stamp(file_info(name)) != sealed:
+        # Windows can defer the final last-write timestamp until handle close.
+        # Capture the post-close stamp and verify the actual bounded bytes.
+        admitted = file_info(name)
+        if (_object_identity(admitted) != owned
+                or (os.name == 'posix' and _publication_stamp(admitted) != sealed)
+                or read_bytes(name, len(raw)) != raw
+                or _publication_stamp(file_info(name)) != _publication_stamp(admitted)):
             raise TrustError('Staged client state changed before publication.')
         if _destination_stamp(path) != previous:
             raise TrustError('Client state destination changed before publication.')
