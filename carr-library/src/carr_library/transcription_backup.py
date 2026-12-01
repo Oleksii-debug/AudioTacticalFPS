@@ -60,7 +60,11 @@ def _count(value, maximum, label, *, empty=True):
 
 
 def _finite(value, label):
-    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+    try:
+        valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+    except OverflowError:
+        valid = False
+    if not valid:
         _error(label + ' is not a finite nonnegative time.')
     return value
 
@@ -252,8 +256,10 @@ def _definition(job):
 
 
 def _jobs(root, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     folder = Path(root) / DIRECTORY
     if not optional_present(folder):
+        check_cancelled(cancelled)
         return ()
     _plain(folder, directory=True)
     jobs = []
@@ -273,12 +279,14 @@ def _jobs(root, *, cancelled=lambda: False):
             jobs.append(path)
             if len(jobs) > MAX_JOBS:
                 _error('Too many managed jobs.')
+    check_cancelled(cancelled)
     return tuple(sorted(jobs))
 
 
 def _walk(job, *, cancelled):
     files, aliases, pending, entries, total = {}, {}, [job], 0, 0
     while pending:
+        check_cancelled(cancelled)
         folder = pending.pop()
         _plain(folder, directory=True)
         with os.scandir(folder) as children:
@@ -305,6 +313,7 @@ def _walk(job, *, cancelled):
                     if info.st_size > MAX_JOB_BYTES or total > MAX_SNAPSHOT_BYTES:
                         _error('The retained job exceeds its byte budget.')
                     files[relative] = path, info
+    check_cancelled(cancelled)
     return files
 
 
@@ -483,24 +492,30 @@ def state_paths(root, *, cancelled=lambda: False):
             total += info.st_size
             if len(paths) > MAX_FILES or total > MAX_SNAPSHOT_BYTES:
                 _error('Managed transcription state exceeds its snapshot budget.')
+    check_cancelled(cancelled)
     return tuple(sorted(paths))
 
 
 @contextmanager
-def snapshot_guard(root):
+def snapshot_guard(root, *, cancelled=lambda: False):
     """Caller holds the app writer. The standalone worker lock is mandatory."""
+    check_cancelled(cancelled)
     folder = Path(root) / DIRECTORY
     if not optional_present(folder):
+        check_cancelled(cancelled)
         yield
         return
+    check_cancelled(cancelled)
     with project_lock(folder), ExitStack() as stack:
-        jobs = _jobs(root)
+        jobs = _jobs(root, cancelled=cancelled)
         for job in jobs:
+            check_cancelled(cancelled)
             # The supplied worker uses exactly byte zero / flock on this file,
             # including when launched independently of the desktop supervisor.
             stack.enter_context(project_lock(job / 'logs', lock_name='.worker-v5.lock'))
-        if _jobs(root) != jobs:
+        if _jobs(root, cancelled=cancelled) != jobs:
             _error('The job inventory changed while snapshot locks were acquired.')
+        check_cancelled(cancelled)
         yield
 
 
@@ -510,8 +525,10 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
     for job in _jobs(root, cancelled=cancelled):
         _, files, intents = _inventory(job, cancelled=cancelled)
         for relative, payload in intents.items():
+            check_cancelled(cancelled)
             prefix, _ = _result_parts(PurePosixPath(relative))
             for entry in payload['entries']:
+                check_cancelled(cancelled)
                 names = (prefix + '/' + entry['stage'], prefix + '/' + entry['path'])
                 if not all(name in files for name in names):
                     continue
@@ -522,6 +539,7 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
                     if (_stamp(left) != _stamp(right) or left.st_nlink != 2 or actual != expected):
                         _error('The publication hard-link pair does not match its captured intent.')
                     pairs.add(frozenset(DIRECTORY + '/' + job.name + '/' + name for name in names))
+    check_cancelled(cancelled)
     return pairs
 
 

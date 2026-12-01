@@ -22,7 +22,7 @@ from ..data_paths import guard_data_directory
 from ..ingest.writer_guard import _regular_if_present
 from ..library_backup import create_backup, restore_backup
 from .archive import (INVENTORY, cancelled_check, hash_file, local_path, pack_directory,
-                      read_json, unpack_archive, write_json, _open_regular, _identity)
+                      read_json, unpack_archive, write_json, _open_regular, _verified_blocks)
 
 
 STATE = 'portable-sync-state.json'
@@ -109,6 +109,12 @@ def _transfer_metadata(unpacked):
 
 def _copy_verified_tree(source, destination, cancelled):
     """Copy a privately verified restore in bounded, cancellable blocks."""
+    cancelled_check(cancelled)
+    source = local_path(source, exists=True, directory=True)
+    destination = local_path(destination)
+    if destination.is_relative_to(source):
+        raise ValueError('The restored stage must be outside its source directory.')
+    cancelled_check(cancelled)
     destination.mkdir(mode=0o700)
     def unreadable(error):
         raise error
@@ -117,26 +123,82 @@ def _copy_verified_tree(source, destination, cancelled):
         directory = local_path(directory, exists=True, directory=True)
         relative = directory.relative_to(source)
         for name in subdirs:
+            cancelled_check(cancelled)
             local_path(directory / name, exists=True, directory=True)
             (destination / relative / name).mkdir(mode=0o700)
         for name in names:
-            incoming, before = _open_regular(directory / name)
+            cancelled_check(cancelled)
+            source_file = directory / name
+            incoming, before = _open_regular(source_file)
             target = destination / relative / name
             with incoming, target.open('xb') as outgoing:
                 os.chmod(target, 0o600)
-                while block := incoming.read(1024 * 1024):
-                    cancelled_check(cancelled)
+                for block in _verified_blocks(source_file, incoming, before, cancelled):
                     outgoing.write(block)
-                if _identity(os.fstat(incoming.fileno())) != _identity(before):
-                    raise ValueError('The verified restore changed while copying.')
                 outgoing.flush()
                 os.fsync(outgoing.fileno())
+            cancelled_check(cancelled)
         if os.name != 'nt':
             fd = os.open(destination / relative, os.O_RDONLY | os.O_DIRECTORY)
             try:
                 os.fsync(fd)
             finally:
                 os.close(fd)
+    cancelled_check(cancelled)
+
+
+def _pending_exists(job, cancelled):
+    """Retain incomplete legacy preparations without accepting their bytes."""
+    cancelled_check(cancelled)
+    try:
+        job.lstat()
+    except FileNotFoundError:
+        return False
+    local_path(job, exists=True, directory=True)
+    try:
+        (job / 'ready.json').lstat()
+    except FileNotFoundError:
+        # Older releases created the final cache directory before its receipt.
+        # Preserve these uncertain bytes, but don't let them block a new retry.
+        from .vault import _publish_directory
+        cancelled_check(cancelled)
+        quarantine = job.with_name('.incomplete-' + job.name + '-' + uuid4().hex)
+        _publish_directory(job, quarantine)
+        cancelled_check(cancelled)
+        return False
+    return True  # A present receipt must pass the normal strict validation.
+
+
+def _prepare_pending_transfer(job, transient, backup, transfer, identity, password, cancelled, on_status):
+    """Publish an inert, complete local cache only after its receipt is durable."""
+    from .vault import _publish_directory, _sync_directory
+    cancelled_check(cancelled)
+    stage = transient / 'pending-transfer'
+    stage.mkdir(mode=0o700)
+    payload = stage / 'payload'
+    payload.mkdir(mode=0o700)
+    source = transient / 'source'
+    source.mkdir(mode=0o700)
+    os.rename(backup, source / 'backup')
+    write_json(source / INVENTORY, transfer)
+    archive = transient / 'prepared.zip'
+    archive_info = pack_directory(source, archive, cancelled=cancelled, on_status=on_status)
+    if password is not None:
+        from .crypto import encrypt_file
+        _message(on_status, 'Encrypting the checkpoint in private local staging.')
+        encrypt_file(archive, payload / 'snapshot.carr', password, cancelled=cancelled)
+    else:
+        os.rename(archive, payload / 'snapshot.zip')
+    content = payload / ('snapshot.carr' if password is not None else 'snapshot.zip')
+    write_json(stage / 'ready.json', {'identity': identity, 'backup_checksum': transfer['backup_checksum'],
+        'encrypted': password is not None, 'archive_sha256': archive_info['sha256'],
+        'payload_sha256': hash_file(content, cancelled=cancelled)})
+    _sync_directory(payload)
+    _sync_directory(stage)
+    cancelled_check(cancelled)
+    # The outer TemporaryDirectory owns only the still-private stage. If the
+    # rename commits but its parent flush fails, the complete cache survives.
+    _publish_directory(stage, job)
 
 
 class SyncService:
@@ -271,8 +333,7 @@ class SyncService:
                     job = cache / identity
                     payload = job / 'payload'
                     ready = job / 'ready.json'
-                    if os.path.lexists(job):
-                        local_path(job, exists=True, directory=True)
+                    if _pending_exists(job, cancelled):
                         metadata = read_json(ready)
                         if (type(metadata) is not dict or set(metadata) != {'identity', 'backup_checksum', 'encrypted', 'archive_sha256', 'payload_sha256'}
                                 or metadata.get('backup_checksum') != checksum
@@ -300,34 +361,11 @@ class SyncService:
                         restore_backup(cached / 'backup', transient / 'resume-verified', checksum, cancelled=cancelled)
                         cancelled_check(cancelled)
                     else:
-                        job.mkdir(mode=0o700)
-                        try:
-                            payload.mkdir(mode=0o700)
-                            source = transient / 'source'
-                            source.mkdir(mode=0o700)
-                            os.rename(backup, source / 'backup')
-                            transfer = {'kind': 'carr-portable-backup', 'version': 1,
-                                'family_id': state['family_id'], 'backup_checksum': checksum,
-                                'label': label, 'created_at': datetime.now(timezone.utc).isoformat()}
-                            write_json(source / INVENTORY, transfer)
-                            archive = transient / 'prepared.zip'
-                            archive_info = pack_directory(source, archive, cancelled=cancelled, on_status=on_status)
-                            if password is not None:
-                                from .crypto import encrypt_file
-                                _message(on_status, 'Encrypting the checkpoint in private local staging.')
-                                encrypt_file(archive, payload / 'snapshot.carr', password,
-                                             cancelled=cancelled)
-                            else:
-                                os.rename(archive, payload / 'snapshot.zip')
-                            content = payload / ('snapshot.carr' if password is not None else 'snapshot.zip')
-                            write_json(ready, {'identity': identity, 'backup_checksum': checksum,
-                                'encrypted': password is not None, 'archive_sha256': archive_info['sha256'],
-                                'payload_sha256': hash_file(content, cancelled=cancelled)})
-                        except BaseException:
-                            # This newly created job is entirely owned by this call.
-                            # Existing pending jobs are never removed on an error.
-                            shutil.rmtree(job)
-                            raise
+                        transfer = {'kind': 'carr-portable-backup', 'version': 1,
+                            'family_id': state['family_id'], 'backup_checksum': checksum,
+                            'label': label, 'created_at': datetime.now(timezone.utc).isoformat()}
+                        _prepare_pending_transfer(job, transient, backup, transfer, identity,
+                                                  password, cancelled, on_status)
                 # Finish private preparation cleanup before the externally visible
                 # commit. Its failure must not hide a published transfer code.
                 cancelled_check(cancelled)
