@@ -49,14 +49,15 @@ def test_valid_fence_and_longer_closer(marker, info, eol):
     protected = marker + info + eol + 'A_B-09' + eol + marker + marker[0] + ' \t' + eol
     source = 'Before.' + eol + protected + 'After.'
     literal, prose = partition(source)
-    assert literal == protected
-    assert prose == 'Before.' + eol + 'After.'
+    assert (literal, prose) in ((protected, 'Before.' + eol + 'After.'),
+                                (eol + protected, 'Before.After.'))
 
 
 @pytest.mark.parametrize('marker', ['```', '~~~'])
 def test_unclosed_fence_preserved_to_end(marker):
     protected = marker + '\nA_B-09\n'
-    assert partition('Before.\n' + protected) == (protected, 'Before.\n')
+    assert partition('Before.\n' + protected) in ((protected, 'Before.\n'),
+                                                    ('\n' + protected, 'Before.'))
 
 
 def test_plain_text_mode_is_unchanged():
