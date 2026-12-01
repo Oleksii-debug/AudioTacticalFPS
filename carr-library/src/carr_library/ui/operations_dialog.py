@@ -233,17 +233,21 @@ class OperationsController:
             broker, _ = self._pair()
             broker.configure(policy)
             try:
-                return self._load()
+                observation = self._load()
             except Exception:
-                # A cancelled optional refresh cannot undo a durable save.
-                return {'saved_policy': policy.to_dict()}
+                observation = None
+            # The durable save and the optional observation are separate results.
+            return {'saved_policy': policy.to_dict(), 'observation': observation}
 
         def done(result):
-            if 'saved_policy' in result:
-                self.policy = ResourceLimits.from_dict(result['saved_policy'])
+            saved = ResourceLimits.from_dict(result['saved_policy'])
+            try:
+                self._display(result['observation'])
+            except Exception:
+                self.policy = saved
+                self.snapshot = None
                 self.status = 'Resource allowances saved. Refresh was not completed; reload the view when ready.'
             else:
-                self._display(result)
                 self.status = 'Resource allowances saved. ' + self.status
         return self._job('Saving local resource allowances', work, done)
 
@@ -257,15 +261,20 @@ class OperationsController:
             _, facade = self._pair()
             receipt = facade.control(selected.kind, selected.id, action,
                 workspace=selected.workspace, cancelled=self.cancelled)
+            if type(receipt) is not dict or receipt.get('requested') is not True:
+                raise ValueError('The owning workflow did not confirm the control request.')
             try:
-                result = self._load()
+                observation = self._load()
             except Exception:
-                result = {}
-            return dict(result, control_receipt=receipt)
+                observation = None
+            return {'control_receipt': receipt, 'observation': observation}
 
         def done(result):
-            if 'resources' in result:
-                self._display(result)
+            try:
+                self._display(result['observation'])
+            except Exception:
+                # A failed optional observation cannot undo an admitted request.
+                pass
             self.status = (action.capitalize() + ' requested. Its owning workflow records when it stops. '
                            'Refresh to observe the next checkpoint.')
         return self._job('Requesting ' + action, work, done)
