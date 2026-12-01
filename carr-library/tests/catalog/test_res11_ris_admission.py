@@ -24,7 +24,6 @@ def test_unicode_local_ris_preserves_bytes_and_order(tmp_path):
     assert path.read_bytes() == DATA
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX symlink fixture; native reparse tests separate')
 @pytest.mark.parametrize('kind', ['leaf', 'parent'])
 def test_links_are_rejected(tmp_path, kind):
     real = tmp_path / 'real'
@@ -126,7 +125,6 @@ def test_actual_read_bound_is_admitted_size_plus_one(tmp_path, monkeypatch):
     assert sizes == [len(DATA) + 1]
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX concurrent-write fixture')
 @pytest.mark.parametrize('mutation', ['replace', 'same-size-write', 'grow', 'truncate'])
 def test_mutation_after_read_is_not_published(tmp_path, monkeypatch, mutation):
     path = tmp_path / 'changed.ris'
@@ -136,9 +134,18 @@ def test_mutation_after_read_is_not_published(tmp_path, monkeypatch, mutation):
     replacement.write_bytes(altered)
     original_mtime = path.stat().st_mtime_ns
 
+    replacement_blocked = []
+
     def changed(size):
         if mutation == 'replace':
-            os.replace(replacement, path)
+            try:
+                os.replace(replacement, path)
+            except PermissionError as exc:
+                # Windows may deny deletion while the selected input handle is
+                # open. A real share violation is a safe, distinct outcome.
+                if os.name != 'nt' or getattr(exc, 'winerror', None) not in (5, 32, 33):
+                    raise
+                replacement_blocked.append(True)
         elif mutation == 'same-size-write':
             path.write_bytes(altered)
             os.utime(path, ns=(path.stat().st_atime_ns, original_mtime))
@@ -148,8 +155,16 @@ def test_mutation_after_read_is_not_published(tmp_path, monkeypatch, mutation):
             path.write_bytes(DATA[:-1])
 
     wrap_reads(monkeypatch, changed)
-    with pytest.raises(ValueError, match='changed'):
-        ris_apply.read_ris_file(path)
+    try:
+        result = ris_apply.read_ris_file(path)
+    except ValueError as exc:
+        assert not replacement_blocked and 'changed' in str(exc)
+    else:
+        # Never accept a mutation that actually happened. Only the native
+        # refusal of the replacement itself permits the original result.
+        assert mutation == 'replace' and replacement_blocked == [True]
+        assert path.read_bytes() == DATA and replacement.read_bytes() == altered
+        assert result[0].batch_sha256 == hashlib.sha256(DATA).hexdigest()
 
 
 def test_cancel_after_read_before_parser(tmp_path, monkeypatch):
