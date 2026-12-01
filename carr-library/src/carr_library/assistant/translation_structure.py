@@ -222,6 +222,7 @@ def capture_text(value, *, title='Selected text', markdown=False, cancelled=lamb
 def capture_library(library, selections, *, markdown=False, cancelled=lambda: False, timeout=60):
     """Use the same current source capture as retained audiobook production."""
     from ..reader.book_source import capture_sources, source_pages
+    _structure_stop(cancelled)
     if type(selections) not in (tuple, list) or not 1 <= len(selections) <= MAX_DOCUMENTS:
         raise ValueError('Choose one to 32 explicit ordered sources.')
     for selected in selections:
@@ -232,8 +233,10 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
             raise ValueError('Choose a source range for a partial document.')
     sources = capture_sources(library, selections, max_documents=MAX_DOCUMENTS,
         max_total_characters=MAX_CHARACTERS, timeout=timeout, cancelled=cancelled)
+    _structure_stop(cancelled)
     documents, count = [], 0
     for selected, source in zip(selections, sources):
+        _structure_stop(cancelled)
         sections = []
         fence = None  # A new selected document starts an independent Markdown stream.
         for index, page in enumerate(source_pages(source)):
@@ -252,7 +255,7 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
         documents.append({'title': source['title'], 'kind': selected.get('kind', 'document'),
             'sections': sections, 'context': {key: source[key] for key in
                 ('source_anchor', 'source_metadata', 'source_topic')}})
-    return validate_structure({'schema': SCHEMA, 'documents': documents})
+    return validate_structure({'schema': SCHEMA, 'documents': documents}, cancelled=cancelled)
 
 
 def validate_current_sources(library, document, *, cancelled=lambda: False, timeout=60):
@@ -388,7 +391,7 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
     from ..reader.legacy_reading import validate_anchor, validate_anchor_database
     if cancelled():
         raise InterruptedError('Translation source snapshot cancelled.')
-    validate_structure(document)
+    validate_structure(document, cancelled=cancelled)
     for item in document['documents']:
         if cancelled():
             raise InterruptedError('Translation source snapshot cancelled.')
@@ -397,6 +400,8 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
             continue
         value = ''.join(section['text'] for section in item['sections'])
         anchor = validate_anchor(context['source_anchor'], value)
+        if cancelled():
+            raise InterruptedError('Translation source snapshot cancelled.')
         validate_anchor_database(db, anchor, cancelled=cancelled)
         if cancelled():
             raise InterruptedError('Translation source snapshot cancelled.')
