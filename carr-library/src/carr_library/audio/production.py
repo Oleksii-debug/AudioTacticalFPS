@@ -857,8 +857,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     # A completed master must not bypass a newer clip DSP recipe. Keep the
     # legacy identity of clip-free renders and leave historical outputs intact.
     if any(scene.clips for scene in plan.scenes):
-        from .clip_audio import CLIP_MIX_REVISION
+        from .clip_audio import CLIP_MIX_REVISION, positioned_music_mix_identity
         run_settings['clip_revision'] = CLIP_MIX_REVISION
+        run_settings.update(positioned_music_mix_identity(
+            any(scene.clips and scene.music is not None for scene in plan.scenes)))
     run_settings.update(_music_stem_cache_identity(plan))
     subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
     if subtitle_revision is not None:
@@ -1202,18 +1204,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         estimate=scene_frames * 6 + 80, companions=companions)
                     music_companions.append((scene_index + 1, music_info))
                 if positioned:
-                    from .clip_audio import mix_tracks, CLIP_MIX_REVISION
+                    from .clip_audio import mix_tracks, CLIP_MIX_REVISION, positioned_music_mix_identity
                     mix_settings = {'kind': 'clip_scene_mix', 'voice_sha256': core_info['sha256'],
                         'clips': [{'sha256': info['sha256'], 'start_frame': window.start_frame,
                                    'track': clip.track} for clip, _, info, window in positioned],
                         'music_sha256': music_info['sha256'] if music_info else None,
                         'gain': scene.music.gain if scene.music else None, 'processor': processor,
                         'clip_revision': CLIP_MIX_REVISION, 'frames': scene_frames}
+                    mix_settings.update(positioned_music_mix_identity(music_file is not None))
                     mixed, mixed_info = cached(mix_settings,
                         lambda path: mix_tracks(core,
                             [(chunk, window.start_frame, clip.track) for clip, chunk, _, window in positioned],
                             path, ffmpeg=ffmpeg, music=music_file,
-                            music_gain=scene.music.gain if scene.music else 0, cancelled=cancelled),
+                            music_gain=scene.music.gain if scene.music else 0, fade_music=True,
+                            cancelled=cancelled),
                         estimate=scene_frames * 4 + 80,
                         dependencies=((core, core_info),) + tuple((chunk, info) for _, chunk, info, _ in positioned)
                                      + (((music_file, music_info),) if music_file else ()))
