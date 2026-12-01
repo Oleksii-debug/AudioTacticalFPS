@@ -1,0 +1,48 @@
+name: RES12 catalog exact-source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-catalog-4dc6e7b.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        group: [targeted, storage]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4af6d54f34f4646a248517baec132c3050277ec1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install pinned test dependencies only
+        run: |
+          test "$(git rev-parse HEAD)" = 4af6d54f34f4646a248517baec132c3050277ec1
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Source tests (no final build or installation)
+        run: |
+          case "${{ matrix.group }}" in
+            targeted) args=(tests/storage/test_res12_pending_written_bytes.py tests/storage/test_res12_catalog_publication_digest.py tests/storage/test_res12_sidecar_publication_digest.py tests/storage/test_pending_backup.py tests/storage/test_backup_pending_integration.py tests/storage/test_res12_real_complete_graph.py tests/storage/test_backup_reading_state.py tests/storage/test_backup_unified_audio.py tests/storage/test_transcription_backup.py) ;;
+            storage) args=(tests/storage/test_res12_*.py tests/storage/test_crash_backup.py tests/operations/test_res12_*.py tests/sync/test_res12_*.py tests/ui/test_res12_*.py) ;;
+          esac
+          printf '%s\n' "${args[@]}"
+          python -m pytest -ra -q "${args[@]}" --junitxml=res12-results.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-catalog-${{ matrix.os }}-${{ matrix.group }}
+          path: carr-library/res12-results.xml
+          if-no-files-found: warn
