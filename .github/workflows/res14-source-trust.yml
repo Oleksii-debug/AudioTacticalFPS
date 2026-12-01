@@ -131,14 +131,26 @@ jobs:
             tests/packaging/test_res14_native_authority.py \
             tests/packaging/test_res14_native_preparation.py \
             tests/packaging/test_res14_native_publication.py \
+            tests/packaging/test_native_launcher_bundle.py \
+            tests/packaging/test_res14_pe_admission.py \
+            tests/packaging/test_res14_native_receipt_admission.py \
             tests/packaging/test_res14_notice_admission.py \
             tests/packaging/test_res14_offline_install_plan.py \
             tests/packaging/test_res14_sbom_validation.py \
+            tests/packaging/test_res14_sbom_hash_text_integrity.py \
             tests/packaging/test_res14_staged_wheel_runtime.py \
             tests/packaging/test_res14_update_target_admission.py \
+            tests/packaging/test_res14_runtime_transfer_rights.py \
             tests/packaging/test_res14_wheel_admission.py \
             tests/packaging/test_res14_wheel_license_evidence.py \
             tests/packaging/test_res14_license_input_admission.py \
+            tests/packaging/test_res14_notice_source_path.py \
+            tests/packaging/test_res14_notice_text_candidate.py \
+            tests/packaging/test_res14_supplemental_notice_text.py \
+            tests/packaging/test_res14_metadata_archive_admission.py \
+            tests/packaging/test_res14_notice_version_binding.py \
+            tests/packaging/test_res14_reviewed_notice_encoding.py \
+            tests/packaging/test_res14_archive_normalization.py \
             2>&1 | tee res14-source-results/packaging-regression.txt
       - name: Provider consent, reservations, profiles and offline data
         if: ${{ !cancelled() }}
@@ -154,12 +166,23 @@ jobs:
             tests/e2e/test_provider_ledger_lifetime.py \
             tests/e2e/test_provider_transport_boundaries.py \
             tests/e2e/test_provider_transport_contract.py \
+            tests/e2e/test_res14_http_response_framing.py \
+            tests/e2e/test_res14_direct_profile_validation.py \
             tests/e2e/test_res14_active_provider_reservation.py \
             tests/e2e/test_res14_llm_response_admission.py \
             tests/e2e/test_res14_profile_admission.py \
             tests/e2e/test_res14_profile_publication.py \
             tests/e2e/test_res14_provider_composition.py \
+            tests/assistant/test_res06_local_envelope_budget.py \
             2>&1 | tee res14-source-results/provider-regression.txt
+      - name: Explicit numeric loopback fixtures for local planning only
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/assistant/test_res06_local_wire_budget.py \
+            tests/assistant/test_res06_local_budget_review_handoff.py \
+            2>&1 | tee res14-source-results/local-loopback-regression.txt
       - name: Native Linux kernel network-deny admission and offline recovery
         if: ${{ !cancelled() }}
         run: |
