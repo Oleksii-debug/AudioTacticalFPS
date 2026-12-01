@@ -114,10 +114,14 @@ def test_checksum_rejects_same_size_mutation_during_read(tmp_path):
     source = tmp_path / 'input'
     source.write_bytes(b'old input')
     changed = False
+    checks = 0
 
     def mutate():
-        nonlocal changed
-        if not changed:
+        nonlocal changed, checks
+        checks += 1
+        # The first cancellation check precedes opening the immutable reader.
+        # Mutate only after the native read handle is retained.
+        if checks == 2:
             changed = True
             source.write_bytes(b'new input')
         return False
@@ -269,9 +273,10 @@ def test_riff_size_must_describe_complete_container(tmp_path):
         wav_info(path)
 
 
-def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatch):
+@pytest.mark.parametrize('initial_size', [2, 127, 128])
+def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatch, initial_size):
     path = tmp_path / 'checkpoint.json'
-    path.write_bytes(b'{}')
+    path.write_bytes(b'{}' + b' ' * (initial_size - 2))
     original = jobs._open_json_file
     observed = []
 
@@ -290,9 +295,10 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
             yield Reader()
 
     monkeypatch.setattr(jobs, '_open_json_file', growing_reader)
-    with pytest.raises(ValueError, match='too large'):
+    expected = 'too large' if initial_size == 128 else 'changed in place'
+    with pytest.raises(ValueError, match=expected):
         jobs.read_json(path, limit=128)
-    assert observed == [129]
+    assert observed == [initial_size + 1]
 
 
 def test_stable_file_with_different_creation_and_write_times_is_readable(tmp_path):
