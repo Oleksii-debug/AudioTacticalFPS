@@ -129,9 +129,14 @@ def test_real_large_metadata_continues_across_pages(tmp_path,codec):
     ffmpeg=shutil.which('ffmpeg')
     if not ffmpeg: pytest.skip('local FFmpeg unavailable')
     path=tmp_path/'large.ogg'
+    # Use an input file rather than an argument larger than the Windows
+    # CreateProcess command-line limit.
+    metadata=tmp_path/'metadata.txt'
+    metadata.write_text(';FFMETADATA1\ncomment='+'x'*70000+'\n',encoding='utf-8')
     subprocess.run([ffmpeg,'-v','error','-f','lavfi','-i',
-        'sine=frequency=440:sample_rate=48000:duration=1','-metadata',
-        'comment='+'x'*70000,'-c:a',codec,str(path)],check=True,capture_output=True)
+        'sine=frequency=440:sample_rate=48000:duration=1',
+        '-f','ffmetadata','-i',str(metadata),'-map','0:a','-map_metadata','1',
+        '-c:a',codec,str(path)],check=True,capture_output=True)
     raw=path.read_bytes()
     validate(tmp_path,raw)
     blocks=list(pages(raw)); i=next(i for i,p in enumerate(blocks) if p[5]&1)
