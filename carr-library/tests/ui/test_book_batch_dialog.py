@@ -127,7 +127,7 @@ def test_failed_submission_resets_busy_and_complete_result_survives_stop():
         view.begin('work', lambda: None, lambda result: None)
     assert not view.busy
     captured, completed = [], []
-    view.frame.run_job = lambda label, work, done, failed: captured.append(done)
+    view.frame.run_job = lambda label, work, done, failed: (captured.append(done), True)[1]
     view.begin('published', lambda: None, completed.append, accept_after_stop=True)
     view.cancel.set()
     captured.pop()({'status': 'complete', 'destination': 'accepted'})

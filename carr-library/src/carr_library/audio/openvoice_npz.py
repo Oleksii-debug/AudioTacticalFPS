@@ -78,6 +78,12 @@ def check_embedding(path, expected_sha256, *, cancelled=lambda: False):
                 raise ValueError('The selected OpenVoice embedding changed before admission.')
             _stop(cancelled)
             stream.seek(0)
+            # NumPy dispatches NPZ by its leading ZIP magic, whereas ZipFile
+            # also accepts arbitrary prepended data (e.g. self-extracting ZIPs).
+            # Do not admit an archive that the pinned np.load route cannot open.
+            if stream.read(4) not in (b'PK\x03\x04', b'PK\x05\x06'):
+                raise ValueError(_ERROR)
+            stream.seek(0)
             with ZipFile(stream) as archive:
                 if {"version", "speaker"} & set(archive.namelist()):
                     raise ValueError(_ERROR)
