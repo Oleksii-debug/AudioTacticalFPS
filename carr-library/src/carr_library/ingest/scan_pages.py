@@ -23,6 +23,10 @@ MAX_CURSOR_BYTES = 256 * 1024
 MAX_METADATA_BYTES = 8 * 1024 * 1024
 
 
+class _AssetLookupError(ValueError):
+    """A failed authorized catalog lookup invalidates the entire scan page."""
+
+
 @dataclass(frozen=True)
 class ScanPage:
     rows: tuple
@@ -245,9 +249,14 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             digest = manifest['sha256']
             found = digest in existing
             if not found and existing_contains is not None:
-                found = existing_contains(digest)
+                try:
+                    found = existing_contains(digest)
+                except (InterruptedError, TimeoutError):
+                    raise
+                except (ValueError, OSError):
+                    raise _AssetLookupError('The authorized existing-asset lookup failed; retry the unchanged scan page.') from None
                 if type(found) is not bool:
-                    raise ValueError('The authorized existing-asset lookup must return a boolean.')
+                    raise _AssetLookupError('The authorized existing-asset lookup must return a boolean.')
             check()
             if found:
                 row = base._row(path, root, 'duplicate',
@@ -259,7 +268,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                 digests[digest] = str(path)
                 row = base._row(path, root, 'queued', 'Ready to import.', manifest)
             append(row)
-        except (InterruptedError, TimeoutError):
+        except (InterruptedError, TimeoutError, _AssetLookupError):
             raise
         except (ValueError, OSError) as exc:
             reject(path, root, str(exc))
@@ -283,7 +292,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                     file(root, root, info)
                     index += 1
                     continue
-            except (InterruptedError, TimeoutError):
+            except (InterruptedError, TimeoutError, _AssetLookupError):
                 raise
             except (OSError, ValueError) as exc:
                 entries += 1
@@ -329,7 +338,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                     continue
             else:
                 file(path, root, info)
-        except (InterruptedError, TimeoutError):
+        except (InterruptedError, TimeoutError, _AssetLookupError):
             raise
         except (OSError, ValueError) as exc:
             reject(path, root, str(exc))
@@ -367,6 +376,19 @@ def successor_id(parent_id, cursor):
     return sha256(_canonical(['carr-import-scan-successor/1', parent_id, cursor])).hexdigest()[:32]
 
 
+def _cursor_position(state):
+    """Compare traversal positions, not serialized cursor bytes or file stamps.
+
+    At equal parent names an active child precedes the completed parent entry.
+    An unstarted root (empty stack) precedes any position within that root.
+    """
+    stack = state['stack']
+    return (state['root'], tuple(
+        ((frame['after'] is not None, *base._key(frame['after'] or '')),
+         index == len(stack) - 1)
+        for index, frame in enumerate(stack)))
+
+
 def validate_batch_scan(value, *, batch_id, recursive):
     """Validate exact archived metadata without opening any selected root."""
     if type(value) is not dict or set(value) != _SCAN_KEYS or value['schema'] != BATCH_SCAN_SCHEMA:
@@ -389,11 +411,11 @@ def validate_batch_scan(value, *, batch_id, recursive):
                           ('rejected_entries', value['entry_budget'])):
         if type(value[name]) is not int or not 0 <= value[name] <= maximum:
             raise ValueError('Invalid saved import scan counters.')
-    if value['examined_files'] > value['scanned_entries']:
+    if max(value['examined_files'], value['rejected_entries']) > value['scanned_entries']:
         raise ValueError('Saved import scan counters disagree.')
     binding = selection_binding(roots, recursive)
-    for name in ('input_cursor', 'next_cursor'):
-        validate_cursor(value[name], root_count=len(roots), binding=binding)
+    input_state, next_state = (validate_cursor(value[name], root_count=len(roots), binding=binding)
+                               for name in ('input_cursor', 'next_cursor'))
     previous = value['previous_batch']
     if previous is None:
         if value['page'] != 1 or value['input_cursor'] is not None:
@@ -406,7 +428,8 @@ def validate_batch_scan(value, *, batch_id, recursive):
     if (value['next_batch'] is not None and
             (value['next_cursor'] is None or value['next_batch'] != successor_id(batch_id, value['next_cursor']))):
         raise ValueError('Saved scan continuation refers to a different successor.')
-    if value['input_cursor'] is not None and value['input_cursor'] == value['next_cursor']:
+    if (input_state is not None and next_state is not None
+            and _cursor_position(next_state) <= _cursor_position(input_state)):
         raise ValueError('Saved import scan did not make forward progress.')
     return value
 
