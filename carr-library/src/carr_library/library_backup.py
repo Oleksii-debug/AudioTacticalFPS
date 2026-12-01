@@ -979,9 +979,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                                       + sum(identity[4] for identity in inventory.values()) + 128 * 1024**2)
                     if shutil.disk_usage(destination.parent).free < required_space:
                         raise RestoreError('Not enough free disk space for the selected complete-backup profile.')
-                    storage.backup(snapshot, cancelled=cancelled, maximum_bytes=limits['database'])
-                else:
-                    storage.backup(snapshot)
+                storage.backup(snapshot, cancelled=cancelled, maximum_bytes=limits['database'])
             size = _plain(snapshot).st_size
             if not 0 < size <= limits['database']:
                 raise RestoreError('database exceeds backup size limit')
