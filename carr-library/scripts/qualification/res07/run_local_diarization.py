@@ -52,7 +52,7 @@ def _ordinary(path, *, directory=False):
     return info
 
 
-def verify_pack(pack, manifest, expected_sha, *, cancelled=lambda: False):
+def verify_pack(pack, manifest, expected_sha, *, cancelled=lambda: False, snapshot=None):
     pack, manifest = Path(pack).absolute(), Path(manifest).absolute()
     _ordinary(pack, directory=True)
     _ordinary(manifest)
@@ -69,6 +69,11 @@ def verify_pack(pack, manifest, expected_sha, *, cancelled=lambda: False):
             or type(meta['files']) is not dict or set(meta['files']) != ASSETS
             or any(type(v) is not str or DIGEST.fullmatch(v) is None for v in meta['files'].values())):
         raise ValueError('Expected the exact reviewed Community-1 asset inventory.')
+    if snapshot is not None:
+        snapshot = Path(snapshot).absolute()
+        if snapshot.is_relative_to(pack):
+            raise ValueError('Private model staging must be outside the supplied pack.')
+        snapshot.mkdir(mode=0o700)
     config = None
     for name in sorted(ASSETS):
         check(cancelled)
@@ -76,12 +81,20 @@ def verify_pack(pack, manifest, expected_sha, *, cancelled=lambda: False):
         _ordinary(path.parent, directory=True)
         if _ordinary(path).st_size == 0:
             raise ValueError('Empty model asset: ' + name)
-        with path.open('rb') as stream:
-            if stream.read(80).startswith(b'version https://git-lfs.github.com/spec/v1'):
-                raise ValueError('Git LFS pointer is not a local model asset: ' + name)
         is_config = name == 'config.yaml'
-        actual, data = read_bound(path, 65536 if is_config else 2 * 1024**3,
-                                  cancelled, retain=is_config)
+        options = dict(retain=is_config, prefix_bytes=80)
+        limit = 65536 if is_config else 2 * 1024**3
+        if snapshot is None:
+            actual, data = read_bound(path, limit, cancelled, **options)
+        else:
+            target = snapshot / name
+            target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with target.open('xb') as sink:
+                actual, data = read_bound(path, limit, cancelled, copy_to=sink, **options)
+        # Inspect the prefix from the exact same descriptor and byte stream
+        # as the digest, never an unbound second open of the model path.
+        if not data or data.startswith(b'version https://git-lfs.github.com/spec/v1'):
+            raise ValueError('Empty or Git LFS pointer model asset: ' + name)
         if actual != meta['files'][name]:
             raise ValueError('Model asset SHA-256 mismatch: ' + name)
         if is_config:
@@ -245,17 +258,25 @@ def run(media, pack, manifest, output, *, manifest_sha, media_sha, duration_ms,
     parent_identity = (parent.st_dev, parent.st_ino)
     if output.exists() or output.is_symlink():
         raise FileExistsError('Choose a new RTTM output path.')
-    pack, meta, config = verify_pack(pack, manifest, manifest_sha, cancelled=cancelled)
+    pack = Path(pack).absolute()
     if output.is_relative_to(pack):
         raise ValueError('Do not write qualification outputs into the reviewed model pack.')
-    config = local_configuration(_parse_yaml(config), pack)
     pcm = pcm_bytes(media, media_sha, duration_ms, cancelled=cancelled)
-    started = monotonic()
     with TemporaryDirectory(prefix='res07-diarization-') as directory:
         stage = Path(directory)
+        snapshot = stage / 'model'
+        pack, meta, config = verify_pack(pack, manifest, manifest_sha,
+                                         cancelled=cancelled, snapshot=snapshot)
+        config = local_configuration(_parse_yaml(config), snapshot)
+        started = monotonic()
         annotation, runtime = _infer(config, pcm, stage / 'cache', cancelled)
         elapsed = monotonic() - started
         data = rttm_bytes(annotation, duration_ms, cancelled=cancelled)
+        # Check the consumed private snapshot too, not only the source pack.
+        _, reviewed_snapshot, _ = verify_pack(snapshot, manifest, manifest_sha,
+                                              cancelled=cancelled)
+        if reviewed_snapshot != meta:
+            raise ValueError('Private model snapshot changed during inference.')
     digest = sha256(data).hexdigest()
 
     def require_parent():
