@@ -215,3 +215,48 @@ def test_separate_provenance_groups_are_not_certification(tmp_path, cases):
     assert report['by_hypothesis_origin']['synthetic_control']['wer']['cases_measured'] == 3
     assert report['provenance'] == 'DECLARED_NOT_AUTHENTICATED'
     assert report['inference'] == 'NOT_RUN'
+
+
+def test_cancellation_at_final_pool_is_not_success(tmp_path,cases,monkeypatch):
+    real = batch._pool
+    calls = 0
+    def pool(rows):
+        nonlocal calls
+        calls += 1
+        return real(rows)
+    monkeypatch.setattr(batch,'_pool',pool)
+    path = manifest(tmp_path,cases)
+    run(path)
+    final_call, calls = calls, 0
+    with pytest.raises(InterruptedError):
+        run(path,cancelled=lambda:calls >= final_call)
+
+
+def test_mutation_during_aggregation_cannot_return_success(tmp_path,cases,monkeypatch):
+    real = batch._pool
+    def pool(rows):
+        result = real(rows)
+        path = tmp_path / cases[0]['hypothesis']['path']
+        path.write_bytes(path.read_bytes()+b' ')
+        return result
+    monkeypatch.setattr(batch,'_pool',pool)
+    with pytest.raises(ValueError,match='changed'):
+        run(manifest(tmp_path,cases))
+
+
+def test_repeated_inputs_are_explicitly_counted(tmp_path,cases):
+    duplicate = dict(cases[0],id='duplicate',mode='auto')
+    report = run(manifest(tmp_path,[cases[0],duplicate,cases[1]]))
+    assert report['input_reuse'] == dict(cases=3,unique_media_digests=1,
+        unique_observation_triples=2,repeated_observation_cases=1)
+    assert report['overall']['wer']['cases_measured']==3
+    assert report['independent_runs']=='NOT_VERIFIED'
+
+
+def test_processing_budget_counts_repeated_inputs(tmp_path,cases,monkeypatch):
+    repeated = dict(cases[0],id='repeat')
+    size = sum((tmp_path/item['path']).stat().st_size for key,item in cases[0].items() if key in batch.INPUTS)
+    monkeypatch.setattr(batch,'MAX_TOTAL_CASE_BYTES',size,raising=False)
+    monkeypatch.setattr(batch,'score_pcm',lambda *a,**kw:pytest.fail('Oversize repeated workload reached scorer'))
+    with pytest.raises(ValueError,match='processing byte budget'):
+        run(manifest(tmp_path,[cases[0],repeated]))
