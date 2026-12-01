@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `01787d3046879ba43fe023d25d5db3e002676d06` (окрема гілка RES-15, не HEAD PR #251). Свіжий HEAD #251 наприкінці звірення: `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `496250e46477a33db8cb7005e8067d1a0b5ff765` (окрема гілка RES-15, не HEAD PR #251). Свіжий HEAD #251 наприкінці звірення: `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -11,6 +11,74 @@ PR чи історичний лог не переносить PASS на інши
 
 
 
+
+## Цикл 2026-12-01 — фактичний результат CI та наступна OCR-конвергенція
+
+Робочий HEAD перевірено: `72e6a5c066e3ed791d8d97134aefd65510379d12`; #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`; #758 `3f1f18fd33635466b1ee349ac1c37318e5bfb794`. Новий source `bf345714a29481c4a4f11fa09ab522deef025bed` — окрема гілка від #758, нащадок робочого HEAD. #99 merged; #152/#173/#199–202 open. Не перезаписувати їх широкими змінами.
+
+[CI 46705387710](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46705387710), job 142849970435, diagnostic 204a0ec769f7d6e7040d0374e126f191337bfedd, exact product source 01787d3046879ba43fe023d25d5db3e002676d06: 30 завершених suite receipts, 2431 offline PASS, 628 loopback PASS; разом 3059 passed, 0 failed, 2 skipped (subtests не додано). Job FAILURE: gate відхилив два пропуски OCR inventory, хоча pytest exit 0. Пропущено test_real_local_tesseract_inventory та test_real_isolated_three_model_inventory. 16/17 offline suite PASS, 13/13 loopback suite PASS. Успішно 30/30 production після #716; попередні три провали FFmpeg не повторились на цьому source. G1 synthetic academic/research 6+4+5 PASS; audio CLI 6 PASS, real Studio 4 PASS, production 30 PASS. Не переносити ці результати на новий SHA. Full 975-file matrix, реальне клонування, слухова оцінка, Windows/NVDA, підпис і відкат NOT_RUN. OCR 28/30 native exact з попереднього циклу залишається окремим доказом.
+
+```text
+PASS: tests/research/test_res11_bibtex_depth.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0
+PASS: tests/storage/test_res12_finite_recovery_json.py: junit_passed=432, failed=0, skipped=0, pytest_exit=0
+FAIL: tests/extract/test_ocr_preset_boundaries.py: junit_passed=256, failed=0, skipped=2, pytest_exit=0
+PASS: tests/storage/test_res12_legacy_open.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0
+PASS: tests/storage/test_incremental_backup.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0
+PASS: tests/packaging/test_ci_check.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0
+PASS: tests/reader/test_res02_reading_state_cancel.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res04_consolidation_settlement.py: junit_passed=364, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res04_pcm_partitions.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0
+PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res03_subtitle_timing.py: junit_passed=1013, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_academic_workflow.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_academic_workflows.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_research_workflows.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_audio_cli.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res04_silent_sidechain_master_matrix.py: junit_passed=126, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_production.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_local_budget_review_handoff.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_durable_review_handoff.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_local_wire_budget.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_proposal_authority.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_music_profile_admission.py: junit_passed=153, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_real_loopback_review.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_review_voice_loopback.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_script_disk_budget.py: junit_passed=276, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res09_gateway_loopback.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res09_runtime_probe_wire.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_real_studio_production.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0
+PASS: tests/loopback/test_local_planning.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0
+```
+
+Композиція на новому source:
+- #746 delta 6ffefb98e44f9426e90861c7659638271bd1b39c → 4a2c5deccf4c23ef2d527efdfdd67626ff7fce1e: один test blob, попередній 4baae25b39412fd87a9a826d5a1f88ea2338ae5a ідентичний target; новий 1131d7f93f2ca481d04a798da4a6acf365f1798a, +68 lines, 25 тестових сценаріїв public preset roundtrip та contention. NOT_RUN на новому source.
+- #772 donor 1ef6b8b65965f864a8396479b596f307fc1367de: runtime preimage f64119eafb56e585a4391ceb88190633eeccbcde ідентичний target, exact after fe3b0bccea8f35ec332b4601e6fc954fa1855d48. Дві стрічки preserve InterruptedError/TimeoutError перед OSError sanitization; test c1360c6db00ac29c15466222bbe1ff0a33b7c3f3 був відсутній, точний blob підтверджено. Donor повідомляє 104 component PASS (32 baseline FAIL); не є незалежним тестом цього циклу. Новий assembled pytest NOT_RUN.
+- Compare #758 → new source: 3 product paths (2 modified, 1 added), 0 deleted, 0 outside. Змінювати лише окрему diagnostic branch для підготовки Tesseract + eng/ukr/slk; не послаблювати правило відсутності SKIP, не називати distro models pinned qualification.
+
+Всі 18 final gates OPEN. Заявлені й виконані мовні можливості не змінено. Незакрита дія: перевірити обидві OCR suites на новому source із локально доступним Tesseract/моделями, повний integrated suite та попередній MP3 gapless blocker. Нативний Windows/NVDA, реальні голосові моделі, підпис/відкат — окреме приймання.
+
+### Продовження цього циклу: незалежне фізичне приймання та узгодження ще п'яти кандидатів
+
+Фінальний source цього циклу `496250e46477a33db8cb7005e8067d1a0b5ff765` на гілці `resonance/res15-ocr-ci-evidence-3f1f18f`; PR [#778](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/778). Загалом сім компонентних дельт: #746, #772, #737, #763, #740, #720, #698. Compare від #758: 18 paths включно з матрицею, 7 new test paths, 11 modified (разом з матрицею), 0 deleted, 0 outside carr-library. Для п'яти наступних комітів повний recursive tree перевірено перед публікацією: лише заплановані path/blob/mode зміни, без перезапису сторонніх файлів.
+
+| Донор | Доказ композиції / незакрите виконання |
+|---|---|
+| #737 c17a91ab64a4df3f316166bb3d94136a498997c2 | Exact source preimage 0c956bd55870a5c4ae5684e47509c60c2c7811c4 → 7e9111a7b8981b86a24af819073069cca9d8cf57; test 73a9329b1a818ef0d7d6260aa68f2164ebe07d3b; local 15 PASS, baseline 8 FAIL/7 PASS. |
+| #763 250fac8a542f451a7d89347b538ce30f9b67a560 | Точний preimage validate_fragments 4396 chars збігається; замінено лише цю функцію (4914 chars), збережено решту файлу. Assembled blob 18623132ff96b5d3cf871749a76116557cadd1a1, test d0ea66c9e8f29f7f49aa93044fc97ce16a986a2e. Перевірка повної інертної селекції до I/O, фіксовані offsets; source composed, донор 18 PASS, не наш новий тест. |
+| #740 61f9554517425c7ae94b5c1cbce157c510f4e633 | Єдиний context replacement, preserve EpubError/InterruptedError/TimeoutError, assembled 187cd1aff490215e2fb54fed688e4caca82ee400, test 163f12c4eb9d4591439bad4afa6b58f3e76b2fd1; donor 1072 PASS not transferred. |
+| #720 f4bd1eeef4c426b4e1efb43ef4ad5343507d6930 | Чотири точні context replacements, кожен відтворює donor from base і застосований рівно один раз у target. epub_metadata f006f38332eac1544345f0e384d684c0f0ea5257; metadata_preview 300732fcc195d6a30dcc1c190eea3b5cc2eb2542; office_archive 0985601eacee5c16377bf0f92cf2cc3a29573cb5; batch_scan fdcccfcf0947d1907dbd29a8c44d50ce44c9d95c. Two exact test blobs 9379538eaf5789aee7ee54bb26e5cd5cf55adf4d and 17cbf331305cb1259e8c51e3d31ba94ac12c7158. |
+| #698 f1a36ba003f27f678e94bb4a57e592816dbcbd47 | PDFium security handler guard before rasterization, preserves prior #666 cancellation. Exact assembled blob 0a0120f88775a4262e1d9cbaa0af3f4a4f0b0263 (matches reviewed donor's assembled identity), test 0312542e4045d0ce46df1e85112ed585716c1a33. Local physical PDF matrix below. |
+
+**Незалежні локальні перевірки цього циклу: 561 PASS (18+15+528).**
+- OCR inventory: Linux Tesseract 5.5.0, 161 advertised model entries (not 161 qualified languages). Exact ocr_languages.py blob 9d2577bd48bd07fd5c8b320ffc289ea1d88882f6 unchanged from bf345714; excerpt length/FNV1a32 error class 110/601f9035, valid_model_code 391/719b8eaf, parse_language_report 2198/2c82716f. 1 real full inventory, 7 isolated nonempty subsets of eng/ukr/slk (both relative and absolute model roots), 10 adversarial report mutations. 18 PASS. Local model hashes eng 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2, ukr d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b, slk fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5. This is native inventory/contract evidence, not OCR text accuracy or full suite.
+- Catalog reports: 15/15 after, baseline 8 FAIL/7 PASS, real SQLite synthetic workspace tables. Exact test Git blob verified. Exact _WHITESPACE, _SCOPE/_STATES, _Budget excerpt length/FNV1a32 before 154/4fe67c2d,2602/bfea5e96,1263/2658fdb1; after 154/4fe67c2d,2611/e972c776,1260/10cd5db7. Leading NUL no longer hides nonblank pages; huge timeout rejected and falsey callback preserved. Full DB route separate.
+- PDFium policy: 528/528 independent cases, 132 distinct real two-page PDFs (264 physical pages); 3 synthetic content kinds × 4 rotations × (plain + 5 encryption algorithms with empty or nonempty user password) × 2 pages × 2 renderer entry paths. Exact renderer excerpt before 1377/a2fb16b4, after 1709/bc433d97. Baseline accepts encrypted page in 360 cases (empty-password byte/held and nonempty-password held), new guard rejects all; 48 plain page/entry fingerprints unchanged, 120 password-required byte-path native rejections unchanged. All original SHA-256 unchanged. Native versions pypdf 5.9.0, pypdfium2 5.8.0/PDFium 149.0.7825.0, cryptography 46.0.4, ReportLab 4.4.9. Not full attestor, actual independent reviewer, pinned distribution, or OCR accuracy evidence.
+- Local reproduction: `cd /mnt/data/res15-ocr-inventory-evidence && sh reproduce.sh`; `cd /mnt/data/res15-catalog-report-evidence && sh reproduce.sh --baseline`; `cd /mnt/data/res15-pdf-policy-evidence && sh reproduce.sh`. Archive `/mnt/data/res15-dec01-convergence-evidence.zip` with source fragments, tests, receipts, hashes. These are excerpt-level tests, no full checkout.
+
+**Additional actual donor CI:** [46693894101](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46693894101), diagnostic b6248a85252414e3b53996d147e65b1fe2cf6f3e, job 142808457392 SUCCESS. Verified logs: 151 PASS across 8 worker/publication/batch/format/receipt/crash suites + 1413 PASS across 4 cancellation/catalog/encrypted PDF suites = 1564 PASS, 0 FAIL, 0 SKIP. This diagnostic composes #720/#698 on prior #251 snapshot; do not transfer to source 496250e46477a33db8cb7005e8067d1a0b5ff765.
+
+**New diagnostics:** [46718038591](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46718038591), diagnostic b38236a3d39c9e2ff985f5dc9f1d4d4020fa2596 checks frozen bf345714 OCR source, Tesseract eng/ukr/slk installed as test deps, no relaxed skip rule, status in_progress / pending. First attempt 46717995283 failed diagnostic workflow, not product acceptance. [46719592666](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46719592666), diagnostic 65612f6ce7aaaed5870f718e753e2790e4cc2ff9 checks exact product tree of 496250e46477a33db8cb7005e8067d1a0b5ff765, 22 file suites incl. two synthetic routes, real OCR inventory, cancellation, encrypted PDF, reader and catalog. Status in_progress / pending. No new whole-source PASS until actual logs. Current full 975+ file suite NOT_RUN, all 18 final gates OPEN, previous MP3 gapless defect OPEN, 135-language modality matrix unchanged. Windows/NVDA, voice inference/listening, signature/rollback NOT_RUN. No final app build/install, canonical merge, private recording or paid API.
 
 ## Цикл 2026-12-01 — узгодження локальної студії, відновлення, OCR і BibTeX
 
