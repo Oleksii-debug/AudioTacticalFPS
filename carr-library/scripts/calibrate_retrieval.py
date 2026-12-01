@@ -51,8 +51,8 @@ def retains_quality(candidate, baseline):
     return True
 
 
-def select(results):
-    baseline = results[BASELINE]
+def select(results, baseline_threshold=BASELINE):
+    baseline = results[baseline_threshold]
     if quality(baseline)['overall']['recall'] <= 0:
         raise ValueError('Baseline did not retrieve any gold-relevant documents.')
     eligible = [t for t, r in results.items() if retains_quality(r, baseline)]
