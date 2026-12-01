@@ -29,6 +29,9 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 # a mixing algorithm changes, without invalidating expensive speech/music cues.
 MIX_REVISION = 2
 
+# Completed M4A/M4B exports only; reusable PCM chunks keep their identities.
+AAC_MOV_TIMING_REVISION = 1
+
 
 @dataclass(frozen=True)
 class WaveInfo:
@@ -521,7 +524,7 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
 def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda: False):
     source, output = Path(source).absolute(), _destination(output)
     identities = [(source, file_identity(regular_file(source)))]
-    wav_info(source)
+    info = wav_info(source)
     if format not in FORMATS or format == 'wav':
         raise ValueError('Choose a supported compressed audio format.')
     codecs = {'flac': ('flac', 'flac'), 'mp3': ('libmp3lame', 'mp3'),
@@ -536,6 +539,9 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda
     args += ['-map', '0:a:0', '-c:a', codec]
     if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
         args += ['-b:a', '192k']
+    if format in ('m4a', 'm4b') and info.rate in SAMPLE_RATES:
+        # Preserve AAC edit-list and chapter times in source sample units.
+        args += ['-movie_timescale', str(info.rate)]
     if format == 'wma':
         # WMAv2 cannot encode above 48 kHz; make its rate explicit at every
         # accepted project rate instead of relying on encoder negotiation.
