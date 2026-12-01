@@ -1162,17 +1162,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 publish_tree(stage / PENDING, destination / PENDING, cancelled=cancelled)
                 # The pending tree has a typed, independent byte inventory.
                 # Check the final on-disk files before exposing the outer manifest.
-                from .pending_backup import _component_inventory, _entry as pending_entry
-                pending_root = destination / PENDING
-                actual_names = _component_inventory(pending_root, cancelled=cancelled)
-                if set(actual_names) != {item['filename'] for item in pending['files']}:
-                    raise RestoreError('Published pending import inventory mismatch')
-                for item in pending['files']:
-                    _check_backup_stop(cancelled)
-                    if pending_entry(pending_root / item['filename'], item['filename'], cancelled) != item:
-                        raise RestoreError('Published pending import digest mismatch')
-                if _component_inventory(pending_root, cancelled=cancelled) != actual_names:
-                    raise RestoreError('Published pending import changed during verification')
+                from .pending_backup import verify_published_pending
+                verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
             _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
@@ -1648,11 +1639,11 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         stage = Path(tmp)
         entries, sidecars, output_directories = _verify_contents(source, stage, manifest,
             copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
-        pending = {'assets': [], 'paths': []}
+        pending = {'assets': [], 'paths': [], 'publication_files': []}
         if manifest.get('pending') is not None:
             from .pending_backup import restore_pending
             pending = restore_pending(source / PENDING, stage, pending_destination, manifest['pending'],
-                                      cancelled=cancelled)
+                                      cancelled=cancelled, include_publication_files=True)
         snapshot = stage / DATABASE
         _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
         # Reserve the final name with its incomplete marker already durable.
@@ -1688,6 +1679,10 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
                 publish_tree(stage / name, destination / name, cancelled=cancelled)
             else:
                 file_jobs.publish_noreplace(stage / name, destination / name, cancelled=cancelled)
+        if manifest.get('pending') is not None:
+            from .pending_backup import verify_published_pending
+            verify_published_pending(destination, pending['publication_files'],
+                                     restored_paths=pending['paths'], cancelled=cancelled)
         _sync_directory(destination / ORIGINALS)
         _sync_directory(destination)
     # Keep the incomplete marker until the final cancellation boundary.
