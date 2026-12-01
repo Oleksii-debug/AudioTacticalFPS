@@ -76,3 +76,22 @@ def test_generated_music_fades_requires_explicit_boolean(tmp_path):
 @pytest.mark.parametrize('enabled,expected', [(False, {}), (True, {'positioned_music_mix_revision': 1})])
 def test_positioned_music_cache_identity(enabled, expected):
     assert positioned_music_mix_identity(enabled) == expected
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('frames', [1, 2, 3, 7, 257, 1023, 1024, 1025])
+def test_very_short_generated_bed_envelope_matches_clip_free_path(tmp_path, rate, channels, frames):
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Local FFmpeg is unavailable')
+    core = _write(tmp_path/'core.wav', rate, frames, (0, 0))
+    music = _write(tmp_path/'music.wav', rate, frames,
+                   (6000,) if channels == 1 else (6000, -6000))
+    silent = _write(tmp_path/'silent.wav', rate, 1, (0, 0))
+    original = [sha256(p.read_bytes()).digest() for p in (core, music, silent)]
+    plain = _read(mix_scene(core, music, tmp_path/'plain.wav', ffmpeg=binary, music_gain=.5), rate, frames)
+    positioned = _read(mix_tracks(core, [(silent, frames//2, 'sfx')], tmp_path/'positioned.wav',
+                       ffmpeg=binary, music=music, music_gain=.5, fade_music=True), rate, frames)
+    assert max(abs(a-b) for a,b in zip(plain, positioned)) <= 1
+    assert [sha256(p.read_bytes()).digest() for p in (core, music, silent)] == original
