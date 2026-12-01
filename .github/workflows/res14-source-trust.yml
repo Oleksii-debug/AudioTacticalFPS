@@ -89,6 +89,73 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 1 tests/security/test_installation.py tests/security/test_res14_stage_recovery.py tests/security/test_res14_update_commit_authority.py tests/security/test_managed_installation.py tests/security/test_managed_registration.py 2>&1 | tee res14-source-results/recovery-contracts.txt
+      - name: Remaining portable security source suites
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/security/test_anchor_locking.py \
+            tests/security/test_anchor_rotation_monotonicity.py \
+            tests/security/test_canonical_boundary.py \
+            tests/security/test_controller.py \
+            tests/security/test_entitlements.py \
+            tests/security/test_idle_renewal.py \
+            tests/security/test_offline_update_boundaries.py \
+            tests/security/test_publication_integrity.py \
+            tests/security/test_refresh.py \
+            tests/security/test_renewal_admission_retry_regression.py \
+            tests/security/test_res14_cached_metadata_limits.py \
+            tests/security/test_res14_download_identity.py \
+            tests/security/test_res14_refresh_admission.py \
+            tests/security/test_res14_refresh_exclusion.py \
+            tests/security/test_res14_registration_preflight.py \
+            tests/security/test_res14_signed_refresh_composition.py \
+            tests/security/test_res14_signed_state_publication.py \
+            tests/security/test_res14_snapshot_read.py \
+            tests/security/test_res14_trust_files.py \
+            tests/security/test_trust_file_boundaries.py \
+            2>&1 | tee res14-source-results/security-regression.txt
+      - name: Synthetic distribution and license evidence
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/packaging/test_res14_activation_admission.py \
+            tests/packaging/test_res14_bundle_publication.py \
+            tests/packaging/test_res14_delivery_publication.py \
+            tests/packaging/test_res14_final_bundle_admission.py \
+            tests/packaging/test_res14_installer_authority.py \
+            tests/packaging/test_res14_model_seal.py \
+            tests/packaging/test_res14_native_authority.py \
+            tests/packaging/test_res14_native_preparation.py \
+            tests/packaging/test_res14_native_publication.py \
+            tests/packaging/test_res14_notice_admission.py \
+            tests/packaging/test_res14_offline_install_plan.py \
+            tests/packaging/test_res14_sbom_validation.py \
+            tests/packaging/test_res14_staged_wheel_runtime.py \
+            tests/packaging/test_res14_update_target_admission.py \
+            tests/packaging/test_res14_wheel_admission.py \
+            2>&1 | tee res14-source-results/packaging-regression.txt
+      - name: Provider consent, reservations, profiles and offline data
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/e2e/test_data_directory_containment.py \
+            tests/e2e/test_google_translation_gateway.py \
+            tests/e2e/test_google_translation_v3.py \
+            tests/e2e/test_offline_startup.py \
+            tests/e2e/test_provider_budget_transitions.py \
+            tests/e2e/test_provider_gateway.py \
+            tests/e2e/test_provider_ledger_lifetime.py \
+            tests/e2e/test_provider_transport_boundaries.py \
+            tests/e2e/test_provider_transport_contract.py \
+            tests/e2e/test_res14_active_provider_reservation.py \
+            tests/e2e/test_res14_llm_response_admission.py \
+            tests/e2e/test_res14_profile_admission.py \
+            tests/e2e/test_res14_profile_publication.py \
+            tests/e2e/test_res14_provider_composition.py \
+            2>&1 | tee res14-source-results/provider-regression.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
