@@ -433,11 +433,13 @@ def _chapter(archive, path, budget, warnings):
             warnings.add('revision_markup_not_rendered')
         if tag == 'noscript':
             warnings.add('noscript_fallback_included')
-        if tag in ('link', 'meta', 'source', 'col'):
+        if tag in ('link', 'meta', 'source', 'col', 'hr', 'wbr'):
             if node.text and node.text.strip() or len(node):
                 raise EpubError('EPUB void content contains unexpected text.')
             if tag == 'link':
                 warnings.add('styles_not_rendered')
+            if tag == 'hr':
+                output.line()
             remember(node)
             return
         if tag == 'img':
