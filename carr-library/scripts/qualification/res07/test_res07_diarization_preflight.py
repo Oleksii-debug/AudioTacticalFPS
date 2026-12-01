@@ -102,3 +102,36 @@ def test_live_local_name_lookup_denied(expression):
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (script_dir, src_dir))))
     result = subprocess.run([sys.executable, '-B', '-c', source], capture_output=True, timeout=10, env=env)
     assert result.returncode == 0, result.stderr.decode(errors='replace')
+
+
+def test_system_temp_root_is_canonicalized_before_creation(fixture, monkeypatch, tmp_path):
+    root = tmp_path / 'system-temp'
+    (root / 'nested').mkdir(parents=True)
+    alias = root / 'nested' / '..'
+    assert alias != root.resolve(strict=True)
+    monkeypatch.setattr(runner, 'gettempdir', lambda: str(alias), raising=False)
+    real_temp = runner.TemporaryDirectory
+    created = []
+
+    def allocate(*args, **kwargs):
+        if kwargs.get('prefix') == 'res07-diarization-':
+            assert kwargs.get('dir') == root.resolve(strict=True)
+            created.append(True)
+        return real_temp(*args, **kwargs)
+
+    monkeypatch.setattr(runner, 'TemporaryDirectory', allocate)
+    monkeypatch.setattr(runner, '_infer', lambda *args: (annotation([(0, 1, 'A')]), {'synthetic': True}))
+    run(fixture, trust_reviewed_checkpoints=True)
+    assert created and fixture.output.is_file()
+    assert list(root.iterdir()) == [root / 'nested']
+
+
+@pytest.mark.parametrize('which', ['pack', 'output'])
+def test_external_path_alias_remains_rejected(fixture, monkeypatch, which):
+    root = fixture.pack.parent
+    (root / 'alias-parent').mkdir()
+    alias = root / 'alias-parent' / '..'
+    setattr(fixture, which, alias / getattr(fixture, which).name)
+    monkeypatch.setattr(runner, '_infer', lambda *args: pytest.fail('aliased input reached inference'))
+    with pytest.raises(ValueError, match='independent ordinary local path'):
+        run(fixture, trust_reviewed_checkpoints=True)

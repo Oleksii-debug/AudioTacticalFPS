@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import stat
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 from time import monotonic
 import wave
 
@@ -285,7 +285,12 @@ def run(media, pack, manifest, output, *, manifest_sha, media_sha, duration_ms,
     if output.is_relative_to(pack):
         raise ValueError('Do not write qualification outputs into the reviewed model pack.')
     pcm = pcm_bytes(media, media_sha, duration_ms, cancelled=cancelled)
-    with TemporaryDirectory(prefix='res07-diarization-') as directory:
+    # Windows may expose the system temp root using an 8.3 alias. Resolve
+    # this internally selected root before allocation; never canonicalize
+    # an externally supplied pack, manifest, media or output to bypass admission.
+    temp_root = Path(gettempdir()).resolve(strict=True)
+    _ordinary(temp_root, directory=True)
+    with TemporaryDirectory(prefix='res07-diarization-', dir=temp_root) as directory:
         stage = Path(directory)
         snapshot = stage / 'model'
         pack, meta, _ = verify_pack(pack, manifest, manifest_sha,
