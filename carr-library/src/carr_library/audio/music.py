@@ -964,9 +964,18 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                     check_binary()
                     if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
                         raise ValueError('Music chunk changed before checkpoint admission.')
+                    # The publication helper checks cancellation before and after
+                    # flushing the stage. Revalidate the same PCM at those boundaries.
+                    def publication_cancelled():
+                        if cancelled():
+                            return True
+                        if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
+                            raise ValueError('Music chunk changed during checkpoint publication.')
+                        return cancelled()
+
+                    _publish(partial, chunk, cancelled=publication_cancelled)
                 except RenderCancelled as exc:
                     raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
-                _publish(partial, chunk)
                 state['chunks'][str(number)] = {'frames': count, 'sha256': digest,
                                                 'parent_sha256': expected_parent}
                 _atomic_json(state_path, state)
