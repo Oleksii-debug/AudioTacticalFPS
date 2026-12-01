@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 
@@ -20,9 +21,9 @@ def validate(path, *, cancelled=lambda: False):
 @pytest.mark.parametrize('vbr', [False, True])
 @pytest.mark.parametrize('xing', [False, True])
 def test_real_mp3_byte_extent(tmp_path, rate, channels, vbr, xing):
-    ffmpeg = shutil.which('ffmpeg')
-    if not ffmpeg:
-        pytest.skip('local FFmpeg unavailable')
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    if not ffmpeg or not ffprobe:
+        pytest.skip('local FFmpeg and FFprobe unavailable')
     path = tmp_path / 'джерело.mp3'
     options = ['-q:a', '4'] if vbr else ['-b:a', '32k' if rate < 32000 else '64k']
     subprocess.run([ffmpeg, '-v', 'error', '-f', 'lavfi', '-i',
@@ -31,12 +32,18 @@ def test_real_mp3_byte_extent(tmp_path, rate, channels, vbr, xing):
         check=True, capture_output=True)
     original = path.read_bytes()
     validate(path)
-    path.write_bytes(original[:len(original)//2])
     if xing:
+        path.write_bytes(original[:len(original)//2])
         with pytest.raises(AudioError, match='declared MP3'):
             validate(path)
     else:
-        validate(path)  # No declared extent: unknown, not certified complete.
+        # Only a complete-frame prefix is indistinguishable from a shorter
+        # unindexed recording. An arbitrary midpoint can cut through a frame.
+        packets = json.loads(subprocess.check_output([ffprobe, '-v', 'error',
+            '-select_streams', 'a:0', '-show_packets', '-show_entries', 'packet=pos',
+            '-of', 'json', str(path)], timeout=30))['packets']
+        path.write_bytes(original[:int(packets[len(packets)//2]['pos'])])
+        validate(path)  # No declared total: unknown, not certified complete.
 
 
 @pytest.mark.parametrize('raw', [b'ID3\x03\x00\x00\x00\x00\x01\x00',
