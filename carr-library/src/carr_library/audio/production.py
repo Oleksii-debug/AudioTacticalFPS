@@ -569,7 +569,7 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if any(not isinstance(name, str) or name not in names for name in result['stem_names']):
             return None
-        if 'subtitles.srt' not in names:
+        if 'master.wav' not in names or 'subtitles.srt' not in names:
             return None
         if result['output_name'] != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
