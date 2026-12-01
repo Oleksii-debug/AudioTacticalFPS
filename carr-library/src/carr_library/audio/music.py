@@ -1311,8 +1311,16 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
             _atomic_json(receipt, provenance)
         # Recheck both identities after preparing the receipt. These are
         # persistent-change boundary checks, not immutable process-launch pins.
-        if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
-            raise RuntimeError('The local FFmpeg executable changed during sound cue generation.')
+        def verify_runtime():
+            if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+                raise RuntimeError('The local FFmpeg executable changed during sound cue generation.')
+
+        def verify_publication():
+            verify_retained()
+            # The WAV-last helper repeats this after flushing the staged WAV.
+            verify_runtime()
+
+        verify_runtime()
         if sha256_file(rendered, cancelled=cancelled, expected_identity=rendered_identity) != rendered_digest:
             raise RuntimeError('The sound cue changed before publication.')
         if cancelled():
@@ -1320,5 +1328,5 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
         _publish_wave_and_receipts(rendered, target, companions, cancelled=cancelled,
                                    expected_sha256=rendered_digest,
                                    expected_companions={receipt: receipt_digest},
-                                   verify_retained=verify_retained)
+                                   verify_retained=verify_publication)
     return {'path': target, 'manifest': metadata, 'provenance': provenance}
