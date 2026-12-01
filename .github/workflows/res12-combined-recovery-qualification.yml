@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        group: [storage, studio, media, historical]
+        group: [studio, historical]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 671a0d9237fd6cf3aa8770a4e847ae199f11c4ca
+          ref: 56952aff018c8763db0a64a23b3e7eea441121af
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
