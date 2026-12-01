@@ -3,6 +3,8 @@ from math import ceil
 
 _UK = {
     'No operation is running.': 'Немає активної операції.',
+    'Cancellation requested. Waiting for the operation to stop or save its result.': 'Запит на скасування надіслано. Очікуємо зупинення операції або збереження її результату.',
+    'Progress reporting is unavailable.': 'Повідомлення про перебіг недоступні.',
     'Current operation progress; measured work or total unknown': 'Перебіг поточної операції; виміряний або невідомий обсяг',
     'Current operation status and measured work': 'Стан поточної операції та виміряний обсяг',
     'Read current progress': 'Прочитати поточний перебіг',
