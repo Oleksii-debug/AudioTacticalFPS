@@ -387,9 +387,29 @@ def capture_plan(library, workspace, edition, *, options, role, format='wav', sa
     labels = None
     if options.mode == 'chapters':
         contents = open_ebook(library, workspace, edition, authorized_topic=topic, cancelled=cancelled)
-        if contents['revision'] != source['source_anchor']['revision']:
+        _check(cancelled, guard)
+        anchor = source['source_anchor']
+        if (contents['workspace'], contents['edition_id'], contents['revision'], contents['asset_sha256']) != (
+                anchor['workspace'], anchor['edition'], anchor['revision'], anchor['asset_sha256']):
             raise ValueError('The EPUB chapter inventory changed during review.')
-        labels = {row['ordinal']: row['title'] for row in contents['chapters']}
+        chapters = {}
+        for row in contents['chapters']:
+            if cancelled():
+                raise InterruptedError('The book split was cancelled.')
+            if row['ordinal'] in chapters:
+                raise ValueError('The EPUB chapter inventory contains a duplicate position.')
+            chapters[row['ordinal']] = row
+        labels = {}
+        for position in anchor['positions']:
+            if cancelled():
+                raise InterruptedError('The book split was cancelled.')
+            chapter_row = chapters.get(position['ordinal'])
+            if (chapter_row is None or position['kind'] != 'logical_segment'
+                    or chapter_row['characters'] != position['end'] - position['start']
+                    or chapter_row['text_sha256'] != position['text_sha256']):
+                raise ValueError('The EPUB chapter inventory differs from the captured source positions.')
+            labels[position['ordinal']] = chapter_row['title']
+        _check(cancelled, guard)
     landmarks = None
     if options.mode in ('headings', 'bookmarks'):
         from .book_landmarks import capture
