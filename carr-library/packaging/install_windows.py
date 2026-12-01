@@ -20,6 +20,7 @@ from pathlib import Path, PurePosixPath
 import platform
 import stat
 import subprocess
+import tempfile
 import venv
 
 
@@ -31,6 +32,7 @@ SPELLCHECK_SHA256 = "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c
 # Match the installed native-check inventory limits. The bootstrap has no
 # application dependencies yet, so the file admission uses stdlib primitives.
 MAX_MANIFEST = 8 * 1024 * 1024
+MAX_INSTALL_LOCK = 1024 * 1024
 MAX_FILES = 50000
 MAX_PATHS = 2 * MAX_FILES
 MAX_DEPTH = 64
@@ -208,6 +210,54 @@ def _tree_files(root, tree):
     return files
 
 
+# This is the exact normalized output of build_windows_bundle.py, not a
+# general pip requirements parser. Never let a bundle select arbitrary options,
+# nested requirements, direct URLs, markers, extras or additional hashes.
+_INSTALL_ROW = re.compile(rb"([a-z0-9]+(?:-[a-z0-9]+)*)==([0-9][0-9a-z.!+]*) --hash=sha256:([0-9a-f]{64})")
+
+
+def _offline_install_plan(root, files, *, verify_wheels=False):
+    raw = _read_metadata(root, root / "install.lock", MAX_INSTALL_LOCK,
+                         expected=files["install.lock"])
+    if not raw.endswith(b"\n"):
+        raise ValueError("installation lock is not the generated exact pin format")
+    names, hashes = set(), set()
+    for row in raw[:-1].split(b"\n"):
+        match = _INSTALL_ROW.fullmatch(row)
+        if not match:
+            raise ValueError("installation lock contains an unapproved requirement or option")
+        name, _, digest = match.groups()
+        if name in names or digest in hashes:
+            raise ValueError("installation lock contains a duplicate name or wheel digest")
+        names.add(name)
+        hashes.add(digest)
+    wheels = {name: digest for name, digest in files.items() if name.startswith("wheelhouse/")}
+    if (b"universal-research-library" not in names or len(wheels) != len(hashes)
+            or {digest.encode("ascii") for digest in wheels.values()} != hashes
+            or _tree_files(root, root / "wheelhouse") != set(wheels)
+            or any(path.is_dir() for path in (root / "wheelhouse").iterdir())):
+        raise ValueError("installation lock and wheel inventory differ")
+    # Only the sealed wheel files are sources. Do not let pip browse a directory
+    # that could gain an HTML index, and do not accept UNC/file-server URLs.
+    links = []
+    for name in sorted(wheels):
+        relative = PurePosixPath(name)
+        if len(relative.parts) != 2 or relative.suffix != ".whl":
+            raise ValueError("installation wheel inventory contains a non-wheel source")
+        path = root.joinpath(*relative.parts)
+        _file_info(root, path)
+        if verify_wheels and _file_digest(root, path) != wheels[name]:
+            raise ValueError("installation wheel changed before pip admission")
+        uri = path.as_uri()
+        if not uri.startswith("file:///"):
+            raise ValueError("installation wheel sources must be on a local path")
+        links.append(("--find-links " + uri + "\n").encode("ascii"))
+    plan = b"".join(links) + raw
+    if len(plan) > MAX_MANIFEST:
+        raise ValueError("generated installation plan exceeds its size budget")
+    return plan
+
+
 def _verify_spelling(root, files):
     declaration = "spelling-component.json"
     wheels = sorted(name for name in files if name.casefold().startswith("wheelhouse/spylls-"))
@@ -341,7 +391,9 @@ def main():
     root = Path(__file__).absolute().parent
     manifest_bytes = _read_metadata(root, root / "bundle-manifest.json", MAX_MANIFEST)
     verify(root, manifest_bytes=manifest_bytes)
-    spelling_selected = "spelling-component.json" in json.loads(manifest_bytes)["files"]
+    files = _manifest(root, manifest_bytes)["files"]
+    install_plan = _offline_install_plan(root, files)
+    spelling_selected = "spelling-component.json" in files
     local = os.environ.get("LOCALAPPDATA")
     if not local or not Path(local).is_absolute():
         raise RuntimeError("Windows did not provide an absolute LOCALAPPDATA directory.")
@@ -362,6 +414,8 @@ def main():
     environment = {key: value for key, value in os.environ.items()
                    if not key.upper().startswith(("PYTHON", "PIP_"))}
     environment["PIP_NO_INDEX"] = "1"
+    # --isolated alone still permits global and environment-local pip.ini files.
+    environment["PIP_CONFIG_FILE"] = os.devnull
     if (root / "ocr" / "ocr-manifest.json").is_file():
         environment["CARR_OCR_DIR"] = str(root / "ocr")
     # Python 3.11 ensurepip forwards -I, but not -B, to its own pip subprocess.
@@ -371,10 +425,22 @@ def main():
                                  PYTHONDONTWRITEBYTECODE="1")
     subprocess.run([str(executable), "-B", "-X", "utf8", "-s", "-P", "-m", "ensurepip", "--upgrade", "--default-pip"],
                    check=True, env=bootstrap_environment, cwd=destination)
-    subprocess.run([str(executable), "-I", "-B", "-X", "utf8", "-m", "pip", "--isolated", "--disable-pip-version-check",
-                    "install", "--no-index", "--only-binary=:all:", "--require-hashes",
-                    "--no-cache-dir", "--find-links", str(root / "wheelhouse"),
-                    "-r", str(root / "install.lock")], check=True, env=environment)
+    if _offline_install_plan(root, files, verify_wheels=True) != install_plan:
+        raise ValueError("installation inputs changed after bootstrap")
+    # The child receives a private copy of our derived plan, never the mutable
+    # root lock. Every dependency was already resolved by the bundle builder;
+    # --no-deps prevents metadata from initiating a new/direct-URL resolution.
+    pip = [str(executable), "-I", "-B", "-X", "utf8", "-m", "pip", "--isolated", "--disable-pip-version-check"]
+    with tempfile.TemporaryDirectory(prefix="carr-install-", dir=destination) as scratch:
+        plan_path = Path(scratch) / "install.lock"
+        with plan_path.open("xb") as stream:
+            stream.write(install_plan)
+        _read_metadata(Path(scratch), plan_path, MAX_MANIFEST,
+                       expected=hashlib.sha256(install_plan).hexdigest())
+        subprocess.run(pip + ["install", "--no-index", "--only-binary=:all:", "--require-hashes",
+                              "--no-cache-dir", "--no-deps", "-r", str(plan_path)],
+                       check=True, env=environment, cwd=destination)
+    subprocess.run(pip + ["check"], check=True, env=environment, cwd=destination)
     subprocess.run([str(executable), "-I", "-B", "-X", "utf8", "-m",
                     "carr_library.native_checks", "--bundle-root", str(root)],
                    check=True, env=environment, cwd=root)
