@@ -37,7 +37,7 @@ jobs:
           mkdir -p res06-source-results
           git rev-parse HEAD | tee res06-source-results/commit.txt
           git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
-          test "$(git rev-parse HEAD:carr-library)" = 228ffbd7972952fa1aea2eb498df2b6e48c5356e
+          test "$(git rev-parse HEAD:carr-library)" = 0ed974826c38a6023114d250bce7b7dbee9dc3d7
           git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
           python - <<'PY'
           import subprocess, sys, tomllib
@@ -64,6 +64,11 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py 2>&1 | tee res06-source-results/loopback.txt
+      - name: Require actual handler logic for fresh selected-voice admission
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_planning_handlers.py tests/assistant/test_res06_initial_preview_cancellation.py tests/assistant/test_res06_review_voice_binding.py 2>&1 | tee res06-source-results/handler.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

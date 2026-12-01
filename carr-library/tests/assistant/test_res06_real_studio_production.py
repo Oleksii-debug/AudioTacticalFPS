@@ -165,7 +165,10 @@ def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, 
     assert result['engines']['Bob']['voice'] == other
     assert (result['engines']['Alice'] != result['engines']['Bob']) == (voice_mode == 'distinct')
     labels = set(result['stem_labels'].values())
-    assert labels == {'Alice', 'Bob', 'Music (dry)'} | ({'Clip track: ambience'} if with_clip else set())
+    expected_labels = {'Alice', 'Bob', 'Music (dry)'} | ({'Clip track: ambience'} if with_clip else set())
+    if edited_plan.render_schema_version >= 3:
+        expected_labels = {name + ' (pre-master)' for name in expected_labels}
+    assert labels == expected_labels
     assert result['sample_rate'] == 24000 and result['frames'] > 12000
     assert not result['measurements']['clipped']
     timeline = json.loads((master.parent / 'timeline.json').read_text(encoding='utf-8'))
