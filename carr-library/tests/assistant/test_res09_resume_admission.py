@@ -38,7 +38,11 @@ def test_live_language_cache_binds_exact_discovery_request(monkeypatch, provider
                               endpoint='selected-origin', model='selected-model')
     cache = dict(profile_fingerprint=profile.fingerprint, schema=schema,
                  endpoint=profile.endpoint, model=profile.model, languages=[{'language':'uk'}],
-                 request_hash=('c' if changed else 'b')*64)
+                 request_hash=('c' if changed else 'b')*64,
+                 operation_id='d'*32, response_sha256='e'*64)
+    service.gateway = SimpleNamespace(ledger=SimpleNamespace(report=lambda identity: [
+        dict(id=identity, job=identity, state='complete', request_hash='b'*64,
+             estimate_micros=0, output_sha256='e'*64)]))
     service._current_profile = lambda p: p
     service._languages_path = lambda p: SimpleNamespace(exists=lambda: True)
     monkeypatch.setattr(mod, 'read_json', lambda *a, **k: cache)
