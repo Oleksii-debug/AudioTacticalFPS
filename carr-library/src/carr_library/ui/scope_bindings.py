@@ -12,8 +12,14 @@ from typing import Callable
 import unicodedata
 
 
-def scope_labels(rows):
-    """Render distinct spoken labels without changing the authorized row order."""
+def scope_labels(rows, *, translate=None):
+    """Render distinct spoken labels without changing the authorized row order.
+
+    An optional presentation translator receives only fixed templates and values.
+    Stored names and identities are never translated or used as format strings.
+    """
+    if translate is None:
+        translate = lambda message, **values: message.format(**values)
     def key(label):
         # Compare presentation only. Keep stored/displayed names and scoped IDs
         # untouched, including canonically equivalent Unicode and whitespace.
@@ -25,12 +31,12 @@ def scope_labels(rows):
     labels = []
     for workspace, topic, label in rows:
         if label_counts[key(label)] > 1:
-            kind = 'library only' if topic is None else f'topic {topic}'
-            label = f'{label} (library {workspace}; {kind})'
+            kind = translate('library only') if topic is None else translate('topic {topic}', topic=topic)
+            label = translate('{label} (library {workspace}; {kind})', label=label, workspace=workspace, kind=kind)
         original, number = label, 1
         while key(label) in rendered:
             number += 1
-            label = f'{original} (choice {number})'
+            label = translate('{original} (choice {number})', original=original, number=number)
         rendered.add(key(label))
         labels.append(label)
     return labels

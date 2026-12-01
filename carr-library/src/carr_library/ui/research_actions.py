@@ -10,6 +10,37 @@ from ..citations.anchors import format_citation
 from .scope_bindings import scope_labels
 
 
+_DIALOG_UK = {
+    '&OK': 'Гаразд (&O)',
+    '&Cancel': 'Скасувати (&C)',
+    '&Close': 'Закрити (&C)',
+    'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+}
+
+
+def localize_dialog_buttons(dialog, parent, wx):
+    """Keep the stock IDs and modal behavior; translate exposed button captions."""
+    from .studio_dialog_language import accessible_caption, dialog_translator
+    tr = dialog_translator(parent, _DIALOG_UK)
+    find = getattr(dialog, 'FindWindow', None)
+    if not callable(find):
+        return
+    for identity, caption in ((wx.ID_OK, '&OK'), (wx.ID_CANCEL, '&Cancel')):
+        button = find(identity)
+        if button is not None and button is not dialog:
+            label = tr(caption)
+            button.SetLabel(label)
+            button.SetName(accessible_caption(label))
+
+
+def close_dialog_button(parent, dialog, wx):
+    from .studio_dialog_language import accessible_caption, dialog_translator
+    label = dialog_translator(parent, _DIALOG_UK)('&Close')
+    button = wx.Button(dialog, wx.ID_CANCEL, label)
+    button.SetName(accessible_caption(label))
+    return button
+
+
 class NativeDialogs:
     """Small keyboard-accessible dialogs, imported lazily for headless tests."""
 
@@ -36,6 +67,7 @@ class NativeDialogs:
             layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL),
                        0, wx.ALIGN_RIGHT | wx.ALL, 8)
             dialog.SetSizer(layout)
+            localize_dialog_buttons(dialog, parent, wx)
             dialog.SetEscapeId(wx.ID_CANCEL)
             first = next(iter(controls.values()))
             first.SetFocus()
@@ -55,11 +87,13 @@ class NativeDialogs:
 
         dialog = wx.SingleChoiceDialog(parent, label, title, list(choices))
         try:
+            localize_dialog_buttons(dialog, parent, wx)
             if dialog.ShowModal() != wx.ID_OK:
                 return None
             index = dialog.GetSelection()
-            if not 0 <= index < len(choices):
-                raise ValueError('Choose one item from the list.')
+            if type(index) is not int or not 0 <= index < len(choices):
+                from .studio_dialog_language import dialog_translator
+                raise ValueError(dialog_translator(parent, _DIALOG_UK)('Choose one item from the list.'))
             return index
         finally:
             dialog.Destroy()
@@ -73,7 +107,7 @@ class NativeDialogs:
             reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
             reader.SetName(title)
             layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.Button(dialog, wx.ID_CANCEL, '&Close'), 0, wx.ALL, 8)
+            layout.Add(close_dialog_button(parent, dialog, wx), 0, wx.ALL, 8)
             dialog.SetSizer(layout)
             dialog.SetEscapeId(wx.ID_CANCEL)
             reader.SetInsertionPoint(0)

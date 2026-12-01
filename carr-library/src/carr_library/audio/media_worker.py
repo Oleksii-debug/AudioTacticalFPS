@@ -266,6 +266,83 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
     check(cancelled)
 
 
+def check_declared_extent(stream, container):
+    """Reject a truncated declared RIFF/RF64/AIFF; return native FLAC extent.
+
+    A decoder may accept a complete prefix at an audio-frame boundary even
+    with -xerror. Check the original header on the retained read lease, not
+    FFprobe's potentially shortened duration. Unknown streaming lengths and
+    other container families remain subject to normal decoding validation.
+    A native FLAC STREAMINFO with a nonzero sample count supplies an exact
+    rate/frame contract; an unknown count must not be invented.
+    """
+    if container not in ('wav', 'aiff', 'flac'):
+        return
+    position = stream.tell()
+    try:
+        stream.seek(0)
+        head = stream.read(48)
+        total = os.fstat(stream.fileno()).st_size
+        if container == 'flac':
+            if head[:4] != b'fLaC':
+                return None  # Non-native prefixes remain decoder-validated.
+            if len(head) < 42 or head[4] & 0x7f or int.from_bytes(head[5:8], 'big') != 34:
+                raise AudioError('Local audio worker failed: incomplete FLAC STREAMINFO.')
+            packed = int.from_bytes(head[18:26], 'big')
+            rate, frames = packed >> 44, packed & ((1 << 36) - 1)
+            if not frames:
+                return None
+            if not 1 <= rate <= 768000:
+                raise AudioError('Local audio worker failed: invalid FLAC sample rate.')
+            return rate, frames
+        if len(head) < 12:
+            return  # The decoder rejects an unrecognizable header.
+        declared = None
+        if container == 'wav' and head[8:12] == b'WAVE':
+            if head[:4] in (b'RIFF', b'RIFX'):
+                value = int.from_bytes(head[4:8], 'little' if head[:4] == b'RIFF' else 'big')
+                if value not in (0, 0xffffffff):
+                    declared = value
+            elif (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
+                    and int.from_bytes(head[16:20], 'little') >= 28):
+                value = int.from_bytes(head[20:28], 'little')
+                if value not in (0, 0xffffffffffffffff):
+                    declared = value
+        elif container == 'aiff' and head[:4] == b'FORM' and head[8:12] in (b'AIFF', b'AIFC'):
+            value = int.from_bytes(head[4:8], 'big')
+            if value not in (0, 0xffffffff):
+                declared = value
+        if declared is not None and declared + 8 > total:
+            raise AudioError('Local audio worker failed: declared media container is truncated.')
+    finally:
+        stream.seek(position)
+
+
+def verify_flac_extent(common, source, stream_index, extent, *, cancelled, budget):
+    """Count the actual decoded prefix without retaining a second PCM file."""
+    if extent is None:
+        return
+    check(cancelled)
+    rate, frames = extent
+    last = [None]
+    if '-xerror' not in common:
+        common = [*common, '-xerror']
+    def observed(seconds):
+        last[0] = seconds
+    # Force contiguous sample timestamps. The existing runner streams only
+    # the latest microsecond progress value; no per-frame log or audio file.
+    # At the admitted rates (< 1 MHz), nearest-frame rounding is unambiguous.
+    command = [*common, *input_options('flac'), '-i', source, '-map', '0:' + str(stream_index),
+        '-vn', '-sn', '-dn', '-map_metadata', '-1', '-map_chapters', '-1',
+        '-threads', str(budget.threads), '-af', 'asettb=expr=1/sr,asetpts=N',
+        '-c:a', 'pcm_s16le', '-ar', str(rate), '-progress', 'pipe:1', '-nostats', '-f', 'null', '-']
+    _run(command, cancelled=cancelled, budget=budget, progress=observed)
+    check(cancelled)
+    if last[0] is None or round(last[0] * rate) != frames:
+        raise AudioError('Local audio worker failed: decoded FLAC differs from its declared frame count.')
+
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -290,11 +367,15 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
+            source_extent = check_declared_extent(incoming, row['container'])
             # FFmpeg can otherwise return success after reporting corrupt packets,
             # publishing a shortened output as a verified complete conversion.
             # Apply fail-fast decoding to both the source and the verification PCM.
             common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n', '-xerror',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
+            if row['container'] == 'flac':
+                verify_flac_extent(common, source, row['stream_index'], source_extent,
+                                   cancelled=cancelled, budget=budget)
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
                 '-map_metadata', '-1', '-map_chapters', '-1', '-threads', str(budget.threads),
@@ -305,6 +386,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
+                output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format])
                 container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget)
                 if (video or len(streams) != 1 or container != OUTPUT_CONTAINERS[preset.format]
                         or streams[0].sample_rate != preset.sample_rate or streams[0].channels != preset.channels):
@@ -318,6 +400,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 pcm = wav_info(verified)
                 if pcm.rate != preset.sample_rate or pcm.channels != preset.channels:
                     raise ValueError('Decoded audio does not match the selected sample format.')
+                if output_extent is not None and (pcm.rate, pcm.frames) != output_extent:
+                    raise AudioError('Local audio worker failed: decoded FLAC differs from its declared frame count.')
                 result = {'path': target.name, 'bytes': os.fstat(output.fileno()).st_size,
                     'sha256': stream_hash(output, cancelled), 'codec': streams[0].codec,
                     'sample_rate': pcm.rate, 'channels': pcm.channels,
