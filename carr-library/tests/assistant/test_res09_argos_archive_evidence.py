@@ -165,8 +165,8 @@ def test_archive_inspection_read_only(tmp_path):
 def test_explicit_network_path_rejected_before_access(path, monkeypatch):
     def forbidden(*args):
         pytest.fail('Network path must be rejected before filesystem access.')
-    monkeypatch.setattr(Path, 'is_file', forbidden)
-    monkeypatch.setattr(Path, 'is_symlink', forbidden)
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    monkeypatch.setattr(audit.os, 'open', forbidden)
     with pytest.raises(ValueError, match='UNC/network'):
         inspect_archive(path, 'en-uk')
 
@@ -201,3 +201,120 @@ def test_accept_explicit_empty_package_directories(tmp_path):
     result = inspect_archive(path, 'en-uk')
     assert len(result['files']) == 5
     assert result['inference'] == 'NOT_RUN'
+
+
+def test_refuse_symlinked_ancestor(tmp_path):
+    real = tmp_path / 'real'
+    real.mkdir()
+    model = package(real)
+    alias = tmp_path / 'alias'
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except OSError:
+        pytest.skip('Creating a directory symlink requires local permission.')
+    with pytest.raises(ValueError, match='[Ll]ink|[Rr]eparse'):
+        inspect_archive(alias / model.name, 'en-uk')
+
+
+def test_refuse_replaced_path_during_hash(tmp_path, monkeypatch):
+    import os
+    if os.name == 'nt':
+        pytest.skip('Replacing an open file depends on Windows sharing flags.')
+    path = package(tmp_path)
+    other = tmp_path / 'other'
+    other.mkdir()
+    replacement = package(other, extra=[('package/new', b'other bytes')])
+    original = audit.file_digest
+    calls = 0
+
+    def swap(stream, maximum):
+        nonlocal calls
+        result = original(stream, maximum)
+        calls += 1
+        if calls == 1:
+            replacement.replace(path)
+        return result
+
+    monkeypatch.setattr(audit, 'file_digest', swap)
+    with pytest.raises(ValueError, match='changed|identity'):
+        inspect_archive(path, 'en-uk')
+
+
+def test_refuse_replaced_path_before_first_read(tmp_path, monkeypatch):
+    import os
+    path = package(tmp_path)
+    other = tmp_path / 'other'
+    other.mkdir()
+    replacement = package(other, extra=[('package/new', b'other bytes')])
+    original_path_open, original_os_open = Path.open, os.open
+    swapped = False
+
+    def swap(selected):
+        nonlocal swapped
+        if Path(selected) == path and not swapped:
+            swapped = True
+            replacement.replace(path)
+
+    def path_open(self, *args, **kwargs):
+        swap(self)
+        return original_path_open(self, *args, **kwargs)
+
+    def os_open(selected, *args, **kwargs):
+        swap(selected)
+        return original_os_open(selected, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'open', path_open)
+    monkeypatch.setattr(os, 'open', os_open)
+    with pytest.raises(ValueError, match='changed|identity'):
+        inspect_archive(path, 'en-uk')
+    assert swapped
+
+
+@pytest.mark.parametrize('defect', ['local_name', 'crc', 'stored_payload'])
+def test_refuse_malformed_empty_directory(tmp_path, defect):
+    import struct
+    path = package(tmp_path, extra=[('package/empty/', b'')])
+    with zipfile.ZipFile(path) as z:
+        offset = z.getinfo('package/empty/').header_offset
+        central = z.start_dir
+    raw = bytearray(path.read_bytes())
+    while raw[central:central + 4] == b'PK\x01\x02':
+        name_len, extra_len, comment_len = struct.unpack_from('<HHH', raw, central + 28)
+        if raw[central + 46:central + 46 + name_len] == b'package/empty/':
+            break
+        central += 46 + name_len + extra_len + comment_len
+    else:
+        pytest.fail('Missing central directory fixture entry.')
+    if defect == 'local_name':
+        raw[offset + 30:offset + 44] = b'package/other/'
+    elif defect == 'crc':
+        struct.pack_into('<I', raw, central + 16, 1)
+    else:
+        # Claim stored compression with nonzero compressed length, while the
+        # declared expanded directory size remains zero.
+        struct.pack_into('<H', raw, central + 10, zipfile.ZIP_STORED)
+        struct.pack_into('<H', raw, offset + 8, zipfile.ZIP_STORED)
+    path.write_bytes(raw)
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, 'en-uk')
+
+
+def test_linked_ancestor_rejected_before_touching_child(tmp_path, monkeypatch):
+    real = tmp_path / 'real'
+    real.mkdir()
+    model = package(real)
+    alias = tmp_path / 'alias'
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except OSError:
+        pytest.skip('Creating a directory symlink requires local permission.')
+    original_lstat = Path.lstat
+
+    def no_child(self, *args, **kwargs):
+        if alias in self.parents:
+            pytest.fail('A linked ancestor must be rejected before touching its child.')
+        return original_lstat(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', no_child)
+    with pytest.raises(ValueError, match='[Ll]ink|[Rr]eparse'):
+        inspect_archive(alias / model.name, 'en-uk')
