@@ -22,9 +22,42 @@ MAX_LICENSE_TOTAL = 32 * 1024 * 1024
 
 
 def _safe_notice_path(name):
-    return (bool(name) and not PurePosixPath(name).is_absolute()
-            and not any(part in ("", ".", "..") for part in name.split("/"))
-            and not any(ord(c) < 32 or ord(c) == 127 or c in "\\:" for c in name))
+    """Admit an ordinary relative path representable by Windows file APIs."""
+    if (not name or PurePosixPath(name).is_absolute()
+            or any(ord(c) < 32 or ord(c) == 127 or c in '\\:<>"|?*' for c in name)):
+        return False
+    reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    reserved.update(prefix + digit for prefix in ("COM", "LPT")
+                    for digit in "123456789¹²³")
+    return all(part not in ("", ".", "..") and not part.endswith((" ", "."))
+               and part.split(".", 1)[0].rstrip(" ").upper() not in reserved
+               for part in name.split("/"))
+
+
+def _notice_path_key(name):
+    # Conservative Windows collision key, not a claim about every NTFS locale.
+    return tuple(part.rstrip(" .").casefold()
+                 for part in name.replace("\\", "/").rstrip("/").split("/"))
+
+
+def _reject_notice_aliases(archive, names):
+    """Reject aliases and file/directory conflicts involving a selected notice."""
+    keys = {_notice_path_key(name) for name in names}
+    if len(keys) != len(names):
+        raise ValueError("ambiguous license archive member")
+    seen = set()
+    for info in archive.infolist():
+        key = _notice_path_key(info.filename)
+        if key in keys:
+            if key in seen or info.is_dir():
+                raise ValueError("ambiguous license archive member")
+            seen.add(key)
+        if any(key[:length] in keys for length in range(1, len(key))):
+            raise ValueError("ambiguous license archive member")
+        # A regular archive member may not be a parent directory of a notice.
+        if not info.is_dir() and any(len(notice) > len(key) and notice[:len(key)] == key
+                                     for notice in keys):
+            raise ValueError("ambiguous license archive member")
 
 
 def _bounded_bytes(path, maximum):
@@ -64,7 +97,7 @@ def _license_members(path, metadata):
             if info.is_dir():
                 continue
             name = info.filename
-            leaf = PurePosixPath(name.replace("\\", "/")).name.split(":", 1)[0].lower()
+            leaf = PurePosixPath(name.replace("\\", "/")).name.split(":", 1)[0].rstrip(" .").lower()
             # Some binary distributions keep licenses in their import package,
             # e.g. onnxruntime/LICENSE and ThirdPartyNotices.txt. Include actual
             # notice documents throughout the wheel, not executable modules.
@@ -76,7 +109,7 @@ def _license_members(path, metadata):
             recognized = (stem in forms or any(stem.startswith(value + separator)
                           for value in forms for separator in ("-", "_")))
             if name.startswith(prefix + "licenses/") or recognized:
-                if not _safe_notice_path(name):
+                if not _safe_notice_path(name) or info.orig_filename != name:
                     raise ValueError("unsafe license archive member")
                 if name in by_name:
                     raise ValueError("ambiguous license archive member")
@@ -98,9 +131,12 @@ def _license_members(path, metadata):
                 by_name[candidate] = archive.getinfo(candidate)
         if len(by_name) > MAX_LICENSE_FILES:
             raise ValueError("license inventory exceeds file-count budget")
+        _reject_notice_aliases(archive, by_name)
         total = 0
         evidence = []
         for name, info in sorted(by_name.items()):
+            if info.orig_filename != name:
+                raise ValueError("unsafe license archive member")
             if info.is_dir() or info.file_size > MAX_LICENSE_BYTES:
                 raise ValueError("license member exceeds byte budget or is a directory")
             if info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):

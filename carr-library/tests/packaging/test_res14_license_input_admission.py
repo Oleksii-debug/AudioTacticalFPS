@@ -150,3 +150,74 @@ def test_earlier_wheel_is_rechecked_after_later_wheel(fixture,tmp_path,monkeypat
     monkeypatch.setattr(audit,'_license_members',mutate)
     with pytest.raises((ValueError,FileNotFoundError),match='changed during the evidence audit|expected a regular file|No such file'):
         audit.audit(lock,sbom,wheels)
+
+# Windows path semantics must not allow a notice to alias another archive member.
+@pytest.mark.parametrize('name', [
+    'pkg/CON/LICENSE', 'pkg/AUX.txt/LICENSE', 'pkg/NUL/LICENSE',
+    'pkg/PRN/LICENSE', 'pkg/COM1/LICENSE', 'pkg/LPT9/LICENSE',
+    'pkg/COM¹/LICENSE', 'pkg/LPT²/LICENSE', 'pkg/CONIN$/LICENSE',
+    'pkg/CONOUT$/LICENSE', 'pkg/dir./LICENSE', 'pkg/dir /LICENSE',
+    'pkg/di<r/LICENSE', 'pkg/di>r/LICENSE', 'pkg/di"r/LICENSE',
+    'pkg/di|r/LICENSE', 'pkg/di?r/LICENSE', 'pkg/di*r/LICENSE',
+    'pkg/LICENSE.', 'pkg/LICENSE ', 'pkg/NOTICE.txt.', 'pkg/NOTICE.txt ',
+    PREFIX+'licenses/NUL.txt', PREFIX+'licenses/notice?.txt',
+])
+def test_windows_unsafe_notice_names(fixture, name):
+    *_, wheel, _ = fixture
+    with ZipFile(wheel, 'a') as archive:
+        archive.writestr(name, b'synthetic notice')
+    with pytest.raises(ValueError, match='unsafe license archive member'):
+        audit._license_members(wheel, BytesParser().parsebytes(b'\n'))
+
+
+@pytest.mark.parametrize('name', [
+    'CON', 'NUL.txt', 'LPT9.txt', 'COM³.txt', 'aux/LEGAL',
+    'dir./LEGAL', 'dir /LEGAL', 'LEGAL.', 'LEGAL ', 'LEGAL?.txt',
+])
+def test_windows_unsafe_declared_names(fixture, name):
+    *_, wheel, _ = fixture
+    # Call using parsed metadata with an exact value; trailing space in email
+    # headers can be folded/normalized by parser implementations.
+    class Metadata:
+        def get_all(self, *_): return [name]
+    with pytest.raises(ValueError, match='unsafe declared license path'):
+        audit._license_members(wheel, Metadata())
+
+
+@pytest.mark.parametrize('first,second', [
+    ('pkg/LICENSE', 'pkg/license'),
+    ('Pkg/NOTICE.txt', 'pkg/notice.TXT'),
+    (PREFIX+'licenses/LEGAL', PREFIX+'licenses/legal'),
+    ('pkg/NOTICE', 'pkg/NOTICE/'),
+    ('pkg/NOTICE', 'pkg/notice/child.txt'),
+    ('pkg/NOTICE/child.txt', 'pkg/NOTICE'),
+    ('pkg/NOTICE.txt', 'pkg/notice.txt/child.txt'),
+])
+def test_windows_notice_file_aliases(fixture, first, second):
+    *_, wheel, _ = fixture
+    with ZipFile(wheel, 'a') as archive:
+        archive.writestr(first, b'first')
+        archive.writestr(second, b'second')
+    with pytest.raises(ValueError, match='ambiguous license archive member'):
+        audit._license_members(wheel, BytesParser().parsebytes(b'\n'))
+
+
+@pytest.mark.parametrize('name', ['pkg/COM0/LICENSE', 'pkg/LPT10/NOTICE.txt',
+                                  'pkg/COMET/LICENSE', 'pkg/ліцензія/LICENSE',
+                                  'pkg/dir space/LICENSE', 'pkg/CONTEXT/LICENSE'])
+def test_windows_valid_notice_names_remain_accepted(fixture, name):
+    *_, wheel, _ = fixture
+    with ZipFile(wheel, 'a') as archive:
+        archive.writestr(name, b'synthetic notice')
+    _, _, evidence = audit._license_members(wheel, BytesParser().parsebytes(b'\n'))
+    assert name in {row['path'] for row in evidence}
+
+
+def test_distinct_notice_files_may_share_directory(fixture):
+    *_, wheel, _ = fixture
+    with ZipFile(wheel, 'a') as archive:
+        archive.writestr('pkg/NOTICE.txt', b'first')
+        archive.writestr('pkg/LICENSE.txt', b'second')
+        archive.writestr('pkg/', b'')
+    _, _, evidence = audit._license_members(wheel, BytesParser().parsebytes(b'\n'))
+    assert {'pkg/NOTICE.txt', 'pkg/LICENSE.txt'} <= {row['path'] for row in evidence}
