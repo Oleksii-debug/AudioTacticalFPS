@@ -20,6 +20,7 @@ import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
 from io import BytesIO
+from urllib.parse import urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -335,53 +336,96 @@ def validate_selected_sbom(bom, selected, inventory):
             raise ValueError("runtime SBOM SHA-256 evidence excludes the selected wheel")
 
 
-def load_runtime_sbom(raw):
+def load_runtime_sbom(raw, *, label="runtime SBOM"):
     """Reject ambiguous JSON before any consumer can choose different values."""
     def unique_object(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError("duplicate runtime SBOM JSON key")
+                raise ValueError(f"duplicate {label} JSON key")
             result[key] = value
         return result
 
     def invalid_constant(value):
-        raise ValueError("non-finite runtime SBOM JSON number")
+        raise ValueError(f"non-finite {label} JSON number")
 
     return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
                       parse_constant=invalid_constant)
 
 
+MAX_WHEEL_NOTICE_BYTES = 4 * 1024 * 1024
+MAX_WHEEL_NOTICE_TOTAL = 32 * 1024 * 1024
+MAX_WHEEL_NOTICE_RECORDS = 128
+
+
+def _notice_source_is_pinned(source, commit):
+    if (not isinstance(source, str) or not 0 < len(source) <= 2048
+            or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == "\\" for c in source)):
+        return False
+    try:
+        url = urlsplit(source)
+        return (url.scheme == "https" and bool(url.hostname)
+                and url.username is None and url.password is None
+                and url.port in (None, 443) and not url.query and not url.fragment
+                and commit in url.path.split("/"))
+    except ValueError:
+        return False
+
+
 def copy_wheel_notices(notices_root, selected, staged):
-    """Seal only wheel notice bytes matching the reviewed source inventory."""
+    """Seal only bounded notice bytes matching a pinned source inventory."""
     with regular(notices_root / "SOURCES.json").open("rb") as stream:
         raw = stream.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024:
         raise ValueError("wheel notice inventory exceeds its byte bound")
-    notices = json.loads(raw.decode("utf-8"))
-    if type(notices) is not list:
+    notices = load_runtime_sbom(raw, label="wheel notice inventory")
+    if type(notices) is not list or len(notices) > MAX_WHEEL_NOTICE_RECORDS:
         raise ValueError("invalid wheel notice inventory")
     included, filenames = [], set()
     for record in notices:
-        if (type(record) is not dict or type(record.get("component")) is not str
-                or type(record.get("file")) is not str or type(record.get("sha256")) is not str
+        if (type(record) is not dict
+                or set(record) != {"component", "file", "sha256", "commit", "source"}
+                or any(type(value) is not str for value in record.values())
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", record["component"])
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}-LICENSE\.txt", record["file"])
                 or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
                 or record["file"].lower() in filenames):
             raise ValueError("invalid or duplicate wheel notice identity")
+        if (not re.fullmatch(r"[0-9a-f]{40}", record["commit"])
+                or not _notice_source_is_pinned(record["source"], record["commit"])):
+            raise ValueError("invalid wheel notice provenance")
         filenames.add(record["file"].lower())
         if record["component"] in selected:
             included.append(record)
-    if included:
+    # Admit all selected source bytes before creating any staged notice file.
+    snapshots, total = [], 0
+    for record in included:
+        with regular(notices_root / record["file"]).open("rb") as stream:
+            body = stream.read(MAX_WHEEL_NOTICE_BYTES + 1)
+        total += len(body)
+        if len(body) > MAX_WHEEL_NOTICE_BYTES or total > MAX_WHEEL_NOTICE_TOTAL:
+            raise ValueError("wheel notice exceeds its byte bound")
+        if hashlib.sha256(body).hexdigest() != record["sha256"]:
+            raise ValueError("wheel notice differs from its reviewed source checksum")
+        try:
+            text = body.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ValueError("wheel notice is not an ordinary UTF-8 text document") from exc
+        if not text.strip() or "\x00" in text:
+            raise ValueError("wheel notice is blank or not an ordinary text document")
+        snapshots.append((record, body))
+    if snapshots:
         notices_destination = staged / "notices" / "wheels"
         notices_destination.mkdir(parents=True, exist_ok=True)
-        for record in included:
+        for record, body in snapshots:
             target = notices_destination / record["file"]
-            shutil.copyfile(regular(notices_root / record["file"]), target)
-            if sha256(target) != record["sha256"]:
+            with target.open("xb") as stream:
+                stream.write(body)
+        for record, _body in snapshots:
+            if sha256(regular(notices_destination / record["file"])) != record["sha256"]:
                 raise ValueError("wheel notice differs from its reviewed source checksum")
-        (notices_destination / "SOURCES.json").write_text(
-            json.dumps(included, indent=2) + "\n", encoding="utf-8")
+        with (notices_destination / "SOURCES.json").open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(included, indent=2) + "\n")
 
 
 def publish_bundle(stage, output):
