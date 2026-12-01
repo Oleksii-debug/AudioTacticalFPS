@@ -14,6 +14,7 @@ class Device:
         self.device = playback.OutputDevice(0, 'Synthetic output', 2, True)
         self.active = []
         self.closed = False
+        self.resume_count = 0
 
     def submit(self, data):
         self.active.append(data)
@@ -26,7 +27,10 @@ class Device:
         pass
 
     def resume(self):
-        pass
+        self.resume_count += 1
+
+    def reset(self):
+        self.active.clear()
 
     def position(self):
         return 0
@@ -157,3 +161,89 @@ def test_windows_payload_handle_excludes_writers_until_stop(tmp_path, rf64):
         with path.open('r+b'):
             pass
     assert device.closed
+
+
+class GatedPCM(playback.PCMPlayer):
+    """Force the worker's first status before the caller can issue a later pause."""
+    def play(self, *args, **kwargs):
+        super().play(*args, **kwargs)
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if self.status().state not in ('starting', 'stopped'):
+                return
+            time.sleep(.002)
+        pytest.fail('The replacement PCM worker did not report its initial state')
+
+
+@pytest.mark.parametrize('rate', [8000, 44100, 48000, 192000])
+@pytest.mark.parametrize('channels', [1, 2])
+@pytest.mark.parametrize('rf64', [False, True])
+@pytest.mark.parametrize('action', ['seek', 'set-loop', 'clear-loop', 'seek-loop-end'])
+def test_paused_facade_restarts_never_resume_output(tmp_path, rate, channels, rf64, action):
+    from carr_library.audio.player import WavePlayer
+    path = make_pcm(tmp_path / 'Пауза.wav', rate, channels, rf64)
+    devices = []
+
+    def factory(*_):
+        devices.append(Device())
+        return devices[-1]
+
+    player = WavePlayer()
+    player.native = GatedPCM(buffer_ms=10, buffer_count=2, _backend_factory=factory)
+    try:
+        player.play(path, start_seconds=.125)
+        if action in ('clear-loop', 'seek-loop-end'):
+            player.set_ab_loop(.2, .6)
+        assert player.pause()
+        wait_state(player.native, 'paused')
+        previous = devices[-1]
+        if action == 'seek':
+            player.seek(.25)
+            expected = round(rate * .25)
+        elif action == 'set-loop':
+            player.set_ab_loop(.2, .6)
+            expected = round(rate * .2)
+        elif action == 'clear-loop':
+            player.clear_ab_loop()
+            expected = round(rate * .2)
+        else:
+            player.seek(.6)
+            expected = round(rate * .6)
+        replacement = devices[-1]
+        assert replacement is not previous and previous.closed
+        assert replacement.resume_count == 0, 'Replacement worker resumed before explicit user resume'
+        result = wait_state(player.native, 'paused')
+        assert result.position_frames == expected
+        if action == 'seek-loop-end':
+            assert result.buffered_bytes == 0 and not replacement.active
+            assert player.resume()
+            wait_state(player.native, 'completed')
+            assert replacement.resume_count == 0
+        else:
+            assert player.resume()
+            wait_state(player.native, 'playing')
+            assert replacement.resume_count == 1
+    finally:
+        player.close()
+    assert all(device.closed for device in devices)
+
+
+@pytest.mark.parametrize('rf64', [False, True])
+def test_direct_paused_seek_to_endpoint_waits_for_explicit_resume(tmp_path, rf64):
+    path = make_pcm(tmp_path / 'Межа.wav', 48000, 2, rf64)
+    device = Device()
+    with playback.PCMPlayer(_backend_factory=lambda *_: device) as player:
+        player.play(path, end_seconds=.6)
+        wait_state(player, 'playing')
+        player.pause()
+        wait_state(player, 'paused')
+        player.seek(.6)
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline and player.status().position_frames != 28800:
+            time.sleep(.002)
+        result = player.status()
+        assert result.state == 'paused' and result.position_frames == 28800
+        assert result.buffered_bytes == 0 and not device.active
+        player.resume()
+        wait_state(player, 'completed')
+    assert device.resume_count == 1 and device.closed
