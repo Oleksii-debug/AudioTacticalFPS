@@ -592,24 +592,27 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     choice = []
 
     def selected(event=None):
-        index = results.GetSelection()
-        can_run = 0 <= index < len(rows) and enabled.get(rows[index].command_id, False)
+        index = _selection_index(results, len(rows))
+        can_run = index is not None and enabled.get(rows[index].command_id, False)
         run.Enable(can_run)
         status.ChangeValue(tr('Ready to run.' if can_run else 'This command is unavailable in the current view.'))
 
     def rebuild(event=None):
+        index = _selection_index(results, len(rows))
+        previous = rows[index].command_id if index is not None else None
         needle = search.GetValue().strip().casefold()
         rows[:] = [command for command in manager.registry.commands(context)
                    if matches_command(language, command, manager.shortcut(command.command_id), needle)]
         results.Set([f'{command_label(language, command)} — {manager.shortcut(command.command_id) or tr("Not assigned")}'
                      + ('' if enabled.get(command.command_id) else ' — ' + tr('unavailable')) for command in rows])
         if rows:
-            results.SetSelection(0)
+            results.SetSelection(next((i for i, row in enumerate(rows)
+                                       if row.command_id == previous), 0))
         selected()
 
     def accept(event=None):
-        index = results.GetSelection()
-        if 0 <= index < len(rows) and enabled.get(rows[index].command_id, False):
+        index = _selection_index(results, len(rows))
+        if index is not None and enabled.get(rows[index].command_id, False):
             choice[:] = [rows[index].command_id]
             dialog.EndModal(wx.ID_OK)
 
@@ -628,8 +631,8 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
                 focus.SetFocus()
             except RuntimeError:
                 pass
-    if accepted and choice:
-        return invoke(choice[0])  # Rechecks the live command state after closing.
+    if accepted and choice and available(choice[0]):
+        return invoke(choice[0])  # The dispatcher still validates live state.
     return False
 
 
