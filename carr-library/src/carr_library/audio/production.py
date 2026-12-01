@@ -19,7 +19,8 @@ from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measuremen
 from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader, _json_bytes)
+from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
@@ -639,12 +640,70 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
+def _verify_output_snapshots(snapshots):
+    # Reopen using the original identity and compare Windows native change
+    # time as well as stat. Do not retain one descriptor per chapter.
+    for path, identity, native_time in snapshots:
+        with verified_reader(path, expected_identity=identity) as stream:
+            if stream_change_time(stream) != native_time:
+                raise RuntimeError('A completed production artifact changed during verification.')
+
+
+def _collect_output_records(directory, *, cancelled):
+    files, snapshots = [], []
+    for path in sorted(directory.iterdir()):
+        check_cancelled(cancelled)
+        with verified_reader(path) as stream:
+            info = os.fstat(stream.fileno())
+            identity = file_identity(info)
+            native_time = stream_change_time(stream)
+            checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+            files.append({'name': path.name, 'size': info.st_size, 'sha256': checksum})
+            snapshots.append((path, identity, native_time))
+    return files, snapshots
+
+
+def _write_output_receipt(marker, result, *, cancelled):
+    check_cancelled(cancelled)
+    expected = hashlib.sha256(_json_bytes(result)).hexdigest()
+    atomic_json(marker, result)
+    with verified_reader(marker) as stream:
+        identity = file_identity(os.fstat(stream.fileno()))
+        native_time = stream_change_time(stream)
+        if sha256_file(marker, cancelled=cancelled, expected_identity=identity) != expected:
+            raise RuntimeError('The production completion receipt changed during publication.')
+        return marker, identity, native_time
+
+
+def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled, source_guard):
+    expected_names = {path.name for path, _, _ in snapshots}
+
+    def publication_guard():
+        if cancelled():
+            return True
+        source_guard()
+        if cancelled():
+            return True
+        if {path.name for path in staged_output.iterdir()} != expected_names:
+            raise RuntimeError('The staged production artifact inventory changed during publication.')
+        _verify_output_snapshots(snapshots)
+        return bool(cancelled())
+
+    publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
+
+
 def _verified_output(directory, run_key, cancelled, *, plan):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
-        result = _read_json(marker)
+        check_cancelled(cancelled)
+        # A completion receipt binds the entire set, not just independently
+        # valid files. Keep bounded snapshots rather than one open descriptor
+        # per chapter (a plan may contain up to 100,000 chapters).
+        with verified_reader(marker) as stream:
+            snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
+            result = _read_json(marker)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -682,13 +741,24 @@ def _verified_output(directory, run_key, cancelled, *, plan):
             return None
         for record in records:
             path = directory / record['name']
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
-                return None
+            with verified_reader(path) as stream:
+                info = os.fstat(stream.fileno())
+                identity = file_identity(info)
+                native_time = stream_change_time(stream)
+                if (info.st_size != record['size'] or sha256_file(
+                        path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
+                    return None
+                snapshots.append((path, identity, native_time))
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
                 or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
             return None
+        check_cancelled(cancelled)
+        # A previously hashed file or the receipt may have changed while a
+        # later artifact was being inspected.
+        _verify_output_snapshots(snapshots)
+        check_cancelled(cancelled)
         return result
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
@@ -1435,8 +1505,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     on_status('The decoded listening-copy true peak could not be measured.')
                 elif encoded_peak_guard['status'] == 'corrected':
                     on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
-            files = [{'name': path.name, 'size': regular_file(path).st_size,
-                      'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
+            files, output_snapshots = _collect_output_records(staged_output, cancelled=cancelled)
             if encoded_measurements is not None and (not encoded_measurement_matches(
                     encoded_measurements, output_name, files) or not peak_guard_matches(
                         encoded_peak_guard, encoded_measurements)):
@@ -1469,16 +1538,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if frame < end:
                         playback_markers.append({'frame': frame, 'label': marker.label})
                 result['playback_markers'] = playback_markers
-            atomic_json(staged_output / 'complete.json', result)
+            output_snapshots.append(_write_output_receipt(
+                staged_output / 'complete.json', result, cancelled=cancelled))
             wait_for_production()
             check_cancelled(cancelled)
             cache.reserve(0)
-            def publication_guard():
-                if cancelled():
-                    return True
-                source_guard()
-                return bool(cancelled())
-            publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
+            _publish_verified_output(staged_output, output_dir, output_snapshots,
+                                     cancelled=cancelled, source_guard=source_guard)
             state.update(state='complete', output=str(output_dir / output_name), duration_seconds=result['duration_seconds'])
             atomic_json(journal, state)
             on_status(f"Audio production complete: {result['duration_seconds']:.2f} seconds.")
