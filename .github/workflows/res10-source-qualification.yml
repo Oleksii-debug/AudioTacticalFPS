@@ -20,7 +20,7 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      EXPECTED_PARENT: ecdeadb24d25ef7d42c1f2215d4950a466dd2afb
+      EXPECTED_PARENT: b6248a85252414e3b53996d147e65b1fe2cf6f3e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -53,33 +53,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
           tesseract --version | tee res10-source-results/tesseract.txt
           tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
-      - name: Run actual worker, publication, batch, recovery and format routes
+      - name: Run real V5 scale qualification with original and citation integrity
         run: |
           set -o pipefail
-          python scripts/ci_check.py --jobs 2 \
-            tests/e2e/test_import_worker.py \
-            tests/e2e/test_import_worker_publication.py \
-            tests/e2e/test_import_batches.py \
-            tests/e2e/test_import_scan_pages.py \
-            tests/e2e/test_extended_document_workflows.py \
-            tests/e2e/test_pdf_review_cancellation.py \
-            tests/ingest/test_res10_v5_receipts.py \
-            tests/ingest/test_res10_batch_crash_matrix.py \
-            2>&1 | tee res10-source-results/worker.txt
-      - name: Run cancellation and encrypted PDF component regressions
-        if: always()
-        run: |
-          set -o pipefail
-          python scripts/ci_check.py --jobs 2 \
-            tests/test_res10_metadata_cancel.py \
-            tests/test_res10_scan_control_signal.py \
-            tests/catalog/test_res10_catalog_admission.py \
-            tests/citations/test_res10_encrypted_pdf_review.py \
-            2>&1 | tee res10-source-results/components.txt
+          /usr/bin/time -v python scripts/ci_check.py --jobs 1 tests/e2e/test_res10_v5_scale_real.py 2>&1 | tee res10-source-results/scale.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res10-exact-source-ecdeadb
+          name: res10-v5-scale-b6248a8
           path: carr-library/res10-source-results/
           if-no-files-found: warn
           retention-days: 7
