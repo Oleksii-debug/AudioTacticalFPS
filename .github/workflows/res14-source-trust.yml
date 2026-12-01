@@ -221,6 +221,8 @@ jobs:
           mkdir -p res14-vault-results
           git rev-parse HEAD | tee res14-vault-results/tested-commit.txt
           python -m pip install --only-binary=:all: pytest==9.0.2
+          # The canonical security conftest imports the real TUF and Ed25519 fixtures.
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python -m pip check
           python -c "import importlib.metadata as m; assert not any(d.metadata.get('Name','').lower() == 'universal-research-library' for d in m.distributions())"
       - name: Actual Windows credential API and protected anchor regression
