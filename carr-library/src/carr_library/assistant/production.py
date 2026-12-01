@@ -63,6 +63,29 @@ def _review_synthesis_languages(plan, selected, cancelled):
                              + identity + ' / ' + language)
 
 
+def _review_synthesis_controls(plan, selected, cancelled):
+    # Native role settings are passed unchanged to engine.synthesize(). Delivery
+    # and effects are separate DSP operations and must not require engine controls.
+    used = plan.synthesis_roles
+    for role in plan.roles:
+        _cancelled(cancelled)
+        if role.name not in used:
+            continue
+        voice = selected.get(role.voice)
+        if voice is None or not hasattr(voice, 'controls'):
+            continue  # Historical SAPI alias or legacy custom catalogue.
+        controls = voice.controls
+        if (not isinstance(controls, (tuple, list))
+                or any(not isinstance(value, str) or not value for value in controls)):
+            raise ValueError('The selected local voice does not advertise a valid native control inventory: '
+                             + role.voice)
+        for control, default in (('rate', 0), ('pitch', 0), ('volume', 1)):
+            if getattr(role, control) != default and control not in controls:
+                raise ValueError('The selected local voice does not advertise this native control: '
+                                 + role.voice + ' / ' + control)
+    _cancelled(cancelled)
+
+
 def _voice_inventory(rows, cancelled):
     inventory = []
     for row in rows:
@@ -97,6 +120,7 @@ def _refresh_render_voices(plan, registry, cancelled):
         _cancelled(cancelled)
         selected[voice] = _review_voice(inventory, voice)
     _review_synthesis_languages(plan, selected, cancelled)
+    _review_synthesis_controls(plan, selected, cancelled)
 
 
 class LocalProduction:
@@ -219,6 +243,7 @@ class LocalProduction:
                     _cancelled(cancelled)
                     selected[voice] = _review_voice(inventory, voice)
                 _review_synthesis_languages(plan, selected, cancelled)
+                _review_synthesis_controls(plan, selected, cancelled)
         _cancelled(cancelled)
         return args
 
