@@ -501,11 +501,47 @@ def check_ogg_extent(stream, *, cancelled):
         stream.seek(position)
 
 
+def _mp3_frame_size(value):
+    """Return a conventional MPEG Layer III frame size, not a sync guess."""
+    version, layer = (value >> 19) & 3, (value >> 17) & 3
+    bitrate, frequency = (value >> 12) & 15, (value >> 10) & 3
+    if (value >> 21 != 0x7ff or version == 1 or layer != 1
+            or bitrate in (0, 15) or frequency == 3):
+        return None
+    rate = (44100, 48000, 32000)[frequency] // (1 if version == 3 else 2 if version == 2 else 4)
+    kbps = ((0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+            if version == 3 else (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))[bitrate]
+    return (144000 if version == 3 else 72000) * kbps // rate + ((value >> 9) & 1)
+
+
+def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
+    """Confirm TAG starts at a frame boundary; payload bytes may spell TAG.
+
+    Scan headers only, and only for the ambiguous overlap between the declared
+    audio extent and a possible ID3v1 trailer. Unknown/free-format geometry is
+    not sufficient proof to subtract bytes from the physical size.
+    """
+    offset = start
+    while offset < end:
+        check(cancelled)
+        stream.seek(offset)
+        head = stream.read(4)
+        if len(head) != 4:
+            return False
+        size = _mp3_frame_size(int.from_bytes(head, 'big'))
+        if size is None or size > end - offset:
+            return False
+        offset += size
+    check(cancelled)
+    return offset == end and end > start
+
+
 def check_mp3_extent(stream, *, cancelled):
     """Reject a physically truncated MPEG Layer III Xing/Info byte extent.
 
-    Inspect only the first frame after a conventional ID3v2 tag. A missing
-    or unsupported header does not prove completeness; the normal decoder
+    Inspect the first frame after a conventional ID3v2 tag; when a possible
+    ID3v1 trailer overlaps the declared extent, confirm its frame boundary.
+    A missing or unsupported header does not prove completeness; the decoder
     still checks the payload. This is not a full MPEG frame/CRC validator.
     """
     position = stream.tell()
@@ -530,18 +566,12 @@ def check_mp3_extent(stream, *, cancelled):
         if len(head) != 4:
             return
         value = int.from_bytes(head, 'big')
-        version, layer = (value >> 19) & 3, (value >> 17) & 3
-        bitrate, frequency, mode = (value >> 12) & 15, (value >> 10) & 3, (value >> 6) & 3
-        if (value >> 21 != 0x7ff or version == 1 or layer != 1 or not value & 0x10000
-                or bitrate in (0, 15) or frequency == 3):
+        version, mode = (value >> 19) & 3, (value >> 6) & 3
+        frame_size = _mp3_frame_size(value)
+        if frame_size is None or not value & 0x10000:
             return
         # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
         side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
-        rates = (44100, 48000, 32000)
-        rate = rates[frequency] // (1 if version == 3 else 2 if version == 2 else 4)
-        kbps = ((0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
-                if version == 3 else (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))[bitrate]
-        frame_size = (144000 if version == 3 else 72000) * kbps // rate + ((value >> 9) & 1)
         offset = 4 + side
         if offset + 8 > frame_size:
             return
@@ -560,12 +590,21 @@ def check_mp3_extent(stream, *, cancelled):
         if len(length) != 4:
             raise AudioError(error)
         declared = int.from_bytes(length, 'big')
-        if declared >= frame_size and start + declared > total:
-            raise AudioError(error)
+        if declared >= frame_size:
+            declared_end = start + declared
+            if declared_end > total:
+                raise AudioError(error)
+            # Xing/Info counts MPEG bytes, not a trailing 128-byte ID3v1 tag.
+            # A missing short frame may be concealed by that tag's length.
+            tail = total - 128
+            if start + frame_size <= tail < declared_end:
+                stream.seek(tail)
+                if (stream.read(3) == b'TAG' and
+                        _mp3_id3v1_boundary(stream, start, tail, cancelled=cancelled)):
+                    raise AudioError(error)
         check(cancelled)
     finally:
         stream.seek(position)
-
 
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
