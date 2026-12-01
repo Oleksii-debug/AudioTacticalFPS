@@ -11,6 +11,21 @@ import sqlite3
 from time import monotonic
 from unicodedata import category, normalize
 
+from ..citations.anchors import Locator
+
+
+_MAX_SCOPE_CHARS = 10_000_000
+
+
+def _source_id(value):
+    if not isinstance(value, str) or not value.strip() or '\x00' in value:
+        return False
+    try:
+        value.encode('utf-8', errors='strict')
+    except UnicodeError:
+        return False
+    return True
+
 
 @dataclass(frozen=True)
 class Passage:
@@ -80,7 +95,7 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
     Cancellation is cooperative; a blocking caller iterator or native operation
     may exceed the deadline, but a stopped search never returns partial results.
     """
-    if (not isinstance(workspace, str) or not workspace or type(limit) is not int
+    if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
             or not 0 < timeout <= 60 or not callable(cancelled)):
         raise ValueError("explicit workspace and bounded search budget required")
@@ -112,22 +127,24 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
             check()
             if p.workspace != workspace:
                 raise ValueError("foreign workspace passage")
-            if (not all((p.work_id, p.edition_id, p.revision_id, p.passage_id))
+            if (not all(_source_id(value) for value in
+                        (p.work_id, p.edition_id, p.revision_id, p.passage_id))
                     or not ((type(p.physical_index) is int and p.physical_index >= 1 and p.segment_index is None)
                             or (p.physical_index is None and type(p.segment_index) is int and p.segment_index >= 1))
                     or type(p.start) is not int or type(p.end) is not int
                     or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
-                    or not 0 <= p.start < p.end <= len(p.raw_page)
-                    or sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256):
+                    or not 0 <= p.start < p.end <= len(p.raw_page)):
+                raise ValueError("unverified passage anchor")
+            size += len(p.raw_page)
+            if len(refs) >= 20000 or size > _MAX_SCOPE_CHARS:
+                raise ValueError("scope exceeds temporary ranking budget")
+            if sha256(p.raw_page.encode('utf-8')).hexdigest() != p.page_sha256:
                 raise ValueError("unverified passage anchor")
             identity = (p.edition_id, p.revision_id, p.passage_id)
             if identity in seen:
                 raise ValueError("duplicate passage identity")
             seen.add(identity)
             quote = p.raw_page[p.start:p.end]
-            size += len(p.raw_page)
-            if len(refs) >= 20000 or size > 10_000_000:
-                raise ValueError("scope exceeds temporary ranking budget")
             refs.append(p)
             db.execute("INSERT INTO scoped(rowid,text) VALUES (?,?)", (len(refs), normalize("NFC", quote)))
         check()
@@ -179,9 +196,9 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     This additive candidate does not change the legacy physical search response.
     Full contiguous pages/segments are ranked; no inferred printed page labels.
     """
-    if (not isinstance(workspace, str) or not workspace or
+    if (not _source_id(workspace) or
             not isinstance(edition_to_work, dict) or len(edition_to_work) > 500 or
-            any(not isinstance(v, str) or not v for pair in edition_to_work.items() for v in pair) or
+            any(not _source_id(v) for pair in edition_to_work.items() for v in pair) or
             type(limit) is not int or not 1 <= limit <= 100 or
             type(timeout) not in (int, float) or not 0 < timeout <= 60 or
             not callable(cancelled)):
@@ -196,15 +213,20 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
         return latched
 
     metadata = {}
+    seen_page_ids = set()
 
     def passages():
         if not allowed:
             return
         placeholders = ','.join('?' for _ in allowed)
+        # A corrupt oversized SQLite value must not be copied into Python just
+        # to reject it. Four UTF-8 bytes per code point is the maximum; retain
+        # the stricter character and aggregate budgets below and in search().
         sql = ('SELECT id,workspace,edition,revision,asset,ordinal,physical,printed,'
-               'verified,raw,digest FROM active_page WHERE workspace=? AND edition IN ('
+               "verified,CASE WHEN typeof(raw)='text' AND length(CAST(raw AS BLOB)) <= ? "
+               'THEN raw END,digest FROM active_page WHERE workspace=? AND edition IN ('
                + placeholders + ') ORDER BY edition,ordinal,id')
-        cursor = db.execute(sql, (workspace, *allowed))
+        cursor = db.execute(sql, (_MAX_SCOPE_CHARS * 4, workspace, *allowed))
         try:
             for count, row in enumerate(cursor, 1):
                 if count > 20000:
@@ -212,7 +234,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                 if stopped():
                     raise TimeoutError('active thematic search cancelled or timed out')
                 page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, digest = row
-                if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
+                if (ws != workspace or edition not in allowed or not _source_id(revision)
+                        or type(page_id) is not int or page_id < 1
                         or type(ordinal) is not int or ordinal < 1
                         or (physical is not None and (type(physical) is not int or physical < 1))
                         or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
@@ -220,13 +243,18 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                         or (physical is None and (printed is not None or verified))
                         or (verified and (not isinstance(printed, str) or not printed.strip()))
                         or not isinstance(raw, str) or '\x00' in raw
+                        or len(raw) > _MAX_SCOPE_CHARS
                         or sha256(raw.encode('utf-8')).hexdigest() != digest):
                     raise ValueError('invalid active source locator or digest')
+                # The same authoritative page-label boundary as citation export.
+                Locator('logical_segment' if physical is None else 'physical_page',
+                        ordinal if physical is None else physical, printed, bool(verified))
+                if page_id in seen_page_ids:
+                    raise ValueError('duplicate active page')
+                seen_page_ids.add(page_id)
                 if not raw:
                     continue
                 key = str(page_id)
-                if key in metadata:
-                    raise ValueError('duplicate active page')
                 metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
                 yield Passage(ws, allowed[edition], edition, revision, key, physical,
                               0, len(raw), raw, digest, ordinal if physical is None else None)
