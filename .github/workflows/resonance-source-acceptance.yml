@@ -1,0 +1,137 @@
+name: Resonance source-only acceptance (isolated shards)
+
+# Diagnostic branch only: no product installation, packaging or release.
+on:
+  push:
+    branches: [resonance/res15-source-ci-eac00a8]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-source-only-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      SHARD: ${{ matrix.shard }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify immutable product tree and provision test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p source-ci-results
+          git rev-parse HEAD > source-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library | tee source-ci-results/product-tree.txt
+          test "$(cat source-ci-results/product-tree.txt)" = 8927f744ef99a89252712734e5ceca2b3667c32d
+          python --version | tee source-ci-results/python.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          groups = ('test', 'sync', 'trusted-client', 'language-identification',
+                    'ocr-language-detection', 'semantic')
+          reqs = list(project['dependencies'])
+          for group in groups:
+              reqs.extend(project['optional-dependencies'][group])
+          Path('source-ci-results/requirements.txt').write_text(
+              '\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r source-ci-results/requirements.txt 2>&1 | tee source-ci-results/dependency-install.txt
+          python -m pip check | tee source-ci-results/pip-check.txt
+          python -m pip list --format=json > source-ci-results/dependencies.json
+          sudo apt-get update -q 2>&1 | tee source-ci-results/apt-update.txt
+          sudo apt-get install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk tesseract-ocr-osd libreoffice-writer libreoffice-calc libreoffice-impress pandoc 2>&1 | tee source-ci-results/apt-install.txt
+          ffmpeg -version > source-ci-results/ffmpeg.txt
+          tesseract --version > source-ci-results/tesseract.txt 2>&1
+          tesseract --list-langs > source-ci-results/tesseract-languages.txt 2>&1
+          libreoffice --version > source-ci-results/libreoffice.txt
+          pandoc --version > source-ci-results/pandoc.txt
+      - name: Partition tracked test files exactly once, separate numeric loopback
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess, sys, tomllib
+          from pathlib import Path, PurePosixPath
+          sys.path.insert(0, 'scripts')
+          from ci_check import LOOPBACK_SUITES
+          root = Path.cwd()
+          config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))
+          roots = tuple(PurePosixPath(p) for p in config['tool']['pytest']['ini_options']['testpaths'])
+          if any(p.is_absolute() or '..' in p.parts or not Path(p).is_dir() for p in roots):
+              raise SystemExit('Invalid or missing configured test root')
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8').split('\0')
+          files = sorted({p for p in tracked if p
+                          and any(PurePosixPath(p).is_relative_to(r) for r in roots)
+                          and (PurePosixPath(p).match('test_*.py') or PurePosixPath(p).match('*_test.py'))})
+          if not files or any(Path(p).is_symlink() or not Path(p).is_file()
+                              or not Path(p).resolve().is_relative_to(root) for p in files):
+              raise SystemExit('Invalid tracked test inventory')
+          allow = set(LOOPBACK_SUITES)
+          if not allow <= set(files):
+              raise SystemExit('Missing reviewed loopback tests: ' + repr(sorted(allow - set(files))))
+          offline = [p for p in files if p not in allow]
+          loopback = [p for p in files if p in allow]
+          shard = int(os.environ['SHARD'])
+          if not 0 <= shard < 4:
+              raise SystemExit('Invalid shard')
+          groups = [{'offline': offline[i::4], 'loopback': loopback[i::4]} for i in range(4)]
+          assigned = [p for group in groups for mode in ('offline', 'loopback') for p in group[mode]]
+          if len(assigned) != len(files) or set(assigned) != set(files):
+              raise SystemExit('Test inventory partition mismatch')
+          out = Path('source-ci-results')
+          (out / 'inventory.json').write_text(json.dumps(groups, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          for mode in ('offline', 'loopback'):
+              selected = groups[shard][mode]
+              (out / (mode + '-suites.txt')).write_text(''.join(p + '\n' for p in selected), encoding='utf-8')
+          print(f'Total {len(files)} tracked files: {len(offline)} offline, {len(loopback)} reviewed loopback; shard {shard}')
+          PY
+      - name: Execute each selected file with the existing isolated required-test owner
+        run: |
+          set -euo pipefail
+          mapfile -t offline < source-ci-results/offline-suites.txt
+          mapfile -t loopback < source-ci-results/loopback-suites.txt
+          set +e
+          python scripts/ci_check.py --jobs 2 "${offline[@]}" 2>&1 | tee source-ci-results/offline.txt
+          offline_status=${PIPESTATUS[0]}
+          if (( ${#loopback[@]} )); then
+            python scripts/ci_check.py --allow-loopback --jobs 2 "${loopback[@]}" 2>&1 | tee source-ci-results/loopback.txt
+            loopback_status=${PIPESTATUS[0]}
+          else
+            loopback_status=0
+          fi
+          set -e
+          printf 'offline=%s\nloopback=%s\n' "$offline_status" "$loopback_status" | tee source-ci-results/status.txt
+          if (( offline_status != 0 || loopback_status != 0 )); then exit 1; fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-source-only-${{ github.sha }}-shard-${{ matrix.shard }}
+          path: carr-library/source-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
