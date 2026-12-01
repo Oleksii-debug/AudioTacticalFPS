@@ -49,6 +49,42 @@ def accelerator_tuple(shortcut, identifier):
     return entry.GetFlags(), entry.GetKeyCode(), int(identifier)
 
 
+def native_menu_item_available(frame, wanted_item):
+    """Use live menu identity and availability for both native and managed events."""
+    if frame is None or getattr(frame, '_closing', False):
+        return False
+    try:
+        if not frame.IsEnabled() or not wanted_item.IsEnabled():
+            return False
+        bar = frame.GetMenuBar()
+        if bar is None:
+            return False
+        wanted = wanted_item.GetId()
+
+        def paths(menu, enabled):
+            for item in menu.GetMenuItems():
+                if item.IsSeparator():
+                    continue
+                submenu = item.GetSubMenu()
+                active = enabled and item.IsEnabled()
+                if submenu is not None:
+                    yield from paths(submenu, active)
+                elif item.GetId() == wanted:
+                    yield active and item == wanted_item
+
+        snapshot = getattr(frame, '_job_control_state', None)
+        matches = []
+        for index in range(bar.GetMenuCount()):
+            menu = bar.GetMenu(index)
+            enabled = bar.IsEnabledTop(index)
+            if snapshot is not None:
+                enabled = enabled and snapshot.permits_menu(bar, menu)
+            matches.extend(paths(menu, enabled))
+        return matches == [True]
+    except RuntimeError:
+        return False
+
+
 class KeyboardManager:
     def __init__(self, frame=None, *, store=None, registry=None):
         self.frame = frame
@@ -124,10 +160,16 @@ class KeyboardManager:
             self.load_notice = ''
 
     def _top_index(self, wanted):
-        menu_bar = self.frame.GetMenuBar()
-        for index in range(menu_bar.GetMenuCount()):
-            if any(item.GetId() == wanted.GetId() for item in _menu_items(menu_bar.GetMenu(index))):
-                return index
+        try:
+            menu_bar = self.frame.GetMenuBar()
+            identifier = wanted.GetId()
+            matches = [(index, item) for index in range(menu_bar.GetMenuCount())
+                       for item in _menu_items(menu_bar.GetMenu(index))
+                       if item.GetId() == identifier] if menu_bar is not None else []
+            if len(matches) == 1 and matches[0][1] == wanted:
+                return matches[0][0]
+        except RuntimeError as exc:
+            raise ValueError('The command is not attached to the current menu bar.') from exc
         raise ValueError('The command is not attached to the current menu bar.')
 
     def _discover(self):
@@ -138,6 +180,9 @@ class KeyboardManager:
             self.bindings = {}
             self._unmanaged = {}
             return
+        snapshot = getattr(self.frame, '_job_control_state', None)
+        if snapshot is not None:
+            snapshot.reconcile_menus(self.frame)
         known = {(plain_caption(menu), plain_caption(label)): identity
                  for identity, menu, label, _ in MAIN_COMMANDS}
         current = {}
@@ -251,40 +296,19 @@ class KeyboardManager:
 
     def available(self, command_id):
         binding = self.bindings.get(command_id)
-        if binding is None or self.frame is None or getattr(self.frame, '_closing', False):
-            return False
-        try:
-            if not self.frame.IsEnabled() or not binding.item.IsEnabled():
-                return False
-            bar = self.frame.GetMenuBar()
-            if bar is None:
-                return False
-            wanted = binding.item.GetId()
-
-            def paths(menu, enabled):
-                for item in menu.GetMenuItems():
-                    if item.IsSeparator():
-                        continue
-                    submenu = item.GetSubMenu()
-                    active = enabled and item.IsEnabled()
-                    if submenu is not None:
-                        yield from paths(submenu, active)
-                    elif item.GetId() == wanted:
-                        yield active and item == binding.item
-
-            # A cached top index is not authoritative after native menu edits.
-            # Reject detached commands, disabled ancestors and ambiguous IDs.
-            matches = [active for index in range(bar.GetMenuCount())
-                       for active in paths(bar.GetMenu(index), bar.IsEnabledTop(index))]
-            return matches == [True]
-        except RuntimeError:
-            return False
+        return binding is not None and native_menu_item_available(self.frame, binding.item)
 
     def invoke(self, command_id):
-        if not self.available(command_id):
+        binding = self.bindings.get(command_id)
+        if (binding is None or not self.available(command_id)
+                or self.bindings.get(command_id) is not binding):
+            return False
+        try:
+            identifier = binding.item.GetId()
+        except RuntimeError:
             return False
         import wx
-        event = wx.CommandEvent(wx.EVT_MENU.typeId, self.bindings[command_id].item.GetId())
+        event = wx.CommandEvent(wx.EVT_MENU.typeId, identifier)
         event.SetEventObject(self.frame)
         return bool(self.frame.GetEventHandler().ProcessEvent(event))
 
@@ -311,6 +335,12 @@ class KeyboardManager:
             tr('Original source text stays read-only. Put your commentary in Evidence and Notes.'),
             tr('Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.')))
         return '\n'.join(lines)
+
+
+def _selection_index(control, count):
+    """Native NOT_FOUND and unexpected indices never select a different row."""
+    index = control.GetSelection()
+    return index if type(index) is int and 0 <= index < count else None
 
 
 class KeyboardSettingsDialog:
@@ -381,9 +411,16 @@ class KeyboardSettingsDialog:
         self.status.SetFocus()
 
     def rebuild(self, event=None, *, selected=None):
-        if selected is None and 0 <= self.commands.GetSelection() < len(self.rows):
-            selected = self.rows[self.commands.GetSelection()].command_id
-        context = self.contexts[self.context.GetSelection()]
+        index = _selection_index(self.commands, len(self.rows))
+        if selected is None and index is not None:
+            selected = self.rows[index].command_id
+        context_index = _selection_index(self.context, len(self.contexts))
+        if context_index is None:
+            self.rows = []
+            self.commands.Set([])
+            self.selected()
+            return
+        context = self.contexts[context_index]
         needle = self.search.GetValue().strip().casefold()
         self.rows = [command for command in self.manager.registry.commands(context)
                      if matches_command(self.language, command,
@@ -397,8 +434,8 @@ class KeyboardSettingsDialog:
         self.selected()
 
     def _selected(self):
-        index = self.commands.GetSelection()
-        if not 0 <= index < len(self.rows):
+        index = _selection_index(self.commands, len(self.rows))
+        if index is None:
             raise ValueError(self.tr('Choose a command first.'))
         return self.rows[index]
 
@@ -488,7 +525,9 @@ class KeyboardSettingsDialog:
             self._message('The active library folder changed. Close and reopen keyboard settings.')
             return
         try:
-            if self.rows and self.commands.GetSelection() >= 0:
+            if _selection_index(self.context, len(self.contexts)) is None:
+                raise ValueError(self.tr('Choose a command context.'))
+            if self.rows:
                 command = self._selected()
                 proposed = dict(self.draft)
                 proposed[command.command_id] = self.shortcut.GetValue()
@@ -553,24 +592,27 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
     choice = []
 
     def selected(event=None):
-        index = results.GetSelection()
-        can_run = 0 <= index < len(rows) and enabled.get(rows[index].command_id, False)
+        index = _selection_index(results, len(rows))
+        can_run = index is not None and enabled.get(rows[index].command_id, False)
         run.Enable(can_run)
         status.ChangeValue(tr('Ready to run.' if can_run else 'This command is unavailable in the current view.'))
 
     def rebuild(event=None):
+        index = _selection_index(results, len(rows))
+        previous = rows[index].command_id if index is not None else None
         needle = search.GetValue().strip().casefold()
         rows[:] = [command for command in manager.registry.commands(context)
                    if matches_command(language, command, manager.shortcut(command.command_id), needle)]
         results.Set([f'{command_label(language, command)} — {manager.shortcut(command.command_id) or tr("Not assigned")}'
                      + ('' if enabled.get(command.command_id) else ' — ' + tr('unavailable')) for command in rows])
         if rows:
-            results.SetSelection(0)
+            results.SetSelection(next((i for i, row in enumerate(rows)
+                                       if row.command_id == previous), 0))
         selected()
 
     def accept(event=None):
-        index = results.GetSelection()
-        if 0 <= index < len(rows) and enabled.get(rows[index].command_id, False):
+        index = _selection_index(results, len(rows))
+        if index is not None and enabled.get(rows[index].command_id, False):
             choice[:] = [rows[index].command_id]
             dialog.EndModal(wx.ID_OK)
 
@@ -589,8 +631,8 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
                 focus.SetFocus()
             except RuntimeError:
                 pass
-    if accepted and choice:
-        return invoke(choice[0])  # Rechecks the live command state after closing.
+    if accepted and choice and available(choice[0]):
+        return invoke(choice[0])  # The dispatcher still validates live state.
     return False
 
 

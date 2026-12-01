@@ -572,6 +572,21 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
+    def Bind(self, event, handler, source=None, id=wx.ID_ANY, id2=wx.ID_ANY):
+        # Main menu installers bind concrete MenuItems. Keep the original
+        # handler and item together; a reused numeric ID is not authority.
+        if event is wx.EVT_MENU and callable(handler) and isinstance(source, wx.MenuItem):
+            from .keyboard_settings import native_menu_item_available
+            original = handler
+
+            def handler(command_event):
+                if native_menu_item_available(self, source):
+                    return original(command_event)
+                # Consume the blocked event; do not propagate to another handler.
+                return None
+
+        return super().Bind(event, handler, source, id, id2)
+
     def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
         if trust_controller is not None:
             from ..security.controller import TrustController
@@ -610,6 +625,9 @@ class DesktopFrame(WorkspaceFrame):
         from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
         if language not in UI_LANGUAGES:
             raise ValueError('Choose English or Ukrainian for the desktop interface.')
+        snapshot = getattr(self, '_job_control_state', None)
+        if snapshot is not None:
+            snapshot.reconcile_menus(self)
         labels = refresh_menu_labels(self.menu_bar, self._canonical_menu_labels)
         apply_menu_language(self.menu_bar, self.keyboard_commands, labels, language)
         self._canonical_menu_labels = labels
@@ -648,8 +666,15 @@ class DesktopFrame(WorkspaceFrame):
                     'English menus are active for this session.')
 
     def ocr_language_models(self, event):
-        if self.working:
-            self.report('Wait for the current operation or cancel it before changing OCR models.')
+        if getattr(self, '_closing', False):
+            return
+        if self.working or getattr(self, 'busy', False):
+            from .studio_dialog_language import dialog_translator
+            message = 'Wait for the current operation or cancel it before changing OCR models.'
+            tr = dialog_translator(self, {
+                message: 'Дочекайтеся завершення поточної операції або скасуйте її, перш ніж змінювати моделі OCR.',
+            })
+            self.report(tr(message))
             return
         from .ocr_model_manager import show_ocr_model_manager
         show_ocr_model_manager(self)
@@ -921,10 +946,16 @@ class DesktopFrame(WorkspaceFrame):
             if self._closing:
                 return
             def apply():
-                if (self._closing or getattr(self, 'library', None) is not library
-                        or getattr(self, '_job_control_state', None) is not snapshot):
+                if (self._closing or getattr(self, '_job_control_state', None) is not snapshot):
                     return
+                # Even if the library changed, this is still the active job's
+                # terminal event. Release its controls without presenting the
+                # obsolete result in the new library or touching its progress.
+                same_library = getattr(self, 'library', None) is library
+                cancelled = self.cancel_event.is_set()
                 self._finish_job_controls()
+                if not same_library:
+                    return
                 try:
                     result = future.result()
                 except Exception as exc:
@@ -933,7 +964,7 @@ class DesktopFrame(WorkspaceFrame):
                             observe(lambda: progress.cancel(str(exc), token=token))
                         else:
                             observe(lambda: progress.fail(exc, token=token))
-                    self.report(f'{display_title()}: {exc}')
+                    self.report(f'{display_title()}: {caption(language(), str(exc))}')
                     if failed is not None:
                         failed(exc)
                     return
@@ -941,7 +972,7 @@ class DesktopFrame(WorkspaceFrame):
                                   title=display_title())
                 if progress is not None and token is not None and progress_error is None:
                     outcome = observe(lambda: progress.finish_result(result,
-                        cancelled=self.cancel_event.is_set(), token=token))
+                        cancelled=cancelled, token=token))
                     if outcome is not None:
                         description = observe(lambda: progress_text(outcome, language()))
                         if isinstance(description, str):
@@ -983,16 +1014,22 @@ class DesktopFrame(WorkspaceFrame):
             self.open_selected()
 
     def _open_data_root(self, path):
+        from .progress_labels import caption
+        language = getattr(self, 'ui_language', 'en')
+
+        def tr(message, **values):
+            return caption(language, message).format(**values) if values else caption(language, message)
+
         if self._closing:
             return False
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
             return False
         from ..ingest.writer_guard import _private_root, _regular_if_present
 
         path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
-            raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
+            raise ValueError(tr('Choose an existing research-library data folder containing library.sqlite.'))
 
         def selected_identity():
             # Retain the selected objects through validation and the UI handoff.
@@ -1010,11 +1047,11 @@ class DesktopFrame(WorkspaceFrame):
         if self._closing or self.working:
             return False
         if self.library is not library or library.root != library_root:
-            raise ValueError('The current library folder changed. Choose the folder again.')
+            raise ValueError(tr('The current library folder changed. Choose the folder again.'))
 
         def require_selected():
             if selected_identity() != selected:
-                raise ValueError('The selected library folder or catalog changed. Choose the folder again.')
+                raise ValueError(tr('The selected library folder or catalog changed. Choose the folder again.'))
 
         require_selected()
         cancel_event = self.cancel_event
@@ -1023,13 +1060,13 @@ class DesktopFrame(WorkspaceFrame):
             return (cancel_event.is_set() or self._closing or self.library is not library
                     or library.root != library_root)
 
-        cancelled_after_validation = ('Library validation finished; opening was cancelled. '
-                                      'Any completed schema upgrade was retained.')
+        cancelled_after_validation = tr('Library validation finished; opening was cancelled. '
+                                        'Any completed schema upgrade was retained.')
 
         def prepare():
             # SQLite validation and any schema upgrade belong to the worker.
             if stopped():
-                raise InterruptedError('Opening the library folder was cancelled before validation.')
+                raise InterruptedError(tr('Opening the library folder was cancelled before validation.'))
             require_selected()
             candidate = LibraryApp(path, semantic_ranker=ranker)
             if stopped():
@@ -1058,12 +1095,20 @@ class DesktopFrame(WorkspaceFrame):
             if self.scopes:
                 self.choice.SetSelection(0)
                 self.open_selected()
-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+            self.report(tr('Opened library folder: {path}', path=candidate.root)
+                        + ('\n' + keyboard_notice if keyboard_notice else ''))
 
         return self.run_job('Checking library folder before opening', prepare, opened) is not None
 
     def open_library_folder(self,event):
-        dialog = wx.DirDialog(self,'Choose an existing research-library data folder')
+        from .progress_labels import caption
+        if self._closing:
+            return
+        language = getattr(self, 'ui_language', 'en')
+        if self.working:
+            self.report(caption(language, 'An operation is already running. Wait or choose Cancel current operation.'))
+            return
+        dialog = wx.DirDialog(self, caption(language, 'Choose an existing research-library data folder'))
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return
@@ -1073,62 +1118,108 @@ class DesktopFrame(WorkspaceFrame):
         try:
             self._open_data_root(path)
         except Exception as exc:
-            self.report(f'Library folder was not opened: {exc}')
+            self.report(caption(getattr(self, 'ui_language', 'en'),
+                                'Library folder was not opened: {error}').format(error=exc))
+
+    def _require_library_dialog_scope(self, library, active):
+        """Modal consent belongs to the data folder and view that opened it."""
+        if (self.library is not library or self.active != active
+                or getattr(self, '_closing', False)):
+            raise ValueError(self._shell_text('The library view changed. Open the command again.'))
+        if self.working or getattr(self, 'busy', False):
+            raise ValueError(self._shell_text('An operation is already running. Wait or choose Cancel current operation.'))
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
-        if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+        library, active = self.library, self.active
+        tr = self._shell_text
+        try:
+            self._require_library_dialog_scope(library, active)
+            name = text_dialog(self, tr('New library'), tr('Library name'))
+            if name is None:
+                return
+            self._require_library_dialog_scope(library, active)
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
-            try:
-                self._open_workspace(self.library.create_workspace(name, description))
-            except Exception as exc:
-                self.report(str(exc))
+            self._require_library_dialog_scope(library, active)
+            self._open_workspace(library.create_workspace(name, description))
+        except Exception as exc:
+            self.report(tr(str(exc)))
 
     def rename_library(self, event):
+        library, active = self.library, self.active
+        tr = self._shell_text
         try:
+            self._require_library_dialog_scope(library, active)
             workspace = self._workspace()
-            current = next(w for w in self.library.workspaces() if w.id == workspace)
-            name = text_dialog(self, 'Rename library', 'Library name', current.name)
-            if name is not None:
-                description = text_dialog(self, 'Describe library', 'Library description (optional)',
-                                          current.description, multiline=True)
-                if description is None:
-                    return
-                self.library.rename_workspace(workspace, name, description)
-                self.refresh_scopes()
-        except Exception as exc:
-            self.report(str(exc))
-
-    def archive_library(self, event):
-        try:
-            workspace = self._workspace()
-            name = next(w.name for w in self.library.workspaces() if w.id == workspace)
-            if wx.MessageBox(f'Archive library "{name}"? Its sources and notes will be preserved.',
-                'Archive library', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+            current = next(w for w in library.workspaces() if w.id == workspace)
+            self._require_library_dialog_scope(library, active)
+            name = text_dialog(self, tr('Rename library'), tr('Library name'), current.name)
+            if name is None:
                 return
-            if not self._confirm():
+            self._require_library_dialog_scope(library, active)
+            description = text_dialog(self, tr('Describe library'), tr('Library description (optional)'),
+                                      current.description, multiline=True)
+            if description is None:
                 return
-            self.library.archive_workspace(workspace)
+            self._require_library_dialog_scope(library, active)
+            library.rename_workspace(workspace, name, description)
             self.refresh_scopes()
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr(str(exc)))
+
+    def archive_library(self, event):
+        library, active = self.library, self.active
+        tr = self._shell_text
+        try:
+            self._require_library_dialog_scope(library, active)
+            workspace = self._workspace()
+            name = next(w.name for w in library.workspaces() if w.id == workspace)
+            self._require_library_dialog_scope(library, active)
+            dialog = wx.MessageDialog(self,
+                tr('Archive library "{name}"? Its sources and notes will be preserved.', name=name),
+                tr('Archive library'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+            try:
+                dialog.SetYesNoLabels(tr('Archive'), tr('Keep library'))
+                accepted = dialog.ShowModal() == wx.ID_YES
+            finally:
+                dialog.Destroy()
+            if not accepted:
+                return
+            self._require_library_dialog_scope(library, active)
+            if not self._confirm():
+                self._require_library_dialog_scope(library, active)
+                self._restore_note_focus()
+                return
+            self._require_library_dialog_scope(library, active)
+            library.archive_workspace(workspace)
+            self.refresh_scopes()
+        except Exception as exc:
+            self.report(tr(str(exc)))
 
     def unarchive_library(self, event):
-        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
-        if not rows:
-            self.report('There are no archived libraries.')
-            return
-        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        from .research_actions import NativeDialogs
+        library, active = self.library, self.active
+        tr = self._shell_text
         try:
-            if dialog.ShowModal() == wx.ID_OK:
-                workspace = rows[dialog.GetSelection()].id
-                self.library.restore_workspace(workspace)
-                self._open_workspace(workspace)
-        finally:
-            dialog.Destroy()
+            self._require_library_dialog_scope(library, active)
+            rows = tuple(w for w in library.workspaces(include_archived=True) if w.archived)
+            self._require_library_dialog_scope(library, active)
+            if not rows:
+                self.report(tr('There are no archived libraries.'))
+                return
+            choices = scope_labels(((w.id, None, w.name) for w in rows), translate=tr)
+            index = NativeDialogs().choose(self, tr('Archived libraries'),
+                tr('Choose a library to restore.'), choices)
+            if index is None:
+                return
+            self._require_library_dialog_scope(library, active)
+            workspace = rows[index].id
+            library.restore_workspace(workspace)
+            self._open_workspace(workspace)
+        except Exception as exc:
+            self.report(tr(str(exc)))
 
     def import_center(self, event=None):
         try:
