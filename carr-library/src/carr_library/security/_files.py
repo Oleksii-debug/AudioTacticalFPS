@@ -82,6 +82,18 @@ def require_snapshot(path, stream, before):
 
 
 @contextmanager
+def owned_stream(fd, mode):
+    """Transfer an owned descriptor to a binary stream or close it on failure."""
+    try:
+        stream = os.fdopen(fd, mode)
+    except BaseException:
+        os.close(fd)
+        raise
+    with stream as opened:
+        yield opened
+
+
+@contextmanager
 def snapshot_reader(path, before):
     """Open an admitted file without blocking on a substituted FIFO."""
     flags = (os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
@@ -90,12 +102,7 @@ def snapshot_reader(path, before):
         fd = os.open(path, flags)
     except FileNotFoundError:
         raise TrustError('Local file disappeared while opening.') from None
-    try:
-        stream = os.fdopen(fd, 'rb')
-    except BaseException:
-        os.close(fd)
-        raise
-    with stream as opened:
+    with owned_stream(fd, 'rb') as opened:
         require_snapshot(path, opened, before)
         yield opened
         require_snapshot(path, opened, before)
@@ -148,8 +155,12 @@ def atomic_write(path, raw: bytes):
     fd, name = tempfile.mkstemp(prefix='.trust-', dir=parent)
     owned = None
     try:
-        with os.fdopen(fd, 'wb') as stream:
-            owned = _object_identity(os.fstat(stream.fileno()))
+        try:
+            owned = _object_identity(os.fstat(fd))
+        except BaseException:
+            os.close(fd)
+            raise
+        with owned_stream(fd, 'wb') as stream:
             stream.write(raw)
             stream.flush()
             sealed = _publication_stamp(os.fstat(stream.fileno()))
