@@ -141,16 +141,22 @@ def test_failed_schedule_write_retains_local_guard(tmp_path, kind, monkeypatch):
         if kind == 'review':
             raise ReviewRequired('review')
         raise OSError('synthetic offline')
+    original = refresh.atomic_write
     def disk_full(*args, **kwargs):
-        raise OSError('synthetic disk full')
+        if transport.calls:
+            raise OSError('synthetic disk full')
+        return original(*args, **kwargs)
     transport.on_renew = fail
     with monkeypatch.context() as patch:
         patch.setattr(refresh, 'atomic_write', disk_full)
         assert worker.tick(manual=True)
         settle(worker)
-    assert not worker.tick(manual=kind == 'review')
+    assert not worker.tick(manual=True)
     assert len(transport.calls) == 1
-    assert worker._schedule['review'] is (kind == 'review')
+    assert worker._schedule['review'] is True
+    second, _, competitor = make(tmp_path, clock)
+    assert not second.tick(manual=True)
+    assert not competitor.calls
 
 
 def test_close_does_not_release_active_uncooperative_transport(tmp_path):
