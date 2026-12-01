@@ -886,6 +886,17 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 or not isinstance(state.get('chunks'), dict)):
             raise ValueError('Existing music checkpoints belong to another score; choose a new output file.')
     else:
+        # A workspace without a valid receipt has not been claimed by this
+        # score. Do not silently adopt or delete independently created PCM,
+        # MIDI or receipt stages with the deterministic internal names.
+        for entry in work.iterdir():
+            if cancelled():
+                raise InterruptedError('Music generation cancelled.')
+            name = entry.name.casefold()
+            if (name in {'state.json', 'assembled.partial.wav', 'faded.partial.wav',
+                         'score.partial.mid', 'provenance.partial.json'}
+                    or re.fullmatch(r'part-[0-9]{8,}(?:\.partial)?\.wav', name)):
+                raise FileExistsError(f'Unclaimed music workspace contains a reserved entry: {entry.name}. Choose a new output file.')
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
     if engine in ('procedural', 'fluidsynth'):
