@@ -104,7 +104,15 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     if start == end:
         return None
     stop = min(end, start + maximum)
-    candidates = list(re.finditer(r'[.!?。！？]+(?=\s|$)|\n', text[start:stop]))
+    # Keep closing quotation marks with their sentence. CJK sentence marks
+    # do not require a following space, and retained source lines may use
+    # CR, NEL or Unicode line/paragraph separators instead of LF.
+    closers = r"[»”’\"')\]】」』）]*"
+    boundary = r'[.!?]+' + closers + r'(?=\s|$)|[。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
+    # Inspect one following character within the selected range so a period
+    # at the artificial size limit is not mistaken for a sentence end.
+    candidates = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
+                  if match.end() <= stop - start]
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:

@@ -1,0 +1,320 @@
+"""Opt-in local OmniVoice acceptance; no model downloads or private uploads."""
+import argparse
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+import subprocess
+import time
+import wave
+
+
+CASES = {
+    'ja': ('今日は静かな朝です。', '今日は穏やかな朝です。'),
+    'pl': ('Dzisiaj jest spokojny poranek.', 'Dzisiaj jest pogodny poranek.'),
+    'uk': ('Сьогодні тихий ранок.', 'Сьогодні погожий ранок.'),
+    'en': ('It is a quiet morning today.', 'It is a peaceful morning today.'),
+}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(path):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def clean_source(repo):
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(repo), *args],
+                                       text=True, timeout=30).strip()
+    require(not git('status', '--porcelain', '--untracked-files=no'), 'Tracked checkout is dirty.')
+    return git('rev-parse', 'HEAD')
+
+
+def script_for(voice, languages, *, edited=False, extended=False):
+    a, b = languages
+    text = CASES[b][int(edited)]
+    result = ('[output format=mp3 sample_rate=24000 stems=true]\n'
+              '# First chapter\n'
+              f'[role Narrator voice={voice} language={a}]\n'
+              f'Narrator: {CASES[a][0]}\n'
+              '# Second chapter\n'
+              f'[language {b}]\nNarrator: {text}\n')
+    if extended:
+        # A genuinely long text line, not a looped audio file. Each sentence is
+        # distinguishable by its numeral; the product must segment the line.
+        text = ' '.join(f'{i}. {CASES[b][0]}' for i in range(1, 41))
+        require(len(text) > 400, 'Extended fixture is too short.')
+        result += f'[language {b}]\nNarrator: {text}\n'
+    return result
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def verify_render(result, expected):
+    require(result['status'] == 'complete', 'Incomplete render.')
+    folder = Path(result['output']).parent
+    require(Path(result['output']).name == 'master.mp3', 'Unexpected output format.')
+    manifest = read_json(folder / 'complete.json')
+    names = set()
+    for row in manifest['files']:
+        name = row['name']
+        require(type(name) is str and Path(name).name == name and name not in {'.', '..'}
+                and name not in names and '/' not in name and '\\' not in name,
+                'Unsafe or duplicate completion entry.')
+        names.add(name)
+        path = folder / name
+        require(path.is_file() and not path.is_symlink() and path.stat().st_size == row['size']
+                and sha(path) == row['sha256'], 'Completion file mismatch.')
+    require({'master.wav', 'master.mp3', 'timeline.json', 'subtitles.srt'} <= names,
+            'Missing master or timeline files.')
+    with wave.open(str(folder / 'master.wav'), 'rb') as audio:
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (24000, 2, 2, result['frames']) and result['frames'] > 0, 'Invalid master geometry.')
+        audio.setpos(audio.getnframes()-1)
+        require(len(audio.readframes(1)) == 4, 'Incomplete master PCM.')
+    timeline = read_json(folder / 'timeline.json')
+    require(timeline['sample_rate'] == 24000, 'Invalid timeline sample rate.')
+    lines = timeline['lines']
+    require([line['text'] for line in lines] == expected, 'Changed subtitle text.')
+    require(all(0 <= line['start_frame'] < line['end_frame'] <= result['frames'] for line in lines),
+            'Invalid subtitle frame bounds.')
+    require(all(a['end_frame'] <= b['start_frame'] for a, b in zip(lines, lines[1:])),
+            'Overlapping subtitle intervals.')
+    events = [event for scene in timeline['scenes'] for event in scene['events'] if event['kind'] == 'line']
+    require(len(events) == len(lines) and all(re.fullmatch(r'[0-9a-f]{64}', e['sha256']) for e in events),
+            'Invalid line-event count or hash.')
+    with wave.open(str(folder / 'master.wav'), 'rb') as audio:
+        for line in lines:
+            audio.setpos(line['start_frame'])
+            remaining = line['end_frame'] - line['start_frame']
+            audible = False
+            while remaining:
+                count = min(remaining, 16384)
+                raw = audio.readframes(count)
+                require(len(raw) == count * 4, 'Incomplete dialogue PCM.')
+                audible = audible or any(raw)
+                remaining -= count
+            require(audible, 'A complete dialogue interval is digitally silent.')
+    srt = (folder / 'subtitles.srt').read_text(encoding='utf-8')
+    require(srt.count(' --> ') == len(lines) and all(t in srt for t in expected), 'Invalid subtitle export.')
+    return [event['sha256'] for event in events]
+
+
+def prepared_manifest_sha(path, *, engine, files, settings):
+    """Bind the prepared private profile to the exact preflight inputs.
+
+    Return the digest of the bytes actually inspected; the existing registry
+    must require that digest again under its writer transaction.
+    """
+    with Path(path).open('rb') as stream:
+        raw = stream.read(65537)
+    require(0 < len(raw) <= 65536, 'Invalid prepared manifest size.')
+    manifest = json.loads(raw)
+    require(isinstance(manifest, dict) and manifest.get('engine') == engine
+            and manifest.get('personal_noncommercial') is True
+            and manifest.get('files') == files and manifest.get('settings') == settings,
+            'Prepared profile differs from the preflight inputs.')
+    return hashlib.sha256(raw).hexdigest()
+
+
+class CountingRegistry:
+    """Observes the normal registry call; never substitutes the engine."""
+    def __init__(self, registry):
+        self.registry = registry
+        self.calls = []
+
+    def cache_identity(self, *args, **kwargs):
+        return self.registry.cache_identity(*args, **kwargs)
+
+    def segment_limit(self, voice):
+        return self.registry.segment_limit(voice)
+
+    def synthesize(self, text, output, *, voice, language, **kwargs):
+        result = self.registry.synthesize(text, output, voice=voice, language=language, **kwargs)
+        self.calls.append((voice, language, text))
+        return result
+
+
+def run(args):
+    from carr_library.audio import kx47_omnivoice as omni
+    from carr_library.audio.jobs import RenderCancelled
+    from carr_library.audio.production import render_project, speech_segments
+    from carr_library.operations import ResourceBroker
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+    from carr_library.ui.audio_studio import StudioController
+
+    require(os.name == 'nt', 'This probe requires the reviewed Windows model package.')
+    languages = tuple(args.languages)
+    require(len(set(languages)) == 2, 'Choose two different target languages.')
+    require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
+            'Choose an explicit lowercase reference language code.')
+    require(any(x != args.reference_language for x in languages), 'A target must be absent from the reference.')
+    require(omni._DEVICE.fullmatch(args.device), 'Choose CPU or an explicit Vulkan device.')
+    require(args.authorized and args.personal_noncommercial and args.reference_is_monolingual,
+            'Explicit reference consent, model terms and source-language attestation are required.')
+    repo = Path(__file__).resolve().parents[2]
+    require(Path(omni.__file__).resolve().is_relative_to(repo / 'carr-library' / 'src'),
+            'Use the source package from this checkout, not an installed copy.')
+    source_sha = clean_source(repo)
+    for p in (args.toolkit, args.reference, args.transcript, args.ffmpeg, args.output):
+        require(not str(p).startswith(('\\\\', '//')), 'Network paths are not permitted.')
+    toolkit = args.toolkit.resolve(strict=True)
+    reference = args.reference.resolve(strict=True)
+    ffmpeg = args.ffmpeg.resolve(strict=True)
+    output = args.output.resolve()
+    require(not output.is_relative_to(repo) and not output.is_relative_to(toolkit),
+            'Choose a new private output folder outside the checkout and toolkit.')
+    transcript_path = args.transcript.resolve(strict=True)
+    with transcript_path.open('rb') as stream:
+        raw = stream.read(16001)
+    require(0 < len(raw) <= 16000, 'Reference transcript exceeds its byte budget.')
+    transcript = omni.text(raw.decode('utf-8'), 'Exact reference transcript', maximum=4000).strip()
+    require(bool(transcript), 'Reference transcript is empty.')
+    transcript_sha = hashlib.sha256(raw).hexdigest()
+    require(reference.is_file() and 0 < reference.stat().st_size <= 2 * 1024**2,
+            'Choose a bounded local reference WAV.')
+    reference_sha = sha(reference)
+    ffmpeg_sha = sha(ffmpeg)
+    started = time.monotonic()
+    output.mkdir(exist_ok=False)
+    private = output / 'library'
+    project = output / 'scene'
+    private.mkdir()
+    project.mkdir()
+    (project / 'assets').mkdir()
+    with omni._runtime(toolkit, lambda: False) as (_, _, interpreter_sha, declared):
+        require(set(languages) <= declared, 'Target language absent from pinned catalogue.')
+        omni._reference(reference)
+    preflight = {'status': 'PREFLIGHT_PASS', 'source_sha': source_sha, 'device_requested': args.device,
+                 'declared_languages': sorted(declared), 'rendered_languages': [],
+                 'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
+                 'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
+    require(clean_source(repo) == source_sha and sha(reference) == reference_sha
+            and sha(ffmpeg) == ffmpeg_sha and sha(transcript_path) == transcript_sha,
+            'An input changed during preflight.')
+    with (output / 'preflight.json').open('x', encoding='utf-8') as stream:
+        json.dump(preflight, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+    if args.preflight_only:
+        print('PREFLIGHT_PASS: reviewed runtime bytes and reference admission; inference NOT_RUN.')
+        return
+    manifest = omni.prepare_profile(reference, transcript, toolkit, output / 'profile',
+        name='Local qualification', languages=languages, device=args.device, authorized=True)
+    manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
+        files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
+        settings={'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': args.device,
+                  'languages': list(languages), 'interpreter_sha256': interpreter_sha,
+                  'runtime': omni.digest(omni._ASSETS)})
+    profile = EngineProfileStore(private).register(manifest, expected_sha256=manifest_sha)
+    require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
+    voice = 'local-' + profile.id + ':voice'
+
+    def open_registry():
+        registry = configured_voice_registry(private, ffmpeg=ffmpeg)
+        rows = [v for v in registry.voices() if v.id == voice]
+        require(len(rows) == 1 and tuple(rows[0].languages) == languages, 'Profile languages did not reopen.')
+        require(registry.segment_limit(voice) == 400, 'Unexpected segmentation contract.')
+        return CountingRegistry(registry)
+
+    registry = open_registry()
+    studio = StudioController(private_root=private, ffmpeg=ffmpeg)
+    script = script_for(voice, languages, extended=args.extended)
+    studio.new(script, title='Local OmniVoice acceptance', input_kind='script')
+    saved = studio.save(project / 'project.json')
+    studio.open(saved)
+    broker = ResourceBroker.for_app(private)
+    stop = False
+
+    def progress(message):
+        nonlocal stop
+        if message.startswith('Chapter 1 is complete'):
+            stop = True
+
+    def render(**kwargs):
+        return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg,
+                              broker=broker, **kwargs)
+
+    try:
+        render(cancelled=lambda: stop, on_status=progress)
+    except (RenderCancelled, InterruptedError):
+        require(stop and registry.calls == [(voice, languages[0], CASES[languages[0]][0])],
+                'Unexpected cancellation point or first-language synthesis.')
+    else:
+        raise ValueError('Expected checkpoint cancellation.')
+    require(not list((project / 'renders').glob('*/complete.json')), 'Cancelled render published completion.')
+    require(read_json(project / 'render-journal.json')['state'] == 'cancelled', 'Missing cancelled journal.')
+    studio = StudioController(private_root=private, ffmpeg=ffmpeg)
+    studio.open(saved)
+    registry = open_registry()
+    expected = [CASES[languages[0]][0], CASES[languages[1]][0]]
+    if args.extended:
+        expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
+    first = render()
+    old = verify_render(first, expected)
+    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
+                   check=True, timeout=300, capture_output=True)
+    pieces = [expected[1]]
+    if args.extended:
+        pieces.extend(speech_segments(expected[2], 400))
+    require(registry.calls == [(voice, languages[1], piece) for piece in pieces],
+            'Unexpected resumed voice, language or exact segment text.')
+    resume_calls = len(registry.calls)
+    studio.edit_script(script_for(voice, languages, edited=True, extended=args.extended))
+    studio.save()
+    studio.open(saved)
+    expected[1] = CASES[languages[1]][1]
+    second = render()
+    new = verify_render(second, expected)
+    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(second['output']), '-f', 'null', '-'],
+                   check=True, timeout=300, capture_output=True)
+    require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
+            'Text edit did not synthesize exactly the edited line.')
+    require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
+            'Selective PCM reuse failed.')
+    replay = render()
+    require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
+            'Exact replay did not use the completed render.')
+    require(studio.draft.source_text == script and sha(reference) == reference_sha
+            and sha(transcript_path) == transcript_sha, 'Original source, reference or transcript changed.')
+    require(clean_source(repo) == source_sha and sha(ffmpeg) == ffmpeg_sha,
+            'Checkout or FFmpeg changed during acceptance.')
+    receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,
+        'device': args.device, 'declared_languages': sorted(declared), 'rendered_languages': list(languages),
+        'reference_language_attested': args.reference_language, 'runtime_hashes': dict(omni._ASSETS),
+        'interpreter_sha256': interpreter_sha, 'ffmpeg_sha256': ffmpeg_sha,
+        'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
+        'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
+        'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
+        'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
+        'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
+    with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
+        json.dump(receipt, stream, ensure_ascii=False, indent=2)
+        stream.write('\n')
+    print('PASS: local synthesis and selective render. Listening and NVDA remain NOT_RUN.')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('toolkit', 'reference', 'transcript', 'ffmpeg', 'output'):
+        parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--reference-language', required=True)
+    parser.add_argument('--languages', nargs=2, choices=tuple(CASES), default=('ja', 'pl'))
+    parser.add_argument('--device', required=True)
+    parser.add_argument('--authorized', action='store_true')
+    parser.add_argument('--personal-noncommercial', action='store_true')
+    parser.add_argument('--reference-is-monolingual', action='store_true')
+    parser.add_argument('--extended', action='store_true')
+    parser.add_argument('--preflight-only', action='store_true')
+    run(parser.parse_args())
+
+
+if __name__ == '__main__':
+    main()
