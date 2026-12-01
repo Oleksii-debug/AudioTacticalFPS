@@ -1,0 +1,110 @@
+name: RES-07 finalization source qualification
+on:
+  push:
+    branches:
+      - resonance/res07-source-finalization-5727875
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONPATH: 'src:.'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5727875e62d6d965728c537f34e0aa712f70079f
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Dependencies only, no product installation
+        run: |
+          set -euo pipefail
+          mkdir -p res07-source-results
+          git rev-parse HEAD | tee res07-source-results/source-sha.txt
+          test "$(git rev-parse HEAD)" = "5727875e62d6d965728c537f34e0aa712f70079f"
+          python -B -m venv .res07-test-env
+          .res07-test-env/bin/python -B -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install','--only-binary=:all:',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+          .res07-test-env/bin/python -m pip freeze > res07-source-results/dependencies.txt
+      - name: Reproduce supervisor regressions against the exact earlier service
+        run: |
+          set -euo pipefail
+          cp src/carr_library/transcription_service.py res07-source-results/service-candidate.py
+          trap 'cp res07-source-results/service-candidate.py src/carr_library/transcription_service.py' EXIT
+          git show b36c20e62ea267d44f541212628bfab71bb0a288:carr-library/src/carr_library/transcription_service.py > src/carr_library/transcription_service.py
+          set +e
+          .res07-test-env/bin/python -B -m pytest -q --tb=short tests/test_res07_runtime_finalization.py 2>&1 | tee res07-source-results/baseline.log
+          status=${PIPESTATUS[0]}
+          set -e
+          test "$status" = "1"
+      - name: Exact source regression and supervisor tests
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- src/carr_library/transcription_service.py
+          .res07-test-env/bin/python -B scripts/ci_check.py --jobs 3 tests/test_res07_runtime_finalization.py tests/test_res07_checkpoint_publication.py tests/test_transcription_service.py tests/test_res07_terminal_authority.py tests/test_res07_bridge_read_admission.py 2>&1 | tee res07-source-results/production.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res07-linux-finalization-evidence
+          path: carr-library/res07-source-results/
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PYTHONPATH: 'src;.'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5727875e62d6d965728c537f34e0aa712f70079f
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Dependencies only, no product installation
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res07-source-results
+          git rev-parse HEAD | Tee-Object res07-source-results/source-sha.txt
+          if ((git rev-parse HEAD) -ne '5727875e62d6d965728c537f34e0aa712f70079f') { exit 1 }
+          python -B -m venv .res07-test-env
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .res07-test-env/Scripts/python.exe -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .res07-test-env/Scripts/python.exe -B -m pip install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .res07-test-env/Scripts/python.exe -m pip freeze | Out-File res07-source-results/dependencies.txt
+      - name: Source and actual Windows sharing contracts
+        run: |
+          .res07-test-env/Scripts/python.exe -B scripts/ci_check.py --jobs 3 tests/test_res07_runtime_finalization.py tests/test_res07_checkpoint_publication.py tests/test_transcription_service.py tests/test_supplied_asr_v43_bridge.py tests/test_res07_terminal_authority.py 2>&1 | Tee-Object res07-source-results/contracts.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Native Windows controls with synthetic presentation service
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          .res07-test-env/Scripts/python.exe -B scripts/windows_transcription_smoke.py --native --source --output res07-source-results/native-transcription.json 2>&1 | Tee-Object res07-source-results/native.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res07-windows-finalization-evidence
+          path: carr-library/res07-source-results/
