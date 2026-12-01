@@ -11,6 +11,8 @@ from uuid import uuid4
 import wx
 
 from .catalog_tools_dialog import _collection_choices, _workspace
+from .studio_dialog_language import dialog_translator, accessible_caption
+from .acquisition_labels import ACQUISITION_UK
 
 
 MAX_PREVIEW_CHARACTERS = 2_000_000
@@ -96,7 +98,9 @@ def _set_complete(control, text):
 class AcquisitionDialog(wx.Dialog):
     def __init__(self, frame, workspace, collections=(), *, collection=None,
                  selected_metadata=None, selected_panel=None, selected_selection=None):
-        super().__init__(frame, title='Find a source by DOI', size=(820, 720))
+        tr = dialog_translator(frame, ACQUISITION_UK)
+        super().__init__(frame, title=tr('Find a source by DOI'), size=(820, 720))
+        self._tr = tr
         self.frame, self.library, self.workspace = frame, frame.library, workspace
         self.host_scope = getattr(frame, 'active', None)
         self.selected_metadata, self.selected_panel = selected_metadata, selected_panel
@@ -112,26 +116,26 @@ class AcquisitionDialog(wx.Dialog):
         rows = _collection_choices(collections)
         self.collection_ids = [None, *(row[0] for row in rows)]
         if collection not in self.collection_ids:
-            raise ValueError('The selected collection changed. Open DOI lookup again.')
+            raise ValueError(tr('The selected collection changed. Open DOI lookup again.'))
 
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self, label=(
+        explanation = wx.StaticText(self, label=tr(
             'Look up a DOI, review provider metadata, then choose whether to save a reference,\n'
             'update the selected book, or download a source you have permission to use.'))
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label='DOI or https://doi.org/ link'), 0,
+        layout.Add(wx.StaticText(self, label=tr('DOI or https://doi.org/ link')), 0,
                    wx.LEFT | wx.RIGHT, 8)
         self.doi = wx.TextCtrl(self)
-        self.doi.SetName('DOI or DOI resolver link')
+        self.doi.SetName(tr('DOI or DOI resolver link'))
         self.doi.SetMaxLength(2100)
         self.doi.Bind(wx.EVT_TEXT, self.on_request_changed)
         layout.Add(self.doi, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.online = wx.CheckBox(self, label='Allow online DOI lookup and source download for this dialog')
-        self.online.SetName('Allow online DOI lookup and source download for this dialog')
+        self.online = wx.CheckBox(self, label=tr('Allow online DOI lookup and source download for this dialog'))
+        self.online.SetName(tr('Allow online DOI lookup and source download for this dialog'))
         self.online.SetValue(False)
         self.online.Bind(wx.EVT_CHECKBOX, self.on_online_changed)
         layout.Add(self.online, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label=(
+        layout.Add(wx.StaticText(self, label=tr(
             'Only the entered DOI and, for Unpaywall, your email are sent to the selected providers.\n'
             'Private documents, notes and saved quotations are never uploaded.')), 0,
             wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -139,85 +143,91 @@ class AcquisitionDialog(wx.Dialog):
         self.providers = {}
         for identity, label in PROVIDERS:
             control = wx.CheckBox(self, label=label)
-            control.SetName('Query ' + label)
+            control.SetName(tr('Query {provider}', provider=label))
             control.SetValue(identity == 'crossref')
             control.Bind(wx.EVT_CHECKBOX, self.on_request_changed)
             self.providers[identity] = control
             provider_row.Add(control, 0, wx.ALL, 4)
         layout.Add(provider_row, 0, wx.LEFT | wx.RIGHT, 4)
-        layout.Add(wx.StaticText(self, label='Your email for Unpaywall; used only when selected'), 0,
+        layout.Add(wx.StaticText(self, label=tr('Your email for Unpaywall; used only when selected')), 0,
                    wx.LEFT | wx.RIGHT, 8)
         self.email = wx.TextCtrl(self)
-        self.email.SetName('Your email for Unpaywall')
+        self.email.SetName(tr('Your email for Unpaywall'))
         self.email.SetMaxLength(320)
         self.email.Bind(wx.EVT_TEXT, self.on_request_changed)
         layout.Add(self.email, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.lookup_button = wx.Button(self, label='&Look up DOI')
+        self.lookup_button = wx.Button(self, label=tr('&Look up DOI'))
+        self.lookup_button.SetName(accessible_caption(tr('&Look up DOI')))
         self.lookup_button.Bind(wx.EVT_BUTTON, self.lookup)
         layout.Add(self.lookup_button, 0, wx.EXPAND | wx.ALL, 8)
 
         self.tabs = wx.Notebook(self)
         metadata_page, source_page = wx.Panel(self.tabs), wx.Panel(self.tabs)
-        self.tabs.AddPage(metadata_page, 'Metadata preview')
-        self.tabs.AddPage(source_page, 'Download source')
+        self.tabs.AddPage(metadata_page, tr('Metadata preview'))
+        self.tabs.AddPage(source_page, tr('Download source'))
         metadata_layout = wx.BoxSizer(wx.VERTICAL)
         self.metadata_preview = wx.TextCtrl(metadata_page, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.metadata_preview.SetName('Complete DOI metadata and provider provenance preview')
+        self.metadata_preview.SetName(tr('Complete DOI metadata and provider provenance preview'))
         self.metadata_preview.SetMaxLength(MAX_PREVIEW_CHARACTERS)
         metadata_layout.Add(self.metadata_preview, 1, wx.EXPAND | wx.ALL, 6)
-        self.save_button = wx.Button(metadata_page, label='&Save bibliographic reference')
+        self.save_button = wx.Button(metadata_page, label=tr('&Save bibliographic reference'))
+        self.save_button.SetName(accessible_caption(tr('&Save bibliographic reference')))
         self.save_button.Bind(wx.EVT_BUTTON, self.save_reference)
         metadata_layout.Add(self.save_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        selected_label = (selected_metadata.title or 'Untitled book') if selected_metadata else 'No book selected'
-        selected = wx.TextCtrl(metadata_page, value='Metadata update target: ' + selected_label,
+        selected_label = (selected_metadata.title or tr('Untitled book')) if selected_metadata else tr('No book selected')
+        selected = wx.TextCtrl(metadata_page, value=tr('Metadata update target: {title}', title=selected_label),
                                style=wx.TE_READONLY)
-        selected.SetName('Metadata update target')
+        selected.SetName(tr('Metadata update target'))
         metadata_layout.Add(selected, 0, wx.EXPAND | wx.ALL, 6)
-        self.apply_button = wx.Button(metadata_page, label='&Apply metadata to selected book…')
+        self.apply_button = wx.Button(metadata_page, label=tr('&Apply metadata to selected book…'))
+        self.apply_button.SetName(accessible_caption(tr('&Apply metadata to selected book…')))
         self.apply_button.Bind(wx.EVT_BUTTON, self.apply_metadata)
         metadata_layout.Add(self.apply_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         metadata_page.SetSizer(metadata_layout)
 
         source_layout = wx.BoxSizer(wx.VERTICAL)
-        source_layout.Add(wx.StaticText(source_page, label='Provider-reported source location'), 0,
+        source_layout.Add(wx.StaticText(source_page, label=tr('Provider-reported source location')), 0,
                           wx.LEFT | wx.RIGHT | wx.TOP, 6)
         self.sources = wx.Choice(source_page, choices=[])
-        self.sources.SetName('Provider-reported source location')
+        self.sources.SetName(tr('Provider-reported source location'))
         self.sources.Bind(wx.EVT_CHOICE, self.on_source_changed)
         source_layout.Add(self.sources, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self.source_preview = wx.TextCtrl(source_page, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.source_preview.SetName('Source URL, version, license and access claims')
+        self.source_preview.SetName(tr('Source URL, version, license and access claims'))
         self.source_preview.SetMaxLength(MAX_PREVIEW_CHARACTERS)
         source_layout.Add(self.source_preview, 1, wx.EXPAND | wx.ALL, 6)
-        source_layout.Add(wx.StaticText(source_page, label='Collection for the imported source'), 0,
+        source_layout.Add(wx.StaticText(source_page, label=tr('Collection for the imported source')), 0,
                           wx.LEFT | wx.RIGHT, 6)
         self.collection = wx.Choice(source_page, choices=[
-            'Current library; no collection', *(name for _, name in rows)])
-        self.collection.SetName('Collection for the imported source')
+            tr('Current library; no collection'), *(name for _, name in rows)])
+        self.collection.SetName(tr('Collection for the imported source'))
         self.collection.SetSelection(self.collection_ids.index(collection))
         self.collection.Bind(wx.EVT_CHOICE, self.on_destination_scope_changed)
         source_layout.Add(self.collection, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        self.rights = wx.CheckBox(source_page, label='I have permission to download this selected source')
-        self.rights.SetName('I have permission to download this selected source')
+        self.rights = wx.CheckBox(source_page, label=tr('I have permission to download this selected source'))
+        self.rights.SetName(tr('I have permission to download this selected source'))
         self.rights.SetValue(False)
         self.rights.Bind(wx.EVT_CHECKBOX, self.on_rights_changed)
         source_layout.Add(self.rights, 0, wx.EXPAND | wx.ALL, 6)
-        self.download_button = wx.Button(source_page, label='&Download selected PDF and import…')
+        self.download_button = wx.Button(source_page, label=tr('&Download selected PDF and import…'))
+        self.download_button.SetName(accessible_caption(tr('&Download selected PDF and import…')))
         self.download_button.Bind(wx.EVT_BUTTON, self.download_source)
         source_layout.Add(self.download_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         source_page.SetSizer(source_layout)
         layout.Add(self.tabs, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         self.status = wx.TextCtrl(self, value=(
-            'Offline. Enter a DOI and explicitly enable online access to look it up.'),
+            tr('Offline. Enter a DOI and explicitly enable online access to look it up.')),
             style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('DOI acquisition status')
+        self.status.SetName(tr('DOI acquisition status'))
         self.status.SetMinSize((-1, 64))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         footer = wx.BoxSizer(wx.HORIZONTAL)
-        self.cancel_button = wx.Button(self, label='Cancel &operation')
+        self.cancel_button = wx.Button(self, label=tr('Cancel &operation'))
+        self.cancel_button.SetName(accessible_caption(tr('Cancel &operation')))
         self.cancel_button.Bind(wx.EVT_BUTTON, self.cancel_operation)
-        self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
+        self.close_button = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
+        self.close_button.SetName(accessible_caption(tr('&Close')))
         self.close_button.Bind(wx.EVT_BUTTON, self.close)
         footer.Add(self.cancel_button, 0, wx.ALL, 6)
         footer.Add(self.close_button, 0, wx.ALL, 6)
