@@ -57,6 +57,14 @@ def regular(path):
     return info
 
 
+def _require_unicode(value, message):
+    """Reject escaped surrogates before accepting portable UTF-8 metadata."""
+    try:
+        value.encode('utf-8')
+    except UnicodeError:
+        raise ValueError(message) from None
+
+
 def validate_definition(value, *, identity=None):
     keys = {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',
             'model_sha256', 'inputs', 'source_provenance'}
@@ -67,8 +75,10 @@ def validate_definition(value, *, identity=None):
     if (type(value['title']) is not str or not value['title'].strip() or len(value['title']) > 200
             or any(ord(c) < 32 for c in value['title'])):
         raise ValueError('Invalid transcription job title.')
+    _require_unicode(value['title'], 'Invalid transcription job title.')
     if type(value['created']) is not str or len(value['created']) > 64:
         raise ValueError('Invalid transcription creation timestamp.')
+    _require_unicode(value['created'], 'Invalid transcription creation timestamp.')
     try:
         if datetime.fromisoformat(value['created']).utcoffset() is None:
             raise ValueError
@@ -100,6 +110,7 @@ def validate_definition(value, *, identity=None):
         total += row['bytes']
         content_hash(row['sha256'])
         if (type(origin) is not dict or set(origin) != {'path', 'root', 'relative', 'bytes', 'sha256'}
+                or type(origin['bytes']) is not int
                 or origin['bytes'] != row['bytes'] or origin['sha256'] != row['sha256']
                 or origin['relative'] != row['relative']):
             raise ValueError('Transcription source provenance does not match the retained input.')
@@ -109,6 +120,7 @@ def validate_definition(value, *, identity=None):
         for name in ('path', 'root'):
             if type(origin[name]) is not str:
                 raise ValueError('Invalid original transcription source location.')
+            _require_unicode(origin[name], 'Invalid original transcription source location.')
             _original_path(origin[name])
     if total > MAX_JOB_BYTES:
         raise ValueError('Transcription inputs exceed the retained byte budget.')

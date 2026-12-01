@@ -335,3 +335,22 @@ def test_resource_wait_revalidates_original_before_any_native_clip_processing(tm
     from carr_library.audio.jobs import project_lock
     with project_lock(root):
         pass
+
+
+def test_previous_clip_dsp_receipt_remains_readable_without_becoming_current_recipe(tmp_path, ffmpeg, monkeypatch):
+    root, first, second, _, originals = fixture(tmp_path)
+    revision = consolidation.CLIP_MIX_REVISION
+    monkeypatch.setattr(consolidation, 'CLIP_MIX_REVISION', 1)
+    historical = bake(root, first, second, ffmpeg)
+    historical_path = root / historical['receipt']
+    historical_bytes = historical_path.read_bytes()
+    monkeypatch.setattr(consolidation, 'CLIP_MIX_REVISION', revision)
+    receipt = consolidation.verify_receipt(root, historical_path)
+    assert receipt['clip_revision'] == 1
+    current = bake(root, first, second, ffmpeg)
+    assert current['receipt'] != historical['receipt']
+    assert consolidation.verify_receipt(root, root / current['receipt'])['clip_revision'] == revision
+    assert historical_path.read_bytes() == historical_bytes
+    assert {path: path.read_bytes() for path in originals} == originals
+    with pytest.raises(ValueError, match='Unsupported clip consolidation receipt'):
+        consolidation.decode_receipt({**receipt, 'clip_revision': 999})

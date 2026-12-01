@@ -86,6 +86,7 @@ def _receipt_matches(summary, intent):
 def _export_inventory(destination, expected, expected_dirs, cancelled):
     seen, directories, pending, count = {}, {}, [destination], 0
     while pending:
+        check_cancelled(cancelled)
         directory = pending.pop()
         relative = directory.relative_to(destination).as_posix()
         if relative == '.':
@@ -114,6 +115,7 @@ def _export_inventory(destination, expected, expected_dirs, cancelled):
                 if info.st_size != row['size']:
                     raise ValueError('A transcript export changed its saved size.')
                 seen[name] = jobs.file_identity(info)
+    check_cancelled(cancelled)
     if set(seen) != set(expected) or set(directories) != expected_dirs:
         raise ValueError('The transcript export is incomplete.')
     return seen, directories
@@ -121,6 +123,7 @@ def _export_inventory(destination, expected, expected_dirs, cancelled):
 
 def _verify_export(destination, intent, *, cancelled):
     """Verify one exact exported tree while retaining all immutable file readers."""
+    check_cancelled(cancelled)
     destination = jobs.checked_directory(destination)
     expected = {Path(row['path']).relative_to(destination).as_posix(): row for row in artifacts(intent)}
     expected_dirs = {''}
@@ -129,6 +132,7 @@ def _verify_export(destination, intent, *, cancelled):
     captured = _export_inventory(destination, expected, expected_dirs, cancelled)
     with ExitStack() as readers:
         for name, row in expected.items():
+            check_cancelled(cancelled)
             stream = readers.enter_context(jobs.verified_reader(
                 destination / name, expected_identity=captured[0][name]))
             digest, remaining = sha256(), row['size']
@@ -141,12 +145,14 @@ def _verify_export(destination, intent, *, cancelled):
                 remaining -= len(block)
             if digest.hexdigest() != row['sha256']:
                 raise ValueError('A transcript export failed its saved content check.')
+        check_cancelled(cancelled)
         value, _ = _read_json_snapshot(destination / RECEIPT_NAME, max_bytes=MAX_JSON_BYTES)
         if value != intent['transcription_export']:
             raise ValueError('The transcript export receipt differs from its saved intent.')
         check_cancelled(cancelled)
-        if _export_inventory(destination, expected, expected_dirs, lambda: False) != captured:
+        if _export_inventory(destination, expected, expected_dirs, cancelled) != captured:
             raise ValueError('The transcript export changed during verification.')
+    check_cancelled(cancelled)
     return tuple(destination / name for name in
                  sorted(captured[1], key=lambda value: (-len(Path(value).parts), value)))
 
@@ -163,7 +169,9 @@ def verify_completed(service, intent, result, scope, cancelled):
 def validate_retained(root, record, *, cancelled):
     """Backup checks only owned definitions/receipts; all external paths stay inert."""
     cancelled = _as_interruption(cancelled)
+    check_cancelled(cancelled)
     for step, checkpoint in zip(record['plan']['steps'], record['steps']):
+        check_cancelled(cancelled)
         if step['tool'] != 'audio.transcribe' or not checkpoint['intent']:
             continue
         intent = checkpoint['intent']
@@ -175,6 +183,7 @@ def validate_retained(root, record, *, cancelled):
         job, definition, _ = _prepared(root, intent, cancelled=cancelled)
         if 'transcription_export' in intent:
             _receipt_matches(_saved_summary(job, definition, cancelled=cancelled), intent)
+    check_cancelled(cancelled)
 
 
 def execute(service, step, scope, record, checkpoint, persist, cancelled, progress, index):

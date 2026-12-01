@@ -177,8 +177,13 @@ def test_actual_extract_preserves_unicode_and_authentication(environment):
     assert source.read_bytes() == raw.encode('utf-8')
     (outputs / 'reading.txt').write_text('tampered', encoding='utf-8')
     result = service.resume(identity)
-    assert result.status == 'failed' and 'changed' in result.message
+    assert result.status == 'attention' and result.completed == 1
+    assert 'changed' in result.message and 'receipt is retained' in result.message
+    assert service.resume(identity).status == 'attention'
     assert (outputs / 'reading.txt').read_text() == 'tampered'
+    (outputs / 'reading.txt').write_bytes(raw.encode('utf-8'))
+    assert service.resume(identity).status == 'complete'
+    assert source.read_bytes() == raw.encode('utf-8')
 
 
 def test_revoked_workspace_blocks_resume(environment):

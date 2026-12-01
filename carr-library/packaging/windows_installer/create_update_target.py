@@ -101,9 +101,17 @@ def create_update_target(prepared, expected_source_commit, output, *, cancelled=
                 archive.writestr(info, raw)
             destination.flush()
             os.fsync(destination.fileno())
-        with delivery._file(stage / TARGET) as stream:
-            checksum, size = delivery._stream(stream, cancelled, limit=MAX_TARGET)
-        target_stamp = delivery._stamp(delivery._plain(stage / TARGET))
+        # A digest of an opaque ZIP alone does not establish that its contents
+        # are the admitted installer and receipt. Reuse the delivery verifier
+        # for the exact member inventory, ZIP envelope and held-file identity.
+        verified = delivery._verify_archive(stage / TARGET, {
+            'ResonanceSetup.exe': receipt['setup_sha256'],
+            'setup-build.json': hashlib.sha256(raw).hexdigest(),
+        }, cancelled)
+        checksum, size = verified['sha256'], verified['bytes']
+        if size > MAX_TARGET:
+            raise ValueError('The update target exceeds the signed target byte budget.')
+        target_stamp = verified['_verified_stamp']
         report = dict(schema=1, kind='unsigned-managed-update-target', source_commit=expected_source_commit,
             application_version=receipt['application_version'], target=TARGET,
             bytes=size, sha256=checksum, setup_sha256=receipt['setup_sha256'],
@@ -112,12 +120,16 @@ def create_update_target(prepared, expected_source_commit, output, *, cancelled=
             managed_upgrade_protocol=receipt['managed_upgrade_protocol'],
             publisher_authority='NOT_PROVISIONED', native_update='NOT_RUN',
             audio_transfer_payload=False)
-        with (stage / 'target-build.json').open('x', encoding='utf-8') as stream:
-            json.dump(report, stream, ensure_ascii=False, sort_keys=True, indent=2)
-            stream.write('\n')
+        report_path = stage / 'target-build.json'
+        report_raw = (json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
+        with report_path.open('xb') as stream:
+            stream.write(report_raw)
             stream.flush()
             os.fsync(stream.fileno())
-        report_stamp = delivery._stamp(delivery._plain(stage / 'target-build.json'))
+        with delivery._file(report_path) as stream:
+            if stream.read(len(report_raw) + 1) != report_raw:
+                raise ValueError('The update target build report changed before publication.')
+            report_stamp = delivery._stamp(os.fstat(stream.fileno()))
         delivery._check(cancelled)
         if _checked_source(prepared, expected_source_commit)[0] != raw:
             raise ValueError('The compiled setup receipt changed before target publication.')

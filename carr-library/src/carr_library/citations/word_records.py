@@ -83,6 +83,7 @@ def _check_unicode(value):
         value.encode('utf-8')
     elif isinstance(value, dict):
         for key, item in value.items():
+            require(type(key) is str, 'Word JSON object keys must be strings.')
             _check_unicode(key)
             _check_unicode(item)
     elif isinstance(value, (list, tuple)):
@@ -262,7 +263,11 @@ def metadata_xml(value):
     node = ET.Element('{' + NAMESPACE + '}citations',
                       {'schema': '1', 'sha256': sha256(raw).hexdigest()})
     node.text = raw.decode('ascii')
-    return ET.tostring(node, encoding='unicode')
+    xml = ET.tostring(node, encoding='unicode')
+    # The canonical payload and fixed XML envelope are ASCII. Escaping may
+    # enlarge the payload beyond the reader's limit even when JSON fits.
+    require(len(xml) <= MAX_BYTES, 'The Word metadata XML exceeds its byte allowance.')
+    return xml
 
 
 def parse_metadata_xml(value):
@@ -342,6 +347,18 @@ def validate_capture(value, session=None):
         for key in ('anchor', 'start', 'end'):
             integer(note[key], 'endnote range', 0, MAX_TEXT)
         require(note['start'] <= note['end'], 'Invalid endnote range.')
+    # Mirror native capture geometry, not a stored note number: Word can
+    # renumber valid endnotes after an ordinary document edit.
+    for control in value['controls']:
+        if control['story'] == 3:
+            matches = [note for note in value['endnotes']
+                       if note['start'] <= control['start'] <= control['end'] <= note['end']]
+            require(len(matches) == 1 and control['note_index'] == matches[0]['index']
+                    and control['anchor'] == matches[0]['anchor'],
+                    'Word endnote control does not match its unique native range.')
+        else:
+            require(control['note_index'] is None and control['anchor'] == control['start'],
+                    'Word non-endnote control has inconsistent native geometry.')
     require(type(value['legacy_parts']) is list and len(value['legacy_parts']) <= 8,
             'Too many legacy metadata parts.')
     for legacy in value['legacy_parts']:
@@ -405,6 +422,30 @@ def validate_runs(value, expected_text):
     require(''.join(item['text'] for item in value) == expected_text, 'Typography changes the reviewed text.')
 
 
+def _preflight_metadata_xml(value):
+    """Budget the complete passive metadata before the first native write."""
+    operations = value['operations']
+    native_ids = {row['native_id'] for row in operations if row['native_id'] is not None}
+    bindings = {}
+    for row in operations:
+        native_id = row['native_id']
+        if native_id is None:
+            # At most one new range is allowed. A native ID admits at most 128
+            # characters; non-BMP JSON escapes cost 12 ASCII bytes each. Use a
+            # distinct maximum-size placeholder for budgeting only, never on wire.
+            native_id = next(chr(0x10000 + i) * 128 for i in range(len(native_ids) + 1)
+                             if chr(0x10000 + i) * 128 not in native_ids)
+        bindings[row['tag']] = {'tag': row['tag'], 'native_id': native_id,
+            'text_sha256': sha256(row['text'].encode('utf-8')).hexdigest(),
+            'story': 3 if row['note'] else 1}
+    data = value['interchange']
+    metadata_xml({'schema': SCHEMA, 'document_id': value['document_id'],
+        'revision': value['revision'], 'interchange': data,
+        'bindings': [bindings[citation_tag(row['id'])] for row in data['clusters']],
+        'bibliography': bindings.get(bibliography_tag(value['document_id'])),
+        'source_scope': value['source_scope'], 'last_request': value['session']})
+
+
 def validate_proposal(value, capture):
     exact(value, ('schema', 'session', 'capture_sha256', 'action', 'source_scope',
                   'document_id', 'revision', 'interchange', 'operations'), 'Word proposal')
@@ -416,8 +457,9 @@ def validate_proposal(value, capture):
     identity(value['document_id'], 'document ID')
     integer(value['revision'], 'Word revision', 1, 1_000_000)
     previous = capture['metadata']
-    require(previous is None or (value['document_id'] == previous['document_id']
-            and value['revision'] == previous['revision'] + 1), 'Word metadata generation changed.')
+    require((value['revision'] == 1 if previous is None else
+             value['document_id'] == previous['document_id']
+             and value['revision'] == previous['revision'] + 1), 'Word metadata generation changed.')
     data = validate_interchange(value['interchange'])
     if previous is not None and previous['bindings']:
         require(data['style']['kind'] == previous['interchange']['style']['kind'],
@@ -477,4 +519,5 @@ def validate_proposal(value, capture):
             'The complete citation sequence must be updated together.')
     mutation_allowed(capture, insertion=bool(insertions))
     canonical(value)
+    _preflight_metadata_xml(value)
     return value

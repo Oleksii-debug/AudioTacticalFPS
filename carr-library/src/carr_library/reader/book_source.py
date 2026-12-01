@@ -39,7 +39,7 @@ def _bound(value, maximum, label):
 class _Budget:
     def __init__(self, cancelled, guard, timeout):
         if (not callable(cancelled) or not callable(guard) or type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not .001 <= timeout <= 3600):
+                or not .001 <= timeout <= 3600 or not math.isfinite(timeout)):
             raise ValueError('Choose a finite source-reading budget from 0.001 to 3600 seconds.')
         numerator, denominator = float(timeout).as_integer_ratio()
         self.deadline = monotonic_ns() + numerator * 1_000_000_000 // denominator
@@ -205,7 +205,8 @@ def capture_sources(library, selections, *, max_documents=MAX_DOCUMENTS,
         if item.get('kind', 'document') == 'range' and (type(first) is not int or type(last) is not int):
             raise ValueError('A source-location range needs explicit first and last ordinals.')
         if item.get('kind', 'document') == 'chapter':
-            if type(first) is not int or last not in (None, first):
+            if (type(first) is not int or first < 1
+                    or (last is not None and (type(last) is not int or last != first))):
                 raise ValueError('A chapter selection needs its one exact reading-order ordinal.')
             chapter, first, last = first, None, None
         remaining = max_total_characters - total

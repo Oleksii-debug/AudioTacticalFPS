@@ -180,6 +180,34 @@ def _reader_path(name):
     return (name == READING_STATE or name in _SIMPLE_SIDECARS or is_archive_path(name) or is_session_path(name)
             or re.fullmatch(re.escape(NARRATION_DIRECTORY) + r'/[0-9a-f]{32}(?:\.draft)?\.json', name))
 
+@contextmanager
+def _backup_read_lease(path, before):
+    try:
+        with verified_reader(path, expected_identity=file_identity(before)) as stream:
+            yield stream
+    except RestoreError:
+        raise
+    except (RuntimeError, ValueError) as exc:
+        raise RestoreError('backup input changed or is not a regular local file') from exc
+
+
+def _read_backup_metadata(path, before):
+    """Consume only admitted ordinary metadata bytes under the shared read lease."""
+    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+            or getattr(before, 'st_file_attributes', 0) & 0x400):
+        raise RestoreError('backup metadata must be a regular local file without links')
+    identity = _file_identity(before)
+    with _backup_read_lease(path, before) as stream:
+        if _file_identity(os.fstat(stream.fileno())) != identity:
+            raise RestoreError('backup metadata changed while opening')
+        raw = stream.read(before.st_size + 1)
+        if len(raw) != before.st_size or _file_identity(os.fstat(stream.fileno())) != identity:
+            raise RestoreError('backup metadata changed while reading')
+    if _file_identity(path.lstat()) != identity:
+        raise RestoreError('backup metadata changed while reading')
+    return raw
+
+
 def _optional_sidecar(path, maximum):
     _regular_if_present(path)
     try:
@@ -188,17 +216,8 @@ def _optional_sidecar(path, maximum):
         return None
     if not 0 < before.st_size <= maximum:
         raise RestoreError('backup sidecar is empty or exceeds its size limit')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
-                or getattr(opened, 'st_file_attributes', 0) & 0x400
-                or _file_identity(opened) != _file_identity(before)):
-            raise RestoreError('backup sidecar changed while opening')
-        raw = stream.read(maximum + 1)
-    if len(raw) != before.st_size or _file_identity(path.lstat()) != _file_identity(before):
-        raise RestoreError('backup sidecar changed while reading')
-    return raw
+    return _read_backup_metadata(path, before)
+
 
 def _snapshot_readers(root, *, cancelled=lambda: False):
     raw = ReadingState(root).snapshot()
@@ -389,20 +408,26 @@ def _production_link_path(relative):
     return bool(_allowed('/'.join(parts[2:])))
 
 
-def _check_internal_links(root, inventory):
+def _check_internal_links(root, inventory, *, cancelled=lambda: False):
     """Canonical production links cache chunks into completed renders.
 
     Permit those links only when every name for that inode belongs to this
     bounded snapshot and the same project. Copies in the archive are independent.
     """
-    transcription_pairs = (_transcription_adapter().internal_link_pairs(root)
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
+    transcription_pairs = (_transcription_adapter().internal_link_pairs(root, cancelled=cancelled)
         if any(identity[3] > 1 and _transcription_path(name)
                for name, identity in inventory.items()) else set())
     groups = {}
     for name, identity in inventory.items():
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         if identity[3] > 1:
             groups.setdefault(identity[:2], []).append((name, identity))
     for group in groups.values():
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         names = [name for name, _ in group]
         identities = {identity for _, identity in group}
         if (frozenset(names) in transcription_pairs and len(identities) == 1
@@ -412,6 +437,8 @@ def _check_internal_links(root, inventory):
                 or any(not _production_link_path(name) for name in names)
                 or len({PurePosixPath(name).parts[1] for name in names}) != 1):
             raise RestoreError('audio hard links extend outside the verified project inventory')
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
 
 
 def _sidecar_info(root, relative):
@@ -470,10 +497,10 @@ def _projects(root):
 
 
 def _audio_document(path):
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_SIDECAR_JSON_BYTES + 1)
-    if len(raw) > MAX_SIDECAR_JSON_BYTES:
+    before = _plain(path)
+    if before.st_size > MAX_SIDECAR_JSON_BYTES:
         raise RestoreError('audio-project metadata exceeds its size limit')
+    raw = _read_backup_metadata(path, before)
     try:
         value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_object)
     except (ValueError, UnicodeError, RecursionError) as exc:
@@ -534,10 +561,10 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                 raise RestoreError('Translation checkpoints changed before backup; retry when idle.')
         if optional_present(root / 'transcription-jobs'):
             try:
-                stack.enter_context(_transcription_adapter().snapshot_guard(root))
+                stack.enter_context(_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
             except RuntimeError as exc:
                 raise RestoreError('A supplied transcription worker is active; retry the backup when it is idle.') from exc
-            transcription = _transcription_files(root)
+            transcription = _transcription_files(root, cancelled=cancelled)
         stack.enter_context(_recording_guard(root, cancelled=cancelled))
         if _recording_files(root, cancelled=cancelled) != recordings:
             raise RestoreError('Recording originals changed before backup; retry when capture is idle.')
@@ -578,7 +605,7 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
         def verify():
             if (_projects(root) != projects or _assistant_documents(root, max_files) != assistant
                     or _translation_files(root) != translation
-                    or _transcription_files(root) != transcription
+                    or _transcription_files(root, cancelled=cancelled) != transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
                     or _media_files(root, cancelled=cancelled) != media
@@ -747,21 +774,27 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         provenance = project / 'restore-manifest.json'
         if optional_present(provenance):
             add(provenance)
-    _check_internal_links(root, files)
+    _check_internal_links(root, files, cancelled=cancelled)
     return dict(sorted(files.items()))
 
 
 def _copy_sidecar(root, relative, target, identity, cancelled):
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
     before = _sidecar_info(root, relative)
     if _identity(before) != identity:
         raise RestoreError('Reading/audio state changed during backup or restore. Retry with the project idle.')
     if target is not None:
         target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
     digest, count = sha256(), 0
-    with os.fdopen(os.open(root / relative, flags), 'rb') as incoming, (target.open('xb') if target is not None else nullcontext()) as output:
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
+    with _backup_read_lease(root / relative, before) as incoming, \
+            (target.open('xb') if target is not None else nullcontext()) as output:
         if _identity(os.fstat(incoming.fileno())) != identity:
             raise RestoreError('sidecar changed before copying')
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         # Typed state validators check committed references. Uncommitted voice
         # copies and archived ASR originals are retained as opaque source bytes.
         if (relative.lower().endswith('.wav') and not _transcription_path(relative)
@@ -771,18 +804,27 @@ def _copy_sidecar(root, relative, target, identity, cancelled):
             if len(header) != 12 or header[:4] not in (b'RIFF', b'RF64') or header[8:] != b'WAVE':
                 raise RestoreError('project audio artifact is not a WAV or RF64 file')
             incoming.seek(0)
-        while block := incoming.read(min(1024 * 1024, before.st_size + 1 - count)):
+        while True:
             if cancelled():
                 raise InterruptedError('Library backup or restore cancelled.')
+            block = incoming.read(min(1024 * 1024, before.st_size + 1 - count))
+            if cancelled():
+                raise InterruptedError('Library backup or restore cancelled.')
+            if not block:
+                break
             count += len(block)
             if count > before.st_size:
                 raise RestoreError('sidecar grew while copying')
             if output is not None:
                 output.write(block)
             digest.update(block)
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         if output is not None:
             output.flush()
             os.fsync(output.fileno())
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         if _identity(os.fstat(incoming.fileno())) != identity:
             raise RestoreError('sidecar changed while copying')
     if count != before.st_size or _identity(_sidecar_info(root, relative)) != identity:
@@ -815,7 +857,7 @@ def _publish_sidecars(stage, destination, entries, output_directories=(), *, can
         _sync_directory(directory)
 
 
-def _verify_sidecar_tree(root, entries, max_files, ignored=()):
+def _verify_sidecar_tree(root, entries, max_files, ignored=(), *, cancelled=lambda: False):
     by_name = {entry['path']: entry for entry in entries}
     expected = set(by_name)
     directories = {parent.as_posix() for name in expected
@@ -842,7 +884,7 @@ def _verify_sidecar_tree(root, entries, max_files, ignored=()):
                 raise RestoreError('unexpected file or directory in sidecar backup')
     if seen != expected:
         raise RestoreError('missing file in sidecar backup')
-    _check_internal_links(root, identities)
+    _check_internal_links(root, identities, cancelled=cancelled)
 
 
 def _destination(value, source):
@@ -1118,11 +1160,12 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     if not isinstance(expected_manifest_sha256, str) or not re.fullmatch(
             r'[0-9a-f]{64}', expected_manifest_sha256):
         raise RestoreError('independently saved manifest SHA256 required')
-    size = _plain(directory / MANIFEST).st_size
+    manifest_path = directory / MANIFEST
+    before = _plain(manifest_path)
+    size = before.st_size
     if not 0 < size <= capacity(LARGE_SOURCE_PROFILE)['manifest']:
         raise RestoreError('manifest size limit')
-    with (directory / MANIFEST).open('rb') as stream:
-        raw = stream.read(capacity(LARGE_SOURCE_PROFILE)['manifest'] + 1)
+    raw = _read_backup_metadata(manifest_path, before)
     if len(raw) != size or sha256(raw).hexdigest() != expected_manifest_sha256:
         raise RestoreError('manifest digest mismatch')
     try:
@@ -1344,7 +1387,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     if set(p.name for p in directory.iterdir()) != expected_names:
         raise RestoreError('incomplete backup or unexpected reading-state/sidecar files')
     _verify_sidecar_tree(directory / subdirectory, normalized, max_sidecar_files,
-                         ignored=() if subdirectory else {DATABASE, ORIGINALS, MANIFEST})
+                         ignored=() if subdirectory else {DATABASE, ORIGINALS, MANIFEST}, cancelled=cancelled)
     return manifest
 
 
@@ -1395,10 +1438,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
         if actual != entry:
             raise RestoreError('sidecar size or digest mismatch')
     snapshot = stage / DATABASE
-    if manifest['version'] == 6:
-        _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
-    else:
-        _copy_database(source / DATABASE, snapshot, manifest)
+    _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
     with closing(Storage(snapshot, schema_version=manifest['schema_version'])) as storage:
         storage.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
         try:
@@ -1476,17 +1516,27 @@ def verify_backup(source, expected_manifest_sha256, *, max_sidecar_files=MAX_SID
 
 def restore_backup(source, destination, expected_manifest_sha256, *,
                    max_sidecar_files=MAX_SIDECAR_FILES, max_sidecar_bytes=MAX_SIDECAR_BYTES,
-                   cancelled=lambda: False):
+                   cancelled=lambda: False, _pending_destination=None):
     """Restore a trusted backup into a new data root; return that root's Path.
 
     Keep the expected digest independently of the backup. The source is never
     opened writable. A failed/terminated publication retains .restore-incomplete;
     the application must reject such a root instead of opening partial data.
+
+    The internal portable restore route may prepare a private, non-runnable
+    tree for atomic publication at a separately validated final destination.
+    Only pending-import location bindings use that final root.
     """
     _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
     source = local_path(source, exists=True)
     _plain(source, directory=True)
     destination = _destination(destination, source)
+    pending_destination = destination
+    if _pending_destination is not None:
+        pending_destination = _destination(_pending_destination, source)
+        if pending_destination != destination and (pending_destination.is_relative_to(destination)
+                or destination.is_relative_to(pending_destination)):
+            raise RestoreError('Pending import destination must be separate from private restore staging.')
     manifest = _read_manifest(source, expected_manifest_sha256,
         max_sidecar_files=max_sidecar_files, max_sidecar_bytes=max_sidecar_bytes, cancelled=cancelled)
     with TemporaryDirectory(prefix='.carr-library-restore-', dir=destination.parent) as tmp:
@@ -1496,7 +1546,7 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         pending = {'assets': [], 'paths': []}
         if manifest.get('pending') is not None:
             from .pending_backup import restore_pending
-            pending = restore_pending(source / PENDING, stage, destination, manifest['pending'],
+            pending = restore_pending(source / PENDING, stage, pending_destination, manifest['pending'],
                                       cancelled=cancelled)
         snapshot = stage / DATABASE
         _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
@@ -1524,6 +1574,10 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
                 file_jobs.publish_noreplace(stage / name, destination / name, cancelled=cancelled)
         _sync_directory(destination / ORIGINALS)
         _sync_directory(destination)
+    # Keep the incomplete marker until the final cancellation boundary.
+    # A stop after commit (marker removal) cannot undo the published root.
+    if cancelled():
+        raise InterruptedError('Library restore cancelled before completion.')
     # Every published file now belongs to the restored namespace.
     (destination / INCOMPLETE).unlink()
     _sync_directory(destination)

@@ -319,8 +319,8 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
                     or type(value['volume']) is not int or not 0 <= value['volume'] <= 100
                     or type(value['cursor']) is not int or value['cursor'] < 0
                     or type(value['audio_seconds']) not in (int, float)
-                    or not math.isfinite(value['audio_seconds'])
-                    or not 0 <= value['audio_seconds'] <= 31_536_000):
+                    or not 0 <= value['audio_seconds'] <= 31_536_000
+                    or not math.isfinite(value['audio_seconds'])):
                 raise ValueError('Invalid canonical reader-session presentation state.')
             session = RecoveredSession(voice, value['rate'], value['volume'],
                                        value['cursor'], value['audio_seconds'])
@@ -451,9 +451,12 @@ def validate_session_payload(name, raw, *, cancelled=lambda: False):
 
 def session_paths(root, *, cancelled=lambda: False):
     """Bounded original recovery inventory; runtime profiles are never collected."""
+    _cancel(cancelled)
     root = local_path(root, exists=True)
     directory = local_path(root / SESSION_DIRECTORY, root=root)
-    if not optional_present(directory):
+    present = optional_present(directory)
+    _cancel(cancelled)
+    if not present:
         return ()
     regular(directory, directory=True)
     result = []
@@ -470,6 +473,7 @@ def session_paths(root, *, cancelled=lambda: False):
             if not _SESSION_FILE.fullmatch(path.name) or len(result) >= MAX_SESSIONS:
                 raise ValueError('Unexpected or excessive canonical reader-session files.')
             result.append(path)
+    _cancel(cancelled)
     return tuple(sorted(result))
 
 
