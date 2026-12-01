@@ -53,7 +53,7 @@ def methods():
                 and node.name in ('_start', 'lookup')]
     assert len(cls.body) == 2
     ns = dict(wx=SimpleNamespace(ID_CANCEL=42), PROVIDERS=(('crossref', 'Crossref'),
-              ('unpaywall', 'Unpaywall')), metadata_text=lambda p: p.text,
+              ('unpaywall', 'Unpaywall')), metadata_text=lambda p, tr=None: p.text,
               _set_complete=lambda control, text: control.SetValue(text))
     exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), 'exec'), ns)
     return ns['AcquisitionDialog']
@@ -68,6 +68,7 @@ def form(methods):
             self._request = self._generation = 0
             self.pending = self._network_job = self._closed = self._close_when_idle = False
             self._online_allowed = True
+            self._tr = lambda message, **values: message.format(**values) if values else message
             self.changed = False
             self.same_host = True
             self.messages = []
