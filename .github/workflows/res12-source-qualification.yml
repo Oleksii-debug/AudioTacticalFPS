@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a45ba542a458535b051c731a936d5308ca7714cf
+          ref: b5bff8944a9c05b050be5b41d2f012399c68a3b7
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -34,10 +34,10 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/res12-evidence"
           git rev-parse HEAD | tee "$RUNNER_TEMP/res12-evidence/source-sha.txt"
-          test "$(git rev-parse HEAD)" = "a45ba542a458535b051c731a936d5308ca7714cf"
+          test "$(git rev-parse HEAD)" = "b5bff8944a9c05b050be5b41d2f012399c68a3b7"
           test -z "$(git status --porcelain --untracked-files=no)"
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr ffmpeg
           tesseract --version
           python - <<'PY'
           import subprocess, sys, tomllib
@@ -66,6 +66,21 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 3 tests/ui/test_save_all.py tests/ui/test_res12_save_admission.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_evidence_draft_recovery.py 2>&1 | tee "$RUNNER_TEMP/res12-evidence/save.log"
+      - name: storage extended source qualification
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 tests/storage/test_backup_boundary.py tests/storage/test_backup_content_revalidation.py tests/storage/test_backup_pending_integration.py tests/storage/test_backup_productivity_state.py tests/storage/test_backup_recovery_and_verify.py tests/storage/test_backup_schema_identity.py tests/storage/test_backup_source_binding_review.py tests/storage/test_backup_v3_compatibility.py tests/storage/test_canonical_common_backup.py tests/storage/test_crash_backup.py tests/storage/test_incremental_backup.py tests/storage/test_large_source_backup.py tests/storage/test_library_restore_cancel_boundary.py tests/storage/test_optional_backup_roots.py tests/storage/test_res12_historical_roundtrip.py tests/storage/test_res12_incremental_init.py tests/storage/test_res12_legacy_bytes_cancel.py tests/storage/test_res12_legacy_open.py tests/storage/test_res12_library_backup_reads.py tests/storage/test_res12_pending_budget_cancel.py tests/storage/test_res12_pending_identity.py tests/storage/test_res12_transcription_admission.py tests/storage/test_res12_tree_history_cancel.py tests/storage/test_streamed_source_backup.py tests/storage/test_voice_backup_catalog_admission.py tests/storage/test_voice_backup_native_graph.py 2>&1 | tee "$RUNNER_TEMP/res12-evidence/storage.log"
+      - name: media extended source qualification
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 tests/storage/test_media_conversion_backup.py tests/storage/test_recording_backup.py tests/storage/test_book_audio_backup.py tests/audio/test_audio_backup.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_res12_audio_inventory.py tests/audio/test_res12_audio_snapshot_reads.py tests/audio/test_res12_media_admission.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_snapshot_admission.py tests/audio/test_res12_storage_boundaries.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_media_conversion.py 2>&1 | tee "$RUNNER_TEMP/res12-evidence/media.log"
+      - name: exchange extended source qualification
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 tests/sync/test_res12_crypto_ownership.py tests/sync/test_res12_pending_transfer.py tests/sync/test_res12_portable_archive.py tests/sync/test_res12_portable_tree_admission.py tests/sync/test_res12_portable_zip_boundary.py tests/sync/test_res12_vault_manifest.py tests/sync/test_res12_vault_native_recovery.py tests/assistant/test_backup_receipt.py tests/assistant/test_backup_receipt_open.py tests/assistant/test_canonical_backup.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_translation.py tests/assistant/test_translation_advanced.py tests/assistant/test_translation_retained_page_fences.py 2>&1 | tee "$RUNNER_TEMP/res12-evidence/exchange.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
