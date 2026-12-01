@@ -4,6 +4,9 @@ from math import ceil
 _UK = {
     'Choose one item from the list.': 'Виберіть один елемент зі списку.',
     'Voice selection cancelled. Previous selection retained.': 'Вибір голосу скасовано. Попередній вибір збережено.',
+    'The progress settings are no longer active.': 'Налаштування перебігу більше не активні.',
+    'Local progress voice discovery was cancelled.': 'Пошук локального голосу для повідомлень скасовано.',
+    'Local progress voice discovery exceeded its time limit.': 'Перевищено час пошуку локального голосу для повідомлень.',
     'Wait for voice verification to finish or cancel these settings.': 'Дочекайтеся завершення перевірки голосу або скасуйте ці налаштування.',
 
     'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',

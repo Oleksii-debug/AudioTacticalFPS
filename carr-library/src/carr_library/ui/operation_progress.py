@@ -370,16 +370,28 @@ class OperationProgress:
 
     def voice_task(self, action, done, failed, *, alive):
         """Discovery/hash work is local, bounded and never runs in the wx loop."""
+        if not self.scope_current or not alive() or getattr(self.frame, '_closing', False):
+            raise ValueError('The progress settings are no longer active.')
         if self._voice_executor is None:
             self._voice_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='progress-voice')
         scope, stop, deadline = self.library, self._voice_cancel, self.clock() + 20
         local_stop = threading.Event()
         cancelled = lambda: stop.is_set() or local_stop.is_set() or self.clock() >= deadline
-        future = self._voice_executor.submit(lambda: action(cancelled))
+
+        def work():
+            # A queued request may expire or be cancelled before a worker starts.
+            if cancelled():
+                if stop.is_set() or local_stop.is_set():
+                    raise InterruptedError('Local progress voice discovery was cancelled.')
+                raise TimeoutError('Local progress voice discovery exceeded its time limit.')
+            return action(cancelled)
+
+        future = self._voice_executor.submit(work)
         future.cancel_operation = local_stop.set
         def finished(result):
             def apply():
                 if (self.closed or not self.scope_current or self.library is not scope
+                        or getattr(self.frame, '_closing', False)
                         or stop.is_set() or local_stop.is_set() or not alive()):
                     return
                 try:
