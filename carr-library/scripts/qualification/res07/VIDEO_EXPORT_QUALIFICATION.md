@@ -19,6 +19,13 @@ video stream, zero start ticks, mono or stereo AAC or selected integer PCM,
 and an integral declared sample count. Each native process has a 30-second
 qualification deadline; input and decoded output are limited to 64 MiB (FFmpeg's
 output-size limit is approximate, so the resulting size is checked as well).
+The runner retains at most 1 MiB of standard output and rejects any standard
+error byte without waiting for normal process exit. Both pipes are drained
+concurrently; stdin is closed, and timeout/cancellation kills and reaps the
+direct child. Use reviewed direct FFmpeg/FFprobe executables, not arbitrary
+wrappers that spawn descendants. The PCM and video scoring wrappers bind both
+annotation digests before media verification and reject an intervening change
+to either annotation. This is snapshot consistency, not a filesystem lock.
 
 An exact PCM frame count is required for integer PCM. For AAC, up to 2048 extra
 frames are admitted by the narrow fixture policy and explicitly reported, not

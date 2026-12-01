@@ -4,14 +4,18 @@ from fractions import Fraction
 import json
 from pathlib import Path
 import subprocess
+from queue import Empty, Queue
+from threading import Thread
 import tempfile
 import time
 import wave
 
-from score_observation import annotation, check, read_bound, score
+from score_observation import MAX_ANNOTATION, annotation, check, read_bound, score
 
 MAX_FIXTURE = 64 * 1024**2
 MAX_DECODED_PCM = 64 * 1024**2
+MAX_PROCESS_OUTPUT = 1024**2
+PROCESS_TIMEOUT_SECONDS = 30
 PCM_CODECS = {'pcm_s16le', 'pcm_s24le', 'pcm_s32le', 'pcm_u8'}
 MOV_OPTIONS = ('-protocol_whitelist', 'file', '-f', 'mov',
                '-enable_drefs', '0', '-use_absolute_path', '0')
@@ -47,27 +51,63 @@ def timeline(probe):
 
 
 def _run(command, cancelled, label):
+    """Drain both pipes with a hard retained-byte cap; never buffer all output."""
     check(cancelled)
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
-        deadline = time.monotonic() + 30
+    proc = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, bufsize=0)
+    results = Queue()
+    readers = []
+
+    def drain(name, stream, limit):
+        data = bytearray()
         try:
-            while True:
-                check(cancelled)
-                if time.monotonic() >= deadline:
-                    raise TimeoutError(label + ' qualification timed out.')
-                try:
-                    out, err = proc.communicate(timeout=0.1)
-                    break
-                except subprocess.TimeoutExpired:
-                    continue
-            if proc.returncode or err or len(out) > 1024**2:
-                raise ValueError(label + ' failed or produced unexpected output.')
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-                proc.communicate()
+            with stream:
+                while True:
+                    chunk = stream.read(min(65536, limit - len(data) + 1))
+                    if not chunk:
+                        break
+                    if len(chunk) > limit - len(data):
+                        raise ValueError('Output limit exceeded.')
+                    data.extend(chunk)
+            results.put((name, bytes(data), None))
+        except (OSError, ValueError) as exc:
+            results.put((name, None, exc))
+
+    deadline = time.monotonic() + PROCESS_TIMEOUT_SECONDS
+    output = {}
+    try:
+        for name, stream, limit in (('stdout', proc.stdout, MAX_PROCESS_OUTPUT),
+                                    ('stderr', proc.stderr, 0)):
+            reader = Thread(target=drain, args=(name, stream, limit), daemon=True)
+            reader.start()
+            readers.append((reader, stream))
+        while len(output) != 2 or proc.poll() is None:
+            check(cancelled)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(label + ' qualification timed out.')
+            try:
+                name, data, error = results.get(timeout=min(0.05, remaining))
+            except Empty:
+                continue
+            if error is not None:
+                raise ValueError(label + ' failed or produced unexpected output.') from error
+            output[name] = data
+        if proc.returncode:
+            raise ValueError(label + ' failed or produced unexpected output.')
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait(timeout=5)
+        for reader, stream in readers:
+            # Reviewed FFmpeg/FFprobe are direct child processes. Do not wait
+            # indefinitely on inherited handles from an unexpected descendant.
+            reader.join(timeout=0.2)
+        for stream in (proc.stdout, proc.stderr):
+            if all(stream is not owned for _, owned in readers):
+                stream.close()
     check(cancelled)
-    return out
+    return output['stdout']
 
 
 def _decode_geometry(probe, verified):
@@ -159,12 +199,14 @@ def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled
     # Probe immutable snapshot of the exact bytes hashed by the existing reader.
     media_hash, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
+    hyp_hash, _ = read_bound(hypothesis, MAX_ANNOTATION, cancelled)
     verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
     if ref['duration_ms'] != verified['duration_ms']:
         raise ValueError('Observation duration differs from audio stream timeline.')
     check(cancelled)
     report = score(media, reference, hypothesis, cancelled=cancelled)
     if (report['reference_sha256'] != ref_hash or report['media_sha256'] != media_hash
+            or report['hypothesis_sha256'] != hyp_hash
             or report['duration_ms'] != verified['duration_ms']):
         raise ValueError('Observation changed between video verification and scoring.')
     check(cancelled)
