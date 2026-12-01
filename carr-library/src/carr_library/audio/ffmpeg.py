@@ -625,6 +625,10 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda
                 metadata = _retain_dsp_input(readers, metadata, cancelled)
                 args += ['-protocol_whitelist', 'file', '-f', 'ffmetadata', '-i', str(metadata), '-map_metadata', '1', '-map_chapters', '1']
             args += ['-map', '0:a:0', '-c:a', codec]
+            if format == 'mp3' and metadata is not None:
+                # FFmpeg 7.1.5 writes non-syncsafe CHAP/CTOC sizes in ID3v2.4.
+                # Version 2.3 uses big-endian sizes and preserves long Unicode chapters.
+                args += ['-id3v2_version', '3']
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
             if format == 'wma':
