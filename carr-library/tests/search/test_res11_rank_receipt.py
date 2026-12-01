@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
 from evaluate_retrieval import aggregate, score, source_summary
 from verify_retrieval_receipt import compare_axes, verify
+from _res11_source_fixture import bound_source
 
 
 def gold(relevant=('a', 'b')):
@@ -153,20 +154,32 @@ def test_evaluator_emits_actual_rank_order_without_text(monkeypatch, tmp_path):
 
         def add_text(self, workspace, title, text):
             self.docs[title] = text
-            return {'edition': title}
+            return {'edition': title, 'id': 'r1', 'asset': sha256(text.encode('utf-8')).hexdigest()}
 
         def search(self, workspace, query, *, mode, limit, on_status):
             assert mode == 'thematic'
             passages = [Passage(workspace, key, key, 'r1', key, 1, 0, len(text),
                                 text, sha256(text.encode()).hexdigest())
                         for key, text in self.docs.items()]
-            return [SimpleNamespace(edition_id=h['edition_id'], workspace=workspace,
-                                    verified=True, quote=h['raw_quote'],
-                                    ref=h['edition_id'], revision='r1')
-                    for h in search(workspace, passages, query, limit)]
+            results = []
+            self.contexts = {}
+            for h in search(workspace, passages, query, limit):
+                edition = h['edition_id']
+                hit, page = bound_source(workspace, edition, 'r1', edition,
+                                         self.docs[edition], h['start'], h['end'])
+                hit.ref = f"{edition}:{h['start']}:{h['end']}"
+                assert hit.quote == h['raw_quote']
+                self.contexts[hit.ref] = page
+                results.append(hit)
+            return results
+
+        def context(self, workspace, ref, revision):
+            assert revision == 'r1'
+            return SimpleNamespace(pages=(self.contexts[ref],))
 
         def copy(self, workspace, ref, revision, field):
-            return self.docs[ref]
+            assert revision == 'r1' and field == 'quote'
+            return self.contexts[ref].anchor.quote
 
     module.LibraryApp = LibraryApp
     monkeypatch.setitem(sys.modules, module.__name__, module)
