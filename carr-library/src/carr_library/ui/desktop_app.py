@@ -964,7 +964,7 @@ class DesktopFrame(WorkspaceFrame):
                             observe(lambda: progress.cancel(str(exc), token=token))
                         else:
                             observe(lambda: progress.fail(exc, token=token))
-                    self.report(f'{display_title()}: {exc}')
+                    self.report(f'{display_title()}: {caption(language(), str(exc))}')
                     if failed is not None:
                         failed(exc)
                     return
