@@ -321,8 +321,18 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
         os.close(directory_fd)
 
 
+def _json_target_identity(path):
+    try:
+        info = regular_file(path)
+    except FileNotFoundError:
+        return None
+    if info.st_nlink != 1:
+        raise ValueError('JSON destination cannot have hard-link aliases.')
+    return _replacement_identity(info)
+
+
 def replace_json_file(source, destination, *, expected_stage_identity=None,
-                      expected_parent_identity=None):
+                      expected_parent_identity=None, expected_target_identity=...):
     """Atomically publish a flushed JSON staging file in the same local directory.
 
     Callers retain their existing state writer lock and fsync the staged bytes.
@@ -344,23 +354,17 @@ def replace_json_file(source, destination, *, expected_stage_identity=None,
     if expected_parent_identity is not None and directory_identity != expected_parent_identity:
         raise ValueError('JSON publication parent changed before replacement.')
 
-    def target_identity():
-        try:
-            info = regular_file(destination)
-        except FileNotFoundError:
-            return None
-        if info.st_nlink != 1:
-            raise ValueError('JSON destination cannot have hard-link aliases.')
-        return _replacement_identity(info)
-
-    before_target = target_identity()
+    before_target = _json_target_identity(destination)
+    # Ellipsis leaves target selection to this publisher; None binds absence.
+    if expected_target_identity is not ... and before_target != expected_target_identity:
+        raise ValueError('JSON publication target changed before replacement.')
 
     def unchanged():
         checked_directory(parent)
         info = parent.lstat()
         if ((info.st_dev, info.st_ino) != directory_identity
                 or _replacement_identity(regular_file(source)) != source_identity
-                or target_identity() != before_target):
+                or _json_target_identity(destination) != before_target):
             raise ValueError('JSON publication paths changed before replacement.')
 
     unchanged()
@@ -396,6 +400,7 @@ def atomic_json(path, value):
     parent = checked_directory(path.parent)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
+    target_identity = _json_target_identity(path)
     encoded = _json_bytes(value)
     parent_info = parent.lstat()
     parent_identity = (parent_info.st_dev, parent_info.st_ino)
@@ -411,7 +416,8 @@ def atomic_json(path, value):
             os.fsync(stream.fileno())
         admitted = _admit_json_stage(stage, owner, encoded)
         replace_json_file(name, path, expected_stage_identity=admitted,
-                          expected_parent_identity=parent_identity)
+                          expected_parent_identity=parent_identity,
+                          expected_target_identity=target_identity)
         _sync_directory(parent)
     finally:
         _discard_owned_stage(stage, owner, parent_identity)
