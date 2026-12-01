@@ -360,8 +360,18 @@ class TranslationService:
                         or row['estimate_micros'] != job['allocations'][index]):
                     raise ProviderError('A previous translation request is unresolved or its paid output is missing. Review the charge; it was not retried.')
             if profile.provider == LOCAL_TRANSLATION_PROVIDER:
-                rows = self._local_catalog(job, profile)
-                self._check_local_receipt_directions(job, rows)
+                try:
+                    rows = self._local_catalog(job, profile)
+                    self._check_local_receipt_directions(job, rows)
+                except (ValueError, PermissionError):
+                    # An ordinary refused resume is read-only. If a stop
+                    # races with invalid local inventory/receipts, persist
+                    # attention instead of leaving a misleading clean pause
+                    # or queued state. Preserve all receipts and intent.
+                    if cancelled() and job['status'] != 'attention':
+                        job['status'] = 'attention'
+                        self.jobs.save(job)
+                    raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
             job['status'] = 'running'
