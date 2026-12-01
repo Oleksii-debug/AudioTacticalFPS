@@ -178,6 +178,14 @@ class AssistantService:
 
     def submit(self, plan):
         self.validate(plan)
+        # A text preview without a voice remains a draft for the UI picker.
+        # Never persist such a draft as an executable audio job.
+        authority = getattr(getattr(self, 'production', None), 'require_render_authority', None)
+        if callable(authority):
+            for step in plan.steps:
+                if step.tool == 'audio.produce':
+                    authority(step.arguments, max_bytes=plan.scope.max_bytes,
+                              cancelled=self.validation_cancelled)
         identity = uuid4().hex
         record = {'schema': 'carr-assistant-job/1', 'id': identity, 'data_dir': str(self.app.root),
                   'plan': plan.to_dict(), 'plan_sha256': plan.digest, 'created': now(), 'updated': now(),

@@ -69,7 +69,8 @@ def test_render_dispatch_cancellation(tmp_path, monkeypatch, when):
         if stage == when or (stage == 'hash' and when == 'hash_malformed_next'):
             stopped = True
     plan = SimpleNamespace(synthesis_roles={'Narrator'}, source_sha256='f' * 64,
-                           input_kind='script', scenes=())
+                           input_kind='script', scenes=(),
+                           roles=(SimpleNamespace(name='Narrator', voice='fixture:voice'),))
     def renderer(plan, destination, **kwargs):
         mark('render')
         destination.mkdir()

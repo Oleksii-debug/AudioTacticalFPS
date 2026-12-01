@@ -716,7 +716,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             return model
 
         request = production_request(plan, root, broker.limits,
-                                     music_devices=devices, sound_seconds=sounds)
+                                     music_devices=devices, sound_seconds=sounds, cancelled=cancelled)
         identity = operation_id or 'studio:' + hashlib.sha256(str(root).encode('utf-8')).hexdigest()[:32]
         on_status('Waiting for shared local resources.')
         try:

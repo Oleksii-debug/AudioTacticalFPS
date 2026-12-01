@@ -52,6 +52,7 @@ def boundary(tmp_path, monkeypatch):
     def plan(arguments, *, max_bytes, cancelled):
         assert max_bytes == 1024 ** 2
         return SimpleNamespace(synthesis_roles=state.roles, scenes=(),
+            roles=(SimpleNamespace(name='Narrator', voice='fixture:voice'),),
             source_sha256='0' * 64, input_kind='script')
 
     monkeypatch.setattr(adapter, 'plan', plan)

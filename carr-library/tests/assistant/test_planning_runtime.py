@@ -114,7 +114,7 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     producer = LocalProduction(app.root, registry=registry, ffmpeg=binary,
                                **({} if default else {'renderer': legacy}))
     result = producer({'operation_id': identity, '_artifact_budget_bytes': 2 * 1024**2,
-                       'text': 'Literal fixture', 'language': 'en'}, output, cancelled, progress)
+                       'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress)
     assert result['operation_id'] == identity and len(result['artifacts']) == 1
     assert admissions == ([cancelled] if default else [])
     assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled)] if default else [])
@@ -162,7 +162,7 @@ def test_assistant_resolves_sealed_bundle_runtime_lazily_for_voice_and_render(tm
     assert producer.voices() == ()
     assert producer.voices() == ()
     result = producer({'operation_id': uuid4().hex, '_artifact_budget_bytes': 2 * 1024**2,
-                       'text': 'Original literal text', 'language': 'en'},
+                       'text': 'Original literal text', 'language': 'en', 'voice_ids': ['fixture:voice']},
                       output, lambda: False, lambda _: None)
     assert len(result['artifacts']) == 1
     # Voice requests each discover a fresh catalogue. Dispatch resolves once
@@ -192,6 +192,6 @@ def test_unadmitted_runtime_fails_before_renderer_or_output_publication(tmp_path
     match = 'existing admission' if mode == 'invalid-explicit' else 'reviewed local FFmpeg'
     with pytest.raises(ValueError, match=match):
         producer({'operation_id': uuid4().hex, '_artifact_budget_bytes': 2 * 1024**2,
-                  'text': 'Original literal text', 'language': 'en'},
+                  'text': 'Original literal text', 'language': 'en', 'voice_ids': ['fixture:voice']},
                  output, lambda: False, lambda _: None)
     assert list(output.iterdir()) == []

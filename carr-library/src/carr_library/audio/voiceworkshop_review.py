@@ -47,14 +47,17 @@ source, request, export, ffmpeg = map(Path, sys.argv[1:])
 data = json.loads(request.read_bytes())
 allowed = {row['audio_path'] for row in data}
 os.environ['IMAGEIO_FFMPEG_EXE'] = str(ffmpeg)
-permitted_child = False
+permitted_child = None
 run = subprocess.run
 
 def offline(event, args):
     if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
-                 'socket.sendto', 'urllib.Request', 'os.system', 'os.posix_spawn'):
+                 'socket.sendto', 'urllib.Request', 'os.system'):
         raise PermissionError('VoiceWorkshop corpus export uses local PCM only.')
-    if event == 'subprocess.Popen' and not permitted_child:
+    if event == 'subprocess.Popen' and permitted_child is None:
+        raise PermissionError('Only the selected local PCM decoder can run.')
+    if event == 'os.posix_spawn' and (permitted_child is None
+            or os.fsdecode(args[0]) != str(ffmpeg) or tuple(args[1]) != permitted_child):
         raise PermissionError('Only the selected local PCM decoder can run.')
 
 def local_decode(argv, **options):
@@ -65,11 +68,11 @@ def local_decode(argv, **options):
             or command[6:] != ['-vn', '-ar', '24000', '-ac', '1', '-f', 'f32le', 'pipe:1']):
         raise PermissionError('The approved VoiceWorkshop decoder invocation changed.')
     command[4:4] = ['-protocol_whitelist', 'file,pipe', '-threads', '1', '-f', 'wav']
-    permitted_child = True
+    permitted_child = tuple(command)
     try:
         return run(command, **options)
     finally:
-        permitted_child = False
+        permitted_child = None
 
 sys.addaudithook(offline)
 sys.path.insert(0, str(source))
@@ -249,6 +252,8 @@ class VoiceWorkshopReview:
                                      or language_id.strip().casefold() not in ('', 'und')):
                 raise ValueError('Enter the transcript language as a code such as uk, en or sk.')
             updated['language_id'] = language
+        if values[1] and _language_tag(updated.get('language_id', 'uk')) == 'und':
+            raise ValueError('Enter the transcript language as a code such as uk, en or sk.')
         if state == 'approved':
             path = self.audio_path(index)
             before = jobs.regular_file(path)
@@ -299,10 +304,36 @@ class VoiceWorkshopReview:
         return target
 
 
-def _audit_split(directory, root, clips, cancelled):
+def _verify_split_receipt(row, count, sessions, seconds):
+    message = 'VoiceWorkshop corpus export receipt differs from the verified split.'
+    if (type(row) is not dict or set(row) != {'clips', 'hours', 'sessions'}
+            or type(row['clips']) is not int or row['clips'] != count
+            or type(row['hours']) not in (int, float) or not 0 <= row['hours'] <= 200
+            or type(row['sessions']) is not list or len(row['sessions']) != len(sessions)):
+        raise ValueError(message)
+    try:
+        actual_sessions = {_identifier(value) for value in row['sessions']}
+    except ValueError as exc:
+        raise ValueError(message) from exc
+    # The worker measures decoded 24 kHz samples, not original WAV frames.
+    # Allow one millisecond per clip for local resampling length rounding.
+    if actual_sessions != sessions or not math.isclose(
+            row['hours'] * 3600, seconds, rel_tol=0, abs_tol=count * .001):
+        raise ValueError(message)
+
+
+def _audit_split(directory, root, clips, cancelled, *, require_receipt=False):
     directory = jobs.checked_directory(directory)
     used_ids, used_audio, train_sessions = set(), set(), set()
     report, prompts = {}, {}
+    receipt = None
+    if require_receipt:
+        if cancelled():
+            raise InterruptedError('Voice corpus split verification cancelled.')
+        receipt_raw = jobs.read_json_bytes(directory / 'audit.json', limit=_MAX_REVIEW_BYTES)
+        receipt = decode_json(receipt_raw)
+        if type(receipt) is not dict or set(receipt) != {'train', 'dev'}:
+            raise ValueError('Invalid VoiceWorkshop corpus export receipt.')
     for name in ('train', 'dev'):
         raw = jobs.read_json_bytes(directory / f'{name}.jsonl', limit=_MAX_REVIEW_BYTES)
         lines = raw.removesuffix(b'\n').split(b'\n') if raw else ()
@@ -343,11 +374,15 @@ def _audit_split(directory, root, clips, cancelled):
             words = re.findall(r"[^\W_]+(?:'[^\W_]+)*", normalized.replace('’', "'").replace('ʼ', "'"))
             if words:
                 prompt_keys.add((language, sha256(' '.join(words).encode('utf-8')).digest()))
+        if receipt is not None:
+            _verify_split_receipt(receipt[name], len(lines), sessions, seconds)
         if name == 'train':
             train_sessions = sessions
         report[name] = {'clips': len(lines), 'sessions': len(sessions), 'seconds': round(seconds, 3),
                         'languages': _language_summary(languages), 'manifest_sha256': checksum}
         prompts[name] = prompt_keys
+    if receipt is not None:
+        report['worker_receipt_sha256'] = sha256(receipt_raw).hexdigest()
     report['reviewed_unique_wavs_omitted'] = len({clip.audio_sha for clip in clips.values()} - used_audio)
     train_languages, held_out_languages = (report[name]['languages'].keys() for name in ('train', 'dev'))
     report['pilot'] = {
@@ -379,7 +414,8 @@ def _language_summary(values):
             for tag, row in sorted(values.items())}
 
 
-def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None, cancelled=lambda: False):
+def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None, cancelled=lambda: False,
+                               require_export_receipt=False):
     """Check one speaker, session/source separation and actual WAV lengths.
 
     VoiceWorkshop still prepares clips, exports training rows and runs adaptation.
@@ -436,9 +472,9 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         else:
             bound_approvals += 1
         language = row.get('language_id', 'uk')
+        if _language_tag(language) == 'und':
+            raise ValueError(f'Review row {index} has no usable language identifier.')
         if training_dir is not None:
-            if not isinstance(language, str) or not language.strip():
-                raise ValueError(f'Review row {index} has no usable language identifier.')
             clips[identifier] = _ReviewedClip(path, checksum, session, transcript, language, frames / rate)
         if checksum in seen_audio:
             if seen_audio[checksum] != session:
@@ -469,7 +505,8 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         'training_or_listening_quality_verified': False,
     }
     if training_dir is not None:
-        result['exported_split'] = _audit_split(training_dir, root, clips, cancelled)
+        result['exported_split'] = _audit_split(
+            training_dir, root, clips, cancelled, require_receipt=require_export_receipt)
     return result
 
 
@@ -553,11 +590,22 @@ def export_voiceworkshop_corpus(review, audio_root, speaker, installation, desti
         if (set(item.name for item in jobs.checked_directory(exported).iterdir())
                 != {'train.jsonl', 'dev.jsonl', 'audit.json'}):
             raise ValueError('VoiceWorkshop did not produce its complete corpus export.')
-        audit = audit_voiceworkshop_review(review, audio_root, speaker, training_dir=exported, cancelled=cancelled)
+        audit = audit_voiceworkshop_review(review, audio_root, speaker, training_dir=exported,
+                                           cancelled=cancelled, require_export_receipt=True)
         if (audit['review_sha256'] != checksum
                 or _workshop_fingerprint(assets, _WORKSHOP_FILES, cancelled) != inputs):
             raise ValueError('The approved review or export tools changed. Review before trying again.')
-        jobs.read_json_bytes(exported / 'audit.json', limit=_MAX_REVIEW_BYTES)
+        split = audit['exported_split']
+        expected = {name + '.jsonl': split[name]['manifest_sha256'] for name in ('train', 'dev')}
+        expected['audit.json'] = split['worker_receipt_sha256']
+        if set(item.name for item in jobs.checked_directory(exported).iterdir()) != set(expected):
+            raise ValueError('The verified VoiceWorkshop export changed before publication.')
+        for name, checksum in expected.items():
+            if cancelled():
+                raise InterruptedError('Voice corpus export cancelled.')
+            raw = jobs.read_json_bytes(exported / name, limit=_MAX_REVIEW_BYTES)
+            if sha256(raw).hexdigest() != checksum:
+                raise ValueError('The verified VoiceWorkshop export changed before publication.')
         _publish_workshop_output(exported, destination, cancelled)
     return audit
 

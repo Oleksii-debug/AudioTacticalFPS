@@ -11,11 +11,14 @@ from ..audio.runtime import resolve_ffmpeg
 from .models import local_path
 
 
+_SAPI_DEFAULTS = frozenset(('sapi5:default', 'sapi5-32:default'))
+
+
 def _review_voice(inventory, identity):
     matches = [voice for voice in inventory if voice.id == identity]
-    if not matches and identity == 'sapi5:default':
-        # This historical alias is not listed as a concrete SAPI voice. The
-        # existing engine resolves it and fails if no default is available.
+    if not matches and identity in _SAPI_DEFAULTS:
+        # Preserve the historical alias for editable plans only. Direct
+        # production requires the selected concrete voice identity.
         return None
     if len(matches) != 1 or not getattr(matches[0], 'available', True):
         raise ValueError('Choose a currently available, unambiguous local voice: ' + identity)
@@ -25,6 +28,22 @@ def _review_voice(inventory, identity):
 def _synthesis_voice_ids(plan):
     used = plan.synthesis_roles
     return tuple(dict.fromkeys(role.voice for role in plan.roles if role.name in used))
+
+
+def _require_concrete_render_voices(plan, cancelled, *, allow_unselected=False, cancel_check=_cancelled):
+    # The OS default may change between review and execution. Both SAPI
+    # adapters resolve their own mutable default aliases at synthesis time.
+    # Require explicit selection for direct production, without restricting
+    # editable plans, unused roles, or voice-free scenes.
+    cancel_check(cancelled)
+    if plan.synthesis_roles:
+        for identity in _synthesis_voice_ids(plan):
+            cancel_check(cancelled)
+            if allow_unselected and identity == 'sapi5:default':
+                continue  # The initial UI draft still needs its voice picker.
+            if identity in _SAPI_DEFAULTS:
+                raise ValueError('Choose a concrete local voice before production, not the system default: ' + identity)
+    cancel_check(cancelled)
 
 
 def _synthesis_lines(plan, cancelled):
@@ -233,8 +252,12 @@ class LocalProduction:
         if render:
             plan = self.plan(args, max_bytes=max_bytes, cancelled=cancelled)
             _require_studio_assets(plan, cancelled)
+            # Initial text previews without a voice selection remain inert so
+            # the existing UI picker can bind the voice and review again.
+            unselected = 'script' not in args and not args.get('voice_ids')
+            _require_concrete_render_voices(plan, cancelled, allow_unselected=unselected)
             identities = tuple(voice for voice in _synthesis_voice_ids(plan)
-                               if voice != 'sapi5:default')
+                               if not (unselected and voice == 'sapi5:default'))
             if identities:
                 if inventory is None:
                     inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
@@ -247,6 +270,12 @@ class LocalProduction:
         _cancelled(cancelled)
         return args
 
+    def require_render_authority(self, arguments, *, max_bytes, cancelled):
+        """Reject unresolved system aliases before saving or running an audio job."""
+        plan = self.plan(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        _require_concrete_render_voices(plan, cancelled)
+        return plan
+
     def __call__(self, arguments, output_directory, cancelled, progress):
         check_cancelled(cancelled)
         identity = arguments.get('operation_id')
@@ -258,6 +287,7 @@ class LocalProduction:
         # Dispatch also covers explicitly submitted or older persisted plans.
         # Only the manual Studio can stage and review external project assets.
         _require_studio_assets(plan, cancelled)
+        _require_concrete_render_voices(plan, cancelled, cancel_check=check_cancelled)
         check_cancelled(cancelled)
         root = local_path(output_directory)
         check_cancelled(cancelled)
