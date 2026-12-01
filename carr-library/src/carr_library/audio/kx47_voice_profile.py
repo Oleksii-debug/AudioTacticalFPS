@@ -128,6 +128,7 @@ def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False):
                 _stopped(cancelled)
                 count = min(remaining, 65536)
                 block = stream.readframes(count)
+                _stopped(cancelled)
                 if len(block) != count * frame_bytes:
                     raise ValueError('The selected WAV recording is incomplete.')
                 remaining -= count
