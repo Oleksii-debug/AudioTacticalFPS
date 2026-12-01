@@ -1059,6 +1059,16 @@ class DirectTransport:
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
+            # The stdlib email-based header parser may silently discard fields
+            # after an invalid field name. Do not treat that as a response with
+            # no declared framing. Obsolete folding and control bytes are also
+            # ambiguous in HTTP and are not needed by these adapters.
+            header_block = getattr(response, 'headers', None)
+            if isinstance(header_block, http.client.HTTPMessage) and (
+                    header_block.defects or any(
+                        any((ord(c) < 32 and c != '\t') or ord(c) == 127 for c in value)
+                        for _, value in header_block.raw_items())):
+                raise ProviderError('Provider returned malformed response headers.')
             if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
