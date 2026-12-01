@@ -707,3 +707,20 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     assert 'Unknown edition' in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.messages[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('verified', [True, False])
+def test_federated_details_distinguish_source_and_claim(language, verified):
+    from carr_library.ui.federated_search import result_details
+    from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
+    row = SimpleNamespace(workspace='scope', verified=verified, title='Study',
+        author='Author', edition='', page='Printed page unknown; physical 2',
+        quote='Точна цитата.', citation='Citation token', reason='semantic similarity')
+    hit = SimpleNamespace(library_name='Library', result=row)
+    details = result_details(hit, language)
+    assert source_verification_notice(verified, language) in details
+    assert factual_support_notice(language) in details
+    assert details.index(factual_support_notice(language)) < details.index(row.quote)
+    assert row.quote in details and row.citation in details and row.reason in details
+    assert 'Edition: Unknown' in details and row.page in details

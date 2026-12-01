@@ -72,9 +72,15 @@ class SearchPanel(wx.Panel):
         """Keep the readable details in sync even without a native selection event."""
         try:
             hit = self.selected()
+            from carr_library.ui.search_result_notices import (
+                factual_support_notice, source_verification_notice)
+            language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
             self.details.ChangeValue(
+                source_verification_notice(hit.verified, language) + '\n' +
+                factual_support_notice(language) + '\n\n' +
                 f'Title: {hit.title}\nAuthor: {hit.author}\nEdition: {hit.edition}\nPage: {hit.page}'
-                f'\nCitation: {hit.citation}\n\nQuotation:\n{hit.quote}')
+                f'\nCitation: {hit.citation}\n\nQuotation:\n{hit.quote}' +
+                ('\n\nRetrieval information:\n' + hit.reason if hit.reason else ''))
         except ValueError:
             self.details.ChangeValue('')
 

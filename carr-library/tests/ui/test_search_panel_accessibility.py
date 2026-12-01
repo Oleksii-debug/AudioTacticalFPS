@@ -6,6 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 from carr_library.ui.search_model import Hit, SearchModel
+from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
 
 
 @pytest.fixture
@@ -34,6 +35,7 @@ def test_readable_details_preserve_source_metadata_and_quote(panel):
     p, h, _ = panel
     p.on_selection(Mock())
     assert p.details.ChangeValue.call_args.args[0] == (
+        source_verification_notice(None) + '\n' + factual_support_notice() + '\n\n' +
         f'Title: {h.title}\nAuthor: {h.author}\nEdition: {h.edition}\nPage: {h.page}'
         f'\nCitation: {h.citation}\n\nQuotation:\n{h.quote}')
 
@@ -105,3 +107,19 @@ def test_more_return_refreshes_details_without_selection_event(panel, monkeypatc
     p.grid.focus_row.assert_called_once_with(0)
     assert h.quote in p.details.ChangeValue.call_args.args[0]
     assert h.citation in p.details.ChangeValue.call_args.args[0]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('verified', [True, False, None])
+def test_search_details_distinguish_integrity_from_factual_support(panel, language, verified):
+    from dataclasses import replace
+    p, h, _ = panel
+    h = replace(h, verified=verified, reason='Semantic model unavailable; using lexical thematic search.')
+    p.model.replace('library', [h])
+    p.frame = SimpleNamespace(ui_language=language)
+    p._refresh_details()
+    details = p.details.ChangeValue.call_args.args[0]
+    assert details.startswith(source_verification_notice(verified, language) + '\n' +
+                              factual_support_notice(language))
+    assert h.quote in details and h.citation in details and h.reason in details
+    assert details.index(factual_support_notice(language)) < details.index(h.quote)
