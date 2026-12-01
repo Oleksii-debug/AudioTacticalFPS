@@ -95,10 +95,10 @@ def snapshot_reader(path, before):
     except BaseException:
         os.close(fd)
         raise
-    with stream:
-        require_snapshot(path, stream, before)
-        yield stream
-        require_snapshot(path, stream, before)
+    with stream as opened:
+        require_snapshot(path, opened, before)
+        yield opened
+        require_snapshot(path, opened, before)
 
 
 def read_bytes(path, maximum=65536) -> bytes:
