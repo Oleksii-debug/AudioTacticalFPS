@@ -1,0 +1,92 @@
+# RES-07 synthetic acoustic qualification inputs
+
+This optional test-support folder does not replace the supplied Whisper V4.3
+worker, modify its protocol or register a new product engine. It generates
+local, non-private synthetic input media and a manifest of intended utterances,
+source placement intervals, SHA-256, requested voice IDs and tool versions.
+No runtime downloads are performed by the script. It does not impose an OS
+network sandbox.
+
+## Generate and validate
+
+Use an already installed eSpeak or compatible eSpeak NG CLI, FFmpeg and ffprobe,
+plus Python and pytest. From this folder:
+
+    python make_asr_fixture_corpus.py new-fixtures
+    python -m pytest -q test_fixture_corpus.py
+
+To request Ukrainian, explicitly select a verified installed Ukrainian voice:
+
+    python make_asr_fixture_corpus.py new-bilingual --engine espeak-ng --uk-voice uk
+
+The optional voice is not silently replaced by the generator. An unavailable
+voice causes generation failure, not a synthetic pass. Verify the voice's actual
+language and pronunciation by listening; a CLI accepting an identifier is not
+proof of native-quality output. Never reuse an existing destination.
+
+## Fixtures and reference semantics
+
+- English clean, quiet (5% amplitude), deterministic 5 dB SNR noise, silence,
+  two sequential voice variants, overlapping voice variants, and MP4 with AAC.
+- Optional Ukrainian clean, quiet, noisy, and sequential English/Ukrainian.
+- PCM WAV: mono, 16-bit, 16 kHz. Video reference sample counts describe its
+  source PCM, not exact AAC-decoded frame counts.
+- Utterance text is the text sent to synthesis; confirm spoken words by listening.
+  Placement sample ranges include any internal or trailing synthesis silence.
+  They are **not** gold speech-activity intervals, word timestamps or human
+  speaker labels. Do not feed them directly to DER as qualified ground truth.
+  Two voice variants from one synthesizer are not two verified human speakers.
+
+## Run the existing product, separately
+
+Read [the existing CLI contract](../../../docs/TRANSCRIPTION_CLI.md) and
+[the supplied worker integration](../../../docs/SUPPLIED_TRANSCRIPTION_INTEGRATION.md).
+Select only an already reviewed local profile and pinned runtime/model inventory.
+Pass individual files or an explicit list of media files to the existing submit
+route; do not submit the manifest as audio. For each run retain the exact SHA,
+profile/model identities, settings, job ID, exit code, progress, verified receipt
+and all selected exports. Example for English audio, using the existing CLI
+after it has been made available in a qualified source environment:
+
+    research-library transcription --data-dir D:\ResonanceTest submit D:\Fixtures\en-clean.wav --profile PROFILE_ID --language en --format txt --format srt --format vtt --format json --run
+
+Repeat with manual Ukrainian for Ukrainian inputs, auto detection for both
+languages, and the explicit multilingual mode for mixed-language inputs.
+Keep errors and unsupported modes visible. Then verify and export the retained
+job using the documented CLI. Test pause, continue, cancel, resume and explicit
+runtime reprepare with a separate sufficiently long job. Record observed terminal
+state rather than assuming a request was acknowledged.
+
+WER uses independently confirmed spoken text; timestamp scoring requires
+independently annotated cue boundaries and DER requires actual speech-activity
+and speaker annotations including overlaps. This small corpus is a smoke-test
+input, not a representative acoustic quality benchmark. Native Windows,
+keyboard/NVDA, system network isolation and redistribution rights remain
+separate acceptance gates.
+
+## Evidence at the original fixture development checkpoint
+
+Linux, Python 3.13.5, eSpeak 1.48.15, FFmpeg 7.1.5: 15 tests passed.
+Six WAV files and one MP4 generated; measured 5 dB SNR; overlap placement
+2.201 seconds; repeated generation produced byte-identical WAVs.
+Actual MP4 audio decoding checked. Ukrainian generation NOT_RUN because this
+eSpeak installation lacks Ukrainian. Real Whisper inference, four-format
+product export, diarization, listening, Windows/NVDA and OS-level network
+isolation NOT_RUN. These results qualify the test inputs only, not the product.
+
+## Python audit boundary probe
+
+From this folder, run:
+
+    python -m pytest -q test_python_boundary.py
+
+Fifteen isolated Python processes probe the existing bridge's local boundary:
+six loopback/localhost socket and URL operations, two child-command routes,
+four forbidden writes, and three permitted reads/writes. All 15 passed on the
+exact extracted attach_local_boundary fragment (1,505 characters, FNV-1a32
+b8ef0279), matching both the handoff base and assembled candidate
+4c14b958e4b90e5700d061822ba108d0c77c23d0. The fragment was replayed because
+direct Git checkout could not resolve github.com; full module/worker execution
+was not performed. The tests default to the full repository bridge when run
+from this folder. This is Python audit-hook coverage, not a native sandbox;
+an OS network namespace probe was denied by the executor.
