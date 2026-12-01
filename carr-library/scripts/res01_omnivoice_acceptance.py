@@ -288,6 +288,94 @@ def verify_exact_replay(second, replay, expected, hashes):
             'Exact replay changed its measured line identities.')
 
 
+def verify_plan_receipt(result, project, plan, *, digest):
+    """Bind the probe receipt and metadata to the independently requested plan."""
+    key = result.get('run_key')
+    require(type(key) is str and re.fullmatch(r'[0-9a-f]{64}', key), 'Invalid render key.')
+    folder = Path(project).resolve(strict=True) / 'renders' / key
+    require(folder.resolve(strict=True) == folder
+            and Path(result['output']) == folder / 'master.mp3'
+            and Path(result['manifest']) == folder / 'complete.json',
+            'Render receipt points outside the requested production.')
+    manifest_path = folder / 'complete.json'
+    plan_path = folder.parent.parent / ('plan-' + key + '.json')
+    for path in (manifest_path, plan_path, folder / 'chapters.ffmeta'):
+        require(path.is_file() and path.resolve(strict=True) == path, 'Redirected or missing plan receipt.')
+    manifest = read_json(manifest_path)
+    plan_hash = digest(plan.to_dict())
+    require(digest(read_json(plan_path)) == plan_hash, 'Saved typed plan differs from requested plan.')
+    frames = result.get('frames')
+    require(type(frames) is int and frames > 0 and plan.sample_rate == 24000,
+            'Invalid requested programme geometry.')
+    for row in (manifest, result):
+        require(type(row.get('schema_version')) is int and row['schema_version'] == 1
+                and row.get('source_sha256') == plan.source_sha256
+                and row.get('plan_sha256') == plan_hash
+                and row.get('input_kind') == plan.input_kind
+                and type(row.get('duration_seconds')) in (int, float)
+                and row['duration_seconds'] == frames / plan.sample_rate,
+                'Completion does not describe the requested plan and duration.')
+    chapters = result['chapters']
+    require(len(chapters) == len(plan.scenes) == 2, 'Unexpected planned chapter count.')
+    # This fixture deliberately uses simple fixed titles: no generic FFmetadata
+    # escaping or production encoder is used as the independent oracle.
+    require(plan.title == 'Local OmniVoice acceptance', 'Unexpected probe programme title.')
+    metadata = [';FFMETADATA1', 'title=Local OmniVoice acceptance']
+    for chapter, scene, title in zip(chapters, plan.scenes, ('First chapter', 'Second chapter')):
+        require(chapter.get('id') == scene.id and chapter.get('title') == scene.title == title,
+                'Chapter identity differs from requested plan.')
+        metadata.extend(['[CHAPTER]', 'TIMEBASE=1/24000', f"START={chapter['start_frame']}",
+                         f"END={chapter['end_frame']}", 'title=' + title])
+    require((folder / 'chapters.ffmeta').read_bytes() == ('\n'.join(metadata) + '\n').encode('utf-8'),
+            'FFmetadata does not describe the requested chapters.')
+
+
+def verify_listening_copy(result, ffmpeg, project):
+    """Decode the actual MP3 without resampling; check exact frames and signal."""
+    from tempfile import TemporaryDirectory
+
+    folder = Path(result['output']).parent
+    lines = read_json(folder / 'timeline.json')['lines']
+    with TemporaryDirectory(prefix='.res01-decode-', dir=project) as temp:
+        decoded = Path(temp) / 'decoded.wav'
+        subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-f', 'mp3',
+                        '-i', str(result['output']), '-map', '0:a:0', '-c:a', 'pcm_s16le',
+                        '-f', 'wav', str(decoded)], check=True, timeout=300, capture_output=True)
+        with wave.open(str(decoded), 'rb') as audio:
+            require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                    == (24000, 2, 2, result['frames']), 'Decoded listening-copy geometry differs from PCM master.')
+            audio.setpos(audio.getnframes() - 1)
+            require(len(audio.readframes(1)) == 4, 'Incomplete decoded listening copy.')
+            for line in lines:
+                audio.setpos(line['start_frame'])
+                remaining = line['end_frame'] - line['start_frame']
+                audible = False
+                while remaining:
+                    count = min(remaining, 16384)
+                    raw = audio.readframes(count)
+                    require(len(raw) == count * 4, 'Incomplete decoded dialogue interval.')
+                    audible = audible or any(raw)
+                    remaining -= count
+                require(audible, 'A decoded dialogue interval is digitally silent.')
+
+
+def prepared_manifest_sha(path, *, engine, files, settings):
+    """Bind the prepared private profile to the exact preflight inputs.
+
+    Return the digest of the bytes actually inspected; the existing registry
+    must require that digest again under its writer transaction.
+    """
+    with Path(path).open('rb') as stream:
+        raw = stream.read(65537)
+    require(0 < len(raw) <= 65536, 'Invalid prepared manifest size.')
+    manifest = json.loads(raw)
+    require(isinstance(manifest, dict) and manifest.get('engine') == engine
+            and manifest.get('personal_noncommercial') is True
+            and manifest.get('files') == files and manifest.get('settings') == settings,
+            'Prepared profile differs from the preflight inputs.')
+    return hashlib.sha256(raw).hexdigest()
+
+
 class CountingRegistry:
     """Observes the normal registry call; never substitutes the engine."""
     def __init__(self, registry):
@@ -329,6 +417,7 @@ def run(args):
     from carr_library.audio import kx47_omnivoice as omni
     from carr_library.audio.jobs import RenderCancelled
     from carr_library.audio.production import render_project, speech_segments
+    from carr_library.audio.models import digest
     from carr_library.operations import ResourceBroker
     from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
     from carr_library.ui.audio_studio import StudioController
@@ -372,7 +461,13 @@ def run(args):
         return
     manifest = omni.prepare_profile(reference, transcript, toolkit, output / 'profile',
         name='Local qualification', languages=languages, device=args.device, authorized=True)
-    profile = EngineProfileStore(private).register(manifest)
+    manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
+        files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
+        settings={'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': args.device,
+                  'languages': list(languages), 'interpreter_sha256': interpreter_sha,
+                  'runtime': omni.digest(omni._ASSETS)})
+    profile = EngineProfileStore(private).register(manifest, expected_sha256=manifest_sha)
+    require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
     voice = 'local-' + profile.id + ':voice'
 
     def open_registry():
@@ -397,8 +492,11 @@ def run(args):
             stop = True
 
     def render(**kwargs):
-        return render_project(studio.plan(), project, engine=registry, ffmpeg=ffmpeg,
-                              broker=broker, **kwargs)
+        plan = studio.plan()
+        result = render_project(plan, project, engine=registry, ffmpeg=ffmpeg,
+                                broker=broker, **kwargs)
+        verify_plan_receipt(result, project, plan, digest=digest)
+        return result
 
     try:
         render(cancelled=lambda: stop, on_status=progress)
@@ -417,8 +515,7 @@ def run(args):
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
     old = verify_production_render(first, expected)
-    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
-                   check=True, timeout=300, capture_output=True)
+    verify_listening_copy(first, ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
         pieces.extend(speech_segments(expected[2], 400))
@@ -431,8 +528,7 @@ def run(args):
     expected[1] = CASES[languages[1]][1]
     second = render()
     new = verify_production_render(second, expected)
-    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(second['output']), '-f', 'null', '-'],
-                   check=True, timeout=300, capture_output=True)
+    verify_listening_copy(second, ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
             'Text edit did not synthesize exactly the edited line.')
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
@@ -454,6 +550,7 @@ def run(args):
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
+        'requested_plan_receipts': 'PASS', 'decoded_mp3_geometry_and_signal': 'PASS',
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
