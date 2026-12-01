@@ -230,6 +230,6 @@ def test_valid_modes_publish_exact_four_format_receipts(tmp_path, monkeypatch, l
         elif row['format'] == 'srt':
             assert '00:00:00,000 --> 00:00:01,000' in data.decode('utf-8')
         elif row['format'] == 'vtt':
-            assert 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000' in data.decode('utf-8')
+            assert 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000' in data.decode('utf-8').replace('\r\n', '\n')
     for row in config['inputs']:
         assert sha256(Path(row['path']).read_bytes()).hexdigest() == row['sha256']
