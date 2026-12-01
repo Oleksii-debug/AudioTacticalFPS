@@ -70,3 +70,61 @@ def test_section_budget(monkeypatch):
     monkeypatch.setattr('res09_madlad_segments.MAX_SECTIONS', 2)
     with pytest.raises(ValueError, match='budget'):
         refine({'documents': [{'sections': [{'kind': 'paragraph', 'text': 'abc def ghi', 'origin': None}]}]}, 3)
+
+
+def structure(*values):
+    return {'documents':[{'sections':[{'kind':'paragraph','text':v,'origin':None} for v in values]}]}
+
+
+def test_standalone_budget_before_allocating_unbounded_rows():
+    with pytest.raises(ValueError,match='budget'):
+        segments('a '*6000,1)
+
+
+@pytest.mark.parametrize('bad',[False,0,-1,10001,1.5])
+def test_bad_budget(bad):
+    with pytest.raises(ValueError,match='budget'):
+        segments('a',1,max_parts=bad)
+
+
+@pytest.mark.parametrize('limit,count',[ (1,5),(3,3),(200,2)])
+def test_per_call_budget(limit,count):
+    with pytest.raises(ValueError,match='budget'):
+        segments(('x '*201),limit,max_parts=count)
+
+
+@pytest.mark.parametrize('when',[1,2,4,8])
+def test_cooperative_cancel_segments(when):
+    calls=0
+    def cancelled():
+        nonlocal calls
+        calls+=1
+        return calls>=when
+    with pytest.raises(InterruptedError):
+        segments('abc def '*100,5,cancelled=cancelled)
+    assert calls==when
+
+
+@pytest.mark.parametrize('when',[1,2,4,8])
+def test_cooperative_cancel_refine(when):
+    source=structure('abc def '*100,'next paragraph')
+    original=deepcopy(source); calls=0
+    def cancelled():
+        nonlocal calls
+        calls+=1
+        return calls>=when
+    with pytest.raises(InterruptedError):
+        refine(source,5,cancelled=cancelled)
+    assert source==original and calls==when
+
+
+def test_exact_budget():
+    assert segments('a b c',1,max_parts=5)==[(False,'a'),(True,' '),(False,'b'),(True,' '),(False,'c')]
+
+
+def test_budget_remaining_across_sections(monkeypatch):
+    monkeypatch.setattr('res09_madlad_segments.MAX_SECTIONS',4)
+    s=structure('a','b c d'); old=deepcopy(s)
+    with pytest.raises(ValueError,match='budget'):
+        refine(s,1)
+    assert s==old
