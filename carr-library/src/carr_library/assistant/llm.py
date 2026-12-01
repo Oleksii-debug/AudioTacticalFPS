@@ -109,6 +109,20 @@ def _finite_float(value):
     return number
 
 
+def _check_unicode_scalars(value):
+    """Reject escaped lone surrogates after JSON decoding, including metadata."""
+    if isinstance(value, str):
+        if not value.isascii():
+            value.encode('utf-8', errors='strict')
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _check_unicode_scalars(key)
+            _check_unicode_scalars(item)
+    elif isinstance(value, list):
+        for item in value:
+            _check_unicode_scalars(item)
+
+
 def _proposal_text(output, *, expected_model=None):
     """Read exactly one completed, text-only local chat response."""
     if isinstance(output, (str, bytes, bytearray)):
@@ -128,6 +142,7 @@ def _proposal_text(output, *, expected_model=None):
             output = output.decode('utf-8-sig', errors='strict')
         response = json.loads(output, object_pairs_hook=_object, parse_constant=_constant,
                               parse_float=_finite_float)
+        _check_unicode_scalars(response)
         if (type(response) is not dict or response.get('error') is not None
                 or response.get('object', 'chat.completion') != 'chat.completion'):
             raise ValueError
@@ -168,6 +183,7 @@ def parse_local_proposal(value, scope):
     try:
         document = json.loads(value, object_pairs_hook=_object, parse_constant=_constant,
                               parse_float=_finite_float)
+        _check_unicode_scalars(document)
     except (ValueError, RecursionError):
         raise ValueError('The local model did not return one valid bounded JSON plan.') from None
     if (type(document) is not dict or set(document) != {'schema', 'summary', 'steps'}
