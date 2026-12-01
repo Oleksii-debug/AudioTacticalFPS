@@ -286,6 +286,8 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
     the mandatory leading ds64 chunk when present.
     """
     rf64_size = None
+    rf64_frames = None
+    rf64_pcm_align = None
     aiff_pcm_bytes = None
     if container == 'wav' and head[8:12] == b'WAVE':
         if head[:4] not in (b'RIFF', b'RIFX', b'RF64', b'BW64'):
@@ -294,6 +296,9 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
         if (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
                 and int.from_bytes(head[16:20], 'little') >= 28):
             rf64_size = int.from_bytes(head[28:36], 'little')
+            frames = int.from_bytes(head[36:44], 'little')
+            if frames not in (0, 0xffffffffffffffff):
+                rf64_frames = frames
     elif container == 'aiff' and head[:4] == b'FORM' and head[8:12] in (b'AIFF', b'AIFC'):
         endian, audio_id = 'big', b'SSND'
     else:
@@ -306,6 +311,20 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
         if len(chunk) != 8:
             return  # The retained reader separately validates identity.
         size = int.from_bytes(chunk[4:8], endian)
+        if (rf64_frames is not None and chunk[:4] == b'fmt '
+                and 16 <= size <= total - offset - 8):
+            fmt = stream.read(min(size, 40))
+            if len(fmt) >= 16:
+                encoding = int.from_bytes(fmt[:2], 'little')
+                channels = int.from_bytes(fmt[2:4], 'little')
+                align = int.from_bytes(fmt[12:14], 'little')
+                bits = int.from_bytes(fmt[14:16], 'little')
+                if (encoding == 0xfffe and len(fmt) == 40
+                        and int.from_bytes(fmt[16:18], 'little') >= 22
+                        and fmt[24:40] == bytes.fromhex('0100000000001000800000aa00389b71')):
+                    encoding = 1
+                if encoding == 1 and channels and bits in (8, 16, 24, 32) and align == channels * (bits // 8):
+                    rf64_pcm_align = align
         if (container == 'aiff' and chunk[:4] == b'COMM'
                 and size >= (22 if head[8:12] == b'AIFC' else 18)
                 and size <= total - offset - 8):
@@ -325,6 +344,9 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
                 unknown = (0, 0xffffffff)
             if size not in unknown and size > total - offset - 8:
                 raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
+            if (rf64_pcm_align is not None and size not in unknown
+                    and rf64_frames * rf64_pcm_align > size):
+                raise AudioError('Local audio worker failed: RF64 PCM payload is shorter than its declared frame count.')
             if aiff_pcm_bytes is not None and size not in unknown:
                 sound_header = stream.read(8) if size >= 8 else b''
                 if (len(sound_header) != 8 or
