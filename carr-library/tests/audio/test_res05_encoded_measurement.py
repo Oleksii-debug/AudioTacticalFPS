@@ -59,7 +59,10 @@ def test_native_encoded_measurement(tmp_path, binary, rate, material, format):
     source = pcm(tmp_path / 'майстер.wav', rate=rate, material=material)
     original = source.read_bytes()
     target = tmp_path / ('слухання.' + format)
-    audio.transcode(source, target, ffmpeg=binary, format=format)
+    metadata = tmp_path / 'chapters.ffmeta'
+    metadata.write_text(';FFMETADATA1\ntitle=Qualification\n[CHAPTER]\n'
+                        'TIMEBASE=1/1000\nSTART=0\nEND=2125\ntitle=Розділ\n', encoding='utf-8')
+    audio.transcode(source, target, ffmpeg=binary, format=format, metadata=metadata)
     encoded = target.read_bytes()
     master = audio.measure_loudness(source, ffmpeg=binary)
     actual = measure_encoded_output(target, format=format, ffmpeg=binary)
