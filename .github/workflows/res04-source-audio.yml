@@ -10,6 +10,7 @@ on:
   pull_request:
     branches:
       - 'resonance/res04-short-*'
+      - 'resonance/res04-capture-*'
   workflow_dispatch:
 
 permissions:
@@ -98,6 +99,7 @@ jobs:
           python scripts/ci_check.py --jobs 1 \
             tests/audio/test_res04_encoded_receipt_matrix.py \
             tests/audio/test_res04_master_blend.py \
+            tests/audio/test_res04_master_delayed_blend.py \
             tests/audio/test_res04_denoise_alignment.py \
             tests/audio/test_res04_short_voice_resample.py \
             tests/audio/test_res04_shared_pcm_encoding.py \

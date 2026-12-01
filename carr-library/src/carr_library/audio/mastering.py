@@ -12,7 +12,7 @@ from .models import SAMPLE_RATES, master_chain, number
 from .master_loudness import correct_master_loudness
 
 
-MASTER_REVISION = 3
+MASTER_REVISION = 4
 
 
 def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
@@ -53,15 +53,22 @@ def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
             elif mix == 1:
                 graph = f'[0:a]{base},' + ','.join(selected) + f',{aligned}[sum];'
             else:
-                graph = (f'[0:a]{base},asplit=2[dry][wet_input];'
-                         f'[dry]volume={1 - mix:.12g}[dry_level];'
-                         '[wet_input]' + ','.join(selected) + f',{aligned},volume={mix:.12g}[wet_level];'
-                         '[dry_level][wet_level]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[sum];')
+                # Delayed filters (notably afftdn) can make older amix versions
+                # finish the dry input before the wet branch supplies samples.
+                # Use independent demuxers and equal zero-padded sample blocks;
+                # both branches start at frame zero and end at the same block.
+                blocks = 'asetnsamples=n=1024:p=1,asetpts=N/SR/TB'
+                graph = (f'[0:a]{base},volume={1 - mix:.12g},{blocks}[dry_level];'
+                         f'[1:a]{base},' + ','.join(selected) + f',{aligned},volume={mix:.12g},{blocks}[wet_level];'
+                         '[dry_level][wet_level]amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[sum];')
             graph += (f'[sum]alimiter=limit=0.95:level=0:latency=1,'
                       f'{aligned}[out]')
             # The shared owner drains the whole child family before this
             # lease, private stage or outer resource reservation can unwind.
-            audio.run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+            inputs = ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source)]
+            if selected and 0 < mix < 1:
+                inputs += inputs[:]
+            audio.run_ffmpeg(ffmpeg, [*inputs,
                 '-filter_complex', graph, '-map', '[out]', *audio._wav_arguments(stage, info.rate)],
                 cancelled=cancelled)
             check_cancelled(cancelled)
