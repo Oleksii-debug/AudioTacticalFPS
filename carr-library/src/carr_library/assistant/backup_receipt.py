@@ -57,7 +57,8 @@ def _stamp(value):
 def _native_pin(path):
     """A bounded final read handle pin; Windows ChangeTime is not creation time."""
     before = _plain(path)
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                 | getattr(os, 'O_NONBLOCK', 0))
     fd = os.open(path, flags)
     with os.fdopen(fd, 'rb') as stream:
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
@@ -73,7 +74,8 @@ def _native_pin(path):
 def _quiet_content(path, stamp, expected, native_pin):
     """Re-attest recorded bytes after the last external cancellation callback."""
     digest, remaining = sha256(), stamp[3]
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                 | getattr(os, 'O_NONBLOCK', 0))
     fd = os.open(path, flags)
     with os.fdopen(fd, 'rb') as stream:
         if (_stamp(os.fstat(stream.fileno())) != stamp
@@ -216,13 +218,14 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
                 raise ValueError('The complete backup exceeds the approved file or byte budget.')
             digest = sha256()
             count = 0
-            flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                 | getattr(os, 'O_NONBLOCK', 0))
             fd = os.open(child, flags)
             with os.fdopen(fd, 'rb') as stream:
-                native_before = stream_change_time(stream)
                 if _stamp(os.fstat(stream.fileno())) != _stamp(before_file):
                     raise ValueError('A backup file changed during verification.')
-                while block := stream.read(1024 * 1024):
+                native_before = stream_change_time(stream)
+                while block := stream.read(min(1024 * 1024, before_file.st_size - count + 1)):
                     check()
                     count += len(block)
                     if total + count > max_bytes or count > before_file.st_size:
@@ -268,13 +271,14 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
             # Windows can retain a timestamp across rapid same-size writes.
             # A second bounded content check must therefore attest bytes too.
             digest, count = sha256(), 0
-            flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+                 | getattr(os, 'O_NONBLOCK', 0))
             fd = os.open(path, flags)
             with os.fdopen(fd, 'rb') as stream:
                 if (_stamp(os.fstat(stream.fileno())) != stamp
                         or stream_change_time(stream) != native_pins[path][-1]):
                     raise ValueError('The backup tree changed during verification.')
-                while block := stream.read(1024 * 1024):
+                while block := stream.read(min(1024 * 1024, stamp[3] - count + 1)):
                     check()
                     count += len(block)
                     if count > stamp[3]:
