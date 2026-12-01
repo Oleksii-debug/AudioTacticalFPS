@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `12fe5f3c0a975e392fc3151da53824d01bc51b2e` (PE/OCR/backup dialog convergence). Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `c30df914a03d97a3c354f9f86eaf3565e65f3349` (cue lock, translation, cancellation, citation deadlines). Попередній PE/OCR/backup source: `12fe5f3c0a975e392fc3151da53824d01bc51b2e`. Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,6 +10,36 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
+
+
+## Цикл 2026-12-01 — межі скасування, literal Markdown, cue lock, citation timeout і реальна кваліфікація FFmpeg 9.1
+
+Робоча база на початку `cd79a68cb738df8bef50d9c039be424cb25c9f7f`, parent #803 `4affdd72e3f4f413a14128943a59f4d3416a1643` (261 ahead/0 behind робочої бази), source `c30df914a03d97a3c354f9f86eaf3565e65f3349`, root tree `6bf7ed1e94ba2149de4491bad02b99a558f1026b`, product tree `0e726cd2e8815c67762ea84941018f9153c40e14`. Нетрунковані дерева: 2047 leaf entries, 15 змінених paths щодо parent (8 additions, 7 modifications, no deletions or out-of-product changes). #99 merged; #152/#173/#199–202 open; #805 supersedes overlapping #792/#799. Усі сім обов'язкових документів отримані, повне повторне читання не завершено. Прямий git ls-remote DNS exit 128; GitHub API read/write works.
+
+| Unit / direction | Exact implementation | Acceptance |
+|---|---|---|
+| RES-06 (6,15) | #798 cancellation mapping in assistant/service.py at audio.produce; RenderCancelled becomes InterruptedError, preserving checkpoint; exact donor stop-contract tests. Commit 27f1669d73185220fa572cf28eec9ff500b2df22 | Source composed, real Flite cancellation/restart CI pending. |
+| RES-09 (9,18) | #789 inline literal emitter + translation_literals.py and exact donor tests, preserve stronger integrated cross-page fencing/heading/MAX_SECTIONS. Same commit. | Source composed, no real translation/language quality claim. |
+| RES-05 (4,5,15) | #805 native nontruncating cue lock, same-family exclusion, sound wrapper and positive rounded-duration admission; preserve existing binary checks, durable receipts, MusicGen revision and old FFmpeg filter compatibility. Commit 70d1e57c9ea815039dc9c26b45953382f01e1e21. | Windows 154 PASS, 2 host-specific SKIP; strict suite not green. |
+| RES-10 (10–13) | Partial #796: pdf_review_attestation.py, printed_label_attestation.py, text_attestation.py propagate InterruptedError and TimeoutError rather than swallowing under OSError. Exact donor test adds nine scenarios; all four blobs identical to donor. Commit c30df914a03d97a3c354f9f86eaf3565e65f3349. Nine other donor paths already identical; five divergent paths require reconciliation. | Source composed, regression CI pending. |
+| RES-15 (3,4,8) | Existing probe_mp3_gapless.py on exact pinned Windows FFmpeg 9.1, no production workaround. | **FAIL** 288/432 cases; 144 PASS. |
+| RES-15 (all) | Exact complete inventory CI 1042 tracked pytest files (1036 tests, 3 bootstrap, 3 contract probes), 12 disjoint shards, strict existing loopback allow list, no final build/install. | IN_PROGRESS, no total PASS claim. |
+
+Focused diagnostic [46749208235](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749208235), commit 1d103f40bea19e886fdea0b480f9ee615a88ca15, diagnostic adds workflow only; identical product tree asserted. Windows job 143007321108 completed FAILURE: 34 cue family PASS + 100 sample duration PASS + 20 nondestructive PASS, 2 SKIP (host disallows replacement of open lock), zero pytest failures. Strict ci_check correctly rejects required skips. Native runtime admission (archive hash/size, binary hashes and --verify-native) SUCCESS. Windows Server 2025, Python 3.11.9, FFmpeg and ffprobe 9.1-full_build-www.gyan.dev. Source lock SHA256 34992db6bd04f54e83a1ee3faa03c906b419f2c2289f8a86826106a71e163a86; FFmpeg SHA256 3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf; ffprobe SHA256 ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed; adapter SHA256 b9ade72629266a256abdf6acf2bd8708e0b5511aba5765fe5f93a31048e5bb78. Downloaded [artifact 15540683276](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749208235/artifacts/15540683276), SHA256 efcdf0c7f68c6b57f806de03078fbf85f9f0f47c53e4a7b9fb1e4bfea296c7ad; parsed all 432 JSON records locally. Exact source unchanged 432/432; chapter checks 432/432 (216 with actual chapters); maximum chapter boundary error 0.5 ms; zero execution errors.
+
+| Rate Hz | PASS | FAIL | Decoded frame delta |
+|---|---:|---:|---:|
+| 8000 | 0 | 72 | +529 |
+| 16000 | 0 | 72 | +529 |
+| 22050 | 0 | 72 | +529 |
+| 24000 | 0 | 72 | +529 |
+| 44100 | 72 | 0 | 0 |
+| 48000 | 72 | 0 | 0 |
+
+All mono/stereo and with/without chapter combinations at the four lower rates reproduce the same +529 frames. This is not a missing dependency or chapter error; root cause within encoding/muxing/decoding remains to isolate. Historical Linux 7.1.5 288/432 PASS, 144 FAIL remains separate. No canonical WAV alteration, no tolerance relaxation, no claim of MP3 readiness. 96000 excluded by probe due mandatory resampling. Commands (from carr-library, pinned binaries on PATH): `python scripts/ci_check.py --jobs 2 tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_sample_duration.py tests/audio/test_res05_cue_lock_nondestructive.py`; `python scripts/probe_mp3_gapless.py --ffmpeg $env:CARR_FFMPEG --ffprobe $env:RES15_FFPROBE --source-lock packaging/audio-runtime/source-lock.json --report res15-windows-boundaries/mp3-gapless.json --workers 2` (exit 1). Linux job 143007321655 IN_PROGRESS (25 planned files incl both synthetic routes; no results counted yet).
+Full-source [46749455555](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749455555), diagnostic commit 38e332ae02ee9993663097cb1e2181aaa17f6202; same product source identity asserted. 12 shards; max 6 parallel, fail-fast false; exact tracked inventory verified against Git tree, sorted shard selection, `python scripts/ci_check.py --jobs 3` plus `--allow-loopback` only for existing authorized suites. Tesseract eng/ukr/slk, LibreOffice/Pandoc provisioned for tests. IN_PROGRESS, no final aggregate yet.
+
+All 18 release directions OPEN; unchanged historical evidence and criteria below. New language qualification, actual cloning/listening, physical/natively controlled keyboard/NVDA, digital signature and rollback NOT_RUN (no suitable licensed model/acoustic/interactive release setup in this run). No final compilation, installation or canonical branch merge. Next: isolate +529 at low-rate MP3 without changing PCM timeline; resolve strict native lock skip and outstanding five #796 paths; collect full shard receipts and rerun affected integration paths before release.
 
 ## Цикл 2026-12-01 — завершений повторний CI, PE і локалізовані діалоги
 
