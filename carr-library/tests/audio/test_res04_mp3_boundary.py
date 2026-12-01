@@ -65,3 +65,33 @@ def test_flac_exact_reference(tmp_path, ffmpeg, rate, channels):
     audio.transcode(source, output, ffmpeg=ffmpeg, format='flac')
     assert decode(ffmpeg, output, 'flac') == expected
     assert sha256(source.read_bytes()).hexdigest() == original
+
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_mp3_actual_decoded_geometry_for_project_rates(tmp_path, ffmpeg, rate, channels):
+    frames = rate + 37
+    source = tmp_path / 'master.wav'
+    pcm(source, rate, channels, frames)
+    original = sha256(source.read_bytes()).hexdigest()
+    output = tmp_path / 'master.mp3'
+    decoded = tmp_path / 'decoded.wav'
+    audio.transcode(source, output, ffmpeg=ffmpeg, format='mp3')
+    subprocess.run([str(ffmpeg), '-hide_banner', '-nostdin', '-loglevel', 'error',
+                    '-f', 'mp3', '-i', str(output), '-map', '0:a:0',
+                    '-c:a', 'pcm_s16le', str(decoded)], check=True, capture_output=True, timeout=30)
+    info = audio.wav_info(decoded)
+    assert info.channels == channels
+    if rate == 96000:
+        assert info.rate in (32000, 44100, 48000)
+    else:
+        assert info.rate == rate
+    # Qualify the listening duration at the actual decoded sample rate;
+    # never use this number as the canonical project frame count.
+    assert abs(info.frames - frames * info.rate / rate) <= 47
+    master = audio.wav_info(source)
+    assert (master.rate, master.frames, master.channels) == (rate, frames, channels)
+    assert sha256(source.read_bytes()).hexdigest() == original
+    print(f'MP3 geometry rate={rate} channels={channels} requested={frames} '
+          f'decoded_rate={info.rate} decoded_frames={info.frames}')
