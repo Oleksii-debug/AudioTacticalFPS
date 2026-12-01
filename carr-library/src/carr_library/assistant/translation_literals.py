@@ -19,9 +19,10 @@ _IDENTIFIER = re.compile(
 def inline_parts(value, *, cancelled=lambda: False):
     """Return ordered (literal, text) slices, retaining all original characters.
 
-    An odd backslash prefix suppresses an opening run; inside a code span,
-    backslashes do not escape the matching closing run. Unmatched runs remain
-    ordinary text. No placeholder is transmitted to the translation engine.
+    Outside a code span, an odd backslash prefix escapes only the first
+    backtick. Inside a code span, backslashes do not escape the matching
+    closing run. Retain the complete escape prefix with a matched span.
+    Unmatched runs remain ordinary text. No placeholder is transmitted.
     """
     if cancelled():
         raise InterruptedError('Translation literal capture cancelled.')
@@ -41,21 +42,29 @@ def inline_parts(value, *, cancelled=lambda: False):
             raise InterruptedError('Translation literal capture cancelled.')
         start, end = runs[index]
         width = end - start
-        following[index] = next_by_width.get(width)
+        prefix = start
+        while prefix and value[prefix - 1] == '\\':
+            prefix -= 1
+            if (start - prefix) % 1024 == 0 and cancelled():
+                raise InterruptedError('Translation literal capture cancelled.')
+        # An escaped first tick leaves the rest of the run eligible to open
+        # a span. As a closing delimiter, the original raw width still applies.
+        opening_width = width - (start - prefix) % 2
+        if opening_width:
+            closing = next_by_width.get(opening_width)
+            if closing is not None:
+                following[index] = (prefix, closing)
         next_by_width[width] = index
     ranges = []
     index = 0
     while index < len(runs):
         if cancelled():
             raise InterruptedError('Translation literal capture cancelled.')
-        start, _ = runs[index]
-        prefix = start
-        while prefix and value[prefix - 1] == '\\':
-            prefix -= 1
-        closing = following[index]
-        if (start - prefix) % 2 or closing is None:
+        pair = following[index]
+        if pair is None:
             index += 1
             continue
+        start, closing = pair
         end = runs[closing][1]
         # Protect surrounding spacing from model trimming or insertion.
         while start and value[start - 1].isspace():
