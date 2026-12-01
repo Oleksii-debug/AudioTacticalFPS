@@ -20,7 +20,7 @@ from ..native_file_metadata import stream_change_time
 from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
-                   publish_noreplace, _sync_directory, verified_reader)
+                   publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity)
 from .studio_document import document_output_settings
 
 
@@ -133,7 +133,7 @@ def _studio(payload):
     return payload
 
 
-def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None):
+def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None, expected_sha256=None):
     info = _safe(path)
     identity = file_identity(info)
     if expected_identity is not None and identity != expected_identity:
@@ -146,6 +146,8 @@ def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None):
             raise ValueError('Project metadata changed during snapshot reading.')
     if file_identity(_safe(path)) != identity:
         raise ValueError('Project metadata changed during snapshot reading.')
+    if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError('Snapshot metadata differs from its manifest checksum.')
     return decode_json(raw.decode('utf-8'))
 
 
@@ -514,6 +516,52 @@ def _archive_manifest(archive, *, byte_budget, file_budget, cancelled=lambda: Fa
     return value, expected
 
 
+def _verify_restore_tree(root, expected, *, cancelled):
+    """Re-attest actual staged bytes and exact inventory, not just ZIP reads."""
+    remaining = {'project/' + name: value for name, value in expected.items()}
+    directories = {'project', 'project/audio'}  # Empty managed audio root is intentional.
+    for name in remaining:
+        check_cancelled(cancelled)
+        directories.update(str(parent) for parent in PurePosixPath(name).parents if str(parent) != '.')
+    # Flush only declared directories; never descend through unexpected entries.
+    for name in sorted(directories, key=lambda value: value.count('/'), reverse=True):
+        check_cancelled(cancelled)
+        directory = root.joinpath(*name.split('/'))
+        _safe(directory, directory=True)
+        _sync_directory(directory)
+    observed, pending = {}, [root]
+    while pending:
+        check_cancelled(cancelled)
+        directory = pending.pop()
+        observed[directory] = (True, _replacement_identity(_safe(directory, directory=True)))
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                path = Path(entry.path)
+                name = path.relative_to(root).as_posix()
+                if name in directories:
+                    _safe(path, directory=True)
+                    directories.remove(name)
+                    pending.append(path)
+                elif name in remaining:
+                    size, digest = remaining.pop(name)
+                    info = _safe(path)
+                    if (info.st_size != size or sha256_file(path, cancelled=cancelled,
+                            expected_identity=file_identity(info)) != digest):
+                        raise ValueError('Restored snapshot file differs from its expected checksum.')
+                    observed[path] = (False, _replacement_identity(info))
+                else:
+                    raise ValueError('Restored snapshot contains an undeclared staging entry.')
+    if remaining or directories:
+        raise ValueError('Restored snapshot is missing a declared staging entry.')
+    # Detect ordinary replacements or in-place changes while later entries were read.
+    for path, (directory, admitted) in observed.items():
+        check_cancelled(cancelled)
+        if _replacement_identity(_safe(path, directory=directory)) != admitted:
+            raise ValueError('Restored snapshot tree changed during verification.')
+    return observed[root][1]
+
+
 def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                     file_budget=DEFAULT_FILE_BUDGET, cancelled=lambda: False,
                     on_status=lambda message: None):
@@ -561,7 +609,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                     raise ValueError('A snapshot file failed its SHA256 integrity check.')
                 on_status(f'Restore: verified {number} of {len(records)} files.')
         project_path = stage / 'studio' / 'project.json'
-        project = _studio(_read_json(project_path))
+        old_hash = records['studio/project.json']['sha256']
+        project = _studio(_read_json(project_path, expected_sha256=old_hash))
         if project['project_id'] != manifest['project_id']:
             raise ValueError('The snapshot project identity does not match its manifest.')
         assets = input_assets(project_path, stage / 'audio', strict=True,
@@ -575,14 +624,17 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             raise ValueError('The snapshot sound inputs do not match its saved and recovery scripts.')
         output_root = target / 'project' / 'audio'
         (stage / 'audio').mkdir(exist_ok=True)
-        old_hash = records['studio/project.json']['sha256']
+        expected = {name: (record['size'], record['sha256']) for name, record in records.items()}
         project['output_dir'] = str(output_root)
         relocated = _json(project)
+        _safe(project_path)
         project_path.write_bytes(relocated)
+        expected['studio/project.json'] = (len(relocated), hashlib.sha256(relocated).hexdigest())
         recovery = stage / 'studio' / 'project.json.recovery.json'
         recovery_relocated = False
-        if recovery.exists():
-            value = _read_json(recovery)
+        recovery_name = 'studio/project.json.recovery.json'
+        if recovery_name in records:
+            value = _read_json(recovery, expected_sha256=records[recovery_name]['sha256'])
             if (type(value) is not dict or set(value) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
                     or value['kind'] != 'audio-studio-recovery' or type(value['version']) is not int
                     or value['version'] != 1 or value['project_id'] != project['project_id']):
@@ -593,29 +645,37 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             if value['base_sha256'] == old_hash:
                 value['base_sha256'] = hashlib.sha256(relocated).hexdigest()
                 value['project']['output_dir'] = str(output_root)
-                recovery.write_bytes(_json(value))
+                recovery_bytes = _json(value)
+                _safe(recovery)
+                recovery.write_bytes(recovery_bytes)
+                expected[recovery_name] = (len(recovery_bytes), hashlib.sha256(recovery_bytes).hexdigest())
                 recovery_relocated = True
         restored_manifest = {'kind': 'audio-studio-restored-snapshot', 'version': 1,
                              'source_manifest': manifest, 'output_folder_relocated': True,
                              'recovery_relocated': recovery_relocated,
                              'project_sha256': hashlib.sha256(relocated).hexdigest()}
-        (stage / 'restore-manifest.json').write_bytes(_json(restored_manifest))
-        for changed in (project_path, recovery if recovery.exists() else project_path, stage / 'restore-manifest.json'):
+        receipt_path = stage / 'restore-manifest.json'
+        receipt_bytes = _json(restored_manifest)
+        with receipt_path.open('xb') as receipt:
+            receipt.write(receipt_bytes)
+        expected['restore-manifest.json'] = (len(receipt_bytes), hashlib.sha256(receipt_bytes).hexdigest())
+        changed_files = [project_path, receipt_path]
+        if recovery_relocated:
+            changed_files.append(recovery)
+        for changed in changed_files:
+            _safe(changed)
             # These are our newly written staging files, not original inputs.
             # Use update mode so Windows can durably flush the relocated state.
             with changed.open('r+b') as stream:
                 os.fsync(stream.fileno())
-        # Flush nested directory entries before publishing the complete tree.
-        for directory, _, _ in os.walk(stage, topdown=False):
-            check_cancelled(cancelled)
-            _sync_directory(Path(directory))
-        check_cancelled(cancelled)
+        stage_identity = _verify_restore_tree(Path(temporary), expected, cancelled=cancelled)
         if file_identity(_safe(target.parent, directory=True))[:2] != parent_id:
             raise ValueError('The restore destination parent changed.')
         # The private temporary directory already contains the complete
         # project tree. Publish it in one no-replace move, avoiding an empty
         # destination left by a crash between reservation and publication.
-        publish_noreplace(Path(temporary), target, cancelled=cancelled)
+        publish_noreplace(Path(temporary), target, cancelled=cancelled,
+                          expected_stage_identity=stage_identity, expected_parent_identity=parent_id)
     return {'directory': str(target / 'project'), 'project_file': str(target / 'project' / 'studio' / 'project.json'),
             'project_dir': str(output_root), 'files': len(records), 'bytes': manifest['total_bytes'],
             'recovery_relocated': recovery_relocated, 'limitations': manifest['limitations']}
