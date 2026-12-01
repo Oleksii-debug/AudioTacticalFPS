@@ -48,6 +48,12 @@ def loudness_cache_identity(effects):
         effect.enabled and effect.kind == 'loudness' for effect in effects) else {}
 
 
+def denoise_cache_identity(effects):
+    """Invalidate only rendered chains with active FFT denoising."""
+    return {'denoise_revision': 1} if any(
+        effect.enabled and effect.kind == 'denoise' for effect in effects) else {}
+
+
 @dataclass(frozen=True)
 class WaveInfo:
     rate: int
@@ -356,7 +362,12 @@ def effect_filters(effects, *, sample_rate=48000):
             selected = f"afftdn=nr={p.get('reduction_db', 10):.8f}"
             if 'floor_db' in p:
                 selected += f":nf={p['floor_db']:.8f}"
-            filters.append(selected)
+            # afftdn has two analysis hops of latency; flush the real tail
+            # before dropping that latency so short clips do not become silence.
+            # Pin the rate after earlier rate-changing filters (e.g. loudnorm).
+            delay = 2 * (sample_rate // 80)
+            filters.extend((f'aresample={sample_rate}', f'apad=pad_len={delay}',
+                            selected, f'atrim=start_sample={delay}', 'asetpts=PTS-STARTPTS'))
         else:
             filters.extend(_extended_effect(effect, sample_rate))
     return filters
