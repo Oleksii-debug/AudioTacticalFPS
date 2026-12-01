@@ -2066,8 +2066,8 @@ class AudioStudioDialog:
                 report_progress(phase=str(status))
                 token = getattr(self, '_job_token', None)
                 def apply():
-                    if not self.closed and getattr(self, '_job_token', None) is token:
-                        self._message(str(status))
+                    from .studio_render_summary import apply_render_progress
+                    apply_render_progress(self, token, status)
                 self.wx.CallAfter(apply)
 
             pause = threading.Event()
@@ -2083,9 +2083,8 @@ class AudioStudioDialog:
 
             def finished(result):
                 clear_pause()
-                self._message('Audio render completed.\nMaster: ' + result['output'] +
-                              '\nDuration: ' + str(result.get('duration_seconds', 'see production report')) +
-                              ' seconds.\nChoose Play rendered master to listen.', focus=True)
+                from .studio_render_summary import show_render_completion
+                show_render_completion(self, result)
             if self._run('Rendering locally. Completed chunks can be reused after cancellation or restart.',
                          lambda: self.controller.render(cancelled=self.cancelled.is_set, on_status=progress,
                                                         pause_requested=pause.is_set),

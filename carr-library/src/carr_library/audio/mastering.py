@@ -9,13 +9,14 @@ from . import ffmpeg as audio
 from .jobs import (check_cancelled, file_identity, publish_noreplace,
                    regular_file, verified_reader)
 from .models import SAMPLE_RATES, master_chain, number
+from .master_loudness import correct_master_loudness
 
 
-MASTER_REVISION = 1
+MASTER_REVISION = 3
 
 
 def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
-                   cancelled=lambda: False):
+                   cancelled=lambda: False, reserve=None):
     """Blend the full processed programme without changing its sample timeline.
 
     This is linear dry/wet mixing, with no automatic gain normalization. The
@@ -57,6 +58,8 @@ def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
             result = audio.wav_info(stage)
             if (result.frames, result.rate, result.channels) != (info.frames, info.rate, 2):
                 raise RuntimeError('Master processing changed the measured programme timeline.')
+            stage = correct_master_loudness(stage, result, ffmpeg=ffmpeg, effects=effects,
+                                            mix=mix, reserve=reserve, cancelled=cancelled)
             if file_identity(regular_file(source)) != identity:
                 raise RuntimeError('The assembled programme changed during master processing.')
         # A failed final input-lease validation must precede any publication.

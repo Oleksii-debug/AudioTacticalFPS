@@ -14,6 +14,8 @@ import time
 import uuid
 
 from . import ffmpeg as audio
+from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches
+from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
@@ -569,6 +571,11 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if 'subtitles.srt' not in names:
             return None
+        if result['output_name'] != 'master.wav' and (
+                result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
+                    result.get('encoded_measurements'), result['output_name'], result['files'])
+                or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
+            return None
         return result
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
         return None
@@ -737,9 +744,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    # Version only the completed encoded export, not the reusable audio chunks.
+    if plan.output_format != 'wav':
+        run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
+        run_settings['encoded_peak_guard_revision'] = 1
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -882,6 +894,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             take_settings = {'kind': 'selected_dialogue_take', 'source_sha256': source_hash,
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
+                            take_settings.update(audio.loudness_cache_identity(effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -904,6 +917,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
+                            processing.update(audio.loudness_cache_identity(effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -1163,7 +1177,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
                     'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
-                        effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled),
+                        effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
+                        reserve=cache.reserve),
                     estimate=position * 4 + 80, dependencies=((assembled, assembled_info),))
                 publish_new(mastered, master, cancelled=cancelled)
                 if (mastered_info['frames'], mastered_info['sample_rate']) != (position, plan.sample_rate):
@@ -1180,6 +1195,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 audio.concatenate([p for p, _ in scene_audio], master, cancelled=cancelled, on_status=on_status)
             measurements = audio.measure_peak(master, cancelled=cancelled)
             measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+            if master_report is not None:
+                from .master_loudness import master_loudness_report
+                target_report = master_loudness_report(plan.master_effects, plan.master_mix, measurements)
+                if target_report is not None:
+                    master_report['loudness_target'] = target_report
             if measurements['clipped']:
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
             stem_names, stem_labels = [], {}
@@ -1221,25 +1241,42 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
             _write_text_new(staged_output / 'chapters.ffmeta', '\n'.join(metadata) + '\n')
             output_name = 'master.wav'
+            encoded_measurements = None
+            encoded_peak_guard = None
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
-                audio.transcode(master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
-                                metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled)
+                encoded_measurements, encoded_peak_guard = encode_peak_guard(
+                    master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
+                    metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled, on_status=on_status)
+                if encoded_peak_guard['status'] == 'over_full_scale':
+                    on_status('The lossless listening copy has a true peak above 0 dBTP; PCM was preserved.')
+                elif encoded_peak_guard['status'] == 'unknown':
+                    on_status('The decoded listening-copy true peak could not be measured.')
+                elif encoded_peak_guard['status'] == 'corrected':
+                    on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
             files = [{'name': path.name, 'size': regular_file(path).st_size,
                       'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
+            if encoded_measurements is not None and (not encoded_measurement_matches(
+                    encoded_measurements, output_name, files) or not peak_guard_matches(
+                        encoded_peak_guard, encoded_measurements)):
+                raise RuntimeError('The encoded output changed after its loudness measurement.')
             result = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
                       'input_kind': plan.input_kind,
                       'source_sha256': plan.source_sha256, 'plan_sha256': digest(plan.to_dict()),
                       'output_name': output_name,
                       'duration_seconds': position / plan.sample_rate, 'sample_rate': plan.sample_rate,
                       'frames': position, 'chapters': chapters, 'stem_names': stem_names, 'stem_labels': stem_labels,
-                      'measurements': measurements, 'files': files, 'engines': identities, 'processor': processor,
+                      'measurements': measurements, 'measurement_artifact': 'master.wav',
+                      'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
                       'limitations': ['Guided script parser; arbitrary natural-language planning is not enabled.',
                           'Line timing is measured; word alignment is unavailable.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            if encoded_measurements is not None:
+                result['encoded_measurements'] = encoded_measurements
+                result['encoded_peak_guard'] = encoded_peak_guard
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:

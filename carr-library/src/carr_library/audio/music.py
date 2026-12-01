@@ -714,9 +714,23 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     description.encode('utf-8')
     if description and engine not in ('musicgen', 'ace-step'):
         raise ValueError('Choose a local neural music engine to use a text description.')
-    binary, target = _binary(ffmpeg), _output(output)
     if cancelled():
         raise InterruptedError('Music generation cancelled.')
+    binary, target = _binary(ffmpeg), _output(output)
+    from .music_binary import music_binary_guard
+    with music_binary_guard(binary, cancelled=cancelled) as (binary_digest, check_binary, finish_binary):
+        return _render_music_bound(target, binary=binary, binary_digest=binary_digest,
+            check_binary=check_binary, finish_binary=finish_binary, frames=frames, mood=mood,
+            tempo=tempo, seed=seed, engine=engine, gain=gain, sample_rate=sample_rate,
+            manifest=manifest, cancelled=cancelled, on_status=on_status, description=description,
+            direction=direction, direction_options=direction_options, fade_in_frames=fade_in_frames,
+            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes)
+
+
+def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
+                        mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
+                        description, direction, direction_options, fade_in_frames, fade_out_frames,
+                        max_output_bytes):
     model = None
     if engine != 'procedural':
         if manifest is None:
@@ -728,10 +742,13 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         _music_profile(model, engine)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
+    check_binary()
+    build = _run([binary, '-version'], timeout=15, cancelled=cancelled, env=offline_environment())
+    check_binary()
     settings = {'version': COMPOSER_VERSION, 'engine': engine, 'frames': frames, 'sample_rate': sample_rate,
                 'mood': mood, 'tempo': tempo, 'seed': seed, 'gain': gain,
-                'ffmpeg_sha256': digest_file(binary),
-                'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
+                'ffmpeg_sha256': binary_digest,
+                'build_sha256': hashlib.sha256(build).hexdigest(),
                 'model': model.cache_identity() if model else None}
     if description:
         settings['description'] = description
@@ -793,6 +810,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             local_path(partial, must_exist=False)
             partial.unlink(missing_ok=True)
             try:
+                check_binary()
                 if engine == 'procedural':
                     _render_procedural_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, total_frames=frames, sample_rate=sample_rate, tempo=tempo,
@@ -813,6 +831,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 if info['frames'] != count or info['sample_rate'] != sample_rate:
                     raise ValueError('Music chunk duration does not match its sample-accurate plan.')
                 digest = digest_file(partial, cancelled=cancelled)
+                check_binary()
                 _publish(partial, chunk)
                 state['chunks'][str(number)] = {'frames': count, 'sha256': digest,
                                                 'parent_sha256': expected_parent}
@@ -830,10 +849,12 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     local_path(assembled, must_exist=False)
     assembled.unlink(missing_ok=True)
     try:
+        check_binary()
         _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'concat', '-safe', '1', '-i', playlist, '-map', '0:a:0', '-c:a', 'copy',
               '-rf64', 'auto', '-f', 'wav', '-n', assembled],
              timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+        check_binary()
         info = _wave_frames(assembled)
         if info['frames'] != frames or info['sample_rate'] != sample_rate:
             raise ValueError('Final music duration does not match the requested sample count.')
@@ -846,10 +867,12 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             if fade_out_frames:
                 filters.append(f'afade=t=out:ss={frames - fade_out_frames}:ns={fade_out_frames}')
             try:
+                check_binary()
                 _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
                       '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',
                       '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],
                      timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())
+                check_binary()
                 if _wave_frames(faded) != info:
                     raise ValueError('Music transition processing changed the measured PCM geometry.')
                 if cancelled():
@@ -914,12 +937,12 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             metadata_tmp = work / 'provenance.partial.json'
             _atomic_json(metadata_tmp, provenance)
             companions.append((metadata_tmp, metadata))
+        finish_binary()
         _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled)
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
     finally:
         assembled.unlink(missing_ok=True)
-
 
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
