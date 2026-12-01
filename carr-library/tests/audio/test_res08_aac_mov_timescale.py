@@ -83,3 +83,45 @@ def test_aac_mov_chapters_exact_frames(tmp_path, rate, format, channels):
     assert actual == [(Fraction(0), Fraction(split, rate), 'Початок'),
                       (Fraction(split, rate), Fraction(frames, rate), 'Кінець')]
     assert before == [sha256(p.read_bytes()).digest() for p in (source, metadata)]
+
+
+def file_digest(path):
+    checksum = sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024**2), b''):
+            checksum.update(chunk)
+    return checksum.digest()
+
+
+@pytest.mark.parametrize('rate,channels,seconds,format', (
+    (48000, 2, 120, 'm4a'), (8000, 1, 600, 'm4b'),
+    (96000, 1, 120, 'm4a'), (44100, 2, 120, 'm4b')))
+def test_aac_mov_streaming_long_programme(tmp_path, rate, channels, seconds, format):
+    source, metadata = tmp_path / 'довгий.wav', tmp_path / 'глави.ffmeta'
+    target, decoded = tmp_path / ('довгий.' + format), tmp_path / 'перевірка.pcm'
+    frames, split = rate * seconds + 17, rate * seconds // 3 + 3
+    # A bounded repeating synthetic signal; never allocate the full programme.
+    block = b''.join(struct.pack('<h', (i * (73 + 34*c)) % 20001 - 10000)
+                     for i in range(4096) for c in range(channels))
+    with wave.open(str(source), 'wb') as out:
+        out.setparams((channels, 2, rate, frames, 'NONE', ''))
+        for start in range(0, frames, 4096):
+            out.writeframesraw(block[:min(4096, frames - start) * channels * 2])
+    metadata.write_text(f';FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/{rate}\nSTART=0\nEND={split}\n'
+                        f'title=Початок\n[CHAPTER]\nTIMEBASE=1/{rate}\nSTART={split}\nEND={frames}\n'
+                        'title=Кінець\n', encoding='utf-8')
+    before = [file_digest(p) for p in (source, metadata)]
+    transcode(source, target, ffmpeg=FFMPEG, format=format, metadata=metadata)
+    inventory = probe(target)
+    stream, = inventory['streams']
+    assert (int(stream['sample_rate']), stream['channels']) == (rate, channels)
+    assert Fraction(stream['time_base']) * int(stream['duration_ts']) == Fraction(frames, rate)
+    actual = [(Fraction(c['time_base']) * int(c['start']), Fraction(c['time_base']) * int(c['end']))
+              for c in inventory['chapters']]
+    assert actual == [(Fraction(0), Fraction(split, rate)), (Fraction(split, rate), Fraction(frames, rate))]
+    subprocess.run([str(FFMPEG), '-hide_banner', '-nostdin', '-v', 'error', '-xerror', '-n',
+                    '-i', str(target), '-map', '0:a:0', '-c:a', 'pcm_s16le', '-f', 's16le', str(decoded)],
+                   check=True, capture_output=True, timeout=120)
+    assert decoded.stat().st_size % (2 * channels) == 0
+    assert frames <= decoded.stat().st_size // (2 * channels) < frames + 1024
+    assert before == [file_digest(p) for p in (source, metadata)]
