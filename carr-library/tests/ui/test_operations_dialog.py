@@ -306,7 +306,8 @@ def test_refresh_preserves_exact_displayed_operation_or_clears_selection(change)
     native._displayed_jobs, native._shown_policy = old, policy.to_dict()
     native.listing = NativeList(1 if old else -1)
     native.controller = SimpleNamespace(jobs=new, policy=policy, closed=False, close_pending=False,
-                                       busy=False, snapshot=None, status='Updated', control=Mock())
+                                       busy=False, snapshot=None, status='Updated', control=Mock(),
+                                       current=lambda: True)
     for name in ('detail', 'cpu', 'memory', 'disk', 'free', 'gpu', 'maximum', 'reservations', 'status'):
         setattr(native, name, Mock())
     native.buttons = {key: Mock() for key in ('refresh', 'pause', 'cancel', 'save')}
