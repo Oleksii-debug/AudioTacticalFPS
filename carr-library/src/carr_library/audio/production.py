@@ -500,14 +500,17 @@ def _read_json(path, limit=16 * 1024 ** 2):
     return read_json(path, limit=limit)
 
 
+MAX_PLAN_JSON_BYTES = 16 * 1024 ** 2
+
+
 def save_plan(plan, path):
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
-    atomic_json(path, plan.to_dict())
+    atomic_json(path, plan.to_dict(), limit=MAX_PLAN_JSON_BYTES)
 
 
 def load_plan(path):
-    return ProductionPlan.from_dict(_read_json(path))
+    return ProductionPlan.from_dict(_read_json(path, limit=MAX_PLAN_JSON_BYTES))
 
 
 def _timestamp(frames, rate, *, srt=False):
