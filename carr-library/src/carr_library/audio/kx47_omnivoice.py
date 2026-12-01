@@ -129,12 +129,25 @@ def _languages(values, available=None):
 
 
 def _reference(path, *, cancelled=lambda: False):
+    from .ffmpeg import measure_peak
+    from .jobs import RenderCancelled
+
     _cancelled(cancelled)
-    if regular_file(path).st_size > _REF_BYTES:
+    before = regular_file(path)
+    if before.st_size > _REF_BYTES:
         raise ValueError('The OmniVoice reference exceeds its WAV byte budget.')
-    info = _wave_info(path, cancelled=cancelled)
-    if info['sample_rate'] != 24000 or info['channels'] != 1 or not 72000 <= info['frames'] <= 720000:
-        raise ValueError('Choose a 3–30 second mono PCM16 reference at 24 kHz.')
+    # Retain the same file identity through geometry and signal admission.
+    with verified_reader(path, expected_identity=file_identity(before)):
+        info = _wave_info(path, cancelled=cancelled)
+        if info['sample_rate'] != 24000 or info['channels'] != 1 or not 72000 <= info['frames'] <= 720000:
+            raise ValueError('Choose a 3–30 second mono PCM16 reference at 24 kHz.')
+        try:
+            signal = measure_peak(path, cancelled=cancelled)
+        except RenderCancelled as exc:
+            raise InterruptedError('Speech operation cancelled.') from exc
+        if signal['peak'] == 0:
+            raise ValueError('Choose an audible OmniVoice reference; the recording is silent.')
+    _cancelled(cancelled)
 
 
 @contextmanager
