@@ -8,7 +8,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _number, _output, _request, _run, _wave_info
-from .jobs import atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
+from .jobs import _json_bytes, atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
 from .kx47_voice_profile import _copy_input
 from .model_manifest import ModelManifestError, digest_file, local_path, offline_environment
 from .models import digest, text
@@ -199,8 +199,11 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
 
 
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
-                    cancelled=lambda: False):
+                    cancelled=lambda: False, return_manifest_sha=False):
+    """Prepare a private profile; optionally return its exact intended manifest SHA."""
     _cancelled(cancelled)
+    if type(return_manifest_sha) is not bool:
+        raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
         raise PermissionError('Confirm permission to use this reference and the personal OmniVoice weights.')
     if type(device) is not str or not _DEVICE.fullmatch(device):
@@ -221,15 +224,19 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             raw = transcript.encode('utf-8')
             (stage / _TRANSCRIPT).write_bytes(raw)
             files = {_WAV: wav_sha, _TRANSCRIPT: sha256(raw).hexdigest()}
-            atomic_json(stage / 'manifest.json', dict(schema_version=1, engine=ENGINE, model_id=name,
+            manifest = dict(schema_version=1, engine=ENGINE, model_id=name,
                 revision=digest({'files': files, 'settings': settings}), files=files, settings=settings,
                 license='Reviewed local OmniVoice GGUF; personal noncommercial use', trusted_weights=True,
-                license_accepted=True, personal_noncommercial=True))
+                license_accepted=True, personal_noncommercial=True)
+            # Hash the intended serialization, not bytes re-read from a published path.
+            manifest_sha = sha256(_json_bytes(manifest)).hexdigest()
+            atomic_json(stage / 'manifest.json', manifest)
         _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')
         publish_noreplace(stage, destination, cancelled=cancelled)
-    return destination / 'manifest.json'
+    path = destination / 'manifest.json'
+    return (path, manifest_sha) if return_manifest_sha else path
 
 
 class OmniVoiceEngine:

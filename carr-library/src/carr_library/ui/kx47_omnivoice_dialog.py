@@ -47,10 +47,10 @@ def show_omnivoice(studio, toolkit, recording):
         budget = ResourceRequest(cpu_slots=1, disk_path=destination.parent, disk_bytes=4 * 1024**2)
         with broker.reserve(budget, operation_id='register-omnivoice:' + uuid4().hex,
                             cancelled=stopped) as lease:
-            manifest = prepare_profile(recording, fields['transcript'], toolkit, destination,
+            manifest, manifest_sha = prepare_profile(recording, fields['transcript'], toolkit, destination,
                 name=fields['name'], languages=languages, device=fields['device'].strip(),
-                authorized=True, cancelled=lease.cancelled)
-            return store.register(manifest, cancelled=lease.cancelled)
+                authorized=True, cancelled=lease.cancelled, return_manifest_sha=True)
+            return store.register(manifest, expected_sha256=manifest_sha, cancelled=lease.cancelled)
 
     def finished(profile):
         studio._message('OmniVoice voice registered. Reload the local voice list and select '
