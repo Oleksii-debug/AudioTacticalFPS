@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6ba05ebecc8c3bcdf6d905c7e9832c352f806c1f
+          ref: aeb0ae32707038d5c316c5fe52e9bdcf6e73a798
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           mkdir -p res07-source-results
           git rev-parse HEAD | tee res07-source-results/tested-commit.txt
-          test "$(git rev-parse HEAD)" = 6ba05ebecc8c3bcdf6d905c7e9832c352f806c1f
+          test "$(git rev-parse HEAD)" = aeb0ae32707038d5c316c5fe52e9bdcf6e73a798
           python -m venv .res07-test-env
           if [ "$RUNNER_OS" = Windows ]; then
             py=.res07-test-env/Scripts/python.exe
@@ -68,7 +68,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
       - name: Windows FFmpeg test tool only
         if: runner.os == 'Windows'
         shell: pwsh
@@ -89,6 +89,48 @@ jobs:
           ffmpeg -version
           ffprobe -version
           "$py" -B -m pytest -q scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py 2>&1 | tee res07-source-results/video-export.txt
+      - name: Bilingual synthetic fixture generation and independent measurements
+        if: runner.os == 'Linux' && !cancelled()
+        run: |
+          set -euo pipefail
+          export PYTHONPATH='src:.:scripts/qualification/res07'
+          .res07-test-env/bin/python -B scripts/qualification/res07/make_asr_fixture_corpus.py res07-source-results/bilingual --engine espeak-ng --uk-voice uk
+          .res07-test-env/bin/python -B - <<'PY' | tee res07-source-results/bilingual-measurements.json
+          import hashlib, json, math, struct, wave
+          from pathlib import Path
+          root = Path('res07-source-results/bilingual')
+          manifest = json.loads((root / 'manifest.json').read_text(encoding='utf-8'))
+          rows = {r['file']: r for r in manifest['fixtures']}
+          assert len(rows) == 11 and manifest['ukrainian'] == 'GENERATED_UNQUALIFIED'
+          assert manifest['recognition'] == manifest['listening'] == manifest['diarization'] == 'NOT_RUN'
+          samples = {}
+          for name, row in rows.items():
+              raw = (root/name).read_bytes()
+              assert hashlib.sha256(raw).hexdigest() == row['sha256']
+              if not name.endswith('.wav'):
+                  continue
+              with wave.open(str(root/name), 'rb') as f:
+                  assert (f.getnchannels(), f.getsampwidth(), f.getframerate()) == (1, 2, 16000)
+                  assert f.getnframes() == row['source_sample_count']
+                  samples[name] = struct.unpack('<' + 'h'*f.getnframes(), f.readframes(f.getnframes()))
+              assert all(0 <= u['start_sample'] < u['end_sample'] <= len(samples[name]) for u in row['utterances'])
+          result = {'hashes_verified': len(rows), 'wav_files': len(samples), 'languages': {}, 'recognition': 'NOT_RUN', 'listening': 'NOT_RUN', 'diarization': 'NOT_RUN'}
+          for lang in ('en', 'uk'):
+              a, b, c = (samples[lang+'-'+kind+'.wav'] for kind in ('clean', 'quiet', 'noisy'))
+              assert len(a) == len(b) == len(c) and any(a)
+              gain_error = max(abs(q - .05*l) for l,q in zip(a,b))
+              snr = 10*math.log10(sum(v*v for v in a)/sum((v-w)**2 for v,w in zip(a,c)))
+              assert gain_error <= 1 and abs(snr-5)<.01
+              result['languages'][lang] = {'frames': len(a), 'quiet_max_quantization_error': gain_error, 'snr_db': snr}
+          mixed = rows['en-uk.wav']['utterances']
+          assert [u['language'] for u in mixed] == ['en','uk']
+          assert mixed[1]['start_sample'] > mixed[0]['end_sample']
+          assert not any(samples['en-uk.wav'][mixed[0]['end_sample']:mixed[1]['start_sample']])
+          assert not any(samples['silence.wav'])
+          result['mixed_source_placement'] = mixed
+          result['voice_admission'] = manifest['voice_admission']
+          print(json.dumps(result, ensure_ascii=True, indent=2))
+          PY
       - name: Source supervisor and receipt contracts
         if: ${{ !cancelled() }}
         run: |
