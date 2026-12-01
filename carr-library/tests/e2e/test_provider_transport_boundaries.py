@@ -139,7 +139,7 @@ def connection_double(monkeypatch, *, remote=False):
     connection = Mock()
     response = connection.getresponse.return_value
     response.status = 200
-    response.getheader.return_value = '9'
+    response.getheader.side_effect = lambda name, default=None: {'Content-Length': '9'}.get(name, default)
     response.read.side_effect = [b'synthetic', b'']
     monkeypatch.setattr(api.http.client, 'HTTPConnection', Mock(return_value=connection))
     return profile, connection

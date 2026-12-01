@@ -9,6 +9,8 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
+from collections.abc import Mapping
 from pathlib import Path
 import re
 import shutil
@@ -20,11 +22,13 @@ import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
 from io import BytesIO
+from urllib.parse import unquote, urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
 from packaging.tags import compatible_tags, cpython_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
+from packaging.version import InvalidVersion, Version
 
 
 TARGET = "Windows x64 / CPython 3.11"
@@ -90,6 +94,56 @@ def read_lock(path):
     return pins
 
 
+def _archive_path_keys(name):
+    """Conservative aliases under Windows and common ZIP path normalization."""
+    parts = name.replace("\\", "/").split("/")
+    keys = set()
+    # ZIP extraction may drop parent segments, while ordinary path resolution
+    # may resolve them. Detect either interpretation, not one assumed extractor.
+    for resolve_parent in (False, True):
+        normalized = []
+        for part in parts:
+            if not normalized and re.fullmatch(r"[A-Za-z]:", part):
+                continue
+            part = part.split(":", 1)[0].rstrip(" ")
+            if part == "..":
+                if resolve_parent and normalized:
+                    normalized.pop()
+                continue
+            part = part.rstrip(" .")
+            if part:
+                normalized.append(part.casefold())
+        keys.add(tuple(normalized))
+    return keys
+
+
+def reject_archive_aliases(archive, names, *, label):
+    """Reject aliases and file/directory conflicts involving a selected member."""
+    keys = set()
+    for name in names:
+        variants = _archive_path_keys(name)
+        if len(variants) != 1 or variants & keys:
+            raise ValueError(f"ambiguous {label} archive member")
+        keys.update(variants)
+    seen = set()
+    for info in archive.infolist():
+        variants = _archive_path_keys(info.filename)
+        matches = variants & keys
+        if matches:
+            if len(matches) != 1 or matches & seen or info.is_dir():
+                raise ValueError(f"ambiguous {label} archive member")
+            seen.update(matches)
+        ordinary_directory = info.is_dir() and (info.create_system != 3
+            or stat.S_IFMT(info.external_attr >> 16) in (0, stat.S_IFDIR))
+        for key in variants:
+            if any(key[:length] in keys for length in range(1, len(key))):
+                raise ValueError(f"ambiguous {label} archive member")
+            # Directory spelling alone is not sufficient for a parent member.
+            if not ordinary_directory and any(len(member) > len(key) and member[:len(key)] == key
+                                              for member in keys):
+                raise ValueError(f"ambiguous {label} archive member")
+
+
 def wheel_metadata(path, *, raw=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
@@ -99,7 +153,14 @@ def wheel_metadata(path, *, raw=None):
         metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
         if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(expected))
+        reject_archive_aliases(archive, [expected], label="wheel metadata")
+        info = archive.getinfo(expected)
+        if (info.orig_filename != expected or info.is_dir()
+                or info.external_attr & 0x10
+                or (info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16)
+                    not in (0, stat.S_IFREG))):
+            raise ValueError("expected ordinary wheel metadata")
+        parsed = BytesParser().parsebytes(archive.read(info))
     if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
             "Name", "Version", "Metadata-Version", "Requires-Python", "License",
             "License-Expression")):
@@ -136,10 +197,38 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
     evidence = regular(directory / receipt_name)
     if executable.stat().st_size > 2 * 1024 * 1024 or evidence.stat().st_size > 1024 * 1024:
         raise ValueError("native launcher build inputs exceed their bounds")
-    binary, receipt = executable.read_bytes(), evidence.read_bytes()
+    with executable.open("rb") as stream:
+        binary = stream.read(2 * 1024 * 1024 + 1)
+    with evidence.open("rb") as stream:
+        receipt = stream.read(1024 * 1024 + 1)
     if len(binary) > 2 * 1024 * 1024 or len(receipt) > 1024 * 1024:
         raise ValueError("native launcher build inputs changed or exceed their bounds")
-    report = json.loads(receipt.decode("utf-8-sig"))
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate native launcher receipt field")
+            result[key] = value
+        return result
+
+    def invalid_constant(_value):
+        raise ValueError("non-finite native launcher receipt value")
+
+    try:
+        report = json.loads(receipt.decode("utf-8-sig"), object_pairs_hook=unique_object,
+                            parse_constant=invalid_constant)
+    except (ValueError, RecursionError):
+        raise ValueError("invalid or ambiguous native launcher build receipt") from None
+    pending = [(report, 0)]
+    while pending:
+        value, depth = pending.pop()
+        if depth > 64 or (type(value) is float and not float("-inf") < value < float("inf")):
+            raise ValueError("invalid or excessively nested native launcher build receipt")
+        if isinstance(value, dict):
+            pending.extend((item, depth + 1) for item in value.values())
+        elif isinstance(value, list):
+            pending.extend((item, depth + 1) for item in value)
     if (not isinstance(report, dict) or type(report.get("schema")) is not int or report["schema"] != 1
             or report.get("release_status") != "unsigned-private-candidate"):
         raise ValueError("unsupported native launcher build receipt")
@@ -164,11 +253,13 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
         "carr_launcher_pe", HERE / "native-launcher" / "probe_pe.py")
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
-    pe = verifier.inspect_pe(executable)
+    pe = verifier.inspect_pe_bytes(binary, executable.name)
     expected = hashlib.sha256(binary).hexdigest()
     recorded_pe = report.get("pe")
     if (pe["sha256"] != expected or not isinstance(recorded_pe, dict)
-            or recorded_pe.get("sha256") != expected):
+            or recorded_pe.get("sha256") != expected
+            or any(key not in pe or type(value) is not type(pe[key]) or value != pe[key]
+                   for key, value in recorded_pe.items())):
         raise ValueError("native launcher differs from its build receipt")
     return binary, receipt
 
@@ -257,6 +348,12 @@ def spellcheck_sbom_bytes(bom, spelling):
 
 def validate_runtime_sbom(bom, pins):
     """Check the inventory and any supplied digest/graph evidence before sealing."""
+    # CycloneDX 1.5 hash vocabulary and the exact hexadecimal digest widths.
+    # Non-SHA-256 rows are syntax-checked, not additional trust authorities.
+    hash_lengths = {"MD5": 32, "SHA-1": 40, "SHA-256": 64, "SHA-384": 96,
+                    "SHA-512": 128, "SHA3-256": 64, "SHA3-384": 96, "SHA3-512": 128,
+                    "BLAKE2b-256": 64, "BLAKE2b-384": 96, "BLAKE2b-512": 128,
+                    "BLAKE3": 64}
     expected = {(name, version) for name, (version, _hashes) in pins.items()}
     if (not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX"
             or bom.get("specVersion") != "1.5" or type(bom.get("components")) is not list):
@@ -284,10 +381,13 @@ def validate_runtime_sbom(bom, pins):
             if type(hashes) is not list:
                 raise ValueError("invalid runtime SBOM hashes")
             for row in hashes:
-                if (type(row) is not dict or type(row.get("alg")) is not str
-                        or type(row.get("content")) is not str):
+                if (type(row) is not dict or set(row) != {"alg", "content"}
+                        or type(row.get("alg")) is not str or type(row.get("content")) is not str
+                        or row["alg"] not in hash_lengths
+                        or len(row["content"]) != hash_lengths[row["alg"]]
+                        or not re.fullmatch(r"[0-9a-fA-F]+", row["content"])):
                     raise ValueError("invalid runtime SBOM hashes")
-                if row["alg"] == "SHA-256" and row["content"] not in pins[name][1]:
+                if row["alg"] == "SHA-256" and row["content"].lower() not in pins[name][1]:
                     raise ValueError("runtime SBOM hash is not admitted by the dependency lock")
     if actual != expected:
         raise ValueError("runtime SBOM does not match the dependency lock")
@@ -329,59 +429,157 @@ def validate_selected_sbom(bom, selected, inventory):
         path, version, _metadata = selected[name]
         if str(version) != component["version"]:
             raise ValueError("runtime SBOM version differs from the selected wheel")
-        digests = {row["content"] for row in component.get("hashes", [])
+        digests = {row["content"].lower() for row in component.get("hashes", [])
                    if row["alg"] == "SHA-256"}
         if digests and inventory[path.name] not in digests:
             raise ValueError("runtime SBOM SHA-256 evidence excludes the selected wheel")
 
 
-def load_runtime_sbom(raw):
+def load_runtime_sbom(raw, *, label="runtime SBOM"):
     """Reject ambiguous JSON before any consumer can choose different values."""
     def unique_object(pairs):
         result = {}
         for key, value in pairs:
             if key in result:
-                raise ValueError("duplicate runtime SBOM JSON key")
+                raise ValueError(f"duplicate {label} JSON key")
             result[key] = value
         return result
 
     def invalid_constant(value):
-        raise ValueError("non-finite runtime SBOM JSON number")
+        raise ValueError(f"non-finite {label} JSON number")
+
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            invalid_constant(value)
+        return number
 
     return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                      parse_constant=invalid_constant)
+                      parse_constant=invalid_constant, parse_float=finite_float)
 
 
-def copy_wheel_notices(notices_root, selected, staged):
-    """Seal only wheel notice bytes matching the reviewed source inventory."""
+MAX_WHEEL_NOTICE_BYTES = 4 * 1024 * 1024
+MAX_WHEEL_NOTICE_TOTAL = 32 * 1024 * 1024
+MAX_WHEEL_NOTICE_RECORDS = 128
+
+
+def notice_text_candidate(text):
+    """Conservative text screening, not an assessment of license terms."""
+    if any((ord(char) < 32 or 127 <= ord(char) <= 159)
+           and char not in "\t\n\r\f" for char in text):
+        return False
+    # Flag directional overrides/legacy embeddings and explicit corruption
+    # markers for review; ordinary RTL marks, isolates and joiners remain valid.
+    if any(0x202a <= ord(char) <= 0x202e or ord(char) == 0xfffd
+           or 0xfdd0 <= ord(char) <= 0xfdef or ord(char) & 0xffff in (0xfffe, 0xffff)
+           or 0xd800 <= ord(char) <= 0xdfff for char in text):
+        return False
+    return any(char.isalpha() for char in text)
+
+
+def _notice_source_is_pinned(source, commit):
+    if (not isinstance(source, str) or not 0 < len(source) <= 2048
+            or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == "\\" for c in source)):
+        return False
+    try:
+        url = urlsplit(source)
+        if (url.scheme != "https" or not url.hostname
+                or url.username is not None or url.password is not None
+                or url.port not in (None, 443) or url.query or url.fragment
+                or not url.path.startswith("/")):
+            return False
+        segments = url.path[1:].split("/")
+        if commit not in segments[:-1]:
+            return False
+        for segment in segments:
+            # Keep the literal revision from being removed or reinterpreted
+            # by path normalization or decoding. This is a lexical check only.
+            if not segment or re.search(r"%(?![0-9A-Fa-f]{2})", segment):
+                return False
+            decoded = unquote(segment, errors="strict")
+            if (decoded in (".", "..")
+                    or any(c in "/\\%?#" or ord(c) < 32 or 127 <= ord(c) <= 159
+                           for c in decoded)):
+                return False
+        return True
+    except ValueError:
+        return False
+
+
+def _canonical_notice_version(value):
+    if type(value) is not str or not 0 < len(value) <= 128:
+        return False
+    try:
+        return str(Version(value)) == value
+    except InvalidVersion:
+        return False
+
+
+def copy_wheel_notices(notices_root, selected_versions, staged):
+    """Seal bounded notices for the exact selected wheel versions."""
+    if (not isinstance(selected_versions, Mapping)
+            or any(not _canonical_notice_version(version) for version in selected_versions.values())):
+        raise ValueError("invalid selected wheel notice version")
     with regular(notices_root / "SOURCES.json").open("rb") as stream:
         raw = stream.read(1024 * 1024 + 1)
     if len(raw) > 1024 * 1024:
         raise ValueError("wheel notice inventory exceeds its byte bound")
-    notices = json.loads(raw.decode("utf-8"))
-    if type(notices) is not list:
+    notices = load_runtime_sbom(raw, label="wheel notice inventory")
+    if type(notices) is not list or len(notices) > MAX_WHEEL_NOTICE_RECORDS:
         raise ValueError("invalid wheel notice inventory")
-    included, filenames = [], set()
+    included, filenames, known, matched = [], set(), set(), set()
     for record in notices:
-        if (type(record) is not dict or type(record.get("component")) is not str
-                or type(record.get("file")) is not str or type(record.get("sha256")) is not str
+        if (type(record) is not dict
+                or set(record) != {"component", "version", "file", "sha256", "commit", "source"}
+                or any(type(value) is not str for value in record.values())
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", record["component"])
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}-LICENSE\.txt", record["file"])
                 or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
                 or record["file"].lower() in filenames):
             raise ValueError("invalid or duplicate wheel notice identity")
+        if not _canonical_notice_version(record["version"]):
+            raise ValueError("invalid wheel notice version")
+        if (not re.fullmatch(r"[0-9a-f]{40}", record["commit"])
+                or not _notice_source_is_pinned(record["source"], record["commit"])):
+            raise ValueError("invalid wheel notice provenance")
         filenames.add(record["file"].lower())
-        if record["component"] in selected:
-            included.append(record)
-    if included:
+        component = record["component"]
+        if component in selected_versions:
+            known.add(component)
+            if record["version"] == selected_versions[component]:
+                included.append(record)
+                matched.add(component)
+    if known != matched:
+        raise ValueError("supplemental notice does not match selected wheel version")
+    # Admit all selected source bytes before creating any staged notice file.
+    snapshots, total = [], 0
+    for record in included:
+        with regular(notices_root / record["file"]).open("rb") as stream:
+            body = stream.read(MAX_WHEEL_NOTICE_BYTES + 1)
+        total += len(body)
+        if len(body) > MAX_WHEEL_NOTICE_BYTES or total > MAX_WHEEL_NOTICE_TOTAL:
+            raise ValueError("wheel notice exceeds its byte bound")
+        if hashlib.sha256(body).hexdigest() != record["sha256"]:
+            raise ValueError("wheel notice differs from its reviewed source checksum")
+        try:
+            text = body.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ValueError("wheel notice is not an ordinary UTF-8 text document") from exc
+        if not notice_text_candidate(text):
+            raise ValueError("wheel notice is blank or not an ordinary text document")
+        snapshots.append((record, body))
+    if snapshots:
         notices_destination = staged / "notices" / "wheels"
         notices_destination.mkdir(parents=True, exist_ok=True)
-        for record in included:
+        for record, body in snapshots:
             target = notices_destination / record["file"]
-            shutil.copyfile(regular(notices_root / record["file"]), target)
-            if sha256(target) != record["sha256"]:
+            with target.open("xb") as stream:
+                stream.write(body)
+        for record, _body in snapshots:
+            if sha256(regular(notices_destination / record["file"])) != record["sha256"]:
                 raise ValueError("wheel notice differs from its reviewed source checksum")
-        (notices_destination / "SOURCES.json").write_text(
-            json.dumps(included, indent=2) + "\n", encoding="utf-8")
+        with (notices_destination / "SOURCES.json").open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(included, indent=2) + "\n")
 
 
 def publish_bundle(stage, output):
@@ -621,7 +819,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        copy_wheel_notices(HERE / "wheel-notices", selected, staged)
+        copy_wheel_notices(HERE / "wheel-notices",
+                           {name: str(version) for name, (_, version, _) in selected.items()}, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.

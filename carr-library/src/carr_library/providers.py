@@ -170,11 +170,14 @@ class ProviderProfile:
         if not isinstance(self.id, str) or not _ID.fullmatch(self.id):
             raise ProviderError('Invalid profile identifier.')
         for text in (self.name, self.model):
-            if not isinstance(text, str) or not 1 <= len(text) <= 200 or any(ord(c) < 32 for c in text):
+            if (not isinstance(text, str) or not 1 <= len(text) <= 200
+                    or any(ord(c) < 32 or 0x7f <= ord(c) <= 0x9f
+                           or 0xd800 <= ord(c) <= 0xdfff or c in '\u2028\u2029' for c in text)):
                 raise ProviderError('Profile name and model must be plain text.')
         if self.provider not in ('elevenlabs', 'openai-compatible', *TRANSLATION_PROVIDERS):
             raise ProviderError('This provider adapter is not installed.')
         if (not isinstance(self.capabilities, tuple) or not self.capabilities
+                or any(not isinstance(value, str) for value in self.capabilities)
                 or set(self.capabilities) - (CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):
             raise ProviderError('Select supported, distinct capabilities.')
         if self.provider == 'openai-compatible' and self.capabilities != ('llm',):
@@ -195,16 +198,23 @@ class ProviderProfile:
             raise ProviderError('The local translator requires explicit loopback translation without credentials.')
         if type(self.local) is not bool:
             raise ProviderError('Invalid local-service setting.')
-        if not isinstance(self.endpoint, str) or len(self.endpoint) > 2048:
-            raise ProviderError('Invalid endpoint.')
-        parts = urlsplit(self.endpoint)
-        try:
-            port = parts.port
-        except ValueError as exc:
-            raise ProviderError('Invalid endpoint port.') from exc
-        if (not parts.hostname or parts.username is not None or parts.password is not None
-                or parts.query or parts.fragment or '\\' in self.endpoint
+        if (not isinstance(self.endpoint, str) or not 1 <= len(self.endpoint) <= 2048
                 or any(ord(c) < 33 or ord(c) > 126 for c in self.endpoint)
+                or any(c in self.endpoint for c in ('\\', '?', '#'))):
+            raise ProviderError('Use a plain API base URL without credentials, query or fragments.')
+        try:
+            parts = urlsplit(self.endpoint)
+            port = parts.port
+        except ValueError:
+            # Parser errors can contain the supplied authority or port text.
+            raise ProviderError('Invalid endpoint authority or port.') from None
+        # urlsplit is a parser, not a validator: it accepts empty ports and
+        # ignores text after a closing IPv6 bracket. Port zero also falls
+        # through to the transport default. Reject such ambiguous authority.
+        authority = (r'\[[0-9A-Fa-f:.]+\](?::[0-9]+)?' if parts.netloc.startswith('[')
+                     else r'[A-Za-z0-9.-]+(?::[0-9]+)?')
+        if (not parts.hostname or parts.username is not None or parts.password is not None
+                or port == 0 or not re.fullmatch(authority, parts.netloc)
                 or not re.fullmatch(r'(/[a-zA-Z0-9_-]+)*/?', parts.path)):
             raise ProviderError('Use a plain API base URL without credentials, query or fragments.')
         if self.local:
@@ -222,7 +232,8 @@ class ProviderProfile:
                 self.local or parts.hostname != 'api.elevenlabs.io' or port not in (None, 443)
                 or parts.path.rstrip('/') != '/v1'):
             raise ProviderError('ElevenLabs credentials are restricted to its official API host and /v1 base.')
-        if self.credential_ref is not None and not re.fullmatch(r'url-api-[0-9a-f]{32}', self.credential_ref):
+        if self.credential_ref is not None and (not isinstance(self.credential_ref, str)
+                or not re.fullmatch(r'url-api-[0-9a-f]{32}', self.credential_ref)):
             raise ProviderError('Invalid opaque credential reference.')
 
     @property
@@ -1058,22 +1069,32 @@ class DirectTransport:
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
+            # The stdlib email-based header parser may silently discard fields
+            # after an invalid field name. Do not treat that as a response with
+            # no declared framing. Obsolete folding and control bytes are also
+            # ambiguous in HTTP and are not needed by these adapters.
+            header_block = getattr(response, 'headers', None)
+            if isinstance(header_block, http.client.HTTPMessage) and (
+                    header_block.defects or any(
+                        any((ord(c) < 32 and c != '\t') or ord(c) == 127 for c in value)
+                        for _, value in header_block.raw_items())):
+                raise ProviderError('Provider returned malformed response headers.')
             if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
-            if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
-                # A local proposal is one complete JSON response. http.client
-                # can silently ignore unsupported transfer codings or choose
-                # chunked over a conflicting Content-Length. Fail closed before
-                # reading bytes or recording a completed provider receipt.
-                transfer = response.headers.get_all('Transfer-Encoding', [])
-                lengths = response.headers.get_all('Content-Length', [])
-                if (len(transfer) > 1 or len(lengths) > 1
-                        or (transfer and (lengths or transfer[0].lower() != 'chunked'))
-                        or (lengths and not re.fullmatch(r'[0-9]+', lengths[0]))):
-                    raise ProviderError('Ambiguous or unsupported local model response framing.')
             declared = response.getheader('Content-Length')
-            if declared and (not declared.isdecimal() or int(declared) > maximum):
-                raise ProviderError('Provider response exceeds its resource budget.')
+            transfer = response.getheader('Transfer-Encoding')
+            encoding = response.getheader('Content-Encoding')
+            # http.client decodes only a single chunked transfer coding, not
+            # content codings. Never accept competing framing authorities or
+            # opaque encoded bytes as a completed provider result.
+            if (transfer is not None and (transfer.lower() != 'chunked' or declared is not None)
+                    or encoding is not None and encoding.strip().lower() != 'identity'):
+                raise ProviderError('Provider response uses unsupported or ambiguous framing.')
+            length = None
+            if declared is not None:
+                if (not re.fullmatch(r'[0-9]{1,20}', declared) or int(declared) > maximum):
+                    raise ProviderError('Provider response exceeds its resource budget or has invalid framing.')
+                length = int(declared)
             data = bytearray()
             while True:
                 active(connection)
@@ -1086,7 +1107,7 @@ class DirectTransport:
             active(connection)
             if not data:
                 raise ProviderError('Provider returned an empty result.')
-            if declared and len(data) != int(declared):
+            if length is not None and len(data) != length:
                 raise ProviderError('Provider response was truncated.')
             return bytes(data)
         except ProviderError:
@@ -1094,6 +1115,13 @@ class DirectTransport:
         except Exception:
             raise ProviderError('Provider request failed; its charge status may be uncertain.') from None
         finally:
+            # A close-delimited HTTPResponse can own the socket after
+            # HTTPConnection.getresponse detaches it from the connection.
+            if 'response' in locals():
+                try:
+                    response.close()
+                except Exception:
+                    pass
             if 'connection' in locals():
                 try:
                     connection.close()
