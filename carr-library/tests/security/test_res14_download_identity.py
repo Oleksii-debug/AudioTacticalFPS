@@ -188,3 +188,37 @@ def test_late_cancel_after_commit_preserves_receipt(client, monkeypatch):
     monkeypatch.setattr(jobs, 'publish_noreplace', publish)
     assert run().path == destination
     assert destination.read_bytes() == PAYLOAD
+
+
+@pytest.mark.parametrize('cached', [False, True])
+def test_failed_target_stream_creation_releases_descriptor(client, monkeypatch, cached):
+    import errno
+    state, destination, run = client
+    if cached:
+        destination.write_bytes(PAYLOAD)
+    real_fdopen = os.fdopen
+    descriptors = []
+    def fail(fd, mode, *args, **kwargs):
+        if mode == ('rb' if cached else 'r+b'):
+            descriptors.append(fd)
+            raise OSError(errno.EMFILE, 'synthetic target-stream failure')
+        return real_fdopen(fd, mode, *args, **kwargs)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'fdopen', fail)
+            with pytest.raises(OSError, match='synthetic target-stream'):
+                run()
+        assert len(descriptors) == 1
+        with pytest.raises(OSError) as exc:
+            os.fstat(descriptors[0])
+        assert exc.value.errno == errno.EBADF
+        assert destination.exists() == cached
+        assert not list(destination.parent.glob('.download-*'))
+        assert run().path == destination
+        assert destination.read_bytes() == PAYLOAD
+    finally:
+        for fd in descriptors:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
