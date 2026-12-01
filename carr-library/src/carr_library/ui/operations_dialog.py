@@ -38,6 +38,7 @@ def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
         raise TypeError('Use the previously validated resource policy.')
     displayed = policy_fields(previous) if previous is not None else {}
     devices = []
+    prior_devices = dict(previous.gpu_devices) if previous is not None else {}
     if previous is not None and gpu == displayed['gpu']:
         devices = previous.gpu_devices
     else:
@@ -48,7 +49,12 @@ def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
             digits = capacity.strip()
             if not separator or not digits.isascii() or not digits.isdigit() or len(digits) > 19:
                 raise ValueError('Use one GPU per line, for example cuda:0=4096, with memory in MiB.')
-            devices.append((name.strip(), int(digits) * MIB))
+            name, mib = name.strip(), int(digits)
+            prior = prior_devices.get(name)
+            # Editing one GPU must not round up other, unchanged allowances.
+            capacity_bytes = (prior if prior is not None and (prior + MIB - 1) // MIB == mib
+                              else mib * MIB)
+            devices.append((name, capacity_bytes))
     capacities = {}
     for field, name, factor in (
             ('cpu', 'cpu_slots', 1), ('memory_mib', 'memory_bytes', MIB),
@@ -131,10 +137,12 @@ class OperationsController:
                 'resources': facade.resources(cancelled=self.cancelled)}
 
     def _display(self, result):
-        self.jobs, self.snapshot = tuple(result['jobs']), result['resources']
-        self.policy = ResourceLimits.from_dict(self.snapshot['limits'])
-        self.status = (f'{len(self.jobs)} saved operations; {len(self.snapshot["leases"])} live reservations. '
+        jobs, snapshot = tuple(result['jobs']), result['resources']
+        policy = ResourceLimits.from_dict(snapshot['limits'])
+        status = (f'{len(jobs)} saved operations; {len(snapshot["leases"])} live reservations. '
             'Completion is a journal observation. Verify results and resume in the original workflow.')
+        # Publish one coherent observation only after all required fields validate.
+        self.jobs, self.snapshot, self.policy, self.status = jobs, snapshot, policy, status
 
     def _settled(self, token):
         if self.closed or self._token is not token:
@@ -146,6 +154,8 @@ class OperationsController:
             self.changed(False)
 
     def _job(self, title, operation, done):
+        if self.close_pending:
+            return False
         if not self.current():
             self.close_pending = True
             self.report('The selected data folder changed. Reopen Tasks and resources.', focus=True)
@@ -367,10 +377,12 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.render_controls()
 
         def render_controls(self):
-            ready = self.controller.policy is not None and not self.controller.busy
+            idle = (not self.controller.busy and not self.controller.close_pending
+                    and self.controller.current())
+            ready = self.controller.policy is not None and idle
             for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum):
                 control.Enable(ready)
-            self.buttons['refresh'].Enable(not self.controller.busy)
+            self.buttons['refresh'].Enable(idle)
             self.buttons['save'].Enable(ready)
             current = self.selection()
             for action in ('pause', 'cancel'):
@@ -405,7 +417,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                                           if self.controller.snapshot is not None else '')
             self.status.ChangeValue(self.controller.status)
             self.selected()
-            if focus:
+            if focus and not self.controller.close_pending and self.controller.current():
                 self.status.SetFocus()
             if self.controller.close_pending and not self.controller.busy:
                 wx.CallAfter(self.close)
