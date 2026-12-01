@@ -140,3 +140,38 @@ def test_stop_and_retry_preserves_repository(target, size):
         next(stream)
     assert target.read_bytes() == payload
     assert b''.join(fetch(target)) == payload
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_failed_atomic_stream_creation_keeps_prior_state(tmp_path, monkeypatch, existing):
+    destination = tmp_path / 'state.json'
+    if existing:
+        destination.write_bytes(b'old')
+    original_fdopen = os.fdopen
+    descriptors = []
+    def fail(fd, mode, *args, **kwargs):
+        if mode == 'wb':
+            descriptors.append(fd)
+            raise OSError(errno.EMFILE, 'synthetic write-stream failure')
+        return original_fdopen(fd, mode, *args, **kwargs)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, 'fdopen', fail)
+            with pytest.raises(OSError, match='synthetic write-stream'):
+                files.atomic_write(destination, b'new')
+        assert len(descriptors) == 1
+        with pytest.raises(OSError) as exc:
+            os.fstat(descriptors[0])
+        assert exc.value.errno == errno.EBADF
+        assert not list(tmp_path.glob('.trust-*'))
+        assert destination.exists() == existing
+        if existing:
+            assert destination.read_bytes() == b'old'
+        files.atomic_write(destination, b'retry')
+        assert destination.read_bytes() == b'retry'
+    finally:
+        for fd in descriptors:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
