@@ -14,6 +14,8 @@ from types import SimpleNamespace
 
 SOURCE_BYTES = 37_974
 SOURCE_SHA256 = "1df2a1694b35bdf69dab614f91f1e8dea99716dfb039182ef5b83ca5ccb46ec9"
+# Keep this exact reviewed result in sync with the standalone worker bridge.
+PREPARED_SHA256 = "992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08"
 
 
 def _one(nodes, kind, name):
@@ -80,22 +82,75 @@ def _read_source(path):
 
 
 def _publish_private(candidate, destination):
-    """Fsync a private stage, then publish exclusively; never replace a file."""
+    """Publish the verified stage exclusively and clean only its own file."""
+    import stat
+
     destination = Path(destination)
-    descriptor, name = tempfile.mkstemp(prefix=".asr-prepared-", suffix=".part",
-                                        dir=destination.parent)
+    parent = destination.parent.resolve(strict=True)
+    destination = parent / destination.name
+    parent_before = parent.lstat()
+
+    def identity(info):
+        return info.st_dev, info.st_ino
+
+    def parent_is_owned():
+        try:
+            info = parent.lstat()
+        except FileNotFoundError:
+            return False
+        return (stat.S_ISDIR(info.st_mode) and identity(info) == identity(parent_before)
+                and not getattr(info, 'st_file_attributes', 0) & 0x400)
+
+    def owned(info):
+        return (owner is not None and stat.S_ISREG(info.st_mode)
+                and identity(info) == identity(owner)
+                and not getattr(info, 'st_file_attributes', 0) & 0x400)
+
+    descriptor, name = tempfile.mkstemp(prefix=".asr-prepared-", suffix=".part", dir=parent)
     staged = Path(name)
+    owner = None
     try:
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(candidate)
+        with os.fdopen(descriptor, "w+b") as stream:
+            owner = os.fstat(stream.fileno())
+            if stream.write(candidate) != len(candidate):
+                raise OSError("Incomplete private worker write")
             stream.flush()
             os.fsync(stream.fileno())
+            before_read = os.fstat(stream.fileno())
+            stream.seek(0)
+            if stream.read(len(candidate) + 1) != candidate:
+                raise ValueError("Prepared worker bytes changed before publication")
+            ready = os.fstat(stream.fileno())
+            if (not owned(ready) or ready.st_size != before_read.st_size
+                    or ready.st_mtime_ns != before_read.st_mtime_ns
+                    or ready.st_ctime_ns != before_read.st_ctime_ns):
+                raise ValueError("Prepared worker changed during read-back")
+        if not parent_is_owned():
+            raise ValueError("Private worker destination directory changed")
+        try:
+            current = staged.lstat()
+        except FileNotFoundError as exc:
+            raise ValueError("Prepared worker stage disappeared") from exc
+        if (not owned(current) or current.st_nlink != 1
+                or current.st_size != len(candidate)
+                or current.st_mode != ready.st_mode
+                or current.st_mtime_ns != ready.st_mtime_ns):
+            raise ValueError("Prepared worker stage changed before publication")
         if os.name == "nt":
             os.rename(staged, destination)
         else:
             os.link(staged, destination)
     finally:
-        staged.unlink(missing_ok=True)
+        # A foreign path can appear after a successful rename/link or failure.
+        # Never unlink a known replacement. This is not an OS-level CAS.
+        if parent_is_owned():
+            try:
+                current = staged.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                if owned(current):
+                    staged.unlink()
 
 
 def checks(path: Path):
@@ -152,8 +207,11 @@ def main():
         parser.error("select --verify and/or --output")
     raw = _read_source(args.source)
     candidate = prepare(raw)
+    candidate_digest = hashlib.sha256(candidate).hexdigest()
+    if candidate_digest != PREPARED_SHA256:
+        raise ValueError("Prepared worker SHA-256 differs from the reviewed bridge contract")
     print("source_sha256=" + hashlib.sha256(raw).hexdigest())
-    print("candidate_sha256=" + hashlib.sha256(candidate).hexdigest())
+    print("candidate_sha256=" + candidate_digest)
     if args.verify:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
