@@ -17,3 +17,11 @@ This root file is the highest-priority repository instruction for worker coordin
 This removes orchestration throttles only. Product correctness, security, privacy, data integrity, accessibility, licensing, truthful tests/release evidence, recovery, and other domain-specific safety requirements remain mandatory. Do not bypass externally enforced GitHub permissions or branch protections; continue useful work elsewhere while they are pending.
 
 Chat history is temporary. Preserve meaningful progress in repository state.
+
+## Resonance completion records
+
+For changes under carr-library/, check [the shared status register](carr-library/docs/WORK_STATUS_UK.md)
+before taking a scope another worker may have finished. Mark each accepted scope `DONE` in GitHub
+and link the exact revision and evidence in the register, PR, or existing issue. Use the same rule
+for code, verification, and documentation. Record remaining checks as `NOT_RUN`, `FAIL`, or
+`BLOCKED` with the next concrete action. A finished subtask leaves its broader acceptance scope open.

@@ -15,7 +15,7 @@ import threading
 import unicodedata
 from uuid import uuid4
 
-from ..audio.engines import Voice, _request
+from ..audio.engines import Voice, _request, speech_segment_limit
 from ..audio.ffmpeg import wav_info
 from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls, prepare_playback
@@ -97,7 +97,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
 def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     """Return an exact bounded slice, preferring punctuation then whitespace."""
     if (type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
-            or type(maximum) is not int or not 32 <= maximum <= MAX_UTTERANCE_CHARACTERS):
+            or type(maximum) is not int or not 1 <= maximum <= MAX_UTTERANCE_CHARACTERS):
         raise ValueError('Invalid bounded speech range.')
     while start < end and text[start].isspace():
         start += 1
@@ -302,6 +302,7 @@ class SpeechSession:
         self.cursor, self.current, self.closed = selection.start, None, False
         self.identity = uuid4().hex
         self._voice_identities = {}
+        self._routed_utterance = None
         self._playback_reader = None
         self._prepared_playback = None
         self.invalid_audio = False
@@ -321,7 +322,9 @@ class SpeechSession:
             if self.current is not None or self._prepared_playback is not None:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
-            selected = next_utterance(self.text, self.cursor, self.selection.end)
+            route = self._routed_utterance
+            boundary = self.selection.end if route is None else route[0]
+            selected = next_utterance(self.text, self.cursor, boundary)
             if selected is None:
                 self.cursor = self.selection.end
                 return None
@@ -329,19 +332,19 @@ class SpeechSession:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             value = self.text[selected.start:selected.end]
-            settings = self.settings
-            if self.language_voices:
-                route = resolve_language(value, settings.language, self.language_voices)
-                settings = self.language_voices.get(route, settings)
+            utterance_end = selected.end if route is None else route[0]
+            settings = self.settings if route is None else route[1]
+            if self.language_voices and route is None:
+                selected_locale = resolve_language(value, self.settings.language, self.language_voices)
+                settings = self.language_voices.get(selected_locale, self.settings)
             voices = self.registry.voices(cancelled=self._check)
             voice = next((voice for voice in voices if voice.id == settings.voice), None)
             settings.check_voice(voice)
             if settings is not self.settings and settings.language not in voice.languages:
                 raise ValueError('The automatic voice no longer declares its selected language.')
-            segment_limit = getattr(self.registry, 'segment_limit', None)
-            maximum = segment_limit(settings.voice) if callable(segment_limit) else None
+            maximum = speech_segment_limit(self.registry, settings.voice, cancelled=self._check)
             if maximum and len(value) > maximum:
-                selected = next_utterance(self.text, self.cursor, self.selection.end, maximum=maximum)
+                selected = next_utterance(self.text, selected.start, selected.end, maximum=maximum)
                 value = self.text[selected.start:selected.end]
             identity = self.registry.cache_identity(settings.voice, cancelled=self._check)
             if self._voice_identities.setdefault(settings.voice, identity) != identity:
@@ -377,6 +380,8 @@ class SpeechSession:
                 self._check()
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
                                                  text_hash(value), payload_identity, settings.language)
+                if self.language_voices and selected.end < utterance_end:
+                    self._routed_utterance = (utterance_end, settings)
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have
@@ -527,6 +532,8 @@ class SpeechSession:
             self.current = None
             if completed:
                 self.cursor = completed_cursor
+                if self._routed_utterance is not None and completed_cursor >= self._routed_utterance[0]:
+                    self._routed_utterance = None
 
     def checkpoint(self):
         row = SpeechPositionStore(self.root).remember(self.text, self.cursor, self.settings,

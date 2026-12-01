@@ -113,6 +113,19 @@ def test_existing_registry_delegation_preserves_language_prosody_and_cache_ident
     assert len(engine.calls) == 1 and not (tmp_path / 'foreign.wav').exists()
 
 
+def test_managed_voice_limit_uses_current_authority_and_honors_cancellation(tmp_path):
+    store, _, saved = prepared(tmp_path)
+    engine, base, registry, voice = bound(store, saved)
+    assert registry.segment_limit(voice) is None
+    engine.max_segment_chars = 400
+    assert registry.segment_limit(voice) == base.segment_limit('fixture:installed') == 400
+    with pytest.raises(InterruptedError):
+        registry.segment_limit(voice, cancelled=lambda: True)
+    store.revoke(saved['profile']['id'], expected_revision=saved['revision'], reason='Fixture consent withdrawn.')
+    with pytest.raises(EngineUnavailable, match='revoked'):
+        registry.segment_limit(voice)
+
+
 def test_existing_voice_binding_keeps_reference_and_output_languages_independent(tmp_path):
     store, original, saved = prepared(tmp_path)
     engine, base, registry, voice = bound(store, saved)

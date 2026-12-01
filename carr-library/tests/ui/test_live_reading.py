@@ -78,6 +78,22 @@ def test_invalid_input_is_rejected_before_native_or_worker_owners_are_created(ch
         validate_input(**values)
 
 
+def test_automatic_routes_use_their_own_voice_controls_and_require_current_catalog():
+    dialog = LiveReadingDialog.__new__(LiveReadingDialog)
+    shared = Voice('fixture:default', 'Default', ('en', 'en-GB'), 'fixture', controls=('rate', 'pitch', 'volume'))
+    local = Voice('fixture:limited', 'OmniVoice-style controls', ('uk',), 'fixture', controls=('volume',))
+    dialog.voice_rows = [shared, local]
+    dialog.language_voices = ((shared.id, 'en-GB'), (local.id, 'uk'))
+    default = SpeechSettings(shared.id, 'en', rate=2, pitch=-1, volume=.6)
+    automatic, = dialog._automatic_settings(default)
+    assert automatic == SpeechSettings(local.id, 'uk', volume=.6)
+    automatic.check_voice(local)
+    default.check_voice(shared)
+    dialog.voice_rows = [shared]
+    with pytest.raises(ValueError, match='choose the automatic voice again for uk'):
+        dialog._automatic_settings(default)
+
+
 class PcmRegistry:
     def __init__(self):
         self.hook = lambda: None
