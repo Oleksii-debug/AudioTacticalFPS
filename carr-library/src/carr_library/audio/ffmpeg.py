@@ -386,6 +386,38 @@ def _wav_arguments(output, rate):
     return ['-ar', str(rate), '-ac', '2', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(output)]
 
 
+SHORT_VOICE_RESAMPLE_REVISION = 1
+
+
+def _resample_minimum(source_rate, sample_rate):
+    return 64 * ((source_rate + sample_rate - 1) // sample_rate)
+
+
+def exact_resample_filters(source_rate, frames, sample_rate, output_frames):
+    """Flush a selected interval with silence, never adjacent source material."""
+    filters = []
+    if source_rate != sample_rate and frames < _resample_minimum(source_rate, sample_rate):
+        filters.append(f'apad=whole_len={_resample_minimum(source_rate, sample_rate)}')
+    filters.extend((f'aresample={sample_rate}', f'apad=whole_len={output_frames}',
+                    f'atrim=end_sample={output_frames}'))
+    return filters
+
+
+def short_voice_resample_frames(source_rate, frames, sample_rate, effects=()):
+    # Only chains with an established fixed timeline/rate may use the exact
+    # source-derived output geometry. Tempo, pitch, echo, loudnorm etc. keep
+    # their existing measured native output duration.
+    if (source_rate == sample_rate or frames >= _resample_minimum(source_rate, sample_rate)
+            or any(e.enabled and e.kind not in ('gain', 'denoise') for e in effects)):
+        return None
+    return max(1, round(frames * sample_rate / source_rate))
+
+
+def short_voice_resample_cache_identity(source_rate, frames, sample_rate, effects=()):
+    return ({'short_voice_resample_revision': SHORT_VOICE_RESAMPLE_REVISION}
+            if short_voice_resample_frames(source_rate, frames, sample_rate, effects) is not None else {})
+
+
 def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.0,
                   effects=(), cancelled=lambda: False, expected_identity=None):
     check_cancelled(cancelled)
@@ -419,6 +451,10 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
                 # Existing projects keep their previous mono-effects-then-pan graph.
                 graph.extend((*selected_filters, placement))
             graph.append('alimiter=limit=0.95:level=0:latency=1')
+            expected_frames = short_voice_resample_frames(source_info.rate, source_info.frames, sample_rate, effects)
+            if expected_frames is not None:
+                graph.extend(exact_resample_filters(source_info.rate, source_info.frames,
+                                                    sample_rate, expected_frames))
             check_cancelled(cancelled)
             output = _destination(output)
             check_cancelled(cancelled)
@@ -430,7 +466,8 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
             check_cancelled(cancelled)
             result = wav_info(target)
             check_cancelled(cancelled)
-            if result.channels != 2 or result.rate != sample_rate or result.frames <= 0:
+            if (result.channels != 2 or result.rate != sample_rate or result.frames <= 0
+                    or expected_frames is not None and result.frames != expected_frames):
                 raise RuntimeError('The voice processor returned an invalid waveform.')
             if file_identity(regular_file(source)) != identity:
                 raise RuntimeError('An audio input changed during processing. Restart the production.')
