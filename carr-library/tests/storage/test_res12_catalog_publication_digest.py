@@ -63,17 +63,21 @@ def test_restore_refuses_corrupt_stage(library, tmp_path, monkeypatch, kind, com
     archive_original = next((archive / backup.ORIGINALS).iterdir())
     source = archive / backup.DATABASE if component == 'database' else archive_original
     original = source.read_bytes()
-    real = backup._verify_contents
+    real = backup._sync_file
     injected = []
 
-    def corrupt(source, stage, manifest, **kwargs):
-        result = real(source, stage, manifest, **kwargs)
+    def corrupt(path, raw):
+        real(path, raw)
+        if path.name != backup.INCOMPLETE:
+            return
+        # The private restore claim is prepared after all typed validators,
+        # including pending import rebinding. Inject at the publication seam.
+        stage = path.parent.parent
         selected = stage / backup.DATABASE if component == 'database' else stage / backup.ORIGINALS / archive_original.name
         damage(selected, kind)
         injected.append(selected)
-        return result
 
-    monkeypatch.setattr(backup, '_verify_contents', corrupt)
+    monkeypatch.setattr(backup, '_sync_file', corrupt)
     with pytest.raises(ValueError, match='staged payload'):
         backup.restore_backup(archive, target, digest)
     assert injected and source.read_bytes() == original
