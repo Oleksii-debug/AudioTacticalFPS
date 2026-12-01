@@ -186,8 +186,8 @@ class ClipEditor:
         return _retain_pcm_asset(source, self.root, cancelled=cancelled,
             expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes)
 
-    def _copy(self, clip, *, cancelled):
-        path, stamp, _ = self._retained(clip, cancelled=cancelled)
+    def _copy(self, clip, *, cancelled, readers=None):
+        path, stamp, _ = self._retained(clip, cancelled=cancelled, readers=readers)
         if regular_file(path).st_size > MAX_SOURCE_BYTES:
             raise ValueError('A copied clip exceeds the retained source budget.')
         source_sha = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
@@ -195,14 +195,14 @@ class ClipEditor:
         check_cancelled(cancelled)
         return ClipClipboard(str(self.root), (root.st_dev, root.st_ino), clip, stamp, source_sha)
 
-    def _pasted(self, clipboard, *, start, cancelled):
+    def _pasted(self, clipboard, *, start, cancelled, readers=None):
         root = checked_directory(self.root).stat()
         if (not isinstance(clipboard, ClipClipboard) or clipboard.root != str(self.root)
                 or clipboard.root_identity != (root.st_dev, root.st_ino)):
             raise ValueError('Copy a retained clip in this project before pasting.')
         candidate = replace(clipboard.clip, id=uuid4().hex,
                             start=number(start, 0, MAX_CLIP_SECONDS, 'Pasted clip start'))
-        path, stamp, _ = self._retained(candidate, cancelled=cancelled)
+        path, stamp, _ = self._retained(candidate, cancelled=cancelled, readers=readers)
         if regular_file(path).st_size > MAX_SOURCE_BYTES:
             raise ValueError('A pasted clip exceeds the retained source budget.')
         if stamp != clipboard.source_identity:
@@ -327,7 +327,7 @@ class ClipEditor:
                 selected = candidate.id
             elif action == 'copy':
                 _, _, original = self._clip(request['clip_id'])
-                copied = self._copy(original, cancelled=cancelled)
+                copied = self._copy(original, cancelled=cancelled, readers=edit_readers)
                 check_cancelled(cancelled)
                 return {'clipboard': copied, 'fingerprint': self.fingerprint, 'clip_id': original.id}
             elif action == 'paste':
@@ -335,7 +335,7 @@ class ClipEditor:
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
                 candidate = self._pasted(request.get('clipboard'), start=request.get('position'),
-                                         cancelled=cancelled)
+                                         cancelled=cancelled, readers=edit_readers)
                 updated = self._replace([self._append(index, clip_directive(candidate))])
                 selected = candidate.id
             elif action == 'split':
@@ -390,13 +390,13 @@ class ClipEditor:
                 line = self._clip_line(original.id)
                 if action == 'edit':
                     candidate = replace(original, **values)
-                    self._retained(candidate, cancelled=cancelled)
+                    self._retained(candidate, cancelled=cancelled, readers=edit_readers)
                     ending = _line_ending(self.lines[line])
                     updated = self._replace([(line, line + 1, [clip_directive(candidate) + ending])])
                     selected = candidate.id
                 else:
                     if action == 'cut':
-                        copied = self._copy(original, cancelled=cancelled)
+                        copied = self._copy(original, cancelled=cancelled, readers=edit_readers)
                     replacement = []
                     if len(scene.clips) == 1 and not scene.events and not scene.minimum_duration:
                         replacement = ['[duration 1]' + _line_ending(self.lines[line])]
@@ -407,7 +407,7 @@ class ClipEditor:
                             raise ValueError('Choose another chapter for this clip.')
                         if len(target.clips) >= 32:
                             raise ValueError('The destination chapter already has thirty-two clips.')
-                        self._retained(original, cancelled=cancelled)
+                        self._retained(original, cancelled=cancelled, readers=edit_readers)
                         edits.append(self._append(destination, clip_directive(original)))
                     updated = self._replace(edits)
                     selected = original.id if action == 'move' else None
