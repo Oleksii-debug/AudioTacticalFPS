@@ -359,8 +359,80 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
     check(cancelled)
 
 
+def check_asf_extent(stream, *, cancelled):
+    """Check finalized ASF extents without interpreting compressed timestamps.
+
+    File Properties and the Data Object repeat the packet count. For fixed
+    packet sizes they also supply an independent lower bound on payload bytes.
+    Broadcast metadata is explicitly provisional; it cannot establish a
+    complete recording. Seek across header objects, never read audio packets.
+    """
+    header_id = bytes.fromhex('3026b2758e66cf11a6d900aa0062ce6c')
+    properties_id = bytes.fromhex('a1dcab8c47a9cf118ee400c00c205365')
+    data_id = bytes.fromhex('3626b2758e66cf11a6d900aa0062ce6c')
+    position = stream.tell()
+    def fail():
+        raise AudioError('Local audio worker failed: inconsistent or truncated declared ASF extent.')
+    def number(data, start, length=8):
+        return int.from_bytes(data[start:start + length], 'little')
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        stream.seek(0)
+        header = stream.read(30)
+        if header[:16] != header_id:
+            return  # Unrecognized prefixes remain decoder-validated.
+        if len(header) != 30:
+            fail()
+        end = number(header, 16)
+        count = number(header, 24, 4)
+        if not 30 <= end <= total or count > (end - 30) // 24:
+            fail()
+        offset, properties = 30, None
+        for _ in range(count):
+            check(cancelled)
+            if offset + 24 > end:
+                fail()
+            stream.seek(offset)
+            obj = stream.read(24)
+            size = number(obj, 16)
+            if len(obj) != 24 or not 24 <= size <= end - offset:
+                fail()
+            if obj[:16] == properties_id:
+                if size < 104 or properties is not None:
+                    fail()
+                properties = stream.read(80)
+                if len(properties) != 80:
+                    fail()
+            offset += size
+        if offset != end or properties is None:
+            fail()
+        check(cancelled)
+        stream.seek(end)
+        data = stream.read(50)
+        if len(data) != 50 or data[:16] != data_id or data[24:40] != properties[:16]:
+            fail()
+        if number(properties, 64, 4) & 1:
+            return  # Broadcast flags make size/count fields provisional.
+        file_size = number(properties, 16)
+        data_size = number(data, 16)
+        packets = number(properties, 32)
+        data_packets = number(data, 40)
+        minimum = number(properties, 68, 4)
+        maximum = number(properties, 72, 4)
+        if (file_size > total or not 50 <= data_size <= total - end
+                or (file_size and end + data_size > file_size)
+                or packets != data_packets):
+            fail()
+        if minimum and maximum == minimum and packets * minimum > data_size - 50:
+            fail()
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
 def check_declared_extent(stream, container, *, cancelled=lambda: False):
-    """Reject a truncated declared RIFF/RF64/AIFF; return native FLAC extent.
+    """Reject truncated declared RIFF/RF64/AIFF/ASF; return native FLAC extent.
 
     A decoder may accept a complete prefix at an audio-frame boundary even
     with -xerror. Check the original header on the retained read lease, not
@@ -369,6 +441,9 @@ def check_declared_extent(stream, container, *, cancelled=lambda: False):
     A native FLAC STREAMINFO with a nonzero sample count supplies an exact
     rate/frame contract; an unknown count must not be invented.
     """
+    if container == 'asf':
+        check_asf_extent(stream, cancelled=cancelled)
+        return
     if container not in ('wav', 'aiff', 'flac'):
         return
     position = stream.tell()
