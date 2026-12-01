@@ -8,6 +8,7 @@ import ast
 import hashlib
 import importlib.util
 import os
+import stat
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -73,10 +74,41 @@ def prepare(raw: bytes) -> bytes:
     return result.encode("utf-8")
 
 
+def _source_stamp(info, message="Choose an ordinary reviewed worker file without links."):
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, "st_file_attributes", 0) & 0x400):
+        raise ValueError(message)
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
 def _read_source(path):
     # Read only enough to reject any larger input before parsing or importing.
-    with Path(path).open("rb") as stream:
-        return stream.read(SOURCE_BYTES + 1)
+    # The standalone preparer has no installed-product dependencies. On POSIX,
+    # nonblocking/no-follow flags also protect the preflight-to-open boundary.
+    path = Path(path).absolute()
+    try:
+        before = _source_stamp(path.lstat())
+        flags = (os.O_RDONLY | getattr(os, "O_BINARY", 0)
+                 | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0))
+        descriptor = os.open(path, flags)
+        try:
+            opened = _source_stamp(os.fstat(descriptor), "Reviewed worker source changed before reading.")
+            # Match file identity across APIs, but compare ctime only within
+            # one API: Windows lstat and fstat may report different values.
+            if opened[:-1] != before[:-1]:
+                raise ValueError("Reviewed worker source changed before reading.")
+            with os.fdopen(descriptor, "rb", closefd=False) as stream:
+                data = stream.read(SOURCE_BYTES + 1)
+            if (len(data) != min(before[4], SOURCE_BYTES + 1)
+                    or _source_stamp(os.fstat(descriptor), "Reviewed worker source changed during reading.") != opened
+                    or _source_stamp(path.lstat(), "Reviewed worker source changed during reading.") != before):
+                raise ValueError("Reviewed worker source changed during reading.")
+            return data
+        finally:
+            os.close(descriptor)
+    except OSError:
+        raise ValueError("Reviewed worker source could not be read as an ordinary file.") from None
 
 
 def _publish_private(candidate, destination):
