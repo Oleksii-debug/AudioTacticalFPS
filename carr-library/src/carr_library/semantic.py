@@ -220,6 +220,13 @@ class OfflineSemanticRanker:
         check()
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
+        prominence = getattr(self, 'minimum_prominence', None)
+        if prominence is not None:
+            from .search.semantic_prominence import passes_prominence
+            if not passes_prominence((score for _, score in scored), prominence):
+                check()
+                return []
+            check()
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= self.minimum_similarity]
 
