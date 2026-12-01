@@ -71,3 +71,36 @@ def test_real_rank_controlled_vectors():
     assert obj.rank('query', candidates) == []
     values[:] = [1., .8, .2, .1, 0.]
     assert obj.rank('query', candidates) == ['0']
+
+
+def test_fresh_identity_rejected_before_evaluation(monkeypatch):
+    root = Path(__file__).parent / 'fixtures'
+    a,b = [(root / f'res11_threshold_{name}_uk_en_sk.json').read_bytes() for name in ('calibration','holdout')]
+    monkeypatch.setattr(d, 'evaluate', lambda *args, **kwargs: pytest.fail('must not evaluate'))
+    with pytest.raises(ValueError, match='fixture identity'):
+        d.run(a,b,Path('unused'),5,fresh=b)
+
+
+@pytest.mark.parametrize('selected', [.25,.15])
+def test_frozen_fresh_evaluation_never_reselects(monkeypatch, selected):
+    root = Path(__file__).parent / 'fixtures'
+    a,b = [(root / f'res11_threshold_{name}_uk_en_sk.json').read_bytes() for name in ('calibration','holdout')]
+    fresh = (root / 'res11_prominence_fresh_uk_en_sk.json').read_bytes()
+    calls=[]
+    def fake(raw, model, k, *, minimum_similarity, minimum_prominence):
+        calls.append((raw, minimum_prominence))
+        # The fresh corpus prefers a different threshold; it cannot reselect.
+        fp=0. if (raw==a and minimum_prominence==selected) or (raw==fresh and minimum_prominence==0.) else .5
+        m=dict(recall=1.,mrr=1.,precision=.6,negative_false_positive_rate=fp)
+        return dict(model_identity='model',harness_sha256='harness',module_sha256={},versions={},fixture_sha256=sha256(raw).hexdigest(),k=k,semantic_status='EXECUTED',runtime_profile=dict(minimum_similarity=minimum_similarity,minimum_prominence=minimum_prominence),source_evidence={'semantic':{'status':'PASS','verified_hits':1}},modes={'semantic':{'overall':m,'by_language':{'en':m,'uk':m,'sk':m}}})
+    monkeypatch.setattr(d,'evaluate',fake)
+    if selected != d.FROZEN_PROMINENCE:
+        with pytest.raises(RuntimeError, match='frozen prominence'):
+            d.run(a,b,Path('unused'),5,fresh=fresh)
+        assert calls==[(a,p) for p in d.GRID]
+    else:
+        out=d.run(a,b,Path('unused'),5,fresh=fresh)
+        assert calls==[(a,p) for p in d.GRID]+[(b,0.),(b,.25),(fresh,0.),(fresh,.25)]
+        assert out['fresh']['selection_scope']=='NOT_USED_FOR_SELECTION'
+        assert out['fresh']['negative_false_positive_rate_change']==.5
+        assert out['selected_prominence']==.25 and out['production_change'] is False
