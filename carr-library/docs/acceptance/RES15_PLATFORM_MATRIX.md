@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `c7a96e7ca112b8decb035a4a8779e4496aa6325d`. Попередній інтеграційний кандидат: `3ef4cdf933a96303cfb1235af7dd74322a0dbebf`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `8b7bb0ba9eeb8a179fe69ccbf78913d3bf319efa`. Попередній інтеграційний кандидат: `2583d565bec2e8075142becc9702ae4d7fbe94a5`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,7 +10,71 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
-## Поточний цикл — збереження, аудіокеш, цілісність медіа, нативна поставка і пошук
+## Поточний цикл — глави, reader admission, голоси, ASR та відновлення
+
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній #251 `2583d565bec2e8075142becc9702ae4d7fbe94a5` (ahead 150, behind 0 від робочого HEAD). Складений source `8b7bb0ba9eeb8a179fe69ccbf78913d3bf319efa`. Окрема гілка `resonance/res15-chapter-reader-2583d56`. Три source commits: 00eae9f47c3bc5de3bd8ff247f1bba2b2dfdcb73, 5fb1b9b1d699fe0238783a474b7d1ae90762cfcd, 8b7bb0ba9eeb8a179fe69ccbf78913d3bf319efa. 32 змінених blob paths, 0 вилучень, 0 поза продуктом; звірено повні рекурсивні дерева Git (не truncated). 14 компонентних PR — SOURCE COMPOSED; 4 незалежні тестові контури, 472 PASS (389 нативних FFmpeg/ffprobe + 56 контрактів + 27 reader). Не переносити результат на інші методи або повний застосунок.
+
+| PR | Результат / обмеження |
+|---|---|
+| #580 | Reader read_document: O_NOFOLLOW/O_NONBLOCK, safe open, close fd on wrapping failure; попередні identity guards збережено. 27 isolated POSIX PASS; baseline 1 FAIL / 25 PASS (FIFO watchdog), 1 deselected. |
+| #570 | Stress preview: весь source passage, 24000 characters, попередні enabled-edit guards збережено. Повтор donor tests NOT_RUN. |
+| #571 | VoiceWorkshop measurement: retained verified readers through worker and receipt validation; release before publish. Повтор donor tests NOT_RUN. |
+| #582 | Speech PCM: reuse strict Studio wav_info and retained reader, compare geometry, full PCM read. Повтор donor tests NOT_RUN. |
+| #581 / #555 | Four exact new qualification source/test blobs; dependencies score_observation, verify_pcm_observation, transcription_timing present. Actual diarization/repeatability or video inference NOT_RUN. |
+| #568 / #563 | Scan lookup fail aborts whole page, rejection counters bound, monotone saved traversal cursor; preserve both changes in one module. Full import route NOT_RUN. |
+| #595 | Metadata escape CR/CRLF and terminal backslash, ID3v2.3 chapter table, 255 MP3 admission limit, selective completed-run identity while retaining earlier mastering/clip/subtitle and segment revisions. 445 independent checks on verified functions (details below), full render NOT_RUN. |
+| #544 | Voice-profile backup: exact donor source blob; retained catalog binding / late Stop. Full backup graph NOT_RUN. |
+| #543 | Media inventory cancellation / library identity, preserve prior extent guards. Native player NOT_RUN. |
+| #564 | ASR snapshot admission, bounded archived times and caller cancellation propagated across library backup; full restoration NOT_RUN. |
+| #560 | Render inventory cancellation; avoid repeated composer identity hash, preserve auxiliary stem labels. Source composed; exact donor role set semantics match models.synthesis_roles. New full render tests NOT_RUN. |
+| #558 | Reading desk bounded config/digest, streamed inventory and Stop checks; preserve prior NUL rejection. Final source equals exact donor blob e888079dc1147a05352a5b60a34281f1d6940856. Full document route NOT_RUN. |
+
+Independent local Linux Python 3.13.5 / pytest 9.0.2 / FFmpeg and ffprobe 7.1.5:
+- `python parallel.py metadata metadata_roundtrip 4`: 240 PASS, 4 shards, exit 0. Real ffmetadata demux, 20 explicit Unicode/escape cases x 4 positions x 3 rates, all chapter titles and frame boundaries checked.
+- `python parallel.py encoding 'mp3_geometry or mp3_boundary or m4b_boundary' 4`: 149 PASS, exit 0. 140 MP3 geometry, 6 flat TOC boundaries (up to 255), 3 M4B (256/257/512). Strict independent ID3 reader and actual ffprobe, input WAV/metadata hash preservation. Before same 149: 132 FAIL, 17 PASS (v2.4 syncsafe extent parser, not blanket version mismatch). Before metadata 105 FAIL / 135 PASS. Combined 237 failing native scenarios now pass.
+- `python -m pytest -q -p no:cacheprovider -k 'revision or admission or stop'`: 56 PASS; controlled plan objects, not actual ProductionPlan/render_project.
+- `python -m pytest -q -p no:cacheprovider test_reader.py`: 27 PASS. Before without new stream-adoption test: 1 failed, 25 passed, 1 deselected; actual POSIX subprocess timeout at FIFO. Controlled POSIX metadata adapters, actual descriptor/files.
+- Six chapter/transcode fragments and read_document matched remote final source via length/FNV-1a32 (non-cryptographic) and actual remote Git blob identities; final production additions do not alter these tested functions. First serial suite timed out, not counted; completed shard summaries are authoritative. Controlled boundary adapters for transcode and typed plan; no claim of full application execution.
+
+Source files + tests on local Linux: /mnt/data/res15-chapter-acceptance/. Full checkout remains blocked by git DNS (exit 128). Existing component donor test files are included, not executed wholesale. Both end-to-end application routes, real model inference, independent listening, native Windows/UIA/NVDA, rights, signature and installed rollback NOT_RUN. 0/18 final gates closed. No language qualification added. No final compilation/install/canonical merge.
+
+### Changed blob registry
+| Path | Previous blob | New blob |
+|---|---|---|
+| `carr-library/docs/acceptance/RES03_CHAPTER_METADATA.md` | new | 75e531ad2412567778b244a25080b475857a9bb5 |
+| `carr-library/scripts/qualification/res07/score_speaker_repeatability.py` | new | 632ef35cfa864370a6d3265a2ad31c38c052d299 |
+| `carr-library/scripts/qualification/res07/score_video_observation.py` | new | d1dfb77980e66ea8bf6af900a62dae09a43c6d6c |
+| `carr-library/scripts/qualification/res07/test_score_speaker_repeatability.py` | new | b6b445daae54c3d4959e60710134003611a5845e |
+| `carr-library/scripts/qualification/res07/test_score_video_observation.py` | new | e7442840e02299e96fca8f3437f4307d149e381f |
+| `carr-library/src/carr_library/audio/engines.py` | bbaa173031c271561496895810307a5f4233ed1b | 28e5d340e198c958fc70631939b16f434de69e74 |
+| `carr-library/src/carr_library/audio/ffmpeg.py` | fdb36a28cd9ecc641a5a1aa2ccc8adacb3950a7b | 3aae0b63eae995b7f102d341f87d9e97bb7c311b |
+| `carr-library/src/carr_library/audio/media_conversion.py` | 9fdd6d1875f7533434a098d844ad75ce7a5bf7e6 | 1ab9fe95512ad39addc2c9a6ea64c99120ed8b8f |
+| `carr-library/src/carr_library/audio/production.py` | 12dcb05a499dd3ca56b7a32627309de23ea57d0b | 6169d8fb99e3bff39a7eccf5d5e9544d997878ba |
+| `carr-library/src/carr_library/audio/voice_profile_backup.py` | 7dd2313e209cb1e476a21dda7e4a6583c242bc0e | 05069e9a17d2adfb8fe8e8faa999d730045dd331 |
+| `carr-library/src/carr_library/audio/voiceworkshop_review.py` | 60ab7059cdf182c8d6139121e53673bfa94b796d | fdd12a4fdf18d496ee33494a5db66cf95815896d |
+| `carr-library/src/carr_library/ingest/scan_pages.py` | f6c9b91cade5a42ff3aee2287bf454df1f310985 | c72e4b19464a1f012cdf56be05863b9b1d90c5a1 |
+| `carr-library/src/carr_library/library_backup.py` | de21741fb2172ea0ce040d10d606045879e479cd | 3f354851849c1ce811da6b34511bc5932fc4a698 |
+| `carr-library/src/carr_library/reader/narration_text.py` | 9ba4c3dd48580bc840f308eedcc2fe15bc7dfe5a | 6c03939853368fc60a9ea4f017fe5db766439829 |
+| `carr-library/src/carr_library/reader/reading_desk.py` | 7b8461b6a117a05c7675b0dc8e010c8d2bb0eec5 | e888079dc1147a05352a5b60a34281f1d6940856 |
+| `carr-library/src/carr_library/reader/speech_normalization.py` | 70cb5d6d745706a486c2dd4549163204e2f62adb | b20089694c61d64ba990d0cdfd42dead12c7f712 |
+| `carr-library/src/carr_library/transcription_backup.py` | 7a97afab3f307d0933e505422a54f9f95897bec2 | 87e39324542a07b33e75fdfdb21bba8edd7c02e8 |
+| `carr-library/tests/audio/test_omnivoice_pcm_admission.py` | new | 6f0e5c85cdd4deda521c2c501fda8cc6c6fdd8d9 |
+| `carr-library/tests/audio/test_res03_chapter_metadata.py` | new | 5059e6ebcd45eeb17e34d110c76cbd141a46de5c |
+| `carr-library/tests/audio/test_speech_pcm_container_contract.py` | new | 11bd0fab99ef119e9000613c254d7ad51ef3f592 |
+| `carr-library/tests/audio/test_voiceworkshop_measurement_fence.py` | new | e4cb31d3a09ec507035927f0325ddf9bc2f46511 |
+| `carr-library/tests/ingest/test_res10_scan_lookup_integrity.py` | new | 91b9fbe4e831c508cae6727b0b50ebe0a5f583a8 |
+| `carr-library/tests/ingest/test_res10_scan_progress.py` | new | 8a7d4de74baba9bf7b01eb5cfab7de6f88f08076 |
+| `carr-library/tests/reader/test_res02_desk_admission.py` | new | c4a752f5f98cb64c67e2177ab4b0d8cf11298a58 |
+| `carr-library/tests/reader/test_res02_document_open_race.py` | new | 6d5c643e226ad8d8f2c9dcbe5904694d73d897cd |
+| `carr-library/tests/reader/test_res02_stress_preview_binding.py` | new | e10bdbe94870d36ab4ba95c0dcb84ea3fee9d575 |
+| `carr-library/tests/storage/test_res12_transcription_admission.py` | new | ddf3726bfd364bc984167cd71fed4d9b0d4f96e0 |
+| `carr-library/tests/storage/test_res12_transcription_crash_links.py` | new | a7235a9c5b4d3f69ab283dc8907dbbb056b9fb7e |
+| `carr-library/tests/storage/test_voice_backup_catalog_admission.py` | new | eb2aaa4bcccbbc20a0b12bafee3b67b1bebf9132 |
+| `carr-library/tests/storage/test_voice_backup_native_graph.py` | new | 5f07a91aca4a58a35b8848604791462ff3efdb6a |
+| `carr-library/tests/test_res03_render_inventory.py` | new | a58397dcb8eb4c5a1d5362938f3283fd41141cec |
+| `carr-library/tests/test_res08_read_cancellation.py` | new | fcf343b14e66f7d57d2941330803545a5d115264 |
+
+## Історичний цикл — збереження, аудіокеш, цілісність медіа, нативна поставка і пошук
 
 Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; початковий кандидат #251 `3ef4cdf933a96303cfb1235af7dd74322a0dbebf` (нащадок робочого HEAD, ahead 139 / behind 0). Окрема гілка `resonance/res15-stage-cache-3ef4cdf`; складений source SHA `c7a96e7ca112b8decb035a4a8779e4496aa6325d`. GitHub compare: 10 source commits, 32 paths, 0 вилучених файлів, 0 поза carr-library, ahead 10 / behind 0 від попереднього кандидата. Сім великих композицій, три незалежні контури тестування. Не прирівнювати композицiю до проходження повного тестового набору.
 
