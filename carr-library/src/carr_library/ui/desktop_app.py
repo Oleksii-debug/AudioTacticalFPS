@@ -572,6 +572,21 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
+    def Bind(self, event, handler, source=None, id=wx.ID_ANY, id2=wx.ID_ANY):
+        # Main menu installers bind concrete MenuItems. Keep the original
+        # handler and item together; a reused numeric ID is not authority.
+        if event is wx.EVT_MENU and callable(handler) and isinstance(source, wx.MenuItem):
+            from .keyboard_settings import native_menu_item_available
+            original = handler
+
+            def handler(command_event):
+                if native_menu_item_available(self, source):
+                    return original(command_event)
+                # Consume the blocked event; do not propagate to another handler.
+                return None
+
+        return super().Bind(event, handler, source, id, id2)
+
     def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
         if trust_controller is not None:
             from ..security.controller import TrustController
