@@ -222,6 +222,9 @@ def _capture_models(root, stage, action, cancelled):
 def _run(root, paths, output, *, action, python, cancelled, progress,
          expected_runtime=None, expected_profile_sha256=None):
     _stopped(cancelled)
+    # The named-profile route already uses this semantic NPZ admission. Import
+    # locally because the validator shares MAX_PROFILE_BYTES with this module.
+    from .openvoice_npz import check_embedding
     root, script, executable, interpreter = _runtime_files(root, python, cancelled)
     output = local_path(output, must_exist=False)
     suffix = '.npz' if action == 'enroll' else '.wav'
@@ -247,6 +250,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 if expected_profile_sha256 is not None and identity != expected_profile_sha256:
                     raise ValueError('The selected voice embedding changed before use.')
                 _check_profile(candidate)
+                check_embedding(candidate, identity, cancelled=cancelled)
             else:
                 _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
                           maximum=60 if action == 'enroll' else 600)
@@ -282,6 +286,10 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             if not os.path.samestat(parent, checked_directory(output.parent).stat()):
                 raise ValueError('The selected output directory changed during the operation.')
             identity = digest_file(result, cancelled=cancelled)
+            if action == 'enroll':
+                # Validate the exact output receipt, not only the ZIP structure
+                # or a successful child exit, before exposing a reusable profile.
+                check_embedding(result, identity, cancelled=cancelled)
             publish_noreplace(result, output, cancelled=cancelled)
         except RenderCancelled as exc:
             raise InterruptedError('KX-47 voice operation cancelled.') from exc
