@@ -17,7 +17,7 @@ import stat
 from time import monotonic
 
 from .search.semantic_windows import TOKEN_LIMIT, search_windowed
-from .search.thematic import Passage, search_active
+from .search.thematic import Passage, search_active, _source_id
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 APPROVED_MANIFEST = {
@@ -235,9 +235,9 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                     timeout=60.0, cancelled=lambda: False, on_status=None, cache=None):
     """Read active pages and rank windows inside the caller's authorized snapshot."""
     if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
-            or not isinstance(workspace, str) or not workspace
+            or not _source_id(workspace) or len(workspace) > 256
             or not isinstance(allowed, dict) or len(allowed) > 500
-            or any(not isinstance(value, str) or not value
+            or any(not _source_id(value) or len(value) > 256
                    for pair in allowed.items() for value in pair)
             or not isinstance(ranker, OfflineSemanticRanker)
             or type(limit) is not int or not 1 <= limit <= 100
@@ -298,7 +298,9 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             if count > 20000:
                 raise ValueError('Active semantic source row budget exceeded.')
             page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, raw_hash = row
-            if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
+            if (ws != workspace or edition not in allowed
+                    or not _source_id(revision) or len(revision) > 256
+                    or type(page_id) is not int or page_id < 1
                     or type(ordinal) is not int or ordinal < 1 or type(verified) is not int
                     or verified not in (0, 1)
                     or (physical is not None and (type(physical) is not int or physical < 1))
