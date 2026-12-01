@@ -74,6 +74,7 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 3 \
             tests/security/test_updates.py \
+            tests/security/test_res14_real_tuf_roles.py \
             tests/security/test_independent_review_boundaries.py \
             tests/security/test_res14_release_review_binding.py \
             tests/security/test_res14_receipt_binding.py \
