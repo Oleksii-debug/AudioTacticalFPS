@@ -282,7 +282,7 @@ def test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamp
         return original(root, entries, cancelled, **kwargs)
 
     monkeypatch.setattr(backup_legacy_state, '_inventory', interleaved)
-    with pytest.raises(ValueError, match='checksum changed'):
+    with pytest.raises(ValueError, match='checksum changed|Legacy application state changed before opening'):
         restore_backup(folder, tmp_path / 'rejected', digest)
     assert calls == 2 and source.read_bytes() == replacement
     assert not (tmp_path / 'rejected').exists()

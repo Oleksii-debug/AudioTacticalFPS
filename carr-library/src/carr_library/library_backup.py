@@ -232,12 +232,19 @@ def _snapshot_readers(root, *, cancelled=lambda: False):
             sidecars[name] = raw
     return sidecars
 
-def _validate_reading_locations(db, locations):
+def _check_backup_stop(cancelled):
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
+
+
+def _validate_reading_locations(db, locations, *, cancelled=lambda: False):
+    _check_backup_stop(cancelled)
     # Historical revisions and archived libraries remain valid backup contents.
     # Do not consult the active revision or retarget an older reading position.
     # Storage.check authenticates the page digests and the separately verified
     # original inventory covers each immutable edition/asset binding.
     for location in locations:
+        _check_backup_stop(cancelled)
         row = db.execute('''SELECT 1 FROM revision r
             JOIN sealed s ON s.revision=r.id
             JOIN page p ON p.revision=r.id
@@ -253,6 +260,7 @@ def _validate_reading_locations(db, locations):
         if row is None:
             raise RestoreError('reading-state location disagrees with the backup database, '
                                'or narration copy does not match its exact saved source')
+        _check_backup_stop(cancelled)
 
 def _validate_readers(db, sidecars, *, cancelled=lambda: False):
     archives = {name: raw for name, raw in sidecars.items() if is_archive_path(name)}
@@ -287,7 +295,7 @@ def _validate_readers(db, sidecars, *, cancelled=lambda: False):
                 locations = {project.source_location} if project.source_location is not None else set()
         except (UnicodeError, ValueError) as exc:
             raise RestoreError('invalid reading state, narration copy or preferences in backup') from exc
-        _validate_reading_locations(db, locations)
+        _validate_reading_locations(db, locations, cancelled=cancelled)
 
 
 def _sidecar_budget(max_files, max_bytes, cancelled):
@@ -474,25 +482,35 @@ def _sidecar_info(root, relative):
     return info
 
 
-def _children(path, limit):
+def _children(path, limit, *, cancelled=lambda: False):
+    _check_backup_stop(cancelled)
     _plain(path, directory=True)
+    _check_backup_stop(cancelled)
     children = []
     for child in path.iterdir():
+        _check_backup_stop(cancelled)
         if len(children) >= limit:
             raise RestoreError('audio-project directory exceeds entry limit')
         children.append(child)
-    return tuple(sorted(children))
+    children = tuple(sorted(children))
+    _check_backup_stop(cancelled)
+    return children
 
 
-def _projects(root):
+def _projects(root, *, cancelled=lambda: False):
+    _check_backup_stop(cancelled)
     folder = root / 'audio-projects'
-    if not optional_present(folder):
+    present = optional_present(folder)
+    _check_backup_stop(cancelled)
+    if not present:
         return ()
     result = []
-    for child in _children(folder, MAX_AUDIO_PROJECTS):
+    for child in _children(folder, MAX_AUDIO_PROJECTS, cancelled=cancelled):
+        _check_backup_stop(cancelled)
         if _PROJECT_ID.fullmatch(child.name):
             _plain(child, directory=True)
             result.append(child)
+    _check_backup_stop(cancelled)
     return tuple(result)
 
 
@@ -510,9 +528,9 @@ def _audio_document(path):
     return value
 
 
-def _assistant_documents(root, max_files=MAX_SIDECAR_FILES):
+def _assistant_documents(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: False):
     """Reuse the canonical strict namespace and caller's tighter file budget."""
-    documents = _assistant_files(root)
+    documents = _assistant_files(root, cancelled=cancelled)
     if len(documents) > max_files:
         raise RestoreError('assistant checkpoints exceed the backup file budget')
     return documents
@@ -523,9 +541,15 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     from filelock import FileLock, Timeout
     from .audio.jobs import project_lock
     from .assistant.state import snapshot_job_guard, state_write_guard
-    projects = _projects(root)
-    assistant = _assistant_documents(root, max_files)
-    translation = _translation_files(root)
+    def check():
+        if cancelled():
+            raise InterruptedError('Library backup cancelled.')
+
+    check()
+    projects = _projects(root, cancelled=cancelled)
+    check()
+    assistant = _assistant_documents(root, max_files, cancelled=cancelled)
+    translation = _translation_files(root, cancelled=cancelled)
     transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
     recordings = _recording_files(root, cancelled=cancelled)
@@ -534,8 +558,13 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     voices = voice_profile_backup.state_paths(root, cancelled=cancelled)
     sessions = session_paths(root, cancelled=cancelled)
     with ExitStack() as stack:
-        stack.enter_context(_legacy_asr_guard(root))
-        stack.enter_context(session_snapshot_guard(root, cancelled=cancelled))
+        def enter(guard):
+            check()
+            stack.enter_context(guard)
+            check()
+
+        enter(_legacy_asr_guard(root))
+        enter(session_snapshot_guard(root, cancelled=cancelled))
         if session_paths(root, cancelled=cancelled) != sessions:
             raise RestoreError('Canonical reading drafts changed before backup. Retry when idle.')
         directory = root / 'state' / 'assistant'
@@ -544,67 +573,69 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             try:
                 # The outer application writer is already held. Publication and
                 # snapshot use that same order; never reacquire it reentrantly.
-                stack.enter_context(state_write_guard(directory))
-                stack.enter_context(template_snapshot_guard(root))
+                enter(state_write_guard(directory))
+                enter(template_snapshot_guard(root, cancelled=cancelled))
                 for identity in sorted({path.name[:32] for path in assistant if path.parent == directory}):
-                    stack.enter_context(snapshot_job_guard(directory, identity))
+                    enter(snapshot_job_guard(directory, identity))
             except RuntimeError as exc:
                 raise RestoreError('An assistant job or control is being updated. Retry the backup after it stops.') from exc
-            if _assistant_documents(root, max_files) != assistant:
+            if _assistant_documents(root, max_files, cancelled=cancelled) != assistant:
                 raise RestoreError('Assistant checkpoints changed before backup. Retry when they are idle.')
         if optional_present(root / 'state' / 'translation'):
             try:
-                stack.enter_context(_translation_adapter().snapshot_guard(root))
+                enter(_translation_adapter().snapshot_guard(root, cancelled=cancelled))
             except RuntimeError as exc:
                 raise RestoreError('A translation job is active; retry the backup when it is idle.') from exc
-            if _translation_files(root) != translation:
+            if _translation_files(root, cancelled=cancelled) != translation:
                 raise RestoreError('Translation checkpoints changed before backup; retry when idle.')
         if optional_present(root / 'transcription-jobs'):
             try:
-                stack.enter_context(_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
+                enter(_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
             except RuntimeError as exc:
                 raise RestoreError('A supplied transcription worker is active; retry the backup when it is idle.') from exc
             transcription = _transcription_files(root, cancelled=cancelled)
-        stack.enter_context(_recording_guard(root, cancelled=cancelled))
+        enter(_recording_guard(root, cancelled=cancelled))
         if _recording_files(root, cancelled=cancelled) != recordings:
             raise RestoreError('Recording originals changed before backup; retry when capture is idle.')
-        stack.enter_context(_media_guard(root, cancelled=cancelled))
+        enter(_media_guard(root, cancelled=cancelled))
         if _media_files(root, cancelled=cancelled) != media:
             raise RestoreError('Media jobs changed before backup; retry when conversion is idle.')
-        stack.enter_context(_book_guard(root, cancelled=cancelled))
+        enter(_book_guard(root, cancelled=cancelled))
         if _book_files(root, cancelled=cancelled) != books:
             raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
-        stack.enter_context(voice_profile_backup.snapshot_guard(root, cancelled=cancelled))
+        enter(voice_profile_backup.snapshot_guard(root, cancelled=cancelled))
         if voice_profile_backup.state_paths(root, cancelled=cancelled) != voices:
             raise RestoreError('Voice references changed before backup. Retry when their review is idle.')
-        stack.enter_context(_resource_policy_guard(root, cancelled=cancelled))
+        enter(_resource_policy_guard(root, cancelled=cancelled))
         if _resource_policy_files(root, cancelled=cancelled) != resource_policy:
             raise RestoreError('Resource allowances changed before backup; retry after the update.')
-        stack.enter_context(_legacy_ui_guard(root))
-        stack.enter_context(_appearance_guard(root))
+        enter(_legacy_ui_guard(root))
+        enter(_appearance_guard(root))
         keymap_lock = root / 'keyboard-shortcuts.json.lock'
         _regular_if_present(keymap_lock, empty=True)
         try:
-            stack.enter_context(FileLock(str(keymap_lock), timeout=0))
+            enter(FileLock(str(keymap_lock), timeout=0))
         except Timeout as exc:
             raise RestoreError('Keyboard shortcuts are being saved. Retry the backup after it stops.') from exc
         for project in projects:
+            check()
             lock_path = project / '.draft.lock'
             _regular_if_present(lock_path, empty=True)
             try:
-                stack.enter_context(FileLock(str(lock_path), timeout=0))
+                enter(FileLock(str(lock_path), timeout=0))
             except Timeout as exc:
                 raise RestoreError('An audio project is being edited. Retry the backup after it stops.') from exc
             if optional_present(project / 'studio' / 'project.json'):
                 try:
                     # A saved draft may have no render files yet. Establish its
                     # canonical lock before a renderer can publish those files.
-                    stack.enter_context(project_lock(project / 'audio'))
+                    enter(project_lock(project / 'audio'))
                 except RuntimeError as exc:
                     raise RestoreError('An audio project is rendering. Retry the backup after it stops.') from exc
         def verify():
-            if (_projects(root) != projects or _assistant_documents(root, max_files) != assistant
-                    or _translation_files(root) != translation
+            check()
+            if (_projects(root, cancelled=cancelled) != projects or _assistant_documents(root, max_files, cancelled=cancelled) != assistant
+                    or _translation_files(root, cancelled=cancelled) != translation
                     or _transcription_files(root, cancelled=cancelled) != transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
@@ -613,12 +644,27 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or voice_profile_backup.state_paths(root, cancelled=cancelled) != voices
                     or session_paths(root, cancelled=cancelled) != sessions):
                 raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')
+            check()
+        check()
         yield verify
 
 
-def _studio_files(project, max_files):
+def _studio_input_assets(saved, audio, *, cancelled, **options):
+    """Preserve the library cancellation contract at the existing audio boundary."""
+    from .audio.backup import input_assets
+    _check_backup_stop(cancelled)
+    try:
+        files = input_assets(saved, audio, cancelled=cancelled, **options)
+    except file_jobs.RenderCancelled as exc:
+        raise InterruptedError('Library backup or restore cancelled.') from exc
+    _check_backup_stop(cancelled)
+    return files
+
+
+def _studio_files(project, max_files, *, cancelled=lambda: False):
     """Reuse the production backup member allowlist with a bounded traversal."""
-    from .audio.backup import _allowed, input_assets
+    from .audio.backup import _allowed
+    _check_backup_stop(cancelled)
     saved = project / 'studio' / 'project.json'
     if not optional_present(saved):
         return
@@ -627,29 +673,33 @@ def _studio_files(project, max_files):
     if optional_present(recovery):
         yield recovery
     audio = project / 'audio'
-    yield from input_assets(saved, audio, file_budget=max_files).values()
+    for path in _studio_input_assets(saved, audio, file_budget=max_files, cancelled=cancelled).values():
+        _check_backup_stop(cancelled)
+        yield path
     if not optional_present(audio):
         return
-    for child in _children(audio, max_files):
+    for child in _children(audio, max_files, cancelled=cancelled):
         if _allowed('audio/' + child.name):
             yield child
         elif child.name == 'cache':
-            for item in _children(child, max_files):
+            for item in _children(child, max_files, cancelled=cancelled):
                 if _allowed('audio/' + child.name + '/' + item.name):
                     yield item
         elif child.name == 'renders':
-            for render in _children(child, max_files):
+            for render in _children(child, max_files, cancelled=cancelled):
                 if not _allowed('audio/renders/' + render.name + '/master.wav'):
                     continue
-                for item in _children(render, max_files):
+                for item in _children(render, max_files, cancelled=cancelled):
                     if _allowed('audio/renders/' + render.name + '/' + item.name):
                         yield item
 
 
-def _validate_studio_source(db, payload, *, root=None):
+def _validate_studio_source(db, payload, *, root=None, cancelled=lambda: False):
     from .audio.backup import _studio
     from .reader.narration_text import NarrationDraft
+    _check_backup_stop(cancelled)
     _studio(payload)
+    _check_backup_stop(cancelled)
     reference = payload['source_reference']
     if reference is not None and reference['kind'] == 'saved-reading-copy':
         if 'legacy_origin' in reference:
@@ -659,10 +709,10 @@ def _validate_studio_source(db, payload, *, root=None):
             try:
                 origin = decode_origin(reference['legacy_origin'], original)
                 snapshot = LegacyReadingStore(root).load(origin.archive_sha256,
-                                                         revision=origin.selected_revision)
+                                                         revision=origin.selected_revision, cancelled=cancelled)
                 if snapshot.source_text != original or snapshot.origin != origin:
                     raise ValueError('Imported audio source history does not match')
-                validate_anchor_database(db, snapshot.source_anchor)
+                validate_anchor_database(db, snapshot.source_anchor, cancelled=cancelled)
             except ValueError as exc:
                 raise RestoreError('Invalid retained source history for the audio reading copy') from exc
         where = reference['source_location']
@@ -671,7 +721,7 @@ def _validate_studio_source(db, payload, *, root=None):
                 location = ReadingLocation(**where)
             except (TypeError, ValueError) as exc:
                 raise RestoreError('invalid saved reading-copy audio source location') from exc
-            _validate_reading_locations(db, (location,))
+            _validate_reading_locations(db, (location,), cancelled=cancelled)
         return
     if reference is None or reference['kind'] != 'library-source-reading-copy':
         return
@@ -681,6 +731,7 @@ def _validate_studio_source(db, payload, *, root=None):
         raise RestoreError('invalid audio source-page inventory')
     offset, locations = 0, []
     for index, page in enumerate(pages):
+        _check_backup_stop(cancelled)
         if (type(page) is not dict or set(page) != {'location', 'source_start', 'source_end', 'verified'}
                 or type(page['location']) is not dict or type(page['source_start']) is not int
                 or type(page['source_end']) is not int or type(page['verified']) is not bool
@@ -702,19 +753,19 @@ def _validate_studio_source(db, payload, *, root=None):
             offset += 1
     if offset != len(original):
         raise RestoreError('audio source-page inventory is incomplete')
-    _validate_reading_locations(db, locations)
+    _validate_reading_locations(db, locations, cancelled=cancelled)
 
 
-def _validate_studios(db, root, *, strict_assets=False):
-    from .audio.backup import input_assets
-    for project in _projects(root):
+def _validate_studios(db, root, *, strict_assets=False, cancelled=lambda: False):
+    for project in _projects(root, cancelled=cancelled):
+        _check_backup_stop(cancelled)
         saved = project / 'studio' / 'project.json'
         if not optional_present(saved):
             if strict_assets and optional_present(project / 'audio' / 'assets'):
                 raise RestoreError('archived sound inputs require their saved Studio project')
             continue
         payload = _audio_document(saved)
-        _validate_studio_source(db, payload, root=root)
+        _validate_studio_source(db, payload, root=root, cancelled=cancelled)
         if payload['project_id'] != project.name:
             raise RestoreError('saved audio project identity differs from its managed folder')
         recovery = saved.with_name(saved.name + '.recovery.json')
@@ -726,10 +777,11 @@ def _validate_studios(db, root, *, strict_assets=False):
                     or not isinstance(value['base_sha256'], str)
                     or not re.fullmatch('[0-9a-f]{64}', value['base_sha256'])):
                 raise RestoreError('invalid audio recovery draft')
-            _validate_studio_source(db, value['project'], root=root)
+            _validate_studio_source(db, value['project'], root=root, cancelled=cancelled)
             if value['project']['project_id'] != payload['project_id']:
                 raise RestoreError('audio recovery draft belongs to another project')
-        input_assets(saved, project / 'audio', strict=strict_assets)
+        _studio_input_assets(saved, project / 'audio', strict=strict_assets, cancelled=cancelled)
+    _check_backup_stop(cancelled)
 
 
 def _sidecar_inventory(root, max_files, max_bytes, cancelled):
@@ -768,8 +820,8 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         add(path)
     for path in voice_profile_backup.state_paths(root, cancelled=cancelled):
         add(path)
-    for project in _projects(root):
-        for path in _studio_files(project, max_files):
+    for project in _projects(root, cancelled=cancelled):
+        for path in _studio_files(project, max_files, cancelled=cancelled):
             add(path)
         provenance = project / 'restore-manifest.json'
         if optional_present(provenance):
@@ -964,9 +1016,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                                       + sum(identity[4] for identity in inventory.values()) + 128 * 1024**2)
                     if shutil.disk_usage(destination.parent).free < required_space:
                         raise RestoreError('Not enough free disk space for the selected complete-backup profile.')
-                    storage.backup(snapshot, cancelled=cancelled, maximum_bytes=limits['database'])
-                else:
-                    storage.backup(snapshot)
+                storage.backup(snapshot, cancelled=cancelled, maximum_bytes=limits['database'])
             size = _plain(snapshot).st_size
             if not 0 < size <= limits['database']:
                 raise RestoreError('database exceeds backup size limit')
@@ -977,7 +1027,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 fingerprint = schema_fingerprint(snapshot_storage.db)
                 _validate_readers(snapshot_storage.db, _snapshot_readers(app.root, cancelled=cancelled),
                                   cancelled=cancelled)
-                _validate_studios(snapshot_storage.db, app.root)
+                _validate_studios(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_assistants(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_historical(app.root, cancelled=cancelled)
                 _validate_legacy_asr(snapshot_storage.db, app.root, cancelled=cancelled)
@@ -1457,7 +1507,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
             else:
                 _validate_readers(storage.db, _snapshot_readers(checked_root, cancelled=cancelled),
                                   cancelled=cancelled)
-                _validate_studios(storage.db, checked_root, strict_assets=True)
+                _validate_studios(storage.db, checked_root, strict_assets=True, cancelled=cancelled)
                 _validate_assistants(storage.db, checked_root, cancelled=cancelled)
                 _validate_historical(checked_root, cancelled=cancelled)
                 _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)
