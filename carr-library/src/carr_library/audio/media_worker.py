@@ -196,6 +196,9 @@ def encoding_options(preset):
     for name in ('title', 'artist', 'album'):
         if getattr(preset, name):
             options += ['-metadata', name + '=' + getattr(preset, name)]
+    if preset.format == 'ogg':
+        # Short Ogg pages preserve Vorbis granule positions at decode boundaries.
+        options += ['-page_duration', '1000']
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
