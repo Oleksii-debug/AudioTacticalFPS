@@ -7,6 +7,7 @@ source. The worker owns recognition and output formatting.
 from argparse import ArgumentParser
 from contextlib import contextmanager
 from hashlib import sha256
+from itertools import zip_longest
 import json
 import math
 import os
@@ -292,6 +293,29 @@ def verified_segments(meta, settings, *, check_active=None):
     return segments
 
 
+def verify_segment_text(text, segments, check_active):
+    """Apply the same whitespace-only identity as independent qualification.
+
+    Compare token streams without materializing another whole transcript or
+    retaining a batch of normalized text. Punctuation, case and order remain
+    exact; an empty recognition cannot hide nonempty timed segments.
+    """
+    def segment_tokens():
+        for segment in segments:
+            check_active()
+            for match in re.finditer(r'\S+', segment['text']):
+                yield match.group()
+
+    reference = (match.group() for match in re.finditer(r'\S+', text))
+    check_active()
+    for index, (expected, observed) in enumerate(zip_longest(reference, segment_tokens())):
+        if index % 64 == 0:
+            check_active()
+        if expected != observed:
+            raise ValueError('The supplied transcript text differs from its ordered segments.')
+    check_active()
+
+
 def execute_verified_source(source, data):
     # Match runpy.run_path's temporary module and argv context without reopening
     # the script after its bytes have passed the manifest hash check.
@@ -340,6 +364,7 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                 or not isinstance(meta.get('segments'), list) or not isinstance(meta.get('text'), str)):
             raise ValueError('The supplied transcript does not match its original input and selected settings.')
         segments = verified_segments(meta, settings, check_active=lambda: ensure_active(job))
+        verify_segment_text(meta['text'], segments, lambda: ensure_active(job))
         text = supplied['normalize_text'](meta['text'])
         if whole is not None:
             whole.add(text, item, settings, whole=True)
