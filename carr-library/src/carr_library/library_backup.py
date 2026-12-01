@@ -891,6 +891,30 @@ def _managed_output_directories(entries):
                          for entry in entries if entry['path'].endswith('/studio/project.json')}))
 
 
+def _publish_verified_sidecar(stage, target, entry, cancelled):
+    """Admit actual staged bytes against the already established manifest."""
+    def stopping():
+        _check_backup_stop(cancelled)
+        return False
+
+    stopping()
+    source = stage / entry['path']
+    before = _sidecar_info(stage, entry['path'])
+    if before.st_nlink != 1 or before.st_size != entry['size_bytes']:
+        raise RestoreError('staged sidecar size or ownership mismatch')
+    identity = file_jobs._replacement_identity(before)
+    parent = _plain(target.parent, directory=True)
+    try:
+        actual = sha256_file(source, cancelled=stopping, expected_identity=file_identity(before))
+    except (ValueError, RuntimeError) as exc:
+        raise RestoreError('staged sidecar changed during verification') from exc
+    if actual != entry['sha256']:
+        raise RestoreError('staged sidecar digest mismatch')
+    file_jobs.publish_noreplace(source, target, cancelled=stopping,
+                                expected_stage_identity=identity,
+                                expected_parent_identity=(parent.st_dev, parent.st_ino))
+
+
 def _publish_sidecars(stage, destination, entries, output_directories=(), *, cancelled=lambda: False):
     directories = set()
     for relative in output_directories:
@@ -900,7 +924,7 @@ def _publish_sidecars(stage, destination, entries, output_directories=(), *, can
     for entry in entries:
         target = destination / entry['path']
         target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        file_jobs.publish_noreplace(stage / entry['path'], target, cancelled=cancelled)
+        _publish_verified_sidecar(stage, target, entry, cancelled)
         parent = target.parent
         while parent != destination:
             directories.add(parent)
