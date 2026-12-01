@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from hashlib import sha256
 from html import unescape
 import ctypes
@@ -874,6 +874,30 @@ class BudgetLedger:
         finally:
             db.close()
 
+    @contextmanager
+    def _operation_guard(self, identity):
+        """Keep the same reservation exclusive across processes until dispatch returns.
+
+        Lock markers are stable and must not be deleted while a client may use
+        the ledger. An OS process exit releases the lock, not the reservation.
+        """
+        if not isinstance(identity, str) or not _ID.fullmatch(identity):
+            raise ProviderError('Invalid operation identity.')
+        from .security._files import TrustError, file_info, locked
+        path = self.path.absolute()
+        with ExitStack() as stack:
+            try:
+                info = file_info(path)
+                key = (info.st_dev, info.st_ino)
+                marker = '.provider-active-' + _digest((*key, identity)) + '.lock'
+                stack.enter_context(locked(path.parent, marker))
+                current = file_info(path)
+                if (current.st_dev, current.st_ino) != key:
+                    raise TrustError('Provider ledger identity changed.')
+            except (TrustError, OSError):
+                raise ProviderError('Provider operation is active or its local lock is unavailable.') from None
+            yield
+
     def reserve(self, identity, approval, request_hash, estimate):
         if not isinstance(identity, str) or not _ID.fullmatch(identity):
             raise ProviderError('Invalid operation identity.')
@@ -912,12 +936,20 @@ class BudgetLedger:
                            (identity, approval.job_id, request_hash, estimate, 'reserved'))
 
     def cancel_before_send(self, identity):
+        with self._operation_guard(identity):
+            self._cancel_before_send_locked(identity)
+
+    def _cancel_before_send_locked(self, identity):
         with self._db() as db:
             cursor = db.execute("UPDATE operation SET state='cancelled_before_send' WHERE id=? AND state='reserved'", (identity,))
             if cursor.rowcount != 1:
                 raise ProviderError('Only an unsent reserved operation can be cancelled without charge.')
 
     def finish(self, identity, *, output_sha256=None):
+        with self._operation_guard(identity):
+            self._finish_locked(identity, output_sha256=output_sha256)
+
+    def _finish_locked(self, identity, *, output_sha256=None):
         if output_sha256 is not None and (not isinstance(output_sha256, str)
                 or not re.fullmatch('[0-9a-f]{64}', output_sha256)):
             raise ProviderError('Completion requires an exact output SHA-256 or an uncertain result.')
@@ -936,7 +968,7 @@ class BudgetLedger:
     def reconcile_no_charge(self, identity, *, confirmed=False):
         if confirmed is not True:
             raise ProviderError('Explicit reconciliation of provider billing is required.')
-        with self._db() as db:
+        with self._operation_guard(identity), self._db() as db:
             cursor = db.execute("UPDATE operation SET state='reconciled_no_charge' WHERE id=? AND state IN ('reserved','uncertain')", (identity,))
             if cursor.rowcount != 1:
                 raise ProviderError('Only an uncertain operation can be reconciled without charge.')
@@ -1055,6 +1087,56 @@ class DirectTransport:
                     pass
 
 
+def _validate_llm_response(raw, *, secret=None):
+    """Admit one unambiguous text result, never executable calls or echoed credentials."""
+    def inspect(value):
+        if isinstance(value, str):
+            value.encode('utf-8', errors='strict')
+            if '\x00' in value:
+                raise ValueError
+            if secret:
+                probe = value
+                for _ in range(5):
+                    if secret in probe:
+                        raise ValueError
+                    decoded = unescape(probe)
+                    if decoded == probe:
+                        break
+                    probe = decoded
+                else:
+                    raise ValueError
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                inspect(key)
+                inspect(item)
+        elif isinstance(value, list):
+            for item in value:
+                inspect(item)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise ValueError
+
+    try:
+        decoded = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_json,
+                             parse_constant=lambda value: (_ for _ in ()).throw(ValueError()))
+        if type(decoded) is not dict or type(decoded.get('choices')) is not list or len(decoded['choices']) != 1:
+            raise ValueError
+        choice = decoded['choices'][0]
+        if type(choice) is not dict or type(choice.get('message')) is not dict:
+            raise ValueError
+        message = choice['message']
+        if (not isinstance(message.get('content'), str)
+                or message.get('role', 'assistant') != 'assistant'
+                or message.get('tool_calls') not in (None, [])
+                or message.get('function_call') is not None
+                or choice.get('finish_reason') in ('tool_calls', 'function_call')):
+            raise ValueError
+        # The gateway returns the original bytes, so inspect metadata and keys
+        # as well as message content before recording a completed receipt.
+        inspect(decoded)
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        raise ProviderError('Unsupported model response; no result was accepted.') from None
+
+
 class ProviderGateway:
     def __init__(self, ledger, *, vault=None, transport=None):
         self.ledger, self.vault = ledger, vault
@@ -1110,6 +1192,12 @@ class ProviderGateway:
         raw = _json(body)
         if len(raw) > MAX_REQUEST:
             raise ProviderError('Request exceeds its resource budget.')
+        with self.ledger._operation_guard(operation_id):
+            return self._perform_reserved(profile, request, approval, operation_id,
+                                          estimated_micros, route, raw, cancelled)
+
+    def _perform_reserved(self, profile, request, approval, operation_id,
+                          estimated_micros, route, raw, cancelled):
         headers = {}
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
         submitted, secret, expires_at = False, None, None
@@ -1148,20 +1236,14 @@ class ProviderGateway:
             if isinstance(request, GoogleTranslationRequest):
                 decode_translation_response(request, output, secret=secret, profile=profile)
             elif request.capability == 'llm':
-                try:
-                    decoded = json.loads(output)
-                    message = decoded['choices'][0]['message']
-                    if message.get('tool_calls') or not isinstance(message['content'], str):
-                        raise ValueError
-                except (ValueError, TypeError, KeyError, IndexError):
-                    raise ProviderError('Unsupported model response; no returned commands were executed.') from None
-            self.ledger.finish(operation_id, output_sha256=sha256(output).hexdigest())
+                _validate_llm_response(output, secret=secret)
+            self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
             return output
         except BaseException as exc:
             if submitted:
-                self.ledger.finish(operation_id)
+                self.ledger._finish_locked(operation_id)
             else:
-                self.ledger.cancel_before_send(operation_id)
+                self.ledger._cancel_before_send_locked(operation_id)
             if isinstance(exc, (KeyboardInterrupt, SystemExit)):
                 raise
             # Transport implementations may include raw request/key material in

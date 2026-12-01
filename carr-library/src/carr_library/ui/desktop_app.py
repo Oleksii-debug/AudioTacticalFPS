@@ -592,7 +592,6 @@ class DesktopFrame(WorkspaceFrame):
         from .productivity import install_productivity_actions
         keyboard = install_productivity_actions(self)
         from .menu_localization import capture_menu_labels
-        self._help_menu_index = self.menu_bar.FindMenu('Help')
         self._canonical_menu_labels = capture_menu_labels(self.menu_bar)
         self.set_interface_language(ui_language)
         if self.scopes:
@@ -608,8 +607,12 @@ class DesktopFrame(WorkspaceFrame):
             self.report(keyboard.load_notice)
 
     def set_interface_language(self, language):
-        from .menu_localization import apply_menu_language
-        apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
+        from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
+        if language not in UI_LANGUAGES:
+            raise ValueError('Choose English or Ukrainian for the desktop interface.')
+        labels = refresh_menu_labels(self.menu_bar, self._canonical_menu_labels)
+        apply_menu_language(self.menu_bar, self.keyboard_commands, labels, language)
+        self._canonical_menu_labels = labels
         self.ui_language = language
         self.apply_workspace_language()
         self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
@@ -619,15 +622,28 @@ class DesktopFrame(WorkspaceFrame):
 
     def choose_interface_language(self, event=None):
         from .menu_localization import UI_LANGUAGES
-        dialog = wx.SingleChoiceDialog(self, 'English or Ukrainian', 'Interface language / Мова інтерфейсу',
-                                       ('English', 'Українська'))
+        from .research_actions import localize_dialog_buttons
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'Choose English or Ukrainian.': 'Виберіть англійську або українську мову.',
+            'Interface language': 'Мова інтерфейсу',
+            'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+        })
+        dialog = wx.SingleChoiceDialog(self, tr('Choose English or Ukrainian.'),
+                                       tr('Interface language'), ('English', 'Українська'))
         try:
+            dialog.SetName(tr('Interface language'))
+            localize_dialog_buttons(dialog, self, wx)
             dialog.SetSelection(UI_LANGUAGES.index(self.ui_language))
-            if dialog.ShowModal() != wx.ID_OK or dialog.GetSelection() not in range(len(UI_LANGUAGES)):
+            if dialog.ShowModal() != wx.ID_OK:
                 return
-            self.set_interface_language(UI_LANGUAGES[dialog.GetSelection()])
+            selection = dialog.GetSelection()
         finally:
             dialog.Destroy()
+        if type(selection) is not int or not 0 <= selection < len(UI_LANGUAGES):
+            self.report(tr('Choose one item from the list.'))
+            return
+        self.set_interface_language(UI_LANGUAGES[selection])
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 
@@ -812,17 +828,42 @@ class DesktopFrame(WorkspaceFrame):
         self.status.SetFocus()
 
     def cancel_current_operation(self, event=None):
+        from .progress_labels import caption
+        if self._closing:
+            return
+        language = getattr(self, 'ui_language', 'en')
+        if not self.working:
+            self.report(caption(language, 'No operation is running.'))
+            return
         self.cancel_event.set()
+        message = caption(language,
+            'Cancellation requested. Waiting for the operation to stop or save its result.')
         progress = getattr(self, 'operation_progress', None)
         if progress is not None:
-            progress.request_cancel()
-        self.report('Cancellation requested. Waiting for the operation to stop or save its result.')
+            try:
+                progress.request_cancel()
+            except Exception:
+                # The progress presenter is an observer. Its failure must not
+                # hide the cancellation request already sent to the worker.
+                message += ' ' + caption(language, 'Progress reporting is unavailable.')
+        self.report(message)
 
     def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
+        from .progress_labels import caption, progress_text
+
+        def language():
+            return getattr(self, 'ui_language', 'en')
+
+        def message(template, **values):
+            return caption(language(), template).format(**values)
+
+        def display_title():
+            return caption(language(), title)
+
         if self._closing:
             return
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.report(message('An operation is already running. Wait or choose Cancel current operation.'))
             return
         library = getattr(self, 'library', None)
         progress = getattr(self, 'operation_progress', None)
@@ -838,21 +879,15 @@ class DesktopFrame(WorkspaceFrame):
                 # classifier cannot cancel work or hide a committed result.
                 progress_error = exc
 
-        self.working = self.busy = True
-        self.cancel_event.clear()
-        self.cancel_button.Enable()
-        self.choice.Disable()
-        if self.book is not None:
-            self.book.Disable()
-        help_index = (self._help_menu_index if hasattr(self, '_help_menu_index')
-                      else self.menu_bar.FindMenu('Help'))
-        for i in range(self.menu_bar.GetMenuCount()):
-            # Read-only help and the explicit progress query stay available
-            # while write commands and scoped navigation are disabled.
-            keep_help = progress is not None and i == help_index
-            self.menu_bar.EnableTop(i, keep_help)
-        self.report(title + '…')
+        from .job_control_state import JobControlState
+        snapshot = None
         try:
+            snapshot = JobControlState(self)
+            self._job_control_state = snapshot
+            self.working = self.busy = True
+            self.cancel_event.clear()
+            snapshot.lock(self, keep_help=progress is not None)
+            self.report(display_title() + '…')
             if progress is not None:
                 token = observe(lambda: progress.start(
                     title, total=progress_total, unit=progress_unit).token)
@@ -873,10 +908,11 @@ class DesktopFrame(WorkspaceFrame):
                         observe(lambda: binding.__exit__(*error))
             future = self.executor.submit(observed_operation)
         except Exception as exc:
-            self._finish_job_controls()
+            if snapshot is not None:
+                self._finish_job_controls()
             if progress is not None and token is not None:
                 observe(lambda: progress.fail(exc, token=token))
-            self.report(f'{title}: could not start: {exc}')
+            self.report(message('{title}: could not start: {error}', title=display_title(), error=exc))
             if failed is not None:
                 failed(exc)
             return
@@ -885,7 +921,8 @@ class DesktopFrame(WorkspaceFrame):
             if self._closing:
                 return
             def apply():
-                if self._closing or getattr(self, 'library', None) is not library:
+                if (self._closing or getattr(self, 'library', None) is not library
+                        or getattr(self, '_job_control_state', None) is not snapshot):
                     return
                 self._finish_job_controls()
                 try:
@@ -896,22 +933,23 @@ class DesktopFrame(WorkspaceFrame):
                             observe(lambda: progress.cancel(str(exc), token=token))
                         else:
                             observe(lambda: progress.fail(exc, token=token))
-                    self.report(f'{title}: {exc}')
+                    self.report(f'{display_title()}: {exc}')
                     if failed is not None:
                         failed(exc)
                     return
-                summary = title + (': result returned.' if progress is not None else ': complete.')
+                summary = message('{title}: result returned.' if progress is not None else '{title}: complete.',
+                                  title=display_title())
                 if progress is not None and token is not None and progress_error is None:
                     outcome = observe(lambda: progress.finish_result(result,
                         cancelled=self.cancel_event.is_set(), token=token))
                     if outcome is not None:
-                        description = observe(lambda: outcome.text)
+                        description = observe(lambda: progress_text(outcome, language()))
                         if isinstance(description, str):
                             summary = description
                     if progress_error is None:
                         observe(progress.tick)
                 if progress_error is not None:
-                    summary += ' Progress reporting is unavailable.'
+                    summary += ' ' + message('Progress reporting is unavailable.')
                 try:
                     if done is not None and getattr(self, 'status', None) is not None:
                         # The result callback owns its panel/reader focus.
@@ -923,7 +961,8 @@ class DesktopFrame(WorkspaceFrame):
                 except Exception as exc:
                     # The service already returned; a display error cannot
                     # retroactively undo or misreport its durable result.
-                    self.report(f'{title}: result returned, but its display failed: {exc}')
+                    self.report(message('{title}: result returned, but its display failed: {error}',
+                                        title=display_title(), error=exc))
                     if failed is not None:
                         failed(exc)
             wx.CallAfter(apply)
@@ -931,13 +970,11 @@ class DesktopFrame(WorkspaceFrame):
         return future
 
     def _finish_job_controls(self):
+        snapshot = getattr(self, '_job_control_state', None)
+        self._job_control_state = None
         self.working = self.busy = False
-        self.cancel_button.Disable()
-        self.choice.Enable()
-        if self.book is not None:
-            self.book.Enable()
-        for i in range(self.menu_bar.GetMenuCount()):
-            self.menu_bar.EnableTop(i, True)
+        if snapshot is not None:
+            snapshot.restore(self)
 
     def _open_workspace(self, workspace, topic=None):
         self.refresh_scopes()
@@ -1489,10 +1526,17 @@ class DesktopFrame(WorkspaceFrame):
         add_selected_book_reference(self)
 
     def help(self, event):
+        from .keyboard_labels import dialog_text
+        language = getattr(self, 'ui_language', 'en')
+        title = dialog_text(language, 'Keyboard guide')
         if getattr(self, 'keyboard_commands', None) is not None:
-            show_text(self, 'Keyboard guide', self.keyboard_commands.help_text())
+            show_text(self, title, self.keyboard_commands.help_text())
             return
-        show_text(self, 'Keyboard guide',
+        if language == 'uk':
+            show_text(self, title, dialog_text(language,
+                'Keyboard command registry is not ready. Use Alt for the menus and Tab or Shift+Tab to move between controls. Reopen the guide after the registry is available.'))
+            return
+        show_text(self, title,
             'Use Alt+F for File, Alt+O for Options, Alt+L for Library, Alt+R for Research, Alt+A for Academic, Alt+U for Audio, Alt+B for Bibliography, '
             'Alt+S for Source, Alt+D for Reading, and Alt+H for Help.\n'
             'Ctrl+Alt+M compares saved sources in the active topic. Academic also exports filtered outlines, reviews RIS metadata and checks the catalog.\n'

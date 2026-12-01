@@ -134,6 +134,10 @@ class KeyboardManager:
         if self.frame is None:
             return
         bar = self.frame.GetMenuBar()
+        if bar is None:
+            self.bindings = {}
+            self._unmanaged = {}
+            return
         known = {(plain_caption(menu), plain_caption(label)): identity
                  for identity, menu, label, _ in MAIN_COMMANDS}
         current = {}
@@ -141,7 +145,7 @@ class KeyboardManager:
         for index in range(bar.GetMenuCount()):
             menu_caption = plain_caption(bar.GetMenuLabel(index))
             for item in _menu_items(bar.GetMenu(index)):
-                present[item.GetId()] = index
+                present.setdefault(item.GetId(), []).append((index, item))
                 label = item.GetItemLabel()
                 identity = known.get((menu_caption, plain_caption(label)))
                 if identity:
@@ -149,10 +153,21 @@ class KeyboardManager:
                     if previous is not None and previous.item.GetId() != item.GetId():
                         raise ValueError('Duplicate native command: ' + label.split('\t', 1)[0])
                     current[identity] = _MenuBinding(item, label.split('\t', 1)[0], index)
-        # Explicit registrations survive discovery; removed menu objects do not.
+        # Explicit registrations survive only while the same native item is live.
+        # Numeric IDs may be reused, and a destroyed wx wrapper may raise on GetId.
         for identity, binding in self.bindings.items():
-            if binding.item.GetId() in present and identity not in current:
-                current[identity] = _MenuBinding(binding.item, binding.caption, present[binding.item.GetId()])
+            if identity in current:
+                continue
+            try:
+                matches = present.get(binding.item.GetId(), ())
+                if len(matches) != 1:
+                    continue
+                index, item = matches[0]
+                if not item == binding.item:
+                    continue
+            except RuntimeError:
+                continue
+            current[identity] = _MenuBinding(item, item.GetItemLabel().split('\t', 1)[0], index)
         self.bindings = current
         managed = {binding.item.GetId() for binding in current.values()}
         self._unmanaged = {}
@@ -274,24 +289,27 @@ class KeyboardManager:
         return bool(self.frame.GetEventHandler().ProcessEvent(event))
 
     def help_text(self):
+        language = interface_language(self)
+        tr = lambda message: dialog_text(language, message)
         lines = [
-            'Alt opens the native menus. Alt+O opens Options. Tab and Shift+Tab move between controls.',
-            'Use Options, Find a command to search commands by name and run the selected action.',
-            'Options, Keyboard shortcuts edits separate Main window and Reading Desk bindings.',
-            'These shortcuts work inside this application. Your usual text-editing and screen-reader keys remain available.',
-            '', 'Current Main window shortcuts:',
+            tr('Alt opens the native menus. Alt+O opens Options. Tab and Shift+Tab move between controls.'),
+            tr('Use Options, Find a command to search commands by name and run the selected action.'),
+            tr('Options, Keyboard shortcuts edits separate Main window and Reading Desk bindings.'),
+            tr('These shortcuts work inside this application. Your usual text-editing and screen-reader keys remain available.'),
+            '', tr('Current Main window shortcuts:'),
         ]
         for command in self.registry.commands('main'):
             if command.command_id in self.bindings:
-                lines.append(f'{self.shortcut(command.command_id) or "Not assigned"}: {command.label}')
+                shortcut = self.shortcut(command.command_id) or tr('Not assigned')
+                lines.append(f'{shortcut}: {command_label(language, command)}')
         lines.extend(('',
-            'Within the Reading Desk, open Reader keyboard guide for its current contextual bindings.',
-            'Choose a library or research topic before running scoped actions. The original handlers still check access and selections.',
-            'Library, Import Center manages files, folders and resumable import queues.',
-            'Academic library manages references, reading progress, tags and notes. Bibliography exports references.',
-            'Research Search Center searches only the libraries you explicitly select.',
-            'Original source text stays read-only. Put your commentary in Evidence and Notes.',
-            'Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.'))
+            tr('Within the Reading Desk, open Reader keyboard guide for its current contextual bindings.'),
+            tr('Choose a library or research topic before running scoped actions. The original handlers still check access and selections.'),
+            tr('Library, Import Center manages files, folders and resumable import queues.'),
+            tr('Academic library manages references, reading progress, tags and notes. Bibliography exports references.'),
+            tr('Research Search Center searches only the libraries you explicitly select.'),
+            tr('Original source text stays read-only. Put your commentary in Evidence and Notes.'),
+            tr('Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.')))
         return '\n'.join(lines)
 
 

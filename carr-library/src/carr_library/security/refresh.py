@@ -6,6 +6,7 @@ returns signed bytes. Requests contain no library paths, documents or searches.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 from dataclasses import dataclass
 import os
 import random
@@ -16,7 +17,7 @@ from typing import Protocol
 
 from .credentials import validate_profile_id, validate_reference
 from ..delivery_contract import Capability, ProviderCapabilities, Readiness, provider_status
-from ._files import TrustError, atomic_write, json_bytes, json_value, locked, read_bytes
+from ._files import BusyError, TrustError, atomic_write, json_bytes, json_value, locked, read_bytes
 from .entitlements import EntitlementStore, ReviewRequired
 
 
@@ -60,6 +61,7 @@ class RefreshWorker:
         self._cancel = None
         self._last = 'Automatic renewal has not run.'
         self._schedule = self._load()
+        self._schedule_dirty = False
 
     @staticmethod
     def _check_provider(provider):
@@ -89,10 +91,26 @@ class RefreshWorker:
         with self._guard:
             return self._checking or (self._thread is not None and self._thread.is_alive())
 
+    def _reload_schedule(self):
+        # The active-operation lease serializes admission and schedule commits.
+        # A second worker may have advanced durable backoff or review since
+        # this instance was created. Never discard an unsaved local guard.
+        durable = self._load()
+        if not self._schedule_dirty or durable == self._schedule:
+            self._schedule = durable
+            self._schedule_dirty = False
+        else:
+            local = self._schedule
+            self._schedule = {'version': 1,
+                'failures': max(local['failures'], durable['failures']),
+                'next_attempt': max(local['next_attempt'], durable['next_attempt']),
+                'review': local['review'] or durable['review']}
+
     def _save(self, value):
         with locked(self.store.root, '.refresh.lock'):
             atomic_write(self.path, json_bytes(value))
         self._schedule = value
+        self._schedule_dirty = False
 
     def tick(self, *, manual=False, cancelled=lambda: False):
         """Admit one due renewal from a background host or existing user job.
@@ -110,8 +128,19 @@ class RefreshWorker:
             admission = threading.Event()
             self._cancel = admission
             self._checking = True
+        lease = ExitStack()
+        transferred = False
         try:
+            try:
+                lease.enter_context(locked(self.store.root, '.refresh-active.lock'))
+            except BusyError:
+                return False
+            if self._stop.is_set() or admission.is_set() or cancelled():
+                return False
             self._check_provider(self.transport)
+            if self._stop.is_set() or admission.is_set() or cancelled():
+                return False
+            self._reload_schedule()
             if self._stop.is_set() or admission.is_set() or cancelled():
                 return False
             grant = self.store.current()
@@ -130,7 +159,7 @@ class RefreshWorker:
                 # execution: a cancelled local check cannot grant a late connection.
                 if self._stop.is_set() or admission.is_set() or cancelled():
                     return False
-                self._thread = threading.Thread(target=self._run, args=(request, admission),
+                self._thread = threading.Thread(target=self._run_with_lease, args=(request, admission, lease),
                                                 name='carr-entitlement-refresh', daemon=True)
                 self._last = 'Checking the configured authority in the background.'
                 try:
@@ -140,10 +169,22 @@ class RefreshWorker:
                     self._thread = None
                     self._last = 'Automatic renewal could not start. The last verified entitlement is retained.'
                     raise TrustError(self._last) from None
+                transferred = True
                 return True
         finally:
-            with self._guard:
-                self._checking = False
+            try:
+                if not transferred:
+                    lease.close()
+            finally:
+                with self._guard:
+                    self._checking = False
+
+    def _run_with_lease(self, request, cancelled, lease):
+        # Keep the OS lock through even an uncooperative transport, protected
+        # state publication and schedule save. close() only cancels; it does
+        # not transfer the lock while the operation can still finish.
+        with lease:
+            self._run(request, cancelled)
 
     def _run(self, request, cancelled):
         deadline = time.monotonic() + request.timeout_seconds
@@ -182,6 +223,7 @@ class RefreshWorker:
             # Persistence failure must not reopen admission in this process.
             # A later restart still requires inspection of the durable state.
             self._schedule = value
+            self._schedule_dirty = True
             message = 'Renewal finished, but its retry schedule could not be saved. Review client settings.'
         with self._guard:
             self._last = message
@@ -193,10 +235,11 @@ class RefreshWorker:
                 raise TrustError('Wait for the current renewal to finish.')
             self._checking = True
         try:
-            grant = self.store.current()
-            self._save({'version': 1, 'failures': 0,
-                        'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
-                        'review': False})
+            with locked(self.store.root, '.refresh-active.lock'):
+                grant = self.store.current()
+                self._save({'version': 1, 'failures': 0,
+                            'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
+                            'review': False})
         finally:
             with self._guard:
                 self._checking = False
