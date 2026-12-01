@@ -693,6 +693,16 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
 
 
 def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
+    # Stop takes precedence over an ordinary invalid/missing completion receipt.
+    # In particular, do not treat a cancelled check as permission to quarantine.
+    check_cancelled(cancelled)
+    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan,
+                                      book_source=book_source)
+    check_cancelled(cancelled)
+    return result
+
+
+def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
@@ -704,6 +714,7 @@ def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
         with verified_reader(marker) as stream:
             snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
             result = _read_json(marker)
+            check_cancelled(cancelled)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -727,6 +738,7 @@ def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
         required.update(f'chapter-{index:06d}.wav' for index in range(1, len(plan.scenes) + 1))
         names = set()
         for record in records:
+            check_cancelled(cancelled)
             if not isinstance(record, dict):
                 return None
             name, size, checksum = record.get('name'), record.get('size'), record.get('sha256')
@@ -748,18 +760,25 @@ def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
             with verified_reader(companion) as stream:
                 identity = file_identity(os.fstat(stream.fileno()))
                 native_time = stream_change_time(stream)
-                if canonical(_read_json(companion, limit=4 * 1024**2)) != canonical(book_source):
+                content = _read_json(companion, limit=4 * 1024**2)
+                check_cancelled(cancelled)
+                if canonical(content) != canonical(book_source):
                     return None
                 snapshots.append((companion, identity, native_time))
             check_cancelled(cancelled)
         for record in records:
+            check_cancelled(cancelled)
             path = directory / record['name']
             with verified_reader(path) as stream:
                 info = os.fstat(stream.fileno())
                 identity = file_identity(info)
                 native_time = stream_change_time(stream)
-                if (info.st_size != record['size'] or sha256_file(
-                        path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
+                check_cancelled(cancelled)
+                if info.st_size != record['size']:
+                    return None
+                checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
+                check_cancelled(cancelled)
+                if checksum != record['sha256']:
                     return None
                 snapshots.append((path, identity, native_time))
         if expected_output != 'master.wav' and (
@@ -791,6 +810,8 @@ def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
         if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
+    except InterruptedError:
+        raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
 
@@ -1095,7 +1116,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+        check_cancelled(cancelled)
         quarantine = checked_directory(root / 'quarantine', create=True)
+        check_cancelled(cancelled)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
     atomic_json(root / ('plan-' + run_key + '.json'), plan.to_dict())
