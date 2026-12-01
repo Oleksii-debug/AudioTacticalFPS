@@ -882,6 +882,28 @@ def check_adts_extent(stream, *, cancelled):
         stream.seek(position)
 
 
+def expected_lossless_pcm_frames(source, row, preset, *, cancelled):
+    """Use the existing strict PCM16 parser when an exact extent is available.
+
+    This is not a duration estimate: same-rate channel/bit-depth conversion
+    cannot add or discard frames. Other source encodings, unknown streaming
+    lengths, resampling and lossy targets retain their existing validation.
+    """
+    if (row['container'] != 'wav' or row['stream_index'] != 0
+            or preset.format not in ('wav', 'aiff', 'flac')):
+        return None
+    check(cancelled)
+    try:
+        info = wav_info(source)
+    except ValueError:
+        # The strict playback parser intentionally accepts a narrower WAV
+        # profile than the converter. Do not invent an extent for other WAVs.
+        check(cancelled)
+        return None
+    check(cancelled)
+    return info.frames if info.rate == preset.sample_rate else None
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -915,6 +937,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 check_ogg_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'mp3':
                 check_mp3_extent(incoming, cancelled=cancelled)
+            expected_frames = expected_lossless_pcm_frames(source, row, preset, cancelled=cancelled)
             # FFmpeg can otherwise return success after reporting corrupt packets,
             # publishing a shortened output as a verified complete conversion.
             # Apply fail-fast decoding to both the source and the verification PCM.
@@ -956,6 +979,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 pcm = wav_info(verified)
                 if pcm.rate != preset.sample_rate or pcm.channels != preset.channels:
                     raise ValueError('Decoded audio does not match the selected sample format.')
+                if expected_frames is not None and pcm.frames != expected_frames:
+                    raise ValueError('Decoded lossless audio differs from the source PCM frame count.')
                 if output_extent is not None and (pcm.rate, pcm.frames) != output_extent:
                     raise AudioError('Local audio worker failed: decoded FLAC differs from its declared frame count.')
                 result = {'path': target.name, 'bytes': os.fstat(output.fileno()).st_size,
