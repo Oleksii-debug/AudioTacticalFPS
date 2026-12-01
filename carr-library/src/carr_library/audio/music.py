@@ -1167,27 +1167,42 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     finally:
         assembled.unlink(missing_ok=True)
 
-def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
-                 gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
-    """Serialize writes to one cue while allowing independent cues to render."""
+@contextmanager
+def _audio_cue_lock(target):
+    """Use one stem lock for music and sound cues, including WAV aliases."""
     from filelock import FileLock, Timeout
-    target = _output(output)
-    # Both WAV extension spellings share the same stem-based work and receipts.
     lock_path = local_path(target.with_name(target.stem + '.wav.music.lock'), must_exist=False)
+    try:
+        info = regular_file(lock_path)
+    except FileNotFoundError:
+        pass
+    else:
+        # FileLock can truncate an existing path. Do not adopt user payloads
+        # or hardlinks as coordination files.
+        if info.st_nlink != 1 or info.st_size != 0:
+            raise FileExistsError(lock_path)
     lock = FileLock(lock_path)
     try:
         lock.acquire(timeout=0)
     except Timeout as exc:
         raise RuntimeError('This music cue is already rendering in another worker.') from exc
     try:
+        yield
+    finally:
+        lock.release()
+
+
+def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
+                 gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
+    """Serialize writes to one cue while allowing independent cues to render."""
+    target = _output(output)
+    with _audio_cue_lock(target):
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
                              max_output_bytes=max_output_bytes, description=description,
                              **_direction_options(direction))
-    finally:
-        lock.release()
 
 
 def generate_music(output, **kwargs):
@@ -1269,6 +1284,14 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled,
 
 
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
+    """Serialize WAV-last sound cue publication with the music renderer."""
+    target = _output(output)
+    with _audio_cue_lock(target):
+        return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
+                                       ffmpeg=ffmpeg, cancelled=cancelled)
+
+
+def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
     """Create one procedural PCM sound cue with its own source receipt."""
     from .ffmpeg import wav_info
     from .jobs import _json_bytes, file_identity, sha256_file
