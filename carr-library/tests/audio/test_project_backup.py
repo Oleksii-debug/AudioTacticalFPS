@@ -338,8 +338,8 @@ def test_real_process_crash_after_publication_leaves_one_complete_independent_sn
 import os, sys
 import carr_library.audio.backup as module
 publish = module.publish_noreplace
-def crash_after_move(source, destination):
-    publish(source, destination)
+def crash_after_move(source, destination, **kwargs):
+    publish(source, destination, **kwargs)
     os._exit(43)
 module.publish_noreplace = crash_after_move
 if sys.argv[1] == 'backup':
