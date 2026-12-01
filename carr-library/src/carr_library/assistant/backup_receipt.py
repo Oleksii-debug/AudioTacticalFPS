@@ -5,6 +5,7 @@ tree digest binds all files and directories, so resumed jobs cannot mistake an
 unchanged manifest for an unchanged database or retained original. No backup is
 executed, restored, or modified while a receipt is captured or checked.
 """
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
@@ -54,13 +55,27 @@ def _stamp(value):
             value.st_mtime_ns, value.st_ctime_ns)
 
 
+@contextmanager
+def _open_pinned(path, stamp):
+    """Admit the actual file descriptor before wrapping it, and always close it."""
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0))
+    fd = os.open(path, flags)
+    try:
+        if _stamp(os.fstat(fd)) != stamp:
+            raise ValueError('The backup tree changed during verification.')
+        # fdopen can reject a directory before taking ownership. The explicit
+        # finally owns the descriptor even if stream construction fails.
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            yield stream
+    finally:
+        os.close(fd)
+
+
 def _native_pin(path):
     """A bounded final read handle pin; Windows ChangeTime is not creation time."""
     before = _plain(path)
-    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-                 | getattr(os, 'O_NONBLOCK', 0))
-    fd = os.open(path, flags)
-    with os.fdopen(fd, 'rb') as stream:
+    with _open_pinned(path, _stamp(before)) as stream:
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('The backup tree changed during verification.')
         native = stream_change_time(stream)
@@ -74,10 +89,7 @@ def _native_pin(path):
 def _quiet_content(path, stamp, expected, native_pin):
     """Re-attest recorded bytes after the last external cancellation callback."""
     digest, remaining = sha256(), stamp[3]
-    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-                 | getattr(os, 'O_NONBLOCK', 0))
-    fd = os.open(path, flags)
-    with os.fdopen(fd, 'rb') as stream:
+    with _open_pinned(path, stamp) as stream:
         if (_stamp(os.fstat(stream.fileno())) != stamp
                 or stream_change_time(stream) != native_pin[-1]):
             raise ValueError('The backup tree changed during verification.')
@@ -218,10 +230,7 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
                 raise ValueError('The complete backup exceeds the approved file or byte budget.')
             digest = sha256()
             count = 0
-            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-                 | getattr(os, 'O_NONBLOCK', 0))
-            fd = os.open(child, flags)
-            with os.fdopen(fd, 'rb') as stream:
+            with _open_pinned(child, _stamp(before_file)) as stream:
                 if _stamp(os.fstat(stream.fileno())) != _stamp(before_file):
                     raise ValueError('A backup file changed during verification.')
                 native_before = stream_change_time(stream)
@@ -271,10 +280,7 @@ def capture_backup_receipt(directory, manifest_sha256, *, max_bytes, max_files,
             # Windows can retain a timestamp across rapid same-size writes.
             # A second bounded content check must therefore attest bytes too.
             digest, count = sha256(), 0
-            flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-                 | getattr(os, 'O_NONBLOCK', 0))
-            fd = os.open(path, flags)
-            with os.fdopen(fd, 'rb') as stream:
+            with _open_pinned(path, stamp) as stream:
                 if (_stamp(os.fstat(stream.fileno())) != stamp
                         or stream_change_time(stream) != native_pins[path][-1]):
                     raise ValueError('The backup tree changed during verification.')
