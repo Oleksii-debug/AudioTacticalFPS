@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `1ed003a1c393a73ea5478f189d618c1007bc471f`. Попередній інтеграційний кандидат: `999f2a4b21bdc2db83adc4f9f7f1f1243bfcb76d`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `5d6d44c1f6c00c44c18eb912ccd307cae84ddd8b`. Попередній інтеграційний кандидат: `b9541b38b6c31e9ac03047879bec807131765c22`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,7 +10,35 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
-## Поточний цикл — узгодження паралельних кандидатів, PCM та compressed listening copy
+
+## Поточний цикл — безпечне читання, голосові референси, запис і підписане оновлення
+
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; початковий кандидат #251 `b9541b38b6c31e9ac03047879bec807131765c22`; окрема гілка `resonance/res15-security-reader-recording-b9541b3`; складений source `5d6d44c1f6c00c44c18eb912ccd307cae84ddd8b`.
+Коміти: `1f0d595e85ddc0a344e81a5e6d8480a58b08cfe4` (5 donor PR), `7729067aa12fa688011c2c5586e16f8d22552415` (ручне узгодження #606), `5d6d44c1f6c00c44c18eb912ccd307cae84ddd8b` (незалежні тести).
+Звірено 1945 → 1960 non-tree записів, 23 змінених шляхів (15 нових), жодного видалення чи зміни поза carr-library. П'ять донорів застосовано строго як frozen-base delta; для всього дерева після композиції 1958 записів точний blob/mode/type PASS.
+
+| PR / exact donor | Доказ та межа |
+|---|---|
+| #591 / `69ec4887b30dd386d7d3281dab703e191abbff30` | 12 шляхів, точне успадкування strict offline installer, provider, trusted publication і signed renewal. SOURCE COMPOSED; донорські тести не повторено незалежно. |
+| #610 / `256138de4c4ebd5146f2d364c12527981fab2725` | 7 шляхів після #591, 4 з них перекривають попередні зміни. Retained binary snapshots, signed renewal exclusion, publication and transport. SOURCE COMPOSED; native Windows, actual TUF, release signature NOT_RUN. |
+| #593 / `ad759e42222c9c05cee5ac12cad53e46d766aac6` | 2 шляхи, nonblocking reading-state snapshot, exact bounded read, fd closure. 44/44 exact donor tests independently PASS on assembled module. |
+| #617 / `c515e6dbe097474e0d557f98e2b33bbae6284c1f` | 2 шляхи, reuse NativeLock for recording backup, directory identity and nonempty lock rejection. SOURCE COMPOSED; full recovery NOT_RUN. |
+| #618 / `d94f7baa33408162399f8994af1e7e6713ce404c` | 2 шляхи, exact zero PCM rejection in OmniVoice reference, retained identity and speech cancellation. SOURCE COMPOSED; real inference and acoustic qualification NOT_RUN. |
+| #606 / `13885c7af77ce0ae42e690582ade52cb370ede08` | Реальний перетин reading_state.py. Збережено bounded UTF-8/JSON guards, #593 snapshot and existing cancellation checkpoints, додано ASCII timestamp, cancellation propagation through _decode_bytes, _read and five mutations. 25/25 exact donor cases independently PASS. |
+
+### Незалежна перевірка читального стану (не повний маршрут документа/цитати)
+Linux Python 3.13.5, pytest 9.0.2, actual filelock 3.29.0, UCD 15.1.0, POSIX actual filesystem and subprocesses. Exact complete reading_state.py Git blob `ada140b39115589ba8dfb4dbea1aa3b0db8943e3`; prior exact blob `11c2600c844dac20951df1b088b3ea97389114e6`; direct dependencies writer_guard.py `2445a40f97cdb45bd590e64da415a18fae31ce54`, native_file_metadata.py `148a20112a70b0543d14782061c83a9426246a18`. Exact donor test blobs `27804dda29950a410def7bc863cd46b08b7e7eed` (44) and `25ed457173f4c5aa6862b773092a2b3806204c72` (25). New test `carr-library/tests/reader/test_res15_multiscript_state.py`, Git blob `93817e09745fc033e1a799628edc1014582a6029`.
+- Candidate `PYTHONPATH="$PWD" python -m pytest -q -p no:cacheprovider test_res02_state_cancel_timestamp.py test_res02_bookmark_open_race.py`: 69 PASS, exit 0.
+- Candidate `PYTHONPATH="$PWD" python -m pytest -q -p no:cacheprovider test_res15_multiscript_state.py`: 175 PASS, exit 0 (134 non-ASCII decimal serialization cases across 67 decimal alphabets and two fields, 17 invalid dates/types, 24 actual source/target sidecar transfer scenarios across labels and location kinds).
+- Exact prior module with cancellation donor + independent suite: 88 FAIL, 112 PASS, exit 1. Candidate same subset 200 PASS (25 + 175). Total unique candidate checks 244 PASS (44 + 25 + 175); no duplicate baseline/replay count.
+- Реальні файлові підміни FIFO/symlink/hardlink/replacement, нештатне закриття дескриптора, обмеження читання, скасування після знімка та першої позиції, Unicode names, збереження поточної позиції й історичної закладки, незмінність джерела, ідемпотентність імпорту. Не перевірено базу цитат, UI, native Windows or NVDA. Unicode decimal alphabets/labels НЕ розширюють мовний каталог TTS/ASR/OCR/translation/search.
+- Локальний пакет відтворення Linux: `/mnt/data/res15-reader-cancellation/`. Публікація окремого тесту у репозиторії підтверджена Git blob.
+- Прямий Git доступ повторно FAIL (DNS, exit 128). GitHub API read/write works. Full source checkout/suite and both full E2E paths NOT_RUN. Actual CI blocker: existing carr-audio/carr-windows PR filters exclude resonance/cloud-handoff; carr-v3-contracts push filter excludes resonance/*; current #251 has zero runs for prior head. Do not equate this with a green CI result. Source-only CI requires a dedicated reviewed trigger, without final application build/install.
+- Не перезаписувати ще не узгоджені #565 native_runtime.py, #557 media_worker.py, #562 voiceworkshop_review.py, #611 supplied_asr_v43_bridge.py, #608 clip_consolidation.py and tests, #614 assistant/production.py. Після #618 окремо звірити #615.
+- Acceptance rows 1, 2, 15, 17 updated by this evidence; all release verdicts OPEN. MP3 FFmpeg 7.1.5 prior FAIL remains at its own SHA, pinned Windows qualification NOT_RUN. Full 135 language qualification, source→citation, scenario→voices→scene→export→restore, real engines, native accessibility, signatures/rollback all NOT_RUN/OPEN.
+
+
+## Попередній цикл — узгодження паралельних кандидатів, PCM та compressed listening copy
 
 Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; початковий інтеграційний HEAD `999f2a4b21bdc2db83adc4f9f7f1f1243bfcb76d`. Складений source `1ed003a1c393a73ea5478f189d618c1007bc471f`. Окремий кандидат: `resonance/res15-parallel-convergence-999f2a4`. 3 source commits: `f0912fd129ac330dc4172c245c8a91e0bf42fea3`, `247d9295cac44c7feb5e92dbbf8f8fd710692462`, `1ed003a1c393a73ea5478f189d618c1007bc471f`.
 
