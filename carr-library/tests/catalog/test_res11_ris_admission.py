@@ -37,12 +37,18 @@ def test_links_are_rejected(tmp_path, kind):
         ris_apply.read_ris_file(link if kind == 'leaf' else link / path.name)
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='Windows-invalid names created only on POSIX')
 @pytest.mark.parametrize('name', ['NUL.ris', 'COM1.ris', 'reference:stream.ris', 'bad?.ris'])
-def test_nonportable_device_or_stream_name(tmp_path, name):
+def test_nonportable_device_or_stream_name(tmp_path, name, monkeypatch):
     path = tmp_path / name
-    path.write_bytes(DATA)
-    with pytest.raises(ValueError):
+    # POSIX can store these names; Windows must never attempt to create a
+    # device/stream fixture. Both platforms must reject before touching it.
+    if os.name != 'nt':
+        path.write_bytes(DATA)
+    def forbidden(*args, **kwargs):
+        pytest.fail('A nonportable filename reached filesystem admission')
+    monkeypatch.setattr(Path, 'lstat', forbidden)
+    monkeypatch.setattr(os, 'open', forbidden)
+    with pytest.raises(ValueError, match='Windows devices or alternate streams'):
         ris_apply.read_ris_file(path)
 
 
@@ -64,7 +70,6 @@ def test_budget_refusal_before_open(tmp_path, monkeypatch):
     assert not opened
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX atomic replacement fixture')
 def test_replacement_between_admission_and_open(tmp_path, monkeypatch):
     path = tmp_path / 'source.ris'
     replacement = tmp_path / 'replacement.ris'
