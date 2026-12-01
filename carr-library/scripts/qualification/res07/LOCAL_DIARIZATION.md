@@ -22,6 +22,17 @@ not a native-code or filesystem sandbox. Direct Python calls do not install the
 CLI audit hook. The gated official configuration/weights have not been obtained
 or executed for this candidate; unsupported configurations fail closed.
 
+Each invocation streams only the five manifest-bound assets into a private
+per-run model directory, verifies their digests while copying, and passes
+that directory to the pipeline. The snapshot is checked again after inference;
+the supplied pack is still rechecked before RTTM publication. Allow temporary
+local disk space for another copy of the pack plus the runtime cache. Staging
+failure or cancellation prevents inference/publication and normally removes
+its private temporary directory. An abrupt process/OS termination may leave
+private staging on disk; use a restricted temporary location and review stale
+staging before deletion. These checks do not protect against privileged or
+same-account code modifying the private staging area during model loading.
+
 Review the pack and record a manifest with the following exact schema (replace
 all placeholders with independently verified lowercase hexadecimal values):
 
