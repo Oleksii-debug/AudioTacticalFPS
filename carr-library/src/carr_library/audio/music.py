@@ -6,6 +6,7 @@ Long scores are disk-backed, hash-checked chunks, never a full in-memory wave.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import hashlib
 import json
