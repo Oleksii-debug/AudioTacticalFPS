@@ -73,14 +73,14 @@ def selected_paths(paths, recursive, check=lambda: None):
 def _child_name(value):
     return (isinstance(value, str) and 0 < len(value) <= 1024 and value not in ('.', '..')
             and not any(c in value for c in ('/', '\\', '\x00', ':'))
-            and not any(ord(c) < 32 for c in value))
+            and not any(ord(c) < 32 for c in value) and base._utf8_path(value))
 
 
 def _position_name(value):
     # A rejected basename may contain a colon, backslash or control character
     # on POSIX. This value is compared lexically, never joined to a path.
     return (isinstance(value, str) and 0 < len(value) <= 1024
-            and '/' not in value and '\x00' not in value)
+            and '/' not in value and '\x00' not in value and base._utf8_path(value))
 
 
 def validate_cursor(value, *, root_count=None, binding=None):
@@ -159,6 +159,8 @@ def _names(path, after, maximum, expected, check):
         with os.scandir(path) as entries:
             for entry in entries:
                 check()
+                if not base._utf8_path(entry.name):
+                    raise ValueError('A source folder contains a filename that cannot be represented in UTF-8. Rename it or select files directly.')
                 if after is None or base._key(entry.name) > base._key(after):
                     yield entry.name
     names = heapq.nsmallest(maximum, candidates(), key=base._key)
