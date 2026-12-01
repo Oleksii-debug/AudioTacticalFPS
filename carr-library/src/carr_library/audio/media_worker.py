@@ -198,6 +198,9 @@ def encoding_options(preset):
             options += ['-metadata', name + '=' + getattr(preset, name)]
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
+    if preset.format == 'aiff' and any((preset.title, preset.artist, preset.album)):
+        # AIFF native chunks do not retain all three reviewed tags.
+        options += ['-write_id3v2', '1']
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
     return options + ['-f', muxer]
 
