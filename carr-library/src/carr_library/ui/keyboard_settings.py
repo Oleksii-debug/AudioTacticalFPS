@@ -160,10 +160,16 @@ class KeyboardManager:
             self.load_notice = ''
 
     def _top_index(self, wanted):
-        menu_bar = self.frame.GetMenuBar()
-        for index in range(menu_bar.GetMenuCount()):
-            if any(item.GetId() == wanted.GetId() for item in _menu_items(menu_bar.GetMenu(index))):
-                return index
+        try:
+            menu_bar = self.frame.GetMenuBar()
+            identifier = wanted.GetId()
+            matches = [(index, item) for index in range(menu_bar.GetMenuCount())
+                       for item in _menu_items(menu_bar.GetMenu(index))
+                       if item.GetId() == identifier] if menu_bar is not None else []
+            if len(matches) == 1 and matches[0][1] == wanted:
+                return matches[0][0]
+        except RuntimeError as exc:
+            raise ValueError('The command is not attached to the current menu bar.') from exc
         raise ValueError('The command is not attached to the current menu bar.')
 
     def _discover(self):
@@ -293,10 +299,16 @@ class KeyboardManager:
         return binding is not None and native_menu_item_available(self.frame, binding.item)
 
     def invoke(self, command_id):
-        if not self.available(command_id):
+        binding = self.bindings.get(command_id)
+        if (binding is None or not self.available(command_id)
+                or self.bindings.get(command_id) is not binding):
+            return False
+        try:
+            identifier = binding.item.GetId()
+        except RuntimeError:
             return False
         import wx
-        event = wx.CommandEvent(wx.EVT_MENU.typeId, self.bindings[command_id].item.GetId())
+        event = wx.CommandEvent(wx.EVT_MENU.typeId, identifier)
         event.SetEventObject(self.frame)
         return bool(self.frame.GetEventHandler().ProcessEvent(event))
 
@@ -323,6 +335,12 @@ class KeyboardManager:
             tr('Original source text stays read-only. Put your commentary in Evidence and Notes.'),
             tr('Reading or bookmarks do not approve quotations. Unknown printed pagination remains unknown.')))
         return '\n'.join(lines)
+
+
+def _selection_index(control, count):
+    """Native NOT_FOUND and unexpected indices never select a different row."""
+    index = control.GetSelection()
+    return index if type(index) is int and 0 <= index < count else None
 
 
 class KeyboardSettingsDialog:
@@ -393,9 +411,16 @@ class KeyboardSettingsDialog:
         self.status.SetFocus()
 
     def rebuild(self, event=None, *, selected=None):
-        if selected is None and 0 <= self.commands.GetSelection() < len(self.rows):
-            selected = self.rows[self.commands.GetSelection()].command_id
-        context = self.contexts[self.context.GetSelection()]
+        index = _selection_index(self.commands, len(self.rows))
+        if selected is None and index is not None:
+            selected = self.rows[index].command_id
+        context_index = _selection_index(self.context, len(self.contexts))
+        if context_index is None:
+            self.rows = []
+            self.commands.Set([])
+            self.selected()
+            return
+        context = self.contexts[context_index]
         needle = self.search.GetValue().strip().casefold()
         self.rows = [command for command in self.manager.registry.commands(context)
                      if matches_command(self.language, command,
@@ -409,8 +434,8 @@ class KeyboardSettingsDialog:
         self.selected()
 
     def _selected(self):
-        index = self.commands.GetSelection()
-        if not 0 <= index < len(self.rows):
+        index = _selection_index(self.commands, len(self.rows))
+        if index is None:
             raise ValueError(self.tr('Choose a command first.'))
         return self.rows[index]
 
@@ -500,7 +525,9 @@ class KeyboardSettingsDialog:
             self._message('The active library folder changed. Close and reopen keyboard settings.')
             return
         try:
-            if self.rows and self.commands.GetSelection() >= 0:
+            if _selection_index(self.context, len(self.contexts)) is None:
+                raise ValueError(self.tr('Choose a command context.'))
+            if self.rows:
                 command = self._selected()
                 proposed = dict(self.draft)
                 proposed[command.command_id] = self.shortcut.GetValue()
