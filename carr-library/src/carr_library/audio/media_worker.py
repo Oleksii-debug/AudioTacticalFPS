@@ -209,6 +209,9 @@ def encoding_options(preset):
             options += ['-metadata', name + '=' + getattr(preset, name)]
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
+    if preset.format == 'aiff' and any((preset.title, preset.artist, preset.album)):
+        # AIFF native chunks do not retain all three reviewed tags.
+        options += ['-write_id3v2', '1']
     if preset.format == 'aac' and any((preset.title, preset.artist, preset.album)):
         # Raw ADTS has no ordinary container tags; FFmpeg writes ID3v2 explicitly.
         options += ['-write_id3v2', '1']

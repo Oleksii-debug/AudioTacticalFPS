@@ -395,7 +395,7 @@ class PCMPlayer:
         self._command("seek", self._frame(seconds, status.sample_rate, self._range_end))
 
     def stop(self, *, timeout=3):
-        if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 30:
+        if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError("Use a positive playback cleanup timeout of at most 30 seconds.")
         thread = self._thread
         if thread is not None and thread.is_alive():
