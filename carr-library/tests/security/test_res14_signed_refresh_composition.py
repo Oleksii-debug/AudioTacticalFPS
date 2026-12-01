@@ -185,3 +185,43 @@ def test_failed_refresh_publication_recovers_exact_signed_state(client, monkeypa
         assert reopen().current().sequence == 2 and store.current_path.read_bytes() == signed[0]
         assert not store.pending_path.exists()
     assert all(reopen().status().permits(action) for action in PROTECTED)
+
+
+@pytest.mark.parametrize('kind', ['success', 'review', 'backoff'])
+def test_two_clients_share_signed_renewal_gate(client, kind):
+    import threading
+    reopen, sign, anchor, old, now, _ = client
+    entered, finish = threading.Event(), threading.Event()
+    def respond(request):
+        entered.set()
+        assert finish.wait(3)
+        if kind == 'backoff':
+            raise OSError('synthetic offline')
+        return sign(request.after_sequence + 1, request_nonce=request.nonce,
+                    terms_sha256='b' * 64 if kind == 'review' else TERMS)
+    first_authority = Authority(respond)
+    second_authority = Authority(lambda req: sign(req.after_sequence + 1, request_nonce=req.nonce))
+    first = RefreshWorker(reopen(), first_authority, REFERENCE, profile_id='test',
+                          clock=lambda: now[0], jitter=lambda: .5)
+    second = RefreshWorker(reopen(), second_authority, REFERENCE, profile_id='test',
+                           clock=lambda: now[0], jitter=lambda: .5)
+    assert first.tick(manual=True)
+    try:
+        assert entered.wait(3)
+        assert not second.tick(manual=True)
+        assert not second_authority.requests
+    finally:
+        finish.set()
+        first._thread.join(3)
+        if second._thread is not None:
+            second._thread.join(3)
+    assert not first.running and not second.running
+    expected = 2 if kind == 'success' else 1
+    assert anchor.load().sequence == reopen().current().sequence == expected
+    if kind != 'success':
+        assert reopen().current_path.read_bytes() == old
+    assert not second.tick(manual=kind == 'review')
+    assert not second_authority.requests
+    assert all(reopen().status().permits(action) for action in PROTECTED)
+    first.close()
+    second.close()
