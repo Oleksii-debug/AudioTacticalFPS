@@ -880,7 +880,7 @@ class LibraryApp:
             return checked_assets[key], mime, size
         # Existing retention resolution checks regular-file/link rules, the
         # 64 MiB size bound, and the complete original-byte SHA256.
-        path = (self.assets.resolve(identity.asset_sha256) if profile is None else
+        path = (self.assets.resolve(identity.asset_sha256, cancelled=cancelled) if profile is None else
                 self.assets.resolve(identity.asset_sha256, profile=profile, cancelled=cancelled))
         if path.suffix != SUFFIXES[mime] or path.stat().st_size != size:
             raise ValueError('The original source differs from its catalog manifest.')

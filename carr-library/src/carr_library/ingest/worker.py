@@ -91,6 +91,18 @@ def load_request(root, request_id):
     return record
 
 
+def _discard_owned_stage(path, owner):
+    """Clean up only the inode acquired by this private sidecar writer."""
+    if owner is None:
+        return
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    if (info.st_dev, info.st_ino) == owner:
+        path.unlink(missing_ok=True)
+
+
 def _store(root, request_id, record, *, create=False):
     path = _path(root, request_id)
     raw = (canonical(record) + '\n').encode('utf-8')
@@ -99,21 +111,23 @@ def _store(root, request_id, record, *, create=False):
     if create and os.path.lexists(path):
         raise FileExistsError('Import request identity already exists.')
     temporary = path.with_name(request_id + '-' + uuid4().hex + '.tmp')
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    owner = None
     try:
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(stream.fileno())
+            owner = (info.st_dev, info.st_ino)
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        if os.name != 'nt':
-            directory = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+        from ..audio.jobs import publish_noreplace, _sync_directory
+        if create:
+            publish_noreplace(temporary, path)
+        else:
+            os.replace(temporary, path)
+            _sync_directory(path.parent)
     finally:
-        temporary.unlink(missing_ok=True)
+        _discard_owned_stage(temporary, owner)
 
 
 def record_progress(root, request_id, **changes):
@@ -454,9 +468,12 @@ def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
                 or sha256(row['payload'].encode('utf-8')).hexdigest() != row['digest']):
             raise ValueError('Import review checkpoint integrity failed.')
         record = json.loads(row['payload'])
-        if (canonical(record) != row['payload'] or record.get('status') != 'review_required'
-                or record.get('physical_index') != row['ordinal']
-                or record.get('provenance', {}).get('asset_sha256') != job['asset']
+        if (not isinstance(record, dict) or canonical(record) != row['payload']
+                or record.get('status') != 'review_required'
+                or type(record.get('physical_index')) is not int
+                or record['physical_index'] != row['ordinal']
+                or not isinstance(record.get('provenance'), dict)
+                or record['provenance'].get('asset_sha256') != job['asset']
                 or request.get('asset_sha256') != job['asset']
                 or not isinstance(record.get('raw_text'), str) or not record['raw_text'].strip()):
             raise ValueError('No intact extracted PDF text is available for review.')
@@ -468,8 +485,15 @@ def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
             renderer, fingerprint = isolated_render_file_fingerprint(path, row['ordinal'], profile,
                                                                     expected_digest=job['asset'], cancelled=cancelled)
         else:
-            data = RetainedAssets(Path(root) / 'originals').resolve(job['asset']).read_bytes()
-            renderer, fingerprint = isolated_render_fingerprint(data, row['ordinal'], cancelled=cancelled)
+            from ..catalog.intake import snapshot
+            originals = Path(root) / 'originals'
+            path = RetainedAssets(originals).resolve(job['asset'], cancelled=cancelled)
+            check_cancelled(cancelled)
+            original = snapshot(originals, path.name)
+            if original.digest != job['asset'] or original.mime != 'application/pdf':
+                raise ValueError('The retained PDF changed before review rendering.')
+            check_cancelled(cancelled)
+            renderer, fingerprint = isolated_render_fingerprint(original.data, row['ordinal'], cancelled=cancelled)
         check_cancelled(cancelled)
         binding = dict(request_id=request_id, workspace=workspace, job=job['id'], edition=job['edition'],
                        asset_sha256=job['asset'], physical=row['ordinal'],
@@ -509,16 +533,22 @@ def confirm_review(root, workspace, request_id, reviewer, *, confirmed, expected
             raise ValueError('Import review records exceed the supported limit.')
         path = _review_path(root, request_id)
         temporary = path.with_name(uuid4().hex + '.tmp')
+        stream = temporary.open('xb')
+        owner = None
         try:
-            with temporary.open('xb') as stream:
+            with stream:
+                info = os.fstat(stream.fileno())
+                owner = (info.st_dev, info.st_ino)
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
             from .streamed_text import check_cancelled
             check_cancelled(cancelled)
             os.replace(temporary, path)
+            from ..audio.jobs import _sync_directory
+            _sync_directory(path.parent)
         finally:
-            temporary.unlink(missing_ok=True)
+            _discard_owned_stage(temporary, owner)
         return dict(request_id=request_id, physical=current['physical'], state='reviewed',
                     checksum=current['checksum'])
 
