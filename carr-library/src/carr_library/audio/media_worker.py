@@ -202,6 +202,49 @@ def encoding_options(preset):
     return options + ['-f', muxer]
 
 
+def check_ogg_extent(stream, *, cancelled):
+    """Check physical Ogg pages and logical end markers without decoding.
+
+    This is a structural completeness check, not a CRC or audio-quality
+    guarantee. Support chained and multiplexed logical streams.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
+    active = {}
+    saw_page = False
+    try:
+        stream.seek(0)
+        total = os.fstat(stream.fileno()).st_size
+        while stream.tell() < total:
+            check(cancelled)
+            head = stream.read(27)
+            if len(head) != 27 or head[:5] != b'OggS\x00' or head[5] & ~7:
+                raise AudioError(error)
+            flags = head[5]
+            serial = int.from_bytes(head[14:18], 'little')
+            sequence = int.from_bytes(head[18:22], 'little')
+            lacing = stream.read(head[26])
+            if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
+                raise AudioError(error)
+            if flags & 2:
+                if serial in active or sequence != 0 or len(active) >= 64:
+                    raise AudioError(error)
+                active[serial] = 0
+            if serial not in active or active[serial] != sequence:
+                raise AudioError(error)
+            if flags & 4:
+                del active[serial]
+            else:
+                active[serial] = (sequence + 1) & 0xffffffff
+            stream.seek(sum(lacing), os.SEEK_CUR)
+            saw_page = True
+        check(cancelled)
+        if not saw_page or active:
+            raise AudioError(error)
+    finally:
+        stream.seek(position)
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -224,6 +267,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
+            if row['container'] == 'ogg':
+                check_ogg_extent(incoming, cancelled=cancelled)
             common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
             command = [*common, *input_options(row['container']), '-i', source,
@@ -236,6 +281,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
+                if OUTPUT_CONTAINERS[preset.format] == 'ogg':
+                    check_ogg_extent(output, cancelled=cancelled)
                 container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget)
                 if (video or len(streams) != 1 or container != OUTPUT_CONTAINERS[preset.format]
                         or streams[0].sample_rate != preset.sample_rate or streams[0].channels != preset.channels):
