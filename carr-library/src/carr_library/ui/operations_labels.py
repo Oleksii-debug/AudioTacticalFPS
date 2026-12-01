@@ -43,6 +43,19 @@ _UK = {
     'Enter a bounded list of GPU IDs and MiB allowances.': 'Введіть список ідентифікаторів GPU та лімітів у МіБ у допустимих межах.',
     'Use one GPU per line, for example cuda:0=4096, with memory in MiB.': 'Вкажіть по одному GPU на рядок, наприклад cuda:0=4096, з пам’яттю в МіБ.',
     'Use the previously validated resource policy.': 'Використайте попередньо перевірені ліміти ресурсів.',
+    'CPU slots must be an integer between 1 and 65536.': 'Кількість слотів CPU має бути цілим числом від 1 до 65536.',
+    'Declared memory capacity must be an integer between 0 and 9223372036854775807.': 'Заявлений обсяг пам’яті має бути цілим числом від 0 до 9223372036854775807 байтів.',
+    'Declared disk capacity must be an integer between 0 and 9223372036854775807.': 'Заявлений обсяг дискового простору має бути цілим числом від 0 до 9223372036854775807 байтів.',
+    'Free disk reserve must be an integer between 0 and 9223372036854775807.': 'Резерв вільного місця на диску має бути цілим числом від 0 до 9223372036854775807 байтів.',
+    'Active reservation limit must be an integer between 1 and 4096.': 'Ліміт активних резервувань має бути цілим числом від 1 до 4096.',
+    'GPU capacities must be a bounded sequence of device/byte pairs.': 'Список лімітів GPU має містити не більше 64 пар «пристрій — кількість байтів».',
+    'A GPU capacity needs its exact device ID and declared memory bytes.': 'Для ліміту GPU потрібні точний ідентифікатор пристрою й обсяг пам’яті в байтах.',
+    'Invalid GPU device; use a stable non-secret operation/device identifier.': 'Некоректний ідентифікатор GPU; використовуйте стабільний несекретний ідентифікатор пристрою.',
+    'GPU device identifiers must be distinct and lowercase.': 'Ідентифікатори GPU мають бути унікальними й записаними малими літерами.',
+    'Declared GPU memory capacity must be an integer between 1 and 9223372036854775807.': 'Заявлений обсяг пам’яті GPU має бути цілим числом від 1 до 9223372036854775807 байтів.',
+    'Unsupported resource limit fields.': 'Непідтримувані поля лімітів ресурсів.',
+    'Use a validated local resource policy.': 'Використовуйте перевірені локальні ліміти ресурсів.',
+    'The owning workflow did not confirm the control request.': 'Процес завдання не підтвердив приймання запиту керування.',
 }
 
 _COUNTS = re.compile(r'(Resource allowances saved\. )?([0-9]+) saved operations; ([0-9]+) live reservations\. Completion is a journal observation\. Verify results and resume in the original workflow\.')
@@ -53,6 +66,10 @@ def task_text(language, text):
         return text
     if text in _UK:
         return _UK[text]
+    # Reuse the same captions for the main frame's canonical job titles.
+    if text in ('Loading tasks and allowances', 'Saving local resource allowances',
+                'Requesting pause', 'Requesting cancel'):
+        return _UK[text + '…'][:-1]
     match = _COUNTS.fullmatch(text)
     if match:
         saved, operations, reservations = match.groups()
