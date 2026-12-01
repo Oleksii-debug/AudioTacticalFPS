@@ -54,6 +54,9 @@ jobs:
       - name: Test production bridge text and segment authority
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_transcript_consistency.py tests/test_res07_worker_metadata.py tests/test_res07_grouped_text_memory.py tests/test_res07_bridge_run.py tests/test_res07_bridge_integrity.py
+      - name: Verify diarization snapshot, RTTM authority and Python audit boundary
+        run: |
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_res07_diarization_preflight.py scripts/qualification/res07/test_run_local_diarization.py scripts/qualification/res07/test_model_snapshot.py scripts/qualification/res07/test_local_diarization_scoring.py scripts/qualification/res07/test_rttm_observation.py
       - name: Prepare independent Linux test decoder (not the product runtime)
         if: runner.os == 'Linux'
         run: |

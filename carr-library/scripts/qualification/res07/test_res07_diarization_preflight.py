@@ -1,5 +1,6 @@
 """Synthetic regression evidence: never load an unverified staged checkpoint."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 
@@ -96,5 +97,8 @@ def test_live_local_name_lookup_denied(expression):
     source = ('import socket, sys\nfrom run_local_diarization import _deny_egress\n'
               'sys.addaudithook(_deny_egress)\ntry:\n    ' + expression +
               '\nexcept PermissionError:\n    sys.exit(0)\nsys.exit(1)\n')
-    result = subprocess.run([sys.executable, '-B', '-c', source], capture_output=True, timeout=10)
+    script_dir = Path(runner.__file__).resolve().parent
+    src_dir = script_dir.parents[2] / 'src'
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, (script_dir, src_dir))))
+    result = subprocess.run([sys.executable, '-B', '-c', source], capture_output=True, timeout=10, env=env)
     assert result.returncode == 0, result.stderr.decode(errors='replace')
