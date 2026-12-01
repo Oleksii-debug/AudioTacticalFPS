@@ -318,20 +318,34 @@ class MediaConversionService:
 
     def run(self, job_id, *, cancelled=lambda: False, progress=None):
         job = self._job(job_id)
+        before = regular(job, directory=True)
+        job_identity = (before.st_dev, before.st_ino)
+
+        def current_job():
+            self._current()
+            info = regular(job, directory=True)
+            if (info.st_dev, info.st_ino) != job_identity:
+                raise ValueError('The selected media job directory has changed; reopen the tool.')
+
         with project_lock(job):
+            current_job()
             definition = read_definition(job)
             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
             allowance = ConversionAllowance.from_dict(definition['allowance'])
+            current_job()
             if not optional_present(job / 'results'):
                 (job / 'results').mkdir()
                 _sync_directory(job)
             regular(job / 'results', directory=True)
             run_id, requested = uuid4().hex, [None]
             count = state['completed']
+            current_job()
             self._save(job, definition, 'running', count, run_id, 'Waiting for shared resources')
             def stopped():
-                self._current()
-                if cancelled():
+                current_job()
+                stop = cancelled()
+                current_job()
+                if stop:
                     requested[0] = 'cancel'
                     return True
                 if optional_present(job / 'control.json'):
@@ -339,6 +353,7 @@ class MediaConversionService:
                     if control['run_id'] == run_id:
                         requested[0] = control['action']
                         return True
+                current_job()
                 return False
             try:
                 # Previously published outputs already occupy disk. Verify their
@@ -389,10 +404,27 @@ class MediaConversionService:
                         budget = AudioBudget(timeout=allowance.timeout_seconds,
                             max_output_bytes=allowance.disk_bytes - used, threads=allowance.threads,
                             max_log_bytes=1024**2, max_alloc_bytes=64 * 1024**2, max_staging_files=4)
+                        media_worker.check(check)
+                        current_job()
                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
+                        stage_info = regular(stage, directory=True)
+                        stage_identity = (stage_info.st_dev, stage_info.st_ino)
+
+                        def current_stage():
+                            current_job()
+                            info = regular(stage, directory=True)
+                            if (info.st_dev, info.st_ino) != stage_identity:
+                                raise ValueError('The active media stage directory has changed; unfinished files are retained.')
+
+                        def stage_check():
+                            stop = check()
+                            current_stage()
+                            return stop
+
                         try:
                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
-                                cancelled=check, budget=budget)
+                                cancelled=stage_check, budget=budget)
+                            current_stage()
                             receipt = validate_receipt(dict(schema='carr-media-output/1', job=job_id,
                                 definition_sha256=digest(definition), index=row['index'],
                                 source={name: row[name] for name in ('name', 'bytes', 'sha256')},
@@ -401,23 +433,32 @@ class MediaConversionService:
                             if receipt['output']['bytes'] >= allowance.disk_bytes - used:
                                 raise ValueError('The verified output exceeds the remaining job disk allowance.')
                             atomic_json(stage / 'receipt.json', receipt)
-                            _hash(stage / output['path'], output, check)
-                            media_worker.check(check)
+                            _hash(stage / output['path'], output, stage_check)
+                            media_worker.check(stage_check)
                             if _retained_work_bytes(job, cancelled=check, active=stage) != retained_work:
                                 raise ValueError('Unfinished media stages changed during conversion.')
-                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=check)
+                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=stage_check)
+                            current_job()
                             count += 1
                             used += output['bytes']
                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
                         finally:
+                            # Never remove a path now owned by a different job or stage.
+                            current_job()
                             if optional_present(stage):
+                                current_stage()
                                 shutil.rmtree(stage)
                     # A stop arriving after the last publication cannot erase
                     # or falsely report failure for the completed batch.
+                    current_job()
                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
+                    current_job()
                     return dict(id=job_id, status='complete', completed=count, total=count)
             except (Exception, KeyboardInterrupt, SystemExit) as error:
+                # If the namespace was replaced, the old checkpoint belongs
+                # to its original directory. Do not write into its replacement.
+                current_job()
                 cancelled_run = requested[0] is not None or isinstance(error, (InterruptedError, AudioCancelled, RenderCancelled))
                 status = ('paused' if requested[0] == 'pause' else 'cancelled') if cancelled_run else 'failed'
                 self._save(job, definition, status, count, run_id,

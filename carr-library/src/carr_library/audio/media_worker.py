@@ -353,7 +353,7 @@ def verify_flac_extent(common, source, stream_index, extent, *, cancelled, budge
 
 
 def check_ogg_extent(stream, *, cancelled):
-    """Check Ogg page bounds, CRC and logical end markers without decoding.
+    """Check Ogg page bounds, CRC, packet continuity and logical end markers without decoding.
 
     This is a structural integrity check, not an audio-quality
     guarantee. Support chained and multiplexed logical streams.
@@ -384,13 +384,22 @@ def check_ogg_extent(stream, *, cancelled):
             if flags & 2:
                 if serial in active or sequence != 0 or len(active) >= 64:
                     raise AudioError(error)
-                active[serial] = 0
-            if serial not in active or active[serial] != sequence:
+                active[serial] = (0, False)
+            if serial not in active or active[serial][0] != sequence:
                 raise AudioError(error)
+            pending = active[serial][1]
+            # A 255 lacing value requires another segment, even if the
+            # terminating segment has zero bytes (RFC 3533). Track this per
+            # logical stream, including pages interleaved with other streams.
+            if bool(flags & 1) != (pending and bool(lacing)):
+                raise AudioError(error + ' Ogg packet continuation mismatch.')
+            pending = (lacing[-1] == 255) if lacing else pending
             if flags & 4:
+                if pending:
+                    raise AudioError(error + ' Ogg packet incomplete at end of stream.')
                 del active[serial]
             else:
-                active[serial] = (sequence + 1) & 0xffffffff
+                active[serial] = ((sequence + 1) & 0xffffffff, pending)
             payload = stream.read(sum(lacing))
             if len(payload) != sum(lacing):
                 raise AudioError(error)
