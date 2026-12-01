@@ -1,0 +1,48 @@
+name: RES12 integrated source qualification
+on:
+  push:
+    branches:
+      - resonance/res12-convergence-ci-30affac
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        group: [storage, ingest, studio]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 30affac5538f64ff625315d47296e0636e2ce7a9
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install only declared source test dependencies
+        run: |
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['test']])"
+      - name: Run integrated source tests
+        run: |
+          git rev-parse HEAD
+          case "${{ matrix.group }}" in
+            storage) python -m pytest -ra -q tests/storage tests/sync tests/operations tests/test_res12_resource_boundaries.py --junitxml=res12-integrated.xml ;;
+            ingest) python -m pytest -ra -q tests/ingest tests/e2e/test_import_worker_publication.py tests/e2e/test_pdf_review_cancellation.py --junitxml=res12-integrated.xml ;;
+            studio) python -m pytest -ra -q tests/assistant/test_backup_receipt.py tests/assistant/test_backup_receipt_open.py tests/assistant/test_canonical_backup.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res09_snapshot_cancel.py tests/assistant/test_res09_resume_admission.py tests/assistant/test_res09_resume_catalog.py tests/assistant/test_translation_structure.py tests/audio/test_audio_backup.py tests/audio/test_input_asset_backup.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_snapshot_restore_route.py tests/audio/test_res12_chunk_admission.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_publication_fsync.py tests/ui/test_save_all.py tests/ui/test_res12_save_admission.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_evidence_draft_recovery.py tests/ui/test_backup_capacity.py tests/ui/test_operations_dialog.py --junitxml=res12-integrated.xml ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-integrated-${{ matrix.os }}-${{ matrix.group }}
+          path: carr-library/res12-integrated.xml
