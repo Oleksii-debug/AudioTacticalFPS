@@ -220,8 +220,10 @@ class LocalProduction:
             plan = parser(arguments['text'], title=arguments.get('title', 'Assistant narration'),
                           voice=voice, language=language)
         _cancelled(cancelled)
-        overrides = {'disk_budget_bytes': min(plan.disk_budget_bytes, max_bytes)
-                     if 'script' in arguments else max_bytes}
+        # The reviewed scope is a ceiling, not permission to enlarge the
+        # project budget selected by the parser or the typed plan. Text and
+        # structured inputs must preserve the same resource contract.
+        overrides = {'disk_budget_bytes': min(plan.disk_budget_bytes, max_bytes)}
         if 'format' in arguments:
             overrides['output_format'] = arguments['format']
         if 'stems' in arguments:
