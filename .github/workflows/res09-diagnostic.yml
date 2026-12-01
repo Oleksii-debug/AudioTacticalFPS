@@ -118,10 +118,30 @@ jobs:
             sleep 1
           done
           test -s "$EVIDENCE/live-languages.json"
+          # Independent short engine smoke before the existing application path.
+          "$STAGE/client/bin/python" - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          evidence = Path(os.environ['EVIDENCE'])
+          cases = [('en', 'uk', 'Olena read 17 books in Kyiv.'),
+                   ('uk', 'en', 'Олена прочитала 17 книжок у Києві.')]
+          results = []
+          for src, dst, text in cases:
+              data = json.dumps(dict(q=text, source=src, target=dst, format='text')).encode()
+              req = urllib.request.Request('http://127.0.0.1:5000/translate', data=data,
+                  headers={'Content-Type': 'application/json'}, method='POST')
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = json.load(response)
+                  assert response.status == 200 and isinstance(result.get('translatedText'), str)
+              assert result['translatedText'].strip() and result['translatedText'] != text
+              results.append(dict(source=src, target=dst, original=text, response=result))
+          (evidence / 'engine-smoke.json').write_text(json.dumps(results, ensure_ascii=False, indent=2))
+          print('Two explicit real loopback engine smoke translations completed.')
+          PY
           "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label argos-en-uk-1.4_uk-en-1.9 --output "$EVIDENCE/probe" --allow-loopback --quality-review
           SH
           # Namespace setup uses root; server and client run as ordinary runner user, empty environment.
-          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" XDG_DATA_HOME="$2/data" XDG_CONFIG_HOME="$2/config" XDG_CACHE_HOME="$2/cache" ARGOS_PACKAGES_DIR="$2/packages" ARGOS_MODEL_PROVIDER=OPENNMT ARGOS_DEVICE_TYPE=cpu PYTHONPATH="$3/src" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$user" "$stage" "$PWD" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
+          sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" XDG_DATA_HOME="$2/data" XDG_CONFIG_HOME="$2/config" XDG_CACHE_HOME="$2/cache" ARGOS_PACKAGES_DIR="$2/packages" ARGOS_MODEL_PROVIDER=OPENNMT ARGOS_DEVICE_TYPE=cpu PYTHONPATH="$3/src:$3" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$user" "$stage" "$PWD" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
           enroot=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["en-uk"])' "$stage/roots.json")
           ukroot=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["uk-en"])' "$stage/roots.json")
           python scripts/res09_argos_installed_evidence.py --en-uk "$stage/en-uk.argosmodel" --uk-en "$stage/uk-en.argosmodel" --en-uk-installed "$enroot" --uk-en-installed "$ukroot" --en-uk-sha256 037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3 --uk-en-sha256 374fd797fd403875c241d018398c77f239b092c6ba5ed7488320838fa1532850 > "$evidence/installed-after.json"
