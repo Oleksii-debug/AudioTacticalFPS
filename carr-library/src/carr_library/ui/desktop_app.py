@@ -648,8 +648,15 @@ class DesktopFrame(WorkspaceFrame):
                     'English menus are active for this session.')
 
     def ocr_language_models(self, event):
-        if self.working:
-            self.report('Wait for the current operation or cancel it before changing OCR models.')
+        if getattr(self, '_closing', False):
+            return
+        if self.working or getattr(self, 'busy', False):
+            from .studio_dialog_language import dialog_translator
+            message = 'Wait for the current operation or cancel it before changing OCR models.'
+            tr = dialog_translator(self, {
+                message: 'Дочекайтеся завершення поточної операції або скасуйте її, перш ніж змінювати моделі OCR.',
+            })
+            self.report(tr(message))
             return
         from .ocr_model_manager import show_ocr_model_manager
         show_ocr_model_manager(self)
