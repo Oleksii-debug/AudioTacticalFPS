@@ -48,8 +48,8 @@ def _checked_source(prepared, expected_source_commit):
     if type(manifest) is not dict or type(manifest.get('files')) is not dict:
         raise ValueError('The compiled setup has no exact sealed payload inventory.')
     # Reuse the one existing rights gate. Flags alone do not hide a sealed
-    # audio/ or audio-runtime/ namespace; neither layout is transferable.
-    delivery._require_transferable_audio_inventory(manifest)
+    # audio/, audio-runtime/ or native-runtime/ namespace.
+    delivery._require_transferable_runtime_inventory(manifest)
     document = builder.maintenance.bundle(prepared / 'payload', value.get('bundle_manifest_sha256'))
     if document['source_commit'] != expected_source_commit:
         raise ValueError('The compiled setup payload has another source commit.')
