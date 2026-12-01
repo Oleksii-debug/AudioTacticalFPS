@@ -366,12 +366,24 @@ class VoiceProfileStore:
 
     def inspect_recording(self, identity, *, cancelled=lambda: False):
         from .recording import RecordingService
+        _cancel(cancelled)
+        if type(identity) is not str or not _ID.fullmatch(identity):
+            raise ValueError('Invalid recording identity.')
         service = RecordingService(self.library_root)
-        record = service.get(identity, cancelled=cancelled)
-        review = self.inspect_reference(record['path'], cancelled=cancelled)
         receipt = service.root / (identity + '.json')
+        receipt_identity = file_identity(_regular(receipt))
+        # The receipt must describe the same PCM bytes that were measured for
+        # the reference, not a later replacement of either recording or receipt.
+        with verified_reader(receipt, expected_identity=receipt_identity):
+            record = service.get(identity, cancelled=cancelled)
+            review = self.inspect_reference(record['path'], cancelled=cancelled)
+            if (review.sha256 != record['audio']['sha256']
+                    or review.size_bytes != record['audio']['size_bytes']):
+                raise ValueError('The retained recording changed during reference review.')
+            receipt_sha256 = sha256_file(receipt, cancelled=cancelled, expected_identity=receipt_identity)
+        _cancel(cancelled)
         return replace(review, source=dict(kind='recording', name=_text(record['title'], 255),
-            recording_id=identity, receipt_sha256=sha256_file(receipt, cancelled=cancelled)))
+            recording_id=identity, receipt_sha256=receipt_sha256))
 
     def _fresh(self, review, cancelled):
         if not isinstance(review, ReferenceReview):
@@ -568,15 +580,18 @@ class VoiceProfileStore:
             targets = row['languages'] if output_languages is None else list(_languages(output_languages, output=True))
             if not listened_languages or list(_languages(listened_languages, output=True)) != targets:
                 raise ValueError('Explicitly review the installed voice in each selected output language.')
-            self._verified_version(row, cancelled)
-            self._voice(registry, voice_id, targets, cancelled)
-            engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
-            bindings = self._bindings()
-            bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
-                voice_id=voice_id, engine_sha256=_identity(engine_identity),
-                languages=targets, reviewed_utc=_utc())
-            if self.snapshot().sha256 != before.sha256:
-                raise ValueError('The voice reference changed during installed-voice review.')
+            review = self._verified_version(row, cancelled)
+            # Installed-engine enumeration and identity review can be slow.
+            # Keep the reviewed reference bound to this entire operation.
+            with verified_reader(review.path, expected_identity=review.identity):
+                self._voice(registry, voice_id, targets, cancelled)
+                engine_identity = registry.cache_identity(voice_id, cancelled=cancelled)
+                bindings = self._bindings()
+                bindings[identity] = dict(version=row['version'], record_sha256=_binding_identity(row, targets),
+                    voice_id=voice_id, engine_sha256=_identity(engine_identity),
+                    languages=targets, reviewed_utc=_utc())
+                if self.snapshot().sha256 != before.sha256:
+                    raise ValueError('The voice reference changed during installed-voice review.')
             _cancel(cancelled)
             self._save_bindings(bindings, cancelled=cancelled)
             return dict(profile=profile, revision=before.revision, state='bound',
