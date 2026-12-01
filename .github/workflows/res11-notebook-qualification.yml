@@ -1,8 +1,8 @@
-name: RES-11 composed notebook and model-adapter qualification
+name: RES-11 focused Word and bibliography source qualification
 
 on:
   push:
-    branches: [resonance/res11-model-contract-qualification-fcbe6f4]
+    branches: [resonance/res11-word-bibliography-qualification-f233bef]
   workflow_dispatch:
 
 permissions:
@@ -98,161 +98,40 @@ jobs:
           & $python -B -m pip list --format=json | Set-Content res11-source-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Acquire and seal only the pinned public MiniLM model
-        id: acquire
+      - name: Inspect external program availability without launching applications
         if: always() && steps.dependencies.outcome == 'success'
-        timeout-minutes: 10
         run: |
-          $model = Join-Path $env:RUNNER_TEMP 'res11-model/minilm'
-          $manifest = Join-Path $env:RUNNER_TEMP 'res11-model/model-manifest.json'
-          $acquire = @'
-          import importlib.util, json, pathlib, shutil, sys
-          from huggingface_hub import hf_hub_download
-          spec = importlib.util.spec_from_file_location('model_build', pathlib.Path('packaging/model_bundle.py').resolve())
-          helper = importlib.util.module_from_spec(spec)
-          spec.loader.exec_module(helper)
-          target, manifest = map(pathlib.Path, sys.argv[1:])
-          target.mkdir(parents=True, exist_ok=False)
-          for name in sorted(helper.FILES):
-              source = hf_hub_download(helper.REPO, name, revision=helper.REVISION, cache_dir=target.parent / 'cache', token=False)
-              shutil.copyfile(source, target / name)
-          proof = helper.seal(target)
-          with manifest.open('x', encoding='utf-8') as stream:
-              json.dump(proof, stream, sort_keys=True)
-          print(json.dumps(proof, sort_keys=True))
-          '@
-          $env:HF_HUB_OFFLINE = '0'
-          try {
-            $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-source-results/model-acquisition.json
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          } finally {
-            $env:HF_HUB_OFFLINE = '1'
+          $candidates = [ordered]@{
+            Word = @("$env:ProgramFiles\Microsoft Office\root\Office16\WINWORD.EXE", "${env:ProgramFiles(x86)}\Microsoft Office\root\Office16\WINWORD.EXE")
+            Zotero = @("$env:ProgramFiles\Zotero\zotero.exe", "${env:ProgramFiles(x86)}\Zotero\zotero.exe")
+            NVDA = @("$env:ProgramFiles\NVDA\nvda.exe", "${env:ProgramFiles(x86)}\NVDA\nvda.exe")
           }
-          & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-source-results/model-verification.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "CARR_SOURCE_MODEL=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-      - name: Evaluate actual source app with explicit Python program egress blocks
-        if: always() && steps.dependencies.outcome == 'success'
-        timeout-minutes: 30
-        env:
-          MODEL_ACQUISITION: ${{ steps.acquire.outcome }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $programs = @(& $env:CARR_SOURCE_PYTHON -B -c "import sys; print(sys.executable); print(sys._base_executable)") | ForEach-Object { [System.IO.Path]::GetFullPath($_) } | Sort-Object -Unique
-          if ($LASTEXITCODE -ne 0 -or $programs.Count -lt 1) { throw 'Cannot identify runtime programs' }
-          $prefix = 'RES11-source-' + [guid]::NewGuid().ToString('N')
-          $rules = @()
-          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
-          try {
-            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
-            foreach ($program in $programs) {
-              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'Runtime program is missing' }
-              $name = $prefix + '-' + $rules.Count
-              $rules += $name
-              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
-            }
-            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
-            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall is not enabled' }
-            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
-            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Outbound rules not active' }
-            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
-            if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Runtime paths not covered' }
-            @{status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; scope='Python executable processes during source evaluation, not the installed app'} | ConvertTo-Json -Depth 4 | Set-Content res11-source-results/firewall.json
-            $failures = @()
-            foreach ($axis in @('topic', 'answer')) {
-              $fixture = Join-Path $env:RUNNER_TEMP "res11-$axis.json"
-              & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json --axis $axis --output $fixture | Tee-Object "res11-source-results/$axis-projection.json"
-              if ($LASTEXITCODE -ne 0) { throw "Projection failed: $axis" }
-              & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --thematic-only --k 5 | Tee-Object "res11-source-results/$axis-thematic.json"
-              if ($LASTEXITCODE -ne 0) { $failures += "$axis thematic" }
-              if ($env:MODEL_ACQUISITION -eq 'success') {
-                & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_SOURCE_MODEL --k 5 | Tee-Object "res11-source-results/$axis-model.json"
-                if ($LASTEXITCODE -ne 0) { $failures += "$axis model" }
-              } else {
-                $failures += 'Approved MiniLM unavailable'
-              }
-            }
-            if ($failures.Count -eq 0) {
-              $topic = Join-Path $env:RUNNER_TEMP 'res11-topic.json'
-              $answer = Join-Path $env:RUNNER_TEMP 'res11-answer.json'
-              foreach ($kind in @('thematic','model')) {
-                & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $topic --report "res11-source-results/topic-$kind.json" --other-fixture $answer --other-report "res11-source-results/answer-$kind.json" | Tee-Object "res11-source-results/$kind-rank-audit.json"
-                if ($LASTEXITCODE -ne 0) { $failures += "$kind rank audit" }
-              }
-            }
-            if ($failures.Count -gt 0) { throw ('Failed evaluations: ' + ($failures -join ', ')) }
-          } finally {
-            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
-            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          $result = [ordered]@{scope='Standard executable paths and PATH only; no application launch or native acceptance'}
+          foreach ($name in $candidates.Keys) {
+            $found = @($candidates[$name] | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+            $cmd = Get-Command $(if ($name -eq 'Word') { 'winword.exe' } else { "$name.exe" }) -ErrorAction SilentlyContinue
+            $result[$name] = @{standard_path_present=($found.Count -gt 0); command_on_path=($null -ne $cmd); native_acceptance='NOT_RUN'}
           }
+          $result | ConvertTo-Json -Depth 4 | Tee-Object res11-source-results/external-availability.json
       - name: Require actual source regression suites without application installation
         id: source_tests
         if: always() && steps.dependencies.outcome == 'success'
         timeout-minutes: 25
         run: |
           $suites = @(
-            'tests/catalog/test_res11_catalog_roundtrip.py',
-            'tests/catalog/test_res11_ris_admission.py',
-            'tests/catalog/test_res11_metadata_reobservation.py',
-            'tests/reader/test_res11_saved_query_admission.py',
-            'tests/citations/test_res11_word_wire.py',
-            'tests/reader/test_res11_historical_matrix_roundtrip.py',
-            'tests/reader/test_res11_review_matrix_admission.py',
-            'tests/search/test_res11_active_retrieval_smoke.py',
-            'tests/search/test_res11_retrieval_metrics.py',
-            'tests/search/test_res11_thematic_gold_controls.py',
-            'tests/search/test_res11_thematic_source_admission.py',
-            'tests/search/test_retrieval_evaluation.py',
-            'tests/search/test_res11_model_free_evaluation.py',
-            'tests/search/test_res11_semantic_admission.py',
-            'tests/search/test_res11_semantic_snapshot_bounds.py',
-            'tests/search/test_res11_threshold_selection.py',
-            'tests/search/test_res11_prominence_diagnostic.py',
-            'tests/search/test_res11_dual_intent_projection.py',
-            'tests/ui/test_search_panel_accessibility.py',
-            'tests/ui/test_search_model.py',
-            'tests/ui/probe_paged_search_panel.py',
-            'tests/ui/test_federated_search.py',
-            'tests/e2e/test_advanced_research_search.py',
-            'tests/e2e/test_research_workflow_roundtrip.py',
-            'tests/search/test_federated_pagination.py',
-            'tests/search/test_source_pagination.py',
-            'tests/citations/test_word_records.py',
-            'tests/search/test_advanced_search.py',
-            'tests/search/test_res11_advanced_cursor.py',
-            'tests/citations/test_csl.py',
-            'tests/citations/test_csl_contexts.py',
-            'tests/citations/test_custom_csl.py',
-            'tests/citations/test_historical.py',
-            'tests/reader/test_historical_reader_integration.py',
-            'tests/e2e/test_res11_conflicting_editions.py',
-            'tests/search/test_res11_rank_receipt.py',
-            'tests/search/test_res11_receipt_identity_types.py',
-            'tests/search/test_res11_semantic_source_id.py',
-            'tests/search/test_res11_source_context_evidence.py',
-            'tests/search/test_res11_thematic_scale.py',
-            'tests/research/test_res11_notebook_read_admission.py',
-            'tests/research/test_notebook_search.py',
-            'tests/research/test_res11_notebook_scope.py',
-            'tests/e2e/test_notebook_research_workflow.py',
-            'tests/ui/test_notebook_search_actions.py',
-            'tests/research/test_review_matrix.py',
-            'tests/research/test_academic_library.py',
-            'tests/storage/test_research_schema.py',
-            'tests/search/test_res11_model_adapter_contract.py',
-            'tests/search/test_thematic_semantic_windows.py',
-            'tests/search/test_semantic_window_page_ranking.py'
+            'tests/citations/test_word_bridge.py',
+            'tests/citations/test_word_transport.py',
+            'tests/citations/test_word_worker.py',
+            'tests/citations/test_regeneration.py',
+            'tests/citations/test_bibliography_workbench.py',
+            'tests/catalog/test_bibliography.py',
+            'tests/catalog/test_ris_apply.py',
+            'tests/catalog/test_ris_preview.py',
+            'tests/ui/test_bibliography_import.py',
+            'tests/ui/test_word_citations.py',
+            'tests/reader/test_bibliographic_locators.py'
           )
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require all 18 Windows-applicable file admission cases
-        if: always() && steps.dependencies.outcome == 'success'
-        run: |
-          $selection = 'not test_fifo_rejected_before_open and not test_mutation_after_admission and not test_path_replaced_after_admission'
-          & $env:CARR_SOURCE_PYTHON -B -m pytest -q tests/test_bibliography_file_admission.py -k $selection --junitxml=res11-source-results/windows-file-admission.xml | Tee-Object res11-source-results/windows-file-admission.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_SOURCE_PYTHON -B -c "import xml.etree.ElementTree as E; r=E.parse('res11-source-results/windows-file-admission.xml'); rows=r.findall('.//testcase'); assert len(rows)==18 and not any(list(x) and any(c.tag in ('failure','error','skipped') for c in x) for x in rows); print('PASS: 18 Windows-applicable cases; five POSIX cases required independently')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain textual source evidence only
         if: always()
@@ -263,41 +142,3 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  posix-file-admission:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    defaults:
-      run:
-        shell: bash
-        working-directory: carr-library
-    env:
-      PYTHONPATH: 'src:.'
-      PYTHONDONTWRITEBYTECODE: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-      - name: Run full source-only file admission suite including POSIX cases
-        run: |
-          set -euo pipefail
-          mkdir -p res11-posix-results
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD:carr-library/src/carr_library/research/bibliography_file.py)" = "6ed79c04e372a8f6499adcf95cd6ce4fc81db4f3"
-          test "$(git rev-parse HEAD:carr-library/src/carr_library/native_file_metadata.py)" = "148a20112a70b0543d14782061c83a9426246a18"
-          git rev-parse HEAD > res11-posix-results/tested-commit.txt
-          python -B -m venv "$RUNNER_TEMP/res11-posix"
-          "$RUNNER_TEMP/res11-posix/bin/python" -B -m pip install --only-binary=:all: pytest==9.0.2
-          "$RUNNER_TEMP/res11-posix/bin/python" -B -m pytest -q tests/test_bibliography_file_admission.py --junitxml=res11-posix-results/posix.xml | tee res11-posix-results/posix.txt
-          "$RUNNER_TEMP/res11-posix/bin/python" -B -c "import xml.etree.ElementTree as E; rows=E.parse('res11-posix-results/posix.xml').findall('.//testcase'); assert len(rows)==23 and not any(any(c.tag in ('failure','error','skipped') for c in x) for x in rows); print('PASS: all 23 cases including all five POSIX-only cases')"
-      - name: Retain POSIX evidence
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: res11-posix-${{ github.sha }}
-          path: carr-library/res11-posix-results/
-          if-no-files-found: error
-          retention-days: 7
