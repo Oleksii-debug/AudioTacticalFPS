@@ -86,7 +86,8 @@ def _existing(path, receipt, provenance, cancelled, *, project):
             regular_file(path / entry.name)
     if (actual != names or encode(read_json(path / 'complete.json', limit=16 * 1024**2)) != encode(receipt)
             or encode(read_json(path / 'book-source.json', limit=4 * 1024**2)) != encode(provenance)
-            or encode(_verified_output(path, receipt['run_key'], cancelled, plan=project)) != encode(receipt)):
+            or encode(_verified_output(path, receipt['run_key'], cancelled, plan=project,
+                                           book_source=provenance)) != encode(receipt)):
         raise ValueError('The existing part export differs from the accepted completed production.')
     if cancelled():
         raise InterruptedError('Book export verification cancelled.')
