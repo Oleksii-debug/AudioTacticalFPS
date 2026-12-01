@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d07cfc65c9d0a78e510f645c76a6fd22dfb41d97
+          ref: 0f94e663617f021ee8b109cf2e048279d3026682
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -34,8 +34,11 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/res12-evidence"
           git rev-parse HEAD | tee "$RUNNER_TEMP/res12-evidence/source-sha.txt"
-          test "$(git rev-parse HEAD)" = "d07cfc65c9d0a78e510f645c76a6fd22dfb41d97"
+          test "$(git rev-parse HEAD)" = "0f94e663617f021ee8b109cf2e048279d3026682"
           test -z "$(git status --porcelain --untracked-files=no)"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          tesseract --version
           python - <<'PY'
           import subprocess, sys, tomllib
           from pathlib import Path
