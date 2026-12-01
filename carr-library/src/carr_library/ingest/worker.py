@@ -68,6 +68,18 @@ def load_request(root, request_id):
     return record
 
 
+def _discard_owned_stage(path, owner):
+    """Clean up only the inode acquired by this private sidecar writer."""
+    if owner is None:
+        return
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    if (info.st_dev, info.st_ino) == owner:
+        path.unlink(missing_ok=True)
+
+
 def _store(root, request_id, record, *, create=False):
     path = _path(root, request_id)
     raw = (canonical(record) + '\n').encode('utf-8')
@@ -76,21 +88,23 @@ def _store(root, request_id, record, *, create=False):
     if create and os.path.lexists(path):
         raise FileExistsError('Import request identity already exists.')
     temporary = path.with_name(request_id + '-' + uuid4().hex + '.tmp')
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    owner = None
     try:
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(stream.fileno())
+            owner = (info.st_dev, info.st_ino)
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
-        if os.name != 'nt':
-            directory = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
+        from ..audio.jobs import publish_noreplace, _sync_directory
+        if create:
+            publish_noreplace(temporary, path)
+        else:
+            os.replace(temporary, path)
+            _sync_directory(path.parent)
     finally:
-        temporary.unlink(missing_ok=True)
+        _discard_owned_stage(temporary, owner)
 
 
 def record_progress(root, request_id, **changes):
@@ -490,16 +504,22 @@ def confirm_review(root, workspace, request_id, reviewer, *, confirmed, expected
             raise ValueError('Import review records exceed the supported limit.')
         path = _review_path(root, request_id)
         temporary = path.with_name(uuid4().hex + '.tmp')
+        stream = temporary.open('xb')
+        owner = None
         try:
-            with temporary.open('xb') as stream:
+            with stream:
+                info = os.fstat(stream.fileno())
+                owner = (info.st_dev, info.st_ino)
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
             from .streamed_text import check_cancelled
             check_cancelled(cancelled)
             os.replace(temporary, path)
+            from ..audio.jobs import _sync_directory
+            _sync_directory(path.parent)
         finally:
-            temporary.unlink(missing_ok=True)
+            _discard_owned_stage(temporary, owner)
         return dict(request_id=request_id, physical=current['physical'], state='reviewed',
                     checksum=current['checksum'])
 
