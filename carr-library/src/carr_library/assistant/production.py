@@ -180,6 +180,10 @@ class LocalProduction:
         budget = arguments.get('_artifact_budget_bytes')
         plan = self.plan(arguments, max_bytes=budget, cancelled=cancelled)
         check_cancelled(cancelled)
+        # Dispatch also covers explicitly submitted or older persisted plans.
+        # Only the manual Studio can stage and review external project assets.
+        _require_studio_assets(plan, cancelled)
+        check_cancelled(cancelled)
         root = local_path(output_directory)
         check_cancelled(cancelled)
         project = local_path(root / ('audio-' + identity), must_exist=False)
