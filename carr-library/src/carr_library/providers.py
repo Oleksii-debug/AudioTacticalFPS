@@ -1051,8 +1051,19 @@ class DirectTransport:
             if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
-            if declared and (not declared.isdecimal() or int(declared) > maximum):
-                raise ProviderError('Provider response exceeds its resource budget.')
+            transfer = response.getheader('Transfer-Encoding')
+            encoding = response.getheader('Content-Encoding')
+            # http.client decodes only a single chunked transfer coding, not
+            # content codings. Never accept competing framing authorities or
+            # opaque encoded bytes as a completed provider result.
+            if (transfer is not None and (transfer.lower() != 'chunked' or declared is not None)
+                    or encoding is not None and encoding.strip().lower() != 'identity'):
+                raise ProviderError('Provider response uses unsupported or ambiguous framing.')
+            length = None
+            if declared is not None:
+                if (not re.fullmatch(r'[0-9]{1,20}', declared) or int(declared) > maximum):
+                    raise ProviderError('Provider response exceeds its resource budget or has invalid framing.')
+                length = int(declared)
             data = bytearray()
             while True:
                 active(connection)
@@ -1065,7 +1076,7 @@ class DirectTransport:
             active(connection)
             if not data:
                 raise ProviderError('Provider returned an empty result.')
-            if declared and len(data) != int(declared):
+            if length is not None and len(data) != length:
                 raise ProviderError('Provider response was truncated.')
             return bytes(data)
         except ProviderError:
@@ -1073,6 +1084,13 @@ class DirectTransport:
         except Exception:
             raise ProviderError('Provider request failed; its charge status may be uncertain.') from None
         finally:
+            # A close-delimited HTTPResponse can own the socket after
+            # HTTPConnection.getresponse detaches it from the connection.
+            if 'response' in locals():
+                try:
+                    response.close()
+                except Exception:
+                    pass
             if 'connection' in locals():
                 try:
                     connection.close()
