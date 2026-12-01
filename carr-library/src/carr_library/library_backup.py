@@ -900,16 +900,27 @@ def _publish_verified_sidecar(stage, target, entry, cancelled):
     stopping()
     source = stage / entry['path']
     before = _sidecar_info(stage, entry['path'])
+    _publish_verified_payload(source, target, entry, cancelled, before=before)
+
+
+def _publish_verified_payload(source, target, entry, cancelled, *, before=None):
+    """Reuse the manifest-bound publication admission for regular payloads."""
+    def stopping():
+        _check_backup_stop(cancelled)
+        return False
+
+    stopping()
+    before = _plain(source) if before is None else before
     if before.st_nlink != 1 or before.st_size != entry['size_bytes']:
-        raise RestoreError('staged sidecar size or ownership mismatch')
+        raise RestoreError('staged payload size or ownership mismatch')
     identity = file_jobs._replacement_identity(before)
     parent = _plain(target.parent, directory=True)
     try:
         actual = sha256_file(source, cancelled=stopping, expected_identity=file_identity(before))
     except (ValueError, RuntimeError) as exc:
-        raise RestoreError('staged sidecar changed during verification') from exc
+        raise RestoreError('staged payload changed during verification') from exc
     if actual != entry['sha256']:
-        raise RestoreError('staged sidecar digest mismatch')
+        raise RestoreError('staged payload digest mismatch')
     file_jobs.publish_noreplace(source, target, cancelled=stopping,
                                 expected_stage_identity=identity,
                                 expected_parent_identity=(parent.st_dev, parent.st_ino))
@@ -1062,6 +1073,9 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_media(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
                 voice_profile_backup.validate_state_tree(snapshot_storage.db, app.root, cancelled=cancelled)
+            # Freeze the validated catalog before capturing subsequent components.
+            database_entry = dict(filename=DATABASE, size_bytes=size,
+                                  sha256=_database_digest(snapshot, cancelled))
             sidecars = [_copy_sidecar(app.root, name, stage / SIDECARS / name, identity, cancelled)
                         for name, identity in inventory.items()]
             legacy_asr = _capture_legacy_asr(app.root, stage / SIDECARS, cancelled=cancelled)
@@ -1110,7 +1124,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             managed = capacity_profile is not None or pending is not None or any(not _reader_path(entry['path']) for entry in sidecars)
             manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,
                 schema_fingerprint=fingerprint,
-                database=dict(filename=DATABASE, size_bytes=size, sha256=_database_digest(snapshot, cancelled)),
+                database=database_entry,
                 assets=_asset_manifest(entries))
             if sidecars or pending is not None or capacity_profile is not None:
                 manifest['sidecars'] = sidecars if managed else [
@@ -1132,10 +1146,11 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             # silently overwritten or presented as a successful backup.
             destination.mkdir(mode=0o700)
             (destination / ORIGINALS).mkdir(mode=0o700)
-            file_jobs.publish_noreplace(snapshot, destination / DATABASE, cancelled=cancelled)
+            _publish_verified_payload(snapshot, destination / DATABASE, database_entry, cancelled)
             for entry in entries:
-                file_jobs.publish_noreplace(stage / ORIGINALS / entry.filename,
-                                            destination / ORIGINALS / entry.filename, cancelled=cancelled)
+                _publish_verified_payload(stage / ORIGINALS / entry.filename,
+                    destination / ORIGINALS / entry.filename,
+                    dict(size_bytes=entry.size, sha256=entry.digest), cancelled)
             _sync_directory(destination / ORIGINALS)
             if sidecars or pending is not None or capacity_profile is not None:
                 sidecar_destination = destination / SIDECARS if managed else destination
@@ -1145,9 +1160,23 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _sync_directory(sidecar_destination)
             if pending is not None:
                 publish_tree(stage / PENDING, destination / PENDING, cancelled=cancelled)
+                # The pending tree has a typed, independent byte inventory.
+                # Check the final on-disk files before exposing the outer manifest.
+                from .pending_backup import _component_inventory, _entry as pending_entry
+                pending_root = destination / PENDING
+                actual_names = _component_inventory(pending_root, cancelled=cancelled)
+                if set(actual_names) != {item['filename'] for item in pending['files']}:
+                    raise RestoreError('Published pending import inventory mismatch')
+                for item in pending['files']:
+                    _check_backup_stop(cancelled)
+                    if pending_entry(pending_root / item['filename'], item['filename'], cancelled) != item:
+                        raise RestoreError('Published pending import digest mismatch')
+                if _component_inventory(pending_root, cancelled=cancelled) != actual_names:
+                    raise RestoreError('Published pending import changed during verification')
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
-            file_jobs.publish_noreplace(stage / MANIFEST, destination / MANIFEST, cancelled=cancelled)
+            _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
+                dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
             _sync_directory(destination)
             _sync_directory(destination.parent)
     return sha256(raw).hexdigest()
@@ -1640,16 +1669,17 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
 
         file_jobs.publish_noreplace(claim, destination, cancelled=claim_cancelled)
         (destination / ORIGINALS).mkdir(mode=0o700)
-        file_jobs.publish_noreplace(snapshot, destination / DATABASE, cancelled=cancelled)
+        _publish_verified_payload(snapshot, destination / DATABASE, manifest['database'], cancelled)
         for entry in entries:
-            file_jobs.publish_noreplace(stage / ORIGINALS / entry.filename,
-                                        destination / ORIGINALS / entry.filename, cancelled=cancelled)
+            _publish_verified_payload(stage / ORIGINALS / entry.filename,
+                destination / ORIGINALS / entry.filename,
+                dict(size_bytes=entry.size, sha256=entry.digest), cancelled)
         _sync_directory(destination / ORIGINALS)
         for entry in pending['assets']:
             if cancelled():
                 raise InterruptedError('Library restore cancelled before completion.')
-            file_jobs.publish_noreplace(stage / ORIGINALS / entry['filename'],
-                                        destination / ORIGINALS / entry['filename'], cancelled=cancelled)
+            _publish_verified_payload(stage / ORIGINALS / entry['filename'],
+                destination / ORIGINALS / entry['filename'], entry, cancelled)
         _publish_sidecars(stage / SIDECARS, destination, sidecars, output_directories, cancelled=cancelled)
         for name in pending['paths']:
             if cancelled():
