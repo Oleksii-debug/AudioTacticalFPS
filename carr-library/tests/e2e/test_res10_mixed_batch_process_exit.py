@@ -40,13 +40,13 @@ def epub_bytes(marker):
     return archive.getvalue()
 
 
-def create_corpus(folder):
+def create_corpus(folder, per_kind):
     from docx import Document
     from reportlab.pdfgen.canvas import Canvas
     folder.mkdir()
     specimens = {}
     for kind in ('txt', 'pdf', 'docx', 'epub'):
-        for index in range(4):
+        for index in range(per_kind):
             marker = f'sourceid{kind}{index:02d}'
             # The first queued path is TXT, for a verified publication witness.
             prefix = {'txt': '00', 'pdf': '10', 'docx': '20', 'epub': '30'}[kind]
@@ -113,9 +113,11 @@ def identities(batch):
             for row in batch['rows']}
 
 
-def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path):
+@pytest.mark.parametrize('per_kind', [4, 32])
+def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path, per_kind):
+    expected_count = per_kind * 4
     source_a = tmp_path / 'Матеріали А'
-    specimens = create_corpus(source_a)
+    specimens = create_corpus(source_a, per_kind)
     source_b = tmp_path / 'Матеріали Б'
     shutil.copytree(source_a, source_b)
     app = LibraryApp(tmp_path / 'Сховище ґ')
@@ -129,7 +131,7 @@ def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path):
         collection = app.create_collection(workspace, 'Selected documents')
         all_before = {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
         plan = app.plan_import_batch(workspace, [folder], collections=(collection,))
-        assert plan['counts']['queued'] == 16, plan['counts']
+        assert plan['counts']['queued'] == expected_count, plan['counts']
         assert plan['counts']['duplicate'] == plan['counts']['rejected'] == 2, plan['counts']
         assert app.browse(workspace) == ()
         witness = crash_batch(app, workspace, plan['batch_id'], boundary,
@@ -147,7 +149,7 @@ def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path):
             original.rename(moved)
             assert sha256(moved.read_bytes()).hexdigest() == all_before[original.name]
         recovered = app.run_import_batch(workspace, plan['batch_id'])
-        assert recovered['counts']['complete'] == 16, recovered['counts']
+        assert recovered['counts']['complete'] == expected_count, recovered['counts']
         assert recovered['counts']['duplicate'] == recovered['counts']['rejected'] == 2
         assert identities(recovered) == identities(plan)
         if boundary == 'after':
@@ -156,8 +158,8 @@ def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path):
         again = app.run_import_batch(workspace, plan['batch_id'])
         assert identities(again) == identities(plan)
         assert again['counts'] == recovered['counts']
-        books = app.browse(workspace, collection=collection)
-        assert len(books) == 16
+        books = app.browse(workspace, collection=collection, limit=500)
+        assert len(books) == expected_count
         assert {book.asset for book in books} == set(original_digests.values())
         for name, (marker, kind, data) in specimens.items():
             digest = original_digests[name]
@@ -175,9 +177,9 @@ def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path):
             assert db.execute('PRAGMA user_version').fetchone()[0] == 5
             for table in ('revision', 'active', 'catalog_edition', 'catalog_membership'):
                 assert db.execute(f'SELECT count(*) FROM {table} WHERE workspace=?',
-                                  (workspace,)).fetchone()[0] == 16, table
+                                  (workspace,)).fetchone()[0] == expected_count, table
             assert db.execute('SELECT count(*) FROM import_publication p JOIN revision r '
-                'ON p.revision=r.id WHERE r.workspace=?', (workspace,)).fetchone()[0] == 16
+                'ON p.revision=r.id WHERE r.workspace=?', (workspace,)).fetchone()[0] == expected_count
             assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
             assert not db.execute('PRAGMA foreign_key_check').fetchall()
         for name, digest in all_before.items():
@@ -189,6 +191,6 @@ def test_mixed_corpus_v5_real_exit_recovery_and_workspace_isolation(tmp_path):
         other = b if workspace == a else a
         with pytest.raises(ValueError, match='another library'):
             app.resume_import(other, witness['request'])
-    assert len(app.browse(a)) == len(app.browse(b)) == 16
-    assert {book.asset for book in app.browse(a)} == {book.asset for book in app.browse(b)}
+    assert len(app.browse(a, limit=500)) == len(app.browse(b, limit=500)) == expected_count
+    assert {book.asset for book in app.browse(a, limit=500)} == {book.asset for book in app.browse(b, limit=500)}
     assert requests[a] != requests[b]
