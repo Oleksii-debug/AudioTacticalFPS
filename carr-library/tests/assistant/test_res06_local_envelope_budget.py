@@ -135,3 +135,56 @@ def test_escaped_non_ascii_plan_keeps_full_text_budget():
     assert len(raw) > 2 * 1024 * 1024
     proposal = llm.parse_local_proposal(llm._proposal_text(raw, expected_model=MODEL), Scope())
     assert proposal.steps[0].arguments['text'] == plan['steps'][0]['arguments']['text']
+
+
+@pytest.mark.parametrize('encoding', ['utf-16', 'utf-16-le', 'utf-16-be',
+                                      'utf-32', 'utf-32-le', 'utf-32-be'])
+@pytest.mark.parametrize('wire_type', [bytes, bytearray])
+def test_local_http_json_requires_utf8(encoding, wire_type):
+    # json.loads(bytes) otherwise guesses UTF-16/32, contrary to the UTF-8
+    # HTTP JSON contract. This also covers injected transport responses.
+    raw = wire_type(encode(envelope()).encode(encoding))
+    with pytest.raises(ValueError, match='supported text proposal'):
+        llm._proposal_text(raw, expected_model=MODEL)
+
+
+@pytest.mark.parametrize('wire_type', [bytes, bytearray])
+@pytest.mark.parametrize('bad_utf8', [b'\xed\xa0\x80', b'\xed\xbf\xbf', b'\xff', b'\xc0\xaf'])
+def test_invalid_utf8_cannot_hide_in_ignored_metadata(wire_type, bad_utf8):
+    raw = encode({**envelope(), 'padding': 'replace-me'}).encode('utf-8')
+    raw = wire_type(raw.replace(b'replace-me', bad_utf8))
+    with pytest.raises(ValueError, match='supported text proposal'):
+        llm._proposal_text(raw, expected_model=MODEL)
+
+
+@pytest.mark.parametrize('wire_type', [bytes, bytearray])
+@pytest.mark.parametrize('bom', [b'', b'\xef\xbb\xbf'])
+def test_valid_utf8_remains_compatible(wire_type, bom):
+    assert llm._proposal_text(wire_type(bom + encode(envelope()).encode('utf-8')),
+                              expected_model=MODEL) == CONTENT
+
+
+@pytest.mark.parametrize('number', ['1e309', '-1e309', '9.99E999', '-9.99E999'])
+@pytest.mark.parametrize('wire_type', [str, bytes, bytearray])
+def test_exponent_overflow_is_nonfinite_even_in_metadata(number, wire_type):
+    raw = encode({**envelope(), 'usage': {'ignored_number': 'replace-me'}})
+    raw = raw.replace('"replace-me"', number)
+    wire = raw if wire_type is str else wire_type(raw.encode('utf-8'))
+    with pytest.raises(ValueError, match='supported text proposal'):
+        llm._proposal_text(wire, expected_model=MODEL)
+
+
+@pytest.mark.parametrize('number', ['1e309', '-1e309', '9.99E999', '-9.99E999'])
+def test_exponent_overflow_in_typed_arguments_is_rejected_at_json_boundary(number):
+    raw = encode({'schema': 'carr-assistant-plan/1', 'summary': 'Review',
+                  'steps': [{'tool': 'audio.plan', 'arguments': {'text': 'Original.',
+                            'metadata': 'replace-me'}}]}).replace('"replace-me"', number)
+    with pytest.raises(ValueError, match='valid bounded JSON plan'):
+        llm.parse_local_proposal(raw, Scope())
+
+
+@pytest.mark.parametrize('number', ['1e308', '-1e308', '1e-300', '-1.5', '0.0', '1e-999'])
+def test_finite_numeric_metadata_remains_non_authoritative(number):
+    raw = encode({**envelope(), 'usage': {'ignored_number': 'replace-me'}})
+    raw = raw.replace('"replace-me"', number)
+    assert llm._proposal_text(raw, expected_model=MODEL) == CONTENT
