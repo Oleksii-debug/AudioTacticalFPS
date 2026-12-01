@@ -2,10 +2,11 @@
 from types import SimpleNamespace
 import wave
 import hashlib
+from threading import Event
 
 import pytest
 from carr_library.ui import audio_studio as studio
-from carr_library.ui import live_reading, speech_preparation
+from carr_library.ui import live_reading, speech_preparation, research_actions
 
 
 @pytest.mark.parametrize('action', ['undo', 'redo'])
@@ -75,7 +76,7 @@ def test_stress_selection_respects_script_lines(monkeypatch, separator, case):
     monkeypatch.setattr(live_reading, 'selected_source_offsets', lambda *args: (start, end))
     choices, errors = [], []
     monkeypatch.setattr(speech_preparation, 'choose_kx47_installation', lambda *args: choices.append(True))
-    dialog = SimpleNamespace(controller=SimpleNamespace(script=source, input_kind='script'),
+    dialog = SimpleNamespace(controller=SimpleNamespace(script=source, input_kind='script', draft=object()),
         script=object(), dialog=object(), wx=object(), _capture=lambda: None, _error=errors.append)
     studio.AudioStudioDialog.ukrainian_stress(dialog)
     assert choices == ([True] if accepted else [])
@@ -88,7 +89,82 @@ def test_literal_narration_still_allows_unlabelled_text(monkeypatch, selection):
     choices, errors = [], []
     monkeypatch.setattr(live_reading, 'selected_source_offsets', lambda *args: selection)
     monkeypatch.setattr(speech_preparation, 'choose_kx47_installation', lambda *args: choices.append(True))
-    dialog = SimpleNamespace(controller=SimpleNamespace(script='текст без ролі', input_kind='narration'),
+    dialog = SimpleNamespace(controller=SimpleNamespace(script='текст без ролі', input_kind='narration', draft=object()),
         script=object(), dialog=object(), wx=object(), _capture=lambda: None, _error=errors.append)
     studio.AudioStudioDialog.ukrainian_stress(dialog)
     assert choices == [True] and not errors
+
+
+@pytest.mark.parametrize('phase', ['worker_return', 'preview', 'confirmation'])
+@pytest.mark.parametrize('change', ['cancel', 'draft', 'controller', 'script', 'mode', 'dirty', 'closed'])
+def test_stress_proposal_cannot_cross_project_or_cancel_boundary(monkeypatch, phase, change):
+    source = 'Марія: слово'
+    proposal = SimpleNamespace(changed=True, text='сло́во')
+    original_edits, replacement_edits, reviews, confirmations, callbacks = [], [], [], [], []
+    controller = SimpleNamespace(script=source, input_kind='script', draft=object(),
+                                 edit_script=original_edits.append)
+    dialog = SimpleNamespace(controller=controller, script=object(), dialog=object(), wx=object(),
+        cancelled=Event(), closed=False, _script_dirty=False, _capture=lambda: None,
+        _error=lambda exc: pytest.fail(str(exc)), _refresh_text=lambda: None, _message=lambda *a, **k: None,
+        _run=lambda label, action, done: callbacks.append(done))
+    def mutate():
+        if change == 'cancel':
+            dialog.cancelled.set()
+        elif change == 'draft':
+            controller.draft = object()
+        elif change == 'controller':
+            dialog.controller = SimpleNamespace(script=source, input_kind='script', draft=object(),
+                                                edit_script=replacement_edits.append)
+        elif change == 'script':
+            controller.script += '!'
+        elif change == 'mode':
+            controller.input_kind = 'narration'
+        elif change == 'dirty':
+            dialog._script_dirty = True
+        else:
+            dialog.closed = True
+    def review(*args):
+        reviews.append(True)
+        if phase == 'preview':
+            mutate()
+    def confirm(*args):
+        confirmations.append(True)
+        if phase == 'confirmation':
+            mutate()
+        return 0
+    dialog._show_text = review
+    monkeypatch.setattr(live_reading, 'selected_source_offsets', lambda *args: (7, len(source)))
+    monkeypatch.setattr(speech_preparation, 'choose_kx47_installation', lambda *args: object())
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(choose=confirm))
+    studio.AudioStudioDialog.ukrainian_stress(dialog)
+    assert len(callbacks) == 1
+    if phase == 'worker_return':
+        mutate()
+    expected = InterruptedError if change == 'cancel' else ValueError
+    with pytest.raises(expected):
+        callbacks[0](proposal)
+    assert not original_edits and not replacement_edits
+    assert len(reviews) == (0 if phase == 'worker_return' else 1)
+    assert len(confirmations) == (1 if phase == 'confirmation' else 0)
+
+
+@pytest.mark.parametrize('approved', [True, False])
+@pytest.mark.parametrize('changed', [True, False])
+def test_stress_review_commits_only_current_approved_copy(monkeypatch, approved, changed):
+    source = 'Марія: слово'
+    edits, callbacks, reviews, confirmations = [], [], [], []
+    controller = SimpleNamespace(script=source, input_kind='script', draft=object(), edit_script=edits.append)
+    dialog = SimpleNamespace(controller=controller, script=object(), dialog=object(), wx=object(),
+        cancelled=Event(), closed=False, _script_dirty=False, _capture=lambda: None,
+        _error=lambda exc: pytest.fail(str(exc)), _refresh_text=lambda: None, _message=lambda *a, **k: None,
+        _run=lambda label, action, done: callbacks.append(done), _show_text=lambda *args: reviews.append(True))
+    def confirm(*args):
+        confirmations.append(True)
+        return 0 if approved else 1
+    monkeypatch.setattr(live_reading, 'selected_source_offsets', lambda *args: (7, len(source)))
+    monkeypatch.setattr(speech_preparation, 'choose_kx47_installation', lambda *args: object())
+    monkeypatch.setattr(research_actions, 'NativeDialogs', lambda: SimpleNamespace(choose=confirm))
+    studio.AudioStudioDialog.ukrainian_stress(dialog)
+    callbacks[0](SimpleNamespace(changed=changed, text='сло́во' if changed else 'слово'))
+    assert edits == (['Марія: сло́во'] if approved and changed else [])
+    assert len(reviews) == len(confirmations) == int(changed)
