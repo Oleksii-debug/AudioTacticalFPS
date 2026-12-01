@@ -318,6 +318,12 @@ def spellcheck_sbom_bytes(bom, spelling):
 
 def validate_runtime_sbom(bom, pins):
     """Check the inventory and any supplied digest/graph evidence before sealing."""
+    # CycloneDX 1.5 hash vocabulary and the exact hexadecimal digest widths.
+    # Non-SHA-256 rows are syntax-checked, not additional trust authorities.
+    hash_lengths = {"MD5": 32, "SHA-1": 40, "SHA-256": 64, "SHA-384": 96,
+                    "SHA-512": 128, "SHA3-256": 64, "SHA3-384": 96, "SHA3-512": 128,
+                    "BLAKE2b-256": 64, "BLAKE2b-384": 96, "BLAKE2b-512": 128,
+                    "BLAKE3": 64}
     expected = {(name, version) for name, (version, _hashes) in pins.items()}
     if (not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX"
             or bom.get("specVersion") != "1.5" or type(bom.get("components")) is not list):
@@ -345,10 +351,13 @@ def validate_runtime_sbom(bom, pins):
             if type(hashes) is not list:
                 raise ValueError("invalid runtime SBOM hashes")
             for row in hashes:
-                if (type(row) is not dict or type(row.get("alg")) is not str
-                        or type(row.get("content")) is not str):
+                if (type(row) is not dict or set(row) != {"alg", "content"}
+                        or type(row.get("alg")) is not str or type(row.get("content")) is not str
+                        or row["alg"] not in hash_lengths
+                        or len(row["content"]) != hash_lengths[row["alg"]]
+                        or not re.fullmatch(r"[0-9a-fA-F]+", row["content"])):
                     raise ValueError("invalid runtime SBOM hashes")
-                if row["alg"] == "SHA-256" and row["content"] not in pins[name][1]:
+                if row["alg"] == "SHA-256" and row["content"].lower() not in pins[name][1]:
                     raise ValueError("runtime SBOM hash is not admitted by the dependency lock")
     if actual != expected:
         raise ValueError("runtime SBOM does not match the dependency lock")
@@ -390,7 +399,7 @@ def validate_selected_sbom(bom, selected, inventory):
         path, version, _metadata = selected[name]
         if str(version) != component["version"]:
             raise ValueError("runtime SBOM version differs from the selected wheel")
-        digests = {row["content"] for row in component.get("hashes", [])
+        digests = {row["content"].lower() for row in component.get("hashes", [])
                    if row["alg"] == "SHA-256"}
         if digests and inventory[path.name] not in digests:
             raise ValueError("runtime SBOM SHA-256 evidence excludes the selected wheel")
@@ -428,6 +437,12 @@ def notice_text_candidate(text):
     """Conservative text screening, not an assessment of license terms."""
     if any((ord(char) < 32 or 127 <= ord(char) <= 159)
            and char not in "\t\n\r\f" for char in text):
+        return False
+    # Flag directional overrides/legacy embeddings and explicit corruption
+    # markers for review; ordinary RTL marks, isolates and joiners remain valid.
+    if any(0x202a <= ord(char) <= 0x202e or ord(char) == 0xfffd
+           or 0xfdd0 <= ord(char) <= 0xfdef or ord(char) & 0xffff in (0xfffe, 0xffff)
+           or 0xd800 <= ord(char) <= 0xdfff for char in text):
         return False
     return any(char.isalpha() for char in text)
 
