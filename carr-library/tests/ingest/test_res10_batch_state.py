@@ -80,8 +80,10 @@ def test_saved_row_strings_require_persistable_unicode(store, field):
     record['rows'][0][field] = (str(store.root) + '/bad\ud800.txt' if field == 'source' else 'bad\ud800')
     path = store._path(record['batch_id'])
     path.write_text(json.dumps(record, ensure_ascii=True), encoding='utf-8')
-    with pytest.raises(ValueError, match='Invalid import batch row'):
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match='Invalid import batch journal file'):
         store._load(record['batch_id'])
+    assert path.read_bytes() == original
 
 
 def test_valid_unicode_and_pause_round_trip(store):
