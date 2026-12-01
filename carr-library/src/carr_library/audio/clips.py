@@ -465,34 +465,49 @@ class ClipEditor:
 
     def preview(self, identity, *, ffmpeg, cancelled=lambda: False, broker=None, operation_id=None):
         """Render only the selected trim/gain/pan/fades through the shared cache."""
+        check_cancelled(cancelled)
         with project_lock(self.root):
             _, _, clip = self._clip(identity)
-            source, stamp, info = self._retained(clip, cancelled=cancelled)
-            window = clip_window(clip, info, self.plan.sample_rate)
-            source_hash = sha256_file(source, cancelled=cancelled, expected_identity=stamp)
+            with ExitStack() as initial_readers:
+                source, stamp, info = self._retained(clip, cancelled=cancelled, readers=initial_readers)
+                window = clip_window(clip, info, self.plan.sample_rate)
+                source_hash = sha256_file(source, cancelled=cancelled, expected_identity=stamp)
             settings = {'pipeline_version': PIPELINE_VERSION, 'kind': 'clip_processing',
                 'source_sha256': source_hash, 'clip': asdict(clip),
                 'sample_rate': self.plan.sample_rate, 'processor': audio.ffmpeg_identity(ffmpeg, cancelled=cancelled),
                 'clip_revision': CLIP_MIX_REVISION}
             def render(stopping):
-                if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
-                    raise ValueError('The retained clip changed while waiting for resources.')
-                cache = ChunkCache(self.root / 'cache', cancelled=stopping,
-                    budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
-                cache.reserve(0)
-                ready = cache.get(digest(settings))
-                if ready is None:
-                    cache.reserve(window.frames * 8 + 65536)
-                    with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
-                        target = Path(temporary) / 'clip.wav'
-                        process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
-                                     cancelled=stopping, expected_identity=stamp)
-                        if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
-                            raise ValueError('The retained input changed during clip preview.')
-                        ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
-                                                                              'source_sha256': source_hash})
                 check_cancelled(stopping)
-                return ready[0]
+                # Do not keep a file lease while queued for resources. Reacquire
+                # the original source at admission and retain it through lookup,
+                # native rendering and the final acknowledgement.
+                with ExitStack() as readers:
+                    readers.enter_context(verified_reader(source, expected_identity=stamp))
+                    if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+                        raise ValueError('The retained clip changed while waiting for resources.')
+                    cache = ChunkCache(self.root / 'cache', cancelled=stopping,
+                        budget_root=self.root, disk_budget_bytes=self.plan.disk_budget_bytes)
+                    cache.reserve(0)
+                    ready = cache.get(digest(settings))
+                    if ready is None:
+                        cache.reserve(window.frames * 8 + 65536)
+                        with tempfile.TemporaryDirectory(prefix='.clip-preview-', dir=self.root) as temporary:
+                            target = Path(temporary) / 'clip.wav'
+                            process_clip(source, target, clip, ffmpeg=ffmpeg, sample_rate=self.plan.sample_rate,
+                                         cancelled=stopping, expected_identity=stamp)
+                            if sha256_file(source, cancelled=stopping, expected_identity=stamp) != source_hash:
+                                raise ValueError('The retained input changed during clip preview.')
+                            ready = cache.seal(digest(settings), target, provenance={'kind': 'clip_preview',
+                                                                                  'source_sha256': source_hash})
+                    # The ready file is independently checked again because get/seal
+                    # has already released its own readers. Refuse a changed cache
+                    # entry instead of acknowledging it as this source selection.
+                    ready_stamp = file_identity(regular_file(ready[0]))
+                    readers.enter_context(verified_reader(ready[0], expected_identity=ready_stamp))
+                    if sha256_file(ready[0], cancelled=stopping, expected_identity=ready_stamp) != ready[1]['sha256']:
+                        raise ValueError('The clip preview changed before it could be opened.')
+                    check_cancelled(stopping)
+                    return ready[0]
 
             if broker is None:
                 return render(cancelled)
