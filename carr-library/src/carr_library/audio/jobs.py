@@ -89,6 +89,7 @@ def verified_reader(path, *, expected_identity=None):
 
 
 def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
+    check_cancelled(cancelled)
     result = hashlib.sha256()
     with verified_reader(path, expected_identity=expected_identity) as stream:
         remaining = os.fstat(stream.fileno()).st_size
@@ -100,6 +101,7 @@ def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
             result.update(block)
             remaining -= len(block)
         check_cancelled(cancelled)
+    check_cancelled(cancelled)
     return result.hexdigest()
 
 
@@ -440,14 +442,17 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     Copy in bounded blocks to a private writable stage. Exporting a cache chunk
     must not leave a shared inode that an editor can modify through the export.
     """
+    check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
     parent = checked_directory(destination.parent)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f'Audio output already exists: {destination.name}')
+    check_cancelled(cancelled)
     descriptor, name = tempfile.mkstemp(prefix='.publish-', dir=parent)
     stage = Path(name)
     try:
         with os.fdopen(descriptor, 'wb') as target:
+            check_cancelled(cancelled)
             with verified_reader(source, expected_identity=expected_identity) as stream:
                 remaining = os.fstat(stream.fileno()).st_size
                 while remaining:
@@ -470,12 +475,26 @@ def storage_bytes(root, *, cancelled=lambda: False):
 
     Links are counted themselves, never followed outside the selected root.
     Counting each hardlink is conservative for projects from older versions.
+    A selected or queued directory that becomes a link is rejected rather
+    than traversed; ordinary link entries are still counted without following.
     """
     pending, total = [Path(root)], 0
     while pending:
         check_cancelled(cancelled)
+        directory = pending.pop()
         try:
-            entries = os.scandir(pending.pop())
+            directory.lstat()
+            # Reuse the local-path guard at traversal time, not only when the
+            # cache was opened or the entry was first discovered.
+            try:
+                checked_directory(directory)
+            except ValueError:
+                # Preserve the existing tolerance for a disappearing stage,
+                # but never suppress a guard failure for a retained entry.
+                directory.lstat()
+                raise
+            check_cancelled(cancelled)
+            entries = os.scandir(directory)
         except FileNotFoundError:
             continue  # A subprocess may have just removed its private stage.
         with entries:
@@ -489,6 +508,7 @@ def storage_bytes(root, *, cancelled=lambda: False):
                     pending.append(Path(entry.path))
                 else:
                     total += info.st_size
+    check_cancelled(cancelled)
     return total
 
 
@@ -620,6 +640,8 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
+        receipt = self.root / (key + '.json')
+        receipt_started = False
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
@@ -629,12 +651,26 @@ class ChunkCache:
             publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
             published.append(target)
             check_cancelled(self.cancelled)
-            atomic_json(self.root / (key + '.json'), metadata)
+            receipt_started = True
+            atomic_json(receipt, metadata)
         except Exception:
-            for path in published:
-                path.unlink()
-            # A checkpoint may exist after a durability failure. Accounting must
-            # finish even if the original failure was a cancellation request.
+            # A directory-sync or identity error can follow the receipt rename.
+            # Never destroy the payload of a possibly published receipt. The
+            # next get() verifies all bytes; this call still reports failure.
+            retain = False
+            if receipt_started:
+                try:
+                    receipt.lstat()
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    retain = True
+                else:
+                    retain = True
+            if not retain:
+                for path in published:
+                    path.unlink()
+            # Accounting must finish even when the original error was Stop.
             self.used = storage_bytes(self.budget_root)
             raise
         self.used = storage_bytes(self.budget_root)
