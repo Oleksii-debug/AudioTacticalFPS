@@ -646,6 +646,58 @@ def check_mov_extent(stream, *, cancelled):
         stream.seek(position)
 
 
+def check_adts_extent(stream, *, cancelled):
+    """Reject an incomplete declared ADTS frame, not an unknown duration.
+
+    ADTS has no total frame count. A prefix ending on a complete frame
+    remains indistinguishable from a shorter recording. Recognize ID3v2
+    tags at frame boundaries; leave other framing to the existing decoder.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared ADTS frame or tag is truncated or invalid.'
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        offset = 0
+        seen_frame = False
+        while offset < total:
+            check(cancelled)
+            stream.seek(offset)
+            head = stream.read(10)
+            if head[:3] == b'ID3':
+                if (len(head) != 10 or head[3] not in (2, 3, 4)
+                        or any(b & 128 for b in head[6:10])):
+                    return
+                size = 0
+                for b in head[6:10]:
+                    size = (size << 7) | b
+                size += 10 + (10 if head[3] == 4 and head[5] & 16 else 0)
+            elif head[:1] == b'\xff':
+                if len(head) == 1:
+                    if seen_frame:
+                        raise AudioError(error)
+                    return
+                if head[1] & 0xf6 != 0xf0:
+                    return
+                if len(head) < 7:
+                    raise AudioError(error)
+                if ((head[2] >> 2) & 15) >= 13:
+                    return  # Reserved frequency indexes are not qualified here.
+                header_size = 7 if head[1] & 1 else 9
+                size = ((head[3] & 3) << 11) | (head[4] << 3) | (head[5] >> 5)
+                if size < header_size:
+                    raise AudioError(error)
+                seen_frame = True
+            else:
+                return  # No trustworthy frame boundary for another framing.
+            if size > total - offset:
+                raise AudioError(error)
+            offset += size
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -672,6 +724,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 raise ValueError('A retained media source differs from its reviewed bytes.')
             if row['container'] == 'mov':
                 check_mov_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'aac':
+                check_adts_extent(incoming, cancelled=cancelled)
             source_extent = check_declared_extent(incoming, row['container'], cancelled=cancelled)
             if row['container'] == 'ogg':
                 check_ogg_extent(incoming, cancelled=cancelled)
@@ -697,6 +751,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with verified_reader(target) as output:
                 if OUTPUT_CONTAINERS[preset.format] == 'mov':
                     check_mov_extent(output, cancelled=cancelled)
+                elif OUTPUT_CONTAINERS[preset.format] == 'aac':
+                    check_adts_extent(output, cancelled=cancelled)
                 output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format], cancelled=cancelled)
                 if OUTPUT_CONTAINERS[preset.format] == 'ogg':
                     check_ogg_extent(output, cancelled=cancelled)
