@@ -59,7 +59,7 @@ def fixture(project, languages, *, edited=False, length=12000):
     put_json(project/('plan-'+key+'.json'), plan_dict)
     manifest = {'schema_version': 1, 'source_sha256': plan.source_sha256, 'plan_sha256': digest(plan_dict),
                 'input_kind': 'script', 'duration_seconds': 2*length/24000, 'frames': 2*length,
-                'run_key': key, 'chapters': chapters}
+                'run_key': key, 'chapters': chapters, 'encoded_peak_guard': {'gain_db': 0}}
     put_json(folder/'complete.json', manifest)
     result = {**copy.deepcopy(manifest), 'output': str(folder/'master.mp3'), 'manifest': str(folder/'complete.json')}
     return plan, result, manifest, folder
@@ -76,7 +76,7 @@ def test_exact_requested_plan(tmp_path, languages, edited, length):
 FAULTS = ('wrong-source', 'wrong-plan', 'wrong-input-kind', 'wrong-duration', 'bool-schema',
           'saved-plan-mutation', 'saved-plan-missing', 'wrong-chapter-id', 'wrong-title',
           'wrong-timebase', 'wrong-start', 'wrong-end', 'extra-chapter', 'empty-metadata',
-          'metadata-crlf', 'wrong-output', 'wrong-manifest', 'wrong-run-key')
+          'metadata-crlf', 'wrong-output', 'wrong-manifest', 'wrong-run-key', 'wrong-attenuation')
 
 
 @pytest.mark.parametrize('languages', PAIRS)
@@ -109,6 +109,7 @@ def test_reject_wrong_requested_plan(tmp_path, languages, edited, fault):
     elif fault == 'wrong-output': result['output'] = str(tmp_path/'master.mp3')
     elif fault == 'wrong-manifest': result['manifest'] = str(tmp_path/'complete.json')
     elif fault == 'wrong-run-key': result['run_key'] = '../other'
+    elif fault == 'wrong-attenuation': result['encoded_peak_guard']['gain_db'] = -3
     put_json(folder/'complete.json', manifest)
     with pytest.raises(ValueError):
         probe.verify_plan_receipt(result, tmp_path, plan, digest=digest)
@@ -151,7 +152,9 @@ def test_real_listening_copy(tmp_path, frames, fault):
                     channels=1 if fault == 'mono' else 2, silent=fault == 'silent')
     before = hashlib.sha256(source.read_bytes()).hexdigest()
     put_json(folder/'timeline.json', {'lines': [{'start_frame': 0, 'end_frame': frames}]})
-    result = {'frames': frames, 'output': str(folder/'master.mp3')}
+    if fault is None:
+        shutil.copyfile(source, folder/'master.wav')
+    result = {'frames': frames, 'output': str(folder/'master.mp3'), 'encoded_peak_guard': {'gain_db': 0}}
     if fault is None:
         probe.verify_listening_copy(result, ffmpeg, tmp_path)
     else:
