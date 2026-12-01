@@ -4,6 +4,8 @@ from fractions import Fraction
 import json
 from pathlib import Path
 import subprocess
+import re
+import threading
 import tempfile
 import time
 import wave
@@ -12,6 +14,8 @@ from score_observation import annotation, check, read_bound, score
 
 MAX_FIXTURE = 64 * 1024**2
 MAX_DECODED_PCM = 64 * 1024**2
+MAX_PROCESS_OUTPUT = 1024**2
+PROCESS_TIMEOUT = 30
 PCM_CODECS = {'pcm_s16le', 'pcm_s24le', 'pcm_s32le', 'pcm_u8'}
 MOV_OPTIONS = ('-protocol_whitelist', 'file', '-f', 'mov',
                '-enable_drefs', '0', '-use_absolute_path', '0')
@@ -30,8 +34,14 @@ def timeline(probe):
     ticks = a.get('duration_ts')
     if type(ticks) is not int or ticks <= 0:
         raise ValueError('Missing exact audio duration ticks.')
+    index = a.get('index')
+    if type(index) is not int or not 0 <= index <= 65535:
+        raise ValueError('Invalid audio stream geometry.')
+    base_text = a.get('time_base')
+    if type(base_text) is not str or re.fullmatch(r'[0-9]{1,10}/[0-9]{1,10}', base_text) is None:
+        raise ValueError('Invalid audio time base.')
     try:
-        base = Fraction(a['time_base'])
+        base = Fraction(base_text)
     except (ValueError, KeyError, TypeError, ZeroDivisionError) as exc:
         raise ValueError('Invalid audio time base.') from exc
     if base <= 0:
@@ -47,27 +57,60 @@ def timeline(probe):
 
 
 def _run(command, cancelled, label):
+    """Drain both pipes concurrently with a hard in-memory retention limit.
+
+    FFmpeg/FFprobe are trusted direct executables, not arbitrary process trees.
+    Any diagnostic output is a failure under this qualification policy.
+    """
     check(cancelled)
-    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
-        deadline = time.monotonic() + 30
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, bufsize=0) as proc:
+        output = bytearray()
+        failed = threading.Event()
+        done = [threading.Event(), threading.Event()]
+
+        def drain(pipe, retain, finished):
+            try:
+                while True:
+                    block = pipe.read(65536)
+                    if not block:
+                        break
+                    if not retain or len(output) + len(block) > MAX_PROCESS_OUTPUT:
+                        failed.set()
+                        break
+                    output.extend(block)
+            except OSError:
+                failed.set()
+            finally:
+                finished.set()
+
+        readers = [threading.Thread(target=drain, args=(pipe, retain, finished), daemon=True)
+                   for pipe, retain, finished in zip((proc.stdout, proc.stderr), (True, False), done)]
+        deadline = time.monotonic() + PROCESS_TIMEOUT
         try:
+            for reader in readers:
+                reader.start()
             while True:
                 check(cancelled)
+                if failed.is_set():
+                    raise ValueError(label + ' failed or produced unexpected output.')
                 if time.monotonic() >= deadline:
                     raise TimeoutError(label + ' qualification timed out.')
-                try:
-                    out, err = proc.communicate(timeout=0.1)
+                if proc.poll() is not None and all(event.is_set() for event in done):
+                    # Observe the final reader state before accepting EOF.
+                    if proc.returncode or failed.is_set():
+                        raise ValueError(label + ' failed or produced unexpected output.')
                     break
-                except subprocess.TimeoutExpired:
-                    continue
-            if proc.returncode or err or len(out) > 1024**2:
-                raise ValueError(label + ' failed or produced unexpected output.')
+                failed.wait(0.02)
         finally:
             if proc.poll() is None:
                 proc.kill()
-                proc.communicate()
+            proc.wait()
+            for reader in readers:
+                if reader.ident is not None:
+                    reader.join(timeout=0.2)
     check(cancelled)
-    return out
+    return bytes(output)
 
 
 def _decode_geometry(probe, verified):
