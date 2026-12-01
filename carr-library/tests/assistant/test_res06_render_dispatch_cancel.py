@@ -69,7 +69,8 @@ def test_render_dispatch_cancellation(tmp_path, monkeypatch, when):
         if stage == when or (stage == 'hash' and when == 'hash_malformed_next'):
             stopped = True
     plan = SimpleNamespace(synthesis_roles={'Narrator'}, source_sha256='f' * 64,
-                           input_kind='script')
+                           input_kind='script', scenes=(),
+                           roles=(SimpleNamespace(name='Narrator', voice='fixture:voice'),))
     def renderer(plan, destination, **kwargs):
         mark('render')
         destination.mkdir()
@@ -99,7 +100,8 @@ def test_render_dispatch_cancellation(tmp_path, monkeypatch, when):
     def broker_lookup(*args, **kwargs):
         mark('broker')
         return object()
-    def engine_lookup():
+    def engine_lookup(*, binary):
+        assert binary == Path('fixture-ffmpeg')
         mark('engine')
         return object()
     real_path = p.local_path

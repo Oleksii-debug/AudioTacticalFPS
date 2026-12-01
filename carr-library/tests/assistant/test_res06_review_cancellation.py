@@ -14,6 +14,8 @@ class Draft:
     output_format: str = 'wav'
     export_stems: bool = True
     title: str = 'Original'
+    roles: tuple = ()
+    scenes: tuple = ()
 
     def to_dict(self):
         return {'disk_budget_bytes': self.disk_budget_bytes, 'title': self.title}
