@@ -1,0 +1,144 @@
+"""Isolated Piper worker stress and offline-audit regression contracts."""
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from carr_library.audio.piper_module_worker import apply_ukrainian_stress, _offline_audit
+
+
+@pytest.mark.parametrize('text', ['\u0301замок', 'Ось \u0301а', 'п\'\u0301ять',
+                                  'п’\u0301ять', 'пʼ\u0301ять', 'з\u0301амок', 'за\u0301мо\u0301к'])
+def test_invalid_ukrainian_stress_is_rejected_before_phonemization(text):
+    calls = []
+    def phonemize(*args):
+        calls.append(args)
+        return [list('zamok')]
+    with pytest.raises(ValueError, match='stress mark'):
+        apply_ukrainian_stress(text, phonemize)
+    assert calls == []
+
+
+@pytest.mark.parametrize('result', [None, 42, 'a', ['a'], [None], [[None]],
+                                  [[[]]], [['a', 1]], [['a', '\x00']],
+                                  [['a', '\x1b']], [['a', '\ud800']], [['a', 'x]']],
+                                  [['a', 'xˈ']], [['a', '']], [['a', ' ']],
+                                  [['a', '[']], [], [[]], [list('a'), list('a')]])
+def test_invalid_phonemizer_response_is_controlled(result):
+    with pytest.raises(ValueError, match='phonemizer'):
+        apply_ukrainian_stress('а\u0301', lambda *_: result)
+
+
+def test_preserve_other_phones_and_mixed_text():
+    calls = []
+    def phonemize(lang, word):
+        calls.append((lang, word))
+        return [list('zˈamok')]
+    original = 'За́мок, замо́к. замок 42. José [[fɔː]]'
+    assert apply_ukrainian_stress(original, phonemize) == (
+        '[[zˈamok]], [[zamˈok]]. замок 42. José [[fɔː]]')
+    assert calls == [('uk', 'Замок'), ('uk', 'замок')]
+
+
+def test_apostrophe_uppercase_and_diacritics_are_preserved():
+    calls = []
+    def phonemize(lang, word):
+        calls.append((lang, word))
+        return [list('pˌjãtʲ')]
+    assert apply_ukrainian_stress('П’Я́ТЬ 5', phonemize) == '[[pjˈãtʲ]] 5'
+    assert calls == [('uk', 'П’ЯТЬ')]
+
+
+def test_ambiguous_vowel_mapping_refused():
+    with pytest.raises(ValueError, match='map the marked Ukrainian vowel'):
+        apply_ukrainian_stress('за́мок', lambda *_: [list('zamk')])
+
+
+@pytest.mark.parametrize('event', ['socket.gethostbyaddr', 'socket.getnameinfo',
+                                 'socket.sendto', 'socket.sendmsg', 'os.exec', 'os.posix_spawn',
+                                 'os.spawn', 'os.fork', 'os.forkpty', 'os.startfile', 'os.startfile/2',
+                                 'socket.connect', 'subprocess.Popen', 'os.system'])
+def test_explicit_offline_audit_rejects_network_and_child_process_events(event):
+    with pytest.raises(PermissionError, match='disabled'):
+        _offline_audit(event, ())
+
+
+def test_local_file_access_not_blocked_by_audit(tmp_path):
+    file = tmp_path / 'fixture.txt'
+    file.write_text('Резонанс', encoding='utf-8')
+    assert _offline_audit('open', (str(file), 'r', 0)) is None
+    assert file.read_text(encoding='utf-8') == 'Резонанс'
+
+
+def test_registered_audit_hook_blocks_numeric_getnameinfo_in_isolated_process():
+    # NI_NUMERICHOST/SERV avoid network DNS even on the baseline. This tests a
+    # real CPython audit event, not an actual remote connection or a sandbox.
+    root = Path(__file__).resolve().parents[2] / 'src'
+    script = '''import socket, sys
+sys.path.insert(0, sys.argv[1])
+from carr_library.audio.piper_module_worker import _offline_audit
+sys.addaudithook(_offline_audit)
+try:
+    socket.getnameinfo(('127.0.0.1', 0), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV)
+except PermissionError:
+    print('BLOCKED')
+else:
+    print('ALLOWED')
+'''
+    result = subprocess.run([sys.executable, '-I', '-c', script, str(root)],
+                            capture_output=True, text=True, timeout=15, check=True)
+    assert result.stdout.strip() == 'BLOCKED'
+
+
+def test_non_ukrainian_accent_and_existing_raw_ipa_are_not_rewritten():
+    text = 'JoséУкраїна, café, [[а́]], замок 42.'
+    def unexpected(*args):
+        pytest.fail('Unmarked Ukrainian text or existing raw IPA was phonemized.')
+    assert apply_ukrainian_stress(text, unexpected) == text
+
+
+@pytest.mark.parametrize('language,source,expected', [
+    ('uk-UA', 'За́мок 42', '[[zˈamok]] 42'),
+    ('UK_ua', 'замо́к', '[[zamˈok]]'),
+    ('en-US', 'За́мок José 42', 'За́мок José 42'),
+    ('uk', 'замок 42', 'замок 42'),
+])
+def test_worker_language_and_telemetry_contract_in_isolated_process(language, source, expected):
+    # The real worker main is invoked; ONNX/Piper are controlled adapters.
+    import json
+    root = Path(__file__).resolve().parents[2] / 'src'
+    script = '''import io, json, sys, types
+sys.path.insert(0, sys.argv[1])
+from carr_library.audio import piper_module_worker as worker
+language, source = sys.argv[2:]
+sys.argv = ['worker', language, '--model', 'fixture.onnx']
+sys.stdin = io.StringIO(source)
+seen = []
+onnx = types.ModuleType('onnxruntime')
+onnx.disable_telemetry_events = lambda: seen.append('telemetry-disabled')
+sys.modules['onnxruntime'] = onnx
+piper = types.ModuleType('piper')
+piper.__path__ = []
+sys.modules['piper'] = piper
+espeak = types.ModuleType('piper.phonemize_espeak')
+class Fake:
+    def phonemize(self, language, word):
+        seen.append([language, word])
+        return [list('zamˈok')]
+espeak.EspeakPhonemizer = Fake
+sys.modules['piper.phonemize_espeak'] = espeak
+def execute(name, run_name):
+    print(json.dumps([name, run_name, sys.argv[1:], sys.stdin.read(), seen], ensure_ascii=False))
+worker.runpy.run_module = execute
+worker.main()
+'''
+    result = subprocess.run([sys.executable, '-I', '-c', script, str(root), language, source],
+                            capture_output=True, text=True, timeout=15, check=True)
+    name, run_name, args, rendered, seen = json.loads(result.stdout)
+    assert (name, run_name, args, rendered) == ('piper', '__main__', ['--model', 'fixture.onnx'], expected)
+    assert seen[0] == 'telemetry-disabled'
+    if language.lower().replace('_', '-').split('-')[0] == 'uk' and '́' in source:
+        assert len(seen) == 2 and seen[1][0] == 'uk'
+    else:
+        assert seen == ['telemetry-disabled']
