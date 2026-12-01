@@ -67,3 +67,20 @@ def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
     result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
     assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-4'}
     assert seen == [(row, language, cancel) for language, row in carriers.items()]
+
+
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_cancel_after_final_silent_read_is_not_reported_as_bad_recording(tmp_path, monkeypatch, width, channels):
+    path = wav(tmp_path / 'reference.wav', width, channels, 8000, 'silent')
+    original = wave.Wave_read.readframes
+    stopped = False
+    def cancel_after_read(self, n):
+        nonlocal stopped
+        result = original(self, n)
+        if n > 2:
+            stopped = True
+        return result
+    monkeypatch.setattr(wave.Wave_read, 'readframes', cancel_after_read)
+    with pytest.raises(InterruptedError):
+        adapter._read_wav(path, cancelled=lambda: stopped)
