@@ -58,7 +58,7 @@ def render_cases(language):
 
 
 def collect_review(sections, language):
-    """Use source-bound literal markers, not model-generated case identifiers.
+    """Use exact source-bound frames and count prose, not literal ID slices.
 
     Call only after the runtime probe independently verifies the export. The
     checklist and opposite-language reference are not sent as translation input.
@@ -66,57 +66,72 @@ def collect_review(sections, language):
     if language not in ('en', 'uk'):
         raise ValueError('Unknown review source language.')
     field = 1 if language == 'en' else 2
-    current = None
-    seen = []
-    fragments = {}
-    paragraphs = {}
-    for section in sections:
-        source, translated, kind = section['text'], section['translated'], section['kind']
+    rows = list(sections)
+    markers = []
+    for index, row in enumerate(rows):
+        source, translated, kind = row['text'], row['translated'], row['kind']
         if not isinstance(source, str) or not isinstance(translated, str):
             raise ValueError('Review sections must contain source and derivative text.')
-        if source.strip().startswith('RES09-Q') and kind == 'literal':
-            case_id = source.strip().removeprefix('RES09-')
-            if translated != source or case_id in fragments or case_id not in {row[0] for row in CASES}:
-                raise ValueError('Missing, duplicate, or changed quality marker.')
-            seen.append(case_id)
-            current = case_id
-            fragments[current] = ([], [])
-            paragraphs[current] = []
-        elif current is not None:
-            if kind == 'literal':
-                if translated != source:
-                    raise ValueError('Quality corpus literal section changed.')
-                if source.strip():
-                    # Only the marker's opening/closing fence may be omitted.
-                    if source.strip() not in ('```text', '```'):
-                        raise ValueError('Unexpected literal inside quality corpus.')
-                    continue
-            else:
-                if kind != 'paragraph':
-                    raise ValueError('Unexpected non-paragraph inside quality corpus.')
-                paragraphs[current].append(bool(translated.strip()))
-            fragments[current][0].append(source)
-            fragments[current][1].append(translated)
-    if seen != [row[0] for row in CASES]:
+        if kind == 'literal' and source.strip().startswith('RES09-Q'):
+            markers.append((index, source.strip().removeprefix('RES09-')))
+    if [case_id for _, case_id in markers] != [row[0] for row in CASES]:
         raise ValueError('Quality marker inventory or order changed.')
+    for index, case_id in markers:
+        if index < 1 or index + 1 >= len(rows):
+            raise ValueError('Missing quality marker frame.')
+        for row, expected in zip(rows[index-1:index+2],
+                                 ('```text\n', marker(case_id) + '\n', '```\n'), strict=True):
+            if row['kind'] != 'literal' or row['text'] != expected or row['translated'] != expected:
+                raise ValueError('Missing or changed quality marker frame.')
     results = []
-    for case_id, en, uk, checklist in CASES:
+    for position, (case_id, en, uk, checklist) in enumerate(CASES):
         expected = en if field == 1 else uk
         reference = uk if field == 1 else en
-        source = ''.join(fragments[case_id][0]).rstrip('\r\n')
-        translated = ''.join(fragments[case_id][1]).rstrip('\r\n')
-        if source != expected or len(paragraphs[case_id]) != len(expected.split('\n\n')):
+        start = markers[position][0] + 2
+        stop = markers[position+1][0] - 1 if position + 1 < len(markers) else len(rows)
+        body = rows[start:stop]
+        if ''.join(row['text'] for row in body) != expected + '\n\n':
             raise ValueError('Quality source differs from the frozen fixture: ' + case_id)
         tokens = EXACT_TOKENS.get(case_id, ())
+        # A paragraph may now be split into several translatable spans by a
+        # protected identifier. Count the original paragraph, not each slice.
+        spans = []
+        offset = 0
+        for paragraph in expected.split('\n\n'):
+            spans.append((offset, offset + len(paragraph)))
+            offset += len(paragraph) + 2
+        populated = [[] for _ in spans]
+        offset = 0
+        for row in body:
+            original, output, kind = row['text'], row['translated'], row['kind']
+            end = offset + len(original)
+            if kind == 'literal':
+                if output != original:
+                    raise ValueError('Quality corpus literal section changed.')
+                if any(char.isalnum() for char in original) and original.strip() not in tokens:
+                    raise ValueError('Unexpected literal inside quality corpus.')
+            elif kind == 'paragraph':
+                owners = [index for index, (left, right) in enumerate(spans)
+                          if offset < right and end > left]
+                if len(owners) != 1 or not original.strip():
+                    raise ValueError('Quality paragraph boundary changed: ' + case_id)
+                populated[owners[0]].append(bool(output.strip()))
+            else:
+                raise ValueError('Unexpected non-paragraph inside quality corpus.')
+            offset = end
+        if not all(populated):
+            raise ValueError('Quality source has no translatable prose in a paragraph: ' + case_id)
+        source = expected
+        translated = ''.join(row['translated'] for row in body).rstrip('\r\n')
         def occurrences(text, token):
             return len(re.findall(r'(?<![\w-])' + re.escape(token) + r'(?![\w-])', text))
         results.append(dict(id=case_id, source=source, derivative=translated, reference=reference,
                             source_sha256=sha256(source.encode()).hexdigest(),
                             derivative_sha256=sha256(translated.encode()).hexdigest(),
-                            output_present=bool(translated.strip()),
+                            output_present=any(any(flags) for flags in populated),
                             unchanged_source=translated == source,
-                            source_paragraphs=len(paragraphs[case_id]),
-                            nonempty_derivative_paragraphs=sum(paragraphs[case_id]),
+                            source_paragraphs=len(spans),
+                            nonempty_derivative_paragraphs=sum(all(flags) for flags in populated),
                             exact_tokens={token: occurrences(translated, token) == occurrences(source, token) for token in tokens},
                             checklist=checklist, semantic_review='NOT_RUN', fluency_review='NOT_RUN'))
     return dict(schema='res09-quality-review/1', direction=language + '-' + ('uk' if language == 'en' else 'en'),

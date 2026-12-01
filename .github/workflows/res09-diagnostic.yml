@@ -33,7 +33,7 @@ jobs:
           evidence="$PWD/res09-runtime-results"
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD:carr-library | tee "$evidence/product-tree.txt"
-          test "$(cat "$evidence/product-tree.txt")" = 0f7622a9d6c8779fc0dbcbaac7115d73779bc5ef
+          test "$(cat "$evidence/product-tree.txt")" = 6462ca518b835c5a1dd3f0eb7beb9fd1ee1c5636
           stage="$RUNNER_TEMP/res09-runtime"
           mkdir "$stage"
           echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
@@ -147,7 +147,7 @@ jobs:
           done
           test -s "$EVIDENCE/live-languages.json"
           # Exact source tests, including current inline and inherited fence boundaries.
-          "$STAGE/client/bin/python" -m pytest -q tests/assistant/test_res09_fence_boundaries.py tests/assistant/test_res09_inline_literals.py | tee "$EVIDENCE/inline-regression.log"
+          "$STAGE/client/bin/python" -m pytest -q tests/assistant/test_res09_fence_boundaries.py tests/assistant/test_res09_inline_literals.py tests/assistant/test_res09_unmarked_identifiers.py tests/assistant/test_res09_quality_cases.py tests/assistant/test_res09_quality_literal_slices.py tests/assistant/test_res09_quality_capture.py | tee "$EVIDENCE/inline-regression.log"
           # Validate actual native CT2 and SentencePiece loading without rewriting vocabulary.
           "$STAGE/server/bin/python" - <<'PY'
           import json, os
@@ -188,6 +188,27 @@ jobs:
           print('Two explicit real loopback engine smoke translations completed.')
           PY
           "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label hplt-v2-opus-ct2-int8-en-uk_uk-en --output "$EVIDENCE/probe" --allow-loopback --quality-review
+          "$STAGE/client/bin/python" - <<'PY'
+          import json, os
+          from pathlib import Path
+          evidence = Path(os.environ['EVIDENCE']) / 'probe'
+          for direction in ('en-uk', 'uk-en'):
+              review = json.loads((evidence / ('quality-review-' + direction + '.json')).read_text())
+              case = next(row for row in review['cases'] if row['id'] == 'Q024')
+              assert case['exact_tokens'] == {'A_B-09': True}
+              assert case['source_paragraphs'] == case['nonempty_derivative_paragraphs'] == 1
+              assert case['output_present'] and case['semantic_review'] == 'NOT_RUN'
+              doc = json.loads((evidence / direction / 'structured-translation.json').read_text())
+              rows = doc['documents'][0]['sections']
+              start = next(i for i, row in enumerate(rows) if row['text'] == 'RES09-Q024\n')
+              end = next(i for i, row in enumerate(rows) if row['text'] == 'RES09-Q025\n')
+              spans = rows[start+2:end-1]
+              protected = [row for row in spans if row['text'].strip() == 'A_B-09']
+              assert len(protected) == 1 and protected[0]['kind'] == 'literal'
+              assert protected[0]['translated'] == protected[0]['text']
+              assert all('A_B-09' not in row['text'] for row in spans if row['kind'] == 'paragraph')
+              print(direction, 'Q024 exact literal and complete prose:', case['derivative'])
+          PY
           SH
           # Namespace setup uses root; server and client run as ordinary runner user, empty environment.
           sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" XDG_DATA_HOME="$2/data" XDG_CONFIG_HOME="$2/config" XDG_CACHE_HOME="$2/cache" ARGOS_PACKAGES_DIR="$2/packages" ARGOS_MODEL_PROVIDER=OPENNMT ARGOS_CHUNK_TYPE=MINISBD ARGOS_DEVICE_TYPE=cpu PYTHONPATH="$3/src:$3" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" EVIDENCE="$4" HOST_NETNS="$5" bash "$2/inside.sh"' bash "$user" "$stage" "$PWD" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
