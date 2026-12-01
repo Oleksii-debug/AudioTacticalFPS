@@ -532,8 +532,43 @@ def speech_segments(value, maximum=7000):
     return tuple(pieces)
 
 
+def _metadata_title(value):
+    # FFmetadata is a display derivative. The typed plan and timeline retain
+    # the exact title. Treat CRLF/CR as line breaks, not deleted characters.
+    value = str(value).replace('\r\n', '\n').replace('\r', '\n')
+    # FFmpeg's ffmetadata demuxer treats a terminal backslash as a line
+    # continuation even when doubled. An ASCII-space terminator prevents
+    # the following [CHAPTER] header from being swallowed.
+    return value + ' ' if value.endswith('\\') else value
+
+
 def _metadata_escape(value):
-    return str(value).replace('\\', '\\\\').replace('\r', '').replace('\n', '\\\n').replace('=', '\\=').replace(';', '\\;').replace('#', '\\#')
+    return _metadata_title(value).replace('\\', '\\\\').replace('\n', '\\\n').replace('=', '\\=').replace(';', '\\;').replace('#', '\\#')
+
+
+def _chapter_metadata_revision(plan, *, cancelled=lambda: False):
+    # Only affected exports receive a new completed-run identity. Keep their
+    # previous files and the existing audio chunk keys unchanged.
+    check_cancelled(cancelled)
+    if _metadata_title(plan.title) != plan.title.replace('\r', ''):
+        return 1
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        if _metadata_title(scene.title) != scene.title.replace('\r', ''):
+            return 1
+    check_cancelled(cancelled)
+    return None
+
+
+def _chapter_metadata_document(title, chapters, rate, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
+    metadata = [';FFMETADATA1', 'title=' + _metadata_escape(title)]
+    for chapter in chapters:
+        check_cancelled(cancelled)
+        metadata += ['[CHAPTER]', f'TIMEBASE=1/{rate}',
+            f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
+    check_cancelled(cancelled)
+    return '\n'.join(metadata) + '\n'
 
 
 def _write_text_new(path, value):
@@ -740,6 +775,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
+    if metadata_revision is not None:
+        run_settings['chapter_metadata_revision'] = metadata_revision
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1215,11 +1253,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 measured_timeline.update(audio_schema_version=plan.render_schema_version,
                                          markers=[asdict(marker) for marker in plan.markers])
             atomic_json(staged_output / 'timeline.json', measured_timeline)
-            metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
-            for chapter in chapters:
-                metadata += ['[CHAPTER]', f'TIMEBASE=1/{plan.sample_rate}',
-                    f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
-            _write_text_new(staged_output / 'chapters.ffmeta', '\n'.join(metadata) + '\n')
+            _write_text_new(staged_output / 'chapters.ffmeta',
+                            _chapter_metadata_document(plan.title, chapters, plan.sample_rate,
+                                                       cancelled=cancelled))
             output_name = 'master.wav'
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
