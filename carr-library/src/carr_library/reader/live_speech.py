@@ -76,13 +76,23 @@ def select_range(text, mode, *, cursor=0, selection=None):
     else:
         # Sentence boundaries are an explicit punctuation-based navigation aid,
         # not a linguistic claim for abbreviations or every supported language.
-        patterns = {'word': r'\S+', 'line': r'[^\r\n]+',
-                    'sentence': r'[^.!?。！？\n]+(?:[.!?。！？]+|(?=\n|$))',
-                    'paragraph': r'(?s).+?(?=\r?\n[ \t]*\r?\n|\Z)'}
+        # Treat CRLF as one break, and retain Unicode line/paragraph boundaries.
+        line_break = r'\r\n|\r(?!\n)|(?<!\r)\n|[\x85\u2028]'
+        separator = r'(?:' + line_break + r')'
+        line_chars = r'\r\n\x85\u2028\u2029'
+        closers = r"[»”’\"')\]】」』）]*"
+        patterns = {
+            'word': r'\S+',
+            'line': r'[^' + line_chars + r']+',
+            'sentence': (r'[^.!?。！？' + line_chars + r']+'
+                         r'(?:[.!?。！？]+' + closers + r'|(?=[' + line_chars + r']|\Z))'),
+            'paragraph': (r'(?s).+?(?=' + separator + r'[ \t]*' + separator
+                          + r'|\u2029|\Z)'),
+        }
         point = min(cursor, len(text) - 1)
         found = None
         for match in re.finditer(patterns[mode], text):
-            if match.end() > point:
+            if match.end() > point and match.group().strip():
                 found = match
                 break
         if found is None:
