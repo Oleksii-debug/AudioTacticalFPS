@@ -1,0 +1,86 @@
+name: RES-06 source-only qualification
+on:
+  push:
+    branches: [resonance/res06-source-qualification-8fde30b]
+permissions:
+  contents: read
+jobs:
+  studio-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      CARR_RES06_SYNTHETIC_EVIDENCE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Record source identity and provision only source test dependencies
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          git rev-parse HEAD | tee res06-source-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
+          test "$(git rev-parse HEAD^)" = 8fde30b17e2ff75f711fd4fbae0bce1cf31d5d4c
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/assistant/llm.py)" = 419449d8a5f4ce6344e0d1303f20e8d77514831d
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_local_envelope_budget.py)" = db6f949b62906fe527d7399a1f9bd0a5e80aca35
+          git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          # No application build or install; import exact checkout via ci_check.py.
+          dependencies = project['dependencies'] + ['pytest==9.0.2'] + project['optional-dependencies']['sync']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *dependencies])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/packages.json
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg | tee res06-source-results/ffmpeg-path.txt
+          ffmpeg -version | tee res06-source-results/ffmpeg.txt
+          dpkg-query -W ffmpeg libflite1 > res06-source-results/ffmpeg-packages.txt || true
+          ffmpeg -hide_banner -filters > res06-source-results/filters.txt 2>&1
+          grep -w flite res06-source-results/filters.txt
+      - name: Require actual local HTTP, Studio save reopen and Flite render without skips
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py tests/assistant/test_res06_proposal_authority.py tests/assistant/test_res06_durable_review_handoff.py tests/assistant/test_res06_real_loopback_review.py tests/assistant/test_res06_review_voice_loopback.py 2>&1 | tee res06-source-results/loopback.txt
+      - name: Require offline assistant file and admission contracts
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res06_studio_document_contract.py tests/assistant/test_res06_plan_file_roundtrip.py tests/assistant/test_res06_control_admission.py tests/assistant/test_res06_language_admission.py tests/assistant/test_res06_concrete_sapi_voice.py tests/assistant/test_res06_prompt_studio_contract.py tests/audio/test_res15_music_filter_compat.py tests/packaging/test_ci_check.py 2>&1 | tee res06-source-results/offline.txt
+      - name: Require existing offline review, approval and handoff regressions
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_review_to_studio.py tests/assistant/test_res06_review_cancellation.py tests/assistant/test_res06_queue_catalogue_admission.py tests/assistant/test_res06_asset_dispatch.py tests/assistant/test_res06_audio_production_boundary.py tests/assistant/test_res06_typed_scene_handoff.py tests/assistant/test_res06_managed_studio_handoff.py tests/assistant/test_res06_initial_preview_cancellation.py 2>&1 | tee res06-source-results/handoff.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-source-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: carr-library/res06-source-results/
+          if-no-files-found: error
+          retention-days: 7
