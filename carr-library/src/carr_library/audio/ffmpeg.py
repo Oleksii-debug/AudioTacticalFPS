@@ -366,6 +366,30 @@ def _wav_arguments(output, rate):
     return ['-ar', str(rate), '-ac', '2', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(output)]
 
 
+def _resample_minimum(source_rate, sample_rate):
+    return 64 * ((source_rate + sample_rate - 1) // sample_rate)
+
+
+def exact_resample_filters(source_rate, frames, sample_rate, output_frames):
+    """Flush a selected interval with silence, never adjacent source material."""
+    filters = []
+    if source_rate != sample_rate and frames < _resample_minimum(source_rate, sample_rate):
+        filters.append(f'apad=whole_len={_resample_minimum(source_rate, sample_rate)}')
+    filters.extend((f'aresample={sample_rate}', f'apad=whole_len={output_frames}',
+                    f'atrim=end_sample={output_frames}'))
+    return filters
+
+
+def short_voice_resample_frames(source_rate, frames, sample_rate, effects=()):
+    # Only chains with an established fixed timeline/rate may use the exact
+    # source-derived output geometry. Tempo, pitch, echo, loudnorm etc. keep
+    # their existing measured native output duration.
+    if (source_rate == sample_rate or frames >= _resample_minimum(source_rate, sample_rate)
+            or any(e.enabled and e.kind not in ('gain', 'denoise') for e in effects)):
+        return None
+    return max(1, round(frames * sample_rate / source_rate))
+
+
 def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.0,
                   effects=(), cancelled=lambda: False, expected_identity=None):
     check_cancelled(cancelled)
