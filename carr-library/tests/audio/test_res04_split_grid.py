@@ -28,7 +28,7 @@ def split_fixture(tmp_path, request):
                 duration=801/rate)
     editor = object.__new__(ClipEditor)
     editor.plan = SimpleNamespace(sample_rate=rate)
-    editor._retained = lambda clip, *, cancelled: (source, None, wav_info(source))
+    editor._retained = lambda clip, *, cancelled, readers=None: (source, None, wav_info(source))
     return source, rate, clip, editor
 
 

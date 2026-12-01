@@ -211,8 +211,8 @@ class ClipEditor:
             raise ValueError('The copied audio changed. Review it and copy the clip again.')
         return candidate
 
-    def _split(self, clip, at, *, cancelled):
-        _, _, info = self._retained(clip, cancelled=cancelled)
+    def _split(self, clip, at, *, cancelled, readers=None):
+        _, _, info = self._retained(clip, cancelled=cancelled, readers=readers)
         window = clip_window(clip, info, self.plan.sample_rate)
         number(at, 0, MAX_CLIP_SECONDS, 'Split position from clip start')
         position = at * info.rate
@@ -237,11 +237,11 @@ class ClipEditor:
             raise ValueError('Choose a split position aligned with both source and project samples.')
         return first, second
 
-    def _joined(self, first, second, *, cancelled):
+    def _joined(self, first, second, *, cancelled, readers=None):
         if first.id == second.id:
             raise ValueError('Choose two different clips to join.')
-        _, _, info = self._retained(first, cancelled=cancelled)
-        self._retained(second, cancelled=cancelled)
+        _, _, info = self._retained(first, cancelled=cancelled, readers=readers)
+        self._retained(second, cancelled=cancelled, readers=readers)
         if first.asset != second.asset:
             raise ValueError('Join consecutive selections of the same retained audio source.')
         a = clip_window(first, info, self.plan.sample_rate)
@@ -312,7 +312,7 @@ class ClipEditor:
             raise ValueError('Unknown clip control.')
         check_cancelled(cancelled)
         copied = None
-        with project_lock(self.root):
+        with project_lock(self.root), ExitStack() as edit_readers:
             if action == 'add':
                 index, scene = self._scene(request['scene_id'])
                 if len(scene.clips) >= 32:
@@ -342,7 +342,8 @@ class ClipEditor:
                 _, scene, original = self._clip(request['clip_id'])
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
-                first, second = self._split(original, request.get('split_at'), cancelled=cancelled)
+                first, second = self._split(original, request.get('split_at'), cancelled=cancelled,
+                                            readers=edit_readers)
                 line = self._clip_line(original.id)
                 ending = _line_ending(self.lines[line])
                 updated = self._replace([(line, line + 1,
@@ -353,7 +354,7 @@ class ClipEditor:
                 other_index, _, other = self._clip(request['other_id'])
                 if index != other_index:
                     raise ValueError('Choose both clips from the same chapter.')
-                first, second, combined = self._joined(original, other, cancelled=cancelled)
+                first, second, combined = self._joined(original, other, cancelled=cancelled, readers=edit_readers)
                 first_line, second_line = self._clip_line(first.id), self._clip_line(second.id)
                 ending = _line_ending(self.lines[first_line])
                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
