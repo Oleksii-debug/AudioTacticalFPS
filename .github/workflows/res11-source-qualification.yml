@@ -1,0 +1,140 @@
+name: RES-11 integrated source qualification
+
+on:
+  push:
+    branches: ['resonance/res11-qualification-20261202']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-source-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  windows-source:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: 'f19b972746878af79184a3242572f88f0bf88fe3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'f19b972746878af79184a3242572f88f0bf88fe3'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install locked dependencies and prove source origin
+        id: dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-source-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+          $sha | Set-Content res11-source-results/tested-commit.txt
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 beautifulsoup4==4.15.0 openpyxl==3.1.5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-source-results/source-path.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Acquire and seal the exact approved MiniLM bundle
+        id: acquire
+        timeout-minutes: 10
+        run: |
+          $model = Join-Path $env:RUNNER_TEMP 'res11-model/minilm'
+          $manifest = Join-Path $env:RUNNER_TEMP 'res11-model/model-manifest.json'
+          $acquire = @'
+          import json, pathlib, runpy, shutil, sys
+          from huggingface_hub import hf_hub_download
+          helper = runpy.run_path('packaging/model_bundle.py')
+          target, manifest = map(pathlib.Path, sys.argv[1:])
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper['FILES']):
+              source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper['seal'](target)
+          with manifest.open('x', encoding='utf-8') as stream:
+              json.dump(proof, stream, sort_keys=True)
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $env:HF_HUB_OFFLINE = '0'
+          try {
+            $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-source-results/model-acquisition.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { $env:HF_HUB_OFFLINE = '1' }
+          & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-source-results/model-verification.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Run strict source regressions and actual CPU inference
+        timeout-minutes: 25
+        run: |
+          $suites = @()
+          foreach ($area in @('search', 'research', 'citations', 'catalog')) {
+            $suites += @(Get-ChildItem -LiteralPath "tests/$area" -Filter 'test_*.py' | ForEach-Object { "tests/$area/$($_.Name)" })
+          }
+          $suites += @(
+            'tests/e2e/test_res11_conflicting_editions.py',
+            'tests/e2e/test_academic_workflow.py', 'tests/e2e/test_academic_workflows.py',
+            'tests/e2e/test_academic_document_export.py', 'tests/e2e/test_export_destination.py',
+            'tests/reader/test_academic_documents.py', 'tests/reader/test_bibliographic_locators.py',
+            'tests/reader/test_evidence_export.py', 'tests/reader/test_res11_evidence_admission.py',
+            'tests/reader/test_res11_historical_matrix_roundtrip.py', 'tests/reader/test_res11_matrix_admission.py',
+            'tests/reader/test_res11_review_matrix_admission.py', 'tests/reader/test_res11_saved_query_admission.py',
+            'tests/reader/test_res11_topic_tree_read_admission.py',
+            'tests/ui/test_federated_search.py', 'tests/ui/test_search_panel_accessibility.py',
+            'tests/ui/test_res13_search_labels.py', 'tests/ui/test_desktop_query_jobs.py',
+            'tests/ui/test_academic_library_dialog.py', 'tests/ui/test_academic_actions.py',
+            'tests/ui/test_academic_export_handler.py')
+          $suites = @($suites | Sort-Object -Unique)
+          $suites | Set-Content res11-source-results/test-selection.txt
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Measure fixed cross-language holdout through the actual application
+        timeout-minutes: 8
+        run: |
+          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json --model-dir $env:CARR_TEST_MODEL_DIR --k 5 | Tee-Object res11-source-results/cross-language.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json --report res11-source-results/cross-language.json | Tee-Object res11-source-results/cross-language-receipt.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact textual evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-source-${{ github.sha }}
+          path: carr-library/res11-source-results/
+          if-no-files-found: error
+          retention-days: 7
