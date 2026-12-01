@@ -17,12 +17,12 @@ from time import monotonic
 
 FIXTURES = {
     'en': ('# Research note\n\nOlena paid 42 euros at the bank. We sat on the river bank.\n\n'
-           '"The castle has a lock," she said. The term is resonance.\n\n'
+           '"The castle has a lock," she said. The term is resonance. The door was not locked.\n\n'
            '```text\nKEEP_LITERAL_42 &amp;\n```\n',
            'The sample contains 17 observations. Kyiv is named in the source; '
            'the technical term resonance must remain consistent. ' * 60),
     'uk': ('# Наукова нотатка\n\nОлена сплатила 42 євро в банку. Ми сиділи на березі річки.\n\n'
-           '«У замку є замок», — сказала вона. Термін — резонанс.\n\n'
+           '«У замку є замок», — сказала вона. Термін — резонанс. Двері не були замкнені.\n\n'
            '```text\nKEEP_LITERAL_42 &amp;\n```\n',
            'Вибірка містить 17 спостережень. Київ названо в джерелі; '
            'технічний термін резонанс має залишатися послідовним. ' * 60),
@@ -110,6 +110,39 @@ def verify_receipts(parts, mask, accepted, job, operations, posts):
                 'Provider receipt does not match zero-budget accepted output.')
 
 
+def verify_retained_sources(workspace, sources, structure):
+    require(len(sources) == len(structure['documents']) == 2, 'Wrong retained-source selection.')
+    evidence = []
+    for (book, path, original), item in zip(sources, structure['documents']):
+        expected = digest(original)
+        anchor = item['context']['source_anchor']
+        require(path.read_bytes() == original and book['asset'] == expected, 'Retained original bytes changed.')
+        require(anchor['workspace'] == workspace and anchor['edition'] == book['edition']
+                and anchor['asset_sha256'] == expected, 'Retained source anchor changed.')
+        evidence.append(dict(edition=book['edition'], asset_sha256=expected))
+    return evidence
+
+
+def verify_structured_document(payload, structure, translated):
+    require(payload['schema'] == 'carr-structured-translation-export/1'
+            and payload['source_is_immutable'] is True and payload['quotation_authority'] is False,
+            'Wrong structured provenance.')
+    require(len(payload['documents']) == len(structure['documents']), 'Structured document count changed.')
+    documents = []
+    for actual, expected in zip(payload['documents'], structure['documents']):
+        require({k: v for k, v in actual.items() if k != 'sections'} ==
+                {k: v for k, v in expected.items() if k != 'sections'}, 'Structured source context changed.')
+        require(len(actual['sections']) == len(expected['sections']), 'Structured section count changed.')
+        for row, original in zip(actual['sections'], expected['sections']):
+            require({k: v for k, v in row.items() if k != 'translated'} == original,
+                    'Structured original section changed.')
+            require(type(row['translated']) is str, 'Invalid structured derivative.')
+            if original['kind'] == 'literal':
+                require(row['translated'] == original['text'], 'Structured literal changed.')
+        documents.append(''.join(row['translated'] for row in actual['sections']))
+    require('\n\n'.join(documents).encode('utf-8') == translated, 'Structured derivative disagrees with accepted output.')
+
+
 def verify_export(folder, job):
     report = json.loads((folder / 'translation-provenance.json').read_text(encoding='utf-8'))
     original = job['source_text'].encode('utf-8')
@@ -125,6 +158,8 @@ def verify_export(folder, job):
     require(set(report['files']) == FILES, 'Missing or unexpected derivative file.')
     for name in FILES:
         require(digest((folder / name).read_bytes()) == report['files'][name], 'Derivative file hash mismatch: ' + name)
+    payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
+    verify_structured_document(payload, job['structure'], translated)
     return report['files']
 
 
@@ -133,7 +168,8 @@ def run(origin_url, model_label, output):
     from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_state import job_parts
-    from carr_library.assistant.translation_structure import capture_text, source_text
+    from carr_library.assistant.translation_structure import capture_library, source_text
+    from carr_library.application import LibraryApp
     from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
 
     from carr_library import providers
@@ -145,6 +181,7 @@ def run(origin_url, model_label, output):
     results = []
     with TemporaryDirectory(prefix='res09-runtime-probe-') as temporary:
         root = Path(temporary).resolve()
+        source_app = LibraryApp(root)
         vault = NoCredentials()
         profiles = ProfileStore(root / 'api-connections.json', vault)
         profile = profiles.save(ProviderProfile('res09-probe', 'Explicit local test', 'libretranslate-local',
@@ -158,8 +195,17 @@ def run(origin_url, model_label, output):
         require(transport.calls == ['GET'], 'Unexpected discovery transport traffic.')
         for source, target in (('en', 'uk'), ('uk', 'en')):
             started = monotonic()
-            structure = capture_text(FIXTURES[source][0], title='Synthetic note', markdown=True)
-            structure['documents'].extend(capture_text(FIXTURES[source][1], title='Synthetic long document')['documents'])
+            workspace = source_app.create_workspace('Synthetic RES09 ' + source)
+            sources, selection = [], []
+            for title, text in zip(('Synthetic note', 'Synthetic long document'), FIXTURES[source]):
+                book = source_app.add_text(workspace, title, text)
+                sources.append((book, source_app.assets.resolve(book['asset']), text.encode('utf-8')))
+                selection.append(dict(workspace=workspace, edition=book['edition'], first=1, last=None, kind='document'))
+            structure = capture_library(source_app, selection, markdown=True)
+            retained = verify_retained_sources(workspace, sources, structure)
+            literal = ''.join(section['text'] for item in structure['documents']
+                              for section in item['sections'] if section['kind'] == 'literal')
+            require('KEEP_LITERAL_42 &amp;' in literal, 'Synthetic fenced code was not captured as literal.')
             original = source_text(structure)
             baseline = transport.calls.count('POST')
             known = {row['language'] for row in catalog}
@@ -216,8 +262,10 @@ def run(origin_url, model_label, output):
             verify_receipts(parts, mask, accepted, job, service.charge_report(identity)['operations'], posts)
             folder = output / (source + '-' + target)
             service.export(identity, folder)
+            require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
             results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
+                                retained_sources=retained,
                                 negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
                                 files=verify_export(folder, job), elapsed_seconds=round(monotonic()-started, 3)))
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
