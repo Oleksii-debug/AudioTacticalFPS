@@ -757,11 +757,10 @@ def _verified_output(directory, run_key, cancelled, *, plan):
         check_cancelled(cancelled)
         # A previously hashed file or the receipt may have changed while a
         # later artifact was being inspected.
-        _verify_output_snapshots(snapshots)
-        # The receipt binds the entire directory, not only its listed files.
-        # Check again at the end so a late unreceipted artifact cannot be
-        # returned as part of a verified production. Stop on the first extra
-        # entry rather than accumulating an unbounded directory inventory.
+        # Check the exact directory inventory before the final file snapshots
+        # so enumeration cannot reopen a post-verification write window.
+        # Retain directory identity across that scan and the final snapshots.
+        directory_identity = file_identity(directory.lstat())
         remaining = names | {marker.name}
         with os.scandir(directory) as entries:
             for entry in entries:
@@ -771,6 +770,10 @@ def _verified_output(directory, run_key, cancelled, *, plan):
                 remaining.remove(entry.name)
         check_cancelled(cancelled)
         if remaining:
+            return None
+        _verify_output_snapshots(snapshots)
+        check_cancelled(cancelled)
+        if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):

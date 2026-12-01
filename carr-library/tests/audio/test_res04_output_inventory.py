@@ -87,3 +87,41 @@ def test_inventory_scan_cancellation(tmp_path, monkeypatch, rate):
     with pytest.raises(RenderCancelled):
         production._verified_output(tmp_path, 'test-run', lambda: stop, plan=plan)
     assert stop
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('target', ['master.wav', 'timeline.json', 'complete.json'])
+@pytest.mark.parametrize('mode', ['overwrite', 'replace'])
+def test_inventory_scan_does_not_open_a_post_hash_mutation_window(tmp_path, monkeypatch, rate, target, mode):
+    from test_res04_completed_output_set import change
+    plan, _ = make_output(tmp_path, rate)
+    real_scan = production.os.scandir
+    changed = False
+    class MutateScan:
+        def __init__(self, path):
+            self.scan = real_scan(path)
+        def __enter__(self):
+            return self
+        def __exit__(self, *exc):
+            self.scan.close()
+        def __iter__(self):
+            return self
+        def __next__(self):
+            nonlocal changed
+            entry = next(self.scan)
+            if not changed:
+                change(tmp_path / target, mode)
+                changed = True
+            return entry
+    def scan(path):
+        if Path(path) == tmp_path:
+            return MutateScan(path)
+        return real_scan(path)
+    monkeypatch.setattr(production.os, 'scandir', scan)
+    try:
+        result = production._verified_output(tmp_path, 'test-run', lambda: False, plan=plan)
+    except RuntimeError as exc:
+        assert 'changed' in str(exc).lower()
+        result = None
+    assert changed
+    assert result is None

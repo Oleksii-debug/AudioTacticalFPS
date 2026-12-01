@@ -698,13 +698,18 @@ class RecordingService:
             # bytes before acknowledging a receipt, even if an outside writer
             # touched the stage around that boundary. A late user cancellation
             # cannot erase this already-published original.
-            if self._audio(output, options, lambda: False) != audio:
-                raise ValueError('The recorded original changed during publication.')
-            verify_recording_segments(output, value)
-            self._validate_root()
-            atomic_json(receipt, value)
+            with verified_reader(output):
+                if self._audio(output, options, lambda: False) != audio:
+                    raise ValueError('The recorded original changed during publication.')
+                verify_recording_segments(output, value)
+                self._validate_root()
+                atomic_json(receipt, value)
+                with verified_reader(receipt):
+                    if self._receipt(identity) != value:
+                        raise ValueError('The recording receipt changed during publication.')
+                    self._validate_root()
         except (OSError, ValueError, RuntimeError) as exc:
-            raise AudioError('The recorded WAV was retained, but its receipt could not be saved. The saved-input recovery list and complete backup preserve its original bytes.') from exc
+            raise AudioError('The recorded WAV was retained, but its receipt could not be saved or verified. Review the retained files before reuse; a missing receipt is listed for saved-input recovery.') from exc
         return {**value, 'path': str(output)}
 
     def _command(self, device, staged, options, budget, seconds, *, streaming=False):
