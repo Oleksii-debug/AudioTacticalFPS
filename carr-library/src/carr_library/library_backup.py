@@ -1643,7 +1643,7 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         if manifest.get('pending') is not None:
             from .pending_backup import restore_pending
             pending = restore_pending(source / PENDING, stage, pending_destination, manifest['pending'],
-                                      cancelled=cancelled)
+                                      cancelled=cancelled, include_publication_files=True)
         snapshot = stage / DATABASE
         _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
         # Reserve the final name with its incomplete marker already durable.
