@@ -744,6 +744,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 'ffmpeg_sha256': digest_file(binary),
                 'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    # A legacy CLI checkpoint may contain audio affected by an ambient config.
+    # Keep it intact, but never mix it with explicitly isolated new chunks.
+    if engine == 'fluidsynth' and model.settings.get('backend', 'cli') == 'cli':
+        settings['fluidsynth_cli_config_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
