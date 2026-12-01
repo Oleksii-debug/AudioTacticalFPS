@@ -29,7 +29,9 @@ def test_actual_local_audio_is_literal_and_resumes_only_verified_artifacts(tmp_p
     scope = Scope(output_root=output, max_bytes=64 * 1024 ** 2)
     plan = producer.plan(args, max_bytes=scope.max_bytes)
     assert plan.input_kind == 'narration' and plan.original_script == source
-    identity = service.submit(Plan(scope, (Step('audio.produce', args),)))
+    reviewed = service.review(Plan(scope, (Step('audio.produce', args),)))
+    assert reviewed.steps[0].arguments['language'] == plan.roles[0].language
+    identity = service.submit(reviewed)
     report = service.run(identity)
     assert report.status == 'complete', report
     result = report.results[0]

@@ -5,17 +5,20 @@ import re
 
 from ..audio.engines import _cancelled, _invoke
 from ..audio.jobs import check_cancelled, file_identity, regular_file, sha256_file
-from ..audio.models import ProductionPlan
+from ..audio.models import Line, ProductionPlan, speech_language
 from ..audio.production import parse_script, plan_narration, render_project
 from ..audio.runtime import resolve_ffmpeg
 from .models import local_path
 
 
+_SAPI_DEFAULTS = frozenset(('sapi5:default', 'sapi5-32:default'))
+
+
 def _review_voice(inventory, identity):
     matches = [voice for voice in inventory if voice.id == identity]
-    if not matches and identity == 'sapi5:default':
-        # This historical alias is not listed as a concrete SAPI voice. The
-        # existing engine resolves it and fails if no default is available.
+    if not matches and identity in _SAPI_DEFAULTS:
+        # Preserve the historical alias for editable plans only. Direct
+        # production requires the selected concrete voice identity.
         return None
     if len(matches) != 1 or not getattr(matches[0], 'available', True):
         raise ValueError('Choose a currently available, unambiguous local voice: ' + identity)
@@ -25,6 +28,91 @@ def _review_voice(inventory, identity):
 def _synthesis_voice_ids(plan):
     used = plan.synthesis_roles
     return tuple(dict.fromkeys(role.voice for role in plan.roles if role.name in used))
+
+
+def _require_bound_text_language(arguments, cancelled, *, cancel_check=_cancelled):
+    # Review freezes the parser language of an explicitly selected text voice.
+    # Typed projects already carry their own defaults and per-line languages.
+    cancel_check(cancelled)
+    if ('text' in arguments and arguments.get('voice_ids')
+            and not isinstance(arguments.get('language'), str)):
+        raise ValueError('Review the audio plan and select its explicit language before execution.')
+    cancel_check(cancelled)
+
+
+def _require_concrete_render_voices(plan, cancelled, *, allow_unselected=False, cancel_check=_cancelled):
+    # The OS default may change between review and execution. Both SAPI
+    # adapters resolve their own mutable default aliases at synthesis time.
+    # Require explicit selection for direct production, without restricting
+    # editable plans, unused roles, or voice-free scenes.
+    cancel_check(cancelled)
+    if plan.synthesis_roles:
+        for identity in _synthesis_voice_ids(plan):
+            cancel_check(cancelled)
+            if allow_unselected and identity == 'sapi5:default':
+                continue  # The initial UI draft still needs its voice picker.
+            if identity in _SAPI_DEFAULTS:
+                raise ValueError('Choose a concrete local voice before production, not the system default: ' + identity)
+    cancel_check(cancelled)
+
+
+def _synthesis_lines(plan, cancelled):
+    _cancelled(cancelled)
+    roles = {role.name: role for role in plan.roles}
+    for scene in plan.scenes:
+        for event in scene.events:
+            _cancelled(cancelled)
+            if isinstance(event, Line) and event.selected_take is None:
+                role = roles[event.role]
+                yield role.voice, event.language or role.language
+    _cancelled(cancelled)
+
+
+def _primary_language(value):
+    return value.lower().replace('_', '-').split('-', 1)[0]
+
+
+def _review_synthesis_languages(plan, selected, cancelled):
+    # Match the renderer's effective line language, not an unused role default.
+    # This is catalogue admission, not a guarantee of inference or dialect quality.
+    supported = {}
+    for identity, voice in selected.items():
+        _cancelled(cancelled)
+        if voice is None:  # Legacy SAPI default is resolved by its engine.
+            continue
+        languages = getattr(voice, 'languages', None)
+        if (not isinstance(languages, (tuple, list)) or not languages
+                or any(not isinstance(value, str) or not _primary_language(value)
+                       for value in languages)):
+            raise ValueError('The selected local voice does not advertise a valid language inventory: ' + identity)
+        supported[identity] = {_primary_language(value) for value in languages}
+    for identity, language in _synthesis_lines(plan, cancelled):
+        if identity in supported and _primary_language(language) not in supported[identity]:
+            raise ValueError('The selected local voice does not advertise this language: '
+                             + identity + ' / ' + language)
+
+
+def _review_synthesis_controls(plan, selected, cancelled):
+    # Native role settings are passed unchanged to engine.synthesize(). Delivery
+    # and effects are separate DSP operations and must not require engine controls.
+    used = plan.synthesis_roles
+    for role in plan.roles:
+        _cancelled(cancelled)
+        if role.name not in used:
+            continue
+        voice = selected.get(role.voice)
+        if voice is None or not hasattr(voice, 'controls'):
+            continue  # Historical SAPI alias or legacy custom catalogue.
+        controls = voice.controls
+        if (not isinstance(controls, (tuple, list))
+                or any(not isinstance(value, str) or not value for value in controls)):
+            raise ValueError('The selected local voice does not advertise a valid native control inventory: '
+                             + role.voice)
+        for control, default in (('rate', 0), ('pitch', 0), ('volume', 1)):
+            if getattr(role, control) != default and control not in controls:
+                raise ValueError('The selected local voice does not advertise this native control: '
+                                 + role.voice + ' / ' + control)
+    _cancelled(cancelled)
 
 
 def _voice_inventory(rows, cancelled):
@@ -56,10 +144,12 @@ def _refresh_render_voices(plan, registry, cancelled):
     if not identities:
         return  # Do not enumerate speech for voice-free rendering.
     inventory = _voice_inventory(registry.voices(refresh=True, cancelled=cancelled), cancelled)
+    selected = {}
     for voice in identities:
         _cancelled(cancelled)
-        _review_voice(inventory, voice)
-    _cancelled(cancelled)
+        selected[voice] = _review_voice(inventory, voice)
+    _review_synthesis_languages(plan, selected, cancelled)
+    _review_synthesis_controls(plan, selected, cancelled)
 
 
 class LocalProduction:
@@ -72,10 +162,13 @@ class LocalProduction:
         self._default_renderer = renderer is None or renderer is render_project
         self.cancelled = cancelled
 
-    def _registry(self):
+    def _registry(self, *, binary=None):
         if self.registry is None:
             from ..runtime_settings import configured_voice_registry
-            self.registry = configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
+            # Configured registrations can change while the Assistant remains open.
+            # Keep one registry for each dispatch, not a stale application snapshot.
+            return configured_voice_registry(self.private_root, ffmpeg=(resolve_ffmpeg(self.ffmpeg)
+                                                                         if binary is None else binary))
         return self.registry
 
     def voices(self, *, cancelled=None):
@@ -83,7 +176,11 @@ class LocalProduction:
         _cancelled(cancelled)
         registry = self._registry()
         _cancelled(cancelled)
-        voices = _invoke(registry.voices, cancelled=cancelled)
+        from ..audio.engines import VoiceRegistry
+        if isinstance(registry, VoiceRegistry):
+            voices = registry.voices(refresh=True, cancelled=cancelled)
+        else:
+            voices = _invoke(registry.voices, cancelled=cancelled)
         _cancelled(cancelled)
         return voices
 
@@ -109,7 +206,10 @@ class LocalProduction:
             voice = voices[0]
             language = arguments.get('language')
             if language is None:
-                selected = next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+                # An unselected draft has no catalogue authority. Its parser
+                # default must not change with a mutable system-voice alias.
+                selected = (next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+                            if arguments.get('voice_ids') else None)
                 language = selected.languages[0] if selected and selected.languages else 'en'
             defaults = dict(voice=voice, language=language)
             kind = arguments.get('input_kind', 'narration')
@@ -129,6 +229,10 @@ class LocalProduction:
         if 'title' in arguments:
             overrides['title'] = arguments['title']
         plan = replace(plan, **overrides)
+        # The renderer uses this same language-code contract for synthesis.
+        # A detached editable plan may use an uninstalled voice, not invalid syntax.
+        for _, language in _synthesis_lines(plan, cancelled):
+            speech_language(language)
         _cancelled(cancelled)
         return plan, defaults
 
@@ -146,7 +250,7 @@ class LocalProduction:
             voice = args['voice_ids'][0]
             inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
             selected = _review_voice(inventory, voice)
-            if selected is None:  # Existing SAPI default alias is resolved at render.
+            if selected is None:  # Historical alias remains only for editable drafts.
                 language = 'en'
             else:
                 languages = selected.languages
@@ -161,16 +265,35 @@ class LocalProduction:
         if render:
             plan = self.plan(args, max_bytes=max_bytes, cancelled=cancelled)
             _require_studio_assets(plan, cancelled)
+            # Initial text previews without a voice selection remain inert so
+            # the existing UI picker can bind the voice and review again.
+            unselected = 'script' not in args and not args.get('voice_ids')
+            _require_concrete_render_voices(plan, cancelled, allow_unselected=unselected)
             identities = tuple(voice for voice in _synthesis_voice_ids(plan)
-                               if voice != 'sapi5:default')
+                               if not (unselected and voice == 'sapi5:default'))
             if identities:
                 if inventory is None:
                     inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
+                selected = {}
                 for voice in identities:
                     _cancelled(cancelled)
-                    _review_voice(inventory, voice)
+                    selected[voice] = _review_voice(inventory, voice)
+                _review_synthesis_languages(plan, selected, cancelled)
+                _review_synthesis_controls(plan, selected, cancelled)
         _cancelled(cancelled)
         return args
+
+    def require_plan_authority(self, arguments, *, cancelled):
+        """Do not re-infer an explicitly selected voice's language after review."""
+        _require_bound_text_language(arguments, cancelled)
+
+    def require_render_authority(self, arguments, *, max_bytes, cancelled):
+        """Reject unresolved language, system aliases and unstaged assets before queueing."""
+        self.require_plan_authority(arguments, cancelled=cancelled)
+        plan = self.plan(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        _require_studio_assets(plan, cancelled)
+        _require_concrete_render_voices(plan, cancelled)
+        return plan
 
     def __call__(self, arguments, output_directory, cancelled, progress):
         check_cancelled(cancelled)
@@ -178,7 +301,14 @@ class LocalProduction:
         if not isinstance(identity, str) or re.fullmatch('[0-9a-f]{32}', identity) is None:
             raise ValueError('Audio production requires the executor-assigned operation identity.')
         budget = arguments.get('_artifact_budget_bytes')
+        # A persisted pre-fix job is not permission to guess a new language.
+        _require_bound_text_language(arguments, cancelled, cancel_check=check_cancelled)
         plan = self.plan(arguments, max_bytes=budget, cancelled=cancelled)
+        check_cancelled(cancelled)
+        # Dispatch also covers explicitly submitted or older persisted plans.
+        # Only the manual Studio can stage and review external project assets.
+        _require_studio_assets(plan, cancelled)
+        _require_concrete_render_voices(plan, cancelled, cancel_check=check_cancelled)
         check_cancelled(cancelled)
         root = local_path(output_directory)
         check_cancelled(cancelled)
@@ -204,7 +334,7 @@ class LocalProduction:
             options['operation_id'] = 'assistant:' + identity
         check_cancelled(cancelled)
         # A retained-take, clip or pause-only project needs no speech runtime.
-        engine = self._registry() if plan.synthesis_roles else None
+        engine = self._registry(binary=binary) if plan.synthesis_roles else None
         check_cancelled(cancelled)
         _refresh_render_voices(plan, engine, cancelled)
         result = self.renderer(plan, project, engine=engine, ffmpeg=binary,

@@ -215,6 +215,9 @@ def execute(service, step, scope, *, workspace, cancelled):
         result = dict(voices=rows, truncated=truncated,
                       notice='Availability is descriptive; each render revalidates its selected local runtime.')
     elif tool == 'audio.plan':
+        authority = getattr(service.production, 'require_plan_authority', None)
+        if callable(authority):
+            authority(args, cancelled=cancelled)
         plan, defaults = plan_production(service, args, scope, cancelled=cancelled, studio=True)
         _check(cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
