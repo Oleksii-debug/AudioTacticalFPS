@@ -29,7 +29,7 @@ from .transcription_receipt import PROTOCOL, validate_settings, verify_completio
 from .transcription_state import (
     DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES, MAX_JOB_BYTES, MAX_JSON_BYTES,
     MAX_LOG_BYTES, EXTENSIONS, JOB_ID, check_cancelled, regular, relative_path,
-    read_definition, validate_definition, content_hash,
+    read_definition, validate_definition, content_hash, admit_input_path,
 )
 
 _STATES = frozenset(('queued', 'verifying', 'running', 'paused', 'cancelled', 'failed', 'complete'))
@@ -95,6 +95,7 @@ def selected_inputs(sources, *, cancelled=lambda: False):
         raise ValueError('Choose one to 1,000 local files or folders.')
     sources = bounded
     selected, aliases, total, entries = [], set(), 0, 0
+    roots, owned_aliases, directories = {}, set(), {}
     for source in sources:
         check_cancelled(cancelled)
         source = local_path(source)
@@ -129,8 +130,10 @@ def selected_inputs(sources, *, cancelled=lambda: False):
             if not info.st_size or len(selected) >= MAX_INPUTS or total > MAX_JOB_BYTES:
                 raise ValueError('Transcription inputs exceed their file/byte budget or contain an empty file.')
             relative = path.relative_to(root).as_posix()
-            relative_path(relative)
+            owned_root = roots.setdefault(str(root), 'inputs/root-' + str(len(roots)))
+            admit_input_path(relative_path(owned_root + '/' + relative), owned_aliases, directories)
             selected.append((path, root, relative, info.st_size, file_identity(info)))
+    check_cancelled(cancelled)
     if not selected:
         raise ValueError('No supported audio or video files were found in the selected folders.')
     return tuple(selected)
@@ -384,12 +387,34 @@ class TranscriptionService:
                                 raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
                         if exit_code != 0:
                             raise RuntimeError('The supplied transcription worker failed with exit code ' + str(exit_code) + '.')
+                        def finalizing_cancelled():
+                            requested = cancelled()
+                            if type(requested) is not bool:
+                                raise ValueError('The transcription cancellation state must be boolean.')
+                            if requested:
+                                return True
+                            marker = job / 'stop.flag'
+                            if os.path.lexists(marker):
+                                if regular(marker).st_size != 0:
+                                    raise ValueError('The transcription stop control is invalid.')
+                                return True
+                            return False
+
+                        # The child has exited, but the operation has not committed.
+                        # Do not certify a changed runtime or model from an unchanged
+                        # manifest alone. Reuse its exact complete inventory checker.
+                        check_cancelled(finalizing_cancelled)
+                        runtime.manifest.verify(cancelled=finalizing_cancelled,
+                                                require_complete=True, require_unlinked=True)
+                        check_cancelled(finalizing_cancelled)
                         status, _ = _read_json_snapshot(job / 'job_status.json', max_bytes=1024 * 1024)
                         verified = verify_completion(job, config, status, expected_config_sha256=config_sha,
                                                      expected_runtime_sha256=runtime.manifest.manifest_sha256,
-                                                     expected_model_sha256=runtime.model_sha256, cancelled=cancelled)
-                        if read_definition(job, cancelled=cancelled) != definition:
+                                                     expected_model_sha256=runtime.model_sha256,
+                                                     cancelled=finalizing_cancelled)
+                        if read_definition(job, cancelled=finalizing_cancelled) != definition:
                             raise ValueError('The transcription job changed during execution.')
+                        check_cancelled(finalizing_cancelled)
                         self._state(job, 'complete', run_id)
                         return verified
                     except BaseException as error:

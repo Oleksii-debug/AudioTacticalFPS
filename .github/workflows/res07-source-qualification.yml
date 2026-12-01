@@ -1,0 +1,187 @@
+name: RES-07 source qualification
+
+on:
+  pull_request:
+    branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']
+    paths:
+      - 'carr-library/scripts/qualification/res07/**'
+      - 'carr-library/scripts/prepare_supplied_asr.py'
+      - 'carr-library/scripts/supplied_asr_v43_bridge.py'
+      - 'carr-library/scripts/windows_transcription_smoke.py'
+      - 'carr-library/bootstrap/**'
+      - 'carr-library/pyproject.toml'
+      - 'carr-library/src/carr_library/**'
+      - 'carr-library/tests/conftest.py'
+      - 'carr-library/tests/test_transcription*.py'
+      - 'carr-library/tests/test_supplied_asr*.py'
+      - 'carr-library/tests/test_res07_*.py'
+      - 'carr-library/tests/storage/*transcription*.py'
+      - 'carr-library/tests/ui/*transcription*.py'
+      - 'carr-library/tests/ui/test_res07_session_guards.py'
+      - 'carr-library/tests/assistant/*transcription*.py'
+      - 'carr-library/tests/assistant/test_res07_assistant_checkpoint.py'
+      - 'carr-library/tests/operations/test_transcription_admission.py'
+      - '.github/workflows/res07-source-qualification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res07-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  process-boundary:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record and verify exact source
+        run: |
+          mkdir -p ci-results/res07
+          git rev-parse HEAD | tee ci-results/res07/source-sha.txt
+          git rev-parse HEAD:carr-library | tee ci-results/res07/product-tree-sha.txt
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          python --version | tee ci-results/res07/python-version.txt
+      - name: Install test tooling only
+        run: |
+          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip freeze --all > ci-results/res07/dependencies.txt
+      - name: Test live process and metadata boundaries from exact source
+        run: |
+          python -m pytest -q -ra --junitxml=ci-results/res07/process.xml -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_video_process_limits.py
+      - name: Test production bridge text and segment authority
+        run: |
+          python -m pytest -q -ra --junitxml=ci-results/res07/bridge.xml -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_transcript_consistency.py tests/test_res07_worker_metadata.py tests/test_res07_grouped_text_memory.py tests/test_res07_bridge_run.py tests/test_res07_bridge_integrity.py
+      - name: Verify diarization snapshot, RTTM authority and Python audit boundary
+        run: |
+          python -m pytest -q -ra --junitxml=ci-results/res07/diarization.xml -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_res07_diarization_preflight.py scripts/qualification/res07/test_run_local_diarization.py scripts/qualification/res07/test_model_snapshot.py scripts/qualification/res07/test_local_diarization_scoring.py scripts/qualification/res07/test_rttm_observation.py
+      - name: Test optimal word-edit trace and pinned batch arithmetic
+        run: |
+          python -m pytest -q -ra --junitxml=ci-results/res07/arithmetic.xml -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py -k 'not real_mov_pcm_video_batch'
+      - name: Prepare independent Linux test decoder (not the product runtime)
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          dpkg-query -W ffmpeg || true
+      - name: Test actual Linux video decoding and export comparison
+        if: runner.os == 'Linux'
+        run: |
+          ffmpeg -version
+          ffprobe -version
+          python -m pytest -q -ra --junitxml=ci-results/res07/video.xml -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py
+          python -m pytest -q -ra --junitxml=ci-results/res07/video-batch.xml -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_batch_observations.py -k real_mov_pcm_video_batch
+      - name: Upload source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res07-qualification-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-results/res07/
+          if-no-files-found: warn
+          retention-days: 14
+
+  production-contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record and verify exact source
+        run: |
+          mkdir -p ci-results/res07
+          git rev-parse HEAD | tee ci-results/res07/source-sha.txt
+          git rev-parse HEAD:carr-library | tee ci-results/res07/product-tree-sha.txt
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          python --version | tee ci-results/res07/python-version.txt
+      - name: Install declared production dependencies and test tooling
+        run: |
+          python -m pip install . pytest==9.0.2
+          python -m pip check
+          python -m pip freeze --all > ci-results/res07/dependencies.txt
+      # Full production imports, real filesystem/process boundaries and synthetic
+      # protocol workers; no supplied private runtime, model weights or audio.
+      # Pytest UI suites exercise controllers before the Windows native smoke.
+      # Existing platform skips cover POSIX-only file semantics or unavailable
+      # links/case-conflict fixtures; -ra and JUnit retain their exact reasons.
+      - name: Test production ASR, CLI, UI controllers, storage and assistant
+        run: |
+          python -m pytest -q -ra --junitxml=ci-results/res07/production.xml \
+            tests/test_transcription*.py \
+            tests/test_supplied_asr*.py \
+            tests/test_res07_*.py \
+            tests/storage/test_transcription_backup.py \
+            tests/storage/test_legacy_transcription_recovery.py \
+            tests/storage/test_res12_transcription_admission.py \
+            tests/storage/test_res12_transcription_crash_links.py \
+            tests/ui/test_transcription_dialog.py \
+            tests/ui/test_legacy_transcription_recovery.py \
+            tests/ui/test_res07_session_guards.py \
+            tests/assistant/test_transcription_tool.py \
+            tests/assistant/test_res07_assistant_checkpoint.py \
+            tests/operations/test_transcription_admission.py
+      - name: Install declared Windows desktop dependencies
+        if: runner.os == 'Windows'
+        run: |
+          python -m pip install '.[desktop]'
+          python -m pip check
+          python -m pip freeze --all > ci-results/res07/native-dependencies.txt
+      - name: Test installed native Windows transcription controls
+        if: runner.os == 'Windows'
+        run: |
+          set -o pipefail
+          python -I -B scripts/windows_transcription_smoke.py --native --output ci-results/res07/native-transcription.json 2>&1 | tee ci-results/res07/native-transcription.txt
+      - name: Upload production contract evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res07-production-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-results/res07/
+          if-no-files-found: warn
+          retention-days: 14
