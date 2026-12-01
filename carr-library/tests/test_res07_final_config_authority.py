@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from scripts import supplied_asr_v43_bridge as bridge
-from test_res07_bridge_run import job_fixture, assert_complete
+from tests.test_res07_bridge_run import job_fixture, assert_complete
 
 
 def change_config(path, mutation):
