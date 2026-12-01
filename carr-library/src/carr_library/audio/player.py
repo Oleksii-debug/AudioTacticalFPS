@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import threading
 import time
 
 from .ffmpeg import wav_info
@@ -52,6 +53,15 @@ class PlaybackConfiguration:
     sleep_deadline: object
 
 
+def _finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _snapshot_item(path, *, cancelled=lambda: False):
     from .jobs import file_identity, regular_file, sha256_file, verified_reader
     from ..native_file_metadata import stream_change_time
@@ -63,6 +73,48 @@ def _snapshot_item(path, *, cancelled=lambda: False):
     return item, identity, change, digest
 
 
+class _ExternalPlaybackDiagnostics:
+    """Drain stderr continuously, retaining only a bounded error prefix."""
+    MAX_BYTES = 4096
+
+    def __init__(self, stream):
+        self._stream = stream
+        self._prefix = bytearray()
+        self._failed = False
+        self._done = threading.Event()
+        self._thread = threading.Thread(target=self._drain, name='CARR ffplay diagnostics', daemon=True)
+        self._thread.start()
+
+    def _drain(self):
+        try:
+            with self._stream as stream:
+                while True:
+                    block = stream.read(self.MAX_BYTES)
+                    if not block:
+                        break
+                    self._prefix.extend(block[:self.MAX_BYTES - len(self._prefix)])
+        except Exception:
+            self._failed = True
+        finally:
+            self._done.set()
+
+    def outcome(self):
+        """None means still draining; empty text means no logged error."""
+        if not self._done.is_set():
+            return None
+        if self._failed:
+            return 'The local player error stream could not be read.'
+        if not self._prefix:
+            return ''
+        message = ''.join(char if char.isprintable() else ' ' for char in self._prefix.decode('utf-8', 'replace'))
+        return ' '.join(message.split()) or 'The local player reported an audio error.'
+
+    def join(self, timeout=1):
+        self._thread.join(timeout)
+        if self._thread.is_alive():
+            raise ValueError('The local audio player has not released its diagnostics stream.')
+
+
 class WavePlayer:
     MAX_PLAYLIST = 256
     MAX_SEGMENTS = 10000
@@ -70,6 +122,7 @@ class WavePlayer:
     def __init__(self, *, clock=time.monotonic):
         from .playback import PCMPlayer
         self.process = None
+        self._external_diagnostics = None
         self.native = PCMPlayer() if os.name == 'nt' else None
         self._external_status = PlaybackStatus()
         self._clock = clock
@@ -77,6 +130,7 @@ class WavePlayer:
         self._path, self._duration, self._device_id = None, 0, None
         self._selection_cleared = False
         self._auto_advance, self._ended = False, False
+        self._repeat_armed = False
         self._end_seconds, self._ab, self._sleep_deadline = 0, None, None
         self.segments = ()
 
@@ -117,8 +171,9 @@ class WavePlayer:
         self._start(item.path, start_seconds=start_seconds, end_seconds=end_seconds, device_id=device_id)
         self._queue, self.playlist_index = (item,), 0
         self._ab, self.segments, self._auto_advance = None, (), end_seconds is None
+        self._repeat_armed = False
 
-    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET):
+    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET, start_paused=False):
         from .playback import PCMPlayer
         selected = local_path(path)
         # Validate all bounds before interrupting an existing valid recording.
@@ -127,8 +182,10 @@ class WavePlayer:
         selected_device = self._device_id if device_id is _DEVICE_UNSET else device_id
         if self.native is not None:
             self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
-                             device_id=selected_device)
+                             device_id=selected_device, **({"start_paused": True} if start_paused else {}))
         else:
+            if start_paused:
+                raise ValueError('Starting paused requires native Windows playback.')
             if selected_device is not None:
                 raise ValueError('Selecting an output device requires native Windows playback.')
             executable = shutil.which('ffplay')
@@ -139,8 +196,13 @@ class WavePlayer:
             self.process = subprocess.Popen([executable, '-hide_banner', '-nodisp', '-autoexit',
                 '-loglevel', 'error', '-nostats', '-ss', str(float(start_seconds)),
                 '-protocol_whitelist', 'file,pipe', '-i', str(selected), *limit],
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                 shell=False, start_new_session=True)
+            try:
+                self._external_diagnostics = _ExternalPlaybackDiagnostics(self.process.stderr)
+            except BaseException:
+                self._halt()
+                raise
             self._external_status = PlaybackStatus(state='playing', path=str(selected),
                 position_frames=start, total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
                 device_name='System output through local ffplay', position_accuracy='external_player')
@@ -153,8 +215,15 @@ class WavePlayer:
         else:
             if self.process is not None and self.process.poll() is not None:
                 code = self.process.returncode
-                self._external_status = replace(self._external_status, state='completed' if code == 0 else 'error',
-                    error=None if code == 0 else f'The local audio player exited with code {code}.')
+                diagnostics = getattr(self, '_external_diagnostics', None)
+                detail = (diagnostics.outcome() if diagnostics is not None
+                          else 'The local player error stream is unavailable.')
+                # ffplay can exit zero after a demux/decode failure. Wait for
+                # stderr EOF without blocking the GUI before declaring success.
+                if detail is not None:
+                    error = (f'The local audio player exited with code {code}. ' if code else '') + detail
+                    self._external_status = replace(self._external_status,
+                        state='error' if error else 'completed', error=error or None)
             snapshot = self._external_status
         if getattr(self, '_selection_cleared', False) and snapshot.state not in ('error', 'unavailable', 'closed'):
             return PlaybackStatus()
@@ -207,9 +276,9 @@ class WavePlayer:
                 raise ValueError('Choose a position within the active playback endpoint.')
         self._check_current_recording()
         paused = self.state == 'paused'
-        self._start(self.path, start_seconds=seconds, end_seconds=end)
-        if paused:
-            self.pause()
+        self._start(self.path, start_seconds=seconds, end_seconds=end,
+                    **({"start_paused": True} if paused else {}))
+        self._repeat_armed = self._ab is not None
 
     def _halt(self):
         if self.native is not None:
@@ -222,16 +291,25 @@ class WavePlayer:
                 except subprocess.TimeoutExpired:
                     self.process.kill()
                     self.process.wait(timeout=1)
-            self.process = None
+            diagnostics = getattr(self, '_external_diagnostics', None)
+            if diagnostics is not None:
+                diagnostics.join()
+            else:
+                stream = getattr(self.process, 'stderr', None)
+                if stream is not None:
+                    stream.close()
+            self.process, self._external_diagnostics = None, None
             self._external_status = replace(self._external_status, state='stopped', position_frames=0)
         self._ended = False
 
     def stop(self):
         self._auto_advance, self._sleep_deadline = False, None
+        self._repeat_armed = False
         self._halt()
 
     def close(self):
         self._auto_advance, self._sleep_deadline = False, None
+        self._repeat_armed = False
         if self.native is not None:
             self.native.close()
             self._ended = False
@@ -274,8 +352,9 @@ class WavePlayer:
         if any(state[0] != item for state, item in zip(states, queue)):
             raise ValueError('A queued recording changed. Review the playlist before opening playback controls.')
         current = _snapshot_item(path, cancelled=cancelled) if path is not None else None
-        if index is not None and (not 0 <= index < len(states)
-                or current is None or states[index][0] != current[0]):
+        if ((index is None) != (current is None)
+                or index is not None and (type(index) is not int or not 0 <= index < len(states)
+                    or current is None or states[index] != current)):
             raise ValueError('The current playback selection changed.')
         check_cancelled(cancelled)
         return PlaybackConfiguration(self, states, current, index, loop, segments, device, sleep_deadline)
@@ -302,20 +381,20 @@ class WavePlayer:
         current = None if saved.current is None else _snapshot_item(saved.current[0].path, cancelled=cancelled)
         if current != saved.current:
             raise ValueError('The saved current recording changed while playback controls were open.')
-        if saved.index is not None and (type(saved.index) is not int
-                or not 0 <= saved.index < len(checked) or current is None
-                or checked[saved.index][0] != current[0]):
+        if ((saved.index is None) != (current is None)
+                or saved.index is not None and (type(saved.index) is not int
+                    or not 0 <= saved.index < len(checked) or current is None
+                    or checked[saved.index] != current)):
             raise ValueError('Invalid saved playback selection.')
         duration = current[0].duration if current is not None else 0
         if saved.loop is not None and (not isinstance(saved.loop, tuple) or len(saved.loop) != 2
-                or any(type(v) not in (int, float) or not math.isfinite(v) for v in saved.loop)
+                or any(not _finite_number(v) for v in saved.loop)
                 or not 0 <= saved.loop[0] < saved.loop[1] <= duration
                 or saved.loop[1] - saved.loop[0] < .05):
             raise ValueError('Invalid saved A–B range.')
         if (type(saved.segments) is not tuple or len(saved.segments) > self.MAX_SEGMENTS
                 or saved.sleep_deadline is not None and (
-                    type(saved.sleep_deadline) not in (int, float)
-                    or not math.isfinite(saved.sleep_deadline))):
+                    not _finite_number(saved.sleep_deadline))):
             raise ValueError('Invalid saved playback navigation.')
         if current is None:
             if saved.segments:
@@ -345,14 +424,17 @@ class WavePlayer:
         item = self._queue[index]
         if _queue_item(item.path) != item:
             raise ValueError('The queued recording changed. Add its current version to the playlist again.')
-        same_file = self.path == item.path
-        loop = self._ab if same_file and start_seconds is None else None
+        previous = self.playlist_index
+        same_recording = (type(previous) is int and 0 <= previous < len(self._queue)
+                          and self.path == item.path and self._queue[previous] == item)
+        loop = self._ab if same_recording and start_seconds is None else None
         start = (loop[0] if loop else 0) if start_seconds is None else start_seconds
         self._start(item.path, start_seconds=start,
                     end_seconds=loop[1] if loop else None, device_id=device_id)
-        if not same_file or start_seconds is not None:
+        if not same_recording or start_seconds is not None:
             self._ab, self.segments = None, ()
         self.playlist_index, self._auto_advance = index, True
+        self._repeat_armed = loop is not None
         return True
 
     def next_track(self):
@@ -370,10 +452,14 @@ class WavePlayer:
         self._check_current_recording()
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
-            self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end)
+            self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end,
+                        **({"start_paused": True} if state == 'paused' else {}))
         self._ab = float(start), float(end)
-        if state == 'paused':
-            self.pause()
+        # Configuring a stopped/completed recording must not start audio on
+        # the next timer tick. Explicit play/seek arms the saved range.
+        self._repeat_armed = state in ('starting', 'playing', 'paused')
+        if not self._repeat_armed:
+            self._auto_advance = False
 
     def clear_ab_loop(self):
         if self._ab is None:
@@ -382,11 +468,11 @@ class WavePlayer:
             self._check_current_recording()
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
-            self._start(self.path, start_seconds=position)
+            self._start(self.path, start_seconds=position,
+                        **({"start_paused": True} if state == 'paused' else {}))
         self._ab = None
-        if state == 'paused':
-            self.pause()
-        elif state not in ('starting', 'playing'):
+        self._repeat_armed = False
+        if state not in ('starting', 'playing', 'paused'):
             self._end_seconds = self.duration_seconds
 
     @property
@@ -424,7 +510,7 @@ class WavePlayer:
             if not isinstance(row, (list, tuple)) or len(row) != 2:
                 raise ValueError('Each segment needs a start time and readable title.')
             start, title = row
-            if (type(start) not in (int, float) or not math.isfinite(start)
+            if (not _finite_number(start)
                     or not 0 <= start < info.seconds
                     or not isinstance(title, str) or not title.strip() or len(title) > 500 or '\x00' in title):
                 raise ValueError('Segments need strictly ordered in-range times and bounded titles.')
@@ -465,9 +551,17 @@ class WavePlayer:
             self.stop()
             return 'sleep'
         state = self.state
-        if self._ab is not None and (self._ended or state == 'playing' and self.position_seconds >= self._ab[1]):
-            self._check_current_recording()
-            self._start(self.path, start_seconds=self._ab[0], end_seconds=self._ab[1])
+        if (self._repeat_armed and self._ab is not None
+                and (state == 'stopped' and self._ended
+                     or state == 'playing' and self.position_seconds >= self._ab[1])):
+            try:
+                self._check_current_recording()
+                self._start(self.path, start_seconds=self._ab[0], end_seconds=self._ab[1])
+            except Exception:
+                # A missing/changed source must not trigger the same failing
+                # replay on every GUI timer tick or advance another track.
+                self._repeat_armed, self._auto_advance = False, False
+                raise
             return 'repeat'
         if self._ended and self._auto_advance:
             self._ended, self._auto_advance = False, False
