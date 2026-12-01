@@ -103,10 +103,7 @@ def _notice_text_candidate(raw):
         return False
     # Preserve hashes even for unknown encodings or opaque documents; they
     # require human review rather than being accepted as sufficient notices.
-    if any((ord(char) < 32 or 127 <= ord(char) <= 159)
-           and char not in "\t\n\r\f" for char in text):
-        return False
-    return any(char.isalpha() for char in text)
+    return bundle.notice_text_candidate(text)
 
 
 def _license_members(path, metadata):
