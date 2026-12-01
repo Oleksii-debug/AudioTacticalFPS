@@ -1,8 +1,8 @@
-name: RES-11 composed notebook and model-adapter qualification
+name: RES-11 diagnostic scope-centering qualification
 
 on:
   push:
-    branches: [resonance/res11-model-contract-qualification-fcbe6f4]
+    branches: [resonance/res11-scope-centering-qualification-805e65f]
   workflow_dispatch:
 
 permissions:
@@ -60,14 +60,17 @@ jobs:
             'carr-library/tests/test_bibliography_file_admission.py' = '458faa02e2ca166fe86f13cfe2acbf4f09f62667'
             'carr-library/src/carr_library/research/bibliography_file.py' = '6ed79c04e372a8f6499adcf95cd6ce4fc81db4f3'
             'carr-library/src/carr_library/native_file_metadata.py' = '148a20112a70b0543d14782061c83a9426246a18'
-            'carr-library/scripts/evaluate_retrieval.py' = '6098f519f7ff8fe471aeef24d874ccb3aada75d8'
+            'carr-library/scripts/evaluate_retrieval.py' = 'bca240339459ebb8185cd83398cf85c16eaf2f04'
             'carr-library/scripts/verify_retrieval_receipt.py' = '83fe505fa44224ad2b76b3f649315e93fd8b3e30'
             'carr-library/tests/search/test_res11_receipt_identity_types.py' = 'd75e6cd5b559fa9d19f2a22a7510dc4768c752f4'
             'carr-library/tests/e2e/test_res11_conflicting_editions.py' = 'c02ff9fcc4bf7841fb4ddb788b02af8c6421346b'
             'carr-library/tests/search/test_res11_rank_receipt.py' = '9f36bd6df32e8e7a8257c530d9c9ab731f2e29f1'
             'carr-library/tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json' = '84eb746b714ac6b82f6f58ec5ee486970fef3948'
             'carr-library/scripts/project_retrieval_intents.py' = '1e98cc2d5cdbf60edb1617661f577b7d39487879'
-            'carr-library/src/carr_library/semantic.py' = 'c4874cbbe463a4ab3c76be268c96ec7c29e4e910'
+            'carr-library/src/carr_library/semantic.py' = '0c0e9c5f094a89664abe6feb2f63857424b7a159'
+            'carr-library/scripts/diagnose_scope_centering.py' = 'ca0015e238c214d19d45390778261eeed19e35ec'
+            'carr-library/tests/search/test_res11_scope_centering.py' = '2994d00d030257546046b7c86dae3766d15c2771'
+            'carr-library/tests/search/fixtures/res11_scope_holdout_uk_en_sk.json' = 'e8bae1f0845a7750f24ae45e532f222a06b1d464'
             'carr-library/src/carr_library/search/semantic_windows.py' = 'a09678388506ec6c121094c0e50c69b8ef815143'
             'carr-library/tests/search/test_res11_model_adapter_contract.py' = 'ef05a3466db07c355f57d9d39e8d823e0cd7bf70'
             'carr-library/tests/search/test_res11_semantic_source_id.py' = '01093560b7a8dc27171351c59eadd75425b17b18'
@@ -181,6 +184,12 @@ jobs:
                 if ($LASTEXITCODE -ne 0) { $failures += "$kind rank audit" }
               }
             }
+            if ($env:MODEL_ACQUISITION -eq 'success') {
+              & $env:CARR_SOURCE_PYTHON -B scripts/diagnose_scope_centering.py --calibration tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json --holdout tests/search/fixtures/res11_scope_holdout_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5 | Tee-Object res11-source-results/scope-centering.json
+              if ($LASTEXITCODE -ne 0) { $failures += 'Scope centering experiment' }
+            } else {
+              $failures += 'Scope centering model unavailable'
+            }
             if ($failures.Count -gt 0) { throw ('Failed evaluations: ' + ($failures -join ', ')) }
           } finally {
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
@@ -242,7 +251,8 @@ jobs:
             'tests/storage/test_research_schema.py',
             'tests/search/test_res11_model_adapter_contract.py',
             'tests/search/test_thematic_semantic_windows.py',
-            'tests/search/test_semantic_window_page_ranking.py'
+            'tests/search/test_semantic_window_page_ranking.py',
+            'tests/search/test_res11_scope_centering.py'
           )
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
