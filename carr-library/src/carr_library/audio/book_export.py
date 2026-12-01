@@ -159,14 +159,19 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                 try:
                     publish_noreplace(stage, target, cancelled=final_guard)
                     committed = True
-                except BaseException:
+                except BaseException as error:
                     # A post-move directory-sync failure has a visible publication.
                     # Never overwrite it or misreport it as an uncommitted retry.
                     if not optional_present(stage) and optional_present(target):
                         _, current = _directory_identity(target)
                         if current == stage_identity:
                             committed = True
-                            raise BookExportPublished(target)
+                            if not isinstance(error, Exception):
+                                # Publication is visible, but do not turn an explicit
+                                # interpreter/control signal into a retryable OSError.
+                                error.book_export_destination = target
+                                raise
+                            raise BookExportPublished(target) from error
                     raise
                 completed = {'status': 'complete', 'destination': str(target), 'reused': False,
                              'run_key': receipt['run_key'], 'project': plan.job_id(index)}
@@ -178,8 +183,12 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                     except OSError:
                         pass
     
-    except BaseException:
+    except BaseException as error:
         if completed is None:
+            raise
+        if not isinstance(error, Exception):
+            # Keep the accepted receipt without swallowing shutdown/control signals.
+            error.book_export_receipt = dict(completed)
             raise
         completed['cleanup_warning'] = 'The export is complete; resource cleanup needs attention.'
     return completed
