@@ -924,7 +924,18 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
     originals = root / ORIGINALS
     originals_identity = directory_identity(originals)
     expected_names = {entry['filename'] for entry in assets}
-    if {path.name for path in _children(originals, len(expected_names) + 1)} != expected_names:
+
+    def original_names():
+        seen = set()
+        with os.scandir(originals) as children:
+            for child in children:
+                stopping()
+                if child.name not in expected_names:
+                    raise RestoreError('published library original inventory mismatch')
+                seen.add(child.name)
+        return seen
+
+    if original_names() != expected_names:
         raise RestoreError('published library original inventory mismatch')
     checked = []
     verify(root / DATABASE, database, plain_file)
@@ -941,7 +952,7 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
     stopping()
     if (directory_identity(root) != root_identity
             or directory_identity(originals) != originals_identity
-            or {path.name for path in _children(originals, len(expected_names) + 1)} != expected_names):
+            or original_names() != expected_names):
         raise RestoreError('published library original inventory changed during verification')
 
 
