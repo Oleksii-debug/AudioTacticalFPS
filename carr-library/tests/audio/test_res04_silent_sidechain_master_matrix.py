@@ -26,10 +26,20 @@ def write(path, rate, frames, fn, channels=2):
         stream.writeframes(values.tobytes())
     return path
 
+def pcm(path, info=None):
+    # Python 3.11's wave reader rejects legal WAVE_FORMAT_EXTENSIBLE.
+    # Reuse the production parser and compare exact PCM, not container headers.
+    info = audio.wav_info(path) if info is None else info
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
+        data = stream.read(info.data_size)
+    assert len(data) == info.data_size
+    return data
+
+
 def read(path):
     info = audio.wav_info(path)
-    with wave.open(str(path), 'rb') as stream:
-        values = array('h', stream.readframes(info.frames))
+    values = array('h', pcm(path, info))
     if sys.byteorder != 'little':
         values.byteswap()
     return info, values[::2], values[1::2]
@@ -105,9 +115,26 @@ def test_dialogue_bed_reaction_ducking(tmp_path, ffmpeg, rate, generated_channel
     folder=tmp_path/'chapters';folder.mkdir()
     cuts=(0,rate//2,rate+1,n)
     chapters=split_master(master,list(zip(cuts,cuts[1:])),folder)
-    def pcm(path):
-        with wave.open(str(path),'rb') as stream:
-            return stream.readframes(stream.getnframes())
     assert b''.join(map(pcm,chapters))==pcm(master)
     assert [audio.wav_info(p).frames for p in chapters]==[b-a for a,b in zip(cuts,cuts[1:])]
     print(rate, generated_channels, 'raw',raw, 'master',result)
+
+
+@pytest.mark.parametrize('rate', SAMPLE_RATES)
+def test_pcm_fixture_reads_native_wav_without_stdlib_reader(tmp_path, ffmpeg, rate, monkeypatch):
+    import subprocess
+    expected = [1000 + i % 97 for i in range(1025)]
+    source = write(tmp_path/'input.wav', rate, len(expected), lambda i,c:expected[i] if c == 0 else -2*expected[i])
+    target = tmp_path/'native.wav'
+    subprocess.run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin',
+                    '-protocol_whitelist', 'file', '-i', str(source), '-c:a', 'pcm_s16le',
+                    '-f', 'wav', '-n', str(target)], check=True, timeout=20)
+    # Deliberately disallow stdlib wave reads on all versions, so the 3.11
+    # compatibility guarantee is also exercised by newer Python versions.
+    def no_wave_reader(*args, **kwargs):
+        raise AssertionError('The fixture must not depend on wave.open for native PCM')
+    monkeypatch.setattr(wave, 'open', no_wave_reader)
+    info, left, right = read(target)
+    assert (info.frames, info.rate, info.channels) == (len(expected), rate, 2)
+    assert list(left) == expected and list(right) == [-2*i for i in expected]
+    assert pcm(target) == pcm(source)

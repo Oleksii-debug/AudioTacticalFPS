@@ -122,3 +122,23 @@ def test_invalid_partition_never_publishes_any_chapter(tmp_path, bounds):
     with pytest.raises(ValueError):
         split_master(source, bounds, tmp_path)
     assert not list(tmp_path.glob('chapter-*.wav'))
+
+
+@pytest.mark.parametrize('stop', [1, 2, 3, 4, 5, 6, 7])
+def test_cancelled_before_partition_copy(tmp_path, stop):
+    from carr_library.audio.jobs import RenderCancelled
+    source = tmp_path / 'source.wav'
+    _stereo(source)
+    original = source.read_bytes()
+    calls = 0
+
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= stop
+
+    with pytest.raises(RenderCancelled):
+        split_master(source, [[0, 400], [400, 800], [800, 1200]], tmp_path,
+                     cancelled=cancelled)
+    assert not list(tmp_path.glob('chapter-*.wav'))
+    assert source.read_bytes() == original
