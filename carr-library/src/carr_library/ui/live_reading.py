@@ -397,7 +397,7 @@ class LiveReadingDialog:
             return
         wx = self.wx
         dialog = wx.MultiChoiceDialog(self.dialog,
-            'Choose one voice per additional language. Short, uncertain and unassigned excerpts use the default voice.',
+            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading.',
             'Automatic language voices', [label for _, _, label in rows])
         dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
                               if (voice, locale) in self.language_voices])
