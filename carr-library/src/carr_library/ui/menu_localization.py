@@ -109,17 +109,32 @@ _ACTION_UK = {
 }
 
 
-def capture_menu_labels(bar):
-    """Capture canonical captions after command and shortcut registration."""
-    def entries(menu):
-        for item in menu.GetMenuItems():
-            if not item.IsSeparator():
-                yield item, item.GetItemLabel().split('\t', 1)[0]
-                if item.GetSubMenu() is not None:
-                    yield from entries(item.GetSubMenu())
+def _menu_entries(menu):
+    for item in menu.GetMenuItems():
+        if item.IsSeparator():
+            continue
+        yield item
+        submenu = item.GetSubMenu()
+        if submenu is not None:
+            yield from _menu_entries(submenu)
 
-    return tuple((bar.GetMenuLabel(index), tuple(entries(bar.GetMenu(index))))
-                 for index in range(bar.GetMenuCount()))
+
+def _same_native(left, right):
+    try:
+        return left == right
+    except RuntimeError:
+        return False
+
+
+def capture_menu_labels(bar):
+    """Capture canonical captions and native identities, not positional indices."""
+    snapshots = []
+    for index in range(bar.GetMenuCount()):
+        menu = bar.GetMenu(index)
+        items = tuple((item, item.GetId(), item.GetItemLabel().split('\t', 1)[0])
+                      for item in _menu_entries(menu))
+        snapshots.append((menu, bar.GetMenuLabel(index), items))
+    return tuple(snapshots)
 
 
 def localized_action_caption(original):
@@ -158,16 +173,38 @@ def localized_action_caption(original):
 def apply_menu_language(bar, keyboard, labels, language):
     if language not in UI_LANGUAGES:
         raise ValueError('Choose English or Ukrainian for the desktop interface.')
-    bindings = {binding.item.GetId(): binding for binding in keyboard.bindings.values()}
-    for index, (title, items) in enumerate(labels):
-        caption = _MENU_UK.get(title.replace('&', ''), title) if language == 'uk' else title
-        if bar.GetMenuLabel(index) != caption:
-            bar.SetMenuLabel(index, caption)
-        for item, original in items:
+    # IDs accelerate lookup only. Native identity is required before mutation;
+    # old wrappers can be destroyed and numeric IDs can be reused.
+    originals = {}
+    for _, _, items in labels:
+        for item, identifier, original in items:
+            originals.setdefault(identifier, []).append((item, original))
+    bindings = {}
+    for binding in keyboard.bindings.values():
+        try:
+            identifier = binding.item.GetId()
+        except RuntimeError:
+            continue
+        bindings.setdefault(identifier, []).append(binding)
+    for index in range(bar.GetMenuCount()):
+        menu = bar.GetMenu(index)
+        titles = [title for captured, title, _ in labels if _same_native(menu, captured)]
+        if len(titles) == 1:
+            title = titles[0]
+            caption = _MENU_UK.get(title.replace('&', ''), title) if language == 'uk' else title
+            if bar.GetMenuLabel(index) != caption:
+                bar.SetMenuLabel(index, caption)
+        for item in _menu_entries(menu):
+            identifier = item.GetId()
+            captions = [original for captured, original in originals.get(identifier, ())
+                        if _same_native(item, captured)]
+            if len(captions) != 1:
+                continue
+            original = captions[0]
             caption = localized_action_caption(original) if language == 'uk' else original
             old_caption, marker, shortcut = item.GetItemLabel().partition('\t')
             if old_caption != caption:
                 item.SetItemLabel(caption + marker + shortcut)
-            binding = bindings.get(item.GetId())
-            if binding is not None:
-                binding.caption = caption
+            for binding in bindings.get(identifier, ()):
+                if _same_native(item, binding.item):
+                    binding.caption = caption

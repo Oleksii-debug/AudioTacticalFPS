@@ -1489,10 +1489,17 @@ class DesktopFrame(WorkspaceFrame):
         add_selected_book_reference(self)
 
     def help(self, event):
+        from .keyboard_labels import dialog_text
+        language = getattr(self, 'ui_language', 'en')
+        title = dialog_text(language, 'Keyboard guide')
         if getattr(self, 'keyboard_commands', None) is not None:
-            show_text(self, 'Keyboard guide', self.keyboard_commands.help_text())
+            show_text(self, title, self.keyboard_commands.help_text())
             return
-        show_text(self, 'Keyboard guide',
+        if language == 'uk':
+            show_text(self, title, dialog_text(language,
+                'Keyboard command registry is not ready. Use Alt for the menus and Tab or Shift+Tab to move between controls. Reopen the guide after the registry is available.'))
+            return
+        show_text(self, title,
             'Use Alt+F for File, Alt+O for Options, Alt+L for Library, Alt+R for Research, Alt+A for Academic, Alt+U for Audio, Alt+B for Bibliography, '
             'Alt+S for Source, Alt+D for Reading, and Alt+H for Help.\n'
             'Ctrl+Alt+M compares saved sources in the active topic. Academic also exports filtered outlines, reviews RIS metadata and checks the catalog.\n'
