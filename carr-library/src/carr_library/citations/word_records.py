@@ -83,6 +83,7 @@ def _check_unicode(value):
         value.encode('utf-8')
     elif isinstance(value, dict):
         for key, item in value.items():
+            require(type(key) is str, 'Word JSON object keys must be strings.')
             _check_unicode(key)
             _check_unicode(item)
     elif isinstance(value, (list, tuple)):
@@ -342,6 +343,18 @@ def validate_capture(value, session=None):
         for key in ('anchor', 'start', 'end'):
             integer(note[key], 'endnote range', 0, MAX_TEXT)
         require(note['start'] <= note['end'], 'Invalid endnote range.')
+    # Mirror native capture geometry, not a stored note number: Word can
+    # renumber valid endnotes after an ordinary document edit.
+    for control in value['controls']:
+        if control['story'] == 3:
+            matches = [note for note in value['endnotes']
+                       if note['start'] <= control['start'] <= control['end'] <= note['end']]
+            require(len(matches) == 1 and control['note_index'] == matches[0]['index']
+                    and control['anchor'] == matches[0]['anchor'],
+                    'Word endnote control does not match its unique native range.')
+        else:
+            require(control['note_index'] is None and control['anchor'] == control['start'],
+                    'Word non-endnote control has inconsistent native geometry.')
     require(type(value['legacy_parts']) is list and len(value['legacy_parts']) <= 8,
             'Too many legacy metadata parts.')
     for legacy in value['legacy_parts']:
