@@ -1,0 +1,142 @@
+"""Read-only, exact selected-wheel license evidence; not distribution clearance.
+
+Reuse the canonical Windows wheel/lock/SBOM admission functions. No extraction,
+installation, execution or redistribution of downloaded wheel contents.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path, PurePosixPath
+import tempfile
+from zipfile import ZipFile
+
+import build_windows_bundle as bundle
+
+MAX_LICENSE_BYTES = 4 * 1024 * 1024
+MAX_LICENSE_FILES = 128
+MAX_LICENSE_TOTAL = 32 * 1024 * 1024
+
+
+def _license_members(path, metadata):
+    prefix = "-".join(path.name.split("-")[:2]) + ".dist-info/"
+    declared = metadata.get_all("License-File", [])
+    with ZipFile(path) as archive:
+        by_name = {}
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            name = info.filename
+            leaf = PurePosixPath(name).name.lower()
+            if (name.startswith(prefix + "licenses/")
+                    or leaf.startswith(("license", "licence", "copying", "notice", "copyright", "authors"))
+                    and name.startswith(prefix)):
+                if name in by_name:
+                    raise ValueError("ambiguous license archive member")
+                by_name[name] = info
+        missing = []
+        for name in declared:
+            relative = PurePosixPath(name)
+            if (not name or relative.is_absolute() or "\\" in name
+                    or any(part in ("", ".", "..") for part in name.split("/"))):
+                raise ValueError("unsafe declared license path")
+            matches = [candidate for candidate in (prefix + "licenses/" + name, prefix + name)
+                       if candidate in archive.namelist()]
+            if len(matches) > 1:
+                raise ValueError("ambiguous declared license path")
+            if not matches:
+                missing.append(name)
+            else:
+                candidate = matches[0]
+                if archive.namelist().count(candidate) != 1:
+                    raise ValueError("ambiguous declared license archive member")
+                by_name[candidate] = archive.getinfo(candidate)
+        if len(by_name) > MAX_LICENSE_FILES:
+            raise ValueError("license inventory exceeds file-count budget")
+        total = 0
+        evidence = []
+        for name, info in sorted(by_name.items()):
+            if info.is_dir() or info.file_size > MAX_LICENSE_BYTES:
+                raise ValueError("license member exceeds byte budget or is a directory")
+            total += info.file_size
+            if total > MAX_LICENSE_TOTAL:
+                raise ValueError("license inventory exceeds total byte budget")
+            with archive.open(info) as stream:
+                raw = stream.read(info.file_size + 1)
+            if len(raw) != info.file_size:
+                raise ValueError("license member length differs from its ZIP record")
+            evidence.append({"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest()})
+    return declared, missing, evidence
+
+
+def audit(lock, sbom, wheelhouse, notices=None):
+    lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
+    pins = bundle.read_lock(lock)
+    raw = bundle.regular(sbom).read_bytes()
+    if not 0 < len(raw) <= 4 * 1024 * 1024:
+        raise ValueError("SBOM exceeds byte budget")
+    bom = bundle.load_runtime_sbom(raw)
+    bundle.validate_runtime_sbom(bom, pins)
+    selected, inventory = {}, {}
+    for path in sorted(wheelhouse.iterdir()):
+        bundle.regular(path)
+        if path.suffix != ".whl":
+            raise ValueError("unexpected wheelhouse entry")
+        name, version, metadata = bundle.wheel_metadata(path)
+        digest = bundle.sha256(path)
+        if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
+            raise ValueError("wheelhouse identity differs from dependency lock")
+        selected[name] = (path, version, metadata)
+        inventory[path.name] = digest
+    if set(selected) != set(pins):
+        raise ValueError("wheelhouse inventory is incomplete")
+    bundle.validate_selected_sbom(bom, selected, inventory)
+    extra_notices = {}
+    if notices is not None:
+        with tempfile.TemporaryDirectory(prefix="carr-notice-audit-") as directory:
+            stage = Path(directory)
+            bundle.copy_wheel_notices(Path(notices), selected, stage)
+            source = stage / "notices" / "wheels" / "SOURCES.json"
+            if source.exists():
+                for entry in json.loads(source.read_text(encoding="utf-8")):
+                    extra_notices.setdefault(entry["component"], []).append(entry)
+    records = []
+    for name, (path, version, metadata) in sorted(selected.items()):
+        declared, missing, files = _license_members(path, metadata)
+        old_license = metadata.get("License")
+        legacy = None if old_license is None else str(old_license)
+        row = dict(name=name, version=str(version), wheel=path.name, bytes=path.stat().st_size,
+                   sha256=inventory[path.name], license_expression=metadata.get("License-Expression"),
+                   legacy_license=legacy[:4096] if legacy is not None else None,
+                   legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
+                   license_classifiers=[c for c in metadata.get_all("Classifier", []) if c.startswith("License ::")],
+                   declared_license_files=declared, missing_declared_files=missing,
+                   license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []))
+        row["notice_review_required"] = bool(missing or not (files or extra_notices.get(name)))
+        if bundle.sha256(path) != row["sha256"]:
+            raise ValueError("wheel bytes changed during the evidence audit")
+        records.append(row)
+    return dict(schema=1, target=bundle.TARGET, lock=lock.name, lock_sha256=bundle.sha256(lock),
+                source_sbom=sbom.name, source_sbom_sha256=sha256(raw).hexdigest(),
+                redistribution_clearance="NOT_ESTABLISHED", components=records)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lock", required=True, type=Path)
+    parser.add_argument("--sbom", required=True, type=Path)
+    parser.add_argument("--wheelhouse", required=True, type=Path)
+    parser.add_argument("--notices", type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    evidence = audit(args.lock, args.sbom, args.wheelhouse, args.notices)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(evidence, stream, indent=2, ensure_ascii=False, sort_keys=True)
+        stream.write("\n")
+    print("Selected wheel evidence:", len(evidence["components"]),
+          "notice review required:", sum(row["notice_review_required"] for row in evidence["components"]))
+
+
+if __name__ == "__main__":
+    main()
