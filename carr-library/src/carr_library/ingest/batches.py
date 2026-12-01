@@ -202,9 +202,14 @@ class ImportBatchStore:
         if create and existing is not None:
             raise ValueError('Import batch identity already exists.')
         temporary = path.with_name(path.stem + '-' + uuid4().hex + '.tmp')
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        owner = None
         try:
-            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(descriptor)
+            owner = (info.st_dev, info.st_ino)
+            stream = os.fdopen(descriptor, 'wb')
+            descriptor = None  # The stream now owns the descriptor.
+            with stream:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -220,7 +225,22 @@ class ImportBatchStore:
                 finally:
                     os.close(directory)
         finally:
-            temporary.unlink(missing_ok=True)
+            if descriptor is not None:
+                # Stream adoption failed; do not leak the original descriptor.
+                try:
+                    os.close(descriptor)
+                except OSError:
+                    pass
+            if owner is not None:
+                # Only remove the stage acquired by this writer, not a
+                # different operation's file at the same name.
+                try:
+                    current = temporary.lstat()
+                except FileNotFoundError:
+                    pass
+                else:
+                    if (current.st_dev, current.st_ino) == owner:
+                        temporary.unlink(missing_ok=True)
 
     def plan(self, workspace, paths, *, collections=(), recursive=True,
              config=None, cancelled=lambda: False):
