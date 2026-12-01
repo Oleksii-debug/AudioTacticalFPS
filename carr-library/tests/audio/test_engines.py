@@ -141,6 +141,8 @@ def test_sapi_unavailable_pitch_and_language_fail_closed(tmp_path):
 def test_native_sapi_fallback_keeps_normal_token_identity_and_renders_exact_voice(tmp_path, monkeypatch):
     from carr_library.audio import engines
 
+    # Simulate the admitted native Windows executable, not the hosted Linux alias.
+    monkeypatch.setattr(engines.sys, 'executable', str(Path(sys.executable).resolve(strict=True)))
     engine = SAPI5Engine(Path(sys.executable).resolve(), native_fallback=True)
     token = r'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\DESKTOP_EN'
     desktop = {'token': token, 'name': 'Fixture desktop', 'language': '409'}

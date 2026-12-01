@@ -33,7 +33,8 @@ def enrolled(tmp_path, monkeypatch):
         path.write_bytes(payload)
         hashes[name] = sha256(payload).hexdigest()
     monkeypatch.setattr(omni, '_ASSETS', hashes)
-    monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable))
+    # The synthetic interpreter must satisfy the production no-link admission rule.
+    monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve(strict=True))
     wav = tmp_path / 'reference.wav'
     write_wave(wav)
     manifest = omni.prepare_profile(wav, 'Private exact transcript.', toolkit, tmp_path / 'profile',
