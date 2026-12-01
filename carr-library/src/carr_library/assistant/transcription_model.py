@@ -6,6 +6,7 @@ runtime paths or grant execution permission to restored state.
 from hashlib import sha256
 import json
 import re
+import unicodedata
 from uuid import NAMESPACE_URL, uuid5
 
 from .models import canonical
@@ -79,6 +80,14 @@ def completed_result(intent):
         historical=True, runtime_current_verified=False, notice=NOTICE, artifacts=artifacts(intent))
 
 
+def _same_json(left, right):
+    """Keep JSON types as well as Python values bound to the reviewed record."""
+    try:
+        return left == right and canonical(left) == canonical(right)
+    except (TypeError, ValueError, UnicodeError, RecursionError):
+        return False
+
+
 def validate_checkpoint(record, index, arguments, checkpoint):
     from .validation import _integer, _path, _sha
     scope, intent = record['plan']['scope'], checkpoint['intent']
@@ -96,7 +105,7 @@ def validate_checkpoint(record, index, arguments, checkpoint):
     if (binding['job_id'] != job_identity(record['id'], index)
             or _path(binding['source']) != _path(arguments['path'])
             or binding['runtime_manifest_sha256'] != arguments['runtime_manifest_sha256']
-            or binding['settings'] != arguments['settings']
+            or not _same_json(binding['settings'], arguments['settings'])
             or _path(binding['destination']) != _path(scope['output_root']) / arguments['name']):
         raise ValueError('Transcription intent differs from the reviewed plan.')
     _integer(binding['size'], 'transcription input size', maximum=scope['max_bytes'])
@@ -127,21 +136,30 @@ def validate_checkpoint(record, index, arguments, checkpoint):
     chosen = {name for name in ('txt', 'srt', 'vtt', 'json') if arguments['settings']['output_' + name]}
     if type(rows) is not list or len(rows) != len(chosen):
         raise ValueError('Transcription exports must cover every selected format for the approved input.')
-    paths, formats = set(), set()
+    paths, formats, directories = set(), set(), {}
     for row in rows:
         if type(row) is not dict or set(row) != {'path', 'format', 'source_indexes', 'bytes', 'sha256'}:
             raise ValueError('Invalid transcription export entry.')
         path = relative_path(row['path'])
-        if (type(row['format']) is not str or row['format'] not in chosen or row['format'] in formats or path in paths
+        if (type(row['format']) is not str or row['format'] not in chosen or row['format'] in formats
                 or row['source_indexes'] != [0] or any(type(i) is not int for i in row['source_indexes'])
-                or path.suffix != '.' + row['format']):
+                or path.suffix.casefold() != '.' + row['format']):
             raise ValueError('Transcription export changed its format or input coverage.')
+        # A retained file must not also be a directory for another artifact,
+        # including on case-insensitive or Unicode-normalizing filesystems.
+        alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
+        if any(alias[:len(other)] == other or other[:len(alias)] == alias for other in paths):
+            raise ValueError('Transcription export paths collide as files and directories.')
+        for depth in range(1, len(alias)):
+            prefix, spelling = alias[:depth], path.parts[:depth]
+            if directories.setdefault(prefix, spelling) != spelling:
+                raise ValueError('Transcription export directory paths have ambiguous spellings.')
         formats.add(row['format'])
-        paths.add(path)
+        paths.add(alias)
         _integer(row['bytes'], 'transcription export size', minimum=0, maximum=scope['max_bytes'])
         _sha(row['sha256'])
     expected = artifacts(intent)
     if len(expected) > scope['max_files'] or sum(row['size'] for row in expected) > scope['max_bytes']:
         raise ValueError('Transcription exports exceed the approved artifact budget.')
-    if checkpoint['result'] is not None and checkpoint['result'] != completed_result(intent):
+    if checkpoint['result'] is not None and not _same_json(checkpoint['result'], completed_result(intent)):
         raise ValueError('The transcript result differs from its reviewed input and verified export.')

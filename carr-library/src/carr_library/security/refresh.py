@@ -62,6 +62,8 @@ class RefreshWorker:
         self._last = 'Automatic renewal has not run.'
         self._schedule = self._load()
         self._schedule_dirty = False
+        if self._schedule['review']:
+            self._last = 'Renewal requires explicit review. The last verified entitlement is retained.'
 
     @staticmethod
     def _check_provider(provider):
@@ -95,6 +97,7 @@ class RefreshWorker:
         # The active-operation lease serializes admission and schedule commits.
         # A second worker may have advanced durable backoff or review since
         # this instance was created. Never discard an unsaved local guard.
+        was_review = self._schedule['review']
         durable = self._load()
         if not self._schedule_dirty or durable == self._schedule:
             self._schedule = durable
@@ -105,6 +108,11 @@ class RefreshWorker:
                 'failures': max(local['failures'], durable['failures']),
                 'next_attempt': max(local['next_attempt'], durable['next_attempt']),
                 'review': local['review'] or durable['review']}
+        if self._schedule['review'] != was_review:
+            with self._guard:
+                self._last = ('Renewal requires explicit review. The last verified entitlement is retained.'
+                              if self._schedule['review'] else
+                              'Renewal review acknowledged by another client. The last verified entitlement is retained.')
 
     def _save(self, value):
         with locked(self.store.root, '.refresh.lock'):
@@ -193,6 +201,22 @@ class RefreshWorker:
                 raise InterruptedError('Renewal was cancelled before protected publication.')
             if time.monotonic() >= deadline:
                 raise TimeoutError('The authority exceeded its time budget.')
+        # Persist an uncertainty barrier before any authority request. If the
+        # process dies or outcome persistence fails, other workers must not
+        # silently retry with an unknown outcome (including changed terms).
+        previous = self._schedule.copy()
+        pending = {'version': 1, 'failures': previous['failures'],
+                   'next_attempt': 0, 'review': True}
+        try:
+            guard()
+        except (InterruptedError, TimeoutError):
+            return
+        try:
+            self._save(pending)
+        except (TrustError, OSError):
+            with self._guard:
+                self._last = 'Renewal was not sent because its safety state could not be saved.'
+            return
         try:
             guard()
             raw = self.transport.renew(request, cancelled)
@@ -202,29 +226,34 @@ class RefreshWorker:
                      'review': False}
             message = 'The signed entitlement was refreshed without changing accepted terms.'
         except ReviewRequired:
-            value = {'version': 1, 'failures': min(32, self._schedule['failures'] + 1),
+            value = {'version': 1, 'failures': min(32, previous['failures'] + 1),
                      'next_attempt': 0, 'review': True}
             message = 'The authority response needs explicit review. The last verified entitlement is retained.'
         except Exception:
-            # Transport exceptions may contain authorization headers or URLs.
-            # Keep only a fixed, nonsecret diagnostic in accessible status.
-            count = min(32, self._schedule['failures'] + 1)
-            jitter = min(1.0, max(0.0, float(self.jitter())))
-            delay = min(3600, 60 * 2 ** min(count - 1, 6))
-            value = {'version': 1, 'failures': count,
-                     'next_attempt': int(self.clock()) + min(3600, int(delay * (0.8 + 0.4 * jitter))),
-                     'review': False}
-            message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
-        if self._stop.is_set() or cancelled.is_set():
-            return
+            # Orderly cancellation retains the prior schedule. A review result
+            # above is never discarded just because cancellation arrived late.
+            if self._stop.is_set() or cancelled.is_set():
+                value = previous
+                message = 'Renewal was cancelled. The last verified entitlement is retained.'
+            else:
+                # Transport exceptions may contain credentials; retain only a
+                # fixed diagnostic. Compute backoff from the pre-request state.
+                count = min(32, previous['failures'] + 1)
+                jitter = min(1.0, max(0.0, float(self.jitter())))
+                delay = min(3600, 60 * 2 ** min(count - 1, 6))
+                value = {'version': 1, 'failures': count,
+                         'next_attempt': int(self.clock()) + min(3600, int(delay * (0.8 + 0.4 * jitter))),
+                         'review': False}
+                message = 'Renewal is temporarily unavailable. A bounded retry is scheduled; the last verified entitlement is retained.'
         try:
             self._save(value)
         except (TrustError, OSError):
-            # Persistence failure must not reopen admission in this process.
-            # A later restart still requires inspection of the durable state.
-            self._schedule = value
+            # The durable pre-request review barrier remains unless the outcome
+            # was already atomically published. Never reopen local admission
+            # on an ambiguous write; a host must explicitly review/recover.
+            self._schedule = pending
             self._schedule_dirty = True
-            message = 'Renewal finished, but its retry schedule could not be saved. Review client settings.'
+            message = 'Renewal finished, but its outcome could not be saved. Review client settings.'
         with self._guard:
             self._last = message
 
@@ -240,6 +269,8 @@ class RefreshWorker:
                 self._save({'version': 1, 'failures': 0,
                             'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
                             'review': False})
+                with self._guard:
+                    self._last = 'Renewal review acknowledged. The last verified entitlement is retained.'
         finally:
             with self._guard:
                 self._checking = False

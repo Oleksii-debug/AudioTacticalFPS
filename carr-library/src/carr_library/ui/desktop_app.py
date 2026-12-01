@@ -921,10 +921,16 @@ class DesktopFrame(WorkspaceFrame):
             if self._closing:
                 return
             def apply():
-                if (self._closing or getattr(self, 'library', None) is not library
-                        or getattr(self, '_job_control_state', None) is not snapshot):
+                if (self._closing or getattr(self, '_job_control_state', None) is not snapshot):
                     return
+                # Even if the library changed, this is still the active job's
+                # terminal event. Release its controls without presenting the
+                # obsolete result in the new library or touching its progress.
+                same_library = getattr(self, 'library', None) is library
+                cancelled = self.cancel_event.is_set()
                 self._finish_job_controls()
+                if not same_library:
+                    return
                 try:
                     result = future.result()
                 except Exception as exc:
@@ -941,7 +947,7 @@ class DesktopFrame(WorkspaceFrame):
                                   title=display_title())
                 if progress is not None and token is not None and progress_error is None:
                     outcome = observe(lambda: progress.finish_result(result,
-                        cancelled=self.cancel_event.is_set(), token=token))
+                        cancelled=cancelled, token=token))
                     if outcome is not None:
                         description = observe(lambda: progress_text(outcome, language()))
                         if isinstance(description, str):
@@ -983,16 +989,22 @@ class DesktopFrame(WorkspaceFrame):
             self.open_selected()
 
     def _open_data_root(self, path):
+        from .progress_labels import caption
+        language = getattr(self, 'ui_language', 'en')
+
+        def tr(message, **values):
+            return caption(language, message).format(**values) if values else caption(language, message)
+
         if self._closing:
             return False
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
             return False
         from ..ingest.writer_guard import _private_root, _regular_if_present
 
         path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
-            raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
+            raise ValueError(tr('Choose an existing research-library data folder containing library.sqlite.'))
 
         def selected_identity():
             # Retain the selected objects through validation and the UI handoff.
@@ -1010,11 +1022,11 @@ class DesktopFrame(WorkspaceFrame):
         if self._closing or self.working:
             return False
         if self.library is not library or library.root != library_root:
-            raise ValueError('The current library folder changed. Choose the folder again.')
+            raise ValueError(tr('The current library folder changed. Choose the folder again.'))
 
         def require_selected():
             if selected_identity() != selected:
-                raise ValueError('The selected library folder or catalog changed. Choose the folder again.')
+                raise ValueError(tr('The selected library folder or catalog changed. Choose the folder again.'))
 
         require_selected()
         cancel_event = self.cancel_event
@@ -1023,13 +1035,13 @@ class DesktopFrame(WorkspaceFrame):
             return (cancel_event.is_set() or self._closing or self.library is not library
                     or library.root != library_root)
 
-        cancelled_after_validation = ('Library validation finished; opening was cancelled. '
-                                      'Any completed schema upgrade was retained.')
+        cancelled_after_validation = tr('Library validation finished; opening was cancelled. '
+                                        'Any completed schema upgrade was retained.')
 
         def prepare():
             # SQLite validation and any schema upgrade belong to the worker.
             if stopped():
-                raise InterruptedError('Opening the library folder was cancelled before validation.')
+                raise InterruptedError(tr('Opening the library folder was cancelled before validation.'))
             require_selected()
             candidate = LibraryApp(path, semantic_ranker=ranker)
             if stopped():
@@ -1058,12 +1070,20 @@ class DesktopFrame(WorkspaceFrame):
             if self.scopes:
                 self.choice.SetSelection(0)
                 self.open_selected()
-            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+            self.report(tr('Opened library folder: {path}', path=candidate.root)
+                        + ('\n' + keyboard_notice if keyboard_notice else ''))
 
         return self.run_job('Checking library folder before opening', prepare, opened) is not None
 
     def open_library_folder(self,event):
-        dialog = wx.DirDialog(self,'Choose an existing research-library data folder')
+        from .progress_labels import caption
+        if self._closing:
+            return
+        language = getattr(self, 'ui_language', 'en')
+        if self.working:
+            self.report(caption(language, 'An operation is already running. Wait or choose Cancel current operation.'))
+            return
+        dialog = wx.DirDialog(self, caption(language, 'Choose an existing research-library data folder'))
         try:
             if dialog.ShowModal() != wx.ID_OK:
                 return
@@ -1073,7 +1093,8 @@ class DesktopFrame(WorkspaceFrame):
         try:
             self._open_data_root(path)
         except Exception as exc:
-            self.report(f'Library folder was not opened: {exc}')
+            self.report(caption(getattr(self, 'ui_language', 'en'),
+                                'Library folder was not opened: {error}').format(error=exc))
 
     def new_library(self, event):
         name = text_dialog(self, 'New library', 'Library name')

@@ -319,6 +319,24 @@ def inspect_archive(path, direction, expected_sha256=None):
                 server_loaded_weights='NOT_ATTESTED', distribution='NOT_CLEARED')
 
 
+def archive_pair_snapshot(paths):
+    """Select both local files before inspecting either one; no atomic OS snapshot."""
+    selected = []
+    for value in paths:
+        if os.fspath(value).startswith(('\\\\', '//')) or '..' in Path(value).parts:
+            raise ValueError('Choose an explicit local archive path without parent aliases.')
+        selected.append(Path(value).absolute())
+    identities = [identity(selected_stat(path)) for path in selected]
+    if len(identities) != 2 or identities[0][:2] == identities[1][:2]:
+        raise ValueError('Choose two distinct model archives.')
+    return selected, identities
+
+
+def require_archive_pair(paths, identities):
+    if [identity(selected_stat(path)) for path in paths] != identities:
+        raise ValueError('A selected archive changed before the combined report.')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--en-uk', required=True, type=Path)
@@ -327,8 +345,12 @@ def main(argv=None):
     parser.add_argument('--uk-en-sha256')
     args = parser.parse_args(argv)
     try:
-        rows = [inspect_archive(args.en_uk, 'en-uk', args.en_uk_sha256),
-                inspect_archive(args.uk_en, 'uk-en', args.uk_en_sha256)]
+        paths, identities = archive_pair_snapshot((args.en_uk, args.uk_en))
+        rows = []
+        for path, direction, pin in zip(paths, CANDIDATES, (args.en_uk_sha256, args.uk_en_sha256)):
+            require_archive_pair(paths, identities)
+            rows.append(inspect_archive(path, direction, pin))
+            require_archive_pair(paths, identities)
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, RuntimeError) as exc:
         parser.exit(2, f'Archive qualification failed: {exc}\n')
     print(json.dumps({'schema': 'res09-argos-archive-evidence/1', 'packages': rows},

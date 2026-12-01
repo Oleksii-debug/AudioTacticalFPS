@@ -36,12 +36,22 @@ class JobControlState:
                 except RuntimeError:
                     # Native wrapper may already be destroyed.
                     continue
-        bar = owner.menu_bar
-        if not _same_native(bar, self.bar):
+        try:
+            bar = owner.menu_bar
+            if not _same_native(bar, self.bar):
+                return
+            count = bar.GetMenuCount()
+        except RuntimeError:
+            # The native menu bar may have been destroyed during the job.
             return
-        for i in range(bar.GetMenuCount()):
-            menu = bar.GetMenu(i)
-            states = [enabled for captured, enabled in self.menus
-                      if _same_native(menu, captured)]
-            if len(states) == 1:
-                bar.EnableTop(i, states[0])
+        for i in range(count):
+            try:
+                menu = bar.GetMenu(i)
+                states = [enabled for captured, enabled in self.menus
+                          if _same_native(menu, captured)]
+                if len(states) == 1:
+                    bar.EnableTop(i, states[0])
+            except RuntimeError:
+                # A destroyed menu must not prevent restoration of the other
+                # menus or mask the completed service result.
+                continue
