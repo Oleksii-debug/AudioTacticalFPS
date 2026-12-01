@@ -350,6 +350,19 @@ def successor_id(parent_id, cursor):
     return sha256(_canonical(['carr-import-scan-successor/1', parent_id, cursor])).hexdigest()[:32]
 
 
+def _cursor_position(state):
+    """Compare traversal positions, not serialized cursor bytes or file stamps.
+
+    At equal parent names an active child precedes the completed parent entry.
+    An unstarted root (empty stack) precedes any position within that root.
+    """
+    stack = state['stack']
+    return (state['root'], tuple(
+        ((frame['after'] is not None, *base._key(frame['after'] or '')),
+         index == len(stack) - 1)
+        for index, frame in enumerate(stack)))
+
+
 def validate_batch_scan(value, *, batch_id, recursive):
     """Validate exact archived metadata without opening any selected root."""
     if type(value) is not dict or set(value) != _SCAN_KEYS or value['schema'] != BATCH_SCAN_SCHEMA:
@@ -380,8 +393,8 @@ def validate_batch_scan(value, *, batch_id, recursive):
     if value['examined_files'] > value['scanned_entries']:
         raise ValueError('Saved import scan counters disagree.')
     binding = selection_binding(roots, recursive)
-    for name in ('input_cursor', 'next_cursor'):
-        validate_cursor(value[name], root_count=len(roots), binding=binding)
+    input_state, next_state = (validate_cursor(value[name], root_count=len(roots), binding=binding)
+                               for name in ('input_cursor', 'next_cursor'))
     previous = value['previous_batch']
     if previous is None:
         if value['page'] != 1 or value['input_cursor'] is not None:
@@ -394,7 +407,8 @@ def validate_batch_scan(value, *, batch_id, recursive):
     if (value['next_batch'] is not None and
             (value['next_cursor'] is None or value['next_batch'] != successor_id(batch_id, value['next_cursor']))):
         raise ValueError('Saved scan continuation refers to a different successor.')
-    if value['input_cursor'] is not None and value['input_cursor'] == value['next_cursor']:
+    if (input_state is not None and next_state is not None
+            and _cursor_position(next_state) <= _cursor_position(input_state)):
         raise ValueError('Saved import scan did not make forward progress.')
     return value
 
