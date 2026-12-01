@@ -312,6 +312,7 @@ class PCMPlayer:
         self._factory = _backend_factory or _WinMMBackend
         self._native = _backend_factory is None
         self._lock, self._commands = threading.Lock(), queue.Queue(maxsize=32)
+        self._play_admission = threading.Lock()
         self._wake, self._cancel = threading.Event(), threading.Event()
         self._thread, self._snapshot, self._closed = None, PlaybackStatus(), False
         self._cleanup_error = None
@@ -332,6 +333,17 @@ class PCMPlayer:
                 pass  # An already-closed GUI observer must not leak a native buffer.
 
     def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
+        # The synchronous starting/stopped observer can request another play
+        # before the new worker is assigned. Do not lose ownership of either.
+        if not self._play_admission.acquire(blocking=False):
+            raise PlaybackError("Another playback start is in progress.")
+        try:
+            return self._play(path, start_seconds=start_seconds, end_seconds=end_seconds,
+                              device_id=device_id, start_paused=start_paused)
+        finally:
+            self._play_admission.release()
+
+    def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused):
         if self._closed:
             raise PlaybackError("The audio player is closed.")
         if type(start_paused) is not bool:
@@ -351,6 +363,8 @@ class PCMPlayer:
             info = wav_info(selected)
         start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
         self.stop()
+        if self._closed:
+            raise PlaybackError("The audio player is closed.")
         self._range_end = end
         self._commands = queue.Queue(maxsize=32)
         self._cancel.clear()
@@ -358,6 +372,10 @@ class PCMPlayer:
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
+        # Stop/Close from the synchronous starting observer must not start a
+        # new device after the observer returns.
+        if self._cancel.is_set() or self._closed:
+            return
         self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
                                         name="CARR native PCM playback", daemon=True)
         self._thread.start()
@@ -402,10 +420,10 @@ class PCMPlayer:
     def stop(self, *, timeout=3):
         if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError("Use a positive playback cleanup timeout of at most 30 seconds.")
+        self._cancel.set()
+        self._wake.set()
         thread = self._thread
         if thread is not None and thread.is_alive():
-            self._cancel.set()
-            self._wake.set()
             if thread is threading.current_thread():
                 return
             thread.join(timeout)
@@ -438,10 +456,14 @@ class PCMPlayer:
         align = info.channels * 2
         block_frames = max(1, info.rate * self.buffer_ms // 1000)
         try:
+            if self._cancel.is_set():
+                return
             with verified_reader(path, expected_identity=expected_identity) as source:
                 if stream_change_time(source) != expected_change:
                     raise PlaybackError("The selected audio file changed before playback started.")
                 source.seek(info.data_offset + start * align)
+                if self._cancel.is_set():
+                    return
                 backend = self._factory(info, device_id)
                 self._update(device_id=backend.device.id, device_name=backend.device.name)
                 while not self._cancel.is_set():
