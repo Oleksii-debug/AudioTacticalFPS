@@ -135,10 +135,23 @@ def _windows_descriptor(path, access, *, directory=False, share=0x7):
         raise
 
 
+def _open_posix_regular(path):
+    """Reject a substituted FIFO or symlink without blocking during open."""
+    flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, 'O_NOFOLLOW', 0)
+    descriptor = os.open(path, flags)
+    try:
+        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+            raise ValueError('Expected a regular local audio file.')
+        return os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
 def _open_json_file(path):
     """Share deletion with the atomic publisher while retaining one snapshot."""
     if os.name != 'nt':
-        return path.open('rb')
+        return _open_posix_regular(path)
     # GENERIC_READ; FILE_SHARE_READ | WRITE | DELETE. No write/delete access.
     descriptor = _windows_descriptor(path, 0x80000000)
     try:
@@ -158,7 +171,7 @@ def _open_payload_file(path):
     their separate atomic-publication sharing contract above.
     """
     if os.name != 'nt':
-        return path.open('rb')
+        return _open_posix_regular(path)
     descriptor = _windows_descriptor(path, 0x80000000, share=0x1)
     try:
         return os.fdopen(descriptor, 'rb')
@@ -198,7 +211,7 @@ def read_json_bytes(path, *, limit=65536):
                 raise ValueError('JSON state cannot have hard-link aliases.')
             if opened.st_size > limit:
                 raise ValueError('Audio project manifest is too large.')
-            data = stream.read(limit + 1)
+            data = stream.read(opened.st_size + 1)
             if len(data) > limit:
                 raise ValueError('Audio project manifest is too large.')
             after = os.fstat(stream.fileno())

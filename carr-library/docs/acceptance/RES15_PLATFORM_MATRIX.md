@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `a48e0b8ca8ae09eb218f470680d990ffb763af11`. Попередній source SHA: `7394e379221141d62ea0e5a786b1b9f1cc882466`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `097c7da4e423216f08d6e40c6bed111553117422`. Попередній source SHA: `a48e0b8ca8ae09eb218f470680d990ffb763af11`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,7 +10,21 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
-## Поточний цикл — EPUB, цитування, Брайль та незалежні метрики пошуку
+## Поточний цикл — authority оновлення, backup reads і погодження голосу
+
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній кандидат `a3e792312f42b459d6d4de6607762e707c5bea2e`; новий source SHA `097c7da4e423216f08d6e40c6bed111553117422`. Окрема гілка `resonance/res15-update-authority-a3e7923` створена від свіжого робочого HEAD, збережено ancestry попереднього кандидата. GitHub compare: 3 commits ahead, 0 behind, 15 paths, all under carr-library, no deleted files. 3 source-композиції + 2 незалежні тестові контури = 5 великих технічних одиниць.
+
+| PR / напрям | Frozen donor HEAD | Доказ композиції |
+|---|---|---|
+| #420 / authority оновлення та recovery | `58b73c5f34a9ac856a3436653a94d1883a6c9f51` | `f28e6d04a2409072172f27c899f5dc3281fb506d`; 6 точних hunks + ручне узгодження _rollback, 5 точних hunks managed_installation, exact test blob b7d6df0555fe9fa0afb7485e9b7b01378c183ec7. Збережено попередню заборону відкату без однозначного stage/failed та додано зв'язування manifest SHA перед rename і terminal receipt. |
+| #428 / backup reads | `0cc558eaa88f48951538255bacdd818c11ad2a5e` | `36a1a1066e24ac73868436eb0f788fdca64c4410`; 15 точних hunks (ще один уже наявний), три exact test blobs baa7194fdafa301529fdde0e6c8a2d581d058821, a9438fa6a2ac60be5cefc5fbb922a4c222a48304, f3cf247dbdbb60b054dabd4611b54a0db651a6f5. Descriptor identity, admitted reads, inventory/sidecar. Full backup suite NOT_RUN. |
+| #433 / voice/agent | `422b44cdb19ae0c9c421b243a536d891bbed52d2` | `097c7da4e423216f08d6e40c6bed111553117422`; узгоджено 4 перетини в llm/production, збережено plan_for_studio, before_review, cancellation, renderer receipts і відсутність registry admission для voice-free проєкту; точні review/service/UI зміни та тести 1c263bedb31d7acb9532e93cb30469e6ba929053, b4d57309fe3821ae0fc72f3dff0df7c221d8fc06. |
+
+Відтворено donor source на donor base перед композицією змінених файлів. Фактичні Linux тести Python 3.13.5 / pytest 9.0.2: `cd /mnt/data/res15-update-authority && sh reproduce.sh` — 50 PASS (24 voice review + 26 rollback). Before rollback: `ROLLBACK_BEFORE=1 python -m pytest -q -p no:cacheprovider test_rollback.py` — 7 FAIL, 8 PASS, 11 SKIP (нові методи відсутні), exit 1. After: 26 PASS, exit 0. Повторний загальний replay: 50 PASS. Відтворені 7 випадків — підмінений попередній manifest до rename або підмінений відновлений manifest до terminal receipt. Реальні тимчасові каталоги, SHA256, rename та fsync; контрольовані bundle adapter, journal і directory boundary. Voice tests використовують контрольовані plan/voice inventory та cancellation, не реальну VoiceRegistry/LLM/інференс. Звірено exact source blobs installation.py 33ecdbbc34ece104d6f01027d87dd3f4c32c5e2f, assistant/production.py ae3b73623438c64ae064e308726d072c8f19e7b1. FNV-1a32 діагностичні відбитки фрагментів: rollback before 1598/75738513, after 3374/e24cd17b; voice helpers 2032/0a1d137f, review method 2220/18b92ade. Не криптографічне підтвердження source fragments. Команди, synthetic tests, before/after/replay logs, SHA256 manifest: /mnt/data/res15-update-authority/.
+
+#99 merged; #152/#173/#199–202 open, unmerged, not mergeable to their canonical targets. Прямий git ls-remote exit 128 (DNS). Повний checkout/pytest, обидва наскрізні маршрути, реальні локальні моделі, слухова оцінка, 135-language qualification, Windows/UIA/MSAA/NVDA, rights/signatures/actual installer rollback NOT_RUN. 0/18 final gates; no new language-specific qualification. No final build/install/canonical merge, private data or paid API. Наступні незалежні дії: reconcile #436/#459 і новіші; full source tests і два E2E; native/model/rights acceptance.
+
+## Історичний цикл — EPUB, цитування, Брайль та незалежні метрики пошуку
 
 Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній кандидат `539d305d3783a04bfbd910de43b91ffc91ac4f5b`; складений source SHA `a48e0b8ca8ae09eb218f470680d990ffb763af11`. Окрема гілка `resonance/res15-context-epub-539d305`, створена від свіжого робочого HEAD. Чотири технічні одиниці, чотири source-коміти, 12 змінених шляхів, нуль видалених файлів і змін поза carr-library. Compare від попереднього кандидата: ahead=4, behind=0. Композиції source-патчів перевірено відтворенням точного donor blob на donor base, далі застосуванням унікальних контекстів до інтегрованого source. Не прирівнювати до фінального приймання.
 

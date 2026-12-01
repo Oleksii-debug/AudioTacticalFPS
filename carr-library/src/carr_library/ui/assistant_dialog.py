@@ -332,10 +332,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
                                 raise InterruptedError('Selected-voice preview cancelled.')
                             # Even a custom registry or renewed manifest may
                             # need I/O here. Keep revalidation on this worker.
-                            service.validate(candidate)
+                            reviewed = service.review(candidate, cancelled=stopped)
                             if stopped():
                                 raise InterruptedError('Selected-voice preview cancelled.')
-                            return candidate, None
+                            return reviewed, None
                         future = submit_checked(validate_selected)
                         future.add_done_callback(finish)
                         return
