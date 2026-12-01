@@ -166,13 +166,13 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
                     'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
                 try:
-                    if picker.ShowModal() != wx.ID_OK:
-                        if alive and not busy and library_current():
-                            review.SetFocus()
-                        return
-                    selected = picker.GetSelection()
+                    selected = picker.GetSelection() if picker.ShowModal() == wx.ID_OK else None
                 finally:
                     picker.Destroy()
+                if selected is None:
+                    if alive and not busy and library_current():
+                        review.SetFocus()
+                    return
             if (not alive or busy or not 0 <= selected < len(captured)
                     or studio_results is not captured or not library_current()):
                 raise ValueError('The reviewed result or library changed. Select the current plan again.')
