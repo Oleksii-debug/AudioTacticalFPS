@@ -1277,7 +1277,8 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
         shutil.rmtree(verified)
 
 
-def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False):
+def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False,
+                    include_publication_files=False):
     """Restore into a private staging root; return extra assets and root paths.
 
     stage/library.sqlite is already the enclosing verified catalog. Source paths
@@ -1368,6 +1369,8 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     _check(cancelled)
     sync_directory(stage)
     _check(cancelled)
-    return {'assets': added, 'paths': [name for name in ('imports.sqlite', 'import-requests', 'import-batches')
-                                      if (stage / name).exists()],
-            'publication_files': publication_files}
+    report = {'assets': added, 'paths': [name for name in ('imports.sqlite', 'import-requests', 'import-batches')
+                                        if (stage / name).exists()]}
+    if include_publication_files:
+        report['publication_files'] = publication_files
+    return report
