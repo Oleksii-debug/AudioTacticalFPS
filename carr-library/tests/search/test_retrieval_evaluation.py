@@ -49,7 +49,10 @@ def test_invalid_gold(mutation):
         load(data)
 
 
-@pytest.mark.parametrize('raw', [b'{"schema":1,"schema":2}', b'x' * (1024 * 1024 + 1)])
+@pytest.mark.parametrize('raw', [
+    pytest.param(b'{"schema":1,"schema":2}', id='duplicate-json-key'),
+    pytest.param(b'x' * (1024 * 1024 + 1), id='oversized-fixture'),
+])
 def test_fixture_bound_and_duplicate_keys(raw):
     with pytest.raises(ValueError):
         evaluation.load_gold(raw)
