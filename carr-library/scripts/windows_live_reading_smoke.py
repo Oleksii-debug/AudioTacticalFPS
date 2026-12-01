@@ -91,9 +91,12 @@ def main():
                 if phase == 'ready':
                     check('named read-only native source control', isinstance(window.text, wx.TextCtrl)
                           and not window.text.IsEditable() and window.dialog.GetName() == 'Live source reading')
-                    check('all ten live reading actions are native and named', len(window.controls) == 10
-                          and all(isinstance(control, wx.Button) and control.GetName()
-                                  for control in window.controls.values()))
+                    required_actions = {'voices', 'language_voices', 'read', 'prepare', 'play', 'pause',
+                                        'stop', 'seek', 'resume', 'where', 'close'}
+                    controls = (*window.controls.values(), window.appearance_button, window.pacing_button)
+                    check('required live reading actions are present and all buttons have native names',
+                          required_actions <= window.controls.keys()
+                          and all(isinstance(control, wx.Button) and control.GetName() for control in controls))
                     check('native emoji and newline selection identifies exact source',
                           selected_source_offsets(window.text, source) == (first, last))
                     for offset in (0, source.index('😀'), source.index('😀') + 1, first, last, len(source)):
