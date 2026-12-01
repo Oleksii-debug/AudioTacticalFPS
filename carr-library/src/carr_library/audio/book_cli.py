@@ -298,7 +298,7 @@ def main(argv=None):
                     result = books.publish_duration(args.identity, args.part, args.output,
                                                     review_sha256=args.reviewed_sha256, **options)
             elif args.command == 'publications':
-                result = {'receipts': _checked_list(books.duration_publications(args.identity, args.part),
+                result = {'receipts': _checked_list(books.duration_publications(args.identity, args.part, cancelled=cancelled),
                                                    lambda item: item, check),
                           'verified_outputs': False}
             else:
