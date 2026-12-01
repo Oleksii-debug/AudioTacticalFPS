@@ -72,12 +72,19 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          python scripts/ci_check.py --jobs 4 tests/assistant/test_res06_*.py tests/assistant/test_production_bridge.py tests/assistant/test_local_assistant.py tests/ui/test_audio_studio.py 2>&1 | tee source-ci-results/assistant.txt
+          suites=()
+          for f in tests/assistant/test_res06_*.py; do
+            case "$f" in *loopback*) continue;; esac
+            suites+=("$f")
+          done
+          python scripts/ci_check.py --jobs 4 "${suites[@]}" tests/assistant/test_production_bridge.py tests/assistant/test_local_assistant.py tests/ui/test_audio_studio.py 2>&1 | tee source-ci-results/assistant.txt
           assistant=${PIPESTATUS[0]}
           python scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/audio/test_production_integrity.py 2>&1 | tee source-ci-results/production.txt
           production=${PIPESTATUS[0]}
-          printf 'assistant=%s\nproduction=%s\n' "$assistant" "$production" | tee source-ci-results/status.txt
-          if (( assistant != 0 || production != 0 )); then exit 1; fi
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py 2>&1 | tee source-ci-results/loopback.txt
+          loopback=${PIPESTATUS[0]}
+          printf 'assistant=%s\nproduction=%s\nloopback=%s\n' "$assistant" "$production" "$loopback" | tee source-ci-results/status.txt
+          if (( assistant != 0 || production != 0 || loopback != 0 )); then exit 1; fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
