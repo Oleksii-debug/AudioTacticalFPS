@@ -186,6 +186,38 @@ def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, 
         produced = actual.results[0]
         assert produced['run_key'] == result['run_key']
         assert sha256(Path(produced['output']).read_bytes()).hexdigest() == sha256(master.read_bytes()).hexdigest()
+    else:
+        # Direct agent rendering deliberately has no authority to stage clips.
+        # Compare the approved handoff with an independent ordinary Studio
+        # project whose user explicitly imported the same source bytes.
+        independent_dir = tmp_path / 'independent-manual'
+        independent_dir.mkdir()
+        independent = StudioController(private_root=app.root, registry=registry, ffmpeg=Path(binary))
+        independent.new(script, title=edited_plan.title, input_kind='script')
+        independent.configure(voice=voice, language='en', output_dir=independent_dir)
+        independent_name, _ = retain_pcm_asset(source_asset, independent_dir, disk_budget_bytes=BUDGET)
+        assert independent_name == name
+        assert independent.edit_script(independent.script.replace(
+            'An original answer.', 'An edited answer.').replace('ambience.wav', independent_name))
+        assert independent.plan() == edited_plan
+        independent_saved = independent.save(tmp_path / 'independent-manual.json')
+        independent_bytes = independent_saved.read_bytes()
+        independent = StudioController(private_root=app.root, registry=registry, ffmpeg=Path(binary)).open(
+            independent_saved)
+        assert independent.plan() == edited_plan and independent.result is None
+        independently_rendered = independent.render()
+        independent_master = verify_inventory(independently_rendered)
+        assert independently_rendered['frames'] == result['frames']
+        assert independently_rendered['stem_labels'] == result['stem_labels']
+        assert independently_rendered['source_sha256'] == result['source_sha256']
+        # PCM is the audible signal; do not make metadata ordering a requirement.
+        def pcm(path):
+            with wave.open(str(path), 'rb') as stream:
+                return (stream.getparams(), stream.readframes(stream.getnframes()))
+        assert pcm(independent_master) == pcm(master)
+        assert independent_saved.read_bytes() == independent_bytes
+        assert sha256((independent_dir / 'assets' / name).read_bytes()).digest() == sha256(asset_bytes).digest()
+        assert sha256((manual / 'assets' / name).read_bytes()).digest() == sha256(asset_bytes).digest()
     with monkeypatch.context() as patch:
         patch.setattr(registry, 'synthesize', lambda *a, **k: pytest.fail('A completed render repeated speech.'))
         repeated = reopened.render()
