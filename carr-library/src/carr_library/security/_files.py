@@ -95,25 +95,57 @@ def sync_directory(path):
             os.close(descriptor)
 
 
+def _object_identity(info):
+    return info.st_dev, info.st_ino
+
+
+def _publication_stamp(info):
+    # Windows st_ctime is creation time; use native change time when exposed.
+    changed = getattr(info, 'st_changetime_ns', None)
+    if changed is None and os.name == 'posix':
+        changed = info.st_ctime_ns
+    return _identity(info), changed
+
+
+def _destination_stamp(path):
+    if not os.path.lexists(path):
+        return None
+    return _publication_stamp(file_info(path))
+
+
 def atomic_write(path, raw: bytes):
     path = Path(path)
     parent = directory(path.parent)
     component(path.name)
-    if os.path.lexists(path):
-        file_info(path)
+    previous = _destination_stamp(path)
     fd, name = tempfile.mkstemp(prefix='.trust-', dir=parent)
+    owned = None
     try:
-        with os.fdopen(fd, 'wb') as stream:
+        with os.fdopen(fd, 'w+b') as stream:
+            owned = _object_identity(os.fstat(stream.fileno()))
             stream.write(raw)
             stream.flush()
+            sealed = _publication_stamp(os.fstat(stream.fileno()))
             os.fsync(stream.fileno())
-        if os.path.lexists(path):
-            file_info(path)
+            stream.seek(0)
+            if (stream.read(len(raw) + 1) != raw
+                    or _publication_stamp(os.fstat(stream.fileno())) != sealed):
+                raise TrustError('Staged client state changed before publication.')
+        if _publication_stamp(file_info(name)) != sealed:
+            raise TrustError('Staged client state changed before publication.')
+        if _destination_stamp(path) != previous:
+            raise TrustError('Client state destination changed before publication.')
         os.replace(name, path)
         sync_directory(parent)
     finally:
-        if os.path.lexists(name):
-            os.unlink(name)
+        # Do not unlink an unrelated object substituted at the temporary name.
+        try:
+            remaining = os.lstat(name)
+        except FileNotFoundError:
+            pass
+        else:
+            if owned is not None and _object_identity(remaining) == owned:
+                os.unlink(name)
 
 
 def json_bytes(value) -> bytes:
@@ -143,14 +175,18 @@ def locked(root, name='.trust.lock'):
     root = directory(root, create=True)
     component(name)
     path = root / name
-    if os.path.lexists(path):
-        file_info(path)
-    fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    before = file_info(path) if os.path.lexists(path) else None
+    fd = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+                 | getattr(os, 'O_NONBLOCK', 0), 0o600)
     try:
         info = os.fstat(fd)
         if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
                 or getattr(info, 'st_file_attributes', 0) & 0x400):
             raise TrustError('Unsafe client lock.')
+        identity = _object_identity(info)
+        if ((before is not None and _object_identity(before) != identity)
+                or _object_identity(file_info(path)) != identity):
+            raise TrustError('Client lock changed while opening.')
         if not info.st_size:
             os.write(fd, b'0')
         os.lseek(fd, 0, os.SEEK_SET)
@@ -163,6 +199,8 @@ def locked(root, name='.trust.lock'):
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             raise BusyError('Another trusted-client operation is running.') from None
+        if _object_identity(file_info(path)) != identity:
+            raise TrustError('Client lock changed while acquiring.')
         yield root
     finally:
         os.close(fd)
