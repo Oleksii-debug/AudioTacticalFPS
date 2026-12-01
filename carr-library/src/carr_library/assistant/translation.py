@@ -470,7 +470,7 @@ class TranslationService:
             payloads = {'translation.narration.json': canonical(draft.to_dict()) + '\n',
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
-                payloads.update(export_structure(job['structure'], job['receipts']))
+                payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled))
             hashes = {}
             for name, value in payloads.items():
                 if cancelled():

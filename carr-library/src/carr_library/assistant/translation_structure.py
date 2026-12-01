@@ -327,16 +327,19 @@ def parts_and_mask(value, document=None):
     return tuple(parts), tuple(mask)
 
 
-def section_results(document, receipts):
+def section_results(document, receipts, *, cancelled=lambda: False):
     """Pair complete, source-bound receipts with their derivatives in source order."""
     from .translation_state import MAX_OUTPUT_CHARACTERS, text_hash
-    validate_structure(document)
+    _structure_stop(cancelled)
+    validate_structure(document, cancelled=cancelled)
+    _structure_stop(cancelled)
     if type(receipts) not in (list, tuple):
         raise ValueError('Invalid structured translation receipt inventory.')
     cursor, result, output_size = 0, [], 0
 
     def consume(part, remote):
         nonlocal cursor, output_size
+        _structure_stop(cancelled)
         if cursor >= len(receipts):
             raise ValueError('Complete all structured translation sections before exporting.')
         row = receipts[cursor]
@@ -356,28 +359,34 @@ def section_results(document, receipts):
         return translated
 
     for index, item in enumerate(document['documents']):
+        _structure_stop(cancelled)
         if index:
             consume('\n\n', False)
         sections = []
         for section in item['sections']:
+            _structure_stop(cancelled)
             translated = ''.join(consume(part, section['kind'] != 'literal' and bool(part.strip()))
                                  for part in section_parts(section))
             sections.append({**section, 'translated': translated})
         result.append({**item, 'sections': sections})
+    _structure_stop(cancelled)
     if cursor != len(receipts):
         raise ValueError('The structured translation receipt inventory changed.')
     return result
 
 
-def export_structure(document, receipts):
-    result = section_results(document, receipts)
+def export_structure(document, receipts, *, cancelled=lambda: False):
+    result = section_results(document, receipts, cancelled=cancelled)
+    _structure_stop(cancelled)
     payload = {'schema': 'carr-structured-translation-export/1', 'documents': result,
                'source_is_immutable': True, 'quotation_authority': False}
     lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
              '</head><body><p>Machine translation derivative; original source retained.</p>']
     for item in result:
+        _structure_stop(cancelled)
         lines.append('<article><h1>' + html.escape(item['title']) + '</h1>')
         for section in item['sections']:
+            _structure_stop(cancelled)
             if section['kind'] == 'literal':
                 # Literal Markdown markers and blank lines are retained exactly
                 # in JSON/text; do not turn their contents into executable HTML.
@@ -389,8 +398,12 @@ def export_structure(document, receipts):
                          + html.escape(section['text']) + '</pre></details></section>')
         lines.append('</article>')
     lines.append('</body></html>')
-    return {'structured-translation.json': canonical(payload) + '\n',
-            'structured-bilingual.html': '\n'.join(lines)}
+    _structure_stop(cancelled)
+    data = canonical(payload) + '\n'
+    _structure_stop(cancelled)
+    rendered = '\n'.join(lines)
+    _structure_stop(cancelled)
+    return {'structured-translation.json': data, 'structured-bilingual.html': rendered}
 
 def validate_historical_sources(db, document, *, cancelled=lambda: False):
     """Bind retained lineage to sealed historical pages during complete backup.
