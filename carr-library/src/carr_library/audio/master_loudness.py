@@ -30,6 +30,12 @@ def _finite(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
+def _within_loudness(actual, target):
+    # FFmpeg reports decimal hundredths; binary float subtraction must not
+    # reject an exact 0.10 LU boundary as 0.1000000000000014.
+    return math.isclose(actual, target, rel_tol=0.0, abs_tol=TOLERANCE_LU + 1e-9)
+
+
 def master_loudness_report(effects, mix, measured):
     target = master_loudness_target(effects, mix)
     if target is None:
@@ -43,7 +49,7 @@ def master_loudness_report(effects, mix, measured):
             'measured_lufs': actual if _finite(actual) else None,
             'measured_true_peak_dbtp': peak if _finite(peak) else None,
             'status': ('unmeasurable' if not finite else 'within_target'
-                       if abs(actual - level) <= TOLERANCE_LU and peak <= peak_limit
+                       if _within_loudness(actual, level) and peak <= peak_limit
                        else 'outside_target')}
 
 
@@ -70,7 +76,7 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
         if not (_finite(actual) and _finite(peak)):
             return stage
         delta = level - actual
-        if (abs(delta) <= TOLERANCE_LU or abs(delta) > MAX_CORRECTION_DB
+        if (_within_loudness(actual, level) or abs(delta) > MAX_CORRECTION_DB
                 or peak + delta > ceiling):
             return stage
         required = info.frames * 4 + 65536
@@ -93,7 +99,7 @@ def correct_master_loudness(stage, info, *, ffmpeg, effects, mix, reserve=None,
             check_cancelled(cancelled)
             corrected, corrected_peak = after['integrated_lufs'], after['true_peak_dbfs']
             if (_finite(corrected) and _finite(corrected_peak)
-                    and abs(corrected - level) <= TOLERANCE_LU
+                    and _within_loudness(corrected, level)
                     and abs(corrected - level) < abs(delta)
                     and corrected_peak <= ceiling):
                 return trial
