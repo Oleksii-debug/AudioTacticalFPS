@@ -125,10 +125,12 @@ def serve(sp, translator, port):
                 return
             try:
                 started = monotonic()
+                print('Inference start', source, target, 'characters', len(q), flush=True)
                 output, source_tokens, output_tokens = infer(sp, translator, q, source, target)
                 print('Inference', source, target, source_tokens, output_tokens,
                       round(monotonic() - started, 3), flush=True)
-            except (ValueError, RuntimeError, UnicodeError):
+            except (ValueError, RuntimeError, UnicodeError) as exc:
+                print('Inference rejected', type(exc).__name__, flush=True)
                 self.reply(422, {'error': 'inference rejected'})
                 return
             self.reply(200, {'translatedText': output})
