@@ -59,9 +59,11 @@ def test_probe_observes_actual_local_gateway_and_refuses_replay(tmp_path, source
         request = LocalTranslationRequest(text, source, target)
         approval = JobApproval('job', profile.fingerprint,
             (discovery.fingerprint(profile), request.fingerprint(profile)), max_calls=2, allow_loopback=True)
-        gateway.perform(profile, discovery, approval=approval, operation_id='languages', estimated_micros=0)
+        discovery_raw = gateway.perform(profile, discovery, approval=approval, operation_id='languages', estimated_micros=0)
         raw = gateway.perform(profile, request, approval=approval, operation_id='text', estimated_micros=0)
         assert counted.calls == ['GET', 'POST']
+        assert counted.discovery_responses == [probe.discovery_evidence(discovery_raw)]
+        assert counted.translation_responses == [(sha256(raw).hexdigest(), sha256('Synthetic answer — 42'.encode()).hexdigest())]
         assert counted.posts == [(sha256(text.encode()).hexdigest(), source, target)]
         assert [(method, route) for method, route, _, _ in seen] == [('GET', '/languages'), ('POST', '/translate')]
         assert json.loads(seen[1][3]) == dict(q=text, source=source, target=target, format='text')
