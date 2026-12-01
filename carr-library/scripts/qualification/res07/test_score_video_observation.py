@@ -77,7 +77,7 @@ def test_invalid_exact_metadata(field, value):
              duration_ts=16000, time_base='1/16000')
     a[field] = value
     with pytest.raises(ValueError):
-        video.timeline({'streams': [a, dict(codec_type='video', start_pts=0)]})
+        video.timeline({'streams': [a, dict(index=0, codec_type='video', start_pts=0)]})
 
 
 def test_cancel_and_mutation(clips, tmp_path, monkeypatch):
@@ -176,7 +176,7 @@ def test_invalid_decode_geometry(field, value):
     a = dict(index=1, codec_type='audio', codec_name='aac', start_pts=0,
              duration_ts=16000, time_base='1/16000', sample_rate='16000', channels=1)
     a[field] = value
-    probe = {'streams': [a, dict(codec_type='video', start_pts=0)]}
+    probe = {'streams': [a, dict(index=0, codec_type='video', start_pts=0)]}
     with pytest.raises(ValueError, match='geometry'):
         video._decode_geometry(probe, video.timeline(probe))
 
@@ -184,7 +184,7 @@ def test_invalid_decode_geometry(field, value):
 def test_fractional_declared_frames_are_rejected():
     a = dict(index=1, codec_type='audio', codec_name='aac', start_pts=0,
              duration_ts=16001, time_base='1/32000', sample_rate='16000', channels=1)
-    probe = {'streams': [a, dict(codec_type='video', start_pts=0)]}
+    probe = {'streams': [a, dict(index=0, codec_type='video', start_pts=0)]}
     with pytest.raises(ValueError, match='integral'):
         video._decode_geometry(probe, video.timeline(probe))
 
@@ -203,3 +203,20 @@ def test_cancellation_between_probe_and_decode(decoded_clips, tmp_path, monkeypa
     with pytest.raises(InterruptedError):
         video.score_video(*annotations(tmp_path, files['aac16'], 1402),
                           ffprobe=ffprobe, ffmpeg=ffmpeg, cancelled=lambda: stopped)
+
+
+@pytest.mark.parametrize('decode', [False, True])
+@pytest.mark.parametrize('new_text', ['', 'another output'])
+def test_hypothesis_change_during_video_verification(decoded_clips, tmp_path, monkeypatch, decode, new_text):
+    ffmpeg, ffprobe, files = decoded_clips
+    paths = annotations(tmp_path, files['aac16'], 1402)
+    real = video.probe_snapshot
+    def modified(*args):
+        result = real(*args)
+        row = json.loads(paths[2].read_text())
+        row['text'] = new_text
+        paths[2].write_text(json.dumps(row))
+        return result
+    monkeypatch.setattr(video, 'probe_snapshot', modified)
+    with pytest.raises(ValueError, match='changed between'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg if decode else None)

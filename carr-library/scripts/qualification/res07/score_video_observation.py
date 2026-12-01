@@ -5,12 +5,13 @@ import json
 from pathlib import Path
 import subprocess
 import re
-import threading
+from queue import Empty, Queue
+from threading import Thread
 import tempfile
 import time
 import wave
 
-from score_observation import annotation, check, read_bound, score
+from score_observation import MAX_ANNOTATION, annotation, check, read_bound, score
 
 MAX_FIXTURE = 64 * 1024**2
 MAX_DECODED_PCM = 64 * 1024**2
@@ -22,7 +23,11 @@ MOV_OPTIONS = ('-protocol_whitelist', 'file', '-f', 'mov',
 
 
 def timeline(probe):
-    streams = probe.get('streams', [])
+    if type(probe) is not dict or type(probe.get('streams')) is not list:
+        raise ValueError('Expected a probe object with a stream list.')
+    streams = probe['streams']
+    if any(type(stream) is not dict for stream in streams):
+        raise ValueError('Invalid probe stream record.')
     audio = [s for s in streams if s.get('codec_type') == 'audio']
     video = [s for s in streams if s.get('codec_type') == 'video']
     if len(audio) != 1 or len(video) != 1:
@@ -37,6 +42,12 @@ def timeline(probe):
     index = a.get('index')
     if type(index) is not int or not 0 <= index <= 65535:
         raise ValueError('Invalid audio stream geometry.')
+    video_index = video[0].get('index')
+    if type(video_index) is not int or not 0 <= video_index <= 65535 or video_index == index:
+        raise ValueError('Invalid or ambiguous video stream index.')
+    codec = a.get('codec_name')
+    if type(codec) is not str or re.fullmatch(r'[A-Za-z0-9_]{1,128}', codec) is None:
+        raise ValueError('Invalid audio codec name.')
     base_text = a.get('time_base')
     if type(base_text) is not str or re.fullmatch(r'[0-9]{1,10}/[0-9]{1,10}', base_text) is None:
         raise ValueError('Invalid audio time base.')
@@ -50,68 +61,72 @@ def timeline(probe):
     ms = int(duration + Fraction(1, 2))
     if not 1 <= ms <= 7 * 86400 * 1000:
         raise ValueError('Unsupported audio duration.')
-    return dict(audio_stream_index=a['index'], codec=a['codec_name'],
+    return dict(audio_stream_index=index, codec=codec,
                 audio_duration_ticks=ticks, time_base=str(base), duration_ms=ms,
                 duration_ms_exact=str(duration), timeline='ZERO_ORIGIN_AUDIO_STREAM',
                 decoded_sample_duration='NOT_RUN', acceptance='NOT_CERTIFIED')
 
 
 def _run(command, cancelled, label):
-    """Drain both pipes concurrently with a hard in-memory retention limit.
-
-    FFmpeg/FFprobe are trusted direct executables, not arbitrary process trees.
-    Any diagnostic output is a failure under this qualification policy.
-    """
+    """Drain both pipes with a hard retained-byte cap; never buffer all output."""
     check(cancelled)
-    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, bufsize=0) as proc:
-        output = bytearray()
-        failed = threading.Event()
-        done = [threading.Event(), threading.Event()]
+    proc = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, bufsize=0)
+    results = Queue()
+    readers = []
 
-        def drain(pipe, retain, finished):
-            try:
-                while True:
-                    block = pipe.read(65536)
-                    if not block:
-                        break
-                    if not retain or len(output) + len(block) > MAX_PROCESS_OUTPUT:
-                        failed.set()
-                        break
-                    output.extend(block)
-            except OSError:
-                failed.set()
-            finally:
-                finished.set()
-
-        readers = [threading.Thread(target=drain, args=(pipe, retain, finished), daemon=True)
-                   for pipe, retain, finished in zip((proc.stdout, proc.stderr), (True, False), done)]
-        deadline = time.monotonic() + PROCESS_TIMEOUT
+    def drain(name, stream, limit):
+        data = bytearray()
         try:
-            for reader in readers:
-                reader.start()
-            while True:
-                check(cancelled)
-                if failed.is_set():
-                    raise ValueError(label + ' failed or produced unexpected output.')
-                if time.monotonic() >= deadline:
-                    raise TimeoutError(label + ' qualification timed out.')
-                if proc.poll() is not None and all(event.is_set() for event in done):
-                    # Observe the final reader state before accepting EOF.
-                    if proc.returncode or failed.is_set():
-                        raise ValueError(label + ' failed or produced unexpected output.')
-                    break
-                failed.wait(0.02)
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-            proc.wait()
-            for reader in readers:
-                if reader.ident is not None:
-                    reader.join(timeout=0.2)
-    check(cancelled)
-    return bytes(output)
+            with stream:
+                while True:
+                    chunk = stream.read(min(65536, limit - len(data) + 1))
+                    if not chunk:
+                        break
+                    if len(chunk) > limit - len(data):
+                        raise ValueError('Output limit exceeded.')
+                    data.extend(chunk)
+            results.put((name, bytes(data), None))
+        except (OSError, ValueError) as exc:
+            results.put((name, None, exc))
 
+    deadline = time.monotonic() + PROCESS_TIMEOUT
+    output = {}
+    try:
+        for name, stream, limit in (('stdout', proc.stdout, MAX_PROCESS_OUTPUT),
+                                    ('stderr', proc.stderr, 0)):
+            reader = Thread(target=drain, args=(name, stream, limit), daemon=True)
+            reader.start()
+            readers.append((reader, stream))
+        while len(output) != 2 or proc.poll() is None:
+            check(cancelled)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(label + ' qualification timed out.')
+            try:
+                name, data, error = results.get(timeout=min(0.05, remaining))
+            except Empty:
+                continue
+            if error is not None:
+                raise ValueError(label + ' failed or produced unexpected output.') from error
+            output[name] = data
+        if proc.returncode:
+            raise ValueError(label + ' failed or produced unexpected output.')
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        try:
+            proc.wait(timeout=5)
+        finally:
+            for reader, stream in readers:
+                # Reviewed FFmpeg/FFprobe are direct child processes. Do not wait
+                # indefinitely on inherited handles from an unexpected descendant.
+                reader.join(timeout=0.2)
+            for stream in (proc.stdout, proc.stderr):
+                if all(stream is not owned for _, owned in readers):
+                    stream.close()
+    check(cancelled)
+    return output['stdout']
 
 def _decode_geometry(probe, verified):
     audio = next(s for s in probe['streams'] if s.get('codec_type') == 'audio')
@@ -180,6 +195,27 @@ def _decode_snapshot(source, ffmpeg, probe, verified, cancelled):
                 decoded_gapless_accuracy='NOT_CERTIFIED')
 
 
+def _probe_json(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Unexpected duplicate probe key.')
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError('Unexpected non-finite probe number.')
+
+    value = json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
+    # Also reject overflowed scientific notation (e.g. 1e309), not just NaN tokens.
+    try:
+        json.dumps(value, allow_nan=False, ensure_ascii=False).encode('utf-8')
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError('Unexpected non-finite or invalid Unicode probe value.') from exc
+    return value
+
+
 def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
     with tempfile.TemporaryDirectory(prefix='res07-video-') as folder:
         source = Path(folder) / 'fixture.mp4'
@@ -188,7 +224,7 @@ def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
         command = [str(ffprobe), '-v', 'error', *MOV_OPTIONS,
                    '-show_entries', 'stream=index,codec_type,codec_name,start_pts,duration_ts,time_base,sample_rate,channels',
                    '-of', 'json', '-i', str(source)]
-        probe = json.loads(_run(command, cancelled, 'FFprobe'))
+        probe = _probe_json(_run(command, cancelled, 'FFprobe'))
         verified = timeline(probe)
         if ffmpeg is not None:
             verified.update(_decode_snapshot(source, ffmpeg, probe, verified, cancelled))
@@ -202,12 +238,14 @@ def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled
     # Probe immutable snapshot of the exact bytes hashed by the existing reader.
     media_hash, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
+    hyp_hash, _ = read_bound(hypothesis, MAX_ANNOTATION, cancelled)
     verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
     if ref['duration_ms'] != verified['duration_ms']:
         raise ValueError('Observation duration differs from audio stream timeline.')
     check(cancelled)
     report = score(media, reference, hypothesis, cancelled=cancelled)
     if (report['reference_sha256'] != ref_hash or report['media_sha256'] != media_hash
+            or report['hypothesis_sha256'] != hyp_hash
             or report['duration_ms'] != verified['duration_ms']):
         raise ValueError('Observation changed between video verification and scoring.')
     check(cancelled)
