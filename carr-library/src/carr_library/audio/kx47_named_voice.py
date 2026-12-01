@@ -1,4 +1,5 @@
 """Present an approved OpenVoice profile as a local speech-registry voice."""
+from hashlib import sha256
 from pathlib import Path
 import os
 import re
@@ -6,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _publish, _wave_info)
-from .jobs import atomic_json, checked_directory, publish_noreplace
+from .jobs import _json_bytes, atomic_json, checked_directory, publish_noreplace
 from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
@@ -112,8 +113,10 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
 
 def prepare_named_voice(embedding, toolkit, destination, *, name, registry, authorized,
                         carrier=None, language=None, carriers=None, recordings=None,
-                        cancelled=lambda: False, progress=None):
+                        cancelled=lambda: False, progress=None, return_manifest_sha=False):
     """Publish a private profile suitable for the existing local engine manager."""
+    if type(return_manifest_sha) is not bool:
+        raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
         raise PermissionError('Confirm that you are authorized to use this voice profile.')
     if cancelled():
@@ -165,11 +168,13 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             settings.update(carrier_voice=row['voice'], carrier_sha256=row['sha256'], language=locale)
         else:
             settings['carriers'] = reviewed
-        atomic_json(pending / 'manifest.json', dict(schema_version=1, engine=ENGINE, model_id=name,
+        manifest = dict(schema_version=1, engine=ENGINE, model_id=name,
             revision=digest({'embedding': checksum, 'settings': settings}),
             license='Owner authorized local voice profile; runtime and carrier terms apply',
             license_accepted=True, trusted_weights=True, personal_noncommercial=True,
-            files={_PROFILE: checksum}, settings=settings))
+            files={_PROFILE: checksum}, settings=settings)
+        manifest_sha = sha256(_json_bytes(manifest)).hexdigest()
+        atomic_json(pending / 'manifest.json', manifest)
         # The encoder/copy and manifest write can take time. Do not publish a
         # profile whose reviewed carriers or shared runtime changed meanwhile.
         for locale, row in reviewed.items():
@@ -185,7 +190,8 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
         if cancelled():
             raise InterruptedError('OpenVoice profile preparation cancelled.')
         publish_noreplace(pending, destination, cancelled=cancelled)
-    return destination / 'manifest.json'
+    path = destination / 'manifest.json'
+    return (path, manifest_sha) if return_manifest_sha else path
 
 
 class NamedOpenVoiceEngine:
