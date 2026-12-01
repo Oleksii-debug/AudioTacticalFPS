@@ -1735,34 +1735,38 @@ class AudioStudioDialog:
     def edit_clips(self, event=None):
         try:
             self._capture()
-            snapshot = self.controller.clip_snapshot()
+            controller, draft = self.controller, self.controller.draft
+            snapshot = controller.clip_snapshot()
         except Exception as exc:
             self._error(exc)
             return
 
         def selected(editor):
-            if self.closed or self.close_pending or self.cancelled.is_set():
-                return
+            def current():
+                if (self.closed or self.close_pending or self.cancelled.is_set()
+                        or self.controller is not controller or controller.draft is not draft):
+                    raise InterruptedError('The clip editor no longer belongs to the current open Studio draft.')
+                controller._assert_clip_snapshot(editor.fingerprint)
+
+            current()
             from .audio_clips import show_clip_editor
             request = show_clip_editor(self.dialog, editor.plan,
                 selected_id=getattr(self, '_selected_clip_id', None),
-                clipboard_available=getattr(self.controller, '_clip_clipboard', None) is not None)
+                clipboard_available=getattr(controller, '_clip_clipboard', None) is not None)
             if request is None:
                 return
-            self._selected_clip_id = request.get('clip_id')
+            current()
 
             def accepted(value):
-                if self.closed or self.close_pending:
-                    return
-                self.controller.accept_clip_edit(value)
+                current()
+                controller.accept_clip_edit(value)
                 self._selected_clip_id = value.get('clip_id')
                 if 'preview' in value:
                     path = Path(value['preview'])
                     def play():
-                        if self.closed or self.close_pending:
-                            return
                         try:
-                            self.controller._assert_clip_snapshot(value['fingerprint'])
+                            current()
+                            controller._assert_clip_snapshot(value['fingerprint'])
                             index = self.playback_device.GetSelection()
                             device = self.playback_device_ids[index] if 0 <= index < len(self.playback_device_ids) else None
                             self.playback.play(path, device_id=device)
@@ -1782,11 +1786,11 @@ class AudioStudioDialog:
                                'Clip edit applied to the draft. Undo keeps the previous script; save and render to update the master.')
                     self._message(message, focus=True)
             label = 'Preparing selected clip preview' if request['action'] == 'preview' else 'Retaining and checking the clip edit'
-            self._run(label, lambda: self.controller.prepare_clip_edit(
+            self._run(label, lambda: controller.prepare_clip_edit(
                 editor, request, cancelled=self.cancelled.is_set), accepted)
 
         self._run('Reading chapter clip settings',
-                  lambda: self.controller.clip_editor(snapshot), selected)
+                  lambda: controller.clip_editor(snapshot), selected)
 
     def add_effect(self, event=None):
         try:
