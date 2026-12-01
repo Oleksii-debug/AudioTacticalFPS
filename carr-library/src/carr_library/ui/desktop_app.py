@@ -849,10 +849,21 @@ class DesktopFrame(WorkspaceFrame):
         self.report(message)
 
     def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
+        from .progress_labels import caption, progress_text
+
+        def language():
+            return getattr(self, 'ui_language', 'en')
+
+        def message(template, **values):
+            return caption(language(), template).format(**values)
+
+        def display_title():
+            return caption(language(), title)
+
         if self._closing:
             return
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.report(message('An operation is already running. Wait or choose Cancel current operation.'))
             return
         library = getattr(self, 'library', None)
         progress = getattr(self, 'operation_progress', None)
@@ -876,7 +887,7 @@ class DesktopFrame(WorkspaceFrame):
             self.working = self.busy = True
             self.cancel_event.clear()
             snapshot.lock(self, keep_help=progress is not None)
-            self.report(title + '…')
+            self.report(display_title() + '…')
             if progress is not None:
                 token = observe(lambda: progress.start(
                     title, total=progress_total, unit=progress_unit).token)
@@ -901,7 +912,7 @@ class DesktopFrame(WorkspaceFrame):
                 self._finish_job_controls()
             if progress is not None and token is not None:
                 observe(lambda: progress.fail(exc, token=token))
-            self.report(f'{title}: could not start: {exc}')
+            self.report(message('{title}: could not start: {error}', title=display_title(), error=exc))
             if failed is not None:
                 failed(exc)
             return
@@ -922,22 +933,23 @@ class DesktopFrame(WorkspaceFrame):
                             observe(lambda: progress.cancel(str(exc), token=token))
                         else:
                             observe(lambda: progress.fail(exc, token=token))
-                    self.report(f'{title}: {exc}')
+                    self.report(f'{display_title()}: {exc}')
                     if failed is not None:
                         failed(exc)
                     return
-                summary = title + (': result returned.' if progress is not None else ': complete.')
+                summary = message('{title}: result returned.' if progress is not None else '{title}: complete.',
+                                  title=display_title())
                 if progress is not None and token is not None and progress_error is None:
                     outcome = observe(lambda: progress.finish_result(result,
                         cancelled=self.cancel_event.is_set(), token=token))
                     if outcome is not None:
-                        description = observe(lambda: outcome.text)
+                        description = observe(lambda: progress_text(outcome, language()))
                         if isinstance(description, str):
                             summary = description
                     if progress_error is None:
                         observe(progress.tick)
                 if progress_error is not None:
-                    summary += ' Progress reporting is unavailable.'
+                    summary += ' ' + message('Progress reporting is unavailable.')
                 try:
                     if done is not None and getattr(self, 'status', None) is not None:
                         # The result callback owns its panel/reader focus.
@@ -949,7 +961,8 @@ class DesktopFrame(WorkspaceFrame):
                 except Exception as exc:
                     # The service already returned; a display error cannot
                     # retroactively undo or misreport its durable result.
-                    self.report(f'{title}: result returned, but its display failed: {exc}')
+                    self.report(message('{title}: result returned, but its display failed: {error}',
+                                        title=display_title(), error=exc))
                     if failed is not None:
                         failed(exc)
             wx.CallAfter(apply)
