@@ -28,14 +28,21 @@ def identity(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
 
 
-def read_bound(path, limit, cancelled, *, retain=False):
+def read_bound(path, limit, cancelled, *, retain=False, prefix_bytes=0, copy_to=None):
+    """Hash the admitted descriptor; optionally retain a prefix or stream to private staging.
+
+    A caller using copy_to must discard its staged output on any failure.
+    No unverified data should be published from the sink.
+    """
+    if type(prefix_bytes) is not int or not 0 <= prefix_bytes <= 1024**2:
+        raise ValueError('Invalid bounded prefix allowance.')
     check(cancelled)
     path = Path(path)
     info = path.lstat()
     if not ordinary(info) or info.st_size > limit:
         raise ValueError('Expected a bounded ordinary input file.')
     digest = hashlib.sha256()
-    data = bytearray() if retain else None
+    data = bytearray() if retain or prefix_bytes else None
     count = 0
     with open_observation(path) as stream:
         opened = os.fstat(stream.fileno())
@@ -50,8 +57,12 @@ def read_bound(path, limit, cancelled, *, retain=False):
             if count > limit or count > info.st_size:
                 raise ValueError('Input grew during reading.')
             digest.update(chunk)
+            if copy_to is not None and copy_to.write(chunk) != len(chunk):
+                raise OSError('Incomplete private staging copy.')
             if retain:
                 data.extend(chunk)
+            elif data is not None and len(data) < prefix_bytes:
+                data.extend(chunk[:prefix_bytes - len(data)])
         current, after = os.fstat(stream.fileno()), path.lstat()
         if (count != info.st_size or identity(current) != identity(info)
                 or not ordinary(current) or not ordinary(after)
