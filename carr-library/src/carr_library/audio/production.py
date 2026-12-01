@@ -502,12 +502,50 @@ def load_plan(path):
     return ProductionPlan.from_dict(_read_json(path))
 
 
-def _timestamp(frames, rate, *, srt=False):
-    ms = round(frames * 1000 / rate)
+def _rounded_milliseconds(frames, rate):
+    whole, remainder = divmod(frames * 1000, rate)
+    # Exact integer round-to-nearest, ties-to-even (the previous round rule).
+    return whole + int(2 * remainder > rate or (2 * remainder == rate and whole % 2 == 1))
+
+
+def _timestamp_ms(ms, *, srt=False):
     hours, ms = divmod(ms, 3600000)
     minutes, ms = divmod(ms, 60000)
     seconds, ms = divmod(ms, 1000)
     return f'{hours:02}:{minutes:02}:{seconds:02}{"," if srt else "."}{ms:03}'
+
+
+def _timestamp(frames, rate, *, srt=False):
+    return _timestamp_ms(_rounded_milliseconds(frames, rate), srt=srt)
+
+
+def _srt_interval(start_frame, end_frame, rate):
+    """Keep every positive measured interval visible on the millisecond grid."""
+    if (type(start_frame) is not int or type(end_frame) is not int or type(rate) is not int
+            or rate <= 0 or start_frame < 0 or end_frame <= start_frame):
+        raise ValueError('Subtitle requires a positive measured frame interval and sample rate.')
+    start = _rounded_milliseconds(start_frame, rate)
+    end = _rounded_milliseconds(end_frame, rate)
+    if start == end:
+        # SRT cannot represent every PCM boundary. Only widen a collapsed cue,
+        # outward by less than one millisecond at either end. Adjacent very
+        # short cues can overlap; do not move the canonical frame timeline.
+        start = start_frame * 1000 // rate
+        end = (end_frame * 1000 + rate - 1) // rate
+    return f'{_timestamp_ms(start, srt=True)} --> {_timestamp_ms(end, srt=True)}'
+
+
+def _subtitle_timing_revision(plan, *, cancelled=lambda: False):
+    # Duration is not known before synthesis (and takes may be arbitrarily
+    # short). Invalidate only completed speech exports, not audio chunk keys.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line):
+                return 1
+    check_cancelled(cancelled)
+    return None
 
 
 def speech_segments(value, maximum=7000):
@@ -740,6 +778,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    subtitle_timing_revision = _subtitle_timing_revision(plan, cancelled=cancelled)
+    if subtitle_timing_revision is not None:
+        run_settings['subtitle_timing_revision'] = subtitle_timing_revision
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1206,7 +1247,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)
             srt = []
             for index, item in enumerate(subtitles, 1):
-                srt.extend([str(index), f"{_timestamp(item['start_frame'], plan.sample_rate, srt=True)} --> {_timestamp(item['end_frame'], plan.sample_rate, srt=True)}",
+                srt.extend([str(index), _srt_interval(item['start_frame'], item['end_frame'], plan.sample_rate),
                             item['role'] + ': ' + item['text'], ''])
             _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
             measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
