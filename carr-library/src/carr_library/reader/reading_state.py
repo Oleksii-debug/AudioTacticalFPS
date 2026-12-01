@@ -119,14 +119,24 @@ def _unique(pairs):
     return result
 
 
-def _decode(text, *, exported=False):
-    if not isinstance(text, str) or len(text.encode('utf-8')) > MAX_BYTES:
+def _decode(text, *, exported=False, cancelled=lambda: False):
+    _check_cancelled(cancelled)
+    # Every valid UTF-8 character occupies at least one byte. Reject a
+    # certainly oversized string before allocating its encoded copy.
+    if not isinstance(text, str) or len(text) > MAX_BYTES:
+        raise ValueError('Reading state exceeds its size limit.')
+    try:
+        encoded_size = len(text.encode('utf-8'))
+    except UnicodeError as exc:
+        raise ValueError('Reading state must be valid UTF-8. The existing file was kept.') from exc
+    if encoded_size > MAX_BYTES:
         raise ValueError('Reading state exceeds its size limit.')
     try:
         value = json.loads(text, object_pairs_hook=_unique,
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Invalid JSON number.')))
     except (ValueError, RecursionError) as exc:
         raise ValueError('Reading state is invalid; the existing file was kept.') from exc
+    _check_cancelled(cancelled)
     keys = {'kind', 'version', 'positions', 'bookmarks'} | ({'workspace'} if exported else set())
     if (type(value) is not dict or set(value) != keys
             or value['kind'] != ('carr-reading-export' if exported else 'carr-reading-state')
@@ -138,6 +148,7 @@ def _decode(text, *, exported=False):
         _text(value['workspace'], 'library identity')
     positions = {}
     for row in value['positions']:
+        _check_cancelled(cancelled)
         if type(row) is not dict or set(row) != {'location', 'updated_at'}:
             raise ValueError('Invalid saved position.')
         location = _location(row['location'])
@@ -148,6 +159,7 @@ def _decode(text, *, exported=False):
         positions[key] = (location, stamp)
     bookmarks = {}
     for row in value['bookmarks']:
+        _check_cancelled(cancelled)
         if type(row) is not dict or set(row) != {'id', 'label', 'location', 'created_at', 'updated_at'}:
             raise ValueError('Invalid bookmark fields.')
         item = Bookmark(row['id'], row['label'], _location(row['location']),
@@ -158,6 +170,7 @@ def _decode(text, *, exported=False):
     if exported and any(location.workspace != value['workspace'] for location in
                         [row[0] for row in positions.values()] + [b.location for b in bookmarks.values()]):
         raise ValueError('Reading export contains another library.')
+    _check_cancelled(cancelled)
     return positions, bookmarks, value.get('workspace')
 
 
@@ -286,6 +299,10 @@ class ReadingState:
                 output.write(raw)
                 output.flush()
                 os.fsync(output.fileno())
+            # Run the final caller callback before checking destination identity.
+            # A callback may yield to external work; do not overwrite a change
+            # made while it ran. The cooperative lock is not a storage CAS.
+            _check_cancelled(cancelled)
             _regular_if_present(self.path)
             try:
                 current = _file_identity(self.path.lstat())
@@ -293,7 +310,6 @@ class ReadingState:
                 current = None
             if current != previous:
                 raise ValueError('Reading state changed before saving. Try the action again.')
-            _check_cancelled(cancelled)
             os.replace(temporary, self.path)
             temporary = None
         finally:
@@ -316,6 +332,7 @@ class ReadingState:
             raise ValueError('A validated reading location is required.')
         with exclusive_writer(self.root):
             positions, bookmarks, previous = self._read()
+            _check_cancelled(cancelled)
             key = location.workspace, location.edition
             if key in positions and positions[key][0] == location:
                 return
@@ -387,7 +404,8 @@ class ReadingState:
         """
         _check_cancelled(cancelled)
         _text(workspace, 'library identity')
-        incoming_positions, incoming_bookmarks, exported_workspace = _decode(text, exported=True)
+        incoming_positions, incoming_bookmarks, exported_workspace = _decode(
+            text, exported=True, cancelled=cancelled)
         if exported_workspace != workspace:
             raise ValueError('This reading export belongs to another library.')
         if not callable(validate_location):
@@ -400,12 +418,15 @@ class ReadingState:
         _check_cancelled(cancelled)
         with exclusive_writer(self.root):
             positions, bookmarks, previous = self._read()
+            _check_cancelled(cancelled)
             added = 0
             for key, row in incoming_positions.items():
+                _check_cancelled(cancelled)
                 if key not in positions:
                     positions[key] = row
                     added += 1
             for identity, incoming in incoming_bookmarks.items():
+                _check_cancelled(cancelled)
                 existing = bookmarks.get(identity)
                 if existing is not None:
                     if (existing.location, existing.label) != (incoming.location, incoming.label):
@@ -413,6 +434,7 @@ class ReadingState:
                 else:
                     bookmarks[identity] = incoming
                     added += 1
+            _check_cancelled(cancelled)
             if added:
                 self._publish(positions, bookmarks, previous, cancelled=cancelled)
         return added
