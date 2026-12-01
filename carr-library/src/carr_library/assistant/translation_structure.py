@@ -164,7 +164,16 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
 
     def flush():
         if paragraph:
-            emit('paragraph', ''.join(paragraph), paragraph_start)
+            fragment = ''.join(paragraph)
+            # A paragraph's terminal line ending is source layout, not
+            # language. LibreTranslate may translate an empty trailing
+            # sentence into a spurious full stop. Capture a literal span
+            # for new structures; existing persisted structures and their
+            # receipt/chunk numbering remain untouched.
+            endings = '\r\n' if markdown else '\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029'
+            content = fragment.rstrip(endings)
+            emit('paragraph', content, paragraph_start)
+            emit('literal', fragment[len(content):], paragraph_start + len(content))
             paragraph.clear()
 
     # Markdown physical lines end only at LF, CRLF or CR. Unicode line

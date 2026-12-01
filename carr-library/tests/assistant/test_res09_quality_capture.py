@@ -32,6 +32,9 @@ def test_frozen_corpus_through_real_capture_and_receipts(language, preamble):
     references = {}
     for case in quality.CASES:
         for source, reference in zip(case[field].split('\n\n'), case[3-field].split('\n\n'), strict=True):
+            # Support old persisted paragraph spans and newly captured
+            # literal line-ending spans without changing their receipts.
+            references[source] = reference
             references[source + '\n'] = reference + '\n'
     receipts = []
     for index, (part, remote) in enumerate(zip(parts, mask, strict=True)):
