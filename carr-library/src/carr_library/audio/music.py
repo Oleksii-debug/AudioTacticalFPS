@@ -890,7 +890,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             _write_midi(midi_tmp, frames=frames, sample_rate=sample_rate, mood=mood, tempo=tempo,
                         seed=seed, cancelled=cancelled, **direction_options)
             if midi.exists():
-                if not midi.is_file() or digest_file(midi) != digest_file(midi_tmp):
+                midi_digest = digest_file(midi_tmp, cancelled=cancelled)
+                if not midi.is_file() or digest_file(midi, cancelled=cancelled) != midi_digest:
                     raise FileExistsError(midi)
                 reuse_midi = True
         kinds = {'procedural': 'procedural original notes / FFmpeg sine synthesis',
@@ -918,15 +919,29 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 fade_frames={'in': fade_in_frames, 'out': fade_out_frames})
         metadata = local_path(target.with_suffix('.music.json'), must_exist=False)
         reuse_metadata = False
-        if metadata.exists():
+        def check_metadata():
+            if cancelled():
+                raise InterruptedError('Music generation cancelled; verified chunks are saved.')
             try:
                 previous_metadata = read_json(metadata)
+                previous_reused = previous_metadata.get('reused_chunks')
+                if type(previous_reused) is not int or not 0 <= previous_reused <= chunk_count:
+                    raise ValueError('Invalid reused chunk count')
                 comparable = {key: value for key, value in provenance.items() if key != 'reused_chunks'}
                 previous_comparable = {key: value for key, value in previous_metadata.items() if key != 'reused_chunks'}
-                if previous_comparable != comparable:
+                # Python equality conflates bool, int and float. Preserve JSON types.
+                if json.dumps(previous_comparable, sort_keys=True, separators=(',', ':'), allow_nan=False) != json.dumps(
+                        comparable, sort_keys=True, separators=(',', ':'), allow_nan=False):
                     raise ValueError('Different provenance')
-            except (ValueError, OSError, AttributeError) as exc:
+            except InterruptedError:
+                raise
+            except (ValueError, OSError, AttributeError, TypeError) as exc:
                 raise FileExistsError(metadata) from exc
+            if cancelled():
+                raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+
+        if metadata.exists():
+            check_metadata()
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
@@ -937,7 +952,18 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             metadata_tmp = work / 'provenance.partial.json'
             _atomic_json(metadata_tmp, provenance)
             companions.append((metadata_tmp, metadata))
+        # Cached-only resumes and changes during assembly must also fail
+        # closed before any final output or provenance companion is published.
+        if model is not None:
+            model.verify(cancelled=cancelled, require_complete=True)
         finish_binary()
+        # A retained companion may have changed during model verification or staging.
+        if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
+            raise FileExistsError(midi)
+        if reuse_metadata:
+            check_metadata()
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
         _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled)
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
@@ -973,24 +999,34 @@ def generate_music(output, **kwargs):
 
 def _publish_wave_and_receipts(source, target, companions, *, cancelled):
     """Publish the WAV last and roll back only new companions owned by this run."""
-    identities = [(destination, regular_file(stage)) for stage, destination in companions]
+    identities = [(stage, destination, regular_file(stage)) for stage, destination in companions]
     final = regular_file(source)
+    attempted = []
 
-    def owns(path, expected):
+    def moved(stage, destination, expected):
+        # A pre-existing hardlink can share an inode without a successful move.
+        # A successful no-replace rename removes the original stage name.
         try:
-            current = path.lstat()
+            stage.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            return False
+        try:
+            current = destination.lstat()
         except FileNotFoundError:
             return False
         return os.path.samestat(current, expected)
 
     try:
-        for stage, destination in companions:
+        for stage, destination, identity in identities:
+            attempted.append((stage, destination, identity))
             publish_noreplace(stage, destination, cancelled=cancelled)
         _publish(source, target, cancelled=cancelled)
     except BaseException:
-        if not owns(target, final):
-            for path, identity in identities:
-                if owns(path, identity):
+        if not moved(source, target, final):
+            for stage, path, identity in attempted:
+                if moved(stage, path, identity):
                     path.unlink()
         raise
 
