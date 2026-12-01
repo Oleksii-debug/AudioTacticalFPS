@@ -175,6 +175,7 @@ def input_assets(project_file, project_dir, *, strict=False,
     WAV-named inputs remain included; other neighboring files are not collected.
     Strict mode validates an archive's asset directory without allowing extras.
     """
+    check_cancelled(cancelled)
     _budget(DEFAULT_BYTE_BUDGET, file_budget)
     project_file = Path(project_file)
     project = _studio(_read_json(project_file))
@@ -203,6 +204,7 @@ def input_assets(project_file, project_dir, *, strict=False,
     if project_dir is None:
         if required:
             raise ValueError('Choose the audio project folder to include its referenced sound inputs.')
+        check_cancelled(cancelled)
         return {}
     from ..backup_files import optional_present
     from .clip_consolidation import retained_receipts
@@ -214,7 +216,13 @@ def input_assets(project_file, project_dir, *, strict=False,
     if len(required) + len(consolidation) > file_budget:
         raise ValueError('Sound inputs and provenance exceed the snapshot file budget.')
     from .legacy_playlist_state import provenance_assets
-    original_queue = provenance_assets(project_dir, project['project_id'], cancelled=cancelled)
+    # The historical queue uses InterruptedError in library recovery. Keep
+    # the Audio Studio Stop contract at this existing adapter boundary.
+    def playlist_cancelled():
+        check_cancelled(cancelled)
+        return False
+
+    original_queue = provenance_assets(project_dir, project['project_id'], cancelled=playlist_cancelled)
     required.update(name.removeprefix('assets/') for name in original_queue if name.startswith('assets/'))
     from .playlist import inspect_queue
     queue = inspect_queue(project_dir, project['project_id'], cancelled=cancelled)
@@ -226,6 +234,7 @@ def input_assets(project_file, project_dir, *, strict=False,
     if not directory.exists() and not directory.is_symlink():
         if required:
             raise ValueError('A referenced sound input is missing from the project assets folder.')
+        check_cancelled(cancelled)
         return {'audio/' + name: path for name, path in original_queue.items()}
     _safe(directory, directory=True)
     names = set(required)
@@ -265,6 +274,7 @@ def input_assets(project_file, project_dir, *, strict=False,
             verify_recording_segments(directory / reference['asset'], receipt, cancelled=cancelled)
     files.update({'audio/' + name: path for name, (path, _) in consolidation.items()})
     files.update({'audio/' + name: path for name, path in original_queue.items()})
+    check_cancelled(cancelled)
     return files
 
 
