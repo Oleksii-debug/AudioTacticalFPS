@@ -256,7 +256,9 @@ class StudioController:
                 raise ValueError('The selected FFmpeg executable does not exist.')
             values['ffmpeg'] = candidate
         for key, value in values.items():
-            if getattr(self, key) != value and key in ('voice', 'language', 'input_kind', 'output_settings'):
+            # Every changed setting affects the current result's plan,
+            # destination or runtime. Retain the completed files on disk.
+            if getattr(self, key) != value:
                 self.result = None
             if key == 'ffmpeg' and self.ffmpeg != value and self._owns_registry:
                 # Installed Flite capabilities belong to the selected runtime.
@@ -407,6 +409,7 @@ class StudioController:
             self._write_checked(selected, value, expected, cancelled=cancelled, approval=approval)
         if detach_output:
             self.output_dir = None
+            self.result = None
         self.project_path = selected
         self._file_hash = hashlib.sha256(value.encode('utf-8')).hexdigest()
         self._saved_value = value
@@ -423,10 +426,13 @@ class StudioController:
         previous = self.output_dir
         self.output_dir = output
         try:
-            return self.save(path, cancelled=cancelled)
+            saved = self.save(path, cancelled=cancelled)
         except BaseException:
             self.output_dir = previous
             raise
+        if previous != output:
+            self.result = None
+        return saved
 
     def _rebind_managed_output(self, path, values):
         root = ManagedProjects(self.private_root).locate(path, values['project_id'])
@@ -1110,6 +1116,7 @@ class AudioStudioDialog:
                                   output_dir=output if output else None)
         if not output:
             self.controller.output_dir = None
+            self.controller.result = None
         # Native multiline controls normalize displayed line endings. Merely
         # saving a source must not turn that display normalization into an edit.
         if self._script_dirty:
