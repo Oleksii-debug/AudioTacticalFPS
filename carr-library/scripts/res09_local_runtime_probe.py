@@ -6,6 +6,7 @@ server weight identity, server egress, linguistic quality, Windows or NVDA.
 """
 import argparse
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -73,6 +74,17 @@ class CountedTransport:
         return self.transport.post(profile, route, payload, headers, **options)
 
 
+def expect_rejected(action, snapshot, error, message):
+    before = deepcopy(snapshot())
+    try:
+        action()
+    except error as exc:
+        require(message in str(exc), 'Wrong rejection reason: ' + type(exc).__name__)
+    else:
+        raise RuntimeError('Expected operation to be rejected.')
+    require(snapshot() == before, 'Rejected operation changed accepted evidence or sent a request.')
+
+
 def verify_receipts(parts, mask, accepted, job, operations, posts):
     require(len(parts) == len(mask) == len(job['receipts']), 'Incomplete job structure.')
     require(bool(accepted) and job['receipts'][:len(accepted)] == accepted, 'Accepted prefix changed.')
@@ -117,6 +129,8 @@ def verify_export(folder, job):
 
 
 def run(origin_url, model_label, output):
+    origin(origin_url)
+    from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_state import job_parts
     from carr_library.assistant.translation_structure import capture_text, source_text
@@ -140,7 +154,7 @@ def run(origin_url, model_label, output):
             return TranslationService(root, profiles=ProfileStore(root / 'api-connections.json', vault),
                 gateway=ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault, transport=transport))
         service = reopen()
-        service.refresh_languages(profile, approval=language_approval(profile))
+        catalog = service.refresh_languages(profile, approval=language_approval(profile))
         require(transport.calls == ['GET'], 'Unexpected discovery transport traffic.')
         for source, target in (('en', 'uk'), ('uk', 'en')):
             started = monotonic()
@@ -148,6 +162,10 @@ def run(origin_url, model_label, output):
             structure['documents'].extend(capture_text(FIXTURES[source][1], title='Synthetic long document')['documents'])
             original = source_text(structure)
             baseline = transport.calls.count('POST')
+            known = {row['language'] for row in catalog}
+            missing = next(f'zz-{i:04d}' for i in range(1001) if f'zz-{i:04d}' not in known)
+            expect_rejected(lambda: service.preview(profile, original, source, missing, structure=structure),
+                            lambda: (service.list(), transport.calls, transport.posts), ValueError, 'declared supported')
             preview = service.preview(profile, original, source, target, structure=structure)
             require(preview['calls'] >= 2 and preview['estimated_cost'] == '0', 'Probe must exercise multiple zero-budget calls.')
             identity = service.submit(profile, original, source, target, structure=structure,
@@ -165,6 +183,29 @@ def run(origin_url, model_label, output):
             accepted = deepcopy(service.jobs.load(identity)['receipts'])
             require(sum(row['operation_id'] is not None for row in accepted) == 1, 'Pause did not retain exactly one provider receipt.')
             service = reopen()
+            def snapshot():
+                saved = service.jobs.load(identity)
+                return (saved['receipts'], saved['pending'], service.charge_report(identity)['operations'],
+                        transport.calls, transport.posts)
+            # Negative controls are confined to the isolated temporary library.
+            # Changing a profile label is not a change to the actual model weights.
+            changed_label = 'RES09-negative-model' if model_label != 'RES09-negative-model' else 'RES09-other-model'
+            profiles.save(replace(profile, model=changed_label))
+            try:
+                expect_rejected(lambda: service.resume(identity), snapshot, PermissionError, 'changed or was disconnected')
+            finally:
+                profiles.save(profile)
+            cache = json.loads(service.jobs.cache_path(profile).read_text(encoding='utf-8'))
+            changed = deepcopy(cache)
+            for row in changed['languages']:
+                if row['language'] == source:
+                    row['targets'].remove(target)
+            changed['languages_sha256'] = digest(canonical(changed['languages']).encode())
+            service.jobs.save_cache(profile, changed)
+            try:
+                expect_rejected(lambda: service.resume(identity), snapshot, ValueError, 'local language inventory changed')
+            finally:
+                service.jobs.save_cache(profile, cache)
             require(service.resume(identity)['status'] == 'complete', 'Reopened job did not finish.')
             calls = list(transport.calls)
             require(service.resume(identity)['status'] == 'complete' and transport.calls == calls, 'Completed job repeated a request.')
@@ -177,6 +218,7 @@ def run(origin_url, model_label, output):
             service.export(identity, folder)
             results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
+                                negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
                                 files=verify_export(folder, job), elapsed_seconds=round(monotonic()-started, 3)))
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
     report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
