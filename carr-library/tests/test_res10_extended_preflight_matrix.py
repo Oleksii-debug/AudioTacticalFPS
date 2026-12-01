@@ -1,5 +1,6 @@
 """Real disk preflight across every supported suffix, not extraction or V5 publication."""
 from collections import Counter
+from contextlib import closing
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -69,7 +70,7 @@ def test_all_suffixes_scoped_replay(tmp_path):
     copies = {suffix: [_sample(suffix, revision) for revision in range(revisions)]
               for suffix in suffixes}
     db_path = tmp_path / 'isolated-lookups.sqlite'
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         db.executescript('''
             CREATE TABLE known(scope TEXT, digest TEXT, PRIMARY KEY(scope,digest));
             CREATE TABLE cursor(scope TEXT PRIMARY KEY, value TEXT, complete INTEGER);
@@ -93,7 +94,7 @@ def test_all_suffixes_scoped_replay(tmp_path):
         seen, counts, pages = set(), Counter(), 0
         failed = False
         while True:
-            with sqlite3.connect(db_path) as db:
+            with closing(sqlite3.connect(db_path)) as db, db:
                 cursor, complete = db.execute('SELECT value,complete FROM cursor WHERE scope=?', (scope,)).fetchone()
                 if complete:
                     break
@@ -143,7 +144,7 @@ def test_all_suffixes_scoped_replay(tmp_path):
         assert all(sha256(Path(path).read_bytes()).hexdigest() == digest
                    for path, (digest, _, _) in expected.items())
         print(f'{scope}: {len(suffixes)} suffixes, {len(expected)} files, {pages} pages, {dict(counts)}')
-    with sqlite3.connect(db_path) as db:
+    with closing(sqlite3.connect(db_path)) as db, db:
         assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
         assert db.execute('SELECT scope,count(*) FROM known GROUP BY scope ORDER BY scope').fetchall() == [
             ('A', len(suffixes) * revisions), ('B', len(suffixes) * revisions)]
