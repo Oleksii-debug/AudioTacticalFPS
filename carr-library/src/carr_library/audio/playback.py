@@ -349,6 +349,8 @@ class PCMPlayer:
 
     def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused):
         if self._closed:
+            if self._cleanup_error is not None:
+                raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + self._cleanup_error)
             raise PlaybackError("The audio player is closed.")
         if type(start_paused) is not bool:
             raise ValueError("Choose a Boolean initial playback pause state.")
