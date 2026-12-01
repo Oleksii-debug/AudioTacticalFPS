@@ -126,8 +126,8 @@ def test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes(tmp_pa
                                    allow_full_backup=True, max_bytes=16 * 1024 * 1024)))
     event, writes = Event(), []
     original = pending_backup._write
-    def copy_then_pause(path, raw):
-        result = original(path, raw)
+    def copy_then_pause(path, raw, **kwargs):
+        result = original(path, raw, **kwargs)
         if Path(path).parent.name == 'originals':
             assert Path(path).read_bytes() == source.read_bytes()
             writes.append(Path(path))
@@ -155,7 +155,7 @@ def test_pending_import_writer_cannot_change_queue_during_snapshot(tmp_path, mon
     from carr_library import pending_backup
     app, workspace, _, batch = _planned(tmp_path)
     original, checks = pending_backup._write, []
-    def protected(path, raw):
+    def protected(path, raw, **kwargs):
         if Path(path).parent.name == 'import-batches':
             with ThreadPoolExecutor(max_workers=1) as pool:
                 future = pool.submit(app.set_import_batch_row, workspace, batch['batch_id'],
@@ -163,7 +163,7 @@ def test_pending_import_writer_cannot_change_queue_during_snapshot(tmp_path, mon
                 with pytest.raises(ValueError, match='already running'):
                     future.result(timeout=5)
             checks.append(Path(path).name)
-        return original(path, raw)
+        return original(path, raw, **kwargs)
     monkeypatch.setattr(pending_backup, '_write', protected)
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
