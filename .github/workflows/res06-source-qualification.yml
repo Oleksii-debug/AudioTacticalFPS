@@ -39,6 +39,51 @@ jobs:
       - name: Targeted RES-06 component and full-source renderer tests
         run: |
           git rev-parse HEAD
-          python -m pytest -q -ra -p no:cacheprovider tests/assistant/test_res06_music_profile_admission.py tests/assistant/test_res06_music_profile_files.py tests/assistant/test_res06_real_studio_production.py
+          python -m pytest -q -ra -p no:cacheprovider --basetemp="$RUNNER_TEMP/res06-targeted" tests/assistant/test_res06_music_profile_admission.py tests/assistant/test_res06_music_profile_files.py tests/assistant/test_res06_real_studio_production.py
       - name: Existing RES-06 source regressions
         run: python -m pytest -q -ra -p no:cacheprovider tests/assistant/test_res06_*.py
+      - name: Seal synthetic full-render audio evidence
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, shutil, struct, wave
+          temp = pathlib.Path(os.environ['RUNNER_TEMP'])
+          root = temp / 'res06-targeted'
+          out = temp / 'res06-evidence'
+          out.mkdir()
+          masters = sorted({p.resolve() for p in root.glob('test_local_proposal*/**/renders/*/master.wav')})
+          assert len(masters) == 3, masters
+          rows = []
+          for index, master in enumerate(masters, 1):
+              target = out / ('render-' + str(index))
+              target.mkdir()
+              manifest = json.loads((master.parent / 'complete.json').read_text(encoding='utf-8'))
+              records = {row['name']: row for row in manifest['files']}
+              for name in ('master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', 'complete.json'):
+                  shutil.copyfile(master.parent / name, target / name)
+              for name in manifest['stem_names']:
+                  shutil.copyfile(master.parent / name, target / name)
+              data = master.read_bytes()
+              checksum = hashlib.sha256(data).hexdigest()
+              assert checksum == records['master.wav']['sha256']
+              with wave.open(str(master), 'rb') as stream:
+                  assert stream.getsampwidth() == 2
+                  frames, rate, channels = stream.getnframes(), stream.getframerate(), stream.getnchannels()
+                  raw = stream.readframes(frames)
+              peak = max(abs(x[0]) for x in struct.iter_unpack('<h', raw))
+              assert peak > 0 and frames / rate == manifest['duration_seconds']
+              rows.append(dict(render=index, source=master.relative_to(root).as_posix(), sample_rate=rate,
+                  channels=channels, frames=frames, duration_seconds=frames/rate, peak_pcm16=peak,
+                  sha256=checksum, run_key=manifest['run_key'], stems=manifest['stem_labels']))
+          (out / 'report.json').write_text(json.dumps(rows, indent=2), encoding='utf-8')
+          print(json.dumps(rows, indent=2))
+          PY
+      - name: Additional shared production and Studio source regressions
+        run: python -m pytest -q -ra -p no:cacheprovider tests/assistant/test_production_bridge.py tests/audio/test_production.py tests/audio/test_production_integrity.py tests/audio/test_clip_render.py tests/ui/test_audio_studio.py
+      - name: Preserve only synthetic source-test audio and receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-synthetic-render-evidence
+          path: ${{ runner.temp }}/res06-evidence
+          if-no-files-found: error
+          retention-days: 7

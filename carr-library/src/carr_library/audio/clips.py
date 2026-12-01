@@ -68,14 +68,21 @@ def retain_pcm_asset(source, project_dir, *, cancelled=lambda: False, expected_s
                                  expected_sha256=expected_sha256, disk_budget_bytes=disk_budget_bytes)
 
 
-def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_budget_bytes):
+def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_budget_bytes, validate_pcm=None):
+    check_cancelled(cancelled)
     path = Path(source).absolute()
     info = regular_file(path)
     if not 0 < info.st_size <= MAX_SOURCE_BYTES:
         raise ValueError('Choose a local PCM WAV/RF64 file of at most eight GiB.')
     stamp = file_identity(info)
-    pcm = audio.wav_info(path)
-    content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
+    # Validate selection and bytes within one admitted source identity. The
+    # native Windows reader also prevents writes/deletion across these checks.
+    with verified_reader(path, expected_identity=stamp):
+        pcm = audio.wav_info(path)
+        if validate_pcm is not None:
+            validate_pcm(pcm)
+        check_cancelled(cancelled)
+        content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
     if expected_sha256 is not None and content != expected_sha256:
         raise ValueError('The selected saved recording no longer has its verified content.')
     assets = checked_directory(root / 'assets', create=True)
@@ -182,9 +189,10 @@ class ClipEditor:
         check_cancelled(cancelled)
         return path, stamp, info
 
-    def _retain(self, source, *, cancelled, expected_sha256=None):
+    def _retain(self, source, *, cancelled, expected_sha256=None, validate_pcm=None):
         return _retain_pcm_asset(source, self.root, cancelled=cancelled,
-            expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes)
+            expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes,
+            validate_pcm=validate_pcm)
 
     def _copy(self, clip, *, cancelled):
         path, stamp, _ = self._retained(clip, cancelled=cancelled)
@@ -313,12 +321,11 @@ class ClipEditor:
                 index, scene = self._scene(request['scene_id'])
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
-                # Validate controls before retaining any bytes.
+                # Validate controls and source interval before retaining any bytes.
                 candidate = Clip(uuid4().hex, 'pending.wav', **values)
-                clip_window(candidate, audio.wav_info(Path(request['source']).absolute()), self.plan.sample_rate)
-                name, info = self._retain(request['source'], cancelled=cancelled)
+                name, _ = self._retain(request['source'], cancelled=cancelled,
+                    validate_pcm=lambda info: clip_window(candidate, info, self.plan.sample_rate))
                 candidate = replace(candidate, asset=name)
-                clip_window(candidate, info, self.plan.sample_rate)
                 updated = self._replace([self._append(index, clip_directive(candidate))])
                 selected = candidate.id
             elif action == 'copy':
