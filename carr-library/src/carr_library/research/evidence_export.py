@@ -41,19 +41,39 @@ class Evidence:
     span_count: int = 1
 
 
+def _text(value):
+    if not isinstance(value, str):
+        raise ValueError("invalid evidence text")
+    value.encode("utf-8", errors="strict")
+    return value
+
+
+def _identity(value):
+    value = _text(value)
+    if not value.strip() or "\x00" in value:
+        raise ValueError("missing or invalid identity")
+    return value
+
+
 def _check(scope, topic, row):
+    if not isinstance(row, Evidence):
+        raise ValueError("invalid evidence record")
     if row.workspace_id != scope or row.topic_id != topic:
         raise ValueError("evidence outside selected workspace/topic")
-    if not all(isinstance(v, str) and v.strip() for v in (
-        scope, topic, row.evidence_id, row.edition_id, row.revision_id
-    )):
-        raise ValueError("missing identity")
+    for value in (scope, topic, row.workspace_id, row.topic_id, row.evidence_id,
+                  row.edition_id, row.revision_id):
+        _identity(value)
+    for value in (row.title, row.author, row.edition, row.volume, row.note):
+        _text(value)
+    if not isinstance(row.raw_text, str) or not isinstance(row.quote, str):
+        raise ValueError("invalid source text")
     if row.verified is not True:
         raise ValueError("unverified source")
     if (type(row.span_index) is not int or type(row.span_count) is not int
             or not 1 <= row.span_index <= row.span_count):
         raise ValueError("invalid source slice position")
-    if not re.fullmatch(r"[0-9a-f]{64}", row.asset_sha256):
+    if (not isinstance(row.asset_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", row.asset_sha256)):
         raise ValueError("invalid asset digest")
     if hashlib.sha256(row.raw_text.encode("utf-8")).hexdigest() != row.raw_text_sha256:
         raise ValueError("raw text drift")
@@ -92,8 +112,8 @@ def _locator(row):
 
 
 def _records(workspace_id, topic_id, rows):
-    if not all(isinstance(v, str) and v.strip() for v in (workspace_id, topic_id)):
-        raise ValueError("scope required")
+    _identity(workspace_id)
+    _identity(topic_id)
     seen = {}
     for row in rows:
         _check(workspace_id, topic_id, row)
