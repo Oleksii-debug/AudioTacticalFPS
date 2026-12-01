@@ -1,4 +1,5 @@
 """RES-04: exact PCM partition ownership and shared extensible-format bounds."""
+from contextlib import contextmanager
 from pathlib import Path
 import struct
 import wave
@@ -7,6 +8,7 @@ import pytest
 
 from carr_library.audio.capture_types import AudioError
 from carr_library.audio.ffmpeg import wav_info
+from carr_library.audio import mastering
 from carr_library.audio.mastering import split_master
 from carr_library.audio.recording_monitor import _capture_header
 
@@ -76,13 +78,18 @@ def _pcm(path):
 
 
 @pytest.mark.parametrize('mutation', ['clear', 'replace', 'pair', 'reverse'])
-def test_chapter_partitions_cannot_change_after_validation(tmp_path, mutation):
+def test_chapter_partitions_cannot_change_after_validation(tmp_path, mutation, monkeypatch):
     source = tmp_path / 'майстер.wav'
     pcm = _stereo(source)
     original = source.read_bytes()
     bounds = [[0, 400], [400, 800], [800, 1200]]
     changed = False
-    def during_copy():
+    real_reader = mastering.verified_reader
+
+    @contextmanager
+    def during_copy(*args, **kwargs):
+        # The production reader is acquired after partition admission. Earlier
+        # cancellation polls must not trigger this post-validation mutation.
         nonlocal changed
         if not changed:
             changed = True
@@ -94,8 +101,11 @@ def test_chapter_partitions_cannot_change_after_validation(tmp_path, mutation):
                 bounds[1][:] = [401, 800]
             else:
                 bounds.reverse()
-        return False
-    parts = split_master(source, bounds, tmp_path, cancelled=during_copy)
+        with real_reader(*args, **kwargs) as stream:
+            yield stream
+
+    monkeypatch.setattr(mastering, 'verified_reader', during_copy)
+    parts = split_master(source, bounds, tmp_path)
     assert changed
     assert len(parts) == 3
     assert [wav_info(part).frames for part in parts] == [400, 400, 400]

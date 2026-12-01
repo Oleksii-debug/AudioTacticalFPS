@@ -370,7 +370,32 @@ def test_parallel_barrier():
         result = self.run_fixture('def test_ok(): assert True\n',
                                   '--allow-loopback', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)
+        self.assertIn('limited to explicit synthetic local HTTP fixtures', result.stdout)
+
+    def test_source_subprocess_imports_both_reviewed_package_roots(self):
+        source = """import subprocess, sys
+from pathlib import Path
+
+def test_child(tmp_path):
+    root = Path(__file__).resolve().parent
+    for relative, marker in (('bootstrap', 'root'), ('src/carr_source_fixture', 'src')):
+        package = root / relative
+        package.mkdir(parents=True, exist_ok=True)
+        (package / '__init__.py').write_text('MARKER = ' + repr(marker), encoding='utf-8')
+    code = ('import bootstrap, carr_source_fixture; '
+            'from pathlib import Path; '
+            'assert bootstrap.MARKER == "root"; '
+            'assert carr_source_fixture.MARKER == "src"; '
+            'assert Path(bootstrap.__file__).resolve().parent == Path('
+            + repr(str(root / 'bootstrap')) + ').resolve(); '
+            'assert Path(carr_source_fixture.__file__).resolve().parent == Path('
+            + repr(str(root / 'src/carr_source_fixture')) + ').resolve()')
+    child = subprocess.run([sys.executable, '-c', code], cwd=tmp_path,
+                           capture_output=True, text=True, timeout=10)
+    assert child.returncode == 0, child.stderr
+"""
+        result = self.run_fixture(source, 'test_sample.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
         source = """import socket,pytest

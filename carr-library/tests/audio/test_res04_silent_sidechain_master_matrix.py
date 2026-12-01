@@ -26,10 +26,23 @@ def write(path, rate, frames, fn, channels=2):
         stream.writeframes(values.tobytes())
     return path
 
+def pcm(path, info=None):
+    # Python 3.11 wave cannot read valid PCM WAVE_FORMAT_EXTENSIBLE.
+    # Reuse the production parser's verified data range; still compare every
+    # native output sample and reject an incomplete read.
+    info = audio.wav_info(path) if info is None else info
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
+        data = stream.read(info.data_size)
+    assert len(data) == info.data_size == info.frames * info.channels * 2
+    return data
+
+
 def read(path):
     info = audio.wav_info(path)
-    with wave.open(str(path), 'rb') as stream:
-        values = array('h', stream.readframes(info.frames))
+    assert info.channels == 2
+    values = array('h')
+    values.frombytes(pcm(path, info))
     if sys.byteorder != 'little':
         values.byteswap()
     return info, values[::2], values[1::2]
@@ -105,9 +118,6 @@ def test_dialogue_bed_reaction_ducking(tmp_path, ffmpeg, rate, generated_channel
     folder=tmp_path/'chapters';folder.mkdir()
     cuts=(0,rate//2,rate+1,n)
     chapters=split_master(master,list(zip(cuts,cuts[1:])),folder)
-    def pcm(path):
-        with wave.open(str(path),'rb') as stream:
-            return stream.readframes(stream.getnframes())
     assert b''.join(map(pcm,chapters))==pcm(master)
     assert [audio.wav_info(p).frames for p in chapters]==[b-a for a,b in zip(cuts,cuts[1:])]
     print(rate, generated_channels, 'raw',raw, 'master',result)

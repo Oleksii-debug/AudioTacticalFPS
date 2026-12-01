@@ -11,6 +11,7 @@ import sys
 
 import pytest
 
+import bootstrap
 from carr_library.application import LibraryApp
 from carr_library import incremental_backup as incremental
 from carr_library.sync import vault as transport
@@ -360,13 +361,17 @@ _CRASH_CHILD = r"""
 import os
 from pathlib import Path
 import sys
-# Preserve the exact tested adapter origin across an isolated crash process.
+# Preserve both exact tested package origins across an isolated crash process.
+# -I deliberately ignores PYTHONPATH; no ambient checkout is assumed.
+sys.path.insert(0, str(Path(sys.argv[7]).resolve().parents[1]))
 sys.path.insert(0, str(Path(sys.argv[5]).resolve().parents[1]))
+import bootstrap
 from carr_library.application import LibraryApp
 from carr_library import incremental_backup as m
 from carr_library.sync import vault as transport
 from carr_library import file_publication
-root, repository, parent, phase, expected_origin, expected_vault = sys.argv[1:]
+root, repository, parent, phase, expected_origin, expected_vault, expected_bootstrap = sys.argv[1:]
+assert Path(bootstrap.__file__).resolve() == Path(expected_bootstrap).resolve(), 'Wrong child bootstrap origin'
 assert Path(m.__file__).resolve() == Path(expected_origin).resolve(), 'Wrong child adapter origin'
 assert Path(transport.__file__).resolve() == Path(expected_vault).resolve(), 'Wrong child Vault origin'
 app = LibraryApp(root)
@@ -406,7 +411,8 @@ def test_actual_process_death_preserves_older_snapshot_and_commit_boundary(saved
     child = subprocess.run([sys.executable, '-I', '-B', '-c', _CRASH_CHILD, str(app.root),
                             str(repository), first['snapshot_sha256'], phase,
                             str(Path(incremental.__file__).resolve()),
-                            str(Path(transport.__file__).resolve())],
+                            str(Path(transport.__file__).resolve()),
+                            str(Path(bootstrap.__file__).resolve())],
                            capture_output=True, text=True, timeout=45, env=environment)
     assert child.returncode == exit_code, (child.stdout, child.stderr)
     assert incremental.verify_snapshot(repository, first['snapshot_sha256'])['payloads_verified']
