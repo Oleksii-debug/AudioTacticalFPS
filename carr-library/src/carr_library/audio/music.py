@@ -1026,8 +1026,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             midi_tmp.unlink(missing_ok=True)
             _write_midi(midi_tmp, frames=frames, sample_rate=sample_rate, mood=mood, tempo=tempo,
                         seed=seed, cancelled=cancelled, **direction_options)
+            midi_digest = digest_file(midi_tmp, cancelled=cancelled)
             if midi.exists():
-                midi_digest = digest_file(midi_tmp, cancelled=cancelled)
                 if not midi.is_file() or digest_file(midi, cancelled=cancelled) != midi_digest:
                     raise FileExistsError(midi)
                 reuse_midi = True
@@ -1082,11 +1082,15 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+        from .jobs import _json_bytes
         companions = []
+        expected_companions = {}
         if midi is not None and not reuse_midi:
             companions.append((midi_tmp, midi))
+            expected_companions[midi_tmp] = midi_digest
         if not reuse_metadata:
             metadata_tmp = work / 'provenance.partial.json'
+            expected_companions[metadata_tmp] = hashlib.sha256(_json_bytes(provenance)).hexdigest()
             _atomic_json(metadata_tmp, provenance)
             companions.append((metadata_tmp, metadata))
         # Cached-only resumes and changes during assembly must also fail
@@ -1097,13 +1101,18 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         if digest_file(assembled, cancelled=cancelled) != provenance['sha256']:
             raise ValueError('Assembled music changed before publication.')
         # A retained companion may have changed during model verification or staging.
-        if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
-            raise FileExistsError(midi)
-        if reuse_metadata:
-            check_metadata()
+        def verify_retained():
+            if reuse_midi and digest_file(midi, cancelled=cancelled) != midi_digest:
+                raise FileExistsError(midi)
+            if reuse_metadata:
+                check_metadata()
+        verify_retained()
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
-        _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled)
+        _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled,
+                                   expected_sha256=provenance['sha256'],
+                                   expected_companions=expected_companions,
+                                   verify_retained=verify_retained)
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
     finally:
@@ -1137,10 +1146,29 @@ def generate_music(output, **kwargs):
     return render_music(output, **kwargs)['path']
 
 
-def _publish_wave_and_receipts(source, target, companions, *, cancelled):
-    """Publish the WAV last and roll back only new companions owned by this run."""
-    identities = [(stage, destination, regular_file(stage)) for stage, destination in companions]
-    final = regular_file(source)
+def _publish_wave_and_receipts(source, target, companions, *, cancelled,
+                               expected_sha256=None, expected_companions=None,
+                               verify_retained=lambda: None):
+    """Publish the WAV last, validating staged and already moved companions."""
+    from .jobs import RenderCancelled, file_identity, sha256_file
+
+    def checked_hash(path, identity):
+        try:
+            return sha256_file(path, cancelled=cancelled, expected_identity=file_identity(identity))
+        except RenderCancelled as exc:
+            raise InterruptedError('Audio publication cancelled.') from exc
+
+    def snapshot(stage, destination, expected=None):
+        identity = regular_file(stage)
+        digest = checked_hash(stage, identity)
+        if expected is not None and digest != expected:
+            raise ValueError('Staged audio changed before publication.')
+        return stage, destination, identity, digest
+
+    expected_companions = expected_companions or {}
+    identities = [snapshot(stage, destination, expected_companions.get(stage))
+                  for stage, destination in companions]
+    final = snapshot(source, target, expected_sha256)
     attempted = []
 
     def moved(stage, destination, expected):
@@ -1158,13 +1186,33 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled):
             return False
         return os.path.samestat(current, expected)
 
+    def guard(entry, published=(), *, retained=False):
+        # The existing publication primitive calls this again after fsync.
+        # A rename may change ctime, so check moved companions by inode and
+        # bytes using a fresh verified reader rather than their old ctime.
+        if cancelled():
+            raise InterruptedError('Audio publication cancelled.')
+        if retained:
+            verify_retained()
+        for stage, destination, identity, digest in published:
+            current = regular_file(destination)
+            if not os.path.samestat(current, identity) or checked_hash(destination, current) != digest:
+                raise ValueError('Published audio companion changed before WAV publication.')
+        stage, _, identity, digest = entry
+        if checked_hash(stage, identity) != digest:
+            raise ValueError('Staged audio changed before publication.')
+        if cancelled():
+            raise InterruptedError('Audio publication cancelled.')
+        return False
+
     try:
-        for stage, destination, identity in identities:
+        for entry in identities:
+            stage, destination, identity, _ = entry
             attempted.append((stage, destination, identity))
-            publish_noreplace(stage, destination, cancelled=cancelled)
-        _publish(source, target, cancelled=cancelled)
+            publish_noreplace(stage, destination, cancelled=lambda: guard(entry))
+        _publish(source, target, cancelled=lambda: guard(final, identities, retained=True))
     except BaseException:
-        if not moved(source, target, final):
+        if not moved(source, target, final[2]):
             for stage, path, identity in attempted:
                 if moved(stage, path, identity):
                     path.unlink()
@@ -1174,7 +1222,7 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled):
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
     """Create one procedural PCM sound cue with its own source receipt."""
     from .ffmpeg import wav_info
-    from .jobs import file_identity, sha256_file
+    from .jobs import _json_bytes, file_identity, sha256_file
 
     if cue not in SOUND_CUES or type(seed) is not int or not 0 <= seed <= 2**31 - 1:
         raise ValueError('Choose a supported sound cue and a seed from 0 to 2147483647.')
@@ -1220,6 +1268,7 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
                       'sha256': rendered_digest,
                       'ffmpeg_sha256': binary_digest,
                       'rights': 'Original procedural cue synthesized from numeric settings.'}
+        receipt_digest = hashlib.sha256(_json_bytes(provenance)).hexdigest()
         _atomic_json(receipt, provenance)
         # Recheck both identities after preparing the receipt. These are
         # persistent-change boundary checks, not immutable process-launch pins.
@@ -1229,5 +1278,7 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
             raise RuntimeError('The sound cue changed before publication.')
         if cancelled():
             raise InterruptedError('Sound cue generation cancelled.')
-        _publish_wave_and_receipts(rendered, target, [(receipt, metadata)], cancelled=cancelled)
+        _publish_wave_and_receipts(rendered, target, [(receipt, metadata)], cancelled=cancelled,
+                                   expected_sha256=rendered_digest,
+                                   expected_companions={receipt: receipt_digest})
     return {'path': target, 'manifest': metadata, 'provenance': provenance}
