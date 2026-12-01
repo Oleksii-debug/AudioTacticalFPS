@@ -82,9 +82,7 @@ def test_exact_all_exports(exported):
     verify(folder, job, parts)
 
 
-@pytest.mark.parametrize('case', ['bilingual', 'html', 'narration_text', 'narration_source', 'narration_hash',
-    'narration_edit', 'section_shift', 'profile_model', 'profile_endpoint', 'profile_provider', 'structure_hash', 'chunk_hash', 'chunk_order'])
-def test_rehashed_export_cannot_pass_acceptance(exported, case):
+def mutate_export(exported, case):
     folder, job, parts, report = exported
     if case in ('bilingual', 'html'):
         name = 'bilingual.txt' if case == 'bilingual' else 'structured-bilingual.html'
@@ -114,8 +112,13 @@ def test_rehashed_export_cannot_pass_acceptance(exported, case):
         else: report['chunks'].reverse()
     if name: report['files'][name] = probe.digest((folder/name).read_bytes())
     write_json(folder/'translation-provenance.json', report)
-    # Explicitly reproduce the historical acceptance gap: the original check alone passes.
-    probe.verify_export(folder, job)
+
+
+@pytest.mark.parametrize('case', ['bilingual', 'html', 'narration_text', 'narration_source', 'narration_hash',
+    'narration_edit', 'section_shift', 'profile_model', 'profile_endpoint', 'profile_provider', 'structure_hash', 'chunk_hash', 'chunk_order'])
+def test_rehashed_export_cannot_pass_acceptance(exported, case):
+    mutate_export(exported, case)
+    folder, job, parts, _ = exported
     with pytest.raises(RuntimeError):
         verify(folder, job, parts)
 
