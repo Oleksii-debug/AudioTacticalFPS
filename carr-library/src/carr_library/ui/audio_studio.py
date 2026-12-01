@@ -2147,21 +2147,26 @@ class AudioStudioDialog:
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
             device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
-            self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
-                               device_id=device)
+            labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
-                from ..audio.ffmpeg import wav_info
-                rate = wav_info(self.playback.path).rate
-                labels = {row['start_frame']: [row['title']] for row in chapters}
+                for row in chapters:
+                    frame, title = row['start_frame'], row['title']
+                    if (type(frame) is not int or not isinstance(title, str)
+                            or not title.strip() or '\x00' in title):
+                        raise ValueError('Invalid chapter navigation metadata.')
+                    labels.setdefault(frame, []).append(title)
                 for marker in self.controller.result.get('playback_markers', ()):
-                    labels.setdefault(marker['frame'], []).append('Marker: ' + marker['label'])
-                self.playback.set_segments([
-                    (frame / rate, ' — '.join(names)[:500])
-                    for frame, names in sorted(labels.items())
-                ])
-            else:
-                self.playback.set_segments([])
+                    frame, title = marker['frame'], marker['label']
+                    if (type(frame) is not int or not isinstance(title, str)
+                            or not title.strip() or '\x00' in title):
+                        raise ValueError('Invalid marker navigation metadata.')
+                    labels.setdefault(frame, []).append('Marker: ' + title)
+            self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
+                               device_id=device, segment_frames=[
+                                   (frame, ' — '.join(names)[:500])
+                                   for frame, names in sorted(labels.items())
+                               ])
             self._refresh_playback_choices()
             self._last_playback_error = None
             self.refresh_playback()
