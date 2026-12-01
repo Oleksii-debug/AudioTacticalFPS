@@ -1005,6 +1005,56 @@ class DirectTransport:
                     pass
 
 
+def _validate_llm_response(raw, *, secret=None):
+    """Admit one unambiguous text result, never executable calls or echoed credentials."""
+    def inspect(value):
+        if isinstance(value, str):
+            value.encode('utf-8', errors='strict')
+            if '\x00' in value:
+                raise ValueError
+            if secret:
+                probe = value
+                for _ in range(5):
+                    if secret in probe:
+                        raise ValueError
+                    decoded = unescape(probe)
+                    if decoded == probe:
+                        break
+                    probe = decoded
+                else:
+                    raise ValueError
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                inspect(key)
+                inspect(item)
+        elif isinstance(value, list):
+            for item in value:
+                inspect(item)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise ValueError
+
+    try:
+        decoded = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_json,
+                             parse_constant=lambda value: (_ for _ in ()).throw(ValueError()))
+        if type(decoded) is not dict or type(decoded.get('choices')) is not list or len(decoded['choices']) != 1:
+            raise ValueError
+        choice = decoded['choices'][0]
+        if type(choice) is not dict or type(choice.get('message')) is not dict:
+            raise ValueError
+        message = choice['message']
+        if (not isinstance(message.get('content'), str)
+                or message.get('role', 'assistant') != 'assistant'
+                or message.get('tool_calls') not in (None, [])
+                or message.get('function_call') is not None
+                or choice.get('finish_reason') in ('tool_calls', 'function_call')):
+            raise ValueError
+        # The gateway returns the original bytes, so inspect metadata and keys
+        # as well as message content before recording a completed receipt.
+        inspect(decoded)
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        raise ProviderError('Unsupported model response; no result was accepted.') from None
+
+
 class ProviderGateway:
     def __init__(self, ledger, *, vault=None, transport=None):
         self.ledger, self.vault = ledger, vault
@@ -1098,13 +1148,7 @@ class ProviderGateway:
             if isinstance(request, GoogleTranslationRequest):
                 decode_translation_response(request, output, secret=secret, profile=profile)
             elif request.capability == 'llm':
-                try:
-                    decoded = json.loads(output)
-                    message = decoded['choices'][0]['message']
-                    if message.get('tool_calls') or not isinstance(message['content'], str):
-                        raise ValueError
-                except (ValueError, TypeError, KeyError, IndexError):
-                    raise ProviderError('Unsupported model response; no returned commands were executed.') from None
+                _validate_llm_response(output, secret=secret)
             self.ledger.finish(operation_id, output_sha256=sha256(output).hexdigest())
             return output
         except BaseException as exc:
