@@ -119,6 +119,8 @@ class PlaybackWorkspace:
         self.ready()
         if self.player.native is None:
             raise ValueError('Pause and resume require the current native Windows player.')
+        if self.player.path != self.selection.prepared.audio:
+            raise ValueError('Start the prepared recording before pausing or resuming.')
         state = self.player.status().state
         if state == 'paused':
             return self.player.resume()

@@ -939,6 +939,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.output_format != 'wav':
         run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
         run_settings['encoded_peak_guard_revision'] = 1
+    if plan.output_format in ('m4a', 'm4b'):
+        run_settings['aac_mov_timing_revision'] = audio.AAC_MOV_TIMING_REVISION
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key

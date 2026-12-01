@@ -17,9 +17,9 @@ from ..operations.broker import ResourceBroker
 from ..operations.models import ResourceCancelled, ResourceRequest, ResourceStateError
 from .capture_types import AudioBudget, AudioCancelled
 from .jobs import (RenderCancelled, atomic_json, checked_directory, file_identity, project_lock,
-                   publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
+                   publish_new, publish_noreplace, read_json, storage_bytes, verified_reader, _sync_directory)
 from . import media_worker
-from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
+from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_FILES, MAX_ITEMS, MAX_JOBS,
     MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_name, output_names, text, validate_control,
     validate_definition, validate_job, validate_presets, validate_receipt)
 
@@ -54,6 +54,7 @@ def _hash(path, expected, cancelled):
 
 
 def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
+    media_worker.check(cancelled)
     job = local_path(job, exists=True)
     results = job / 'results'
     expected = {f"{row['index']:06d}" for row in definition['inputs']}
@@ -67,12 +68,15 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
                     raise ValueError('A media result directory contains an unregistered item.')
                 regular(Path(entry.path), directory=True)
                 names.add(entry.name)
-    answer, missing, used = [], False, metadata_reserve(definition)
+    # Every retained input occupies disk, even when its result is pending.
+    answer, missing = [], False
+    used = metadata_reserve(definition) + sum(row['bytes'] for row in definition['inputs'])
+    if used >= definition['allowance']['disk_bytes']:
+        raise ValueError('Saved media exceeds its reviewed job disk allowance.')
     for row in definition['inputs']:
         media_worker.check(cancelled)
         if verify_inputs:
             _hash(job / row['retained'], row, cancelled)
-        used += row['bytes']
         directory = results / f"{row['index']:06d}"
         if directory.name not in names:
             missing = True
@@ -83,12 +87,14 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         with os.scandir(directory) as entries:
             found = set()
             for count, entry in enumerate(entries, 1):
+                media_worker.check(cancelled)
                 if count > 2 or entry.name not in allowed_files:
                     raise ValueError('A completed media item contains an unregistered file.')
                 regular(Path(entry.path))
                 found.add(entry.name)
         if len(found) != 2 or 'receipt.json' not in found:
             raise ValueError('A completed media item is missing its audio or receipt.')
+        media_worker.check(cancelled)
         receipt = validate_receipt(read_json(directory / 'receipt.json', limit=MAX_RECEIPT_BYTES), definition, row)
         if found != {'receipt.json', receipt['output']['path']}:
             raise ValueError('A completed media item differs from its verified receipt.')
@@ -97,7 +103,28 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         if used >= definition['allowance']['disk_bytes']:
             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
         answer.append(receipt)
+    media_worker.check(cancelled)
     return tuple(answer)
+
+
+def _retained_work_bytes(job, *, cancelled, active=None):
+    """Count unfinished conversion stages without claiming or deleting them."""
+    media_worker.check(cancelled)
+    total = 0
+    with os.scandir(job) as entries:
+        for count, entry in enumerate(entries, 1):
+            media_worker.check(cancelled)
+            if count > MAX_FILES:
+                raise ValueError('The media job exceeds its entry allowance.')
+            if not entry.name.startswith('.work-'):
+                continue
+            path = Path(entry.path)
+            if path == active:
+                continue  # The worker separately enforces the active stage budget.
+            regular(path, directory=True)
+            total += storage_bytes(path, cancelled=cancelled)
+    media_worker.check(cancelled)
+    return total
 
 
 class MediaConversionService:
@@ -160,10 +187,13 @@ class MediaConversionService:
                 result.append(media_worker.inspect_file(path, self.ffmpeg, cancelled=check))
                 _notify(progress, number, len(paths), 'Inspected local audio streams')
             media_worker.check(check)
+        self._current()
+        media_worker.check(cancelled)
         return tuple(result)
 
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
                 progress=None):
+        media_worker.check(cancelled)
         if type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS:
             raise ValueError('Inspect and explicitly select a stream for every media input.')
         choices = tuple(choices)
@@ -180,18 +210,25 @@ class MediaConversionService:
         if len({row.source.processor for row in choices}) != 1:
             raise ValueError('Inspect all selected media with the same installed processor.')
         job_id = uuid4().hex
+        media_worker.check(cancelled)
         with exclusive_writer(self.library_root):
+            media_worker.check(cancelled)
             self._ensure()
+            media_worker.check(cancelled)
             with project_lock(self.root, lock_name='.state.lock'):
-                if len(self.jobs()) >= MAX_JOBS:
+                media_worker.check(cancelled)
+                if len(self.jobs(cancelled=cancelled)) >= MAX_JOBS:
                     raise ValueError('The saved media job count is full.')
+                media_worker.check(cancelled)
                 with self._admission('media:' + job_id, cancelled=cancelled, disk=total,
                                      disk_path=self.root) as lease:
                     def check():
                         self._current()
                         lease.checkpoint()
                         return cancelled()
+                    media_worker.check(check)
                     media_worker.preflight_vorbis_choices(choices, self.ffmpeg, cancelled=check)
+                    media_worker.check(check)
                     stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
                     try:
                         (stage / 'inputs').mkdir()
@@ -281,20 +318,34 @@ class MediaConversionService:
 
     def run(self, job_id, *, cancelled=lambda: False, progress=None):
         job = self._job(job_id)
+        before = regular(job, directory=True)
+        job_identity = (before.st_dev, before.st_ino)
+
+        def current_job():
+            self._current()
+            info = regular(job, directory=True)
+            if (info.st_dev, info.st_ino) != job_identity:
+                raise ValueError('The selected media job directory has changed; reopen the tool.')
+
         with project_lock(job):
+            current_job()
             definition = read_definition(job)
             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
             allowance = ConversionAllowance.from_dict(definition['allowance'])
+            current_job()
             if not optional_present(job / 'results'):
                 (job / 'results').mkdir()
                 _sync_directory(job)
             regular(job / 'results', directory=True)
             run_id, requested = uuid4().hex, [None]
             count = state['completed']
+            current_job()
             self._save(job, definition, 'running', count, run_id, 'Waiting for shared resources')
             def stopped():
-                self._current()
-                if cancelled():
+                current_job()
+                stop = cancelled()
+                current_job()
+                if stop:
                     requested[0] = 'cancel'
                     return True
                 if optional_present(job / 'control.json'):
@@ -302,15 +353,38 @@ class MediaConversionService:
                     if control['run_id'] == run_id:
                         requested[0] = control['action']
                         return True
+                current_job()
                 return False
             try:
-                remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
+                # Previously published outputs already occupy disk. Verify their
+                # inventory under a read-only lease before reserving new capacity.
+                with self._admission('media:' + job_id, cancelled=stopped) as inventory_lease:
+                    def inventory_check():
+                        inventory_lease.checkpoint()
+                        return stopped()
+                    observed = verified_results(job, definition, cancelled=inventory_check,
+                                                verify_inputs=False)
+                    retained_work = _retained_work_bytes(job, cancelled=inventory_check)
+                    if len(observed) < state['completed']:
+                        raise ValueError('A previously acknowledged media output is missing.')
+                remaining = (allowance.disk_bytes - metadata_reserve(definition)
+                             - sum(row['bytes'] for row in definition['inputs'])
+                             - sum(row['output']['bytes'] for row in observed) - retained_work)
+                pending = len(observed) < len(definition['inputs'])
+                if pending and remaining < 4096:
+                    raise ValueError('The remaining job disk allowance cannot hold another verified result; unfinished stages are retained.')
+                disk = remaining if pending else 0
+                media_worker.check(stopped)
                 with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
-                                     disk=remaining, disk_path=job) as lease:
+                                     disk=disk, disk_path=job if disk else None) as lease:
                     def check():
                         lease.checkpoint()
                         return stopped()
                     completed = verified_results(job, definition, cancelled=check)
+                    if _retained_work_bytes(job, cancelled=check) != retained_work:
+                        raise ValueError('Unfinished media stages changed during resource admission.')
+                    if digest(list(completed)) != digest(list(observed)):
+                        raise ValueError('The verified media inventory changed during resource admission.')
                     if len(completed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                     count = len(completed)
@@ -318,9 +392,11 @@ class MediaConversionService:
                     # failure; matching bytes alone are not durable success.
                     _sync_directory(job / 'results')
                     used = metadata_reserve(definition) + sum(row['bytes'] for row in definition['inputs'])
-                    used += sum(row['output']['bytes'] for row in completed)
+                    used += sum(row['output']['bytes'] for row in completed) + retained_work
                     for row in definition['inputs'][count:]:
                         media_worker.check(check)
+                        if _retained_work_bytes(job, cancelled=check) != retained_work:
+                            raise ValueError('Unfinished media stages changed before conversion.')
                         ConversionPreset.from_dict(row['preset']).validate_encoder()
                         _notify(progress, count, len(definition['inputs']), 'Converting the selected audio stream')
                         if allowance.disk_bytes - used < 4096:
@@ -328,31 +404,61 @@ class MediaConversionService:
                         budget = AudioBudget(timeout=allowance.timeout_seconds,
                             max_output_bytes=allowance.disk_bytes - used, threads=allowance.threads,
                             max_log_bytes=1024**2, max_alloc_bytes=64 * 1024**2, max_staging_files=4)
+                        media_worker.check(check)
+                        current_job()
                         stage = Path(tempfile.mkdtemp(prefix='.work-', dir=job))
+                        stage_info = regular(stage, directory=True)
+                        stage_identity = (stage_info.st_dev, stage_info.st_ino)
+
+                        def current_stage():
+                            current_job()
+                            info = regular(stage, directory=True)
+                            if (info.st_dev, info.st_ino) != stage_identity:
+                                raise ValueError('The active media stage directory has changed; unfinished files are retained.')
+
+                        def stage_check():
+                            stop = check()
+                            current_stage()
+                            return stop
+
                         try:
                             output = media_worker.convert_item(job, definition, row, stage, self.ffmpeg,
-                                cancelled=check, budget=budget)
+                                cancelled=stage_check, budget=budget)
+                            current_stage()
                             receipt = validate_receipt(dict(schema='carr-media-output/1', job=job_id,
                                 definition_sha256=digest(definition), index=row['index'],
                                 source={name: row[name] for name in ('name', 'bytes', 'sha256')},
                                 stream_index=row['stream_index'], preset=row['preset'],
                                 processor=definition['processor'], output=output), definition, row)
+                            if receipt['output']['bytes'] >= allowance.disk_bytes - used:
+                                raise ValueError('The verified output exceeds the remaining job disk allowance.')
                             atomic_json(stage / 'receipt.json', receipt)
-                            _hash(stage / output['path'], output, check)
-                            media_worker.check(check)
-                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=check)
+                            _hash(stage / output['path'], output, stage_check)
+                            media_worker.check(stage_check)
+                            if _retained_work_bytes(job, cancelled=check, active=stage) != retained_work:
+                                raise ValueError('Unfinished media stages changed during conversion.')
+                            publish_noreplace(stage, job / 'results' / f"{row['index']:06d}", cancelled=stage_check)
+                            current_job()
                             count += 1
                             used += output['bytes']
                             self._save(job, definition, 'running', count, run_id, 'Verified an audio result')
                             _notify(progress, count, len(definition['inputs']), 'Verified an audio result')
                         finally:
+                            # Never remove a path now owned by a different job or stage.
+                            current_job()
                             if optional_present(stage):
+                                current_stage()
                                 shutil.rmtree(stage)
                     # A stop arriving after the last publication cannot erase
                     # or falsely report failure for the completed batch.
+                    current_job()
                     self._save(job, definition, 'complete', count, run_id, 'All results verified')
+                    current_job()
                     return dict(id=job_id, status='complete', completed=count, total=count)
             except (Exception, KeyboardInterrupt, SystemExit) as error:
+                # If the namespace was replaced, the old checkpoint belongs
+                # to its original directory. Do not write into its replacement.
+                current_job()
                 cancelled_run = requested[0] is not None or isinstance(error, (InterruptedError, AudioCancelled, RenderCancelled))
                 status = ('paused' if requested[0] == 'pause' else 'cancelled') if cancelled_run else 'failed'
                 self._save(job, definition, status, count, run_id,
@@ -400,6 +506,11 @@ class MediaConversionService:
                 atomic_json(self.root / 'presets.json', validate_presets(dict(schema='carr-media-presets/1', presets=values)))
 
     def export(self, job_id, destination, *, cancelled=lambda: False, parent_identity=None):
+        def check():
+            self._current()
+            return cancelled()
+
+        media_worker.check(check)
         job = self._job(job_id)
         destination = local_path(destination)
         parent = checked_directory(destination.parent)
@@ -414,25 +525,29 @@ class MediaConversionService:
                     or parent_identity != (before.st_dev, before.st_ino)):
                 raise ValueError('The reviewed export parent changed; choose it again.')
         with project_lock(job):
+            media_worker.check(check)
             definition = read_definition(job)
-            results = verified_results(job, definition, cancelled=cancelled)
+            results = verified_results(job, definition, cancelled=check)
+            media_worker.check(check)
             if len(results) != len(definition['inputs']):
                 raise ValueError('Finish the media batch before exporting its complete results.')
             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
             try:
                 for row, receipt in zip(definition['inputs'], results):
-                    media_worker.check(cancelled)
+                    media_worker.check(check)
                     source = job / 'results' / f"{row['index']:06d}" / receipt['output']['path']
                     target = stage / source.name
-                    publish_new(source, target, cancelled=cancelled)
-                    _hash(target, receipt['output'], cancelled)
+                    publish_new(source, target, cancelled=check)
+                    _hash(target, receipt['output'], check)
+                media_worker.check(check)
                 # Original absolute source paths stay private in definition.json.
                 atomic_json(stage / 'media-export.json', dict(schema='carr-media-export/1', job=job_id,
                     definition_sha256=digest(definition), outputs=list(results)))
                 after = regular(parent, directory=True)
                 if (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino):
                     raise ValueError('The selected export parent changed; choose it again.')
-                publish_noreplace(stage, destination, cancelled=cancelled)
+                media_worker.check(check)
+                publish_noreplace(stage, destination, cancelled=check)
             finally:
                 if optional_present(stage):
                     shutil.rmtree(stage)
