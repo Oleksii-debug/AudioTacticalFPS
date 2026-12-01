@@ -921,10 +921,16 @@ class DesktopFrame(WorkspaceFrame):
             if self._closing:
                 return
             def apply():
-                if (self._closing or getattr(self, 'library', None) is not library
-                        or getattr(self, '_job_control_state', None) is not snapshot):
+                if (self._closing or getattr(self, '_job_control_state', None) is not snapshot):
                     return
+                # Even if the library changed, this is still the active job's
+                # terminal event. Release its controls without presenting the
+                # obsolete result in the new library or touching its progress.
+                same_library = getattr(self, 'library', None) is library
+                cancelled = self.cancel_event.is_set()
                 self._finish_job_controls()
+                if not same_library:
+                    return
                 try:
                     result = future.result()
                 except Exception as exc:
@@ -941,7 +947,7 @@ class DesktopFrame(WorkspaceFrame):
                                   title=display_title())
                 if progress is not None and token is not None and progress_error is None:
                     outcome = observe(lambda: progress.finish_result(result,
-                        cancelled=self.cancel_event.is_set(), token=token))
+                        cancelled=cancelled, token=token))
                     if outcome is not None:
                         description = observe(lambda: progress_text(outcome, language()))
                         if isinstance(description, str):
