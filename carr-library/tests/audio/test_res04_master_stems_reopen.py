@@ -35,8 +35,11 @@ def _write(path, rate, frames, left, right, start=0, stop=None):
 def _pcm(path, rate, frames):
     info = wav_info(path)
     assert (info.rate, info.channels, info.frames) == (rate, 2, frames)
-    with wave.open(str(path), 'rb') as stream:
-        return stream.readframes(frames)
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
+        pcm = stream.read(info.data_size)
+    assert len(pcm) == frames*4
+    return pcm
 
 
 def _scene(tmp_path, rate, ffmpeg):

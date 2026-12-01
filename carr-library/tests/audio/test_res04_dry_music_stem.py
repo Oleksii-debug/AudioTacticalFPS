@@ -8,6 +8,7 @@ import wave
 import pytest
 from carr_library.audio.production import _dry_music_stem, _music_stem_cache_identity
 from carr_library.audio.jobs import RenderCancelled
+from carr_library.audio.ffmpeg import wav_info
 
 
 def _write(path, rate, frames, values):
@@ -17,9 +18,13 @@ def _write(path, rate, frames, values):
 
 
 def _read(path):
-    with wave.open(str(path), 'rb') as stream:
-        geometry = (stream.getframerate(), stream.getnchannels(), stream.getnframes())
-        return geometry, tuple(value[0] for value in struct.iter_unpack('<h', stream.readframes(stream.getnframes())))
+    info = wav_info(path)
+    geometry = (info.rate, info.channels, info.frames)
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
+        pcm = stream.read(info.data_size)
+    assert len(pcm) == info.frames * info.channels * 2
+    return geometry, tuple(value[0] for value in struct.iter_unpack('<h', pcm))
 
 
 @pytest.mark.parametrize('rate', [8000, 48000, 96000])
