@@ -1118,6 +1118,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         # closed before any final output or provenance companion is published.
         if model is not None:
             model.verify(cancelled=cancelled, require_complete=True)
+        from .jobs import file_identity, sha256_file
+        binary_identity = file_identity(regular_file(binary))
         finish_binary()
         if digest_file(assembled, cancelled=cancelled) != provenance['sha256']:
             raise ValueError('Assembled music changed before publication.')
@@ -1127,6 +1129,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 raise FileExistsError(midi)
             if reuse_metadata:
                 check_metadata()
+            if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+                raise ValueError('Music FFmpeg executable changed before publication.')
         verify_retained()
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
