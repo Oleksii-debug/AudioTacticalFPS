@@ -68,6 +68,18 @@ jobs:
           command -v ffmpeg
           echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
           echo "CARR_AUDIO_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+      - name: Diagnose installed FFmpeg file-valued filter options using synthetic sine
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '[0:a]volume=0.1[out]\n' > "$tmp/filter.txt"
+          set +e
+          ffmpeg -nostdin -hide_banner -loglevel error -f lavfi -i sine=frequency=440:sample_rate=8000:duration=0.125 -/filter_complex "$tmp/filter.txt" -map '[out]' -c:a pcm_s16le "$tmp/current.wav" > "$tmp/current.log" 2>&1
+          current=$?
+          ffmpeg -nostdin -hide_banner -loglevel error -f lavfi -i sine=frequency=440:sample_rate=8000:duration=0.125 -filter_complex_script "$tmp/filter.txt" -map '[out]' -c:a pcm_s16le "$tmp/legacy.wav" > "$tmp/legacy.log" 2>&1
+          legacy=$?
+          { printf 'file-valued=%s\nlegacy=%s\n' "$current" "$legacy"; cat "$tmp/current.log" "$tmp/legacy.log"; } | tee source-ci-results/ffmpeg-options.txt
       - name: Verify RES-06 with the existing offline owner
         run: |
           set -euo pipefail
@@ -75,7 +87,7 @@ jobs:
           suites=()
           for f in tests/assistant/test_res06_*.py; do
             case "$f" in
-              *loopback*|*durable_review_handoff.py|*proposal_authority.py) continue;;
+              *loopback*|*durable_review_handoff.py|*proposal_authority.py|*music_profile_admission.py|*real_studio_production.py) continue;;
             esac
             suites+=("$f")
           done
@@ -83,7 +95,7 @@ jobs:
           assistant=${PIPESTATUS[0]}
           python scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/audio/test_production_integrity.py 2>&1 | tee source-ci-results/production.txt
           production=${PIPESTATUS[0]}
-          python scripts/ci_check.py --allow-loopback --jobs 3 tests/loopback/test_local_planning.py tests/assistant/test_res06_durable_review_handoff.py tests/assistant/test_res06_proposal_authority.py tests/assistant/test_res06_real_loopback_review.py tests/assistant/test_res06_review_voice_loopback.py 2>&1 | tee source-ci-results/loopback.txt
+          python scripts/ci_check.py --allow-loopback --jobs 3 tests/loopback/test_local_planning.py tests/assistant/test_res06_durable_review_handoff.py tests/assistant/test_res06_proposal_authority.py tests/assistant/test_res06_real_loopback_review.py tests/assistant/test_res06_review_voice_loopback.py tests/assistant/test_res06_music_profile_admission.py tests/assistant/test_res06_real_studio_production.py 2>&1 | tee source-ci-results/loopback.txt
           loopback=${PIPESTATUS[0]}
           python scripts/ci_check.py tests/packaging/test_ci_check.py 2>&1 | tee source-ci-results/runner.txt
           runner=${PIPESTATUS[0]}

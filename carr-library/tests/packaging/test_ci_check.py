@@ -408,7 +408,9 @@ def test_local_only():
                      'tests/assistant/test_res06_durable_review_handoff.py',
                      'tests/assistant/test_res06_proposal_authority.py',
                      'tests/assistant/test_res06_real_loopback_review.py',
-                     'tests/assistant/test_res06_review_voice_loopback.py'):
+                     'tests/assistant/test_res06_review_voice_loopback.py',
+                     'tests/assistant/test_res06_music_profile_admission.py',
+                     'tests/assistant/test_res06_real_studio_production.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
