@@ -5,7 +5,7 @@ preserved as saved data; they do not grant current assistant approvals or weaken
 the typed job, project, provider, or source validators used by live services.
 New backups use the registered current producers, never this generic walker.
 """
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from hashlib import sha256
 import os
 from pathlib import Path, PurePosixPath
@@ -90,6 +90,30 @@ def _stamp(value):
             value.st_size, value.st_mtime_ns, identity_timestamp_ns(value))
 
 
+@contextmanager
+def _open_state_file(path, expected_stamp):
+    """Open an admitted file without blocking on a substituted POSIX FIFO."""
+    if _stamp(regular(path)) != expected_stamp:
+        raise ValueError('Legacy application state changed before opening.')
+    if os.name == 'nt':
+        # Preserve the existing Windows file-open semantics. The caller also
+        # checks native change time and the exact handle identity.
+        stream = path.open('rb')
+    else:
+        # No blocking read-open of FIFOs; reject final symlinks before they
+        # can redirect the open. Still authenticate the actual descriptor.
+        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, 'O_NOFOLLOW', 0))
+        try:
+            stream = os.fdopen(descriptor, 'rb')
+        except BaseException:
+            os.close(descriptor)
+            raise
+    with stream:
+        if _stamp(os.fstat(stream.fileno())) != expected_stamp:
+            raise ValueError('Legacy application state changed during open.')
+        yield stream
+
+
 def _inventory(source, entries, cancelled, *, ignored=()):
     _check_cancelled(cancelled)
     expected, depth = set(), 0
@@ -165,7 +189,7 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
             destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             directories.update((destination.parent, *destination.parent.parents))
         digest, size = sha256(), 0
-        with incoming.open('rb') as read, (destination.open('xb') if destination is not None else nullcontext()) as write:
+        with _open_state_file(incoming, before[name]) as read, (destination.open('xb') if destination is not None else nullcontext()) as write:
             if _stamp(os.fstat(read.fileno())) != before[name]:
                 raise ValueError('Legacy application state changed during read.')
             native_before = stream_change_time(read)
@@ -194,7 +218,7 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
         _check_cancelled(cancelled)
         path = local_path(source / item['filename'], root=source, exists=True)
         digest, size = sha256(), 0
-        with path.open('rb') as stream:
+        with _open_state_file(path, before[item['filename']]) as stream:
             if _stamp(os.fstat(stream.fileno())) != before[item['filename']]:
                 raise ValueError('Legacy application state changed during verification.')
             native_before = stream_change_time(stream)

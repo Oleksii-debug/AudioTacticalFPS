@@ -98,3 +98,30 @@ def test_observed_discovery_normalization():
     raw = b'[{"code":"en","name":"English","targets":["uk"]}]'
     expected = [{'language':'en','name':'English','targets':['uk']}]
     assert probe.discovery_evidence(raw) == (probe.digest(raw), probe.catalog_digest(expected))
+
+
+@pytest.mark.parametrize('bom', [b'', b'\xef\xbb\xbf'])
+def test_observer_utf8_bom_matches_adapter_contract(bom):
+    translated = bom + b'{"translatedText":"answer"}'
+    languages = bom + b'[{"code":"en","name":"English","targets":["uk"]}]'
+    assert probe.response_evidence(translated) == (probe.digest(translated), probe.digest(b'answer'))
+    assert probe.discovery_evidence(languages) == (probe.digest(languages), probe.catalog_digest([
+        {'language': 'en', 'name': 'English', 'targets': ['uk']}]))
+
+
+@pytest.mark.parametrize('raw', [
+    b'{"translatedText":"one","translatedText":"two"}',
+    b'{"translatedText":"answer","detectedLanguage":{"language":"en","language":"uk","confidence":100}}',
+    b'{"translatedText":"answer","detectedLanguage":{"language":"en","confidence":NaN}}',
+    b'{"translatedText":"answer","detectedLanguage":{"language":"en","confidence":Infinity}}',
+])
+def test_response_observer_rejects_ambiguous_json(raw):
+    assert probe.response_evidence(raw) == (probe.digest(raw), None)
+
+
+@pytest.mark.parametrize('raw', [
+    b'[{"code":"en","code":"uk","name":"English","targets":[]}]',
+    b'[{"code":"en","name":"English","name":"Other","targets":[]}]',
+])
+def test_discovery_observer_rejects_ambiguous_json(raw):
+    assert probe.discovery_evidence(raw) == (probe.digest(raw), None)
