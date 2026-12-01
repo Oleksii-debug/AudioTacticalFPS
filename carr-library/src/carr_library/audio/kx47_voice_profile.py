@@ -65,7 +65,17 @@ else:
     recording, profile = map(Path, sources)
     signal = engine.convert((toolkit['decode_audio'](recording, 600),),
                             toolkit['load_profile'](profile))
-    pcm = (signal * 32767).round().astype('<i2').tobytes()
+    import numpy as np
+    if (not isinstance(signal, np.ndarray) or signal.ndim != 1 or not signal.size
+            or signal.dtype.kind != 'f' or not np.isfinite(signal).all()):
+        raise ValueError('OpenVoice returned invalid PCM.')
+    # Saturate instead of wrapping at the signed PCM16 boundary. Promote
+    # float16 before multiplication so 32767 cannot round to 32768.
+    signal = np.clip(signal, -1, 1).astype(np.result_type(signal.dtype, np.float32), copy=False)
+    pcm = (signal * 32767).round().astype('<i2')
+    if not pcm.any():
+        raise ValueError('OpenVoice returned silent PCM.')
+    pcm = pcm.tobytes()
     with wave.open(str(output), 'wb') as stream:
         stream.setparams((1, 2, toolkit['RATE'], 0, 'NONE', 'not compressed'))
         stream.writeframes(pcm)
