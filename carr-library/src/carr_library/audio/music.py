@@ -664,12 +664,26 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                       timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
         check()
-        receipt = json.loads(result)
+        # A worker receipt is a small, unambiguous JSON object, not a log.
+        from .model_manifest import _unique_object
+        error = 'ACE-Step worker receipt does not match its actual PCM output.'
+        if not isinstance(result, bytes) or len(result) > 1024:
+            raise ValueError(error)
+        try:
+            receipt = json.loads(result, object_pairs_hook=_unique_object)
+        except (ValueError, RecursionError) as exc:
+            raise ValueError(error) from exc
         from .ffmpeg import wav_info
         info = wav_info(raw)
-        if receipt != {'engine': 'ace-step', 'frames': info.frames,
-                       'sample_rate': info.rate, 'channels': info.channels}:
-            raise ValueError('ACE-Step worker receipt does not match its actual PCM output.')
+        expected = {'engine': 'ace-step', 'frames': info.frames,
+                    'sample_rate': info.rate, 'channels': info.channels}
+        if (not isinstance(receipt, dict) or receipt != expected or
+                any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
+            raise ValueError(error)
+        # Short scene tails still request the upstream ten-second minimum.
+        # Apply the same 50 ms tolerance as the shared conversion boundary.
+        if info.seconds + .05 < request['duration']:
+            raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled)
 
