@@ -354,8 +354,17 @@ class TranslationService:
                         or row['estimate_micros'] != job['allocations'][index]):
                     raise ProviderError('A previous translation request is unresolved or its paid output is missing. Review the charge; it was not retried.')
             if profile.provider == LOCAL_TRANSLATION_PROVIDER:
-                rows = self._local_catalog(job, profile)
-                self._check_local_receipt_directions(job, rows)
+                try:
+                    rows = self._local_catalog(job, profile)
+                    self._check_local_receipt_directions(job, rows)
+                except ValueError:
+                    # Binding and ledger admission already succeeded. An invalid
+                    # reviewed local inventory or receipt direction needs review,
+                    # even if Stop arrived concurrently. Preserve all receipts and
+                    # any known-unsent intent; do not enter the execution loop.
+                    job['status'] = 'attention'
+                    self.jobs.save(job)
+                    raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
             job['status'] = 'running'
