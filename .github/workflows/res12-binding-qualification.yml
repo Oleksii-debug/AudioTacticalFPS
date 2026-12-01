@@ -1,16 +1,16 @@
-name: RES12 manifest binding and convergence qualification
+name: RES12 snapshot admission exact-source qualification
 on:
   push:
     branches: [resonance/res12-binding-ci-cd79a68]
 permissions:
   contents: read
 jobs:
-  convergence:
+  qualify:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        suite: [audio, storage, operations, ingest, assistant, deadline]
+        revision: [baseline, candidate]
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: '1'
@@ -21,63 +21,39 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ffee13830e072fd76b8d7513c75b70174615548a
+          ref: 30d55da4a02580fdf37a86e4d6bd45baffe1368b
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
-      - name: Verify source and install declared dependencies
-        working-directory: carr-library
+      - name: Select and verify exact revision
         shell: bash
         run: |
-          test "$(git rev-parse HEAD)" = ffee13830e072fd76b8d7513c75b70174615548a
-          git rev-parse HEAD
-          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
-      - name: Admit local media test runtime (Linux)
-        if: (matrix.suite == 'audio' || matrix.suite == 'storage') && runner.os == 'Linux'
-        working-directory: carr-library
-        shell: bash
-        run: |
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
+          test "$(git rev-parse HEAD)" = 30d55da4a02580fdf37a86e4d6bd45baffe1368b
+          if [ '${{ matrix.revision }}' = baseline ]; then
+            cp carr-library/tests/audio/test_res12_backup_metadata_admission.py "$RUNNER_TEMP/admission-test.py"
+            git checkout --detach ffee13830e072fd76b8d7513c75b70174615548a
+            test "$(git rev-parse HEAD)" = ffee13830e072fd76b8d7513c75b70174615548a
+            cp "$RUNNER_TEMP/admission-test.py" carr-library/tests/audio/test_res12_backup_metadata_admission.py
           fi
-          ffmpeg -version
-          ffprobe -version
-          printf 'CARR_FFMPEG=%s\n' "$(readlink -f "$(command -v ffmpeg)")" >> "$GITHUB_ENV"
-      - name: Admit reviewed local media test runtime (Windows)
-        if: (matrix.suite == 'audio' || matrix.suite == 'storage') && runner.os == 'Windows'
-        working-directory: carr-library
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $lock = Get-Content -Raw -LiteralPath 'packaging/audio-runtime/source-lock.json' | ConvertFrom-Json
-          $archive = Join-Path $env:RUNNER_TEMP 'res12-pinned-ffmpeg.zip'
-          $destination = Join-Path $env:RUNNER_TEMP 'res12-reviewed-ffmpeg'
-          Invoke-WebRequest -Uri $lock.archive.url -OutFile $archive -TimeoutSec 300
-          if ((Get-Item -LiteralPath $archive).Length -ne $lock.archive.size_bytes) { throw 'Archive length mismatch' }
-          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.archive.sha256) { throw 'Archive SHA-256 mismatch' }
-          python packaging/prepare_ffmpeg_runtime.py --archive "$archive" --destination "$destination" --verify-native
-          if ($LASTEXITCODE -ne 0) { throw 'Reviewed runtime failed native preflight' }
-          $binary = Join-Path $destination 'ffmpeg.exe'
-          if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) { throw 'Verified runtime missing ffmpeg.exe' }
-          "CARR_FFMPEG=$binary" >> $env:GITHUB_ENV
-      - name: Combined source qualification
+          git rev-parse HEAD
+      - name: Install only declared test dependencies
         working-directory: carr-library
         shell: bash
         run: |
-          case '${{ matrix.suite }}' in
-            audio) args=(tests/audio/test_res12_*.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_input_asset_backup.py tests/audio/test_audio_backup.py tests/audio/test_job_integrity.py tests/audio/test_publication.py tests/audio/test_publication_acceptance.py) ;;
-            storage) args=(tests/storage) ;;
-            operations) args=(tests/operations tests/sync tests/ui/test_res12_save_generation.py tests/ui/test_evidence_draft_recovery.py) ;;
-            ingest) args=(tests/ingest) ;;
-            deadline) args=(tests/assistant/test_execution_deadline.py tests/assistant/test_typed_local_tools.py tests/storage/test_crash_backup.py tests/storage/test_state_json_reader.py tests/audio/test_res12_restore_metadata_binding.py) ;;
-            assistant) args=(tests/assistant tests/test_transcription_service.py) ;;
-          esac
-          printf '%s\n' "${args[@]}"
-          python -m pytest -ra -q "${args[@]}" --junitxml=res12-results.xml
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Exact source and regression tests
+        working-directory: carr-library
+        shell: bash
+        run: |
+          if [ '${{ matrix.revision }}' = baseline ]; then
+            python -m pytest -ra -q tests/audio/test_res12_backup_metadata_admission.py --junitxml=res12-results.xml
+          else
+            python -m pytest -ra -q tests/audio/test_res12_backup_metadata_admission.py tests/audio/test_res12_restore_metadata_binding.py tests/audio/test_res12_snapshot_metadata_stop.py tests/audio/test_res12_snapshot_metadata_routes.py tests/audio/test_res12_audio_snapshot_reads.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_input_asset_backup.py tests/audio/test_audio_backup.py tests/audio/test_res12_restore_tree_integrity.py --junitxml=res12-results.xml
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res12-convergence-${{ matrix.os }}-${{ matrix.suite }}
+          name: res12-backup-admission-${{ matrix.os }}-${{ matrix.revision }}
           path: carr-library/res12-results.xml
