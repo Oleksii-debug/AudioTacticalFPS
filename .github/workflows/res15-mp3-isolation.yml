@@ -1,0 +1,132 @@
+name: RES-15 pinned MP3 direct codec isolation
+on:
+  push:
+    branches: [resonance/res15-mp3-isolation-c30df91]
+permissions:
+  contents: read
+jobs:
+  windows-pinned-mp3:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: c30df914a03d97a3c354f9f86eaf3565e65f3349
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify identical source tree and provision test dependencies only
+        id: provision
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD^) -ne $env:EXPECTED_PARENT) { throw 'Unexpected parent' }
+          if ((git rev-parse HEAD:carr-library) -ne (git rev-parse "${env:EXPECTED_PARENT}:carr-library")) { throw 'Product tree changed' }
+          New-Item -ItemType Directory -Force res15-windows-boundaries | Out-Null
+          git rev-parse HEAD | Set-Content res15-windows-boundaries/tested-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res15-windows-boundaries/product-tree.txt
+          python -c "import tomllib,pathlib; p=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']; reqs=list(p['dependencies'])+p['optional-dependencies']['test']+['comtypes==1.5.0']; pathlib.Path('res15-windows-boundaries/requirements.txt').write_text(chr(10).join(dict.fromkeys(reqs))+chr(10),encoding='utf-8')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install -r res15-windows-boundaries/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire and verify existing pinned FFmpeg test runtime
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        id: pinned
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res15-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RES15_FFPROBE=$(Join-Path $audioBin 'ffprobe.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Compare product adapter with direct encoder and both native decoders
+        if: ${{ !cancelled() && steps.pinned.outcome == 'success' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = (Join-Path (Get-Location) 'src')
+          @'
+          import os, json, wave, hashlib, subprocess, tempfile, itertools, math
+          from pathlib import Path
+          from array import array
+          from carr_library.audio.ffmpeg import transcode
+          ffmpeg=os.environ["CARR_FFMPEG"]
+          ffprobe=os.environ["RES15_FFPROBE"]
+          def cmd(args):
+              return subprocess.check_output(args, stderr=subprocess.PIPE,timeout=60)
+          def digest(p):
+              return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          def decode(mp3, root, decoder):
+              output=root/(decoder+".wav")
+              cmd([ffmpeg,"-v","error","-nostdin","-c:a",decoder,"-f","mp3","-i",str(mp3),"-map","0:a:0","-c:a","pcm_s16le","-y",str(output)])
+              with wave.open(str(output),"rb") as f:
+                  return [f.getframerate(),f.getnchannels(),f.getnframes()]
+          def inspect(mp3):
+              return json.loads(cmd([ffprobe,"-v","error","-select_streams","a:0","-show_packets","-show_entries","packet=pts,duration,side_data_list","-of","json",str(mp3)]))
+          rows=[]
+          for rate,ch,offset in itertools.product((8000,16000,22050,24000,44100,48000),(1,2),(0,47)):
+              n=4*(1152 if rate>=32000 else 576)+offset
+              with tempfile.TemporaryDirectory() as t:
+                  root=Path(t)
+                  source=root/"source.wav"
+                  with wave.open(str(source),"wb") as f:
+                      f.setparams((ch,2,rate,0,"NONE","not compressed"))
+                      f.writeframes(array("h",((i*193+c*997)%12001-6000 for i in range(n) for c in range(ch))).tobytes())
+                  before=digest(source)
+                  for label,options in (("adapter",[]),("direct192",["-b:a","192k"]),("direct64",["-b:a","64k"]),("directVBR",["-q:a","2"])):
+                      mp3=root/(label+".mp3")
+                      row=dict(rate=rate,channels=ch,frames=n,mode=label)
+                      try:
+                          if label=="adapter":
+                              transcode(source,mp3,ffmpeg=ffmpeg,format="mp3")
+                          else:
+                              cmd([ffmpeg,"-v","error","-nostdin","-protocol_whitelist","file","-f","wav","-i",str(source),"-map","0:a:0","-c:a","libmp3lame",*options,"-f","mp3","-n",str(mp3)])
+                          row["mp3_sha256"]=digest(mp3)
+                          packets=inspect(mp3)["packets"]
+                          row["packet_count"]=len(packets)
+                          row["first_packet"]=packets[0]
+                          row["last_packet"]=packets[-1]
+                          row["decoders"]={d:decode(mp3,root,d) for d in ("mp3","mp3float")}
+                          row["source_unchanged"]=digest(source)==before
+                      except Exception as e:
+                          row["error"]=str(e)[-2000:]
+                      rows.append(row)
+                      print(json.dumps(row),flush=True)
+          report=dict(ffmpeg_sha256=digest(ffmpeg),ffprobe_sha256=digest(ffprobe),total=len(rows),rows=rows)
+          Path("res15-windows-boundaries/mp3-isolation.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+          if any("error" in r or not r.get("source_unchanged") for r in rows):
+              raise SystemExit(1)
+          
+          '@ | Set-Content -Encoding utf8 res15-windows-boundaries/isolation.py
+          python res15-windows-boundaries/isolation.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-mp3-isolation-c30df91
+          path: carr-library/res15-windows-boundaries/
+          if-no-files-found: warn
+          retention-days: 7
