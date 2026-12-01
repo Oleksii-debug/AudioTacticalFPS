@@ -531,7 +531,11 @@ def export_voiceworkshop_corpus(review, audio_root, speaker, installation, desti
     eligible = []
     for row in rows:
         if all(row.get(flag) is True for flag in _REVIEW_FLAGS) and row.get('review_status') != 'excluded':
-            eligible.append({**row, 'audio_path': str(_clip_path(audio_root, row['audio_path']))})
+            # The audit compares NFC-normalized, trimmed session identities.
+            # The owner worker partitions raw strings, so pass the same identity
+            # on this private copy to keep all clips of a session together.
+            eligible.append({**row, 'session': _identifier(row['session']),
+                             'audio_path': str(_clip_path(audio_root, row['audio_path']))})
     assets = _workshop_assets(installation, ffmpeg)
     destination = _new_output(destination)
     inputs = _workshop_fingerprint(assets, _WORKSHOP_FILES, cancelled)
