@@ -11,6 +11,7 @@ import json
 from pathlib import Path, PurePosixPath
 import tempfile
 import stat
+import os
 from zipfile import ZipFile
 
 import build_windows_bundle as bundle
@@ -32,6 +33,26 @@ def _bounded_bytes(path, maximum):
     if not 0 < len(raw) <= maximum:
         raise ValueError("audit input exceeds byte budget or is empty")
     return raw
+
+
+def _copy_wheel_snapshot(path, snapshot):
+    """Bound the copy by its opened size; parse only hash-admitted private bytes."""
+    with bundle.regular(path).open("rb") as source, snapshot.open("xb") as target:
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("expected a regular wheel")
+        remaining = info.st_size
+        digest = sha256()
+        while remaining:
+            block = source.read(min(1024 * 1024, remaining))
+            if not block:
+                raise ValueError("wheel was truncated during the evidence audit")
+            target.write(block)
+            digest.update(block)
+            remaining -= len(block)
+        if source.read(1):
+            raise ValueError("wheel grew during the evidence audit")
+    return digest.hexdigest(), info.st_size
 
 
 def _license_members(path, metadata):
@@ -107,18 +128,21 @@ def audit(lock, sbom, wheelhouse, notices=None):
     raw = _bounded_bytes(sbom, 4 * 1024 * 1024)
     bom = bundle.load_runtime_sbom(raw)
     bundle.validate_runtime_sbom(bom, pins)
-    selected, inventory = {}, {}
+    selected, inventory, license_details = {}, {}, {}
     for path in sorted(wheelhouse.iterdir()):
         bundle.regular(path)
         if path.suffix != ".whl":
             raise ValueError("unexpected wheelhouse entry")
         name, version, _build, _tags = bundle.parse_wheel_filename(path.name)
-        digest = bundle.sha256(path)
-        if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
-            raise ValueError("wheelhouse identity differs from dependency lock")
-        actual_name, actual_version, metadata = bundle.wheel_metadata(path)
-        if actual_name != name or actual_version != version:
-            raise ValueError('wheel metadata differs from admitted identity')
+        with tempfile.TemporaryDirectory(prefix="carr-wheel-audit-") as directory:
+            snapshot = Path(directory) / path.name
+            digest, size = _copy_wheel_snapshot(path, snapshot)
+            if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
+                raise ValueError("wheelhouse identity differs from dependency lock")
+            actual_name, actual_version, metadata = bundle.wheel_metadata(snapshot)
+            if actual_name != name or actual_version != version:
+                raise ValueError('wheel metadata differs from admitted identity')
+            license_details[name] = (size, *_license_members(snapshot, metadata))
         selected[name] = (path, version, metadata)
         inventory[path.name] = digest
     if set(selected) != set(pins):
@@ -136,10 +160,10 @@ def audit(lock, sbom, wheelhouse, notices=None):
     sbom_components = {bundle.canonicalize_name(item['name']): item for item in bom['components']}
     records = []
     for name, (path, version, metadata) in sorted(selected.items()):
-        declared, missing, files = _license_members(path, metadata)
+        size, declared, missing, files = license_details[name]
         old_license = metadata.get("License")
         legacy = None if old_license is None else str(old_license)
-        row = dict(name=name, version=str(version), wheel=path.name, bytes=path.stat().st_size,
+        row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
                    sha256=inventory[path.name], license_expression=metadata.get("License-Expression"),
                    legacy_license=legacy[:4096] if legacy is not None else None,
                    legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
@@ -149,9 +173,10 @@ def audit(lock, sbom, wheelhouse, notices=None):
                    source_sbom_licenses=sbom_components[name].get('licenses', []))
         row["notice_review_required"] = bool(missing or any(not item["nonblank"] for item in files)
                                              or not (files or extra_notices.get(name)))
-        if bundle.sha256(path) != row["sha256"]:
-            raise ValueError("wheel bytes changed during the evidence audit")
         records.append(row)
+    for path, _version, _metadata in selected.values():
+        if bundle.sha256(bundle.regular(path)) != inventory[path.name]:
+            raise ValueError("wheel bytes changed during the evidence audit")
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
             or {path.name for path in wheelhouse.iterdir()} != set(inventory)):
