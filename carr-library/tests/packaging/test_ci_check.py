@@ -367,10 +367,13 @@ def test_parallel_barrier():
         self._assert_real_owned_suite_family(timed_out=False)
 
     def test_numeric_loopback_requires_the_explicit_fixture_path(self):
-        result = self.run_fixture('def test_ok(): assert True\n',
-                                  '--allow-loopback', 'test_sample.py')
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)
+        for path in ('test_sample.py', 'tests/assistant/test_local_assistant.py',
+                     'tests/assistant/test_res06_unknown_loopback.py'):
+            with self.subTest(path=path):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--allow-loopback', path, fixture_path=path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('limited to the explicit local planning/translation HTTP fixtures', result.stdout)
 
     def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
         source = """import socket,pytest
@@ -401,7 +404,11 @@ def test_local_only():
             denied()
 """
         for path in ('tests/loopback/test_local_planning.py',
-                     'tests/loopback/test_translation_local_adapter.py'):
+                     'tests/loopback/test_translation_local_adapter.py',
+                     'tests/assistant/test_res06_durable_review_handoff.py',
+                     'tests/assistant/test_res06_proposal_authority.py',
+                     'tests/assistant/test_res06_real_loopback_review.py',
+                     'tests/assistant/test_res06_review_voice_loopback.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
