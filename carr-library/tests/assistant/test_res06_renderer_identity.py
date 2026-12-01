@@ -47,7 +47,7 @@ def harness(tmp_path, monkeypatch):
 
     adapter = production.LocalProduction(private, renderer=renderer, registry=object())
     monkeypatch.setattr(adapter, 'plan', lambda *args, **kwargs: SimpleNamespace(
-        synthesis_roles=(), source_sha256='0'*64, input_kind='script'))
+        synthesis_roles=(), source_sha256='0'*64, input_kind='script', scenes=()))
     state.run = lambda: adapter({'operation_id':'a'*32, '_artifact_budget_bytes':state.budget},
                                 output, lambda: state.stop, lambda _: None)
     return state
