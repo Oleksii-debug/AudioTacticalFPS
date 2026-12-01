@@ -216,3 +216,63 @@ def test_disk_admission_does_not_create_checkpoint(tmp_path, ffmpeg, simple_pcm,
     with pytest.raises(OSError,match='Insufficient free disk'):
         music._render_music(target,duration=1,sample_rate=8000,ffmpeg=ffmpeg)
     assert not simple_pcm and not target.exists() and not (tmp_path/'disk.music-work').exists()
+
+
+@pytest.mark.parametrize('stage', ['first-chunk', 'second-chunk', 'final-wave', 'resumed-wave'])
+@pytest.mark.parametrize('fault', ['asset', 'manifest', 'inventory'])
+def test_model_identity_during_durable_publication(setup_model, monkeypatch, stage, fault):
+    s = setup_model
+    asset_bytes, manifest_bytes = s.asset.read_bytes(), s.path.read_bytes()
+    extra = s.asset.parent / 'unreviewed-during-flush.bin'
+    prior = {}
+    prior_wave = None
+    if stage == 'resumed-wave':
+        music.render_music(s.target, **s.options)
+        prior_wave = s.target.read_bytes()
+        for path in (s.target.with_suffix('.mid'), s.target.with_suffix('.music.json')):
+            if path.exists():
+                prior[path] = (path.read_bytes(), path.stat().st_ino)
+        s.target.unlink()
+    stages = {'first-chunk': 'part-00000000.partial.wav',
+              'second-chunk': 'part-00000001.partial.wav',
+              'final-wave': 'assembled.partial.wav', 'resumed-wave': 'assembled.partial.wav'}
+    watched = s.work / stages[stage]
+    accepted = 0 if stage == 'first-chunk' else 1 if stage == 'second-chunk' else 2
+    actual_fsync = os.fsync
+    fired = []
+
+    def fsync(fd):
+        result = actual_fsync(fd)
+        if not fired and watched.is_file() and os.path.samestat(os.fstat(fd), watched.stat()):
+            fired.append(True)
+            if fault == 'asset':
+                replace_same_size(s.asset)
+            elif fault == 'manifest':
+                s.path.write_bytes(manifest_bytes + b' ')
+            else:
+                extra.write_bytes(b'not in reviewed inventory')
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, 'fsync', fsync)
+        with pytest.raises(ModelManifestError, match='Checksum|manifest changed|missing from|inventory'):
+            music.render_music(s.target, **s.options)
+    assert fired and not s.target.exists()
+    assert set(chunks(s)) == {str(i) for i in range(accepted)}
+    saved = {path.name: sha(path) for path in s.work.glob('part-*.wav')}
+    assert len(saved) == accepted
+    for path in (s.target.with_suffix('.mid'), s.target.with_suffix('.music.json')):
+        if path in prior:
+            assert (path.read_bytes(), path.stat().st_ino) == prior[path]
+        else:
+            assert not path.exists()
+    s.asset.write_bytes(asset_bytes)
+    s.path.write_bytes(manifest_bytes)
+    extra.unlink(missing_ok=True)
+    resumed = music.render_music(s.target, **s.options)
+    assert resumed['provenance']['reused_chunks'] == accepted
+    assert resumed['provenance']['sha256'] == sha(s.target)
+    assert all(sha(s.work / name) == digest for name, digest in saved.items())
+    if prior_wave is not None:
+        assert s.target.read_bytes() == prior_wave
+        assert all((path.read_bytes(), path.stat().st_ino) == identity for path, identity in prior.items())
