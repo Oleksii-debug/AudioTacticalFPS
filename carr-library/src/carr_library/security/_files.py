@@ -147,13 +147,14 @@ def _destination_stamp(path):
     return _publication_stamp(file_info(path))
 
 
-def atomic_write(path, raw: bytes):
+def atomic_write(path, raw: bytes, *, prefix='.trust-', sync_parent=True):
     path = Path(path)
     parent = directory(path.parent)
     component(path.name)
     previous = _destination_stamp(path)
-    fd, name = tempfile.mkstemp(prefix='.trust-', dir=parent)
+    fd, name = tempfile.mkstemp(prefix=prefix, dir=parent)
     owned = None
+    published = False
     try:
         try:
             owned = _object_identity(os.fstat(fd))
@@ -177,17 +178,22 @@ def atomic_write(path, raw: bytes):
             raise TrustError('Staged client state changed before publication.')
         if _destination_stamp(path) != previous:
             raise TrustError('Client state destination changed before publication.')
+        if _publication_stamp(file_info(name)) != _publication_stamp(admitted):
+            raise TrustError('Staged client state changed before publication.')
         os.replace(name, path)
-        sync_directory(parent)
+        published = True
+        if sync_parent:
+            sync_directory(parent)
     finally:
-        # Do not unlink an unrelated object substituted at the temporary name.
-        try:
-            remaining = os.lstat(name)
-        except FileNotFoundError:
-            pass
-        else:
-            if owned is not None and _object_identity(remaining) == owned:
-                os.unlink(name)
+        # Do not unlink a substituted object or revisit the staging name after commit.
+        if not published:
+            try:
+                remaining = os.lstat(name)
+            except FileNotFoundError:
+                pass
+            else:
+                if owned is not None and _object_identity(remaining) == owned:
+                    os.unlink(name)
 
 
 def json_bytes(value) -> bytes:
