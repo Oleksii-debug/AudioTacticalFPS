@@ -6,12 +6,13 @@ from pathlib import Path
 import shutil
 
 import pytest
-from carr_library.audio import music
+from carr_library.audio import music, music_binary
 from carr_library.audio.runtime import resolve_ffmpeg
 
 
 @pytest.fixture
-def score(tmp_path):
+def score(tmp_path, monkeypatch):
+    monkeypatch.setattr(music_binary, '_windows_lease_enabled', lambda: False)
     original = resolve_ffmpeg()
     if not original:
         pytest.skip('Requires installed local FFmpeg.')

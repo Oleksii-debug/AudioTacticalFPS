@@ -717,25 +717,20 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     if cancelled():
         raise InterruptedError('Music generation cancelled.')
     binary, target = _binary(ffmpeg), _output(output)
-    from .jobs import RenderCancelled, file_identity, sha256_file
+    from .music_binary import music_binary_guard
+    with music_binary_guard(binary, cancelled=cancelled) as (binary_digest, check_binary, finish_binary):
+        return _render_music_bound(target, binary=binary, binary_digest=binary_digest,
+            check_binary=check_binary, finish_binary=finish_binary, frames=frames, mood=mood,
+            tempo=tempo, seed=seed, engine=engine, gain=gain, sample_rate=sample_rate,
+            manifest=manifest, cancelled=cancelled, on_status=on_status, description=description,
+            direction=direction, direction_options=direction_options, fade_in_frames=fade_in_frames,
+            fade_out_frames=fade_out_frames, max_output_bytes=max_output_bytes)
 
-    binary_identity = file_identity(regular_file(binary))
 
-    def read_binary():
-        if cancelled():
-            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
-        try:
-            return sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity)
-        except RenderCancelled as exc:
-            # Keep the music API's established cancellation exception.
-            raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
-
-    binary_digest = read_binary()
-
-    def check_binary():
-        if read_binary() != binary_digest:
-            raise RuntimeError('The selected FFmpeg executable changed during music generation.')
-
+def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_binary, frames,
+                        mood, tempo, seed, engine, gain, sample_rate, manifest, cancelled, on_status,
+                        description, direction, direction_options, fade_in_frames, fade_out_frames,
+                        max_output_bytes):
     model = None
     if engine != 'procedural':
         if manifest is None:
@@ -942,13 +937,12 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
             metadata_tmp = work / 'provenance.partial.json'
             _atomic_json(metadata_tmp, provenance)
             companions.append((metadata_tmp, metadata))
-        check_binary()
+        finish_binary()
         _publish_wave_and_receipts(assembled, target, companions, cancelled=cancelled)
         return {'path': target, 'provenance': provenance, 'frames': frames,
                 'sample_rate': sample_rate, 'midi': midi, 'manifest': metadata}
     finally:
         assembled.unlink(missing_ok=True)
-
 
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
