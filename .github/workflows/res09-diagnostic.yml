@@ -33,7 +33,7 @@ jobs:
           evidence="$PWD/res09-runtime-results"
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD:carr-library | tee "$evidence/product-tree.txt"
-          test "$(cat "$evidence/product-tree.txt")" = ecd9b9585d96d4ecd433fb0fb52ce1bc2796c6a1
+          test "$(cat "$evidence/product-tree.txt")" = 0f7622a9d6c8779fc0dbcbaac7115d73779bc5ef
           stage="$RUNNER_TEMP/res09-runtime"
           mkdir "$stage"
           echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
@@ -146,6 +146,8 @@ jobs:
             sleep 1
           done
           test -s "$EVIDENCE/live-languages.json"
+          # Exact source tests, including current inline and inherited fence boundaries.
+          "$STAGE/client/bin/python" -m pytest -q tests/assistant/test_res09_fence_boundaries.py tests/assistant/test_res09_inline_literals.py | tee "$EVIDENCE/inline-regression.log"
           # Validate actual native CT2 and SentencePiece loading without rewriting vocabulary.
           "$STAGE/server/bin/python" - <<'PY'
           import json, os

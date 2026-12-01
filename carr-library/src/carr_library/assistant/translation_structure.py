@@ -156,6 +156,17 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
+        if markdown and kind == 'paragraph':
+            from .translation_literals import inline_parts
+            pieces = inline_parts(fragment, cancelled=cancelled)
+            if any(literal for literal, _ in pieces):
+                for literal, part in pieces:
+                    emit_raw('literal' if literal else kind, part, start, level)
+                    start += len(part)
+                return
+        emit_raw(kind, fragment, start, level)
+
+    def emit_raw(kind, fragment, start, level=0):
         origin = None if location is None else {'location': asdict(location),
             'ordinal': ordinal, 'start': start, 'end': start + len(fragment)}
         rows.append({'kind': kind, 'level': level, 'text': fragment, 'origin': origin})

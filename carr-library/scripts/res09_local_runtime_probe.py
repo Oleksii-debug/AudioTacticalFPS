@@ -351,9 +351,9 @@ def run(origin_url, model_label, output, *, quality_review=False):
     from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
 
     from carr_library import providers
-    from carr_library.assistant import translation, translation_state, translation_structure, translation_local
+    from carr_library.assistant import translation, translation_state, translation_structure, translation_local, translation_literals
     module_hashes = {module.__name__: digest(Path(module.__file__).read_bytes()) for module in
-                     (providers, translation, translation_state, translation_structure, translation_local)}
+                     (providers, translation, translation_state, translation_structure, translation_local, translation_literals)}
     if quality_review:
         module_hashes[quality.__name__] = digest(Path(quality.__file__).read_bytes())
         module_hashes['res09_local_runtime_probe'] = digest(Path(__file__).read_bytes())
@@ -383,6 +383,14 @@ def run(origin_url, model_label, output, *, quality_review=False):
             workspace = source_app.create_workspace('Synthetic RES09 ' + source)
             sources, selection = [], []
             texts = FIXTURES[source]
+            protected_tokens = ('RES09_INLINE_A_B-09', 'RES09_INLINE_START_A_B-09')
+            inline_fixture = (
+                'Use the key `RES09_INLINE_A_B-09` in this record.\n\n'
+                '```RES09_INLINE_START_A_B-09``` identifies the next record.\n\n'
+                if source == 'en' else
+                'Використайте ключ `RES09_INLINE_A_B-09` у цьому записі.\n\n'
+                '```RES09_INLINE_START_A_B-09``` ідентифікує наступний запис.\n\n')
+            texts = (texts[0] + '\n' + inline_fixture, texts[1])
             if quality_review:
                 texts = (texts[0] + '\n' + quality.render_cases(source), texts[1])
             for title, text in zip(('Synthetic note', 'Synthetic long document'), texts):
@@ -394,6 +402,8 @@ def run(origin_url, model_label, output, *, quality_review=False):
             literal = ''.join(section['text'] for item in structure['documents']
                               for section in item['sections'] if section['kind'] == 'literal')
             require('KEEP_LITERAL_42 &amp;' in literal, 'Synthetic fenced code was not captured as literal.')
+            require(all(literal.count(token) == 1 for token in protected_tokens),
+                    'Explicit inline code was not captured exactly as literal.')
             original = source_text(structure)
             baseline = transport.calls.count('POST')
             response_baseline = len(transport.translation_responses)
@@ -447,6 +457,11 @@ def run(origin_url, model_label, output, *, quality_review=False):
             job = service.jobs.load(identity)
             require(job['source_text'] == original and job['structure'] == structure, 'Persisted source changed.')
             parts, mask = job_parts(job)
+            require(all(token not in part for token in protected_tokens
+                        for part, remote in zip(parts, mask) if remote),
+                    'An explicitly protected token entered a provider request.')
+            require(all(sum(row['text'].count(token) for row in job['receipts']) == 1
+                        for token in protected_tokens), 'Protected token changed in accepted derivative.')
             posts = transport.posts[baseline:]
             verify_receipts(parts, mask, accepted, job, service.charge_report(identity)['operations'], posts)
             verify_wire_responses(job, mask, transport.translation_responses[response_baseline:], source, target)
@@ -468,6 +483,8 @@ def run(origin_url, model_label, output, *, quality_review=False):
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
                                 observed_response_sha256=[raw for raw, _ in transport.translation_responses[response_baseline:]],
                                 retained_sources=retained,
+                                protected_inline=[dict(token=token, exact_literal=True, provider_request=False)
+                                                  for token in protected_tokens],
                                 negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
                                 files=files, elapsed_seconds=round(monotonic()-started, 3)))
             if quality_file is not None:
