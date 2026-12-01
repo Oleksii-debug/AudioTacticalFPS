@@ -449,9 +449,12 @@ def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
                 or sha256(row['payload'].encode('utf-8')).hexdigest() != row['digest']):
             raise ValueError('Import review checkpoint integrity failed.')
         record = json.loads(row['payload'])
-        if (canonical(record) != row['payload'] or record.get('status') != 'review_required'
-                or record.get('physical_index') != row['ordinal']
-                or record.get('provenance', {}).get('asset_sha256') != job['asset']
+        if (not isinstance(record, dict) or canonical(record) != row['payload']
+                or record.get('status') != 'review_required'
+                or type(record.get('physical_index')) is not int
+                or record['physical_index'] != row['ordinal']
+                or not isinstance(record.get('provenance'), dict)
+                or record['provenance'].get('asset_sha256') != job['asset']
                 or request.get('asset_sha256') != job['asset']
                 or not isinstance(record.get('raw_text'), str) or not record['raw_text'].strip()):
             raise ValueError('No intact extracted PDF text is available for review.')
@@ -463,8 +466,15 @@ def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
             renderer, fingerprint = isolated_render_file_fingerprint(path, row['ordinal'], profile,
                                                                     expected_digest=job['asset'], cancelled=cancelled)
         else:
-            data = RetainedAssets(Path(root) / 'originals').resolve(job['asset']).read_bytes()
-            renderer, fingerprint = isolated_render_fingerprint(data, row['ordinal'], cancelled=cancelled)
+            from ..catalog.intake import snapshot
+            originals = Path(root) / 'originals'
+            path = RetainedAssets(originals).resolve(job['asset'], cancelled=cancelled)
+            check_cancelled(cancelled)
+            original = snapshot(originals, path.name)
+            if original.digest != job['asset'] or original.mime != 'application/pdf':
+                raise ValueError('The retained PDF changed before review rendering.')
+            check_cancelled(cancelled)
+            renderer, fingerprint = isolated_render_fingerprint(original.data, row['ordinal'], cancelled=cancelled)
         check_cancelled(cancelled)
         binding = dict(request_id=request_id, workspace=workspace, job=job['id'], edition=job['edition'],
                        asset_sha256=job['asset'], physical=row['ordinal'],
