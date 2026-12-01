@@ -1,5 +1,6 @@
 """Crash recovery of retained originals, without general staging cleanup."""
 from hashlib import sha256
+import errno
 import os
 from pathlib import Path
 import subprocess
@@ -42,7 +43,7 @@ def retain(private, data=DATA, mime='text/plain', digest=DIGEST):
         return store.retain(data, mime, digest)
 
 
-def child(private, body):
+def child(private, body, data=DATA):
     library, store = private
     project = Path(__file__).resolve().parents[2]
     environment = dict(os.environ)
@@ -57,39 +58,155 @@ library, assets, digest, text = sys.argv[1:]
 data = bytes.fromhex(text)
 ''' + body
     return subprocess.run([sys.executable, '-c', code, str(library), str(store.root),
-                           DIGEST, DATA.hex()], env=environment, check=False,
+                           sha256(data).hexdigest(), data.hex()], env=environment, check=False,
                           capture_output=True, timeout=15)
 
 
-def test_process_exit_after_link_recovers_without_source_loss(private):
+PUBLICATION_INPUTS = [
+    pytest.param(DATA, id='mixed-crlf'),
+    pytest.param(b'\xef\xbb\xbfUTF-8 BOM\nSecond line.\n', id='bom-lf'),
+    pytest.param('Ґанок і їжак\r\nČítanie e\u0301\fКінець'.encode('utf-8'), id='unicode'),
+    pytest.param(b'one line without a final newline', id='no-final-newline'),
+]
+
+
+def _publication_input(private, data):
+    library, store = private
+    source = library / 'Вхідний original.txt'
+    source.write_bytes(data)
+    digest = sha256(data).hexdigest()
+    return source, store.root / (digest + '.txt'), digest
+
+
+def _retain_route(private, route, data, source, digest):
+    library, store = private
+    with exclusive_writer(library):
+        if route == 'stream':
+            return store.retain_file(source, 'text/plain', digest, len(data))
+        return store.retain(data, 'text/plain', digest)
+
+
+@pytest.mark.parametrize('data', PUBLICATION_INPUTS)
+@pytest.mark.parametrize('route', ['bytes', 'stream'])
+@pytest.mark.parametrize('after_publish', [False, True], ids=['before-move', 'after-move'])
+def test_process_exit_at_native_publication_recovers_without_source_loss(
+        private, monkeypatch, route, data, after_publish):
+    from carr_library.audio import jobs
     _, store = private
-    process = child(private, '''
-real_link = os.link
-def crash_after_link(source, target):
-    real_link(source, target)
+    source, target, digest = _publication_input(private, data)
+    # The current writer uses native atomic no-replace *move*, not os.link.
+    # Wrap the real production admission boundary and exit the actual child.
+    process = child(private, f'''
+from carr_library.audio import jobs
+real_publish = jobs.publish_noreplace
+def crash_at_publish(stage, target, **kwargs):
+    if {after_publish!r}:
+        real_publish(stage, target, **kwargs)
     os._exit(77)
-os.link = crash_after_link
+jobs.publish_noreplace = crash_at_publish
 with exclusive_writer(library):
-    RetainedAssets(assets).retain(data, 'text/plain', digest)
-''')
+    store = RetainedAssets(assets)
+    if {route!r} == 'stream':
+        store.retain_file(Path(library) / 'Вхідний original.txt', 'text/plain', digest, len(data))
+    else:
+        store.retain(data, 'text/plain', digest)
+''', data)
     assert process.returncode == 77, process.stderr.decode(errors='replace')
-    target = store.root / (DIGEST + '.txt')
     directories = tuple(store.root.glob('.carr-original-*'))
-    assert len(directories) == 1 and target.stat().st_nlink == 2
-    original = directories[0] / 'original'
-    assert original.samefile(target) and target.read_bytes() == DATA
+    assert len(directories) == 1
+    stage = directories[0] / 'original'
+    if after_publish:
+        assert target.read_bytes() == data and target.stat().st_nlink == 1
+        assert not stage.exists()
+        assert store.resolve(digest) == target
+        identity = target.stat()
+    else:
+        assert not target.exists() and stage.read_bytes() == data
+        with pytest.raises(RetentionError, match='missing or ambiguous'):
+            store.resolve(digest)
 
-    # Read-only lookup must neither repair nor bless a hardlinked original.
-    with pytest.raises(RetentionError, match='invalid retained asset file'):
-        store.resolve(DIGEST)
-    assert original.exists() and target.stat().st_nlink == 2
+    calls = []
+    real_publish = jobs.publish_noreplace
+    def track_publish(src, dst, **kwargs):
+        calls.append(Path(dst))
+        return real_publish(src, dst, **kwargs)
+    monkeypatch.setattr(jobs, 'publish_noreplace', track_publish)
+    assert _retain_route(private, route, data, source, digest) == target
+    assert calls == ([] if after_publish else [target])
+    assert _retain_route(private, route, data, source, digest) == target
+    assert calls == ([] if after_publish else [target])
+    assert store.resolve(digest) == target
+    assert target.read_bytes() == data and sha256(target.read_bytes()).hexdigest() == digest
+    assert target.stat().st_nlink == 1 and source.read_bytes() == data
+    assert not target.samefile(source)
+    if after_publish:
+        assert os.path.samestat(identity, target.stat())
+        assert not tuple(directories[0].iterdir())
+    else:
+        # A previous uncommitted stage is not authorized for general cleanup.
+        assert stage.read_bytes() == data and not stage.samefile(target)
 
-    assert retain(private) == target
-    assert target.read_bytes() == DATA and target.stat().st_nlink == 1
-    assert tuple(store.root.iterdir()) == (target,)
-    assert store.resolve(DIGEST) == target
-    assert retain(private) == target
-    assert tuple(store.root.iterdir()) == (target,)
+
+@pytest.mark.parametrize('data', PUBLICATION_INPUTS)
+@pytest.mark.parametrize('route', ['bytes', 'stream'])
+def test_native_publication_sync_failure_is_retried_without_second_move(
+        private, monkeypatch, route, data):
+    from carr_library.audio import jobs
+    _, store = private
+    source, target, digest = _publication_input(private, data)
+    real_sync = jobs._sync_directory
+    real_publish = jobs.publish_noreplace
+    calls, failures = [], []
+
+    def fail_after_move(directory):
+        if Path(directory) == store.root and target.exists() and not failures:
+            failures.append(directory)
+            raise OSError(errno.ENOSPC, 'synthetic directory sync failure after move')
+        return real_sync(directory)
+
+    def track_publish(src, dst, **kwargs):
+        calls.append(Path(dst))
+        return real_publish(src, dst, **kwargs)
+
+    monkeypatch.setattr(jobs, '_sync_directory', fail_after_move)
+    monkeypatch.setattr(jobs, 'publish_noreplace', track_publish)
+    with pytest.raises(OSError) as exc:
+        _retain_route(private, route, data, source, digest)
+    assert exc.value.errno == errno.ENOSPC and len(failures) == 1
+    assert calls == [target] and target.read_bytes() == data
+    identity = target.stat()
+    assert _retain_route(private, route, data, source, digest) == target
+    assert calls == [target] and os.path.samestat(identity, target.stat())
+    assert store.resolve(digest) == target and target.stat().st_nlink == 1
+    assert source.read_bytes() == data and sha256(target.read_bytes()).hexdigest() == digest
+
+
+@pytest.mark.parametrize('data', PUBLICATION_INPUTS)
+@pytest.mark.parametrize('route', ['bytes', 'stream'])
+def test_native_publication_conflict_preserves_foreign_target(
+        private, monkeypatch, route, data):
+    from carr_library.audio import jobs
+    _, store = private
+    source, target, digest = _publication_input(private, data)
+    real_publish = jobs.publish_noreplace
+    competing = b'Independent competing writer bytes'
+    calls = []
+
+    def race(src, dst, **kwargs):
+        calls.append(Path(dst))
+        with Path(dst).open('xb') as stream:
+            stream.write(competing)
+        return real_publish(src, dst, **kwargs)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', race)
+    with pytest.raises(FileExistsError):
+        _retain_route(private, route, data, source, digest)
+    assert calls == [target] and target.read_bytes() == competing
+    identity = target.stat()
+    with pytest.raises(RetentionError, match='retained asset digest mismatch'):
+        _retain_route(private, route, data, source, digest)
+    assert calls == [target] and target.read_bytes() == competing
+    assert os.path.samestat(identity, target.stat()) and source.read_bytes() == data
 
 
 def test_multiple_accounted_twins_recover_together(private):

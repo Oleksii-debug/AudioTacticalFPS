@@ -122,14 +122,14 @@ def test_two_libraries_mass_receipts(tmp_path):
 
 
 @pytest.mark.parametrize('commit',[False,True])
-def test_actual_process_exit_at_commit_boundary(tmp_path,commit):
+def test_actual_process_exit_at_commit_boundary(tmp_path,commit, source_child_env):
     path = tmp_path/'крах.sqlite'; db = init(path); db.close()
     code = """import os,runpy,sys
 n=runpy.run_path(sys.argv[1]); db=n['connect'](sys.argv[2]); r=n['record']('бібліотека-а',9,sys.argv[3]); db.execute('BEGIN'); n['stage'](db,r)
 if sys.argv[4]=='True': db.commit()
 os._exit(73)
 """
-    result = subprocess.run([sys.executable,'-c',code,__file__,str(path),str(tmp_path),str(commit)],timeout=30)
+    result = subprocess.run([sys.executable,'-c',code,__file__,str(path),str(tmp_path),str(commit)], env=source_child_env, timeout=30)
     assert result.returncode == 73
     db = connect(path)
     try:

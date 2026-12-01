@@ -696,3 +696,44 @@ def test_live_recovery_does_not_admit_an_unknown_committed_schema(app, tmp_path)
     with closing(sqlite3.connect(journal.as_uri() + '?mode=ro', uri=True)) as checked:
         assert checked.execute("SELECT name FROM sqlite_master WHERE name='foreign_state'").fetchone()
         assert checked.execute('SELECT error FROM job').fetchall() == [('committed_before_crash',)]
+
+
+
+@pytest.mark.parametrize('record_kind', ['request', 'batch'])
+def test_read_only_pending_verifier_rebinds_exact_record_after_initial_hash(app, tmp_path, monkeypatch, record_kind):
+    if record_kind == 'request':
+        _, _, request, _ = _partial(app, tmp_path)
+        name = 'import-requests/' + request['request_id'] + '.json'
+    else:
+        workspace = app.create_workspace('Manifest binding')
+        planned = app.plan_import_batch(workspace, [_source(tmp_path)])
+        name = 'import-batches/' + planned['batch_id'] + '.json'
+    backup, metadata = _snapshot(app, tmp_path)
+    component = backup / 'pending'
+    path = component / name
+    original = path.read_bytes()
+    value = json.loads(original)
+    if record_kind == 'request':
+        value['metadata']['title'] = 'X' * len(value['metadata']['title'])
+    else:
+        value['rows'][0]['title'] = 'X' * len(value['rows'][0]['title'])
+    replacement = (canonical(value) + '\n').encode('utf-8')
+    assert replacement != original and len(replacement) == len(original)
+    # Model a filesystem on which creation time, size and restored mtime
+    # cannot identify an in-place write between distinct verified reads.
+    frozen_inventory = pending_backup._component_inventory(component)
+    validate = pending_backup._validated_contents
+    changed = []
+    def substitute(*args, **kwargs):
+        path.write_bytes(replacement)
+        changed.append(True)
+        return validate(*args, **kwargs)
+    monkeypatch.setattr(pending_backup, '_component_inventory', lambda *a, **k: frozen_inventory)
+    monkeypatch.setattr(pending_backup, '_validated_contents', substitute)
+    stage = tmp_path / 'verify-stage'
+    stage.mkdir()
+    shutil.copyfile(backup / 'library.sqlite', stage / 'library.sqlite')
+    with pytest.raises(ValueError, match='record checksum mismatch'):
+        pending_backup.verify_pending(component, stage, metadata)
+    assert changed == [True] and path.read_bytes() == replacement
+    assert {item.name for item in stage.iterdir()} == {'library.sqlite'}

@@ -416,6 +416,12 @@ class AssistantService:
                         expected = result.pop('_renderer_receipts')
                         result['artifacts'] = bind_render_receipts(
                             result, expected, plan.scope, stopped, self._artifacts)
+                    elif (isinstance(result.get('artifacts', []), (list, tuple))
+                          and not result.get('artifacts', [])):
+                        # A successfully returned local operation with no files has
+                        # no further artifact I/O to cancel. Record its result before
+                        # applying Stop/deadline to admission of the next operation.
+                        result['artifacts'] = []
                     else:
                         result['artifacts'] = self._artifacts(result, plan.scope, stopped)
                     checkpoint['result'] = result
