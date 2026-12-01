@@ -89,3 +89,23 @@ def test_detached_plan_can_keep_unavailable_language_for_manual_edit(tmp_path, m
     args = args_for('[language pl]\nNarrator: Text.')
     assert adapter.review_audio_choices(args, max_bytes=2 * MIB, render=False) == args
     assert engine.reads == 0 and not list(output.iterdir())
+
+
+@pytest.mark.parametrize('arguments', [
+    args_for('Текст.', language='uk-'),
+    args_for('[role Actor voice=fixture:voice language=uk-abc!]\nActor: Текст.'),
+    {'text': 'Text.', 'language': 'en-123456789'},
+    {'script': parse_script('Narrator: Text.', voice=VOICE, language='uk-').to_dict()},
+])
+def test_invalid_effective_language_is_rejected_even_for_detached_plan(tmp_path, monkeypatch, arguments):
+    adapter, engine, output = setup(tmp_path, monkeypatch, ('uk', 'en'))
+    with pytest.raises(ValueError, match='Use a language code'):
+        adapter.plan_for_studio(arguments, max_bytes=2 * MIB)
+    assert engine.reads == 0 and not list(output.iterdir())
+
+
+def test_invalid_unused_role_default_does_not_override_valid_line(tmp_path, monkeypatch):
+    adapter, engine, output = setup(tmp_path, monkeypatch, ('uk',))
+    args = args_for('[role Actor voice=fixture:voice language=uk-]\n[language uk]\nActor: Текст.')
+    assert adapter.review_audio_choices(args, max_bytes=2 * MIB, render=True) == args
+    assert engine.reads == 1 and not list(output.iterdir())
