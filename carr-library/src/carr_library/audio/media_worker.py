@@ -286,6 +286,7 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
     the mandatory leading ds64 chunk when present.
     """
     rf64_size = None
+    aiff_pcm_bytes = None
     if container == 'wav' and head[8:12] == b'WAVE':
         if head[:4] not in (b'RIFF', b'RIFX', b'RF64', b'BW64'):
             return
@@ -305,6 +306,17 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
         if len(chunk) != 8:
             return  # The retained reader separately validates identity.
         size = int.from_bytes(chunk[4:8], endian)
+        if (container == 'aiff' and chunk[:4] == b'COMM'
+                and size >= (22 if head[8:12] == b'AIFC' else 18)
+                and size <= total - offset - 8):
+            common = stream.read(22 if head[8:12] == b'AIFC' else 18)
+            if (len(common) >= 18 and (head[8:12] == b'AIFF'
+                    or common[18:22] in (b'NONE', b'sowt'))):
+                channels = int.from_bytes(common[:2], 'big')
+                frames = int.from_bytes(common[2:6], 'big')
+                bits = int.from_bytes(common[6:8], 'big')
+                if channels and frames and 1 <= bits <= 32:
+                    aiff_pcm_bytes = channels * frames * ((bits + 7) // 8)
         if chunk[:4] == audio_id:
             if size == 0xffffffff and rf64_size is not None:
                 size = rf64_size
@@ -313,6 +325,11 @@ def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
                 unknown = (0, 0xffffffff)
             if size not in unknown and size > total - offset - 8:
                 raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
+            if aiff_pcm_bytes is not None and size not in unknown:
+                sound_header = stream.read(8) if size >= 8 else b''
+                if (len(sound_header) != 8 or
+                        aiff_pcm_bytes > size - 8 - int.from_bytes(sound_header[:4], 'big')):
+                    raise AudioError('Local audio worker failed: AIFF PCM payload is shorter than its declared frame count.')
             return
         if size == 0xffffffff:
             return  # No trustworthy next offset for an unresolved chunk.
