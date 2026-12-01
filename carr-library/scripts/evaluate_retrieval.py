@@ -13,7 +13,9 @@ Only aggregate metrics and ordinal case evidence are printed, not source/query t
 Precision@k uses k as denominator, with missing ranks treated as misses.
 Binary nDCG@k uses all gold-relevant editions for the ideal ranking.
 Positive metrics exclude negative queries; source verification is counted separately.
-No downloads, no engine substitution, no model tuning, no release verdict.
+No downloads, no engine substitution, no production model tuning, no release verdict.
+An explicit --minimum-similarity is a diagnostic override only; keep calibration
+separate from held-out qualification and do not infer a production default.
 The explicit thematic-only mode requires no model and never reports semantic
 execution or qualification. Combined source_checks remains NOT_RUN;
 executed_source_checks reports only the requested/executed modes.
@@ -142,10 +144,14 @@ def source_summary(rows):
             'cases_with_hits': sum(r['source_verified_hits'] > 0 for r in rows)}
 
 
-def evaluate(raw, model_dir, k, *, thematic_only=False):
+def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
+    if minimum_similarity is not None and (thematic_only
+            or type(minimum_similarity) not in (int, float)
+            or not math.isfinite(minimum_similarity) or not 0 <= minimum_similarity <= 1):
+        raise ValueError('Diagnostic minimum similarity requires a model and a finite number from 0 to 1.')
     docs, queries = load_gold(raw)
     from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
@@ -172,7 +178,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False):
         load_ms = None
         if not thematic_only:
             started = perf_counter()
-            ranker = semantic.OfflineSemanticRanker(model_dir)
+            ranker = (semantic.OfflineSemanticRanker(model_dir) if minimum_similarity is None
+                      else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
             load_ms = (perf_counter() - started) * 1000
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
@@ -229,7 +236,9 @@ def evaluate(raw, model_dir, k, *, thematic_only=False):
             'host_profile': {'os': platform.system(), 'machine': platform.machine(),
                              'logical_cpus': os.cpu_count()},
             'runtime_profile': {'requested_provider': None if thematic_only else 'CPUExecutionProvider',
-                                'gpu_qualification': 'NOT_RUN', 'threads': None if thematic_only else 2},
+                                'gpu_qualification': 'NOT_RUN', 'threads': None if thematic_only else 2,
+                                'minimum_similarity': None if ranker is None else ranker.minimum_similarity,
+                                'diagnostic_threshold_override': minimum_similarity is not None},
             'source_checks': 'NOT_RUN' if thematic_only else source_status,
             'executed_source_checks': source_status, 'source_evidence': source_evidence,
             'python_socket_policy': 'BLOCKED', 'native_egress': 'NOT_MEASURED',
@@ -249,10 +258,16 @@ def main():
     mode.add_argument('--model-dir', type=Path)
     mode.add_argument('--thematic-only', action='store_true')
     parser.add_argument('--k', type=int, default=5, choices=range(1, 21))
+    parser.add_argument('--minimum-similarity', type=float,
+                        help='Diagnostic model threshold only; never changes the application default')
     args = parser.parse_args()
+    if args.minimum_similarity is not None and (args.thematic_only
+            or not math.isfinite(args.minimum_similarity) or not 0 <= args.minimum_similarity <= 1):
+        parser.error('--minimum-similarity requires --model-dir and a finite number from 0 to 1')
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
-    print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only),
+    print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
+                              minimum_similarity=args.minimum_similarity),
                      ensure_ascii=False, allow_nan=False))
 
 

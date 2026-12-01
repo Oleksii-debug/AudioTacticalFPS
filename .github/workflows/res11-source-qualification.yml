@@ -1,8 +1,8 @@
-name: RES-11 isolated source qualification
+name: RES-11 calibration and source qualification
 
 on:
   push:
-    branches: [resonance/res11-source-requalification-72e6a5c]
+    branches: [resonance/res11-threshold-diagnostic-72e6a5c]
   workflow_dispatch:
 
 permissions:
@@ -97,7 +97,7 @@ jobs:
           "CARR_SOURCE_MODEL=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Evaluate actual source app with explicit Python program egress blocks
         if: always() && steps.dependencies.outcome == 'success'
-        timeout-minutes: 20
+        timeout-minutes: 30
         env:
           MODEL_ACQUISITION: ${{ steps.acquire.outcome }}
         run: |
@@ -130,6 +130,15 @@ jobs:
                 & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture "tests/search/fixtures/$fixture.json" --model-dir $env:CARR_SOURCE_MODEL --k 5 | Tee-Object "res11-source-results/$fixture-model.json"
                 if ($LASTEXITCODE -ne 0) { $failures += $fixture }
               }
+              $diagnostic = & $env:CARR_SOURCE_PYTHON -B scripts/calibrate_retrieval.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --holdout tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5
+              if ($LASTEXITCODE -ne 0) {
+                $failures += 'threshold diagnostic'
+              } else {
+                $diagnostic | Set-Content -Encoding utf8 res11-source-results/threshold-diagnostic.json
+                $result = Get-Content -Raw res11-source-results/threshold-diagnostic.json | ConvertFrom-Json
+                if ($result.schema -ne 'carr-retrieval-threshold-diagnostic/1' -or $result.production_change -ne $false -or $result.calibration.Count -ne 9 -or $result.selection_scope -ne 'CALIBRATION_ONLY') { throw 'Invalid diagnostic receipt' }
+                Write-Host ('Diagnostic threshold: ' + $result.selected_threshold + '; held-out recall/MRR retained: ' + $result.holdout.retains_quality)
+              }
             } else {
               @{status='NOT_RUN'; reason='Approved model acquisition failed or was unavailable'} | ConvertTo-Json | Set-Content res11-source-results/semantic-status.json
             }
@@ -157,7 +166,8 @@ jobs:
             'tests/search/test_retrieval_evaluation.py',
             'tests/search/test_res11_model_free_evaluation.py',
             'tests/search/test_res11_semantic_admission.py',
-            'tests/search/test_res11_semantic_snapshot_bounds.py'
+            'tests/search/test_res11_semantic_snapshot_bounds.py',
+            'tests/search/test_res11_threshold_selection.py'
           )
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

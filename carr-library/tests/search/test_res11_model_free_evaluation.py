@@ -76,6 +76,8 @@ def test_model_free_executes_only_thematic(app_adapter):
     assert result['model'] is result['model_identity'] is result['model_load_ms'] is None
     assert result['versions'] == {}
     assert result['runtime_profile']['requested_provider'] is None
+    assert result['runtime_profile']['minimum_similarity'] is None
+    assert result['runtime_profile']['diagnostic_threshold_override'] is False
     assert result['source_checks'] == 'NOT_RUN'
     assert result['executed_source_checks'] == 'PASS'
     assert result['source_evidence']['semantic']['status'] == 'NOT_RUN'
@@ -132,7 +134,8 @@ def test_cli_rejects_missing_or_ambiguous_mode(monkeypatch, args):
     assert exc.value.code == 2
 
 
-def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_recheck(app_adapter, monkeypatch, tmp_path):
+@pytest.mark.parametrize('threshold', [None, .4])
+def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_recheck(app_adapter, monkeypatch, tmp_path, threshold):
     """Protocol test only: the controlled ranker is not MiniLM inference."""
     from carr_library import search as search_package
     application, calls = app_adapter
@@ -150,8 +153,9 @@ def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_rechec
     observed = []
 
     class Ranker:
-        def __init__(self, path):
-            observed.append(('load', path))
+        def __init__(self, path, *, minimum_similarity=.25):
+            observed.append(('load', path, minimum_similarity))
+            self.minimum_similarity = minimum_similarity
             self.cache_statistics = {'test': 1}
         def rank(self, query, candidates):
             observed.append(('rank', query))
@@ -175,8 +179,11 @@ def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_rechec
             return super().search(workspace, query, mode='thematic', limit=limit, on_status=on_status)
 
     application.LibraryApp = TwoModeApp
-    result = evaluation.evaluate(gold(), 'controlled-model', 5)
-    assert observed == [('load', 'controlled-model'), ('rank', 'water'), ('rank', 'море'),
+    result = evaluation.evaluate(gold(), 'controlled-model', 5, minimum_similarity=threshold)
+    expected = .25 if threshold is None else threshold
+    assert result['runtime_profile']['minimum_similarity'] == expected
+    assert result['runtime_profile']['diagnostic_threshold_override'] is (threshold is not None)
+    assert observed == [('load', 'controlled-model', expected), ('rank', 'water'), ('rank', 'море'),
                         ('verify', 'controlled-model')]
     assert result['executed_modes'] == ['thematic', 'semantic']
     assert result['semantic_status'] == 'EXECUTED'
@@ -184,3 +191,25 @@ def test_original_two_mode_route_still_requires_real_rank_call_and_bundle_rechec
     assert result['model_identity'] == 'controlled-identity'
     assert result['modes']['semantic']['cases'][0]['cache'] == {'test': 1}
     assert calls == ['water', 'water', 'море', 'море']
+
+
+@pytest.mark.parametrize('threshold', [True, False, '0.4', -0.01, 1.01, float('nan'), float('inf')],
+                         ids=['true', 'false', 'string', 'negative', 'above-one', 'nan', 'inf'])
+def test_invalid_diagnostic_threshold_rejected_before_model(threshold):
+    with pytest.raises(ValueError, match='Diagnostic minimum similarity'):
+        evaluation.evaluate(b'', 'unused', 5, minimum_similarity=threshold)
+
+
+def test_model_free_rejects_diagnostic_threshold():
+    with pytest.raises(ValueError, match='Diagnostic minimum similarity'):
+        evaluation.evaluate(b'', None, 5, thematic_only=True, minimum_similarity=.4)
+
+
+@pytest.mark.parametrize('args', [['--thematic-only', '--minimum-similarity', '.4'],
+                                  ['--model-dir', 'unused', '--minimum-similarity', 'nan'],
+                                  ['--model-dir', 'unused', '--minimum-similarity', '1.1']])
+def test_cli_rejects_invalid_diagnostic_threshold(monkeypatch, args):
+    monkeypatch.setattr(sys, 'argv', [str(SCRIPT), '--fixture', 'unused', *args])
+    with pytest.raises(SystemExit) as exc:
+        evaluation.main()
+    assert exc.value.code == 2
