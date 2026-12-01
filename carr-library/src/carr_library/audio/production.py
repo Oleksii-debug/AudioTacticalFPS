@@ -14,6 +14,8 @@ import time
 import uuid
 
 from . import ffmpeg as audio
+from .export_measurement import (ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches,
+                                 measure_encoded_output)
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
@@ -569,6 +571,10 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if 'subtitles.srt' not in names:
             return None
+        if result['output_name'] != 'master.wav' and (
+                result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
+                    result.get('encoded_measurements'), result['output_name'], result['files'])):
+            return None
         return result
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
         return None
@@ -740,6 +746,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    # Version only the completed encoded export, not the reusable audio chunks.
+    if plan.output_format != 'wav':
+        run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1221,25 +1230,37 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
             _write_text_new(staged_output / 'chapters.ffmeta', '\n'.join(metadata) + '\n')
             output_name = 'master.wav'
+            encoded_measurements = None
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
                 audio.transcode(master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
                                 metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled)
+                on_status('Measuring the decoded listening copy.')
+                encoded_measurements = measure_encoded_output(staged_output / output_name,
+                    format=plan.output_format, ffmpeg=ffmpeg, cancelled=cancelled)
+                if encoded_measurements['true_peak_over_full_scale']:
+                    on_status('The encoded listening copy has a true peak above 0 dBTP.')
             files = [{'name': path.name, 'size': regular_file(path).st_size,
                       'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
+            if encoded_measurements is not None and not encoded_measurement_matches(
+                    encoded_measurements, output_name, files):
+                raise RuntimeError('The encoded output changed after its loudness measurement.')
             result = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
                       'input_kind': plan.input_kind,
                       'source_sha256': plan.source_sha256, 'plan_sha256': digest(plan.to_dict()),
                       'output_name': output_name,
                       'duration_seconds': position / plan.sample_rate, 'sample_rate': plan.sample_rate,
                       'frames': position, 'chapters': chapters, 'stem_names': stem_names, 'stem_labels': stem_labels,
-                      'measurements': measurements, 'files': files, 'engines': identities, 'processor': processor,
+                      'measurements': measurements, 'measurement_artifact': 'master.wav',
+                      'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
                       'limitations': ['Guided script parser; arbitrary natural-language planning is not enabled.',
                           'Line timing is measured; word alignment is unavailable.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            if encoded_measurements is not None:
+                result['encoded_measurements'] = encoded_measurements
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:
