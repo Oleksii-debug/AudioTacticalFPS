@@ -387,12 +387,34 @@ class TranscriptionService:
                                 raise InterruptedError('The supplied transcription worker acknowledged the requested stop.')
                         if exit_code != 0:
                             raise RuntimeError('The supplied transcription worker failed with exit code ' + str(exit_code) + '.')
+                        def finalizing_cancelled():
+                            requested = cancelled()
+                            if type(requested) is not bool:
+                                raise ValueError('The transcription cancellation state must be boolean.')
+                            if requested:
+                                return True
+                            marker = job / 'stop.flag'
+                            if os.path.lexists(marker):
+                                if regular(marker).st_size != 0:
+                                    raise ValueError('The transcription stop control is invalid.')
+                                return True
+                            return False
+
+                        # The child has exited, but the operation has not committed.
+                        # Do not certify a changed runtime or model from an unchanged
+                        # manifest alone. Reuse its exact complete inventory checker.
+                        check_cancelled(finalizing_cancelled)
+                        runtime.manifest.verify(cancelled=finalizing_cancelled,
+                                                require_complete=True, require_unlinked=True)
+                        check_cancelled(finalizing_cancelled)
                         status, _ = _read_json_snapshot(job / 'job_status.json', max_bytes=1024 * 1024)
                         verified = verify_completion(job, config, status, expected_config_sha256=config_sha,
                                                      expected_runtime_sha256=runtime.manifest.manifest_sha256,
-                                                     expected_model_sha256=runtime.model_sha256, cancelled=cancelled)
-                        if read_definition(job, cancelled=cancelled) != definition:
+                                                     expected_model_sha256=runtime.model_sha256,
+                                                     cancelled=finalizing_cancelled)
+                        if read_definition(job, cancelled=finalizing_cancelled) != definition:
                             raise ValueError('The transcription job changed during execution.')
+                        check_cancelled(finalizing_cancelled)
                         self._state(job, 'complete', run_id)
                         return verified
                     except BaseException as error:
