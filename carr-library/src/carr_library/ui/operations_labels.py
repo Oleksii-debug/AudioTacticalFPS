@@ -53,6 +53,10 @@ def task_text(language, text):
         return text
     if text in _UK:
         return _UK[text]
+    # Reuse the same captions for the main frame's canonical job titles.
+    if text in ('Loading tasks and allowances', 'Saving local resource allowances',
+                'Requesting pause', 'Requesting cancel'):
+        return _UK[text + '…'][:-1]
     match = _COUNTS.fullmatch(text)
     if match:
         saved, operations, reservations = match.groups()
