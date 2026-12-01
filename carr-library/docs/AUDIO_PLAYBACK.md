@@ -34,8 +34,11 @@ position accuracy and an error message. It is JSON serializable through
 `play` validates the local file then starts one worker. Pause, resume and seek
 are bounded queue commands and are reflected asynchronously in status. Seek
 preserves the paused/playing choice, rounds to a sample frame and can address
-RF64 offsets using Python's 64-bit file seek. Seeking to the end completes
-playback. `stop(timeout=3)` requests cancellation, waits a bounded time for
+RF64 offsets using Python's 64-bit file seek. A paused seek or paused range
+restart at the endpoint waits for explicit resume before completing playback.
+`play(..., start_paused=True)` primes the native buffers without starting
+output; changing a paused A–B range or seeking never resumes output implicitly.
+`stop(timeout=3)` requests cancellation, waits a bounded time for
 cleanup and resets the visible position to zero. `close` stops the worker and
 prevents restarting that controller. A driver that does not return control is
 reported; a second worker is not started over it.
