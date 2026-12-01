@@ -434,6 +434,13 @@ def _reviewed_text(value, label, maximum=4000):
     return value
 
 
+def _validate_fluidsynth_cli_config_version(version):
+    # Since 2.5, FluidSynth loads system/user configs even with explicit -f.
+    # Do not silently admit that unqualified CLI configuration stack.
+    if int(version.split('.')[1]) >= 5:
+        raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
+
+
 def _music_profile(manifest, engine):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
@@ -450,6 +457,7 @@ def _music_profile(manifest, engine):
         _reviewed_text(options.get('output_rights_notice'), 'SoundFont output rights and attribution')
         backend = options.get('backend', 'cli')
         if backend == 'cli':
+            _validate_fluidsynth_cli_config_version(version)
             _binary(manifest.asset(options.get('executable')))
         elif backend == 'library':
             manifest.asset(options.get('library'))
@@ -637,11 +645,14 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
         check = lambda: _stage_budget(stage, cancelled)
         soundfont = manifest.asset(options['soundfont'])
         if options.get('backend', 'cli') == 'cli':
+            _validate_fluidsynth_cli_config_version(options['runtime_version'])
+            config = stage / 'fluidsynth.cfg'
+            config.touch(exist_ok=False)
             executable = _binary(manifest.asset(options['executable']))
             report = _run([executable, '--version'], timeout=15, cancelled=check,
                           env=offline_environment()).decode('utf-8', 'replace')
             _validate_fluidsynth_cli_version(report, options['runtime_version'])
-            _run([executable, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
+            _run([executable, '-f', config, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
                   '-o', 'synth.cpu-cores=1', '-r', str(sample_rate), '-F', raw,
                   '-T', 'wav', '-O', 's16', soundfont, midi],
                  timeout=options.get('timeout_seconds', 3600), cancelled=check,
@@ -913,6 +924,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
         settings['musicgen_receipt_revision'] = 2
+    # A legacy CLI checkpoint may contain audio affected by an ambient config.
+    # Keep it intact, but never mix it with explicitly isolated new chunks.
+    if engine == 'fluidsynth' and model.settings.get('backend', 'cli') == 'cli':
+        settings['fluidsynth_cli_config_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
