@@ -1,0 +1,62 @@
+name: RES05 native CLI source qualification
+on:
+  pull_request:
+    branches:
+      - resonance/res05-832-fluid-cli-geometry-ab3e09a
+permissions:
+  contents: read
+jobs:
+  native-cli:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 20
+    steps:
+      - name: Provision distribution test dependencies only
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3 python3-venv ffmpeg fluidsynth libfluidsynth3 timgm6mb-soundfont libseccomp2 time
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Record exact candidate and reviewed local asset identity
+        shell: bash
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          mkdir -p res05-cli-results
+          git rev-parse HEAD HEAD:carr-library | tee res05-cli-results/tree.txt
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse e13d077705cd4ea5fd11dd2165c433e653055195:carr-library)"
+          dpkg-query -W ffmpeg fluidsynth libfluidsynth3 timgm6mb-soundfont libseccomp2 | tee res05-cli-results/packages.txt
+          fluidsynth --version 2>&1 | tee res05-cli-results/runtime.txt
+          ffmpeg -version | tee -a res05-cli-results/runtime.txt
+          sha256sum /usr/bin/fluidsynth /usr/bin/ffmpeg /usr/share/sounds/sf2/TimGM6mb.sf2 /usr/share/doc/timgm6mb-soundfont/copyright /usr/share/doc/fluidsynth/copyright | tee res05-cli-results/hashes.txt
+          test "$(sha256sum /usr/share/sounds/sf2/TimGM6mb.sf2 | cut -d' ' -f1)" = c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854
+          ldd /usr/bin/fluidsynth > res05-cli-results/runtime-dependencies.txt
+          cp /usr/share/doc/timgm6mb-soundfont/copyright res05-cli-results/soundfont-license.txt
+          cp /usr/share/doc/fluidsynth/copyright res05-cli-results/runtime-license.txt
+          python3 -m venv /tmp/res05-venv
+          python3 - <<'PY'
+          from pathlib import Path
+          import tomllib
+          p=tomllib.loads(Path('pyproject.toml').read_text())['project']
+          req=p['dependencies']+p['optional-dependencies']['test']
+          Path('res05-cli-results/requirements.txt').write_text('\n'.join(dict.fromkeys(req))+'\n')
+          PY
+          /tmp/res05-venv/bin/python -m pip install -r res05-cli-results/requirements.txt
+          /tmp/res05-venv/bin/python -m pip check
+          /tmp/res05-venv/bin/python -m pip list --format=json > res05-cli-results/python-packages.json
+      - name: Run existing kernel verifier, real CLI and regression suites
+        shell: bash
+        working-directory: carr-library
+        env:
+          RES05_REQUIRE_CLI: '1'
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v /tmp/res05-venv/bin/python scripts/verify_offline.py -s --import-mode=importlib tests/audio/test_res05_native_fluidsynth_cli.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_music_adapters.py tests/audio/test_res05_musicgen_context.py 2>&1 | tee res05-cli-results/native-offline.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res05-cli-source-evidence
+          path: carr-library/res05-cli-results/
