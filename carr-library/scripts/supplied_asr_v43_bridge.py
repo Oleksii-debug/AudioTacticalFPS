@@ -241,7 +241,11 @@ def checked_output_bytes(path, expected_sha256):
 
 
 def selected_outputs(worker, supplied, items, settings, groups, job):
-    selected, texts = {}, []
+    selected = {}
+    grouped = {name: _GroupedTextExpectation() for name in groups} if (
+        settings['output_txt'] and settings['output_mode'] == 'one_per_folder') else {}
+    whole = _GroupedTextExpectation() if (
+        settings['output_txt'] and settings['output_mode'] == 'one_whole_job') else None
     for index, item in enumerate(items):
         ensure_active(job)
         path = worker.meta_path(item)
@@ -255,7 +259,10 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
             raise ValueError('The supplied transcript does not match its original input and selected settings.')
         segments = verified_segments(meta, settings, check_active=lambda: ensure_active(job))
         text = supplied['normalize_text'](meta['text'])
-        texts.append(text)
+        if whole is not None:
+            whole.add(text, item, settings, whole=True)
+        elif grouped:
+            grouped[item['group']].add(text, item, settings, whole=False)
         base = worker.output_base(item)
         for format in FORMATS:
             if settings['output_' + format] and (format != 'txt' or settings['output_mode'] == 'separate'):
@@ -279,11 +286,11 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
     if settings['output_txt'] and settings['output_mode'] == 'one_per_folder':
         for name, indices in groups.items():
             target = worker.results_dir / (name + '.txt')
-            checksum = verify_group_text(target, indices, items, texts, settings, whole=False)
+            checksum = grouped[name].verify(target, job)
             selected[target] = (indices, checksum)
     if settings['output_txt'] and settings['output_mode'] == 'one_whole_job':
         target, indices = worker.results_dir / 'ALL_TRANSCRIPTS.txt', list(range(len(items)))
-        checksum = verify_group_text(target, indices, items, texts, settings, whole=True)
+        checksum = whole.verify(target, job)
         selected[target] = (indices, checksum)
     return selected
 
@@ -292,27 +299,58 @@ def decode_text(data):
     return data.decode('utf-8').replace('\r\n', '\n')
 
 
-def verify_group_text(path, indices, items, texts, settings, *, whole):
-    parts = []
-    for index in indices:
-        text = texts[index]
+class _GroupedTextExpectation:
+    """Hash the old join/strip contract without retaining all source texts."""
+
+    def __init__(self):
+        self._running = sha256()
+        self._trimmed = self._running.copy()
+        self._size = self._trimmed_size = 0
+        self._has_parts = False
+
+    def add(self, text, item, settings, *, whole):
         if not text:
-            continue
-        item = items[index]
+            return
         if settings['include_headers']:
             title = (item['group'] + ' / ' if whole else '') + item['relative']
             text = '### ' + title + '\n' + text
-        parts.append(text)
-    data = bounded_bytes(path, MAX_RESULT_BYTES)
-    if decode_text(data) != '\n\n'.join(parts).strip() + ('\n' if parts else ''):
-        raise ValueError('The grouped transcript differs from its checked inputs.')
-    return sha256(data).hexdigest()
+        chunk = ('\n\n' if self._has_parts else '') + text
+        self._has_parts = True
+        if not self._trimmed_size:
+            chunk = chunk.lstrip()
+        head = chunk.rstrip()
+        if head:
+            data = head.encode('utf-8')
+            self._size += len(data)
+            if self._size + 1 > MAX_RESULT_BYTES:
+                raise ValueError('A grouped transcription exceeds its byte allowance.')
+            self._running.update(data)
+            self._trimmed = self._running.copy()
+            self._trimmed_size = self._size
+        # Preserve internal whitespace if another nonblank part follows, but
+        # exclude it from the final digest if it remains trailing whitespace.
+        tail = chunk[len(head):].encode('utf-8')
+        self._running.update(tail)
+        self._size += len(tail)
+
+    def verify(self, path, job):
+        ensure_active(job)
+        expected = self._trimmed.copy()
+        if self._has_parts:
+            expected.update(b'\n')
+        data = bounded_bytes(path, MAX_RESULT_BYTES)
+        actual = data.decode('utf-8').replace('\r\n', '\n').encode('utf-8')
+        if (len(actual) != self._trimmed_size + int(self._has_parts)
+                or sha256(actual).digest() != expected.digest()):
+            raise ValueError('The grouped transcript differs from its checked inputs.')
+        ensure_active(job)
+        return sha256(data).hexdigest()
 
 
 def run(job):
     config_path = job / 'job_config.json'
     raw = bounded_bytes(config_path, MAX_RESULT_BYTES)
-    config = json.loads(raw)
+    config = strict_worker_json(raw)
     run_id = config['run_id']
     if not re.fullmatch('[0-9a-f]{32}', run_id):
         raise ValueError('The transcription run ID is invalid.')
@@ -329,7 +367,7 @@ def run(job):
     manifest_bytes = bounded_bytes(Path(config['runtime_manifest']), 16 * 1024**2)
     if sha256(manifest_bytes).hexdigest() != config['runtime_manifest_sha256']:
         raise ValueError('The reviewed transcription runtime changed.')
-    manifest = json.loads(manifest_bytes)
+    manifest = strict_worker_json(manifest_bytes)
     prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
     model_files = {name[len(prefix):]: value for name, value in manifest['files'].items() if name.startswith(prefix)}
     model_digest = sha256(canonical(model_files)).hexdigest()
@@ -361,15 +399,20 @@ def run(job):
         worker.status = status
         worker.run()
         ensure_active(job)
-        final = json.loads(bounded_bytes(worker.status_file, 1024**2))
-        if (final.get('state') != 'завершено' or final.get('done') != len(items)
-                or final.get('total') != len(items) or final.get('failed') != 0 or final.get('active_count') != 0):
+        final = strict_worker_json(bounded_bytes(worker.status_file, 1024**2))
+        counts = {'done': len(items), 'total': len(items), 'failed': 0, 'active_count': 0}
+        if (final.get('state') != 'завершено'
+                or any(type(final.get(name)) is not int or final[name] != value
+                       for name, value in counts.items())):
             raise RuntimeError('The supplied worker did not complete every requested input.')
         selected = selected_outputs(worker, supplied, items, settings, groups, job)
         for row in inputs:
             verify_input(row, job)
         if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
             raise ValueError('The transcription selection changed during the current run.')
+        if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
+            raise ValueError('The reviewed transcription runtime changed during the current run.')
+        ensure_active(job)
 
         published = result_root / run_id
         published.mkdir(mode=0o700)
@@ -391,6 +434,9 @@ def run(job):
             inputs=[dict(row, effective_settings=settings, model_sha256=model_digest,
                          runtime_sha256=config['runtime_manifest_sha256']) for row in inputs],
             outputs=records)
+        ensure_active(job)
+        if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
+            raise ValueError('The reviewed transcription runtime changed before completion publication.')
         ensure_active(job)
         checksum = publish_json(job / 'logs/completion-v1.json', {
             'schema': PROTOCOL, 'payload': payload, 'sha256': sha256(canonical(payload)).hexdigest()})
