@@ -29,7 +29,9 @@ def test_actual_local_audio_is_literal_and_resumes_only_verified_artifacts(tmp_p
     scope = Scope(output_root=output, max_bytes=64 * 1024 ** 2)
     plan = producer.plan(args, max_bytes=scope.max_bytes)
     assert plan.input_kind == 'narration' and plan.original_script == source
-    identity = service.submit(Plan(scope, (Step('audio.produce', args),)))
+    reviewed = service.review(Plan(scope, (Step('audio.produce', args),)))
+    assert reviewed.steps[0].arguments['language'] == plan.roles[0].language
+    identity = service.submit(reviewed)
     report = service.run(identity)
     assert report.status == 'complete', report
     result = report.results[0]
@@ -39,13 +41,22 @@ def test_actual_local_audio_is_literal_and_resumes_only_verified_artifacts(tmp_p
     monkeypatch.setattr(registry, 'synthesize', lambda *a, **k: pytest.fail('Completed speech was repeated.'))
     assert service.resume(identity).status == 'complete'
     master = Path(result['output'])
+    original_master = master.read_bytes()
     with master.open('r+b') as stream:
         stream.seek(-2, 2)
         before = stream.read(2)
         stream.seek(-2, 2)
         stream.write(bytes((before[0] ^ 1, before[1])))
+    damaged = master.read_bytes()
     failed = service.resume(identity)
-    assert failed.status == 'failed' and failed.completed == 0
+    assert failed.status == 'attention' and failed.completed == 1
+    assert failed.results[0] == result
+    assert 'receipt is retained' in failed.message
+    assert service.resume(identity).status == 'attention'
+    assert master.read_bytes() == damaged
+    master.write_bytes(original_master)
+    assert service.resume(identity).status == 'complete'
+    assert master.read_bytes() == original_master
 
 
 def test_script_interpretation_requires_explicit_json_mode_or_typed_project(tmp_path):
@@ -80,14 +91,22 @@ def test_full_backup_resume_checks_database_and_all_sidecar_bytes(tmp_path):
     assert receipt['files'] >= 2 and receipt['total_bytes'] > 1000
     assert service.resume(identity).status == 'complete'
     database = output / 'complete' / 'library.sqlite'
+    original_database = database.read_bytes()
     with database.open('r+b') as stream:
         stream.seek(-1, 2)
         byte = stream.read(1)
         stream.seek(-1, 2)
         stream.write(bytes([byte[0] ^ 1]))
+    damaged = database.read_bytes()
     rejected = service.resume(identity)
-    assert rejected.status == 'failed' and rejected.completed == 0
+    assert rejected.status == 'attention' and rejected.completed == 1
+    assert rejected.results[0] == report.results[0]
     assert 'completed backup changed' in rejected.message
+    assert 'receipt is retained' in rejected.message
+    assert service.resume(identity).status == 'attention'
+    assert database.read_bytes() == damaged
+    database.write_bytes(original_database)
+    assert service.resume(identity).status == 'complete'
 
 
 def test_backup_over_budget_does_not_publish_destination(tmp_path):

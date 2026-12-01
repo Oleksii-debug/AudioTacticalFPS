@@ -24,13 +24,19 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITE_TIMEOUT_SECONDS = 600
 # Explicitly reviewed synthetic TCP fixtures; do not authorize a directory or arbitrary host.
 LOOPBACK_SUITES = frozenset((
-    'tests/loopback/test_local_planning.py',
-    'tests/loopback/test_translation_local_adapter.py',
+    'tests/assistant/test_res06_durable_review_handoff.py',
+    'tests/assistant/test_res06_local_budget_review_handoff.py',
+    'tests/assistant/test_res06_local_wire_budget.py',
+    'tests/assistant/test_res06_music_profile_admission.py',
     'tests/assistant/test_res06_proposal_authority.py',
     'tests/assistant/test_res06_real_loopback_review.py',
+    'tests/assistant/test_res06_real_studio_production.py',
     'tests/assistant/test_res06_review_voice_loopback.py',
+    'tests/assistant/test_res06_script_disk_budget.py',
     'tests/assistant/test_res09_gateway_loopback.py',
     'tests/assistant/test_res09_runtime_probe_wire.py',
+    'tests/loopback/test_local_planning.py',
+    'tests/loopback/test_translation_local_adapter.py',
 ))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
 # per stream. Overshoot between polls is refused, never accepted as a pass.
