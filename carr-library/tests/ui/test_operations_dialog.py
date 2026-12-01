@@ -266,9 +266,11 @@ def _native_selection_methods():
     from dataclasses import asdict
     from types import SimpleNamespace
     import json
-    from carr_library.ui.operations_labels import task_text, operation_row
+    from carr_library.ui.operations_labels import (task_text, operation_row,
+                                                   operation_details, resource_details)
     namespace = {'asdict': asdict, 'json': json, 'wx': SimpleNamespace(NOT_FOUND=-1),
-                 'task_text': task_text, 'operation_row': operation_row}
+                 'task_text': task_text, 'operation_row': operation_row,
+                 'operation_details': operation_details, 'resource_details': resource_details}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[result], type_ignores=[])),
                  str(source), 'exec'), namespace)
     return namespace['NativePolicy']
