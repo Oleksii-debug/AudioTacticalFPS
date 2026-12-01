@@ -20,7 +20,7 @@ from ..native_file_metadata import stream_change_time
 from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
-                   publish_noreplace, _sync_directory)
+                   publish_noreplace, _sync_directory, verified_reader)
 from .studio_document import document_output_settings
 
 
@@ -393,7 +393,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
             check_cancelled(cancelled)
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
                 raise ValueError('The snapshot destination folder changed.')
-            publish_noreplace(stage, target)
+            publish_noreplace(stage, target, cancelled=cancelled)
             return {'snapshot': str(target), 'files': len(records), 'bytes': total,
                     'project_id': project['project_id'], 'limitations': manifest['limitations']}
         finally:
@@ -431,6 +431,9 @@ def _archive_manifest(archive, *, byte_budget, file_budget):
                 or not isinstance(record['sha256'], str) or not re.fullmatch(_HEX, record['sha256'])):
             raise ValueError('Invalid snapshot file record.')
         name = _member(record['path'])
+        if ((name.startswith('audio/cache/') and not value['include_cache'])
+                or (name.startswith('audio/renders/') and not value['include_audio'])):
+            raise ValueError('Snapshot contents contradict its inclusion flags.')
         if name.casefold() in folded:
             raise ValueError('Duplicate snapshot file record.')
         folded.add(name.casefold())
@@ -456,7 +459,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
     """
     _budget(byte_budget, file_budget)
     source, target = _local(snapshot), _local(destination)
-    _safe(source)
+    source_identity = file_identity(_safe(source))
     _safe(target.parent, directory=True)
     if target.exists() or target.is_symlink():
         raise FileExistsError('Restore requires a new destination folder.')
@@ -467,7 +470,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
     with tempfile.TemporaryDirectory(prefix='.audio-restore-', dir=target.parent) as temporary:
         stage = Path(temporary) / 'project'
         stage.mkdir(mode=0o700)
-        with zipfile.ZipFile(source, 'r') as archive:
+        with verified_reader(source, expected_identity=source_identity) as snapshot_stream, \
+                zipfile.ZipFile(snapshot_stream, 'r') as archive:
             manifest, records = _archive_manifest(archive, byte_budget=byte_budget, file_budget=file_budget)
             if shutil.disk_usage(target.parent).free < manifest['total_bytes'] + 1024 * 1024:
                 raise OSError('There is not enough free space to restore the project.')
@@ -544,7 +548,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         # The private temporary directory already contains the complete
         # project tree. Publish it in one no-replace move, avoiding an empty
         # destination left by a crash between reservation and publication.
-        publish_noreplace(Path(temporary), target)
+        publish_noreplace(Path(temporary), target, cancelled=cancelled)
     return {'directory': str(target / 'project'), 'project_file': str(target / 'project' / 'studio' / 'project.json'),
             'project_dir': str(output_root), 'files': len(records), 'bytes': manifest['total_bytes'],
             'recovery_relocated': recovery_relocated, 'limitations': manifest['limitations']}
