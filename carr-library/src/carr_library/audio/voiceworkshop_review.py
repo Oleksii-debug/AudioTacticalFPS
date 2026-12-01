@@ -1,4 +1,5 @@
 """Read-only preflight for a VoiceWorkshop corpus before local export and training."""
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
@@ -602,7 +603,17 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
     if inputs['reference'][2] == inputs['candidate'][2]:
         raise ValueError('Choose two different voice recordings for comparison.')
 
-    with tempfile.TemporaryDirectory(prefix='.voiceworkshop-measurement-', dir=destination.parent) as folder:
+    with tempfile.TemporaryDirectory(prefix='.voiceworkshop-measurement-', dir=destination.parent) as folder, ExitStack() as guard:
+        # Keep the existing immutable-payload readers active throughout the
+        # worker. Re-admit after acquiring them to close the initial hash gap.
+        for audio, seconds, checksum, transcript, text_sha in inputs.values():
+            if cancelled():
+                raise InterruptedError('VoiceWorkshop measurement cancelled.')
+            guard.enter_context(jobs.verified_reader(audio))
+            if transcript is not None:
+                guard.enter_context(jobs.verified_reader(transcript))
+            if _comparison_inputs(audio, transcript, cancelled) != (audio, seconds, checksum, transcript, text_sha):
+                raise ValueError('A VoiceWorkshop measurement differs from the selected source bytes.')
         root = Path(folder)
         request, exported = root / 'comparison-input.json', root / 'report'
         request.write_bytes(jobs._json_bytes([dict(label=label, audio_path=str(audio),
@@ -632,5 +643,7 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
                                    'reference_pause_median_s', 'candidate_pause_median_s'))
                 or _workshop_fingerprint(assets, _WORKSHOP_MEASUREMENT_FILES, cancelled) != fingerprints):
             raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
+        # Exit the reader fences before the irreversible publication.
+        guard.close()
         _publish_workshop_output(exported, destination, cancelled)
     return result
