@@ -745,7 +745,12 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     state_path = work / 'state.json'
     if state_path.exists():
         state = read_json(state_path, max_bytes=16 * 1024 * 1024)
-        if not isinstance(state, dict) or state.get('settings_sha256') != settings_hash or not isinstance(state.get('chunks'), dict):
+        if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
+                or state['schema_version'] != 1 or state.get('settings_sha256') != settings_hash
+                or not isinstance(state.get('settings'), dict)
+                or hashlib.sha256(json.dumps(state['settings'], sort_keys=True, separators=(',', ':'),
+                                              allow_nan=False).encode('utf-8')).hexdigest() != settings_hash
+                or not isinstance(state.get('chunks'), dict)):
             raise ValueError('Existing music checkpoints belong to another score; choose a new output file.')
     else:
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
