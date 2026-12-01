@@ -20,7 +20,7 @@ import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
 from io import BytesIO
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -358,16 +358,39 @@ MAX_WHEEL_NOTICE_TOTAL = 32 * 1024 * 1024
 MAX_WHEEL_NOTICE_RECORDS = 128
 
 
+def notice_text_candidate(text):
+    """Conservative text screening, not an assessment of license terms."""
+    if any((ord(char) < 32 or 127 <= ord(char) <= 159)
+           and char not in "\t\n\r\f" for char in text):
+        return False
+    return any(char.isalpha() for char in text)
+
+
 def _notice_source_is_pinned(source, commit):
     if (not isinstance(source, str) or not 0 < len(source) <= 2048
             or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == "\\" for c in source)):
         return False
     try:
         url = urlsplit(source)
-        return (url.scheme == "https" and bool(url.hostname)
-                and url.username is None and url.password is None
-                and url.port in (None, 443) and not url.query and not url.fragment
-                and commit in url.path.split("/"))
+        if (url.scheme != "https" or not url.hostname
+                or url.username is not None or url.password is not None
+                or url.port not in (None, 443) or url.query or url.fragment
+                or not url.path.startswith("/")):
+            return False
+        segments = url.path[1:].split("/")
+        if commit not in segments[:-1]:
+            return False
+        for segment in segments:
+            # Keep the literal revision from being removed or reinterpreted
+            # by path normalization or decoding. This is a lexical check only.
+            if not segment or re.search(r"%(?![0-9A-Fa-f]{2})", segment):
+                return False
+            decoded = unquote(segment, errors="strict")
+            if (decoded in (".", "..")
+                    or any(c in "/\\%?#" or ord(c) < 32 or 127 <= ord(c) <= 159
+                           for c in decoded)):
+                return False
+        return True
     except ValueError:
         return False
 
@@ -411,7 +434,7 @@ def copy_wheel_notices(notices_root, selected, staged):
             text = body.decode("utf-8-sig")
         except UnicodeDecodeError as exc:
             raise ValueError("wheel notice is not an ordinary UTF-8 text document") from exc
-        if not text.strip() or "\x00" in text:
+        if not notice_text_candidate(text):
             raise ValueError("wheel notice is blank or not an ordinary text document")
         snapshots.append((record, body))
     if snapshots:
