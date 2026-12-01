@@ -515,12 +515,37 @@ def load_plan(path):
     return ProductionPlan.from_dict(_read_json(path))
 
 
-def _timestamp(frames, rate, *, srt=False):
-    ms = round(frames * 1000 / rate)
+def _rounded_milliseconds(frames, rate):
+    whole, remainder = divmod(frames * 1000, rate)
+    # Exact integer round-to-nearest, ties-to-even (the previous round rule).
+    return whole + int(2 * remainder > rate or (2 * remainder == rate and whole % 2 == 1))
+
+
+def _timestamp_ms(ms, *, srt=False):
     hours, ms = divmod(ms, 3600000)
     minutes, ms = divmod(ms, 60000)
     seconds, ms = divmod(ms, 1000)
     return f'{hours:02}:{minutes:02}:{seconds:02}{"," if srt else "."}{ms:03}'
+
+
+def _timestamp(frames, rate, *, srt=False):
+    return _timestamp_ms(_rounded_milliseconds(frames, rate), srt=srt)
+
+
+def _srt_interval(start_frame, end_frame, rate):
+    """Keep every positive measured interval visible on the millisecond grid."""
+    if (type(start_frame) is not int or type(end_frame) is not int or type(rate) is not int
+            or rate <= 0 or start_frame < 0 or end_frame <= start_frame):
+        raise ValueError('Subtitle requires a positive measured frame interval and sample rate.')
+    start = _rounded_milliseconds(start_frame, rate)
+    end = _rounded_milliseconds(end_frame, rate)
+    if start == end:
+        # SRT cannot represent every PCM boundary. Only widen a collapsed cue,
+        # outward by less than one millisecond at either end. Adjacent very
+        # short cues can overlap; do not move the canonical frame timeline.
+        start = start_frame * 1000 // rate
+        end = (end_frame * 1000 + rate - 1) // rate
+    return f'{_timestamp_ms(start, srt=True)} --> {_timestamp_ms(end, srt=True)}'
 
 
 def _srt_payload(role, text):
@@ -534,7 +559,7 @@ def _srt_document(subtitles, rate, *, cancelled=lambda: False):
     srt = []
     for index, item in enumerate(subtitles, 1):
         check_cancelled(cancelled)
-        srt.extend([str(index), f"{_timestamp(item['start_frame'], rate, srt=True)} --> {_timestamp(item['end_frame'], rate, srt=True)}",
+        srt.extend([str(index), _srt_interval(item['start_frame'], item['end_frame'], rate),
                     _srt_payload(item['role'], item['text']), ''])
     check_cancelled(cancelled)
     return '\n'.join(srt)
@@ -548,6 +573,19 @@ def _subtitle_run_revision(plan, *, cancelled=lambda: False):
         for event in scene.events:
             check_cancelled(cancelled)
             if isinstance(event, Line) and _srt_payload(event.role, event.text) != event.role + ': ' + event.text:
+                return 1
+    check_cancelled(cancelled)
+    return None
+
+
+def _subtitle_timing_revision(plan, *, cancelled=lambda: False):
+    # Duration is not known before synthesis (and takes may be arbitrarily
+    # short). Invalidate only completed speech exports, not audio chunk keys.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line):
                 return 1
     check_cancelled(cancelled)
     return None
@@ -939,6 +977,20 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
 
+def _dry_music_stem(core, music, output, *, ffmpeg, gain, cancelled):
+    """Export the generated bed without speech placement or ducking."""
+    from .clip_audio import mix_tracks
+    return mix_tracks(core, (), output, ffmpeg=ffmpeg, music=music,
+                      music_gain=gain, duck=False, cancelled=cancelled)
+
+
+def _music_stem_cache_identity(plan):
+    """Do not reuse completed exports made with mono voice placement."""
+    if plan.export_stems and any(scene.music is not None for scene in plan.scenes):
+        return {'music_stem_revision': 1}
+    return {}
+
+
 def _auxiliary_stem_labels(role_names):
     """Allocate stable non-dialogue labels once for the complete programme."""
     used = set(role_names)
@@ -1079,11 +1131,17 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     # A completed master must not bypass a newer clip DSP recipe. Keep the
     # legacy identity of clip-free renders and leave historical outputs intact.
     if any(scene.clips for scene in plan.scenes):
-        from .clip_audio import CLIP_MIX_REVISION
+        from .clip_audio import CLIP_MIX_REVISION, positioned_music_mix_identity
         run_settings['clip_revision'] = CLIP_MIX_REVISION
+        run_settings.update(positioned_music_mix_identity(
+            any(scene.clips and scene.music is not None for scene in plan.scenes)))
+    run_settings.update(_music_stem_cache_identity(plan))
     subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
     if subtitle_revision is not None:
         run_settings['subtitle_revision'] = subtitle_revision
+    run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
+    if plan.master_mix != 0:
+        run_settings.update(audio.limiter_cache_identity(plan.master_effects))
     metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
     if metadata_revision is not None:
         run_settings['chapter_metadata_revision'] = metadata_revision
@@ -1091,6 +1149,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.output_format != 'wav':
         run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
         run_settings['encoded_peak_guard_revision'] = 1
+    subtitle_timing_revision = _subtitle_timing_revision(plan, cancelled=cancelled)
+    if subtitle_timing_revision is not None:
+        run_settings['subtitle_timing_revision'] = subtitle_timing_revision
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1235,6 +1296,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
                             take_settings.update(audio.loudness_cache_identity(effects))
+                            take_settings.update(audio.limiter_cache_identity(effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -1258,6 +1320,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
                             processing.update(audio.loudness_cache_identity(effects))
+                            processing.update(audio.limiter_cache_identity(effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -1427,18 +1490,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         estimate=scene_frames * 6 + 80, companions=companions)
                     music_companions.append((scene_index + 1, music_info))
                 if positioned:
-                    from .clip_audio import mix_tracks, CLIP_MIX_REVISION
+                    from .clip_audio import mix_tracks, CLIP_MIX_REVISION, positioned_music_mix_identity
                     mix_settings = {'kind': 'clip_scene_mix', 'voice_sha256': core_info['sha256'],
                         'clips': [{'sha256': info['sha256'], 'start_frame': window.start_frame,
                                    'track': clip.track} for clip, _, info, window in positioned],
                         'music_sha256': music_info['sha256'] if music_info else None,
                         'gain': scene.music.gain if scene.music else None, 'processor': processor,
                         'clip_revision': CLIP_MIX_REVISION, 'frames': scene_frames}
+                    mix_settings.update(positioned_music_mix_identity(music_file is not None))
                     mixed, mixed_info = cached(mix_settings,
                         lambda path: mix_tracks(core,
                             [(chunk, window.start_frame, clip.track) for clip, chunk, _, window in positioned],
                             path, ffmpeg=ffmpeg, music=music_file,
-                            music_gain=scene.music.gain if scene.music else 0, cancelled=cancelled),
+                            music_gain=scene.music.gain if scene.music else 0, fade_music=True,
+                            cancelled=cancelled),
                         estimate=scene_frames * 4 + 80,
                         dependencies=((core, core_info),) + tuple((chunk, info) for _, chunk, info, _ in positioned)
                                      + (((music_file, music_info),) if music_file else ()))
@@ -1461,12 +1526,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             estimate=scene_frames * 4 + 80, dependencies=parts)
                         stems[name] = (stem, metadata)
                     if music_file:
-                        # Music stem is dry, without ducking, for independent remixing.
-                        stem, metadata = cached({'kind': 'music_stereo', 'raw_sha256': music_info['sha256'],
-                            'gain': scene.music.gain, 'rate': plan.sample_rate, 'processor': processor},
-                            lambda path: audio.process_voice(music_file, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
+                        # Reuse the positioned mixer on silence: preserve stereo,
+                        # gain and exact chapter frames, without ducking or speech pan.
+                        empty, empty_info = quiet(scene_frames)
+                        stem, metadata = cached({'kind': 'music_stereo_dry', 'raw_sha256': music_info['sha256'],
+                            'gain': scene.music.gain, 'rate': plan.sample_rate, 'processor': processor,
+                            'frames': scene_frames, 'music_stem_revision': 1},
+                            lambda path: _dry_music_stem(empty, music_file, path, ffmpeg=ffmpeg,
                                 gain=scene.music.gain, cancelled=cancelled), estimate=scene_frames * 4 + 80,
-                            dependencies=((music_file, music_info),))
+                            dependencies=((empty, empty_info), (music_file, music_info)))
                         stems[music_stem] = (stem, metadata)
                     if positioned:
                         from .clip_audio import mix_tracks, CLIP_MIX_REVISION
@@ -1515,7 +1583,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     estimate=position * 4 + 80, dependencies=scene_audio)
                 mastered, mastered_info = cached({'kind': 'master_processing',
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
-                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION},
+                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
+                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
                         effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
                         reserve=cache.reserve),
