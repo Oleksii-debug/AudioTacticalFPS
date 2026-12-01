@@ -137,7 +137,7 @@ def test_cancel_resume_exact_source(tmp_path, label, text, cut):
 
 @pytest.mark.parametrize('label,text', SOURCES)
 @pytest.mark.parametrize('after_commit', [False, True])
-def test_real_process_exit_and_retry(tmp_path, label, text, after_commit):
+def test_real_process_exit_and_retry(tmp_path, label, text, after_commit, source_child_env):
     root, name, db_path, journal, job = create_input(tmp_path, text)
     expected = text.removeprefix('\ufeff').split('\f')
     child = '''
@@ -154,7 +154,7 @@ def stop(*a,**kw):
 s.publish_revision=stop
 i.run('ws',job,root,name)
 '''
-    proc = subprocess.run([sys.executable,'-c',child,str(root),name,str(db_path),str(journal),job,str(int(after_commit))], timeout=30)
+    proc = subprocess.run([sys.executable,'-c',child,str(root),name,str(db_path),str(journal),job,str(int(after_commit))], env=source_child_env, timeout=30)
     assert proc.returncode == 73
     with closing(Storage(db_path, schema_version=5)) as storage:
         assert storage.db.execute('SELECT count(*) FROM revision').fetchone()[0] == int(after_commit)
