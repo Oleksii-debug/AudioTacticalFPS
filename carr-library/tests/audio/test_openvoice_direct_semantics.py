@@ -263,3 +263,43 @@ def test_duplicate_recording_bytes_never_reach_model_copy(toolkit, tmp_path, mon
     with pytest.raises(ValueError, match='duplicate recording bytes'):
         adapter.create_voice_profile(root, recordings, output, python=python)
     assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_silent_recording_cannot_reach_model_copy(toolkit, tmp_path, monkeypatch, action, width, channels):
+    root, recording, python = toolkit
+    source = tmp_path / 'selected.npz'
+    checksum = profile(source)
+    with wave.open(str(recording), 'wb') as stream:
+        stream.setparams((channels, width, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes((b'\x80' if width == 1 else b'\x00' * width) * channels * 16000)
+    original = recording.read_bytes()
+    monkeypatch.setattr(adapter, '_capture_models', lambda *a, **k: pytest.fail('Silent reference reached model copy'))
+    output = tmp_path / ('out.npz' if action == 'enroll' else 'out.wav')
+    with pytest.raises(ValueError, match='silent'):
+        if action == 'enroll':
+            adapter.create_voice_profile(root, [recording], output, python=python)
+        else:
+            adapter.transfer_voice_profile(root, recording, source, output, python=python,
+                                           expected_profile_sha256=checksum)
+    assert recording.read_bytes() == original
+    assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_silent_staged_transfer_output_is_not_published(toolkit, tmp_path, monkeypatch, width, channels):
+    root, recording, python = toolkit
+    source, output = tmp_path / 'selected.npz', tmp_path / 'out.wav'
+    checksum = profile(source)
+    def silent_worker(*args, output, **kwargs):
+        with wave.open(str(output), 'wb') as stream:
+            stream.setparams((channels, width, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes((b'\x80' if width == 1 else b'\x00' * width) * channels * 16000)
+    monkeypatch.setattr(adapter, 'run_engine', silent_worker)
+    with pytest.raises(ValueError, match='silent'):
+        adapter.transfer_voice_profile(root, recording, source, output, python=python,
+                                       expected_profile_sha256=checksum)
+    assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
