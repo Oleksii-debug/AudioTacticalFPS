@@ -43,9 +43,12 @@ class ClipClipboard:
             raise ValueError('Choose a clip copied in this project session.')
 
 
-def script_fingerprint(script, *, title, voice, language, input_kind, project_dir):
-    return digest({'script': script, 'title': title, 'voice': voice,
-                   'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())})
+def script_fingerprint(script, *, title, voice, language, input_kind, project_dir, scope=None):
+    value = {'script': script, 'title': title, 'voice': voice,
+             'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())}
+    if scope is not None:
+        value['scope'] = scope
+    return digest(value)
 
 
 def clip_directive(clip):
@@ -101,14 +104,14 @@ def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_bud
 
 class ClipEditor:
     def __init__(self, script, project_dir, *, title='Audio project', voice='sapi5:default',
-                 language='en', input_kind='script'):
+                 language='en', input_kind='script', scope=None):
         if input_kind != 'script':
             raise ValueError('Choose Structured production script explicitly before editing clips.')
         self.root = checked_directory(project_dir)
         self.original = script
         self.title, self.voice, self.language, self.input_kind = title, voice, language, input_kind
         self.fingerprint = script_fingerprint(script, title=title, voice=voice,
-                                             language=language, input_kind=input_kind, project_dir=self.root)
+                                             language=language, input_kind=input_kind, project_dir=self.root, scope=scope)
         # A deliberately blank structured project can begin as a clip chapter.
         self.script = script if script.strip() else '[duration 1]\n'
         self.ranges = []
