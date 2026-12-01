@@ -19,6 +19,7 @@ from .jobs import file_identity, verified_reader
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
                           MAX_SNAPSHOT_BYTES, output_name)
 from .runtime import resolve_ffmpeg
+from .capture_types import AudioUnavailable
 
 WHITELIST = ','.join(CONTAINERS)
 OUTPUT_CONTAINERS = {'wav': 'wav', 'flac': 'flac', 'mp3': 'mp3', 'ogg': 'ogg',
@@ -49,22 +50,35 @@ def stream_hash(stream, cancelled):
 
 @contextmanager
 def processors(selected=None, *, expected=None, cancelled=lambda: False):
-    binary = local_path(resolve_ffmpeg(selected), exists=True)
-    probe = local_path(binary.with_name('ffprobe.exe' if binary.suffix.lower() == '.exe' else 'ffprobe'),
-                       exists=True)
+    check(cancelled)
+    resolved = resolve_ffmpeg(selected)
+    check(cancelled)
+    if resolved is None:
+        raise AudioUnavailable('Install or select a local FFmpeg runtime with FFprobe to inspect or resume media.')
+    binary = local_path(resolved, exists=True)
+    check(cancelled)
+    try:
+        probe = local_path(binary.with_name('ffprobe.exe' if binary.suffix.lower() == '.exe' else 'ffprobe'),
+                           exists=True)
+    except FileNotFoundError as error:
+        raise AudioUnavailable('The selected FFmpeg runtime is missing its companion FFprobe.') from error
+    check(cancelled)
     # Both tools are from the same explicitly selected/installed runtime.
     # The existing bundled resolver verifies its pinned complete runtime first.
     with ExitStack() as stack:
         checksums = []
         for path in (binary, probe):
+            check(cancelled)
             regular(path)
             stream = stack.enter_context(verified_reader(path))
             checksums.append(stream_hash(stream, cancelled))
+        check(cancelled)
         values = tuple(checksums)
         if expected is not None and values != tuple(expected):
             raise ValueError('The installed media processor changed; prepare a new reviewed job.')
         yield binary, probe, values
     # Reader validation completes before callers publish a derived result.
+    check(cancelled)
 
 
 def _run(command, *, cancelled, budget, watch=(), progress=None):

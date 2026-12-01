@@ -79,6 +79,7 @@ def child(*args):
 
 @pytest.mark.parametrize('mode', ['DELETE', 'WAL'])
 @pytest.mark.parametrize('committed', [False, True])
+@pytest.mark.usefixtures('source_child_path')
 def test_process_exit_combined_publication(tmp_path, mode, committed):
     path = tmp_path / 'library.db'
     seed(path, mode)
@@ -141,16 +142,34 @@ def test_v2_foreign_wal_and_retry_snapshot(tmp_path):
         assert hits(restored, 'foreigntoken', 'b') == []
 
 
-def test_process_exit_before_v2_backup_publication(tmp_path):
+@pytest.mark.parametrize('mode', ['DELETE', 'WAL'])
+@pytest.mark.parametrize('committed', [False, True])
+@pytest.mark.parametrize('after_move', [False, True])
+@pytest.mark.usefixtures('source_child_path')
+def test_process_exit_at_v2_backup_publication(tmp_path, mode, committed, after_move):
     path, target = tmp_path / 'library.db', tmp_path / 'snapshot.db'
-    seed(path, 'WAL')
-    child('backup', path, target)
-    assert not target.exists()
+    seed(path, mode)
+    if committed:
+        with closing(Storage(path, schema_version=2)) as s:
+            with s.transaction():
+                stage(s)
+    child('backup', path, target, int(after_move))
+    assert target.exists() == after_move
     with closing(Storage(path, schema_version=2)) as s:
-        assert_state(s, False)
-        s.backup(target)
+        assert_state(s, committed)
+        if after_move:
+            published = target.read_bytes()
+            with pytest.raises(FileExistsError):
+                s.backup(target)
+            assert target.read_bytes() == published
+            assert not target.samefile(path)
+        else:
+            s.backup(target)
+        assert target.read_bytes()[18:20] == b'\x01\x01'
+        assert all(not Path(str(target) + suffix).exists()
+                   for suffix in ('-wal', '-shm', '-journal'))
     with closing(Storage(target, schema_version=2)) as restored:
-        assert_state(restored, False)
+        assert_state(restored, committed)
 
 
 if __name__ == '__main__':
@@ -165,8 +184,16 @@ if __name__ == '__main__':
                     os._exit(73)
             os._exit(73)
         if operation == 'backup':
-            # Real SQLite copy/check/fsync run; terminate before final hard link.
-            from carr_library.storage import revisions
-            revisions.os.link = lambda *args: os._exit(73)
+            # Real SQLite copy/check/fsync; exit at the actual native move boundary.
+            from carr_library.audio import jobs
+            original = jobs.publish_noreplace
+            def crash_at_move(staged, destination, **kwargs):
+                assert Path(staged).is_file()
+                assert not Path(destination).exists()
+                if rest == ['1']:
+                    original(staged, destination, **kwargs)
+                    assert Path(destination).is_file()
+                os._exit(73)
+            jobs.publish_noreplace = crash_at_move
             s.backup(arg)
     raise AssertionError('child did not reach crash checkpoint')

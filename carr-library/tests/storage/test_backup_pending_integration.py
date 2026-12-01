@@ -183,12 +183,8 @@ def test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing(tmp_p
     def interrupted(source, target, entry, cancelled):
         if not str(entry['filename']).startswith('originals/'):
             return original(source, target, entry, cancelled)
-        polls = 0
         def after_chunk():
-            nonlocal polls
-            polls += 1
-            if polls == 2:
-                assert Path(target).stat().st_size == 1024 * 1024
+            if not event.is_set() and Path(target).exists() and Path(target).stat().st_size == 1024 * 1024:
                 chunks.append(Path(target))
                 event.set()
             return event.is_set() or cancelled()
