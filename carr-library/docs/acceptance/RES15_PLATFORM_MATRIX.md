@@ -54,16 +54,31 @@ PR чи історичний лог не переносить PASS на інши
 | tests/e2e/test_research_workflows.py | 5 | 0 | 0 |
 | tests/audio/test_production.py | 32 | 0 | 0 |
 
-**Дельта поточної композиції, не автоматичний PASS нового SHA:** #791 PE parser verifies mapped RT_MANIFEST, rejects truncated/overlapping ranges and decoy XML; 205 donor-reported synthetic tests, not independent executions on this SHA. #802 OCR pack job lifetime/settlement and bilingual selector, 53 donor-reported tests with fake wx. #794 backup modal scope/identity, explicit choice and localized receipts, 178 donor-reported tests with fake wx/storage. All donor evidence is distinct from full-tree qualification. New [diagnostic CI 46737107790](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790) uses same product tree at diagnostic commit `c54a4281d904d417690be8ef9b09b0a60fdf78a2`; Linux job 142963861152 runs 4 component files plus 5 integration route files, Windows job 142963860670 runs exact real installed SAPI case with mandatory zero skips. Checkout/setup observed PASS; at initial observation dependency provisioning IN_PROGRESS, no tests yet confirmed. No installer/build, no actual NVDA, no user recordings. Windows CI synthesis (if successful) is not native interactive controls or listening quality.
+**Дельта поточної композиції, не автоматичний PASS нового SHA:** #791 PE parser verifies mapped RT_MANIFEST, rejects truncated/overlapping ranges and decoy XML; 205 donor-reported synthetic tests, not independent executions on this SHA. #802 OCR pack job lifetime/settlement and bilingual selector, 53 donor-reported tests with fake wx. #794 backup modal scope/identity, explicit choice and localized receipts, 178 donor-reported tests with fake wx/storage. All donor evidence is distinct from full-tree qualification. New [diagnostic CI 46737107790](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790) uses same product tree at diagnostic commit `c54a4281d904d417690be8ef9b09b0a60fdf78a2`; Linux job 142963861152 runs 4 component files plus 5 integration route files, Windows job 142963860670 runs exact real installed SAPI case with mandatory zero skips. **DONE — both diagnostic jobs SUCCESS** (2026-12-01 20:24 UTC). Exact source/product-tree checks and dependency installation PASS in both jobs. Linux 9/9 suites, 764 PASS, zero FAIL/SKIP; Windows Server 2025 actual installed SAPI case 1 PASS, zero FAIL/SKIP (pytest 6.26 s, JUnit assertion exactly one named case without failure/error/skip). 765 total executions on this source; 53 route tests repeat prior suite identities, 711 new component checks and one previously skipped native SAPI case are additional. No final installer/build, no actual NVDA or user recordings. Actual local SAPI generated nonzero WAV and refused two wrong token/identity requests; selected voice/language not logged, no listening or cloning quality claimed. Historical Linux ci_check skip remains a truthful prior result, not erased.
+
+| Exact new-source suite | PASS |
+|---|---:|
+| tests/ui/test_res13_ocr_job_lifetime.py | 53 |
+| tests/packaging/test_res14_pe_admission.py | 205 |
+| tests/ui/test_res13_ocr_selector_locale.py | 275 |
+| tests/ui/test_backup_dialog_accessibility.py | 178 |
+| tests/e2e/test_academic_workflows.py | 4 |
+| tests/e2e/test_academic_workflow.py | 6 |
+| tests/e2e/test_audio_cli.py | 6 |
+| tests/e2e/test_research_workflows.py | 5 |
+| tests/audio/test_production.py | 32 |
+| tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice (Windows Server 2025) | 1 |
+
+Linux command: `python scripts/ci_check.py --jobs 2 tests/packaging/test_res14_pe_admission.py tests/ui/test_res13_ocr_job_lifetime.py tests/ui/test_res13_ocr_selector_locale.py tests/ui/test_backup_dialog_accessibility.py` (711 PASS) and `python scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/e2e/test_audio_cli.py tests/audio/test_production.py` (53 PASS). Windows command: `python -m pytest -q -p no:cacheprovider tests/audio/test_engines.py::test_actual_installed_windows_sapi_voice --junitxml=res15-windows-sapi/native-sapi.xml`, followed by explicit no-skip JUnit assertion. Linux [artifact 15536731767](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790/artifacts/15536731767) SHA256 `9b5c12c999da95ca1d719de8ace8b8a0908ca61ac7d97c1de5d39acd30305aad`; Windows [artifact 15535932755](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46737107790/artifacts/15535932755) SHA256 `b5c64e8a841f62a8b81163b4e193c77b0ca1ab92b5465eeb869f02621241d9ff`. [Stacked draft #803](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/803) preserves #790 and canonical branches. Direct local clone failed DNS exit 128; no local full suite.
 
 | Direction | Current evidence and remaining action |
 |---|---|
-| 1–3 | Previous voice/reader and production CI confirmed; real professional cloning/listening and exact native SAPI on new source remain open. |
-| 10 | #802 exact UI composition; previous document and import suites all executed. New UI tests and real varied OCR accuracy remain separate. |
-| 11–13 | Prior synthetic document→library→search→citation 15 PASS, previous exact source only; new source rerun pending. |
-| 15 | #794 exact source composition; 151 import/worker and 7 reading backup cases on previous source; real complete recovery graph remains open. |
-| 16 | OCR and backup dialog translation/settlement source composed. Native keyboard/UIA/MSAA/NVDA NOT_RUN. |
-| 17 | #791 exact PE probe composition; synthetic PE tests pending on new SHA. Authenticode, installed native execution, rights and rollback remain NOT_RUN. |
+| 1–3 | Previous voice/reader and production CI confirmed; native SAPI 1 PASS on new source, actual professional cloning/listening remain open. |
+| 10 | #802 exact UI composition; previous document and import suites all executed. New OCR job/selector tests 328 PASS with controlled wx; real varied OCR accuracy remains separate. |
+| 11–13 | Synthetic document→library→search→citation 15 PASS repeated on new source. |
+| 15 | #794 exact source composition; 151 import/worker and 7 reading backup cases on previous source; 178 new backup modal component PASS; real complete recovery graph remains open. |
+| 16 | OCR and backup dialog translation/settlement 506 component PASS (controlled wx). Native keyboard/UIA/MSAA/NVDA NOT_RUN. |
+| 17 | #791 exact PE probe composition; 205 synthetic PE tests PASS on new SHA. Authenticode, installed native execution, rights and rollback remain NOT_RUN. |
 | 18 | No new per-language acoustic/OCR/ASR/translation/search qualification. Ukrainian/English interface claims separate from executed component tests. |
 All 18 final rows remain OPEN. Full integrated suite, 144 historical MP3 geometry failures, actual new-source cloning, independent listening, complete language catalog, native interactive Windows/NVDA, signed delivery and rollback not closed.
 
