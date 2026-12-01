@@ -162,6 +162,7 @@ class _Expressions:
     def __init__(self, definitions):
         self.definitions = definitions
         self.cache = {}
+        self.depths = {}
         self.total = 0
 
     def symbol(self, key, stack):
@@ -169,6 +170,9 @@ class _Expressions:
         if key in stack or len(stack) >= MAX_MACRO_DEPTH:
             raise ValueError('Cyclic or excessively nested BibTeX string definition.')
         if key in self.cache:
+            # Cached expansions still consume their full dependency depth.
+            if len(stack) + self.depths[key] > MAX_MACRO_DEPTH:
+                raise ValueError('Cyclic or excessively nested BibTeX string definition.')
             return self.cache[key]
         if key not in self.definitions:
             if key in _MONTHS:
@@ -179,15 +183,21 @@ class _Expressions:
         # upstream structural parser retains that comma in String.value.
         if expression.endswith(','):
             expression = expression[:-1]
-        value, used = self.resolve(expression, (*stack, key))
+        value, used, depth = self._resolve(expression, (*stack, key))
         result = value, used | {key}
         self.cache[key] = result
+        self.depths[key] = depth + 1
         return result
 
     def resolve(self, expression, stack=()):
+        value, used, _ = self._resolve(expression, stack)
+        return value, used
+
+    def _resolve(self, expression, stack):
         if type(expression) is not str or not expression.strip() or len(expression) > MAX_VALUE:
             raise ValueError('Empty or oversized BibTeX value expression.')
         chunks, used, index, size = [], set(), 0, 0
+        depth = 0
         while index < len(expression):
             while index < len(expression) and expression[index].isspace():
                 index += 1
@@ -205,6 +215,7 @@ class _Expressions:
                 elif _MACRO.fullmatch(token):
                     value, dependencies = self.symbol(token, stack)
                     used.update(dependencies)
+                    depth = max(depth, self.depths.get(token.lower(), 1))
                 else:
                     raise ValueError('Invalid BibTeX string, number, or concatenation expression.')
             size += len(value)
@@ -224,7 +235,7 @@ class _Expressions:
         self.total += len(result.encode('utf-8'))
         if self.total > MAX_BYTES:
             raise ValueError('Total expanded BibTeX metadata exceeds the import budget.')
-        return result, frozenset(used)
+        return result, frozenset(used), depth
 
 
 def _decode(value, field, warnings, decoder, *, multiline=False):
@@ -337,20 +348,25 @@ def _keywords(value, warnings, decoder):
 
 def _inherit_records(records):
     completed = {}
+    depths = {}
 
     def inherited(key, stack=()):
         if key in stack or len(stack) >= MAX_CROSSREF_DEPTH:
             raise ValueError('Cyclic or excessively nested BibTeX cross-reference.')
         if key in completed:
+            if len(stack) + depths[key] > MAX_CROSSREF_DEPTH:
+                raise ValueError('Cyclic or excessively nested BibTeX cross-reference.')
             return completed[key]
         entry, own, used, warnings = records[key]
         fields = dict(own)
         parent_key = fields.get('crossref', '').strip()
+        depth = 1
         if parent_key:
             if parent_key not in records:
                 raise ValueError(f'BibTeX cross-reference {parent_key} is missing from this file.')
             parent, _, _, _ = records[parent_key]
             parent_fields = inherited(parent_key, (*stack, key))
+            depth += depths[parent_key]
             copied = []
             for field in sorted(_INHERIT):
                 if field not in fields and field in parent_fields:
@@ -364,6 +380,7 @@ def _inherit_records(records):
                             + (', '.join(copied) if copied else 'no supported missing fields')
                             + '. Child title, authors, identifiers and page extent are not inferred.')
         completed[key] = fields
+        depths[key] = depth
         return fields
 
     for key in records:

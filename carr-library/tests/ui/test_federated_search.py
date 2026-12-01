@@ -707,3 +707,33 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     assert 'Unknown edition' in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.messages[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('verified', [True, False])
+def test_federated_details_distinguish_source_and_claim(language, verified):
+    from carr_library.ui.federated_search import result_details
+    from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
+    row = SimpleNamespace(workspace='scope', verified=verified, title='Study',
+        author='Author', edition='', page='Printed page unknown; physical 2',
+        quote='Точна цитата.', citation='Citation token', reason='semantic similarity')
+    hit = SimpleNamespace(library_name='Library', result=row)
+    details = result_details(hit, language)
+    assert source_verification_notice(verified, language) in details
+    assert factual_support_notice(language) in details
+    assert details.index(factual_support_notice(language)) < details.index(row.quote)
+    assert row.quote in details and row.citation in details and row.reason in details
+    unknown = 'Невідоме видання' if language == 'uk' else 'Unknown edition'
+    assert 'Edition: ' + unknown in details and row.page in details
+
+
+@pytest.mark.parametrize('edition', ['', '  ', None])
+def test_federated_blank_edition_is_explicit_in_label_and_details(edition):
+    from carr_library.ui.federated_search import result_details
+    row = SimpleNamespace(workspace='scope', verified=True, title='Study',
+        author='Author', edition=edition, page='Printed page unknown; physical 2',
+        quote='Exact quote.', citation='Citation token', reason='literal source match')
+    hit = SimpleNamespace(library_name='Library', result=row)
+    assert 'Unknown edition' in result_label(hit)
+    assert 'Edition: Unknown edition' in result_details(hit)
+    assert row.edition is edition

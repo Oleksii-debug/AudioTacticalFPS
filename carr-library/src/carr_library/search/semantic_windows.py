@@ -16,19 +16,25 @@ def _encoding(tokenizer, text):
     if tokenizer.truncation is not None or tokenizer.padding is not None:
         raise ValueError('untruncated, unpadded tokenizer required')
     enc = tokenizer.encode(text, add_special_tokens=True)
+    ids, offsets, mask = enc.ids, enc.offsets, enc.special_tokens_mask
     if (tokenizer.truncation is not None or tokenizer.padding is not None
-            or enc.overflowing or not len(enc.ids) == len(enc.offsets) == len(enc.special_tokens_mask)):
+            or enc.overflowing or not all(isinstance(v, (list, tuple)) for v in (ids, offsets, mask))
+            or not ids or not len(ids) == len(offsets) == len(mask)
+            or any(type(i) is not int or not 0 <= i < 2**32 for i in ids)):
         raise ValueError('invalid untruncated encoding')
     starts = []
-    for (a, b), special in zip(enc.offsets, enc.special_tokens_mask):
+    for offset, special in zip(offsets, mask):
+        if not isinstance(offset, (list, tuple)) or len(offset) != 2:
+            raise ValueError('invalid source character offsets')
+        a, b = offset
         if (type(a) is not int or type(b) is not int or not 0 <= a <= b <= len(text)
-                or special not in (0, 1)):
+                or type(special) is not int or special not in (0, 1)):
             raise ValueError('invalid source character offsets')
         if not special and a < b:
             if starts and a < starts[-1]:
                 raise ValueError('nonmonotonic source offsets')
             starts.append(a)
-    return len(enc.ids), starts
+    return len(ids), starts
 
 
 def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: None):
@@ -54,7 +60,8 @@ def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: Non
         # Use existing tokenizer offsets, not a new word/token segmenter.
         cuts = [i for i in set(starts) if 0 < i < b-a
                 and not category(raw[a+i]).startswith('M')
-                and raw[a+i] != '\u200d' and raw[a+i-1] != '\u200d']
+                and raw[a+i] != '\u200d' and raw[a+i-1] != '\u200d'
+                and raw[a+i-1:a+i+1] != '\r\n']
         if not cuts or len(result) + len(pending) + 2 > max_windows:
             raise ValueError('source cannot fit semantic window budget')
         cut = a + min(cuts, key=lambda i: (abs(2*i-(b-a)), i))
@@ -102,7 +109,9 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
         return min(timeout, value)
 
     check()
-    if not _groups(query):
+    groups = _groups(query)
+    check()
+    if not groups:
         return []
     refs, seen = [], set()
     size = 0
@@ -128,7 +137,9 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     check()
     if not refs:
         return []
-    if _encoding(tokenizer, query)[0] > TOKEN_LIMIT:
+    query_count, _ = _encoding(tokenizer, query)
+    check()
+    if query_count > TOKEN_LIMIT:
         raise ValueError('query exceeds model token budget; lexical fallback required')
     windows, parents = [], {}
     total = 0
