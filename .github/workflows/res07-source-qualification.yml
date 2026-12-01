@@ -35,7 +35,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "42394a8f766748a52848d3b14cadbec335f30d62"
           python -B -m venv .res07-test-env
           .res07-test-env/bin/python -m pip install --only-binary=:all: pytest==9.0.2 pyannote.core==6.0.1
-          if ! command -v espeak >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends espeak; fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends espeak espeak-ng ffmpeg
           command -v ffmpeg
           command -v ffprobe
           .res07-test-env/bin/python -m pip freeze > res07-qual-results/dependencies.txt
@@ -43,6 +44,45 @@ jobs:
         run: |
           set -euo pipefail
           .res07-test-env/bin/python -B scripts/ci_check.py --jobs 3 scripts/qualification/res07 2>&1 | tee res07-qual-results/qualification.log
+      - name: Generate and verify explicit Ukrainian and English synthetic corpus
+        if: always() && !cancelled()
+        run: |
+          set -euo pipefail
+          espeak-ng --voices=uk | tee res07-qual-results/uk-voice.txt
+          .res07-test-env/bin/python -B scripts/qualification/res07/make_asr_fixture_corpus.py res07-qual-results/bilingual --engine espeak-ng --uk-voice uk
+          .res07-test-env/bin/python -B - <<'PY' | tee res07-qual-results/bilingual-verification.json
+          import hashlib, json, shutil, wave
+          from pathlib import Path
+          from fixture_text_reference import fixture_reference
+          from score_video_observation import probe_snapshot
+          root = Path('res07-qual-results/bilingual')
+          manifest = root / 'manifest.json'
+          data = json.loads(manifest.read_text(encoding='utf-8'))
+          expected = {'en-clean.wav', 'en-quiet.wav', 'en-noisy.wav', 'silence.wav', 'en-two.wav', 'en-overlap.wav',
+                      'uk-clean.wav', 'uk-quiet.wav', 'uk-noisy.wav', 'en-uk.wav', 'en-video.mp4'}
+          assert {row['file'] for row in data['fixtures']} == expected and len(data['fixtures']) == 11
+          assert data['voices']['uk'] == 'uk' and data['ukrainian'] == 'GENERATED_UNQUALIFIED'
+          assert data['recognition'] == data['diarization'] == data['listening'] == 'NOT_RUN'
+          result = []
+          for row in data['fixtures']:
+              path = root / row['file']
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256']
+              if path.suffix == '.wav':
+                  ref = fixture_reference(manifest, path)
+                  with wave.open(str(path), 'rb') as stream:
+                      assert stream.getnframes() == row['source_sample_count']
+                      assert stream.getframerate() == row['sample_rate']
+                  assert ref['cues'] is None and ref['speakers'] is None
+                  (root / (path.stem + '.reference.json')).write_text(json.dumps(ref, ensure_ascii=False, indent=2), encoding='utf-8')
+                  result.append(dict(file=path.name, duration_ms=ref['duration_ms'], languages=[u['language'] for u in row['utterances']], reference_status='DEFINED' if ref['text'] is not None else 'OVERLAP_UNORDERED', sha256=row['sha256']))
+              else:
+                  observed = probe_snapshot(path.read_bytes(), shutil.which('ffprobe'), lambda: False)
+                  result.append(dict(file=path.name, duration_ms=observed['duration_ms'], languages=[u['language'] for u in row['utterances']], reference_status='VIDEO_TIMELINE_ONLY', sha256=row['sha256']))
+          mixed = next(x for x in result if x['file'] == 'en-uk.wav')
+          assert mixed['languages'] == ['en', 'uk']
+          assert all(x['languages'] == ['uk'] for x in result if x['file'].startswith('uk-'))
+          print(json.dumps(dict(status='PASS', fixtures=result, acoustic_quality='NOT_RUN', listening='NOT_RUN', inference='NOT_RUN', diarization='NOT_RUN'), ensure_ascii=False, indent=2))
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
@@ -80,11 +120,9 @@ jobs:
           .res07-test-env/Scripts/python.exe -B -m pip install --only-binary=:all: pytest==9.0.2 pyannote.core==6.0.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .res07-test-env/Scripts/python.exe -m pip freeze | Out-File res07-qual-results/dependencies.txt
-          Get-Command ffmpeg
-          Get-Command ffprobe
-      - name: Native Windows qualification excluding unavailable eSpeak fixture generator
+      - name: Native Windows qualification excluding unavailable eSpeak and FFmpeg suites
         run: |
-          .res07-test-env/Scripts/python.exe -B -m pytest -q scripts/qualification/res07 --ignore=scripts/qualification/res07/test_fixture_corpus.py --junitxml=res07-qual-results/qualification.xml 2>&1 | Tee-Object res07-qual-results/qualification.log
+          .res07-test-env/Scripts/python.exe -B -m pytest -q scripts/qualification/res07 --ignore=scripts/qualification/res07/test_fixture_corpus.py --ignore=scripts/qualification/res07/test_score_video_observation.py --junitxml=res07-qual-results/qualification.xml 2>&1 | Tee-Object res07-qual-results/qualification.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
