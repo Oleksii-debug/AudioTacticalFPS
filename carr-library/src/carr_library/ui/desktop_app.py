@@ -602,6 +602,7 @@ class DesktopFrame(WorkspaceFrame):
         from .menu_localization import apply_menu_language
         apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
         self.ui_language = language
+        self.apply_workspace_language()
         self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
         label = 'Скасувати поточну операцію' if language == 'uk' else 'Cancel current operation'
         self.cancel_button.SetLabel(label)
