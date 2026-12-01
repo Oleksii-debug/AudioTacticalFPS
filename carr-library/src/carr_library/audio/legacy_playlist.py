@@ -61,16 +61,18 @@ class QueueImportReview:
     def sha256(self):
         return sha256(self.raw).hexdigest()
 
-    def description(self):
+    def description(self, *, translate=None):
+        tr = translate if translate is not None else lambda message, **values: message.format(**values)
         queue = decode_queue(self.raw)
         amount = sum(item['size_bytes'] for item in queue['items'])
-        selected = 'none' if queue['index'] is None else str(queue['index'] + 1)
-        return (f"Import {len(queue['items'])} recordings in their saved order ({amount:,} bytes) "
-                f"as a new library audio project.\nSaved selection: {selected}; "
-                f"historical PCM frame: {queue['frame']}.\n"
-                "The exact old queue, labels, controls and device declaration are retained as provenance. "
-                "Current controls use their defaults. Select a current output and choose Play or Resume "
-                "separately; this action starts no playback.")
+        selected = tr('none') if queue['index'] is None else str(queue['index'] + 1)
+        return tr("Import {count} recordings in their saved order ({amount:,} bytes) "
+                  "as a new library audio project.\nSaved selection: {selected}; "
+                  "historical PCM frame: {frame}.\n"
+                  "The exact old queue, labels, controls and device declaration are retained as provenance. "
+                  "Current controls use their defaults. Select a current output and choose Play or Resume "
+                  "separately; this action starts no playback.",
+                  count=len(queue['items']), amount=amount, selected=selected, frame=queue['frame'])
 
 
 @dataclass(frozen=True)
