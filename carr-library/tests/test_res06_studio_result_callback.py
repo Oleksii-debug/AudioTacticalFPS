@@ -41,7 +41,18 @@ def harness(monkeypatch):
         reads.append(identity)
         return service.value
     service.get = get
-    state = SimpleNamespace(current=True, focused=0, fail_admission=False)
+    state = SimpleNamespace(current=True, focused=0, fail_admission=False,
+                            modal_answer=1, selection=0, modal_hook=lambda: None)
+    events, choices = [], []
+    def picker(dialog, prompt, title, labels):
+        choices.extend(labels)
+        def show():
+            events.append('show')
+            state.modal_hook()
+            return state.modal_answer
+        return SimpleNamespace(ShowModal=show, GetSelection=lambda: state.selection,
+                               Destroy=lambda: events.append('destroy'))
+    wx = SimpleNamespace(ID_OK=1, SingleChoiceDialog=picker)
     def submit(action):
         if state.fail_admission:
             raise RuntimeError('worker unavailable')
@@ -64,10 +75,14 @@ def harness(monkeypatch):
     monkeypatch.setitem(sys.modules, studio.__name__, studio)
     frame = SimpleNamespace(audio_studio_actions=SimpleNamespace(
         open_plan=lambda plan, **kw: opened.append((plan, kw))))
-    review = SimpleNamespace(SetFocus=lambda: setattr(state, 'focused', state.focused + 1))
+    def focus():
+        events.append('focus')
+        state.focused += 1
+    review = SimpleNamespace(SetFocus=focus)
     buttons = {'studio': SimpleNamespace(Enable=lambda enabled: None)}
     env = {'__name__': 'carr_library.ui.assistant_dialog', '__package__': 'carr_library.ui',
-           'studio_result_snapshot': studio_results, 'current_studio_result': current_studio_result}
+           'studio_result_snapshot': studio_results, 'current_studio_result': current_studio_result,
+           'wx': wx, 'dialog': object()}
     exec(compile(source, str(path), 'exec'), env)
     cancel = threading.Event()
     offer, start, close, busy = env['build'](frame, service, submit, posts.append, messages.append,
@@ -115,3 +130,59 @@ def test_worker_admission_failure_does_not_open(harness):
     h.state.fail_admission = True
     h.start()
     assert not h.opened and not h.busy() and not h.tasks and h.messages
+
+
+def offer_two(h):
+    second = {'production_plan': {'original_script': 'Second'},
+              'studio_defaults': {'voice': 'local:b', 'language': 'en'}}
+    value = SimpleNamespace(status='complete', id='job', completed=3, total=3,
+                            results=(h.row, {'voices': []}, second))
+    h.service.value = value
+    h.offer(value)
+    return second
+
+
+def test_multiple_results_keep_original_step_index_and_selected_plan(harness):
+    h = harness
+    second = offer_two(h)
+    h.state.selection = 1
+    h.start()
+    assert h.choices == ['Plan from result 1', 'Plan from result 3']
+    h.run_worker()
+    h.posts.pop(0)()
+    assert h.opened == [(second['production_plan'], {'studio_defaults': second['studio_defaults']})]
+
+
+def test_declining_picker_destroys_modal_before_focus_and_does_not_read(harness):
+    h = harness
+    offer_two(h)
+    h.state.modal_answer = 0
+    h.start()
+    assert h.events == ['show', 'destroy', 'focus']
+    assert not h.tasks and not h.reads and not h.opened
+
+
+@pytest.mark.parametrize('change', ['library', 'selection', 'closed', 'invalid-index'])
+def test_modal_reentrancy_never_dispatches_stale_selection(harness, change):
+    h = harness
+    offer_two(h)
+    if change == 'library':
+        h.state.modal_hook = lambda: setattr(h.state, 'current', False)
+    elif change == 'selection':
+        h.state.modal_hook = lambda: h.offer(h.result)
+    elif change == 'closed':
+        h.state.modal_hook = h.close
+    else:
+        h.state.selection = 99
+    h.start()
+    assert not h.tasks and not h.reads and not h.opened
+
+
+def test_legacy_plan_does_not_pass_new_optional_defaults(harness):
+    h = harness
+    h.row.pop('studio_defaults')
+    h.offer(h.result)
+    h.start()
+    h.run_worker()
+    h.posts.pop(0)()
+    assert h.opened == [(h.plan, {})]
