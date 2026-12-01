@@ -283,8 +283,9 @@ class WavePlayer:
         if any(state[0] != item for state, item in zip(states, queue)):
             raise ValueError('A queued recording changed. Review the playlist before opening playback controls.')
         current = _snapshot_item(path, cancelled=cancelled) if path is not None else None
-        if index is not None and (not 0 <= index < len(states)
-                or current is None or states[index] != current):
+        if ((index is None) != (current is None)
+                or index is not None and (type(index) is not int or not 0 <= index < len(states)
+                    or current is None or states[index] != current)):
             raise ValueError('The current playback selection changed.')
         check_cancelled(cancelled)
         return PlaybackConfiguration(self, states, current, index, loop, segments, device, sleep_deadline)
@@ -311,9 +312,10 @@ class WavePlayer:
         current = None if saved.current is None else _snapshot_item(saved.current[0].path, cancelled=cancelled)
         if current != saved.current:
             raise ValueError('The saved current recording changed while playback controls were open.')
-        if saved.index is not None and (type(saved.index) is not int
-                or not 0 <= saved.index < len(checked) or current is None
-                or checked[saved.index] != current):
+        if ((saved.index is None) != (current is None)
+                or saved.index is not None and (type(saved.index) is not int
+                    or not 0 <= saved.index < len(checked) or current is None
+                    or checked[saved.index] != current)):
             raise ValueError('Invalid saved playback selection.')
         duration = current[0].duration if current is not None else 0
         if saved.loop is not None and (not isinstance(saved.loop, tuple) or len(saved.loop) != 2
@@ -353,12 +355,14 @@ class WavePlayer:
         item = self._queue[index]
         if _queue_item(item.path) != item:
             raise ValueError('The queued recording changed. Add its current version to the playlist again.')
-        same_file = self.path == item.path
-        loop = self._ab if same_file and start_seconds is None else None
+        previous = self.playlist_index
+        same_recording = (type(previous) is int and 0 <= previous < len(self._queue)
+                          and self.path == item.path and self._queue[previous] == item)
+        loop = self._ab if same_recording and start_seconds is None else None
         start = (loop[0] if loop else 0) if start_seconds is None else start_seconds
         self._start(item.path, start_seconds=start,
                     end_seconds=loop[1] if loop else None, device_id=device_id)
-        if not same_file or start_seconds is not None:
+        if not same_recording or start_seconds is not None:
             self._ab, self.segments = None, ()
         self.playlist_index, self._auto_advance = index, True
         return True
