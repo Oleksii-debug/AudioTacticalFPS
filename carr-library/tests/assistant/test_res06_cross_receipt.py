@@ -41,7 +41,7 @@ def harness(tmp_path, monkeypatch):
 
     adapter = production.LocalProduction(private, renderer=renderer, registry=object())
     monkeypatch.setattr(adapter, 'plan', lambda *args, **kwargs: SimpleNamespace(
-        synthesis_roles=(), source_sha256='0'*64, input_kind='script'))
+        synthesis_roles=(), source_sha256='0'*64, input_kind='script', scenes=()))
     h.render = lambda: adapter({'operation_id':'a'*32, '_artifact_budget_bytes':h.budget},
                                 output, lambda: h.stop, lambda _: None)
     svc = object.__new__(service.AssistantService)
