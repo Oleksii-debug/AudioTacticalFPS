@@ -70,21 +70,53 @@ def _identity(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_nlink
 
 
+def require_snapshot(path, stream, before):
+    expected = _publication_stamp(before)
+    try:
+        unchanged = (_publication_stamp(os.fstat(stream.fileno())) == expected
+                     and _publication_stamp(file_info(path)) == expected)
+    except FileNotFoundError:
+        unchanged = False
+    if not unchanged:
+        raise TrustError('Local file changed while reading.')
+
+
+@contextmanager
+def owned_stream(fd, mode):
+    """Transfer an owned descriptor to a binary stream or close it on failure."""
+    try:
+        stream = os.fdopen(fd, mode)
+    except BaseException:
+        os.close(fd)
+        raise
+    with stream as opened:
+        yield opened
+
+
+@contextmanager
+def snapshot_reader(path, before):
+    """Open an admitted file without blocking on a substituted FIFO."""
+    flags = (os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
+    try:
+        fd = os.open(path, flags)
+    except FileNotFoundError:
+        raise TrustError('Local file disappeared while opening.') from None
+    with owned_stream(fd, 'rb') as opened:
+        require_snapshot(path, opened, before)
+        yield opened
+        require_snapshot(path, opened, before)
+
+
 def read_bytes(path, maximum=65536) -> bytes:
     path = Path(path)
     before = file_info(path)
     if before.st_size > maximum:
         raise TrustError('Document exceeds its size budget.')
-    fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-    with os.fdopen(fd, 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if _identity(opened) != _identity(before):
-            raise TrustError('Local file changed while opening.')
-        raw = stream.read(maximum + 1)
-        if len(raw) > maximum or _identity(os.fstat(stream.fileno())) != _identity(before):
+    with snapshot_reader(path, before) as stream:
+        raw = stream.read(before.st_size + 1)
+        if len(raw) != before.st_size:
             raise TrustError('Local file changed or exceeded its size budget.')
-    if _identity(file_info(path)) != _identity(before):
-        raise TrustError('Local file changed while reading.')
     return raw
 
 
@@ -123,8 +155,12 @@ def atomic_write(path, raw: bytes):
     fd, name = tempfile.mkstemp(prefix='.trust-', dir=parent)
     owned = None
     try:
-        with os.fdopen(fd, 'wb') as stream:
-            owned = _object_identity(os.fstat(stream.fileno()))
+        try:
+            owned = _object_identity(os.fstat(fd))
+        except BaseException:
+            os.close(fd)
+            raise
+        with owned_stream(fd, 'wb') as stream:
             stream.write(raw)
             stream.flush()
             sealed = _publication_stamp(os.fstat(stream.fileno()))
