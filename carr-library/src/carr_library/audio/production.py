@@ -740,6 +740,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
+    if plan.master_mix != 0:
+        run_settings.update(audio.limiter_cache_identity(plan.master_effects))
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -882,6 +885,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             take_settings = {'kind': 'selected_dialogue_take', 'source_sha256': source_hash,
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
+                            take_settings.update(audio.limiter_cache_identity(effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -904,6 +908,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
+                            processing.update(audio.limiter_cache_identity(effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -1161,7 +1166,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     estimate=position * 4 + 80, dependencies=scene_audio)
                 mastered, mastered_info = cached({'kind': 'master_processing',
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
-                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION},
+                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
+                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
                         effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled),
                     estimate=position * 4 + 80, dependencies=((assembled, assembled_info),))
