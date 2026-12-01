@@ -65,7 +65,41 @@ def test_resample_recipe_scope(tmp_path, source_rate, rate, frames, fmt, width, 
         assert f'atrim=end_sample={expected}' in options[1]
 
 
-def convert(tmp_path, monkeypatch, source_rate, rate, source_channels, channels, fmt, frames, fault=None):
+
+PROJECT_RATES = (8000, 16000, 22050, 24000, 44100, 48000, 96000)
+
+
+@pytest.mark.parametrize('pair', [(a, b) for a in PROJECT_RATES for b in PROJECT_RATES if a != b])
+@pytest.mark.parametrize('offset', [-1, 0, 1])
+def test_resample_threshold_24bit(tmp_path, monkeypatch, pair, offset):
+    source_rate, rate = pair
+    minimum = 64 * ((source_rate + rate - 1) // rate)
+    frames = minimum + offset
+    # Balance formats and channel changes across all directed project rates.
+    i, j = PROJECT_RATES.index(source_rate), PROJECT_RATES.index(rate)
+    fmt = ('wav', 'flac', 'aiff')[(i + j + offset) % 3]
+    source_channels, channels = (1, 2) if (i + j) % 2 else (2, 1)
+    result, raw, expected, reference, command, source, original = convert(
+        tmp_path, monkeypatch, source_rate, rate, source_channels, channels, fmt,
+        frames, bits=24, signed=True)
+    assert result['pcm_bits'] == 24
+    assert result['decoded_frames'] > 0
+    assert source.read_bytes() == original
+    if offset < 0:
+        assert command.count('-af') == 1
+        assert result['decoded_frames'] == expected
+    else:
+        # Outside the short recipe, retain the native resampler, not an
+        # unqualified global exact-duration policy. This is a threshold probe.
+        assert '-af' not in command
+        assert abs(result['decoded_frames'] - expected) <= 1
+    actual = struct.unpack('<' + 'h' * (len(raw) // 2), raw)
+    ideal = struct.unpack('<' + 'h' * (len(reference) // 2), reference)
+    assert max(map(abs, actual)) > 100
+    assert min(len(actual), len(ideal)) > 0
+    assert max(abs(a - b) for a, b in zip(actual, ideal)) <= 2
+
+def convert(tmp_path, monkeypatch, source_rate, rate, source_channels, channels, fmt, frames, fault=None, *, bits=16, signed=False):
     binary, probe = shutil.which('ffmpeg'), shutil.which('ffprobe')
     if not binary or not probe:
         pytest.skip('local FFmpeg/FFprobe unavailable')
@@ -73,7 +107,11 @@ def convert(tmp_path, monkeypatch, source_rate, rate, source_channels, channels,
     stage = tmp_path / 'stage'; stage.mkdir()
     source = job / 'джерело.wav'; target = stage / ('результат.' + fmt)
     # Deterministic nonzero PCM in both channels, never private media.
-    data = b''.join(struct.pack('<h', 7000 + (i*197 + c*71) % 4000)
+    def sample(i, c):
+        if signed:
+            return 12000 if i in (0, frames - 1) else (i*1877 + c*3137) % 21001 - 10500
+        return 7000 + (i*197 + c*71) % 4000
+    data = b''.join(struct.pack('<h', sample(i, c))
                     for i in range(frames) for c in range(source_channels))
     def write(path, samples):
         with wave.open(str(path), 'wb') as stream:
@@ -83,7 +121,7 @@ def convert(tmp_path, monkeypatch, source_rate, rate, source_channels, channels,
     original = source.read_bytes()
     expected = max(1, round(frames * rate / source_rate))
     calls = []
-    preset = worker.ConversionPreset(format=fmt, sample_rate=rate, channels=channels, pcm_bits=16)
+    preset = worker.ConversionPreset(format=fmt, sample_rate=rate, channels=channels, pcm_bits=bits)
     @contextmanager
     def processors(*args, **kwargs):
         yield binary, probe, ('test', 'test')
