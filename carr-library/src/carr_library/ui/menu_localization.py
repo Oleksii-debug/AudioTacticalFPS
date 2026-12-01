@@ -15,6 +15,8 @@ _MENU_UK = {
     'Settings': 'Підключення (&E)',
     'Tools': 'Інструменти (&T)',
     'Options': 'Параметри (&O)',
+    'Languages': 'Мови (&G)',
+    'Documents': 'Документи (&C)',
 }
 
 _ACTION_UK = {
