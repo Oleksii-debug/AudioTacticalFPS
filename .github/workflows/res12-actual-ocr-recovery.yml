@@ -1,0 +1,61 @@
+name: RES12 actual local OCR checkpoint qualification
+on:
+  push:
+    branches:
+      - resonance/res12-actual-ocr-recovery-2b4205a
+permissions:
+  contents: read
+jobs:
+  ocr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2b4205afd4cd627adb2da2824d58256915a37608
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install source test dependencies and system OCR test engine
+        run: |
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['test']])"
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng strace
+          git rev-parse HEAD
+          tesseract --version
+          tesseract --list-langs
+          sha256sum "$(command -v tesseract)"
+          dpkg -L tesseract-ocr-eng | grep '/eng.traineddata$' | xargs -r sha256sum
+      - name: Trace actual OCR across reviewed checkpoint restore
+        run: |
+          strace -f -e trace=execve -s 4096 -o res12-ocr-exec.log python -m pytest -vv -ra tests/storage/test_pending_backup_ocr.py --junitxml=res12-ocr.xml
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          lines = Path('res12-ocr-exec.log').read_text().splitlines()
+          calls = [l for l in lines if re.search(r'execve\("[^"]*/tesseract",', l) and 'baseline.png' in l]
+          print('Actual Tesseract recognition process calls:', len(calls))
+          for line in calls:
+              print(line)
+          assert len(calls) == 1, 'Expected exactly one actual baseline recognition across checkpoint restore'
+          PY
+      - name: Exercise remaining pending-import checkpoint recovery scenarios
+        if: always()
+        run: python -m pytest -ra -q tests/storage/test_pending_backup.py --junitxml=res12-pending-full.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-actual-ocr-evidence
+          path: |
+            carr-library/res12-ocr.xml
+            carr-library/res12-ocr-exec.log
+            carr-library/res12-pending-full.xml
