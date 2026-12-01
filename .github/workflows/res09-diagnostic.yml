@@ -1,0 +1,149 @@
+name: RES-09 isolated source and model archive qualification
+
+# Diagnostic branch only. No application install, build, release or paid inference.
+on:
+  push:
+    branches: [resonance/res09-diagnostic-817d47d]
+permissions:
+  contents: read
+concurrency:
+  group: res09-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind exact source and provision test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res09-source-results
+          git rev-parse HEAD > res09-source-results/commit.txt
+          git rev-parse HEAD:carr-library | tee res09-source-results/product-tree.txt
+          test "$(cat res09-source-results/product-tree.txt)" = e77bd91877774933fa74e4104d5b016a9d45d58c
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('res09-source-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r res09-source-results/requirements.txt 2>&1 | tee res09-source-results/install.log
+          python -m pip check | tee res09-source-results/pip-check.txt
+          python -m pip list --format=json > res09-source-results/packages.json
+      - name: Select tracked translation suites and preserve isolation policy
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import subprocess, sys
+          from pathlib import Path, PurePosixPath
+          sys.path.insert(0, 'scripts')
+          from ci_check import LOOPBACK_SUITES
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8').split('\0')
+          patterns = ('tests/assistant/test_res09_*.py', 'tests/assistant/test_translation*.py',
+                      'tests/ui/test_res09_*.py', 'tests/ui/test_translation*.py',
+                      'tests/loopback/test_translation*.py', 'tests/storage/test_translation_structure_backup.py',
+                      'tests/e2e/test_google_translation_v3.py', 'tests/e2e/test_provider_gateway.py',
+                      'tests/e2e/test_provider_ledger_lifetime.py', 'tests/e2e/test_res14_provider_composition.py',
+                      'tests/e2e/test_res14_active_provider_reservation.py')
+          selected = sorted({p for p in tracked if p and any(PurePosixPath(p).match(g) for g in patterns)})
+          if not selected or any(not Path(p).is_file() or Path(p).is_symlink() for p in selected):
+              raise SystemExit('Missing or invalid translation test inventory')
+          for name, entries in [('offline', [p for p in selected if p not in LOOPBACK_SUITES]),
+                                ('loopback', [p for p in selected if p in LOOPBACK_SUITES])]:
+              if not entries:
+                  raise SystemExit('Missing test group: ' + name)
+              Path('res09-source-results', name + '.txt').write_text('\n'.join(entries) + '\n', encoding='utf-8')
+              print(name, len(entries))
+          PY
+          mapfile -t offline < res09-source-results/offline.txt
+          mapfile -t loopback < res09-source-results/loopback.txt
+          set +e
+          python scripts/ci_check.py --jobs 2 "${offline[@]}" 2>&1 | tee res09-source-results/offline.log
+          a=${PIPESTATUS[0]}
+          python scripts/ci_check.py --allow-loopback --jobs 2 "${loopback[@]}" 2>&1 | tee res09-source-results/loopback.log
+          b=${PIPESTATUS[0]}
+          set -e
+          printf 'offline=%s\nloopback=%s\n' "$a" "$b" | tee res09-source-results/status.txt
+          test "$a" = 0 && test "$b" = 0
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-source-${{ github.sha }}
+          path: carr-library/res09-source-results/
+          if-no-files-found: warn
+          retention-days: 7
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Acquire only declared public candidate archives and audit read-only
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p res09-archive-results
+          git rev-parse HEAD > res09-archive-results/commit.txt
+          git rev-parse HEAD:carr-library | tee res09-archive-results/product-tree.txt
+          test "$(cat res09-archive-results/product-tree.txt)" = e77bd91877774933fa74e4104d5b016a9d45d58c
+          stage=$(mktemp -d)
+          trap 'rm -rf -- "$stage"' EXIT
+          # HTTPS acquisition is separate from runtime; no installation or inference.
+          for name in translate-en_uk-1_4 translate-uk_en-1_9; do
+            curl --fail --silent --show-error --location --max-redirs 3 \
+              --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 180 \
+              --retry 1 --max-filesize 2147483648 \
+              --output "$stage/$name.argosmodel" \
+              --write-out '%{http_code} %{url_effective} %{size_download}\n' \
+              "https://argos-net.com/v1/$name.argosmodel" | tee "res09-archive-results/$name.http.txt"
+            sha256sum "$stage/$name.argosmodel" | sed 's@  .*/@  @' | tee "res09-archive-results/$name.sha256"
+          done
+          python scripts/res09_argos_archive_evidence.py \
+            --en-uk "$stage/translate-en_uk-1_4.argosmodel" \
+            --uk-en "$stage/translate-uk_en-1_9.argosmodel" \
+            > res09-archive-results/archive-evidence.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path('res09-archive-results/archive-evidence.json').read_text(encoding='utf-8'))
+          for item in p['packages']:
+              print(item['direction'], item['archive_sha256'], item['archive_bytes'], item['archive_identity'], item['rights'], item['inference'])
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-archive-metadata-${{ github.sha }}
+          path: carr-library/res09-archive-results/
+          if-no-files-found: warn
+          retention-days: 7
