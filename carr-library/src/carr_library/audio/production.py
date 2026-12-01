@@ -574,6 +574,70 @@ def _verified_output(directory, run_key, cancelled):
         return None
 
 
+def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate,
+                  pre_master=False, cancelled=lambda: False):
+    """Keep every exported track aligned to the measured chapter geometry."""
+    check_cancelled(cancelled)
+    if len(scene_stems) != len(scene_audio):
+        raise RuntimeError('Stem inventory does not match the measured chapters.')
+    all_stems = {}
+    total_frames = 0
+    for stems, (_, scene_info) in zip(scene_stems, scene_audio):
+        check_cancelled(cancelled)
+        frames = scene_info['frames']
+        if (scene_info['sample_rate'], scene_info['channels']) != (sample_rate, 2):
+            raise RuntimeError('Chapter geometry does not match the production format.')
+        total_frames += frames
+        for name, (_, info) in stems.items():
+            check_cancelled(cancelled)
+            if (info['frames'], info['sample_rate'], info['channels']) != (frames, sample_rate, 2):
+                raise RuntimeError('A stem does not match its measured chapter geometry.')
+            all_stems[name] = None
+    stem_names, stem_labels = [], {}
+    for index, name in enumerate(all_stems, 1):
+        check_cancelled(cancelled)
+        parts = []
+        for stems, (_, scene_info) in zip(scene_stems, scene_audio):
+            check_cancelled(cancelled)
+            path, info = stems[name] if name in stems else quiet(scene_info['frames'])
+            check_cancelled(cancelled)
+            if (info['frames'], info['sample_rate'], info['channels']) != (scene_info['frames'], sample_rate, 2):
+                raise RuntimeError('A stem part does not match its measured chapter geometry.')
+            parts.append(path)
+        filename = f'stem-{index:03d}.wav'
+        output = staged_output / filename
+        check_cancelled(cancelled)
+        audio.concatenate(parts, output, cancelled=cancelled)
+        check_cancelled(cancelled)
+        measured = audio.wav_info(output)
+        check_cancelled(cancelled)
+        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, 2):
+            raise RuntimeError('The assembled stem does not match the master geometry.')
+        stem_names.append(filename)
+        stem_labels[filename] = name + (' (pre-master)' if pre_master else '')
+    check_cancelled(cancelled)
+    return stem_names, stem_labels
+
+
+def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelled):
+    """Recheck WAV geometry after the existing complete-receipt hash checks."""
+    check_cancelled(cancelled)
+    frames = result.get('frames')
+    if type(frames) is not int or frames <= 0 or result.get('sample_rate') != sample_rate:
+        return False
+    for name in ('master.wav', *result['stem_names']):
+        check_cancelled(cancelled)
+        try:
+            info = audio.wav_info(directory / name)
+        except (OSError, ValueError):
+            check_cancelled(cancelled)
+            return False
+        check_cancelled(cancelled)
+        if (info.frames, info.rate, info.channels) != (frames, sample_rate, 2):
+            return False
+    return True
+
+
 def _public_result(result, directory):
     return {**result, 'output': str(directory / result['output_name']),
             'manifest': str(directory / 'complete.json'),
@@ -749,6 +813,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
         previous = _verified_output(output_dir, run_key, cancelled)
+        if previous and not _completed_stem_geometry_matches(output_dir, previous, plan.sample_rate, cancelled=cancelled):
+            previous = None
         if previous:
             source_guard()
             check_cancelled(cancelled)
@@ -768,7 +834,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+        check_cancelled(cancelled)
         quarantine = checked_directory(root / 'quarantine', create=True)
+        check_cancelled(cancelled)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
     atomic_json(root / ('plan-' + run_key + '.json'), plan.to_dict())
@@ -1184,15 +1252,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
             stem_names, stem_labels = [], {}
             if plan.export_stems:
-                all_stems = list(dict.fromkeys(name for stems in scene_stems for name in stems))
-                for index, name in enumerate(all_stems, 1):
-                    parts = []
-                    for stems, (_, scene_info) in zip(scene_stems, scene_audio):
-                        parts.append(stems[name][0] if name in stems else quiet(scene_info['frames'])[0])
-                    filename = f'stem-{index:03d}.wav'
-                    audio.concatenate(parts, staged_output / filename, cancelled=cancelled)
-                    stem_names.append(filename)
-                    stem_labels[filename] = name + (' (pre-master)' if master_report is not None else '')
+                stem_names, stem_labels = _export_stems(
+                    scene_stems, scene_audio, staged_output, quiet=quiet, sample_rate=plan.sample_rate,
+                    pre_master=master_report is not None, cancelled=cancelled)
             if master_report is not None:
                 split_master(master, tuple((item['start_frame'], item['end_frame']) for item in chapters),
                              staged_output, cancelled=cancelled)
