@@ -829,11 +829,25 @@ class DesktopFrame(WorkspaceFrame):
         self.status.SetFocus()
 
     def cancel_current_operation(self, event=None):
+        from .progress_labels import caption
+        if self._closing:
+            return
+        language = getattr(self, 'ui_language', 'en')
+        if not self.working:
+            self.report(caption(language, 'No operation is running.'))
+            return
         self.cancel_event.set()
+        message = caption(language,
+            'Cancellation requested. Waiting for the operation to stop or save its result.')
         progress = getattr(self, 'operation_progress', None)
         if progress is not None:
-            progress.request_cancel()
-        self.report('Cancellation requested. Waiting for the operation to stop or save its result.')
+            try:
+                progress.request_cancel()
+            except Exception:
+                # The progress presenter is an observer. Its failure must not
+                # hide the cancellation request already sent to the worker.
+                message += ' ' + caption(language, 'Progress reporting is unavailable.')
+        self.report(message)
 
     def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
         if self._closing:
