@@ -340,6 +340,22 @@ class ManagedUpdateTransaction(UpdateTransaction):
             raise TrustError('The managed update proof belongs to another installation or release.')
         return value, before, release
 
+    def _verify_terminal_program(self, record, release):
+        _, previous, _ = self._paths(record)
+        proof = protocol.decode_proof(read_bytes(previous / protocol.PROOF_FILE, protocol.MAX_PROOF),
+                                      record['proof_sha256'])
+        if (proof['root'] != str(self.root) or proof['transaction'] != record['transaction']
+                or proof['new']['source_commit'] != release.source_commit
+                or proof['new']['version'] != release.version):
+            raise TrustError('The managed update proof belongs to another installation or release.')
+        current = self.adapter.verify_current(self.root)
+        if record['phase'] == 'rolled-back':
+            expected = proof['old']
+        else:
+            expected = {key: proof['new'][key] for key in ('bundle_sha256', 'setup_sha256')}
+        if any(current.get(key) != value for key, value in expected.items()):
+            raise TrustError('The managed installation disagrees with its terminal update identity.')
+
     def _rollback(self, record, owner):
         _, previous, _ = self._paths(record)
         self.adapter.restore(self.root, previous / protocol.PROOF_FILE, record['proof_sha256'],
@@ -352,11 +368,13 @@ class ManagedUpdateTransaction(UpdateTransaction):
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
             record, before, release = self._record()
-            if record['phase'] in ('complete', 'rolled-back'):
-                return record['phase']
             current = self.anchor.load()
+            terminal = self._terminal_phase(record, before, release, current)
+            if terminal is not None:
+                self._verify_terminal_program(record, release)
+                return terminal
             stage, previous, _ = self._paths(record)
-            if current.sequence == release.build and current.digest == release.sha256:
+            if self._anchor_committed(before, release, current):
                 if not self.adapter.health(self.root, stage, release):
                     raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')
                 self.adapter.maintenance.finish_upgrade(self.root,
@@ -371,6 +389,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
     def apply(self, package, *, cancelled=lambda: False):
         from ..library_backup import create_backup
         from ..ingest.writer_guard import exclusive_writer
+        _cancel(cancelled)
         require_verified_package(package)
         release = package.release
         if (release.product, release.channel, release.data_schema) != (
@@ -378,16 +397,22 @@ class ManagedUpdateTransaction(UpdateTransaction):
             raise TrustError('Update product, channel or schema does not match.')
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
-            if os.path.lexists(self.journal):
-                existing, _, _ = self._record()
-                if existing['phase'] not in ('complete', 'rolled-back'):
-                    raise TrustError('Recover the pending managed update before preparing another.')
+            _cancel(cancelled)
+            existing = self._record() if os.path.lexists(self.journal) else None
             before, now = self.anchor.load(), int(self.clock())
+            _cancel(cancelled)
+            if existing is not None:
+                if self._terminal_phase(*existing, before) is None:
+                    raise TrustError('Recover the pending managed update before preparing another.')
             if now + 300 < before.max_utc:
                 raise TrustError('The system clock moved backwards; update approval requires review.')
             if release.build <= max(before.sequence, self.policy.current_build):
                 raise TrustError('Protected update state refuses a rollback or replay.')
+            if existing is not None:
+                self._verify_terminal_program(existing[0], existing[2])
+                _cancel(cancelled)
             self.adapter.verify_current(self.root)
+            _cancel(cancelled)
             token = uuid.uuid4().hex
             record = dict(version=1, kind='standard-setup', phase='prepared', program=str(self.root),
                           data=str(self.app.root), transaction=token, backup='backup-' + token,
@@ -397,6 +422,7 @@ class ManagedUpdateTransaction(UpdateTransaction):
             if os.path.lexists(previous) or os.path.lexists(failed):
                 raise TrustError('Managed update recovery destinations already exist.')
             unpack(package, stage, self.policy, cancelled=cancelled)
+            _cancel(cancelled)
             record['proof_sha256'], record['wrapper_sha256'] = self.adapter.capture(
                 self.root, stage, previous, release, token)
             _cancel(cancelled)
@@ -405,13 +431,17 @@ class ManagedUpdateTransaction(UpdateTransaction):
             self._write(record, 'prepared')
             with exclusive_writer(self.app.root):
                 try:
+                    _cancel(cancelled)
                     self._write(record, 'activating')
+                    _cancel(cancelled)
                     self.adapter.activate(self.root, stage, release, previous / protocol.PROOF_FILE,
                                           record['proof_sha256'], owner, cancelled)
                     _cancel(cancelled)
                     if not self.adapter.health(self.root, stage, release):
                         raise TrustError('The new standard installation failed its complete health check.')
+                    _cancel(cancelled)
                     self._write(record, 'health-checked')
+                    _cancel(cancelled)
                     replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
                     self.anchor.compare_and_set(before, replacement, guard=lambda: _cancel(cancelled))
                     self.adapter.maintenance.finish_upgrade(self.root,
