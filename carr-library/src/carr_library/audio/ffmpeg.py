@@ -430,46 +430,63 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
     return output
 
 
+def _retain_dsp_input(readers, path, cancelled):
+    """Retain one checked input for the whole native read and final validation."""
+    check_cancelled(cancelled)
+    path = Path(path).absolute()
+    identity = file_identity(regular_file(path))
+    check_cancelled(cancelled)
+    readers.enter_context(verified_reader(path, expected_identity=identity))
+    check_cancelled(cancelled)
+    return path
+
+
 def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambda: False):
     """Duck a music bed beneath an already timed stereo narration stem."""
-    voices, output = Path(voices).absolute(), _destination(output)
-    identities = [(voices, file_identity(regular_file(voices)))]
-    info = wav_info(voices)
-    if info.channels != 2:
-        raise ValueError('A scene needs a stereo narration stem.')
+    from contextlib import ExitStack
+    check_cancelled(cancelled)
     number(music_gain, 0, 0.8, 'Music gain')
-    args = ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(voices)]
-    if music is None:
-        graph = f'[0:a]alimiter=limit=0.95:level=0:latency=1,atrim=end_sample={info.frames}[out]'
-    else:
-        music = Path(music).absolute()
-        identities.append((music, file_identity(regular_file(music))))
-        background = wav_info(music)
-        if background.rate != info.rate or background.frames != info.frames:
-            raise ValueError('Music and narration timing must match exactly.')
-        args += ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(music)]
-        fade = min(0.25, info.seconds / 2)
-        # The sidechain filter can stop at the shorter queued block stream
-        # when a stereo WAV and mono WAV arrive in different decoder block
-        # sizes. Normalize both inputs to equal sample blocks and trim the
-        # padded tail back to the exact measured narration duration.
-        graph = (f'[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
-                 'asetnsamples=n=1024:p=1,asplit=2[v][side];'
-                 '[1:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
-                 f'volume={music_gain:.9f},afade=t=in:d={fade:.9f},'
-                 f'afade=t=out:st={max(0, info.seconds-fade):.9f}:d={fade:.9f},'
-                 'asetnsamples=n=1024:p=1[bed];'
-                 '[bed][side]sidechaincompress=threshold=0.035:ratio=8:attack=10:release=200[ducked];'
-                 f'[v][ducked]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1,'
-                 f'atrim=end_sample={info.frames}[out]')
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.mix-', dir=output.parent) as temp:
         target = Path(temp) / 'scene.wav'
-        run_ffmpeg(ffmpeg, [*args, '-filter_complex', graph, '-map', '[out]', *_wav_arguments(target, info.rate)], cancelled=cancelled)
-        result = wav_info(target)
-        if (result.frames, result.rate, result.channels) != (info.frames, info.rate, 2):
-            raise RuntimeError('Mix duration or format changed unexpectedly.')
-        if any(file_identity(regular_file(path)) != identity for path, identity in identities):
-            raise RuntimeError('An audio input changed during mixing. Restart the production.')
+        with ExitStack() as readers:
+            voices = _retain_dsp_input(readers, voices, cancelled)
+            info = wav_info(voices)
+            check_cancelled(cancelled)
+            if info.channels != 2:
+                raise ValueError('A scene needs a stereo narration stem.')
+            args = ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(voices)]
+            if music is None:
+                graph = f'[0:a]alimiter=limit=0.95:level=0:latency=1,atrim=end_sample={info.frames}[out]'
+            else:
+                music = _retain_dsp_input(readers, music, cancelled)
+                background = wav_info(music)
+                check_cancelled(cancelled)
+                if background.rate != info.rate or background.frames != info.frames:
+                    raise ValueError('Music and narration timing must match exactly.')
+                args += ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(music)]
+                fade = min(0.25, info.seconds / 2)
+                # The sidechain filter can stop at the shorter queued block stream
+                # when a stereo WAV and mono WAV arrive in different decoder block
+                # sizes. Normalize both inputs to equal sample blocks and trim the
+                # padded tail back to the exact measured narration duration.
+                graph = (f'[0:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
+                         'asetnsamples=n=1024:p=1,asplit=2[v][side];'
+                         '[1:a]aformat=sample_fmts=fltp:channel_layouts=stereo,'
+                         f'volume={music_gain:.9f},afade=t=in:d={fade:.9f},'
+                         f'afade=t=out:st={max(0, info.seconds-fade):.9f}:d={fade:.9f},'
+                         'asetnsamples=n=1024:p=1[bed];'
+                         '[bed][side]sidechaincompress=threshold=0.035:ratio=8:attack=10:release=200[ducked];'
+                         f'[v][ducked]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0:latency=1,'
+                         f'atrim=end_sample={info.frames}[out]')
+            check_cancelled(cancelled)
+            run_ffmpeg(ffmpeg, [*args, '-filter_complex', graph, '-map', '[out]', *_wav_arguments(target, info.rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
+            result = wav_info(target)
+            check_cancelled(cancelled)
+            if (result.frames, result.rate, result.channels) != (info.frames, info.rate, 2):
+                raise RuntimeError('Mix duration or format changed unexpectedly.')
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
@@ -477,8 +494,11 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
 
 def measure_peak(path, *, cancelled=lambda: False):
     """Integer peak measurement in 1 MiB blocks, independent of project length."""
+    check_cancelled(cancelled)
     identity = file_identity(regular_file(path))
+    check_cancelled(cancelled)
     info, peak = wav_info(path), 0
+    check_cancelled(cancelled)
     with verified_reader(path, expected_identity=identity) as source:
         source.seek(info.data_offset)
         remaining = info.data_size
@@ -493,19 +513,23 @@ def measure_peak(path, *, cancelled=lambda: False):
                 values.byteswap()
             peak = max(peak, abs(min(values)), abs(max(values)))
             remaining -= len(block)
+    check_cancelled(cancelled)
     return {'peak': peak / 32768, 'clipped': peak >= 32767,
             'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,
             'duration_seconds': info.seconds}
 
 
 def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
-    identity = file_identity(regular_file(path))
-    wav_info(path)
-    log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(Path(path).absolute()),
-                             '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-                     cancelled=cancelled, loglevel='info')
-    if file_identity(regular_file(path)) != identity:
-        raise RuntimeError('An audio input changed during loudness measurement.')
+    from contextlib import ExitStack
+    with ExitStack() as readers:
+        path = _retain_dsp_input(readers, path, cancelled)
+        wav_info(path)
+        check_cancelled(cancelled)
+        log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
+                                 '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
+                         cancelled=cancelled, loglevel='info')
+        check_cancelled(cancelled)
+    check_cancelled(cancelled)
     match = re.search(r'\{\s*"input_i".*?\}', log, re.DOTALL)
     if not match:
         raise RuntimeError('FFmpeg did not return a loudness measurement.')
@@ -519,38 +543,44 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
 
 
 def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda: False):
-    source, output = Path(source).absolute(), _destination(output)
-    identities = [(source, file_identity(regular_file(source)))]
-    wav_info(source)
-    if format not in FORMATS or format == 'wav':
+    from contextlib import ExitStack
+    check_cancelled(cancelled)
+    if not isinstance(format, str) or format not in FORMATS or format == 'wav':
         raise ValueError('Choose a supported compressed audio format.')
-    codecs = {'flac': ('flac', 'flac'), 'mp3': ('libmp3lame', 'mp3'),
-              'opus': ('libopus', 'opus'), 'm4a': ('aac', 'ipod'),
-              'm4b': ('aac', 'ipod'), 'aiff': ('pcm_s16be', 'aiff'),
-              'ogg': ('libvorbis', 'ogg'), 'aac': ('aac', 'adts'), 'wma': ('wmav2', 'asf')}
-    codec, container = codecs[format]
-    args = ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source)]
-    if metadata is not None:
-        identities.append((metadata, file_identity(regular_file(metadata))))
-        args += ['-protocol_whitelist', 'file', '-f', 'ffmetadata', '-i', str(Path(metadata).absolute()), '-map_metadata', '1', '-map_chapters', '1']
-    args += ['-map', '0:a:0', '-c:a', codec]
-    if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
-        args += ['-b:a', '192k']
-    if format == 'wma':
-        # WMAv2 cannot encode above 48 kHz; make its rate explicit at every
-        # accepted project rate instead of relying on encoder negotiation.
-        args += ['-ar', '48000']
-    if format == 'ogg':
-        args += ['-q:a', '5']
-    if format == 'opus':
-        args += ['-ar', '48000', '-b:a', '128k']
+    output = _destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.encode-', dir=output.parent) as temp:
         target = Path(temp) / ('master.' + format)
-        run_ffmpeg(ffmpeg, [*args, '-f', container, '-n', str(target)], cancelled=cancelled)
-        if regular_file(target).st_size == 0:
-            raise RuntimeError('The encoder produced no audio.')
-        if any(file_identity(regular_file(path)) != identity for path, identity in identities):
-            raise RuntimeError('An audio input changed during encoding. Restart the production.')
+        with ExitStack() as readers:
+            source = _retain_dsp_input(readers, source, cancelled)
+            wav_info(source)
+            check_cancelled(cancelled)
+            codecs = {'flac': ('flac', 'flac'), 'mp3': ('libmp3lame', 'mp3'),
+                      'opus': ('libopus', 'opus'), 'm4a': ('aac', 'ipod'),
+                      'm4b': ('aac', 'ipod'), 'aiff': ('pcm_s16be', 'aiff'),
+                      'ogg': ('libvorbis', 'ogg'), 'aac': ('aac', 'adts'), 'wma': ('wmav2', 'asf')}
+            codec, container = codecs[format]
+            args = ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source)]
+            if metadata is not None:
+                metadata = _retain_dsp_input(readers, metadata, cancelled)
+                args += ['-protocol_whitelist', 'file', '-f', 'ffmetadata', '-i', str(metadata), '-map_metadata', '1', '-map_chapters', '1']
+            args += ['-map', '0:a:0', '-c:a', codec]
+            if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
+                args += ['-b:a', '192k']
+            if format == 'wma':
+                # WMAv2 cannot encode above 48 kHz; make its rate explicit at every
+                # accepted project rate instead of relying on encoder negotiation.
+                args += ['-ar', '48000']
+            if format == 'ogg':
+                args += ['-q:a', '5']
+            if format == 'opus':
+                args += ['-ar', '48000', '-b:a', '128k']
+            check_cancelled(cancelled)
+            run_ffmpeg(ffmpeg, [*args, '-f', container, '-n', str(target)], cancelled=cancelled)
+            check_cancelled(cancelled)
+            if regular_file(target).st_size == 0:
+                raise RuntimeError('The encoder produced no audio.')
+            check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
