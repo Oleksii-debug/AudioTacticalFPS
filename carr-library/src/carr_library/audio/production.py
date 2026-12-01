@@ -550,6 +550,10 @@ def _chapter_metadata_revision(plan, *, cancelled=lambda: False):
     # Only affected exports receive a new completed-run identity. Keep their
     # previous files and the existing audio chunk keys unchanged.
     check_cancelled(cancelled)
+    if plan.output_format == 'mp3':
+        # Every historical chaptered MP3 may have an invalid ID3v2.4 table.
+        # Re-encode the listening copy from the existing PCM chunk cache.
+        return 2
     if _metadata_title(plan.title) != plan.title.replace('\r', ''):
         return 1
     for scene in plan.scenes:
@@ -569,6 +573,14 @@ def _chapter_metadata_document(title, chapters, rate, *, cancelled=lambda: False
             f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
     check_cancelled(cancelled)
     return '\n'.join(metadata) + '\n'
+
+
+def _validate_chaptered_export(plan):
+    # The current FFmpeg MP3 muxer writes one flat CTOC whose child count is
+    # one byte. Preserve larger editable projects; reject only this export.
+    if plan.output_format == 'mp3' and len(plan.scenes) > 255:
+        raise ValueError('Chaptered MP3 supports at most 255 chapters per file. '
+                         'Choose M4B or WAV, or split the project into parts.')
 
 
 def _write_text_new(path, value):
@@ -647,6 +659,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
     check_cancelled(cancelled)
+    _validate_chaptered_export(plan)
     source_guard()
     root = checked_directory(project_dir, create=True)
     check_cancelled(cancelled)
