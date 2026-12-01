@@ -151,7 +151,11 @@ def test_actual_conversion_uses_owned_worker_broker_and_retained_provenance(loca
         lambda *a, **k: pytest.fail('Completed conversion was repeated.'))
     assert service.resume(identity).status == 'complete'
     (output / 'reading.txt').write_bytes(b'Changed derivative.')
-    assert service.resume(identity).status == 'failed'
+    rejected = service.resume(identity)
+    assert rejected.status == 'attention'
+    assert 'receipt is retained' in rejected.message
+    assert service.store.load(identity)['steps'][0]['status'] == 'complete'
+    assert (output / 'reading.txt').read_bytes() == b'Changed derivative.'
 
 
 def test_conversion_never_adopts_an_existing_unrelated_output(local):
