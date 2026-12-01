@@ -371,12 +371,16 @@ def replace_json_file(source, destination):
         raise ValueError('JSON publication identity changed during replacement.')
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, limit=None):
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError('Invalid checkpoint size limit.')
     path = Path(path)
     parent = checked_directory(path.parent)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     encoded = _json_bytes(value)
+    if limit is not None and len(encoded) > limit:
+        raise ValueError('Audio project manifest is too large.')
     descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
     try:
         with os.fdopen(descriptor, 'wb') as stream:
