@@ -74,3 +74,33 @@ def test_declared_license_path_cannot_escape_archive(fixture, name):
     metadata = BytesParser().parsebytes(("License-File: " + name + "\n\n").encode())
     with pytest.raises(ValueError, match="unsafe declared"):
         audit._license_members(wheel, metadata)
+
+
+@pytest.mark.parametrize("member", [
+    "example_fixture/LICENSE",
+    "example_fixture/ThirdPartyNotices.txt",
+    "example_fixture/third_party_notices.md",
+    "example_fixture/COPYING",
+    "example_fixture/vendor/LICENSE-MIT.txt",
+    "example_fixture/vendor/LICENSE_APACHE",
+])
+def test_packaged_notice_outside_dist_info_is_retained(fixture, member):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    with ZipFile(wheel, "a") as archive:
+        archive.writestr(member, b"Bundled notice fixture")
+        archive.writestr("example_fixture/license.py", b"# Not a notice")
+    _, _, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+    records = {row["path"]: row for row in rows}
+    assert records[member]["sha256"] == sha256(b"Bundled notice fixture").hexdigest()
+    assert "example_fixture/license.py" not in records
+
+
+@pytest.mark.parametrize("member", ["../LICENSE", "/LICENSE", "pkg/../NOTICE", "pkg\\LICENSE"])
+def test_unsafe_discovered_notice_member_is_refused(fixture, member):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    with ZipFile(wheel, "a") as archive:
+        archive.writestr(member, b"untrusted path")
+    with pytest.raises(ValueError, match="unsafe license archive member"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))

@@ -29,9 +29,20 @@ def _license_members(path, metadata):
                 continue
             name = info.filename
             leaf = PurePosixPath(name).name.lower()
-            if (name.startswith(prefix + "licenses/")
-                    or leaf.startswith(("license", "licence", "copying", "notice", "copyright", "authors"))
-                    and name.startswith(prefix)):
+            # Some binary distributions keep licenses in their import package,
+            # e.g. onnxruntime/LICENSE and ThirdPartyNotices.txt. Include actual
+            # notice documents throughout the wheel, not executable modules.
+            stem = PurePosixPath(leaf).stem if PurePosixPath(leaf).suffix in (
+                ".txt", ".md", ".rst", ".html", ".htm", ".xml", ".rtf", ".json") else leaf
+            forms = ("license", "licence", "licenses", "copying", "notice", "notices",
+                     "copyright", "authors", "thirdpartynotices", "third_party_notices",
+                     "third-party-notices")
+            recognized = (stem in forms or any(stem.startswith(value + separator)
+                          for value in forms for separator in ("-", "_")))
+            if name.startswith(prefix + "licenses/") or recognized:
+                if ("\\\\" in name or PurePosixPath(name).is_absolute()
+                        or any(part in ("", ".", "..") for part in name.split("/"))):
+                    raise ValueError("unsafe license archive member")
                 if name in by_name:
                     raise ValueError("ambiguous license archive member")
                 by_name[name] = info
@@ -105,6 +116,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
             if source.exists():
                 for entry in json.loads(source.read_text(encoding="utf-8")):
                     extra_notices.setdefault(entry["component"], []).append(entry)
+    sbom_components = {bundle.canonicalize_name(item['name']): item for item in bom['components']}
     records = []
     for name, (path, version, metadata) in sorted(selected.items()):
         declared, missing, files = _license_members(path, metadata)
@@ -116,7 +128,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
                    legacy_license_sha256=sha256(legacy.encode("utf-8")).hexdigest() if legacy is not None else None,
                    license_classifiers=[c for c in metadata.get_all("Classifier", []) if c.startswith("License ::")],
                    declared_license_files=declared, missing_declared_files=missing,
-                   license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []))
+                   license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
+                   source_sbom_licenses=sbom_components[name].get('licenses', []))
         row["notice_review_required"] = bool(missing or not (files or extra_notices.get(name)))
         if bundle.sha256(path) != row["sha256"]:
             raise ValueError("wheel bytes changed during the evidence audit")
