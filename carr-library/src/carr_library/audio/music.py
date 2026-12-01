@@ -950,15 +950,22 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                     _render_musicgen_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         mood=mood, tempo=tempo, seed=(seed + number) % (2**63), gain=gain, ffmpeg=binary,
                         manifest=model, previous=previous, cancelled=cancelled, **prompt_arguments, **direction_options)
+                from .jobs import RenderCancelled, file_identity, sha256_file
+                partial_identity = file_identity(regular_file(partial))
                 info = _wave_frames(partial)
                 if info['frames'] != count or info['sample_rate'] != sample_rate:
                     raise ValueError('Music chunk duration does not match its sample-accurate plan.')
-                digest = digest_file(partial, cancelled=cancelled)
-                # Never accept output from a worker whose reviewed installation
-                # no longer matches, even if its PCM and receipt look valid.
-                if model is not None:
-                    model.verify(cancelled=cancelled, require_complete=True)
-                check_binary()
+                try:
+                    digest = sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity)
+                    # Never accept output from a worker whose reviewed installation
+                    # no longer matches, even if its PCM and receipt look valid.
+                    if model is not None:
+                        model.verify(cancelled=cancelled, require_complete=True)
+                    check_binary()
+                    if sha256_file(partial, cancelled=cancelled, expected_identity=partial_identity) != digest:
+                        raise ValueError('Music chunk changed before checkpoint admission.')
+                except RenderCancelled as exc:
+                    raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
                 _publish(partial, chunk)
                 state['chunks'][str(number)] = {'frames': count, 'sha256': digest,
                                                 'parent_sha256': expected_parent}
@@ -1075,10 +1082,6 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             reuse_metadata = True
         if cancelled():
             raise InterruptedError('Music generation cancelled; verified chunks are saved.')
-        # Cached-only resumes and changes during assembly must also fail
-        # closed before any final output or provenance companion is published.
-        if model is not None:
-            model.verify(cancelled=cancelled, require_complete=True)
         companions = []
         if midi is not None and not reuse_midi:
             companions.append((midi_tmp, midi))
