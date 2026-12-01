@@ -9,6 +9,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     import wx
     from ..assistant import AssistantService, Scope, HELP, Plan, Step
     from ..assistant.production import LocalProduction
+    from ..assistant.studio_handoff import studio_results as studio_result_snapshot, current_studio_result
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title='Local assistant — review and run a bounded plan', size=(900, 850),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
@@ -152,9 +153,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def offer_studio_results(result):
         nonlocal studio_results
-        studio_results = tuple((index, row['production_plan'], row.get('studio_defaults'))
-                               for index, row in enumerate(result.results, 1)
-                               if type(row) is dict and 'production_plan' in row) if result.status == 'complete' else ()
+        studio_results = studio_result_snapshot(result)
         buttons['studio'].Enable(not busy and bool(studio_results))
 
     def open_studio_result(event=None):
@@ -167,28 +166,58 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
                     'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
                 try:
-                    if picker.ShowModal() != wx.ID_OK:
-                        return
-                    selected = picker.GetSelection()
+                    selected = picker.GetSelection() if picker.ShowModal() == wx.ID_OK else None
                 finally:
                     picker.Destroy()
+                if selected is None:
+                    if alive and not busy and library_current():
+                        review.SetFocus()
+                    return
             if (not alive or busy or not 0 <= selected < len(captured)
                     or studio_results is not captured or not library_current()):
                 raise ValueError('The reviewed result or library changed. Select the current plan again.')
-            from ..audio.models import ProductionPlan
-            from .audio_studio import AudioStudioActions
-            actions = getattr(frame, 'audio_studio_actions', None) or AudioStudioActions(frame)
-            plan = ProductionPlan.from_dict(captured[selected][1])
-            defaults = captured[selected][2]
-            if defaults is None:
-                actions.open_plan(plan)
-            else:
-                actions.open_plan(plan, studio_defaults=defaults)
-        except (OSError, ValueError, RuntimeError) as exc:
+        except Exception as exc:
             report('The plan could not be opened in Audio Studio. ' + str(exc))
-        finally:
-            if alive:
+            if alive and not busy and library_current():
                 review.SetFocus()
+            return
+
+        cancel.clear()
+        change_busy('studio-review')
+        try:
+            future = submit_checked(lambda: current_studio_result(
+                service, captured, selected, cancelled=stopped))
+        except Exception as exc:
+            change_busy(None)
+            report('The plan could not be opened in Audio Studio. ' + str(exc))
+            review.SetFocus()
+            return
+
+        def finish(done):
+            def apply():
+                if not alive or busy_kind != 'studio-review':
+                    return
+                change_busy(None)
+                try:
+                    if stopped() or studio_results is not captured:
+                        raise ValueError('The reviewed result or library changed. Select the current plan again.')
+                    row = done.result()
+                    from ..audio.models import ProductionPlan
+                    from .audio_studio import AudioStudioActions
+                    actions = getattr(frame, 'audio_studio_actions', None) or AudioStudioActions(frame)
+                    plan = ProductionPlan.from_dict(row['production_plan'])
+                    defaults = row.get('studio_defaults')
+                    if defaults is None:
+                        actions.open_plan(plan)
+                    else:
+                        actions.open_plan(plan, studio_defaults=defaults)
+                except Exception as exc:
+                    report('The plan could not be opened in Audio Studio. ' + str(exc))
+                finally:
+                    if alive and not busy and library_current():
+                        review.SetFocus()
+            post(apply)
+        future.add_done_callback(finish)
 
     def post(callback):
         try:
