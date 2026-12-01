@@ -291,10 +291,52 @@ def test_voice_inventory_stays_off_event_thread_and_cannot_publish_after_cancel(
         if not cancelled:
             assert not e.controls['run'].enabled and len(e.executor.pending) == 1
             e.finish()
-        assert discoveries == ([] if cancelled else [True])
+        # One displayed inventory and one independent selected-voice admission.
+        assert discoveries == ([] if cancelled else [True, True])
         assert bool(e.choices) is (not cancelled)
         assert e.controls['run'].enabled is (not cancelled)
         assert AssistantService(e.app).jobs() == ()
+    e.show(scenario)
+
+
+@pytest.mark.parametrize('fresh_languages,admitted', [
+    (('en', 'uk'), True),
+    (('uk', 'en'), True),
+    (('en',), False),
+    ((), False),
+])
+def test_voice_picker_binds_displayed_language_before_refresh(
+        native_handlers, tmp_path, monkeypatch, fresh_languages, admitted):
+    from carr_library import runtime_settings
+    from carr_library.audio.engines import Voice, VoiceRegistry
+    e = native_handlers
+    reads = []
+    class Engine:
+        id = 'fixture'
+        def voices(self, *, cancelled):
+            assert e.executor.in_worker
+            languages = ('uk', 'en') if not reads else fresh_languages
+            reads.append(languages)
+            return (Voice('fixture:voice', 'Synthetic voice', languages, 'fixture'),) if languages else ()
+    monkeypatch.setattr(runtime_settings, 'configured_voice_registry',
+                        lambda *args, **kwargs: VoiceRegistry([Engine()]))
+    output = tmp_path / 'audio-output'
+    output.mkdir()
+    def scenario(e):
+        e.controls['output'].ChangeValue(str(output))
+        e.controls['instruction'].ChangeValue('Produce audio: Explicit synthetic narration.')
+        e.press('preview')
+        assert not reads
+        e.finish()
+        assert reads == [('uk', 'en')]
+        assert not e.controls['run'].enabled
+        e.finish()
+        assert reads == [('uk', 'en'), fresh_languages]
+        assert e.controls['run'].enabled is admitted
+        if admitted:
+            assert '"language": "uk"' in e.controls['review'].GetValue()
+        assert AssistantService(e.app).jobs() == ()
+        assert not list(output.iterdir())
     e.show(scenario)
 
 
