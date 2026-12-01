@@ -271,7 +271,12 @@ def _compressed_frame(stream, info, offset, cancelled):
         raise ValueError("Truncated or mismatched compressed ZIP payload.")
 
 
-def _verify_archive(path, expected, cancelled):
+def _verify_archive(path, expected, cancelled, *, prefix=PREFIX):
+    # Transfer archives use the product directory; a managed update contains
+    # its two exact members at the archive root. The producer selects that
+    # layout explicitly, never by inferring it from untrusted ZIP entries.
+    if prefix not in (PREFIX, ""):
+        raise ValueError("Unsupported delivery ZIP prefix.")
     with _file(path) as stream:
         # Reuse stdlib EOCD/ZIP64 parsing to bound its central-directory allocation.
         end = zipfile._EndRecData(stream)
@@ -285,10 +290,10 @@ def _verify_archive(path, expected, cancelled):
             seen, total = set(), 0
             installer = _trusted_installer()
             for info in infos:
-                if not info.filename.startswith(PREFIX):
+                if not info.filename.startswith(prefix):
                     raise ValueError("Unexpected delivery ZIP prefix.")
                 # Apply the same relative path budgets as manifest admission.
-                folded = _name(info.filename[len(PREFIX):], installer)
+                folded = _name(info.filename[len(prefix):], installer)
                 kind = stat.S_IFMT(info.external_attr >> 16)
                 if (info.orig_filename != info.filename or folded in seen
                         or info.filename not in expected or info.is_dir()

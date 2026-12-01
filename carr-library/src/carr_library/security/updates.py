@@ -14,6 +14,7 @@ import re
 import shutil
 import stat
 import tempfile
+import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
@@ -34,11 +35,20 @@ _METADATA_LIMITS = {'root': 512000, 'timestamp': 16384, 'snapshot': 2_000_000, '
 
 
 def relative_path(value):
-    if not isinstance(value, str) or not value or len(value) > 1024 or value.startswith('/') or any(0xD800 <= ord(c) <= 0xDFFF for c in value):
+    if (not isinstance(value, str) or not value or len(value) > 1024 or value.startswith('/')
+            or any(unicodedata.category(c) in ('Cc', 'Cs') for c in value)):
+        raise TrustError('Invalid signed target path.')
+    # Keep the application-side update route compatible with the standalone
+    # Windows bootstrap. Its stdlib-only verifier is not an installed module.
+    if len(value.encode('utf-16-le')) // 2 > 1024:
         raise TrustError('Invalid signed target path.')
     parts = value.split('/')
+    if len(parts) > 64:
+        raise TrustError('Invalid signed target path.')
     for part in parts:
         component(part)
+        if len(part.encode('utf-16-le')) // 2 > 240:
+            raise TrustError('Invalid signed target path.')
     return tuple(parts)
 
 
@@ -410,7 +420,15 @@ class LocalRepositoryClient:
                     _require_target_stamp(candidate, release, admitted)
                     return False
 
-                publish_noreplace(candidate, destination, cancelled=before_publication)
+                try:
+                    publish_noreplace(candidate, destination, cancelled=before_publication)
+                except TrustError:
+                    # Preserve cancellation and this client's earlier rejection.
+                    raise
+                except ValueError as error:
+                    # The shared publisher can now reject a substituted stage
+                    # before our callback. Keep the trusted-client API boundary.
+                    raise TrustError('Update package publication failed integrity admission.') from error
             # Publication is the commit boundary. A late Stop does not undo it.
             # Rename can legitimately change ctime: bind inode and signed bytes.
             published = _verify_download_bytes(destination, release, lambda: False)

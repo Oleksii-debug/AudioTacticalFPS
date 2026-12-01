@@ -108,3 +108,37 @@ def test_archive_requires_canonical_product_prefix(tmp_path):
         archive.writestr("other/name.txt", payload)
     with pytest.raises(ValueError):
         delivery._verify_archive(path, {"other/name.txt": hashlib.sha256(payload).hexdigest()}, lambda: False)
+
+
+def test_managed_archive_root_requires_explicit_layout(tmp_path):
+    path = tmp_path / "managed.zip"
+    payloads = {"ResonanceSetup.exe": b"synthetic non-executable setup",
+                "setup-build.json": b'{"synthetic":true}'}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as archive:
+        for name, payload in payloads.items():
+            archive.writestr(name, payload)
+    expected = {name: hashlib.sha256(payload).hexdigest() for name, payload in payloads.items()}
+    with pytest.raises(ValueError, match="prefix"):
+        delivery._verify_archive(path, expected, lambda: False)
+    result = delivery._verify_archive(path, expected, lambda: False, prefix="")
+    assert result["entries"] == 2
+    assert result["payload_bytes"] == sum(map(len, payloads.values()))
+    assert result["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("name", ["../escape", "/absolute", "CONIN$", "data/CONOUT$.txt",
+                                  "data/a\u0085b", "data/" + "😀" * 121])
+def test_root_layout_retains_shared_path_admission(tmp_path, name):
+    path = tmp_path / "unsafe-root.zip"
+    payload = b"synthetic"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as archive:
+        archive.writestr(name, payload)
+    with pytest.raises(ValueError):
+        delivery._verify_archive(path, {name: hashlib.sha256(payload).hexdigest()},
+                                 lambda: False, prefix="")
+
+
+@pytest.mark.parametrize("prefix", ["other/", "../", "/", None, False])
+def test_archive_layout_cannot_be_chosen_by_arbitrary_prefix(tmp_path, prefix):
+    with pytest.raises(ValueError, match="prefix"):
+        delivery._verify_archive(tmp_path / "not-opened.zip", {}, lambda: False, prefix=prefix)

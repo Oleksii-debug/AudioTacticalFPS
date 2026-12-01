@@ -38,13 +38,13 @@ MAX_TARGET = 2 * 1024**3
 
 def _checked_source(prepared, expected_source_commit):
     raw = read_bytes(prepared / 'setup-build.json', 128 * 1024)
-    value = json.loads(raw.decode('utf-8'), object_pairs_hook=builder.maintenance.unique)
+    value = builder.maintenance.verifier._decode_metadata(raw)
     if type(value) is not dict or value.get('source_commit') != expected_source_commit:
         raise ValueError('The compiled setup is not from the selected exact source commit.')
     manifest_raw = builder.maintenance.read(prepared / 'payload/bundle-manifest.json')
     if hashlib.sha256(manifest_raw).hexdigest() != value.get('bundle_manifest_sha256'):
         raise ValueError('The compiled setup payload manifest changed after its build.')
-    manifest = json.loads(manifest_raw.decode('utf-8'), object_pairs_hook=builder.maintenance.unique)
+    manifest = builder.maintenance.verifier._decode_metadata(manifest_raw)
     if type(manifest) is not dict or type(manifest.get('files')) is not dict:
         raise ValueError('The compiled setup has no exact sealed payload inventory.')
     # Reuse the one existing rights gate. Flags alone do not hide a sealed
@@ -107,7 +107,7 @@ def create_update_target(prepared, expected_source_commit, output, *, cancelled=
         verified = delivery._verify_archive(stage / TARGET, {
             'ResonanceSetup.exe': receipt['setup_sha256'],
             'setup-build.json': hashlib.sha256(raw).hexdigest(),
-        }, cancelled)
+        }, cancelled, prefix="")
         checksum, size = verified['sha256'], verified['bytes']
         if size > MAX_TARGET:
             raise ValueError('The update target exceeds the signed target byte budget.')

@@ -7,6 +7,7 @@ on:
     branches:
       - resonance/res14-compose-633-650-653-d1949c9
       - 'resonance/res14-source-*'
+      - 'resonance/res14-delivery-*'
   workflow_dispatch:
 
 permissions:
@@ -81,6 +82,7 @@ jobs:
             tests/security/test_res14_clock_recovery.py \
             tests/security/test_res14_refresh_durable_outcome.py \
             tests/security/test_res14_final_state_admission.py \
+            tests/security/test_res14_update_path_identity.py \
             tests/security/test_res14_data_access_contract.py \
             tests/security/test_res14_populated_update_recovery.py \
             tests/packaging/test_res14_sbom_authority.py \
@@ -125,6 +127,18 @@ jobs:
             tests/packaging/test_res14_activation_admission.py \
             tests/packaging/test_res14_bundle_publication.py \
             tests/packaging/test_res14_delivery_publication.py \
+            tests/packaging/test_delivery_archive.py \
+            tests/packaging/test_res14_delivery_shared_admission.py \
+            tests/packaging/test_res14_update_metadata_admission.py \
+            tests/packaging/test_res14_maintenance_admission.py \
+            tests/packaging/test_standard_installer.py \
+            tests/packaging/test_install_bytecode.py \
+            tests/packaging/test_native_integration.py \
+            tests/packaging/test_windows_bundle.py \
+            tests/packaging/test_managed_launch_boundary.py \
+            tests/packaging/test_managed_update_native_policy.py \
+            tests/packaging/test_native_runtime.py \
+            tests/packaging/test_windows_ocr_bundle.py \
             tests/packaging/test_res14_final_bundle_admission.py \
             tests/packaging/test_res14_installer_authority.py \
             tests/packaging/test_res14_model_seal.py \
@@ -217,7 +231,7 @@ jobs:
 
 
   native-vault:
-    name: Windows source-only Credential Manager
+    name: Windows source-only credentials and delivery contracts
     runs-on: windows-2022
     timeout-minutes: 12
     defaults:
@@ -259,6 +273,28 @@ jobs:
           cases = root.findall('.//testcase')
           assert cases and not any(case.find(tag) is not None for case in cases for tag in ('skipped','failure','error'))
           print(f'Native Credential Manager: {len(cases)} passed, 0 failed, 0 skipped')
+          PY
+      - name: Synthetic delivery and installer admission on the Windows filesystem
+        run: |
+          set -euo pipefail
+          python -m pytest -q \
+            tests/packaging/test_delivery_archive.py \
+            tests/packaging/test_res14_delivery_publication.py \
+            tests/packaging/test_res14_delivery_shared_admission.py \
+            tests/packaging/test_res14_windows_path_identity.py \
+            tests/packaging/test_res14_offline_install_plan.py \
+            tests/packaging/test_res14_update_metadata_admission.py \
+            tests/packaging/test_res14_update_target_admission.py \
+            tests/packaging/test_res14_maintenance_admission.py \
+            tests/security/test_res14_update_path_identity.py \
+            --junitxml=res14-vault-results/native-delivery.xml \
+            2>&1 | tee res14-vault-results/native-delivery.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res14-vault-results/native-delivery.xml')
+          cases = root.findall('.//testcase')
+          assert cases and not any(case.find(tag) is not None for case in cases for tag in ('skipped','failure','error'))
+          print(f'Windows synthetic delivery: {len(cases)} passed, 0 failed, 0 skipped')
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
