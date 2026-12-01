@@ -166,3 +166,86 @@ def test_explicit_custom_renderer_keeps_its_own_music_admission(context):
     approved = service.review(draft)
     assert service.store.load(service.submit(approved))['status'] == 'queued'
     assert not c.calls and not c.constructed
+
+
+@pytest.mark.parametrize('engine', ENGINES)
+@pytest.mark.parametrize('form', ['text', 'typed'])
+@pytest.mark.parametrize('scenario', ['missing', 'disabled', 'wrong engine', 'changed bytes',
+    'valid-direct', 'valid-editable', 'decline', 'invalid-json'])
+def test_loopback_music_proposal_has_no_execution_authority(context, engine, form, scenario):
+    """Real HTTP and ledger, synthetic LLM and controlled profile authority."""
+    import json
+    import socket
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+    from carr_library.assistant.llm import local_plan_request, propose_local_plan
+    from carr_library.providers import BudgetLedger, JobApproval, ProviderGateway, ProviderProfile
+
+    c = context
+    args = args_for(engine, form)
+    tool = 'audio.plan' if scenario == 'valid-editable' else 'audio.produce'
+    doc = {'schema': 'carr-assistant-plan/1', 'summary': 'Review music',
+           'steps': [{'tool': tool, 'arguments': args}]}
+    content = '{broken JSON' if scenario == 'invalid-json' else json.dumps(doc)
+    response = json.dumps({'model': 'fixture-model', 'choices': [{'index': 0,
+        'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': content}}]}).encode()
+    wire = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            wire.append((self.path, json.loads(self.rfile.read(int(self.headers['Content-Length'])))))
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+
+    rejected = scenario in ('missing', 'disabled', 'wrong engine', 'changed bytes')
+    c.failure = scenario if rejected else ('missing' if scenario == 'valid-editable' else None)
+    with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
+        thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+        thread.start()
+        original_dns = socket.getaddrinfo
+
+        def loopback_only(host, *args, **kwargs):
+            assert host == '127.0.0.1', 'Network egress forbidden in this test.'
+            return original_dns(host, *args, **kwargs)
+
+        socket.getaddrinfo = loopback_only
+        try:
+            profile = ProviderProfile('fixture', 'Loopback fixture', 'openai-compatible',
+                f'http://127.0.0.1:{server.server_port}/v1', 'fixture-model', ('llm',), local=True)
+            ledger = BudgetLedger(c.root / 'api-operations.sqlite')
+            gateway = ProviderGateway(ledger)
+            goal = 'Prepare a local music proposal for manual review.'
+            approval = JobApproval('music-review', profile.fingerprint,
+                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)
+            if rejected or scenario == 'invalid-json':
+                with pytest.raises(ValueError):
+                    propose_local_plan(c.service, gateway, profile, goal, c.scope,
+                        approval=approval, operation_id='music-review')
+                assert c.calls == ([(REF, engine)] if rejected else [])
+                no_publication(c)
+            else:
+                reviewed = propose_local_plan(c.service, gateway, profile, goal, c.scope,
+                    approval=approval, operation_id='music-review')
+                assert reviewed.steps[0].tool == tool
+                no_publication(c)
+                if scenario != 'decline':
+                    identity = c.service.submit(reviewed)
+                    assert c.service.store.load(identity)['plan_sha256'] == reviewed.digest
+                else:
+                    no_publication(c)
+                assert c.calls == ([] if scenario == 'valid-editable' else
+                    [(REF, engine)] * (1 if scenario == 'decline' else 2))
+            assert len(wire) == 1 and wire[0][0] == '/v1/chat/completions'
+            assert wire[0][1]['model'] == 'fixture-model' and wire[0][1]['stream'] is False
+            assert ledger.report('music-review')[0]['estimate_micros'] == 0
+            assert not list(c.output.iterdir()) and c.original.read_bytes() == c.initial
+        finally:
+            socket.getaddrinfo = original_dns
+            server.shutdown()
+            thread.join(timeout=3)
