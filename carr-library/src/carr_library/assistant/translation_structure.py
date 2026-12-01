@@ -152,20 +152,25 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
             emit('paragraph', ''.join(paragraph), paragraph_start)
             paragraph.clear()
 
-    for line in value.splitlines(keepends=True):
+    # Markdown physical lines are CR, LF or CRLF, not every Unicode
+    # separator recognized by str.splitlines (which can expose fenced code).
+    lines = (re.findall(r'[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z', value)
+             if markdown else value.splitlines(keepends=True))
+    for line in lines:
         if cancelled():
             raise InterruptedError('Translation document capture cancelled.')
-        if markdown and (match := re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line)):
-            marker = match[1]
+        match = re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line) if markdown else None
+        if fence is not None:
+            emit('literal', line, offset)
+            if (match and match[1][0] == fence[0] and len(match[1]) >= len(fence)
+                    and not line[match.end():].strip(' \t\r\n')):
+                fence = None
+        elif match and (match[1][0] == '~' or '`' not in line[match.end():]):
+            # Backticks in an opening backtick fence's info string make it
+            # ordinary paragraph text (including possible inline code).
             flush()
             emit('literal', line, offset)
-            if fence is None:
-                fence = marker
-            elif (marker[0] == fence[0] and len(marker) >= len(fence)
-                  and not line[match.end():].strip()):
-                fence = None
-        elif fence is not None:
-            emit('literal', line, offset)
+            fence = match[1]
         elif not line.strip():
             flush()
             emit('literal', line, offset)
