@@ -1,8 +1,8 @@
-name: RES-11 calibration and source qualification
+name: RES-11 prominence and source qualification
 
 on:
   push:
-    branches: [resonance/res11-threshold-diagnostic-72e6a5c]
+    branches: [resonance/res11-prominence-diagnostic-72e6a5c]
   workflow_dispatch:
 
 permissions:
@@ -139,6 +139,15 @@ jobs:
                 if ($result.schema -ne 'carr-retrieval-threshold-diagnostic/1' -or $result.production_change -ne $false -or $result.calibration.Count -ne 9 -or $result.selection_scope -ne 'CALIBRATION_ONLY') { throw 'Invalid diagnostic receipt' }
                 Write-Host ('Diagnostic threshold: ' + $result.selected_threshold + '; held-out recall/MRR retained: ' + $result.holdout.retains_quality)
               }
+              $prominence = & $env:CARR_SOURCE_PYTHON -B scripts/diagnose_prominence.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --comparison tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5
+              if ($LASTEXITCODE -ne 0) {
+                $failures += 'prominence diagnostic'
+              } else {
+                $prominence | Set-Content -Encoding utf8 res11-source-results/prominence-diagnostic.json
+                $p = Get-Content -Raw res11-source-results/prominence-diagnostic.json | ConvertFrom-Json
+                if ($p.schema -ne 'carr-retrieval-prominence-diagnostic/1' -or $p.production_change -ne $false -or $p.calibration.Count -ne 6 -or $p.comparison_independence -ne 'PREVIOUSLY_OBSERVED') { throw 'Invalid prominence receipt' }
+                Write-Host ('Diagnostic prominence: ' + $p.selected_prominence + '; comparison recall/MRR retained: ' + $p.comparison.retains_quality)
+              }
             } else {
               @{status='NOT_RUN'; reason='Approved model acquisition failed or was unavailable'} | ConvertTo-Json | Set-Content res11-source-results/semantic-status.json
             }
@@ -168,7 +177,8 @@ jobs:
             'tests/search/test_res11_model_free_evaluation.py',
             'tests/search/test_res11_semantic_admission.py',
             'tests/search/test_res11_semantic_snapshot_bounds.py',
-            'tests/search/test_res11_threshold_selection.py'
+            'tests/search/test_res11_threshold_selection.py',
+            'tests/search/test_res11_prominence_diagnostic.py'
           )
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
