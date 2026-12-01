@@ -14,7 +14,7 @@ import tempfile
 import threading
 from uuid import uuid4
 
-from ..audio.engines import Voice, _request
+from ..audio.engines import Voice, _request, speech_segment_limit
 from ..audio.ffmpeg import wav_info
 from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls, prepare_playback
@@ -96,7 +96,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
 def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     """Return an exact bounded slice, preferring punctuation then whitespace."""
     if (type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
-            or type(maximum) is not int or not 32 <= maximum <= MAX_UTTERANCE_CHARACTERS):
+            or type(maximum) is not int or not 1 <= maximum <= MAX_UTTERANCE_CHARACTERS):
         raise ValueError('Invalid bounded speech range.')
     while start < end and text[start].isspace():
         start += 1
@@ -318,8 +318,7 @@ class SpeechSession:
             settings.check_voice(voice)
             if settings is not self.settings and settings.language not in voice.languages:
                 raise ValueError('The automatic voice no longer declares its selected language.')
-            segment_limit = getattr(self.registry, 'segment_limit', None)
-            maximum = segment_limit(settings.voice) if callable(segment_limit) else None
+            maximum = speech_segment_limit(self.registry, settings.voice, cancelled=self._check)
             if maximum and len(value) > maximum:
                 selected = next_utterance(self.text, self.cursor, self.selection.end, maximum=maximum)
                 value = self.text[selected.start:selected.end]

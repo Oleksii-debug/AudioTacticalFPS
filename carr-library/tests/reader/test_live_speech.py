@@ -116,6 +116,32 @@ def test_one_measured_utterance_then_explicit_completed_playback_advances(prepar
     assert session.render_next() is None
     assert session.text == 'First. Second!'
 
+
+def test_managed_voice_reader_resumes_exact_source_across_engine_limit(tmp_path):
+    from tests.audio.voice_profile_fixtures import bound, prepared
+
+    store, _, saved = prepared(tmp_path)
+    engine, _, registry, voice = bound(store, saved)
+    engine.max_segment_chars = 400
+    source = ' '.join(f'слово_{index}' for index in range(85))
+    settings = SpeechSettings(voice, 'uk')
+    whole = SpeechSelection(0, len(source))
+    session = SpeechSession(store.library_root, source, settings, whole,
+                            registry=registry, temporary_parent=tmp_path)
+    try:
+        previous_end = 0
+        while (result := session.render_next()) is not None:
+            start, end = result.selection.start, result.selection.end
+            assert 0 < end - start <= 400
+            assert not source[previous_end:start].strip()
+            assert engine.calls[-1][:3] == (source[start:end], 'fixture:installed', 'uk')
+            previous_end = end
+            session.release(completed=True)
+        assert previous_end == session.cursor == len(source)
+    finally:
+        session.close()
+    assert len(engine.calls) > 1
+
 def test_language_routing_uses_exact_text_and_explicit_voices(tmp_path, monkeypatch):
     from carr_library.reader import language_routing
 

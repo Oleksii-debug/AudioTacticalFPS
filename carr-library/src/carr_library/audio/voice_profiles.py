@@ -678,6 +678,10 @@ class ManagedVoiceEngine:
                 version=row['version'], reference_sha256=row['reference']['sha256'],
                 review_sha256=binding['record_sha256'], mode='explicit-installed-voice-binding')
 
+    def segment_limit(self, voice, *, cancelled=lambda: False):
+        with self._admitted(voice, cancelled) as (_, _, binding, _, _):
+            return self.registry.segment_limit(binding['voice_id'], cancelled=cancelled)
+
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
         with self._admitted(voice, cancelled) as (_, _, binding, _, _):
             if language.lower().replace('_', '-') not in binding['languages']:

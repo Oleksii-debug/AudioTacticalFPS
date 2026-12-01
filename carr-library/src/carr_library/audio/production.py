@@ -14,6 +14,7 @@ import time
 import uuid
 
 from . import ffmpeg as audio
+from .engines import speech_segment_limit
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
@@ -688,14 +689,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cancelled = guarded_cancelled
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
-    segment_limit = getattr(engine, 'segment_limit', None)
     used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
     synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
-        if callable(segment_limit):
-            segment_limits[role.name] = segment_limit(role.voice) or 7000
+        limit = speech_segment_limit(engine, role.voice, cancelled=cancelled)
+        if limit is not None and limit < 7000:
+            segment_limits[role.name] = limit
         identify = getattr(engine, 'cache_identity', None)
         # Unknown engines cannot reuse prior speech across process invocations.
         check_cancelled(cancelled)
