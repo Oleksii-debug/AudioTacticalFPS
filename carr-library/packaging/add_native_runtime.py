@@ -10,8 +10,10 @@ import argparse
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
 import shutil
+import stat
 import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -21,8 +23,62 @@ HERE = Path(__file__).resolve().parent
 
 
 def digest(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
+    # The bundle contains large files; hash the admitted descriptor length
+    # rather than reading a possibly growing file to EOF.
+    from carr_library.native_runtime import _plain, _stamp
+    from carr_library.native_file_metadata import stream_change_time
+    before = _plain(path)
+    stamp = _stamp(before)
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0))
+    result = hashlib.sha256()
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or _stamp(opened) != stamp:
+            raise ValueError('Staged installation file changed before hashing.')
+        change_time = stream_change_time(stream)
+        remaining = before.st_size
+        while remaining:
+            block = stream.read(min(remaining, 1024 * 1024))
+            if not block:
+                raise ValueError('Staged installation file shortened during hashing.')
+            result.update(block)
+            remaining -= len(block)
+        if (stream.read(1) or _stamp(os.fstat(stream.fileno())) != stamp
+                or stream_change_time(stream) != change_time or _stamp(_plain(path)) != stamp):
+            raise ValueError('Staged installation file changed during hashing.')
+    return result.hexdigest()
+
+
+def _verify_stage(stage, files, raw):
+    # Exact inventory, including directory names. An unknown object must not
+    # be published even when the installer ignores it as an optional root file.
+    from carr_library.native_runtime import MAX_MANIFEST, _directory, _plain, _read_bytes
+    manifest_name = 'bundle-manifest.json'
+    expected = set(files) | {manifest_name}
+    directories = {parent.as_posix() for name in expected
+                   for parent in PurePosixPath(name).parents if parent.parts}
+    pending, seen, seen_dirs = [stage], set(), set()
+    while pending:
+        current = pending.pop()
+        _directory(current)
+        for path in current.iterdir():
+            name = path.relative_to(stage).as_posix()
+            if name in directories:
+                _plain(path, directory=True)
+                seen_dirs.add(name)
+                pending.append(path)
+            elif name in expected:
+                _plain(path)
+                seen.add(name)
+                if name != manifest_name and digest(path) != files[name]:
+                    raise ValueError('Staged installation checksum failed: ' + name)
+            else:
+                raise ValueError('Unexpected staged installation object.')
+    if seen != expected or seen_dirs != directories:
+        raise ValueError('Staged installation inventory is incomplete.')
+    if _read_bytes(stage / manifest_name, MAX_MANIFEST) != raw:
+        raise ValueError('Staged installation manifest changed before publication.')
 
 
 def attach_runtime(bundle, runtime, output):
@@ -38,7 +94,8 @@ def attach_runtime(bundle, runtime, output):
     sys.path.insert(0, str(HERE.parent / 'src'))
     from carr_library.file_publication import publish_directory_no_replace
     from carr_library.native_runtime import (FILES, MANIFEST, MAX_MANIFEST, HOST_DLLS,
-                                             _directory, _plain, _unique, verify_native_runtime)
+                                             _directory, _plain, _read_bytes, _read_snapshot,
+                                             _unique, verify_native_runtime)
     _directory(bundle)
     _directory(runtime)
     # Inspect the existing output ancestor before creating any directories.
@@ -52,13 +109,9 @@ def attach_runtime(bundle, runtime, output):
     installer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(installer)
     manifest_path = bundle / 'bundle-manifest.json'
-    info = _plain(manifest_path)
-    if not 0 < info.st_size <= MAX_MANIFEST:
-        raise ValueError('Bundle manifest exceeds its size limit.')
-    with manifest_path.open('rb') as stream:
-        original = stream.read(MAX_MANIFEST + 1)
-    if len(original) != info.st_size:
-        raise ValueError('Bundle manifest changed while being read.')
+    original = _read_bytes(manifest_path, MAX_MANIFEST)
+    if not original:
+        raise ValueError('Bundle manifest is empty.')
     manifest = json.loads(original.decode('utf-8'), object_pairs_hook=_unique)
     if type(manifest) is not dict or type(manifest.get('schema')) is not int:
         raise ValueError('Invalid bundle manifest.')
@@ -111,11 +164,18 @@ def attach_runtime(bundle, runtime, output):
             raise ValueError('Native runtime changed while being copied.')
         manifest['bundled_native_runtime'] = True
         manifest.setdefault('bundled_ocr', False)
-        manifest['files'].update({p.relative_to(stage).as_posix(): digest(p)
-                                  for p in (stage / 'native-runtime').rglob('*') if p.is_file()})
+        # Keep the verified inner manifest as authority, not a fresh sweep
+        # whose new hashes could legitimize a changed or unadmitted payload.
+        inner, inner_hash = _read_snapshot(stage / 'native-runtime' / MANIFEST)
+        if inner_hash != verified['manifest_sha256']:
+            raise ValueError('Native runtime manifest changed after verification.')
+        inventory = dict(inner['files'], **{MANIFEST: inner_hash})
+        manifest['files'].update({'native-runtime/' + name: checksum
+                                  for name, checksum in inventory.items()})
         raw = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode('utf-8')
         (stage / 'bundle-manifest.json').write_bytes(raw)
         installer.verify(stage, manifest_bytes=raw)
+        _verify_stage(stage, manifest['files'], raw)
         # One exclusive rename is the publication boundary. A failed operation
         # must not expose a partly copied installation or replace a competitor.
         publish_directory_no_replace(stage, output)

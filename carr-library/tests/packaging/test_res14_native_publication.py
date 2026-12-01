@@ -315,3 +315,73 @@ def test_bundle_parent_traversal_is_rejected(setup):
     with pytest.raises(ValueError, match='traversal'):
         attach(s)
     assert not s.output.exists()
+
+
+@pytest.mark.parametrize('which', ['payload', 'inner-manifest', 'extra-file'])
+def test_final_seal_preserves_verified_native_authority(setup, monkeypatch, which):
+    s = setup
+    original = native.verify_native_runtime
+    def verify(path):
+        report = original(path)
+        if path != s.runtime:
+            if which == 'payload':
+                (path / 'README.txt').write_bytes(b'changed after admission')
+            elif which == 'inner-manifest':
+                with (path / native.MANIFEST).open('ab') as stream:
+                    stream.write(b' ')
+            else:
+                (path / 'unlisted-local.txt').write_bytes(b'synthetic unadmitted bytes')
+        return report
+    monkeypatch.setattr(native, 'verify_native_runtime', verify)
+    before = snapshot(s.bundle), snapshot(s.runtime)
+    with pytest.raises(ValueError):
+        attach(s)
+    assert not s.output.exists()
+    assert not list(s.output.parent.glob('carr-native-bundle-*'))
+    assert (snapshot(s.bundle), snapshot(s.runtime)) == before
+    monkeypatch.setattr(native, 'verify_native_runtime', original)
+    receipt = attach(s)
+    assert receipt['manifest_sha256'] == sha(s.output / MANIFEST)
+
+
+@pytest.mark.parametrize('which', ['outer-manifest', 'base-payload', 'native-payload',
+                                   'extra-file', 'extra-directory', 'base-missing',
+                                   'base-link', 'root-link'])
+def test_final_seal_rejects_changes_after_installer_verification(setup, monkeypatch, which):
+    s = setup
+    def mutate(root):
+        if root == s.bundle:
+            return
+        if which == 'outer-manifest':
+            with (root / MANIFEST).open('ab') as stream:
+                stream.write(b' ')
+        elif which == 'base-payload':
+            (root / 'install.lock').write_bytes(b'synthetic changed lock')
+        elif which == 'native-payload':
+            (root / native.DIRECTORY / 'README.txt').write_bytes(b'changed notice')
+        elif which == 'extra-file':
+            (root / 'unlisted-local.txt').write_bytes(b'synthetic unadmitted bytes')
+        elif which == 'extra-directory':
+            (root / 'unlisted-directory').mkdir()
+        elif which == 'base-missing':
+            (root / 'install.lock').unlink()
+        elif which == 'base-link':
+            (root / 'install.lock').unlink()
+            try:
+                (root / 'install.lock').symlink_to(s.bundle / 'install.lock')
+            except OSError as exc:
+                pytest.skip('Host does not support symlinks: ' + str(exc))
+        else:
+            moved = root.with_name('moved-stage')
+            root.rename(moved)
+            try:
+                root.symlink_to(moved, target_is_directory=True)
+            except OSError as exc:
+                pytest.skip('Host does not support symlinks: ' + str(exc))
+    after_verify(s, monkeypatch, mutate)
+    before = snapshot(s.bundle), snapshot(s.runtime)
+    with pytest.raises(ValueError):
+        attach(s)
+    assert not s.output.exists()
+    assert not list(s.output.parent.glob('carr-native-bundle-*'))
+    assert (snapshot(s.bundle), snapshot(s.runtime)) == before
