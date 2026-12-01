@@ -14,7 +14,7 @@ import time
 from ..backup_files import local_path, regular
 from .capture_process import run_process, wait_for_cleanup
 from .capture_types import AudioBudget, AudioCleanupPending
-from .ffmpeg import wav_info
+from .ffmpeg import exact_resample_filters, short_voice_resample_frames, wav_info
 from .jobs import file_identity, verified_reader
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
                           MAX_SNAPSHOT_BYTES, output_name)
@@ -202,26 +202,31 @@ def encoding_options(preset):
     return options + ['-f', muxer]
 
 
-def expected_lossless_pcm_frames(source, row, preset, *, cancelled):
-    """Use the existing strict PCM16 parser when an exact extent is available.
+def lossless_pcm_recipe(source, row, preset, *, cancelled):
+    """Return exact expected frames and a fixed internal filter, when qualified.
 
-    This is not a duration estimate: same-rate channel/bit-depth conversion
-    cannot add or discard frames. Other source encodings, unknown streaming
-    lengths, resampling and lossy targets retain their existing validation.
+    Reuse the studio's short-interval resampling contract. For a strict PCM16
+    WAV/RF64 source and a lossless target, an unchanged rate preserves frames;
+    very short rate-changing inputs need a bounded zero-tail flush. Longer
+    resampling, other encodings and lossy targets retain existing validation.
     """
     if (row['container'] != 'wav' or row['stream_index'] != 0
             or preset.format not in ('wav', 'aiff', 'flac')):
-        return None
+        return None, ()
     check(cancelled)
     try:
         info = wav_info(source)
     except ValueError:
-        # The strict playback parser intentionally accepts a narrower WAV
-        # profile than the converter. Do not invent an extent for other WAVs.
         check(cancelled)
-        return None
+        return None, ()
     check(cancelled)
-    return info.frames if info.rate == preset.sample_rate else None
+    if info.rate == preset.sample_rate:
+        return info.frames, ()
+    frames = short_voice_resample_frames(info.rate, info.frames, preset.sample_rate)
+    if frames is None:
+        return None, ()
+    graph = exact_resample_filters(info.rate, info.frames, preset.sample_rate, frames)
+    return frames, ('-af', ','.join(graph))
 
 
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
@@ -246,13 +251,13 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
-            expected_frames = expected_lossless_pcm_frames(source, row, preset, cancelled=cancelled)
+            expected_frames, resample_options = lossless_pcm_recipe(source, row, preset, cancelled=cancelled)
             common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
                 '-map_metadata', '-1', '-map_chapters', '-1', '-threads', str(budget.threads),
-                *encoding_options(preset), '-progress', 'pipe:1', '-nostats', target]
+                *resample_options, *encoding_options(preset), '-progress', 'pipe:1', '-nostats', target]
             _run(command, cancelled=cancelled, budget=budget, watch=(stage,), progress=progress)
             # The result is closed and the complete owned family is gone before
             # another reader or validation process can inspect it.
@@ -273,7 +278,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 if pcm.rate != preset.sample_rate or pcm.channels != preset.channels:
                     raise ValueError('Decoded audio does not match the selected sample format.')
                 if expected_frames is not None and pcm.frames != expected_frames:
-                    raise ValueError('Decoded lossless audio differs from the source PCM frame count.')
+                    raise ValueError('Decoded lossless audio differs from the expected PCM frame count.')
                 result = {'path': target.name, 'bytes': os.fstat(output.fileno()).st_size,
                     'sha256': stream_hash(output, cancelled), 'codec': streams[0].codec,
                     'sample_rate': pcm.rate, 'channels': pcm.channels,
