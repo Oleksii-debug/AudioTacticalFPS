@@ -536,8 +536,37 @@ def _mp3_id3v1_boundary(stream, start, end, *, cancelled):
     return offset == end and end > start
 
 
+def _mp3_check_frame_count(stream, start, end, count, *, cancelled):
+    """Prove short conventional Xing audio at EOF or an ID3v1 boundary.
+
+    Xing/Info counts audio frames after its own metadata frame. Seek over
+    payloads; do not infer a frame count for free-format or unknown trailers.
+    A complete declared prefix is sufficient for this lower-bound check.
+    """
+    offset = start
+    error = 'Local audio worker failed: declared MP3 frame count is truncated.'
+    while count:
+        check(cancelled)
+        if offset == end:
+            raise AudioError(error)
+        stream.seek(offset)
+        head = stream.read(4)
+        if end - offset == 128 and head[:3] == b'TAG':
+            raise AudioError(error)
+        if len(head) != 4:
+            return  # Unrecognized tail; no exact frame-count conclusion.
+        size = _mp3_frame_size(int.from_bytes(head, 'big'))
+        if size is None:
+            return
+        if size > end - offset:
+            raise AudioError(error)
+        offset += size
+        count -= 1
+    check(cancelled)
+
+
 def check_mp3_extent(stream, *, cancelled):
-    """Reject a physically truncated MPEG Layer III Xing/Info byte extent.
+    """Reject a physically truncated MPEG Layer III Xing/Info extent.
 
     Inspect the first frame after a conventional ID3v2 tag; when a possible
     ID3v1 trailer overlaps the declared extent, confirm its frame boundary.
@@ -580,16 +609,18 @@ def check_mp3_extent(stream, *, cancelled):
         if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
             return
         flags = int.from_bytes(marker[4:8], 'big')
-        if flags & ~15 or not flags & 2:
+        if flags & ~15 or not flags & 3:
             return
-        offset += 8 + (4 if flags & 1 else 0)
-        if offset + 4 > frame_size:
+        offset += 8
+        fields = 4 * (bool(flags & 1) + bool(flags & 2))
+        if offset + fields > frame_size:
             return
         stream.seek(start + offset)
-        length = stream.read(4)
-        if len(length) != 4:
+        lengths = stream.read(fields)
+        if len(lengths) != fields:
             raise AudioError(error)
-        declared = int.from_bytes(length, 'big')
+        count = int.from_bytes(lengths[:4], 'big') if flags & 1 else 0
+        declared = int.from_bytes(lengths[-4:], 'big') if flags & 2 else 0
         if declared >= frame_size:
             declared_end = start + declared
             if declared_end > total:
@@ -602,6 +633,9 @@ def check_mp3_extent(stream, *, cancelled):
                 if (stream.read(3) == b'TAG' and
                         _mp3_id3v1_boundary(stream, start, tail, cancelled=cancelled)):
                     raise AudioError(error)
+        if count:
+            _mp3_check_frame_count(stream, start + frame_size, total, count,
+                                   cancelled=cancelled)
         check(cancelled)
     finally:
         stream.seek(position)
