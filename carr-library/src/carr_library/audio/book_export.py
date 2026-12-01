@@ -32,6 +32,18 @@ def output_name(plan, index):
     title = plan.project(index).title
     safe = ''.join('_' if c in '/\\:*?"<>|' or ord(c) < 32 or 127 <= ord(c) < 160 else c for c in title)
     safe = safe.strip(' .')[:110].rstrip(' .') or 'Book part'
+    # Preserve the job suffix and leave room for the Windows-device prefix
+    # when needed. Filesystems such as ext4 limit a component to 255 bytes,
+    # not 255 Unicode code points. Never cut a UTF-8 character in half.
+    from .paths import filename_component
+    suffix = '-' + plan.job_id(index)[:12]
+    encoded = safe.encode('utf-8')
+    budget = 255 - len(suffix.encode('utf-8'))
+    try:
+        filename_component(safe + suffix)
+    except ValueError:
+        budget -= 1
+    safe = encoded[:budget].decode('utf-8', errors='ignore').rstrip(' .') or 'Book part'
     return safe + '-' + plan.job_id(index)[:12]
 
 
