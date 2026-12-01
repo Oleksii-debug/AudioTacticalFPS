@@ -1,4 +1,5 @@
 """Read-only preflight for a VoiceWorkshop corpus before local export and training."""
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
@@ -477,11 +478,16 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         if training_dir is not None:
             clips[identifier] = _ReviewedClip(path, checksum, session, transcript, language, frames / rate)
         if checksum in seen_audio:
-            if seen_audio[checksum] != session:
+            prior_session, prior_transcript, prior_language = seen_audio[checksum]
+            if prior_session != session:
                 raise ValueError(f'Review row {index} duplicates a WAV file in a different session.')
+            # VoiceWorkshop retains the first exact WAV digest. Conflicting
+            # approved labels would otherwise make training depend on row order.
+            if prior_transcript != transcript or prior_language != language:
+                raise ValueError(f'Review row {index} duplicates a WAV with conflicting approved labels. Review both rows.')
             duplicates += 1
             continue
-        seen_audio[checksum] = session
+        seen_audio[checksum] = (session, transcript, language)
         counts = sessions.setdefault(session, [0, 0.0])
         counts[0] += 1
         counts[1] += frames / rate
@@ -574,7 +580,11 @@ def export_voiceworkshop_corpus(review, audio_root, speaker, installation, desti
     eligible = []
     for row in rows:
         if all(row.get(flag) is True for flag in _REVIEW_FLAGS) and row.get('review_status') != 'excluded':
-            eligible.append({**row, 'audio_path': str(_clip_path(audio_root, row['audio_path']))})
+            # The audit compares NFC-normalized, trimmed session identities.
+            # The owner worker partitions raw strings, so pass the same identity
+            # on this private copy to keep all clips of a session together.
+            eligible.append({**row, 'session': _identifier(row['session']),
+                             'audio_path': str(_clip_path(audio_root, row['audio_path']))})
     assets = _workshop_assets(installation, ffmpeg)
     destination = _new_output(destination)
     inputs = _workshop_fingerprint(assets, _WORKSHOP_FILES, cancelled)
@@ -686,7 +696,17 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
     if inputs['reference'][2] == inputs['candidate'][2]:
         raise ValueError('Choose two different voice recordings for comparison.')
 
-    with tempfile.TemporaryDirectory(prefix='.voiceworkshop-measurement-', dir=destination.parent) as folder:
+    with tempfile.TemporaryDirectory(prefix='.voiceworkshop-measurement-', dir=destination.parent) as folder, ExitStack() as guard:
+        # Keep the existing immutable-payload readers active throughout the
+        # worker. Re-admit after acquiring them to close the initial hash gap.
+        for audio, seconds, checksum, transcript, text_sha in inputs.values():
+            if cancelled():
+                raise InterruptedError('VoiceWorkshop measurement cancelled.')
+            guard.enter_context(jobs.verified_reader(audio))
+            if transcript is not None:
+                guard.enter_context(jobs.verified_reader(transcript))
+            if _comparison_inputs(audio, transcript, cancelled) != (audio, seconds, checksum, transcript, text_sha):
+                raise ValueError('A VoiceWorkshop measurement differs from the selected source bytes.')
         root = Path(folder)
         request, exported = root / 'comparison-input.json', root / 'report'
         request.write_bytes(jobs._json_bytes([dict(label=label, audio_path=str(audio),
@@ -718,5 +738,7 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
                                    'reference_pause_median_s', 'candidate_pause_median_s'))
                 or _workshop_fingerprint(assets, _WORKSHOP_MEASUREMENT_FILES, cancelled) != fingerprints):
             raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
+        # Exit the reader fences before the irreversible publication.
+        guard.close()
         _publish_workshop_output(exported, destination, cancelled)
     return result
