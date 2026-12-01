@@ -207,18 +207,32 @@ def input_assets(project_file, project_dir, *, strict=False,
     _budget(DEFAULT_BYTE_BUDGET, file_budget)
     project_file = Path(project_file)
     project = _studio(_read_json(project_file, cancelled=cancelled))
-    projects = [project]
     recovery = project_file.with_name(project_file.name + '.recovery.json')
+    value = None
     if recovery.exists() or recovery.is_symlink():
-        value = _read_json(recovery, cancelled=cancelled)
-        if (type(value) is not dict or set(value) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
-                or value['kind'] != 'audio-studio-recovery' or type(value['version']) is not int
-                or value['version'] != 1 or value['project_id'] != project['project_id']):
-            raise ValueError('The recovery draft is invalid or belongs to another project.')
-        recovered = _studio(value['project'])
-        if recovered['project_id'] != project['project_id']:
-            raise ValueError('The recovery draft belongs to another project.')
-        projects.append(recovered)
+        value = _read_recovery(recovery, project, cancelled=cancelled)
+    return _input_assets_from_projects(project, value, project_dir, strict=strict,
+                                       file_budget=file_budget, cancelled=cancelled)
+
+
+def _read_recovery(path, project, *, cancelled, expected_sha256=None):
+    value = _read_json(path, cancelled=cancelled, expected_sha256=expected_sha256)
+    if (type(value) is not dict or set(value) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
+            or value['kind'] != 'audio-studio-recovery' or type(value['version']) is not int
+            or value['version'] != 1 or value['project_id'] != project['project_id']):
+        raise ValueError('The recovery draft is invalid or belongs to another project.')
+    recovered = _studio(value['project'])
+    if recovered['project_id'] != project['project_id']:
+        raise ValueError('The recovery draft belongs to another project.')
+    return value
+
+
+def _input_assets_from_projects(project, recovery, project_dir, *, strict, file_budget, cancelled):
+    """Use exactly the admitted saved/recovery payloads for all asset checks."""
+    check_cancelled(cancelled)
+    projects = [project]
+    if recovery is not None:
+        projects.append(recovery['project'])
     required = set()
     for payload in projects:
         reference = payload['source_reference']
@@ -553,8 +567,16 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                                      expected_sha256=records['studio/project.json']['sha256']))
         if project['project_id'] != manifest['project_id']:
             raise ValueError('The snapshot project identity does not match its manifest.')
-        assets = input_assets(project_path, stage / 'audio', strict=True,
-                              file_budget=file_budget, cancelled=cancelled)
+        recovery = project_path.with_name(project_path.name + '.recovery.json')
+        recovery_name = 'studio/project.json.recovery.json'
+        value = None
+        if recovery_name in records:
+            value = _read_recovery(recovery, project, cancelled=cancelled,
+                                   expected_sha256=records[recovery_name]['sha256'])
+        elif recovery.exists() or recovery.is_symlink():
+            raise ValueError('Unexpected recovery draft outside the snapshot manifest.')
+        assets = _input_assets_from_projects(project, value, stage / 'audio', strict=True,
+                                             file_budget=file_budget, cancelled=cancelled)
         from .clip_consolidation import is_receipt_name
         expected_inputs = {name for name in records if name.startswith('audio/assets/')
             or name == 'audio/legacy-playback-queue.json'
@@ -568,18 +590,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         project['output_dir'] = str(output_root)
         relocated = _json(project)
         project_path.write_bytes(relocated)
-        recovery = stage / 'studio' / 'project.json.recovery.json'
         recovery_relocated = False
-        if 'studio/project.json.recovery.json' in records:
-            value = _read_json(recovery, cancelled=cancelled,
-                               expected_sha256=records['studio/project.json.recovery.json']['sha256'])
-            if (type(value) is not dict or set(value) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
-                    or value['kind'] != 'audio-studio-recovery' or type(value['version']) is not int
-                    or value['version'] != 1 or value['project_id'] != project['project_id']):
-                raise ValueError('The snapshot recovery draft is invalid.')
-            _studio(value['project'])
-            if value['project']['project_id'] != project['project_id']:
-                raise ValueError('The recovery draft belongs to another project.')
+        if value is not None:
             if value['base_sha256'] == old_hash:
                 value['base_sha256'] = hashlib.sha256(relocated).hexdigest()
                 value['project']['output_dir'] = str(output_root)
