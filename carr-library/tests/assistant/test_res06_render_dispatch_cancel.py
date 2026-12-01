@@ -99,7 +99,8 @@ def test_render_dispatch_cancellation(tmp_path, monkeypatch, when):
     def broker_lookup(*args, **kwargs):
         mark('broker')
         return object()
-    def engine_lookup():
+    def engine_lookup(*, binary):
+        assert binary == Path('fixture-ffmpeg')
         mark('engine')
         return object()
     real_path = p.local_path

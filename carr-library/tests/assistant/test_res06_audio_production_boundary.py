@@ -63,7 +63,7 @@ def boundary(tmp_path, monkeypatch):
 
 
 def test_voice_free_project_does_not_initialize_speech_registry(boundary, monkeypatch):
-    def unavailable():
+    def unavailable(**kwargs):
         raise RuntimeError('Speech runtime is unavailable')
 
     monkeypatch.setattr(boundary.adapter, '_registry', unavailable)
@@ -75,7 +75,7 @@ def test_voice_free_project_does_not_initialize_speech_registry(boundary, monkey
 
 def test_spoken_project_keeps_selected_registry(boundary, monkeypatch):
     boundary.roles = frozenset({'Narrator'})
-    monkeypatch.setattr(boundary.adapter, '_registry', lambda: boundary.registry)
+    monkeypatch.setattr(boundary.adapter, '_registry', lambda **kwargs: boundary.registry)
     result = boundary.run()
     assert boundary.engine is boundary.registry
     assert result['output'] in result['artifacts']
@@ -88,14 +88,14 @@ def test_spoken_project_keeps_selected_registry(boundary, monkeypatch):
     ('wrong-checksum', 'renderer checksum'),
 ], ids=['duplicate', 'boolean-size', 'missing-master', 'wrong-checksum'])
 def test_inconsistent_renderer_inventory_is_rejected(boundary, monkeypatch, inventory, message):
-    monkeypatch.setattr(boundary.adapter, '_registry', lambda: boundary.registry)
+    monkeypatch.setattr(boundary.adapter, '_registry', lambda **kwargs: boundary.registry)
     boundary.inventory = inventory
     with pytest.raises(ValueError, match=message):
         boundary.run()
 
 
 def test_master_outside_operation_is_rejected(boundary, monkeypatch):
-    monkeypatch.setattr(boundary.adapter, '_registry', lambda: boundary.registry)
+    monkeypatch.setattr(boundary.adapter, '_registry', lambda **kwargs: boundary.registry)
     boundary.inventory = 'outside'
     with pytest.raises(PermissionError, match='outside its operation directory'):
         boundary.run()

@@ -150,3 +150,39 @@ def test_cancelled_refresh_never_publishes_inventory(tmp_path):
     with pytest.raises(InterruptedError):
         production.voices(cancelled=lambda: stopped)
     assert registry._voices is None
+
+
+def test_dispatch_reuses_exact_admitted_binary_for_catalogue_and_renderer(tmp_path, monkeypatch):
+    from hashlib import sha256
+    private = tmp_path / 'private'
+    private.mkdir()
+    output = tmp_path / 'output'
+    output.mkdir()
+    first = tmp_path / 'ffmpeg-first'
+    second = tmp_path / 'ffmpeg-second'
+    resolved, configured, rendered = [], [], []
+    registry = VoiceRegistry([Catalogue([voice()])])
+    def resolve(selected):
+        resolved.append(selected)
+        return first if len(resolved) == 1 else second
+    def factory(root, *, ffmpeg):
+        assert root == private
+        configured.append(ffmpeg)
+        return registry
+    def renderer(plan, project, *, engine, ffmpeg, **kwargs):
+        assert engine is registry
+        rendered.append(ffmpeg)
+        project.mkdir()
+        master = project / 'master.wav'
+        raw = b'Synthetic artifact, no real audio qualification.'
+        master.write_bytes(raw)
+        return {'status': 'complete', 'output': str(master), 'files': [
+            {'name': master.name, 'size': len(raw), 'sha256': sha256(raw).hexdigest()}]}
+    monkeypatch.setattr(p, 'resolve_ffmpeg', resolve)
+    monkeypatch.setattr(runtime_settings, 'configured_voice_registry', factory)
+    production = p.LocalProduction(private, renderer=renderer)
+    result = production({'text': 'Привіт.', 'voice_ids': [VOICE], 'language': 'uk',
+                         'operation_id': 'a' * 32, '_artifact_budget_bytes': 2 * MIB},
+                        output, lambda: False, lambda _: None)
+    assert result['artifacts'] and resolved == [None]
+    assert configured == rendered == [first]

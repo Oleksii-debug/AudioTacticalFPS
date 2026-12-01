@@ -72,12 +72,13 @@ class LocalProduction:
         self._default_renderer = renderer is None or renderer is render_project
         self.cancelled = cancelled
 
-    def _registry(self):
+    def _registry(self, *, binary=None):
         if self.registry is None:
             from ..runtime_settings import configured_voice_registry
             # Configured registrations can change while the Assistant remains open.
             # Keep one registry for each dispatch, not a stale application snapshot.
-            return configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
+            return configured_voice_registry(self.private_root, ffmpeg=(resolve_ffmpeg(self.ffmpeg)
+                                                                         if binary is None else binary))
         return self.registry
 
     def voices(self, *, cancelled=None):
@@ -214,7 +215,7 @@ class LocalProduction:
             options['operation_id'] = 'assistant:' + identity
         check_cancelled(cancelled)
         # A retained-take, clip or pause-only project needs no speech runtime.
-        engine = self._registry() if plan.synthesis_roles else None
+        engine = self._registry(binary=binary) if plan.synthesis_roles else None
         check_cancelled(cancelled)
         _refresh_render_voices(plan, engine, cancelled)
         result = self.renderer(plan, project, engine=engine, ffmpeg=binary,

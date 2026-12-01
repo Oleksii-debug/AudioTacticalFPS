@@ -31,7 +31,8 @@ def test_assistant_discovers_the_current_registered_engine_path_lazily(tmp_path,
     plan = producer.plan({'text': 'Literal fixture', 'voice_ids': [voice.id]}, max_bytes=2 * 1024**2)
     assert plan.original_script == 'Literal fixture'
     assert producer.voices() == (voice,)
-    assert calls == ['configured', 'voices']
+    # Each new discovery must observe current engine registrations.
+    assert calls == ['configured', 'voices'] * 2
 
 
 def test_voice_discovery_forwards_and_honors_cancellation(tmp_path):
@@ -164,8 +165,10 @@ def test_assistant_resolves_sealed_bundle_runtime_lazily_for_voice_and_render(tm
                        'text': 'Original literal text', 'language': 'en'},
                       output, lambda: False, lambda _: None)
     assert len(result['artifacts']) == 1
-    assert calls == ['resolve current runtime', 'configure voices with admitted runtime',
-                     'resolve current runtime', 'render with admitted runtime']
+    # Voice requests each discover a fresh catalogue. Dispatch resolves once
+    # and passes that same admitted binary to the catalogue and renderer.
+    assert calls == ['resolve current runtime', 'configure voices with admitted runtime'] * 3 + [
+        'render with admitted runtime']
 
 
 @pytest.mark.parametrize('mode', ['missing', 'invalid-explicit'])
