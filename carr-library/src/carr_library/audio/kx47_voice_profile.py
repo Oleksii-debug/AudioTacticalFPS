@@ -233,9 +233,14 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
 def create_voice_profile(root, recordings, output, *, python=None, cancelled=lambda: False, progress=None,
                          expected_runtime=None):
     """Create a reusable OpenVoice embedding from explicit same-speaker PCM references."""
+    _stopped(cancelled)
     if not isinstance(recordings, (list, tuple)) or not 1 <= len(recordings) <= MAX_REFERENCES:
         raise ValueError(f'Choose one to {MAX_REFERENCES} local WAV recordings of the same speaker.')
-    sources = [local_path(path) for path in recordings]
+    sources = []
+    for path in recordings:
+        _stopped(cancelled)
+        sources.append(local_path(path))
+    _stopped(cancelled)
     if len(set(sources)) != len(sources) or any(path.suffix.casefold() != '.wav' for path in sources):
         raise ValueError('Select each local WAV reference once.')
     return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
@@ -245,7 +250,11 @@ def create_voice_profile(root, recordings, output, *, python=None, cancelled=lam
 def transfer_voice_profile(root, recording, profile, output, *, python=None, cancelled=lambda: False, progress=None,
                            expected_runtime=None, expected_profile_sha256=None):
     """Apply a reviewed OpenVoice profile to one existing local speech recording."""
-    recording, profile = (local_path(path) for path in (recording, profile))
+    _stopped(cancelled)
+    recording = local_path(recording)
+    _stopped(cancelled)
+    profile = local_path(profile)
+    _stopped(cancelled)
     if recording.suffix.casefold() != '.wav' or profile.suffix.casefold() != '.npz':
         raise ValueError('Choose a local speech WAV and an OpenVoice NPZ profile.')
     return _run(root, (recording, profile), output, action='transfer', python=python,
