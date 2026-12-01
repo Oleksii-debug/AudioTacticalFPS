@@ -336,3 +336,82 @@ def test_two_valid_pins(tmp_path):
     assert all(row['archive_identity'] == 'PIN_MATCH' for row in report['packages'])
     assert all(row['reviewed_index_commit'] == 'ff90de60728f7c1338ff6b75974e4c89b2442d22'
                for row in report['packages'])
+
+
+@pytest.mark.parametrize('which', (0, 1))
+@pytest.mark.parametrize('stage', ('first_archive', 'second_archive', 'first_tree', 'second_tree'))
+@pytest.mark.parametrize('mutation', ('replace', 'modify', 'remove', 'link',
+    'replace_different', 'truncate', 'directory', 'fifo', 'mtime', 'chmod',
+    'restore_mtime', 'valid_zip_rewrite', 'hardlink'))
+@pytest.mark.parametrize('pinned', (False, True))
+def test_archive_changes_before_combined_report(tmp_path, monkeypatch, which, stage, mutation, pinned):
+    en, uk, er, ur = pair(tmp_path)
+    archives = (en, uk)
+    pins = [hashlib.sha256(p.read_bytes()).hexdigest() if pinned else None for p in archives]
+    path = archives[which]
+    def mutate():
+        data = path.read_bytes()
+        changed = data[:-1] + bytes([data[-1] ^ 1])
+        if mutation in ('replace', 'replace_different'):
+            other = path.with_suffix('.replacement')
+            other.write_bytes(data if mutation == 'replace' else changed)
+            os.replace(other, path)
+        elif mutation == 'modify':
+            path.write_bytes(changed)
+        elif mutation == 'remove':
+            path.unlink()
+        elif mutation == 'truncate':
+            path.write_bytes(data[:len(data) // 2])
+        elif mutation == 'directory':
+            path.unlink()
+            path.mkdir()
+        elif mutation == 'fifo':
+            if not hasattr(os, 'mkfifo'):
+                pytest.skip('FIFO not available on this platform.')
+            path.unlink()
+            os.mkfifo(path)
+        elif mutation == 'mtime':
+            info = path.stat()
+            os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns + 2_000_000_000))
+        elif mutation == 'chmod':
+            before = path.stat()
+            path.chmod(before.st_mode ^ 0o100)
+            if audit.identity(path.stat()) == audit.identity(before):
+                pytest.skip('Filesystem does not expose the requested mode change.')
+        elif mutation == 'restore_mtime':
+            info = path.stat()
+            path.write_bytes(changed)
+            os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+        elif mutation == 'valid_zip_rewrite':
+            with zipfile.ZipFile(path, 'a') as z:
+                z.comment = b'changed archive identity, same package members'
+        elif mutation == 'hardlink':
+            other = path.with_suffix('.hardlink-target')
+            other.write_bytes(data)
+            path.unlink()
+            try:
+                os.link(other, path)
+            except OSError:
+                pytest.skip('Creating hard links is not permitted.')
+        else:
+            other = path.with_suffix('.alias-target')
+            path.rename(other)
+            try:
+                path.symlink_to(other)
+            except OSError:
+                pytest.skip('Creating symbolic links is not permitted.')
+    original_archive, original_tree = audit.inspect_archive, audit.verify_tree
+    def inspect(path, direction, pin):
+        result = original_archive(path, direction, pin)
+        if stage == ('first_archive' if direction == 'en-uk' else 'second_archive'):
+            mutate()
+        return result
+    def verify(root, archive, **kwargs):
+        result = original_tree(root, archive, **kwargs)
+        if stage == ('first_tree' if root == er else 'second_tree'):
+            mutate()
+        return result
+    monkeypatch.setattr(audit, 'inspect_archive', inspect)
+    monkeypatch.setattr(audit, 'verify_tree', verify)
+    with pytest.raises((OSError, ValueError, zipfile.BadZipFile)):
+        audit.run(en, uk, er, ur, *pins)

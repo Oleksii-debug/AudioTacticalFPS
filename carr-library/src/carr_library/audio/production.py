@@ -578,8 +578,55 @@ def speech_segments(value, maximum=7000):
     return tuple(pieces)
 
 
+def _metadata_title(value):
+    # FFmetadata is a display derivative. The typed plan and timeline retain
+    # the exact title. Treat CRLF/CR as line breaks, not deleted characters.
+    value = str(value).replace('\r\n', '\n').replace('\r', '\n')
+    # FFmpeg's ffmetadata demuxer treats a terminal backslash as a line
+    # continuation even when doubled. An ASCII-space terminator prevents
+    # the following [CHAPTER] header from being swallowed.
+    return value + ' ' if value.endswith('\\') else value
+
+
 def _metadata_escape(value):
-    return str(value).replace('\\', '\\\\').replace('\r', '').replace('\n', '\\\n').replace('=', '\\=').replace(';', '\\;').replace('#', '\\#')
+    return _metadata_title(value).replace('\\', '\\\\').replace('\n', '\\\n').replace('=', '\\=').replace(';', '\\;').replace('#', '\\#')
+
+
+def _chapter_metadata_revision(plan, *, cancelled=lambda: False):
+    # Only affected exports receive a new completed-run identity. Keep their
+    # previous files and the existing audio chunk keys unchanged.
+    check_cancelled(cancelled)
+    if plan.output_format == 'mp3':
+        # Every historical chaptered MP3 may have an invalid ID3v2.4 table.
+        # Re-encode the listening copy from the existing PCM chunk cache.
+        return 2
+    if _metadata_title(plan.title) != plan.title.replace('\r', ''):
+        return 1
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        if _metadata_title(scene.title) != scene.title.replace('\r', ''):
+            return 1
+    check_cancelled(cancelled)
+    return None
+
+
+def _chapter_metadata_document(title, chapters, rate, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
+    metadata = [';FFMETADATA1', 'title=' + _metadata_escape(title)]
+    for chapter in chapters:
+        check_cancelled(cancelled)
+        metadata += ['[CHAPTER]', f'TIMEBASE=1/{rate}',
+            f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
+    check_cancelled(cancelled)
+    return '\n'.join(metadata) + '\n'
+
+
+def _validate_chaptered_export(plan):
+    # The current FFmpeg MP3 muxer writes one flat CTOC whose child count is
+    # one byte. Preserve larger editable projects; reject only this export.
+    if plan.output_format == 'mp3' and len(plan.scenes) > 255:
+        raise ValueError('Chaptered MP3 supports at most 255 chapters per file. '
+                         'Choose M4B or WAV, or split the project into parts.')
 
 
 def _write_text_new(path, value):
@@ -678,6 +725,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
     check_cancelled(cancelled)
+    _validate_chaptered_export(plan)
     source_guard()
     root = checked_directory(project_dir, create=True)
     check_cancelled(cancelled)
@@ -744,6 +792,53 @@ def _auxiliary_stem_labels(role_names):
     return tuple(labels)
 
 
+def _render_role_usage(plan, *, cancelled):
+    used_roles, synthesized_roles = set(), set()
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line):
+                used_roles.add(event.role)
+                if event.selected_take is None:
+                    synthesized_roles.add(event.role)
+    check_cancelled(cancelled)
+    return used_roles, synthesized_roles
+
+
+def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
+    assets, asset_identities = {}, {}
+    music_models, music_identities = {}, {}
+    composer_identity = None
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        if scene.music is not None:
+            if composer_identity is None:
+                from . import music as local_music
+                composer_identity = {'implementation_sha256': sha256_file(local_music.__file__, cancelled=cancelled),
+                                     'version': local_music.COMPOSER_VERSION}
+            if scene.music.model_manifest is not None and scene.music.model_manifest not in music_models:
+                check_cancelled(cancelled)
+                model = selected_music_model(scene.music.model_manifest, scene.music.engine)
+                check_cancelled(cancelled)
+                music_models[scene.music.model_manifest] = model
+                music_identities[scene.music.model_manifest] = model.cache_identity()
+                check_cancelled(cancelled)
+        for events in (scene.events, scene.clips):
+            for event in events:
+                check_cancelled(cancelled)
+                name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
+                if name is not None and name not in assets:
+                    asset = checked_directory(root / 'assets') / name
+                    asset_identities[name] = file_identity(regular_file(asset))
+                    check_cancelled(cancelled)
+                    audio.wav_info(asset)
+                    check_cancelled(cancelled)
+                    assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
+    check_cancelled(cancelled)
+    return assets, asset_identities, music_models, music_identities, composer_identity
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -767,10 +862,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
     segment_limit = getattr(engine, 'segment_limit', None)
-    used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
+    used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
     role_names = [r.name for r in plan.roles if r.name in used_roles]
     sound_stem, music_stem = _auxiliary_stem_labels(role_names)
-    synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
@@ -795,30 +889,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             identities[role.name] = {'unverified_engine_session': uuid.uuid4().hex}
         check_cancelled(cancelled)
     processor = audio.ffmpeg_identity(ffmpeg, cancelled=cancelled)
-    assets, asset_identities = {}, {}
-    music_models, music_identities = {}, {}
 
     def selected_music_model(reference, engine_name):
         return _production_music_manifest(root, reference, engine_name,
             resolver=music_manifest_resolver, cancelled=cancelled)
 
-    composer_identity = None
-    for scene in plan.scenes:
-        if scene.music is not None:
-            from . import music as local_music
-            composer_identity = {'implementation_sha256': sha256_file(local_music.__file__),
-                                 'version': local_music.COMPOSER_VERSION}
-            if scene.music.model_manifest is not None and scene.music.model_manifest not in music_models:
-                model = selected_music_model(scene.music.model_manifest, scene.music.engine)
-                music_models[scene.music.model_manifest] = model
-                music_identities[scene.music.model_manifest] = model.cache_identity()
-        for event in (*scene.events, *scene.clips):
-            name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
-            if name is not None and name not in assets:
-                asset = checked_directory(root / 'assets') / name
-                asset_identities[name] = file_identity(regular_file(asset))
-                audio.wav_info(asset)
-                assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
+    assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
+        plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
@@ -848,6 +925,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
     if subtitle_revision is not None:
         run_settings['subtitle_revision'] = subtitle_revision
+    metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
+    if metadata_revision is not None:
+        run_settings['chapter_metadata_revision'] = metadata_revision
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -1327,11 +1407,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 measured_timeline.update(audio_schema_version=plan.render_schema_version,
                                          markers=[asdict(marker) for marker in plan.markers])
             atomic_json(staged_output / 'timeline.json', measured_timeline)
-            metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
-            for chapter in chapters:
-                metadata += ['[CHAPTER]', f'TIMEBASE=1/{plan.sample_rate}',
-                    f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
-            _write_text_new(staged_output / 'chapters.ffmeta', '\n'.join(metadata) + '\n')
+            _write_text_new(staged_output / 'chapters.ffmeta',
+                            _chapter_metadata_document(plan.title, chapters, plan.sample_rate,
+                                                       cancelled=cancelled))
             output_name = 'master.wav'
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
