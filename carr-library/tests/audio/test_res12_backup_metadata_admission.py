@@ -29,7 +29,7 @@ def _fixture(tmp_path, *, recovery=True):
         stream.writeframes(b'\x01\x00' * 40)
     draft = None
     if recovery:
-        studio.draft.replace_literal('required.bin', 'required.bin')
+        studio.edit_script(SCRIPT + '\nRecovery text.')
         draft = Path(studio.save_recovery())
         value = json.loads(draft.read_bytes())
         value['project']['title'] = 'Recovery admitted'
