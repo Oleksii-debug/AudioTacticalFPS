@@ -97,6 +97,10 @@ def plan_description(plan):
     if value.get('output_format') in ('opus', 'wma') and value.get('sample_rate') != 48000:
         lines.append(f"The {value['output_format'].upper()} encoded file uses 48,000 Hz. "
                      f"The WAV master and timeline retain {value['sample_rate']} Hz.")
+    if value.get('output_format') == 'mp3':
+        lines.append('MP3 is a compressed listening copy. Encoder delay, padding and decoder '
+                     'behavior can change the decoded frame count; sample rate may also change. '
+                     'Use master.wav and WAV stems for exact frame editing and synchronization.')
     return '\n'.join(lines)
 
 
@@ -395,32 +399,43 @@ class StudioController:
             publish_noreplace(stage, target)
 
     def save(self, path=None, *, overwrite=False, cancelled=lambda: False, approval=None):
+        def check_stop():
+            if cancelled():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+
+        check_stop()
         selected = _local_path(path or self.project_path or '', 'project file')
         # Windows device names can appear to exist before any file is created.
         # Reject unsafe names before asking the filesystem about a destination.
         _filename(selected.name)
         self._protect_original(selected)
+        check_stop()
         same = self.project_path is not None and selected == self.project_path
         expected = None
         if selected.exists():
+            if not same and not overwrite:
+                raise FileExistsError('Choose a new project filename or confirm replacement.')
+            check_stop()
             expected = _path_digest(selected, budget=self.loading_budget)
+            check_stop()
             if same:
                 if self._file_hash != expected:
                     raise ValueError('The saved project changed outside Audio Studio. Use Save As to preserve both versions.')
-            elif not overwrite:
-                raise FileExistsError('Choose a new project filename or confirm replacement.')
         elif same and self._file_hash is not None:
             raise ValueError('The saved project was removed. Use Save As to choose a destination.')
+        check_stop()
         managed = ManagedProjects(self.private_root)
         selected_root = managed.locate(selected, self.project_id)
         if selected_root is not None and approval is not None:
             raise ValueError('Save As requires a destination outside the private library. Use Save project for the managed copy.')
+        check_stop()
         value_data = self.to_dict()
         detach_output = (selected_root is None and self.project_path is not None
                          and managed.locate(self.project_path, self.project_id) is not None)
         if detach_output:
             value_data['output_dir'] = None
         value = _json_text(value_data)
+        check_stop()
         if selected_root is not None:
             managed.write(self.project_id, selected, value,
                           expected_sha256=expected, cancelled=cancelled)

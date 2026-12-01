@@ -169,3 +169,35 @@ def test_explicit_network_path_rejected_before_access(path, monkeypatch):
     monkeypatch.setattr(Path, 'is_symlink', forbidden)
     with pytest.raises(ValueError, match='UNC/network'):
         inspect_archive(path, 'en-uk')
+
+
+@pytest.mark.parametrize('name', [
+    'package/CON', 'package/con.txt', 'package/AUX.json', 'package/NUL',
+    'package/PRN.dat', 'package/COM1.bin', 'package/LPT9.txt',
+    'package/COM\u00b9.txt', 'package/LPT\u00b2', 'package/CONIN$', 'package/CONOUT$',
+    'package/aux .txt', 'package/NUL/child', 'package/model./child',
+    'package/model /child', 'package/readme.', 'package/readme ',
+    'package/a<b', 'package/a>b', 'package/a"b', 'package/a|b',
+    'package/a?b', 'package/a*b', 'package/folder//',
+])
+def test_refuse_windows_invalid_names(tmp_path, name):
+    with pytest.raises(ValueError):
+        inspect_archive(package(tmp_path, extra=[(name, b'' if name.endswith('/') else b'x')]), 'en-uk')
+
+
+@pytest.mark.parametrize('name,data', [
+    ('outside/', b''),
+    ('package/model/model.bin/child/', b''),
+    ('package/hidden/', b'payload not represented in evidence'),
+])
+def test_refuse_unaccounted_directory_members(tmp_path, name, data):
+    with pytest.raises(ValueError):
+        inspect_archive(package(tmp_path, extra=[(name, data)]), 'en-uk')
+
+
+def test_accept_explicit_empty_package_directories(tmp_path):
+    path = package(tmp_path, extra=[('package/', b''), ('package/model/', b''),
+                                   ('package/empty/', b''), ('package/com10.txt', b'x')])
+    result = inspect_archive(path, 'en-uk')
+    assert len(result['files']) == 5
+    assert result['inference'] == 'NOT_RUN'

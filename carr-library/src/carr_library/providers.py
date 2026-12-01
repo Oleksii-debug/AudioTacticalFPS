@@ -132,21 +132,49 @@ def _plain(path, *, directory=False):
 
 
 def _atomic_json(path, value):
-    path = _plain(path)
-    _plain(path.parent, directory=True)
-    raw = _json(value)
-    if len(raw) > MAX_REQUEST:
-        raise ProviderError('Connection settings exceed their resource budget.')
-    fd, name = tempfile.mkstemp(prefix='.connections-', dir=path.parent)
+    from .security._files import _identity, component, directory, file_info, read_bytes
+    path = Path(path)
     try:
-        with os.fdopen(fd, 'wb') as out:
-            out.write(raw)
-            out.flush()
-            os.fsync(out.fileno())
-        os.replace(name, path)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
+        path = directory(path.parent) / component(path.name)
+
+        def destination_identity():
+            try:
+                return _identity(file_info(path))
+            except FileNotFoundError:
+                return None
+
+        previous = destination_identity()
+        raw = _json(value)
+        if len(raw) > MAX_REQUEST:
+            raise ProviderError('Connection settings exceed their resource budget.')
+        fd, name = tempfile.mkstemp(prefix='.connections-', dir=path.parent)
+        published = False
+        try:
+            with os.fdopen(fd, 'wb') as out:
+                out.write(raw)
+                out.flush()
+                os.fsync(out.fileno())
+                staged = _identity(os.fstat(out.fileno()))
+            if read_bytes(name, MAX_REQUEST) != raw or _identity(file_info(name)) != staged:
+                raise ProviderError('Staged connection settings changed before publication.')
+            if destination_identity() != previous:
+                raise ProviderError('Connection settings changed before publication.')
+            if _identity(file_info(name)) != staged:
+                raise ProviderError('Staged connection settings changed before publication.')
+            os.replace(name, path)
+            # Never report a failure after successful replacement: the caller
+            # would otherwise discard the credential referenced by the new file.
+            published = True
+        finally:
+            if not published:
+                try:
+                    os.unlink(name)
+                except FileNotFoundError:
+                    pass
+    except ProviderError:
+        raise
+    except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+        raise ProviderError('Connection settings could not be saved securely.') from None
 
 
 @dataclass(frozen=True)
@@ -329,15 +357,27 @@ class ProfileStore:
                             'Review this application\'s entries in Windows Credential Manager.')
 
     def profiles(self):
-        _plain(self.path)
-        if not self.path.exists():
-            return ()
-        if self.path.stat().st_size > MAX_REQUEST:
-            raise ProviderError('Connection settings exceed their resource budget.')
-        data = json.loads(self.path.read_text(encoding='utf-8'))
-        if type(data) is not dict or set(data) != {'version', 'profiles'} or data['version'] != 1 or type(data['profiles']) is not list:
+        from .security._files import json_value, read_bytes
+        try:
+            _plain(self.path)
+            try:
+                self.path.lstat()
+            except FileNotFoundError:
+                return ()
+            data = json_value(read_bytes(self.path, MAX_REQUEST), maximum=MAX_REQUEST)
+            # Reject escaped lone surrogates and non-finite numeric values even
+            # when the parsed fields would not be used by a provider adapter.
+            _json(data)
+        except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+            raise ProviderError('Connection settings are invalid, changed or exceed their resource budget.') from None
+        if (type(data) is not dict or set(data) != {'version', 'profiles'}
+                or type(data['version']) is not int or data['version'] != 1
+                or type(data['profiles']) is not list):
             raise ProviderError('Unsupported connection settings.')
-        profiles = tuple(ProviderProfile.from_dict(p) for p in data['profiles'])
+        try:
+            profiles = tuple(ProviderProfile.from_dict(p) for p in data['profiles'])
+        except (ValueError, TypeError, RecursionError, OverflowError):
+            raise ProviderError('Invalid connection profile settings.') from None
         if len({p.id for p in profiles}) != len(profiles):
             raise ProviderError('Duplicate profile identifiers.')
         return profiles

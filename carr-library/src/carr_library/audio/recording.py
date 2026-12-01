@@ -249,7 +249,11 @@ def validate_recording_receipt(value, *, recording_id=None):
 def verify_recording_segments(path, value, *, cancelled=lambda: False):
     """Validate exact retained PCM ranges without activating a runtime/device."""
     from .ffmpeg import wav_info
+    if cancelled():
+        raise AudioCancelled('Recording segment verification cancelled.')
     validate_recording_receipt(value)
+    if cancelled():
+        raise AudioCancelled('Recording segment verification cancelled.')
     if value['schema'] == 'carr-recording/1':
         return
     with verified_reader(path) as stream:
@@ -272,6 +276,8 @@ def verify_recording_segments(path, value, *, cancelled=lambda: False):
                 remaining -= count
             if digest.hexdigest() != segment['pcm_sha256']:
                 raise ValueError('A retained recording segment differs from its frame hash.')
+    if cancelled():
+        raise AudioCancelled('Recording segment verification cancelled.')
 
 
 REFERENCE_KIND = 'microphone-recording'
@@ -903,10 +909,14 @@ class RecordingService:
         from .ffmpeg import wav_info
         ranges, position = [], 0
         width = options.channels * 2
+        if cancelled():
+            raise AudioCancelled('Recording assembly cancelled; no take was published.')
         with Path(staged).open('xb') as output:
             with wave.open(output, 'wb') as writer:
                 writer.setparams((options.channels, 2, options.sample_rate, 0, 'NONE', 'PCM'))
                 for path, audio, ended_by in parts:
+                    if cancelled():
+                        raise AudioCancelled('Recording assembly cancelled; no take was published.')
                     with verified_reader(path) as source:
                         if _digest(path, cancelled) != audio['sha256']:
                             raise ValueError('A completed recording segment changed before assembly.')
@@ -931,8 +941,12 @@ class RecordingService:
                     ranges.append({'start_frame': position, 'frames': audio['frames'],
                                    'pcm_sha256': digest.hexdigest(), 'ended_by': ended_by})
                     position += audio['frames']
+            if cancelled():
+                raise AudioCancelled('Recording assembly cancelled; no take was published.')
             output.flush()
             os.fsync(output.fileno())
+        if cancelled():
+            raise AudioCancelled('Recording assembly cancelled; no take was published.')
         return ranges
 
     @staticmethod
@@ -950,6 +964,8 @@ class RecordingService:
                     or not 0 < frames <= options.max_seconds * rate):
                 raise ValueError('The recorded PCM does not match the selected format or duration allowance.')
             digest = _digest(path, cancelled)
+        if cancelled():
+            raise AudioCancelled('Recording PCM verification cancelled.')
         return {'sha256': digest, 'size_bytes': info.st_size,
                 'sample_rate': rate, 'channels': channels, 'frames': frames,
                 'sample_width': width, 'duration_seconds': frames / rate}
