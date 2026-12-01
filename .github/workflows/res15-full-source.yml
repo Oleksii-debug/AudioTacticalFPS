@@ -1,0 +1,114 @@
+name: RES-15 full source inventory (12 independent shards)
+on:
+  push:
+    branches: [resonance/res15-full-source-ci-c30df91]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      SHARD: ${{ matrix.shard }}
+      EXPECTED_PARENT: c30df914a03d97a3c354f9f86eaf3565e65f3349
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source identity and provision dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res10-source-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD > res10-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-source-results/product-tree.txt
+          git diff --name-status HEAD^ HEAD > res10-source-results/changes.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('res10-source-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r res10-source-results/requirements.txt 2>&1 | tee res10-source-results/dependency-install.txt
+          python -m pip check
+          python -m pip list --format=json > res10-source-results/packages.json
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk libreoffice-writer libreoffice-calc libreoffice-impress pandoc
+          tesseract --version | tee res10-source-results/tesseract.txt
+          tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
+          for lang in eng ukr slk; do
+            grep -Fx "$lang" res10-source-results/tesseract-langs.txt
+          done
+          find /usr/share/tesseract-ocr -type f -name '*.traineddata' -exec sha256sum {} + > res10-source-results/tessdata-sha256.txt
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee res10-source-results/ffmpeg.txt
+      - name: Enumerate exact tracked suite inventory and execute this shard
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python - <<'PY' 2>&1 | tee res10-source-results/full-suite.txt
+          import ast
+          import os
+          from pathlib import Path, PurePosixPath
+          import subprocess
+          import sys
+          import json
+          root = Path.cwd()
+          raw = subprocess.check_output(['git', 'ls-files', '-z', '--', 'tests', 'bootstrap', 'docs/contracts/probes'])
+          paths = sorted(p for p in raw.decode('utf-8').split(chr(0)) if p and p.endswith('.py') and (PurePosixPath(p).name.startswith('test_') or PurePosixPath(p).name.endswith('_test.py')))
+          assert len(paths) == len(set(paths)) == 1042, ('Unexpected suite inventory', len(paths))
+          tree = ast.parse(Path('scripts/ci_check.py').read_text(encoding='utf-8'))
+          item = next(n for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'LOOPBACK_SUITES' for t in n.targets))
+          loopback = set(ast.literal_eval(item.value.args[0]))
+          assert loopback <= set(paths)
+          shard = int(os.environ['SHARD'])
+          selected = paths[shard::12]
+          offline = [p for p in selected if p not in loopback]
+          local = [p for p in selected if p in loopback]
+          results = root / 'res10-source-results'
+          (results/'inventory.json').write_text(json.dumps({'total':len(paths),'shard':shard,'shards':12,'offline':offline,'numeric_loopback':local},indent=2),encoding='utf-8')
+          print('INVENTORY', len(paths), 'SHARD', shard, 'OFFLINE', len(offline), 'LOOPBACK', len(local), flush=True)
+          verdict = {}
+          for label, files, options in [('offline',offline,[]),('numeric-loopback',local,['--allow-loopback'])]:
+              if not files:
+                  continue
+              command = [sys.executable,'scripts/ci_check.py','--jobs','3',*options,*files]
+              print('COMMAND',repr(command),flush=True)
+              verdict[label] = subprocess.call(command)
+          (results/'verdict.json').write_text(json.dumps(verdict,indent=2),encoding='utf-8')
+          raise SystemExit(1 if any(verdict.values()) else 0)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-full-source-c30df91-shard-${{ matrix.shard }}
+          path: carr-library/res10-source-results/
+          if-no-files-found: warn
+          retention-days: 7
