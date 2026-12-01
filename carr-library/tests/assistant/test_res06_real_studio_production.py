@@ -215,3 +215,101 @@ def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, 
             'sample_rate': result['sample_rate'], 'frames': result['frames'],
             'run_key': result['run_key'], 'stem_labels': result['stem_labels'],
             'files': receipts}, ensure_ascii=False, indent=2), encoding='utf-8')
+
+
+@pytest.mark.parametrize('format', ['wav', 'flac', 'mp3'])
+@pytest.mark.parametrize('sample_rate', [24000, 48000])
+@pytest.mark.parametrize('score', [False, True])
+def test_voice_free_manual_and_agent_render_without_speech_runtime(
+        tmp_path, monkeypatch, format, sample_rate, score):
+    """Actual voice-free output; no installed speech catalogue may be queried."""
+    import subprocess
+    from carr_library.assistant.llm import parse_local_proposal
+
+    binary = shutil.which('ffmpeg')
+    if not binary:
+        pytest.skip('Requires installed local FFmpeg.')
+    app = LibraryApp(tmp_path / 'library')
+    manual, agent = tmp_path / 'manual', tmp_path / 'agent'
+    manual.mkdir()
+    agent.mkdir()
+    original = tmp_path / 'original.txt'
+    script = (f'[output format={format} sample_rate={sample_rate} stems=true disk_budget_mb=256]\n'
+              '[role Narrator language=en]\n')
+    if score:
+        script += '[music mood=calm tempo=90 gain=0.1 seed=7]\n'
+    script += '[pause 0.4]'
+    original.write_text(script, encoding='utf-8')
+    source_bytes = original.read_bytes()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('A voice-free project must not initialize a speech registry.')
+
+    monkeypatch.setattr(LocalProduction, '_registry', forbidden)
+    monkeypatch.setattr(StudioController, '_registry', forbidden)
+    service = AssistantService(app, production=LocalProduction(app.root, ffmpeg=Path(binary)))
+    scope = Scope(output_root=agent, max_bytes=BUDGET)
+    document = {'schema': 'carr-assistant-plan/1', 'summary': 'Prepare an editable pause',
+                'steps': [{'tool': 'audio.plan',
+                           'arguments': {'text': script, 'input_kind': 'script'}}]}
+    reviewed = service.review(parse_local_proposal(json.dumps(document), scope))
+    assert service.store.identities() == ()
+    assert not list(manual.iterdir()) and not list(agent.iterdir())
+
+    job = service.submit(reviewed)
+    report = service.run(job)
+    assert report.status == 'complete', report.message
+    captured = studio_results(service.get(job))
+    row = current_studio_result(service, captured, 0)
+    assert row['rendered'] is False
+    plan = ProductionPlan.from_dict(row['production_plan'])
+    assert not plan.synthesis_roles
+    studio = StudioController.from_production_plan(
+        app.root, plan, studio_defaults=row.get('studio_defaults'))
+    studio.configure(output_dir=manual, ffmpeg=Path(binary))
+    assert studio.edit_script(studio.script.replace('[pause 0.4]', '[pause 0.6]'))
+    saved = studio.save(tmp_path / 'studio.json')
+    saved_bytes = saved.read_bytes()
+    reopened = StudioController(private_root=app.root, ffmpeg=Path(binary)).open(saved)
+    edited = reopened.plan()
+    assert edited == studio.plan() and not edited.synthesis_roles
+
+    # An explicit cancellation must precede any renderer or resource reservation.
+    with pytest.raises(InterruptedError, match='cancelled'):
+        reopened.render(cancelled=lambda: True)
+    assert reopened.result is None
+    assert not list(manual.iterdir()) and not list(agent.iterdir())
+    result = reopened.render()
+    master = Path(result['output'])
+    assert result['status'] == 'complete'
+    assert master.suffix == '.' + format and result['sample_rate'] == sample_rate
+    assert result['frames'] == round(.6 * sample_rate)
+    assert not result['engines'] and not result['measurements']['clipped']
+    assert result['source_sha256'] == edited.source_sha256
+    for record in result['files']:
+        artifact = master.parent / record['name']
+        data = artifact.read_bytes()
+        assert len(data) == record['size'] and sha256(data).hexdigest() == record['sha256']
+
+    direct = service.review(Plan(scope, (Step('audio.produce',
+                                              {'script': edited.to_dict()}),)))
+    assert not list(agent.iterdir())
+    produced = service.run(service.submit(direct))
+    assert produced.status == 'complete', produced.message
+    actual = produced.results[0]
+    assert actual['run_key'] == result['run_key']
+    assert actual['source_sha256'] == result['source_sha256']
+
+    def pcm(path):
+        return subprocess.check_output([binary, '-v', 'error', '-nostdin', '-i', str(path),
+                                        '-map', '0:a:0', '-ac', '1', '-ar', str(sample_rate),
+                                        '-f', 's16le', '-'], timeout=30)
+
+    manual_pcm = pcm(master)
+    assert manual_pcm and manual_pcm == pcm(actual['output'])
+    if score:
+        assert any(manual_pcm), 'A procedural score must not render as silence.'
+    # Verify a completed render reopens without generating a new run identity.
+    assert reopened.render()['run_key'] == result['run_key']
+    assert saved.read_bytes() == saved_bytes and original.read_bytes() == source_bytes
+    assert current_studio_result(service, captured, 0) == row
