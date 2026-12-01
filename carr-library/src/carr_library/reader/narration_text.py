@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from bisect import bisect_right
 import hashlib
 import json
+import math
 from pathlib import Path
 import stat
 
@@ -34,10 +35,18 @@ def unique_json(pairs):
 
 
 def decode_json(text):
+    def reject_constant(value):
+        raise ValueError('Non-finite JSON values are not supported.')
+
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            reject_constant(value)
+        return number
+
     try:
         return json.loads(text, object_pairs_hook=unique_json,
-                          parse_constant=lambda value: (_ for _ in ()).throw(
-                              ValueError('Non-finite JSON values are not supported.')))
+                          parse_constant=reject_constant, parse_float=finite_float)
     except (ValueError, TypeError, RecursionError) as exc:
         raise ValueError('The saved document is not valid JSON.') from exc
 

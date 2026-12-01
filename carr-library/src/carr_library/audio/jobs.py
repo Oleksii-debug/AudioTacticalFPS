@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import ctypes
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -230,8 +231,15 @@ def read_json(path, *, limit=65536):
     def constant(value):
         raise ValueError('Nonfinite audio project value.')
 
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            constant(value)
+        return number
+
     try:
-        return json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=constant)
+        return json.loads(data.decode('utf-8'), object_pairs_hook=unique,
+                          parse_constant=constant, parse_float=finite_float)
     except RecursionError as exc:
         raise ValueError('Audio project JSON is nested too deeply.') from exc
 
