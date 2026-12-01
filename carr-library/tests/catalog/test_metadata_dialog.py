@@ -57,7 +57,7 @@ def module():
     wx.callbacks = []
     wx.CallAfter = lambda callback: wx.callbacks.append(callback)
     path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/catalog_metadata_dialog.py'
-    spec = importlib.util.spec_from_file_location('_metadata_dialog_independent', path)
+    spec = importlib.util.spec_from_file_location('carr_library.ui._metadata_dialog_independent', path)
     mod = importlib.util.module_from_spec(spec)
     with patch.dict(sys.modules, {'wx': wx}):
         spec.loader.exec_module(mod)

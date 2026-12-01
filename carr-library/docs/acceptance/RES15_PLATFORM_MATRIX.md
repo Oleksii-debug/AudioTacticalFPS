@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `4775cec460255ee075de9187fc07919499087fda`. Попередній інтеграційний кандидат: `b9541b38b6c31e9ac03047879bec807131765c22`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `2ba68be91b5024eba37498a3fd13bd250f609322`. Попередній інтеграційний кандидат: `d1949c9d9a46b9685c3991c0f008d9ca2872db95`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -11,7 +11,20 @@ PR чи історичний лог не переносить PASS на інши
 
 
 
-## Поточний цикл — безпечне читання, голосові референси, запис і підписане оновлення
+## Цикл 2026-12-01 — фактичний аудит source CI, ASR та консолідація
+
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; початковий кандидат `d1949c9d9a46b9685c3991c0f008d9ca2872db95`; source `2ba68be91b5024eba37498a3fd13bd250f609322`. Окрема гілка `resonance/res15-grouped-consolidation-d1949c9`. 
+- #611 frozen donor aaacac9ab4fb00919de1b306035d2bee84699233: grouped ASR verification замінює накопичення нормалізованих текстів на streaming SHA256; exact composed blob 012b8f7fe8a6c0ab490518654bbcca3c5065d7f2, збережено cancellation/strict JSON/raw bytes digest. Donor regression test retained.
+- #608 frozen donor 233853353db561f2a6d5bfe82ed1b80f0f114bcf: cache-hit consolidation settles fsync before rechecking receipt and PCM; cancellation at boundaries, before acknowledgement. Blob 0f79c8995868072afd9541a5306ca70402e4e9de; both donor test files retained.
+- Metadata test fixture: package-qualified spec resolves relative import studio_dialog_language, without changing production dialog. CI runner: explicit numeric-loopback allowlist expanded from 2 to 7 reviewed synthetic files, unchanged NETWORK_POLICY. New runner does not by itself reroute the prior directory-based workflow.
+
+Незалежні локальні сценарії: 4125 PASS (4017 ASR grouped validation; 72 cache-hit consolidation; 22 metadata fixture; 14 network-policy projection). До виправлень: 12 ASR failures; 60 consolidation failures/12 pass; 22 metadata setup errors. Це 94 відтворені nonpass, не 94 окремі дефекти. 4000 комбінацій ASR — параметризовані сценарії. Реальні файли, WAV, SHA256, fsync, Future, TCP localhost; контрольовані worker/verifier/wx. ASR selected_outputs та expectation звірено за FNV1a32; metadata production modules exact Git blob, локальний текст тесту не ідентичний Git blob. Network policy локально переписана проєкція незміненого правила. Full donor suites NOT_RUN. Linux /mnt/data/res15-grouped-consolidation; команди: python -m pytest -q -p no:cacheprovider test_grouped.py test_consolidation.py test_network_policy.py; cd meta_projection; PYTHONPATH=src python -m pytest -q -p no:cacheprovider tests/catalog/test_metadata_dialog.py.
+
+Окремий історичний source CI [run 46646959410](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46646959410), snapshot a26a3b327c50fa71d0e82dea42dc68604b2de6ff, workflow commit 4a5e4433f0c2b6e5afefe7198b5963b3519b669b: CANCELLED, неповний лог. 3137 distinct node status lines: 3026 PASS, 51 FAIL, 59 ERROR, 1 SKIP. П'ять завершених suite summaries: accessibility 7/0, acquisition 200/0, catalog 560/22, conversion 151/22, assistant 1888/61/1 skip. Не додавати до нових локальних тестів. Підтверджені причини: 22 setup errors через bare module name; 52 offline-network refusals у 5 synthetic loopback files; відсутність OCR/LibreOffice/Pandoc provision; інші дефекти backup, execution, transcription потребують окремої діагностики. Не вважати весь CI завершеним. 
+
+Зачеплені напрями 3, 4, 7, 11, 12, 14, 15, 16, 17: COMPONENT або SOURCE evidence лише для конкретних меж вище; фінальні 18/18 залишаються OPEN. Мовна матриця: нових доказів TTS, cloning, pronunciation, OCR, ASR inference, translation, search чи локалізації немає; Unicode test не є кваліфікацією мови. Повна source suite latest SHA, два E2E маршрути, native Windows/NVDA, інференс, слухова оцінка, підпис і відкат NOT_RUN. Попередні 144 MP3 geometry FAIL не закрито.
+
+## Попередній цикл — безпечне читання, голосові референси, запис і підписане оновлення
 
 Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; початковий кандидат #251 `b9541b38b6c31e9ac03047879bec807131765c22`; окрема гілка `resonance/res15-security-reader-recording-b9541b3`; складений source `5d6d44c1f6c00c44c18eb912ccd307cae84ddd8b`.
 Коміти: `1f0d595e85ddc0a344e81a5e6d8480a58b08cfe4` (5 donor PR), `7729067aa12fa688011c2c5586e16f8d22552415` (ручне узгодження #606), `5d6d44c1f6c00c44c18eb912ccd307cae84ddd8b` (незалежні тести).
