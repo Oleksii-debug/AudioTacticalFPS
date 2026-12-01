@@ -623,15 +623,28 @@ class DesktopFrame(WorkspaceFrame):
 
     def choose_interface_language(self, event=None):
         from .menu_localization import UI_LANGUAGES
-        dialog = wx.SingleChoiceDialog(self, 'English or Ukrainian', 'Interface language / Мова інтерфейсу',
-                                       ('English', 'Українська'))
+        from .research_actions import localize_dialog_buttons
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'Choose English or Ukrainian.': 'Виберіть англійську або українську мову.',
+            'Interface language': 'Мова інтерфейсу',
+            'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+        })
+        dialog = wx.SingleChoiceDialog(self, tr('Choose English or Ukrainian.'),
+                                       tr('Interface language'), ('English', 'Українська'))
         try:
+            dialog.SetName(tr('Interface language'))
+            localize_dialog_buttons(dialog, self, wx)
             dialog.SetSelection(UI_LANGUAGES.index(self.ui_language))
-            if dialog.ShowModal() != wx.ID_OK or dialog.GetSelection() not in range(len(UI_LANGUAGES)):
+            if dialog.ShowModal() != wx.ID_OK:
                 return
-            self.set_interface_language(UI_LANGUAGES[dialog.GetSelection()])
+            selection = dialog.GetSelection()
         finally:
             dialog.Destroy()
+        if type(selection) is not int or not 0 <= selection < len(UI_LANGUAGES):
+            self.report(tr('Choose one item from the list.'))
+            return
+        self.set_interface_language(UI_LANGUAGES[selection])
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 
