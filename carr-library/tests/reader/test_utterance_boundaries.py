@@ -41,3 +41,11 @@ def test_hard_limit_and_explicit_selection_remain_authoritative():
     assert 0 < span.end <= 32
     span = next_utterance(text, 0, 20, maximum=32)
     assert (span.start, span.end) == (0, 20)
+
+
+def test_cutoff_inside_decimal_does_not_invent_sentence_end():
+    text = 'The selected value is exactly 3.14.'
+    span = next_utterance(text, 0, len(text), maximum=32)
+    assert text[span.start:span.end] == 'The selected value is exactly'
+    following = next_utterance(text, span.end, len(text), maximum=32)
+    assert text[following.start:following.end] == '3.14.'
