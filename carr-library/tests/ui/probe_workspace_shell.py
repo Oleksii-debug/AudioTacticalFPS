@@ -22,6 +22,9 @@ class Control:
     def Detach(self, *args): pass
     def Clear(self): self.items, self.selection = [], -1
     def Append(self, x): self.items.append(x)
+    def GetCount(self): return len(self.items)
+    def GetString(self, index): return self.items[index]
+    def SetString(self, index, label): self.items[index] = label; self.selection = -1
     def SetSelection(self, x): self.selection = x
     def GetSelection(self): return self.selection
     def SetValue(self, x): self.value = x
@@ -230,7 +233,8 @@ class Tests(unittest.TestCase):
             self.assertEqual(book.name, 'Розділи дослідницької бібліотеки')
             self.assertEqual([label for _, label in book.pages], ['Пошук', 'Книжки й колекції', 'Теми й розділи', 'Джерельні свідчення й нотатки'])
             self.assertEqual(self.f.status.value, 'Дослідницьку бібліотеку відкрито.')
-            self.assertEqual(self.f.choice.items, labels)
+            self.assertEqual(self.f.choice.items, ['Same title (бібліотека a; тема t)', 'Same title (бібліотека b; тема t)', 'Library'])
+            self.assertEqual(self.f.choice.GetSelection(), 0)
             self.assertEqual(self.f.active, ('a', 't'))
             self.assertEqual(book.GetSelection(), 3)
             self.assertTrue(note.focused)
@@ -240,6 +244,8 @@ class Tests(unittest.TestCase):
             self.switch('en')
             self.assertEqual([label for _, label in book.pages], ['Search', 'Books and Collections', 'Topics and Sections', 'Evidence and Notes'])
             self.assertEqual(self.f.status.value, 'Research library opened.')
+            self.assertEqual(self.f.choice.items, labels)
+            self.assertEqual(self.f.choice.GetSelection(), 0)
             self.assertEqual(note.GetValue(), 'Незбережений draft')
 
     def test_new_library_only_pages_follow_language(self):
@@ -297,6 +303,9 @@ class Tests(unittest.TestCase):
         with patch.object(self.f, 'list_scopes', side_effect=RuntimeError('denied')):
             self.f.refresh_scopes()
         self.assertEqual(self.f.status.value, 'Не вдалося перевірити доступ. Подання закрито; незбережені зміни не записано.')
+        self.assertEqual(self.f._shell_rows, ())
+        self.switch('en')
+        self.assertEqual(self.f.choice.items, [])
 
     def test_uk_button_names_and_attribution_are_exact(self):
         self.switch('uk')
@@ -305,6 +314,20 @@ class Tests(unittest.TestCase):
         self.assertTrue(self.f.citation_credit.name.endswith(M.ATTRIBUTION.replace('\n', ' ')))
         self.switch('en')
         self.assertEqual([b.label for b, _ in self.f._shell_buttons], ['Open selected scope', 'Refresh libraries and topics'])
+
+    def test_localized_scope_collision_preserves_selection_and_source_title(self):
+        self.scopes = [('a', None, 'Same'), ('a', 'none', 'Same'),
+                       ('a', 'other', 'Same (бібліотека a; тема none)')]
+        self.f.refresh_scopes()
+        self.f.choice.SetSelection(1)
+        self.switch('uk')
+        self.assertEqual(self.f.choice.GetSelection(), 1)
+        self.assertEqual(len(set(self.f.choice.items)), 3)
+        self.assertEqual(self.f.choice.items[0], 'Same (бібліотека a; лише бібліотека)')
+        self.assertEqual(self.f.choice.items[1], 'Same (бібліотека a; тема none)')
+        self.assertTrue(self.f.choice.items[2].startswith(self.scopes[2][2]))
+        self.f.open_selected()
+        self.assertEqual(self.f.active, ('a', 'none'))
 
 
 if __name__ == '__main__':

@@ -23,13 +23,20 @@ _SHELL_UK = {
     'Library operation status': 'Стан операцій бібліотеки',
     'Discard the unsaved research note?': 'Відкинути незбережену дослідницьку нотатку?',
     'Unsaved note': 'Незбережена нотатка',
-    'Note retained. Open Evidence and Notes to resume editing.': 'Нотатку збережено в редакторі. Відкрийте «Джерельні свідчення й нотатки», щоб продовжити редагування.',
+    'Note retained. Open Evidence and Notes to resume editing.': 'Нотатка залишилася в редакторі. Відкрийте «Джерельні свідчення й нотатки», щоб продовжити редагування.',
     'Access changed. Previous view closed; unsaved edits not saved.': 'Доступ змінився. Попереднє подання закрито; незбережені зміни не записано.',
     'Select a library or topic and choose Open.': 'Виберіть бібліотеку або тему й натисніть кнопку відкриття.',
     'No libraries available.': 'Немає доступних бібліотек.',
     'Authorization unavailable. View closed; unsaved edits not saved.': 'Не вдалося перевірити доступ. Подання закрито; незбережені зміни не записано.',
     'Choose a library or topic first.': 'Спочатку виберіть бібліотеку або тему.',
     'Research library sections': 'Розділи дослідницької бібліотеки',
+    'library only': 'лише бібліотека',
+    'topic {topic}': 'тема {topic}',
+    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
+    '{original} (choice {number})': '{original} (варіант {number})',
+    'Choose the research topic for this quotation.': 'Виберіть тему дослідження для цієї цитати.',
+    'Save quotation': 'Зберегти цитату',
+    'Create a research topic in Topics and Sections first.': 'Спочатку створіть тему дослідження у вкладці «Теми й розділи».',
     'Search': 'Пошук',
     'Books and Collections': 'Книжки й колекції',
     'Topics and Sections': 'Теми й розділи',
@@ -47,6 +54,7 @@ class WorkspaceFrame(wx.Frame):
         self.scopes = []
         self.busy = False
         self._shell_pages = []
+        self._shell_rows = ()
         self._shell_status = None
         self.host = wx.Panel(self)
         self.layout = wx.BoxSizer(wx.VERTICAL)
@@ -73,8 +81,8 @@ class WorkspaceFrame(wx.Frame):
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.refresh_scopes()
 
-    def _shell_text(self, message):
-        return dialog_translator(self, _SHELL_UK)(message)
+    def _shell_text(self, message, **values):
+        return dialog_translator(self, _SHELL_UK)(message, **values)
 
     def _set_shell_status(self, message):
         rendered = self._shell_text(message)
@@ -87,6 +95,16 @@ class WorkspaceFrame(wx.Frame):
         scope_caption = tr('Library and research topic')
         self.scope_caption.SetLabel(scope_caption)
         self.choice.SetName(scope_caption)
+        # Re-render only the already displayed, authorized rows; never refresh
+        # scopes or replace their identities just to change presentation language.
+        if self.choice.GetCount() == len(self._shell_rows):
+            selected = self.choice.GetSelection()
+            labels = scope_labels(self._shell_rows, translate=tr)
+            for index, label in enumerate(labels):
+                if self.choice.GetString(index) != label:
+                    self.choice.SetString(index, label)
+            if self.choice.GetSelection() != selected:
+                self.choice.SetSelection(selected)
         self.status.SetName(tr('Library operation status'))
         self.citation_credit.SetName(tr('Citation processor attribution. ') + ATTRIBUTION.replace('\n', ' '))
         for button, label in self._shell_buttons:
@@ -177,7 +195,8 @@ class WorkspaceFrame(wx.Frame):
             rows, ids = self._load_scopes()
             self.choice.Clear()
             self.scopes = ids
-            for label in scope_labels(rows):
+            self._shell_rows = rows
+            for label in scope_labels(rows, translate=self._shell_text):
                 self.choice.Append(label)
             if self.active is not None and self.active not in ids:
                 self._drop()
@@ -188,6 +207,7 @@ class WorkspaceFrame(wx.Frame):
                 self.choice.SetSelection(ids.index(self.active) if self.active in ids else 0)
         except Exception:
             self.scopes = []
+            self._shell_rows = ()
             self.choice.Clear()
             self._drop()
             self._set_shell_status('Authorization unavailable. View closed; unsaved edits not saved.')
