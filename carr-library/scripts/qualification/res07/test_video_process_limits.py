@@ -54,7 +54,7 @@ def test_timeout_stops_live_child(tmp_path, monkeypatch):
 def test_time_base_must_be_exact_ffprobe_rational(value):
     probe = {'streams': [dict(index=1, codec_type='audio', codec_name='aac',
                               start_pts=0, duration_ts=16000, time_base=value),
-                         dict(codec_type='video', start_pts=0)]}
+                         dict(index=0, codec_type='video', start_pts=0)]}
     with pytest.raises(ValueError, match='time base'):
         video.timeline(probe)
 
@@ -63,6 +63,6 @@ def test_time_base_must_be_exact_ffprobe_rational(value):
 def test_audio_index_requires_valid_geometry(value):
     probe = {'streams': [dict(index=value, codec_type='audio', codec_name='aac',
                               start_pts=0, duration_ts=16000, time_base='1/16000'),
-                         dict(codec_type='video', start_pts=0)]}
+                         dict(index=0, codec_type='video', start_pts=0)]}
     with pytest.raises(ValueError, match='geometry'):
         video.timeline(probe)

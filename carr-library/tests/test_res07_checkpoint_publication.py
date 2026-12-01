@@ -230,3 +230,42 @@ def test_parallel_callbacks_serialize_their_status_updates(tmp_path, monkeypatch
     assert not first.is_alive() and not second.is_alive()
     assert errors == []
     assert json.loads(target.read_bytes()) == {'done': 2}
+
+
+def test_destination_same_size_change_with_identical_metadata_is_rejected(tmp_path, monkeypatch):
+    """Windows can expose unchanged timestamps after a same-size write."""
+    target = tmp_path / 'job_status.json'
+    target.write_bytes(b'{"done":0}')
+    original_binding = bridge._checkpoint_binding
+    original_replace = os.replace
+    stable = original_binding(target)
+    attempts = []
+    def binding(path):
+        value = original_binding(path)
+        if Path(path) == target and value is not None:
+            # Model the actual coarse/unchanged Windows stat observation.
+            return stable
+        return value
+    def replace(src, dst):
+        attempts.append(Path(src))
+        if len(attempts) == 1:
+            target.write_bytes(b'{"done":9}')
+            raise sharing_error()
+        return original_replace(src, dst)
+    monkeypatch.setattr(bridge, '_checkpoint_binding', binding)
+    monkeypatch.setattr(bridge.os, 'replace', replace)
+    monkeypatch.setattr(bridge, 'sleep', lambda _: None)
+    with pytest.raises(ValueError, match='changed before publication'):
+        bridge.publish_json(target, {'done': 1})
+    assert len(attempts) == 1
+    assert target.read_bytes() == b'{"done":9}'
+
+
+def test_destination_content_limit_is_checked_before_stage_creation(tmp_path, monkeypatch):
+    target = tmp_path / 'job_status.json'
+    target.write_bytes(b'old status beyond a reduced test limit')
+    monkeypatch.setattr(bridge, 'MAX_RESULT_BYTES', 16)
+    with pytest.raises(ValueError, match='byte allowance'):
+        bridge.publish_json(target, {'done': 1})
+    assert target.read_bytes() == b'old status beyond a reduced test limit'
+    assert list(tmp_path.iterdir()) == [target]
