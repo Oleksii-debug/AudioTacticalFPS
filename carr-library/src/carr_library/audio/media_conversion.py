@@ -228,8 +228,11 @@ class MediaConversionService:
         return read_definition(self._job(job_id))
 
     def jobs(self, *, cancelled=lambda: False):
+        media_worker.check(cancelled)
         self._current()
         if not optional_present(self.root):
+            self._current()
+            media_worker.check(cancelled)
             return ()
         regular(self.root, directory=True)
         answer = []
@@ -248,7 +251,10 @@ class MediaConversionService:
                                    completed=state['completed'], status=state['status']))
                 if len(answer) > MAX_JOBS:
                     raise ValueError('The media job count exceeds its allowance.')
-        return tuple(sorted(answer, key=lambda value: value['id']))
+        result = tuple(sorted(answer, key=lambda value: value['id']))
+        self._current()
+        media_worker.check(cancelled)
+        return result
 
     def control(self, job_id, action):
         if action not in ('pause', 'cancel'):
@@ -345,15 +351,21 @@ class MediaConversionService:
                 raise
 
     def verify(self, job_id, *, cancelled=lambda: False):
+        media_worker.check(cancelled)
         job = self._job(job_id)
         with project_lock(job):
+            media_worker.check(cancelled)
+            self._current()
             definition = read_definition(job)
             state = validate_job(read_json(job / 'job.json', limit=MAX_METADATA_BYTES), definition)
             results = verified_results(job, definition, cancelled=cancelled)
             if state['completed'] > len(results) or state['status'] == 'complete' and len(results) != state['total']:
                 raise ValueError('The media checkpoint has an incomplete verified result inventory.')
-            return dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
+            summary = dict(id=job_id, status=state['status'], completed=len(results), total=state['total'],
                         outputs=[dict(index=row['index'], **row['output']) for row in results])
+        self._current()
+        media_worker.check(cancelled)
+        return summary
 
     def presets(self):
         self._current()
