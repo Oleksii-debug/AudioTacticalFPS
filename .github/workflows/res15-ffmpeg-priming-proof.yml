@@ -1,0 +1,137 @@
+name: RES-15 isolated FFmpeg priming source proof (not a release build)
+on:
+  push:
+    branches: [resonance/res15-ffmpeg-priming-proof-5580be9]
+concurrency:
+  group: res15-ffmpeg-priming-proof-5580be9
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_PARENT: 5580be9dbb109e3850e1b26705938471392c3f88
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify source identity and provision dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res10-source-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD > res10-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-source-results/product-tree.txt
+          git diff --name-status HEAD^ HEAD > res10-source-results/changes.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('res10-source-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r res10-source-results/requirements.txt 2>&1 | tee res10-source-results/dependency-install.txt
+          python -m pip check
+          python -m pip list --format=json > res10-source-results/packages.json
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libmp3lame-dev pkg-config
+      - name: Fetch exact pinned upstream source and build temporary minimal baseline
+        id: baseline
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          proof="$RUNNER_TEMP/res15-ffmpeg-priming"
+          mkdir -p "$proof"
+          cd "$proof"
+          git init upstream
+          cd upstream
+          git remote add origin https://github.com/FFmpeg/FFmpeg.git
+          git fetch --depth=1 origin 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+          test "$(git hash-object libavformat/mp3enc.c)" = 4ea54f72c3b31570cf3d8002bd84064a21132daf
+          test "$(git hash-object libavcodec/audio_frame_queue.c)" = 2023c92095fdc10051d0088ac689c7be908e9fcd
+          ./configure --disable-everything --disable-autodetect --disable-network --disable-doc --disable-debug --disable-x86asm --enable-small --enable-libmp3lame --enable-encoder=libmp3lame,pcm_s16le --enable-decoder=mp3,mp3float,pcm_s16le --enable-muxer=mp3,wav --enable-demuxer=mp3,wav,ffmetadata --enable-protocol=file,pipe --enable-parser=mpegaudio --enable-filter=abuffer,abuffersink,anull,aformat,aresample 2>&1 | tee "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-configure.txt"
+          make -j4 ffmpeg ffprobe > "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-baseline-build.txt" 2>&1 || { tail -100 "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-baseline-build.txt"; exit 1; }
+          cp ffmpeg ffprobe "$proof/"
+          "$proof/ffmpeg" -version | tee "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-baseline-version.txt"
+          pkg-config --modversion lame || dpkg-query -W libmp3lame-dev
+      - name: Reproduce baseline through exact integrated adapter
+        if: ${{ !cancelled() && steps.baseline.outcome == 'success' }}
+        id: reproduce
+        run: |
+          set -euo pipefail
+          proof="$RUNNER_TEMP/res15-ffmpeg-priming"
+          export PYTHONPATH="$PWD/src"
+          set +e
+          python scripts/probe_mp3_gapless.py --ffmpeg "$proof/ffmpeg" --ffprobe "$proof/ffprobe" --report res10-source-results/ffmpeg-priming-baseline.json --workers 4
+          rc=$?
+          set -e
+          test "$rc" = 1
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('res10-source-results/ffmpeg-priming-baseline.json').read_text())
+          assert (r['total'],r['passed'],r['failed'])==(432,144,288),r.get('passed')
+          assert all(x.get('source_unchanged') and x.get('chapters_ok') and 'error' not in x for x in r['results'])
+          assert all(x['delta_frames']==(529 if x['rate']<32000 else 0) for x in r['results'])
+          print('Baseline reproduces exact pinned Windows +529 signature; no product mutation.')
+          PY
+      - name: Apply candidate to temporary upstream checkout and rebuild only dependency
+        if: ${{ !cancelled() && steps.reproduce.outcome == 'success' }}
+        id: candidate
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/res15-ffmpeg-priming/upstream"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('libavformat/mp3enc.c')
+          s=p.read_text()
+          def replace(a,b):
+              global s
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          replace('    int delay;\n    int64_t padding;', '    int64_t delay;\n    int delay_complete;\n    int64_t padding;')
+          replace("            if (side_data && side_data_size >= 10) {\n                uint32_t discard_padding = AV_RL32(side_data + 4);\n                /* Padding longer than a frame is spread over several packets. */\n                mp3->padding = discard_padding ? mp3->padding + discard_padding : 0;\n                if (!mp3->delay)\n                    mp3->delay =  FFMAX((int64_t)AV_RL32(side_data) - 528 - 1, 0);\n            } else {\n                mp3->padding = 0;\n            }", "            if (!mp3->delay_complete) {\n                uint32_t skip = side_data && side_data_size >= 10 ? AV_RL32(side_data) : 0;\n                /* Priming can span more than one MPEG-2/2.5 frame. */\n                if (skip)\n                    mp3->delay = FFMIN(mp3->delay + skip, (1 << 12) + 529);\n                else if (mp3->delay)\n                    mp3->delay_complete = 1;\n            }\n            if (side_data && side_data_size >= 10) {\n                uint32_t discard_padding = AV_RL32(side_data + 4);\n                /* Padding longer than a frame is spread over several packets. */\n                mp3->padding = discard_padding ? mp3->padding + discard_padding : 0;\n            } else {\n                mp3->padding = 0;\n            }")
+          replace('    /* write encoder delay/padding */\n    if (mp3->padding)', '    /* write encoder delay/padding */\n    mp3->delay = FFMAX(mp3->delay - 528 - 1, 0);\n    if (mp3->padding)')
+          p.write_text(s)
+          PY
+          git diff --check
+          git diff -- libavformat/mp3enc.c > "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-priming-candidate.diff"
+          test "$(git diff --name-only)" = libavformat/mp3enc.c
+          make -j4 ffmpeg ffprobe > "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-candidate-build.txt" 2>&1 || { tail -100 "$GITHUB_WORKSPACE/carr-library/res10-source-results/ffmpeg-candidate-build.txt"; exit 1; }
+      - name: Requalify all 432 cases with isolated source candidate
+        if: ${{ !cancelled() && steps.candidate.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          proof="$RUNNER_TEMP/res15-ffmpeg-priming/upstream"
+          export PYTHONPATH="$PWD/src"
+          python scripts/probe_mp3_gapless.py --ffmpeg "$proof/ffmpeg" --ffprobe "$proof/ffprobe" --report res10-source-results/ffmpeg-priming-candidate.json --workers 4
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-ffmpeg-priming-source-proof-5580be9
+          path: carr-library/res10-source-results/
+          if-no-files-found: warn
+          retention-days: 7
