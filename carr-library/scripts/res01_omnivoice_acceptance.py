@@ -302,6 +302,8 @@ def verify_plan_receipt(result, project, plan, *, digest):
     for path in (manifest_path, plan_path, folder / 'chapters.ffmeta'):
         require(path.is_file() and path.resolve(strict=True) == path, 'Redirected or missing plan receipt.')
     manifest = read_json(manifest_path)
+    require(manifest.get('encoded_peak_guard') == result.get('encoded_peak_guard'),
+            'Listening-copy attenuation differs from completion receipt.')
     plan_hash = digest(plan.to_dict())
     require(digest(read_json(plan_path)) == plan_hash, 'Saved typed plan differs from requested plan.')
     frames = result.get('frames')
@@ -328,6 +330,44 @@ def verify_plan_receipt(result, project, plan, *, digest):
                          f"END={chapter['end_frame']}", 'title=' + title])
     require((folder / 'chapters.ffmeta').read_bytes() == ('\n'.join(metadata) + '\n').encode('utf-8'),
             'FFmetadata does not describe the requested chapters.')
+
+
+def verify_pcm_correspondence(master, decoded, frames, gain_db):
+    """Coarse, gain-aware waveform check; not a perceptual quality metric."""
+    from array import array
+    import math
+    import sys
+
+    require(type(gain_db) in (int, float) and -6 <= gain_db <= 0,
+            'Invalid listening-copy attenuation.')
+    gain = 10 ** (gain_db / 20)
+    with wave.open(str(master), 'rb') as original, wave.open(str(decoded), 'rb') as copy:
+        for audio in (original, copy):
+            require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                    == (24000, 2, 2, frames), 'Invalid PCM correspondence geometry.')
+        remaining = frames
+        while remaining:
+            # Avoid judging a tiny codec-edge tail as an independent block.
+            count = 24000 if remaining > 26400 else remaining
+            samples = []
+            for audio in (original, copy):
+                raw = audio.readframes(count)
+                require(len(raw) == count * 4, 'Incomplete PCM correspondence block.')
+                pcm = array('h')
+                pcm.frombytes(raw)
+                if sys.byteorder != 'little':
+                    pcm.byteswap()
+                samples.append(pcm)
+            a, b = samples
+            for channel in (0, 1):
+                energy = math.fsum((x * gain) ** 2 for x in a[channel::2])
+                error = math.fsum((x * gain - y) ** 2
+                                  for x, y in zip(a[channel::2], b[channel::2]))
+                # Allow lossy coding error and quiet codec noise, but reject a
+                # different, inverted, displaced, or missing substantial signal.
+                require(error <= 0.75 * energy + count * 32 ** 2,
+                        'Listening-copy waveform differs substantially from PCM master.')
+            remaining -= count
 
 
 def verify_listening_copy(result, ffmpeg, project):
@@ -357,6 +397,9 @@ def verify_listening_copy(result, ffmpeg, project):
                     audible = audible or any(raw)
                     remaining -= count
                 require(audible, 'A decoded dialogue interval is digitally silent.')
+        guard = result.get('encoded_peak_guard')
+        require(isinstance(guard, dict), 'Missing listening-copy attenuation receipt.')
+        verify_pcm_correspondence(folder / 'master.wav', decoded, result['frames'], guard.get('gain_db'))
 
 
 def prepared_manifest_sha(path, *, engine, files, settings):
@@ -551,6 +594,7 @@ def run(args):
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
         'requested_plan_receipts': 'PASS', 'decoded_mp3_geometry_and_signal': 'PASS',
+        'decoded_mp3_waveform_correspondence': 'PASS',
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
