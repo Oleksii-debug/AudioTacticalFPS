@@ -30,7 +30,7 @@ def preset_from_controls(fields):
             value[name] = _CHOICES[name][index]
         else:
             value[name] = fields[name].GetValue()
-    return ConversionPreset(**value)
+    return ConversionPreset(**value).validate_encoder()
 
 
 def apply_preset(fields, preset):

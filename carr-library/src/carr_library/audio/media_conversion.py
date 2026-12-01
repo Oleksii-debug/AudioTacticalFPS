@@ -305,6 +305,7 @@ class MediaConversionService:
                     used += sum(row['output']['bytes'] for row in completed)
                     for row in definition['inputs'][count:]:
                         media_worker.check(check)
+                        ConversionPreset.from_dict(row['preset']).validate_encoder()
                         _notify(progress, count, len(definition['inputs']), 'Converting the selected audio stream')
                         if allowance.disk_bytes - used < 4096:
                             raise ValueError('The remaining job disk allowance cannot hold another verified result.')
@@ -366,6 +367,7 @@ class MediaConversionService:
         text(name, 'Media preset name', 80)
         if type(preset) is not ConversionPreset:
             raise ValueError('Save a typed media preset.')
+        preset.validate_encoder()
         with exclusive_writer(self.library_root):
             self._ensure()
             with project_lock(self.root, lock_name='.state.lock'):
