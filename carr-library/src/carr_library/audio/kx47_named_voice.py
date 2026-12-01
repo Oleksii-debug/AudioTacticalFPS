@@ -11,6 +11,7 @@ from .kx47_voice_profile import (
 )
 from .model_manifest import local_path
 from .models import digest, text
+from .openvoice_npz import check_embedding
 
 
 ENGINE = 'kx47-openvoice'
@@ -87,6 +88,7 @@ def profile_parameters(manifest):
         raise ValueError('The OpenVoice profile parameters differ from their saved revision.')
     embedding = manifest.asset(_PROFILE)
     _check_profile(embedding)
+    check_embedding(embedding, dict(manifest.files)[_PROFILE])
     return toolkit, carriers, embedding
 
 
@@ -134,6 +136,7 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
         else:
             _, checksum = _copy_input(embedding, pending / _PROFILE, maximum=MAX_PROFILE_BYTES, cancelled=cancelled)
             _check_profile(pending / _PROFILE)
+        check_embedding(pending / _PROFILE, checksum, cancelled=cancelled)
         settings = dict(toolkit_root=str(toolkit), owner_authorized=True, runtime=runtime)
         if len(reviewed) == 1:
             locale, row = next(iter(reviewed.items()))
