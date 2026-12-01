@@ -22,6 +22,7 @@ def facade(monkeypatch):
 
     class NativeDouble:
         _bounds = pcm._bounds
+        _frame = staticmethod(pcm._frame)
 
         def __init__(self):
             self.snapshot = PlaybackStatus()
