@@ -743,6 +743,10 @@ class TranscriptionDialog:
 
         def present(report):
             lines = [f"Expected words {report['reference_words']}. Recognized words {report['recognized_words']}."]
+            lines.append(f"Word error rate {report['word_error_rate']:.2%}. "
+                         f"Substitutions {report['substitutions']}, deletions {report['deletions']}, "
+                         f"insertions {report['insertions']}.")
+            lines.append('The error rate uses minimum word edits; the differences below are reading aids.')
             if report['matches']:
                 lines.append('The normalized words match in order.')
             for index, row in enumerate(report['differences'], 1):
