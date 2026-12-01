@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        group: [studio, historical]
+        group: [sidecar]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 56952aff018c8763db0a64a23b3e7eea441121af
+          ref: efdd19b34064bd3a3d2feaf8380d8debfaba18d1
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -66,6 +66,7 @@ jobs:
           case "${{ matrix.group }}" in
             storage) python -m pytest -ra -q tests/storage tests/sync tests/operations tests/test_res12_resource_boundaries.py --ignore=tests/storage/test_media_conversion_backup.py --junitxml=res12-converged.xml ;;
             media) python -m pytest -ra -q tests/storage/test_media_conversion_backup.py tests/audio/test_res12_media_processor_admission.py --junitxml=res12-converged.xml ;;
+            sidecar) python -m pytest -ra -q tests/ingest/test_import_sidecar_snapshot.py --junitxml=res12-converged.xml ;;
             historical) python -m pytest -ra -q tests/storage/test_canonical_common_backup.py tests/storage/test_legacy_reading_backup.py --junitxml=res12-converged.xml ;;
             studio) python -m pytest -ra -q tests/assistant/test_backup_receipt.py tests/assistant/test_backup_receipt_open.py tests/assistant/test_canonical_backup.py tests/assistant/test_checkpoint_publication.py tests/assistant/test_res09_snapshot_cancel.py tests/assistant/test_res09_resume_admission.py tests/assistant/test_res09_resume_catalog.py tests/assistant/test_res12_translation_preflight.py tests/assistant/test_translation_structure.py tests/audio/test_audio_backup.py tests/audio/test_input_asset_backup.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_snapshot_restore_route.py tests/audio/test_res12_chunk_admission.py tests/audio/test_res12_audio_inventory.py tests/audio/test_res12_audio_snapshot_reads.py tests/audio/test_res12_media_processor_admission.py tests/audio/test_res12_media_admission.py tests/audio/test_res12_media_graph.py tests/audio/test_res12_snapshot_admission.py tests/audio/test_res12_storage_boundaries.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_publication_fsync.py tests/ui/test_save_all.py tests/ui/test_res12_save_admission.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_evidence_draft_recovery.py tests/ui/test_backup_capacity.py tests/ui/test_operations_dialog.py --junitxml=res12-converged.xml ;;
           esac
