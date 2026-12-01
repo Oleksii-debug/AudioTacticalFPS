@@ -547,6 +547,7 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     descriptor, name = tempfile.mkstemp(prefix='.publish-', dir=parent)
     stage = Path(name)
     owner = None
+    copied_digest = hashlib.sha256()
     try:
         with os.fdopen(descriptor, 'wb') as target:
             info = os.fstat(target.fileno())
@@ -560,6 +561,7 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
                     if not block:
                         raise RuntimeError('An audio input was truncated during publication.')
                     target.write(block)
+                    copied_digest.update(block)
                     remaining -= len(block)
             target.flush()
             os.fsync(target.fileno())
@@ -571,7 +573,26 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
         if (info.st_dev, info.st_ino) != owner or info.st_size != expected_size:
             raise ValueError('Publication copy changed before admission.')
         admitted = _replacement_identity(info)
+        def validate_stage():
+            current_parent = checked_directory(parent).lstat()
+            if (current_parent.st_dev, current_parent.st_ino) != parent_identity:
+                raise ValueError('Publication parent changed before digest verification.')
+            if _replacement_identity(regular_file(stage)) != admitted:
+                raise ValueError('Publication stage changed before digest verification.')
+
         check_cancelled(cancelled)
+        validate_stage()
+        try:
+            actual_digest = sha256_file(stage, cancelled=cancelled, expected_identity=file_identity(info))
+        except RenderCancelled:
+            raise
+        except RuntimeError:
+            # Preserve the publisher's path-conflict contract when a Stop
+            # callback changed the stage during the protected digest read.
+            validate_stage()
+            raise
+        if actual_digest != copied_digest.hexdigest():
+            raise ValueError('Publication copy digest changed during verification.')
         publish_noreplace(stage, destination, cancelled=cancelled,
                           expected_stage_identity=admitted,
                           expected_parent_identity=parent_identity)
