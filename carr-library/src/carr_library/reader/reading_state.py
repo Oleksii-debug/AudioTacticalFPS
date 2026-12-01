@@ -161,16 +161,25 @@ def _decode(text, *, exported=False):
     return positions, bookmarks, value.get('workspace')
 
 
-def _encode(positions, bookmarks, *, workspace=None):
+def _encode(positions, bookmarks, *, workspace=None, cancelled=lambda: False):
+    _check_cancelled(cancelled)
     if len(positions) > MAX_POSITIONS or len(bookmarks) > MAX_BOOKMARKS:
         raise ValueError('Reading-state item limit reached. Export and remove unneeded bookmarks.')
+    position_rows = []
+    for _, (location, stamp) in sorted(positions.items()):
+        _check_cancelled(cancelled)
+        position_rows.append(dict(location=asdict(location), updated_at=stamp))
+    bookmark_rows = []
+    for _, bookmark in sorted(bookmarks.items()):
+        _check_cancelled(cancelled)
+        bookmark_rows.append(asdict(bookmark))
+    _check_cancelled(cancelled)
     value = dict(kind='carr-reading-export' if workspace is not None else 'carr-reading-state', version=1,
-        positions=[dict(location=asdict(location), updated_at=stamp)
-                   for _, (location, stamp) in sorted(positions.items())],
-        bookmarks=[asdict(bookmark) for _, bookmark in sorted(bookmarks.items())])
+                 positions=position_rows, bookmarks=bookmark_rows)
     if workspace is not None:
         value['workspace'] = workspace
     text = json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2) + '\n'
+    _check_cancelled(cancelled)
     if len(text.encode('utf-8')) > MAX_BYTES:
         raise ValueError('Reading state exceeds its size limit. Export and remove unneeded bookmarks.')
     return text
@@ -277,7 +286,8 @@ class ReadingState:
 
     def _publish(self, positions, bookmarks, previous, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
-        raw = _encode(positions, bookmarks).encode('utf-8')
+        raw = _encode(positions, bookmarks, cancelled=cancelled).encode('utf-8')
+        _check_cancelled(cancelled)
         temporary = None
         try:
             with NamedTemporaryFile(mode='wb', prefix='.reading-state-', suffix='.tmp',
