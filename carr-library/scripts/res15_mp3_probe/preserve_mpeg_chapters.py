@@ -72,4 +72,4 @@ def main():
     summary=dict(cases=len(rows),exact=sum(r['delta']==0 for r in rows),mismatch=sum(r['delta']!=0 for r in rows),chapters=sum(r['chapter_count'] for r in rows),chapter_max_error_ms=max(r['chapter_max_error_ms'] for r in rows),mpeg_payload_unchanged=sum(r['mpeg_payload_unchanged'] for r in rows),source_unchanged=sum(r['source_unchanged'] for r in rows))
     a.output.write_text(json.dumps(dict(summary=summary,rows=rows),indent=2,ensure_ascii=False)+'\n');print(json.dumps(summary,indent=2));return 1 if summary['mismatch'] else 0
 
-if __name__== '__main__': raise SystemExit(main())
+if __name__=='__main__': raise SystemExit(main())
