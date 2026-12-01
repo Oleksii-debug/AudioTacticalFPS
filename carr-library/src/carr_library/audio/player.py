@@ -127,7 +127,7 @@ class WavePlayer:
         self._queue, self.playlist_index = (item,), 0
         self._ab, self.segments, self._auto_advance = None, (), end_seconds is None
 
-    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET):
+    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET, start_paused=False):
         from .playback import PCMPlayer
         selected = local_path(path)
         # Validate all bounds before interrupting an existing valid recording.
@@ -136,8 +136,10 @@ class WavePlayer:
         selected_device = self._device_id if device_id is _DEVICE_UNSET else device_id
         if self.native is not None:
             self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
-                             device_id=selected_device)
+                             device_id=selected_device, **({"start_paused": True} if start_paused else {}))
         else:
+            if start_paused:
+                raise ValueError('Starting paused requires native Windows playback.')
             if selected_device is not None:
                 raise ValueError('Selecting an output device requires native Windows playback.')
             executable = shutil.which('ffplay')
@@ -216,9 +218,8 @@ class WavePlayer:
                 raise ValueError('Choose a position within the active playback endpoint.')
         self._check_current_recording()
         paused = self.state == 'paused'
-        self._start(self.path, start_seconds=seconds, end_seconds=end)
-        if paused:
-            self.pause()
+        self._start(self.path, start_seconds=seconds, end_seconds=end,
+                    **({"start_paused": True} if paused else {}))
 
     def _halt(self):
         if self.native is not None:
@@ -382,10 +383,9 @@ class WavePlayer:
         self._check_current_recording()
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
-            self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end)
+            self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end,
+                        **({"start_paused": True} if state == 'paused' else {}))
         self._ab = float(start), float(end)
-        if state == 'paused':
-            self.pause()
 
     def clear_ab_loop(self):
         if self._ab is None:
@@ -394,11 +394,10 @@ class WavePlayer:
             self._check_current_recording()
         state, position = self.state, self.position_seconds
         if state in ('starting', 'playing', 'paused'):
-            self._start(self.path, start_seconds=position)
+            self._start(self.path, start_seconds=position,
+                        **({"start_paused": True} if state == 'paused' else {}))
         self._ab = None
-        if state == 'paused':
-            self.pause()
-        elif state not in ('starting', 'playing'):
+        if state not in ('starting', 'playing', 'paused'):
             self._end_seconds = self.duration_seconds
 
     @property
