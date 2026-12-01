@@ -53,8 +53,13 @@ On Linux set `PYTHONPATH=src:scripts/qualification/res07` before the command.
 A zero exit code and `PIPELINE_RETURNED` mean that the invocation returned an
 annotation and that the RTTM passed the existing observation contract. They do
 not certify speaker accuracy. No report is a successful completion if execution
-fails or is interrupted; an output path may have been created before failure.
-Do not overwrite existing outputs. Keep the report, model manifest and media
+fails or is interrupted before publication. A private same-filesystem staging
+file is checked and flushed before an exclusive rename publishes it. Existing
+outputs are never overwritten. The rename is the commit point; cancellation
+requested afterward does not undo the committed RTTM. A postcommit failure
+(such as externally modified output or report-writing failure) may leave a
+complete output without a successful report. This is not a guarantee of
+power-loss durability. Keep the output parent private and stable. Keep the report, model manifest and media
 identity together. Retain `observation` from the report as a hypothesis and score
 against an independently annotated reference using `score_pcm_observation.py`;
 use `score_speaker_repeatability.py` for separate repeated runs. Do not treat

@@ -17,6 +17,8 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 import wave
 
+from carr_library.file_publication import publish_file_no_replace
+
 from rttm_observation import _token, rttm_observation
 from score_observation import MAX_ANNOTATION, check, read_bound
 from supplied_json_observation import _ms
@@ -239,7 +241,8 @@ def run(media, pack, manifest, output, *, manifest_sha, media_sha, duration_ms,
     if trust_reviewed_checkpoints is not True:
         raise ValueError('Explicit trust in reviewed pickle-capable checkpoints is required.')
     output = Path(output).absolute()
-    _ordinary(output.parent, directory=True)
+    parent = _ordinary(output.parent, directory=True)
+    parent_identity = (parent.st_dev, parent.st_ino)
     if output.exists() or output.is_symlink():
         raise FileExistsError('Choose a new RTTM output path.')
     pack, meta, config = verify_pack(pack, manifest, manifest_sha, cancelled=cancelled)
@@ -253,21 +256,34 @@ def run(media, pack, manifest, output, *, manifest_sha, media_sha, duration_ms,
         annotation, runtime = _infer(config, pcm, stage / 'cache', cancelled)
         elapsed = monotonic() - started
         data = rttm_bytes(annotation, duration_ms, cancelled=cancelled)
-        digest = sha256(data).hexdigest()
-        _, reviewed, _ = verify_pack(pack, manifest, manifest_sha, cancelled=cancelled)
-        if reviewed != meta:
-            raise ValueError('Reviewed model pack changed during inference.')
-        staged = stage / 'recording.rttm'
-        staged.write_bytes(data)
-        observation = rttm_observation(media, staged, expected_media_sha256=media_sha,
-            expected_rttm_sha256=digest, duration_ms=duration_ms, recording_id='recording',
-            role='hypothesis', origin='observed_output', cancelled=cancelled)
-        check(cancelled)
-        with output.open('xb') as stream:
+    digest = sha256(data).hexdigest()
+
+    def require_parent():
+        current = _ordinary(output.parent, directory=True)
+        if (current.st_dev, current.st_ino) != parent_identity:
+            raise ValueError('RTTM output directory changed before publication.')
+
+    require_parent()
+    # Stage on the destination filesystem. Disk-full, cancellation, and
+    # validation errors must not expose a partial or unverified public RTTM.
+    with TemporaryDirectory(prefix='.res07-publish-', dir=output.parent) as directory:
+        staged = Path(directory) / 'recording.rttm'
+        with staged.open('xb') as stream:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-    actual, _ = read_bound(output, MAX_ANNOTATION, cancelled)
+        _, reviewed, _ = verify_pack(pack, manifest, manifest_sha, cancelled=cancelled)
+        if reviewed != meta:
+            raise ValueError('Reviewed model pack changed during inference.')
+        observation = rttm_observation(media, staged, expected_media_sha256=media_sha,
+            expected_rttm_sha256=digest, duration_ms=duration_ms, recording_id='recording',
+            role='hypothesis', origin='observed_output', cancelled=cancelled)
+        require_parent()
+        check(cancelled)
+        publish_file_no_replace(staged, output)
+    # The exclusive rename is the commit point. A late cancellation cannot
+    # retroactively fail the published result; still verify its actual bytes.
+    actual, _ = read_bound(output, MAX_ANNOTATION, lambda: False)
     if actual != digest:
         raise ValueError('Published RTTM differs from checked observation.')
     return dict(schema='res07-local-diarization-run-v1', model=meta, manifest_sha256=manifest_sha,
