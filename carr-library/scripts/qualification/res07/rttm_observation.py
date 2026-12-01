@@ -8,7 +8,8 @@ import json
 from pathlib import Path
 import re
 
-from score_observation import MAX_ANNOTATION, SCHEMA, check, read_bound
+from score_observation import (MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check, read_bound,
+                               require_bound_digests)
 from verify_pcm_observation import verify_pcm_observation
 
 
@@ -62,7 +63,8 @@ def rttm_observation(media, rttm, *, expected_media_sha256, expected_rttm_sha256
         if len(rows) >= 100000 or len(labels) > 12:
             raise ValueError('RTTM exceeds the existing scoring bounds.')
         rows.append(dict(speaker=parts[7], start_ms=start, end_ms=start + length))
-    check(cancelled)
+    require_bound_digests(((media, expected_media_sha256, MAX_MEDIA),
+                           (rttm, digest, MAX_ANNOTATION)), cancelled)
     return dict(schema=SCHEMA, role=role, origin=origin, media_sha256=expected_media_sha256,
                 duration_ms=duration_ms, text=None, cues=None, speakers=rows)
 
