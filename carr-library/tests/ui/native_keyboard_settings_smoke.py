@@ -351,6 +351,69 @@ def run_native(source=None, timeout=120):
             check('reset removes the previously custom native accelerator', len(calls) == 3)
             host_key('J')
             check('reset restores the original native accelerator', pump(lambda: len(calls) == 4))
+            # Register two test-only top menus while the real desktop job owns
+            # its controls. The existing native event loop and simulator are
+            # intentionally reused; the worker does no private or external work.
+            from threading import Event
+            release = Event()
+            before_live_keymap = keymap.read_bytes()
+            live_results, live_errors, live_calls = [], [], []
+            used = set(manager.registry.effective(manager.overrides).values()) | set(manager._unmanaged)
+            live_shortcut, live_key = next((f'Ctrl+Shift+F{n}', getattr(wx, f'WXK_F{n}'))
+                                           for n in range(2, 13) if f'Ctrl+Shift+F{n}' not in used)
+
+            def hold_live_job():
+                if not release.wait(25):
+                    raise TimeoutError('Live menu probe worker was not released.')
+                return 'synthetic live menu result'
+
+            try:
+                live_future = frame.run_job('Live menu probe', hold_live_job,
+                                            live_results.append, live_errors.append)
+                check('live menu probe owns native controls', live_future is not None and frame.working)
+                bar = frame.GetMenuBar()
+                live_menu = wx.Menu()
+                live_item = live_menu.Append(wx.ID_ANY, 'Live job test command')
+                bar.Append(live_menu, 'Live job test')
+                live_index = bar.GetMenuCount() - 1
+                check('new native menu starts enabled', bar.IsEnabledTop(live_index))
+                frame.Bind(wx.EVT_MENU, lambda event: live_calls.append(event.GetId()), live_item)
+                live_id = 'probe.live_job_menu'
+                manager.register_menu_command(CommandSpec(live_id, 'Live job test command',
+                                                           'main', live_shortcut), live_item)
+                check('registering a new menu during work locks it',
+                      not bar.IsEnabledTop(live_index) and not manager.available(live_id)
+                      and not manager.invoke(live_id))
+                disabled_menu = wx.Menu()
+                disabled_item = disabled_menu.Append(wx.ID_ANY, 'Initially disabled test command')
+                bar.Append(disabled_menu, 'Initially disabled test')
+                disabled_index = bar.GetMenuCount() - 1
+                bar.EnableTop(disabled_index, False)
+                disabled_id = 'probe.live_disabled_menu'
+                manager.register_menu_command(CommandSpec(disabled_id, 'Initially disabled test command'),
+                                              disabled_item)
+                for language in ('uk', 'en'):
+                    frame.set_interface_language(language)
+                    check(language + ' locale refresh preserves active-job lock',
+                          frame.working and not bar.IsEnabledTop(live_index)
+                          and not bar.IsEnabledTop(disabled_index) and not manager.available(disabled_id))
+                focus(frame.cancel_button)
+                press(live_key, wx.MOD_CONTROL | wx.MOD_SHIFT)
+                check('native accelerator does not dispatch the newly locked menu', not live_calls)
+            finally:
+                release.set()
+            check('live menu job settles once', pump(lambda: not frame.working)
+                  and live_results == ['synthetic live menu result'] and not live_errors)
+            check('only the originally enabled new menu is restored',
+                  bar.IsEnabledTop(live_index) and manager.available(live_id)
+                  and not bar.IsEnabledTop(disabled_index) and not manager.available(disabled_id))
+            focus(frame.evidence.quote)
+            press(live_key, wx.MOD_CONTROL | wx.MOD_SHIFT)
+            check('restored native accelerator dispatches exactly once',
+                  pump(lambda: bool(live_calls)) and live_calls == [live_item.GetId()])
+            check('live menu workflow preserves source, note and persisted shortcuts',
+                  preserved() and keymap.read_bytes() == before_live_keymap)
+
             focus(frame.evidence.note)
             frame.evidence.note.SetSelection(0, 0)
             press(ord('A'), wx.MOD_CONTROL)

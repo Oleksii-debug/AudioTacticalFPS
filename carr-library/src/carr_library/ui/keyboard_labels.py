@@ -3,6 +3,7 @@ from .menu_localization import _ACTION_UK, UI_LANGUAGES
 from .builtin_keyboard_commands import plain_caption
 
 _TEXT_UK = {
+    'Choose a command context.': 'Виберіть контекст команди.',
     'Keyboard guide': 'Посібник з керування клавіатурою',
     'Keyboard command registry is not ready. Use Alt for the menus and Tab or Shift+Tab to move between controls. Reopen the guide after the registry is available.': 'Реєстр клавіатурних команд ще не готовий. Натисніть Alt для меню, Tab або Shift+Tab для переходу між елементами. Відкрийте посібник повторно, коли реєстр буде доступний.',
     'Alt opens the native menus. Alt+O opens Options. Tab and Shift+Tab move between controls.': 'Alt відкриває системні меню програми. Alt+O відкриває Параметри. Tab і Shift+Tab переміщують між елементами керування.',

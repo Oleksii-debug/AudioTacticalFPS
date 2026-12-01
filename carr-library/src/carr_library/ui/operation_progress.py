@@ -170,9 +170,13 @@ class OperationProgress:
     def scope_current(self):
         return not self.closed and getattr(self.frame, 'library', None) is self.library
 
-    def _matching(self, token):
-        return (self.scope_current and self.reporter is not None
-                and (token is None or token == self.reporter.operation_id))
+    def _reporter_for(self, token):
+        # Capture once: a worker must never re-read self.reporter after admission.
+        reporter = self.reporter
+        if (not self.scope_current or reporter is None
+                or (token is not None and token != reporter.operation_id)):
+            return None
+        return reporter
 
     def change_root(self):
         if self.closed:
@@ -206,7 +210,7 @@ class OperationProgress:
 
     @contextmanager
     def bind(self, token):
-        reporter = self.reporter if self._matching(token) else None
+        reporter = self._reporter_for(token)
         if reporter is None:
             yield None
         else:
@@ -216,50 +220,60 @@ class OperationProgress:
     def update(self, completed=_UNSET, total=_UNSET, phase=None, *, token=None,
                message=None, unit=None):
         # This method is intentionally safe for an observer on the worker thread.
-        if not self._matching(token) or self.event.terminal:
+        reporter = self._reporter_for(token)
+        if reporter is None:
+            return None
+        event = reporter.event
+        if event.terminal:
             return None
         values = {}
         if completed is not _UNSET:
             values['completed'] = completed
         if total is not _UNSET:
             values['total'] = total
-            if total != self.event.total and self.event.total is not None:
+            if total != event.total and event.total is not None:
                 values['total_changed_reason'] = 'The service reported a revised measured work total.'
         if phase is not None:
             values['phase'] = display_message(phase)
         if message is not None:
             values['message'] = display_message(message)
-        if unit is not None and unit != self.event.unit:
+        if unit is not None and unit != event.unit:
             raise ValueError('Start a new operation when its work unit changes.')
-        return self.reporter.update(**values)
+        return reporter.update(**values)
 
     def finish_result(self, result, *, cancelled=False, token=None):
-        if not self._matching(token) or self.event.terminal:
+        reporter = self._reporter_for(token)
+        if reporter is None or reporter.event.terminal:
             return None
-        return finish_result(self.reporter, result, cancelled=cancelled)
+        return finish_result(reporter, result, cancelled=cancelled)
 
     def fail(self, error, *, token=None):
-        if self._matching(token) and not self.event.terminal:
-            return self.reporter.fail(error)
+        reporter = self._reporter_for(token)
+        if reporter is not None and not reporter.event.terminal:
+            return reporter.fail(error)
 
     def cancel(self, message='The operation acknowledged cancellation.', *, token=None):
-        if self._matching(token) and not self.event.terminal:
-            return self.reporter.cancel(message)
+        reporter = self._reporter_for(token)
+        if reporter is not None and not reporter.event.terminal:
+            return reporter.cancel(message)
 
     def pause(self, message='The operation saved its paused checkpoint.', *, token=None):
-        if self._matching(token) and not self.event.terminal:
-            return self.reporter.pause(message)
+        reporter = self._reporter_for(token)
+        if reporter is not None and not reporter.event.terminal:
+            return reporter.pause(message)
 
     def resume(self, *, token=None):
-        if self._matching(token) and self.event.state == 'paused':
-            return self.reporter.resume()
+        reporter = self._reporter_for(token)
+        if reporter is not None and reporter.event.state == 'paused':
+            return reporter.resume()
 
     def succeed(self, *, token=None):
         return self.finish_result({'state': 'complete'}, token=token)
 
     def request_cancel(self):
-        if self._matching(None) and not self.event.terminal:
-            self.reporter.update(phase='Stopping; waiting for the service result or saved checkpoint.')
+        reporter = self._reporter_for(None)
+        if reporter is not None and not reporter.event.terminal:
+            reporter.update(phase='Stopping; waiting for the service result or saved checkpoint.')
 
     def _foreground(self):
         try:
@@ -370,16 +384,28 @@ class OperationProgress:
 
     def voice_task(self, action, done, failed, *, alive):
         """Discovery/hash work is local, bounded and never runs in the wx loop."""
+        if not self.scope_current or not alive() or getattr(self.frame, '_closing', False):
+            raise ValueError('The progress settings are no longer active.')
         if self._voice_executor is None:
             self._voice_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='progress-voice')
         scope, stop, deadline = self.library, self._voice_cancel, self.clock() + 20
         local_stop = threading.Event()
         cancelled = lambda: stop.is_set() or local_stop.is_set() or self.clock() >= deadline
-        future = self._voice_executor.submit(lambda: action(cancelled))
+
+        def work():
+            # A queued request may expire or be cancelled before a worker starts.
+            if cancelled():
+                if stop.is_set() or local_stop.is_set():
+                    raise InterruptedError('Local progress voice discovery was cancelled.')
+                raise TimeoutError('Local progress voice discovery exceeded its time limit.')
+            return action(cancelled)
+
+        future = self._voice_executor.submit(work)
         future.cancel_operation = local_stop.set
         def finished(result):
             def apply():
                 if (self.closed or not self.scope_current or self.library is not scope
+                        or getattr(self.frame, '_closing', False)
                         or stop.is_set() or local_stop.is_set() or not alive()):
                     return
                 try:
@@ -436,7 +462,11 @@ class OperationProgress:
             self._last_text = text
 
     def read_status(self, event=None):
+        if self.closed or getattr(self.frame, '_closing', False):
+            return
         self.tick()
+        if self.closed or getattr(self.frame, '_closing', False):
+            return
         value = self.event
         language = getattr(self.frame, 'ui_language', 'en')
         text = progress_text(value, language)
@@ -460,9 +490,43 @@ class OperationProgress:
             self._voice_executor.shutdown(wait=False, cancel_futures=True)
 
 
+def _parse_progress_number(value, language, error):
+    """Use a translatable validation message instead of Python's float diagnostic."""
+    try:
+        return float(value.replace(',', '.') if language == 'uk' else value)
+    except ValueError:
+        raise ValueError(error) from None
+
+
+def _checked_progress_choice(control, values):
+    """Reject absent, stale and non-integer native selections before indexing."""
+    index = control.GetSelection()
+    if type(index) is not int or not 0 <= index < len(values):
+        raise ValueError('Choose one item from the list.')
+    return values[index]
+
+
+def _choose_progress_value(wx, parent, frame, message, title, name, labels, values, alive):
+    """Keep the explicit native choice and its values bound to one live context."""
+    from .research_actions import localize_dialog_buttons
+    if not alive():
+        return None
+    selector = wx.SingleChoiceDialog(parent, message, title, labels)
+    try:
+        selector.SetName(name)
+        localize_dialog_buttons(selector, frame, wx)
+        if selector.ShowModal() != wx.ID_OK or not alive():
+            return None
+        return _checked_progress_choice(selector, values)
+    finally:
+        selector.Destroy()
+
+
 def show_progress_settings(presenter):
     """Actual named native controls; Cancel publishes no preference changes."""
     wx, frame, initial = presenter.wx, presenter.frame, presenter.preferences
+    if not presenter.scope_current or getattr(frame, '_closing', False):
+        return False
     language = getattr(frame, 'ui_language', 'en')
     tr = lambda value: caption(language, value)
     dialog = wx.Dialog(frame, title=tr('Progress feedback'), size=(620, 590),
@@ -511,12 +575,20 @@ def show_progress_settings(presenter):
             button.SetLabel(tr(label))
             button.SetName(tr(label))
     scope, active, futures = presenter.library, [True], []
-    alive = lambda: active[0] and not presenter.closed and presenter.library is scope
-    def failure(exc):
+    voice_busy = [False]
+    alive = lambda: (active[0] and presenter.scope_current and presenter.library is scope
+                     and not getattr(frame, '_closing', False))
+    def finish_choice(message):
+        voice_busy[0] = False
         if alive():
             choose.Enable()
-            status.SetLabel(tr(display_message(exc)))
+            status.SetLabel(tr(message))
+    def failure(exc):
+        finish_choice(display_message(exc))
     def choose_voice(event):
+        if not alive() or voice_busy[0]:
+            return
+        voice_busy[0] = True
         choose.Disable()
         status.SetLabel(tr('Discovering existing local voices; no downloads or provider requests.'))
         def discover(cancelled):
@@ -527,51 +599,56 @@ def show_progress_settings(presenter):
                             for language in voice.languages)]
             return current, rows
         def loaded(value):
-            current, rows = value
-            choose.Enable()
-            if not rows:
-                status.SetLabel(tr('No compatible local English, Ukrainian or Slovak voice is available.'))
+            if not alive():
                 return
-            selector = wx.SingleChoiceDialog(dialog, tr('Choose the exact local voice to use for short notices.'),
-                tr('Local progress voice'), [f'{voice.name} — {", ".join(voice.languages)} — {voice.id}' for voice in rows])
-            selector.SetName(tr('Explicit local progress voice'))
-            try:
-                if selector.ShowModal() != wx.ID_OK:
-                    return
-                voice = rows[selector.GetSelection()]
-            finally:
-                selector.Destroy()
+            current, rows = value
+            rows = tuple(rows)
+            if not rows:
+                finish_choice('No compatible local English, Ukrainian or Slovak voice is available.')
+                return
+            voice = _choose_progress_value(wx, dialog, frame,
+                tr('Choose the exact local voice to use for short notices.'), tr('Local progress voice'),
+                tr('Explicit local progress voice'),
+                [f'{voice.name} — {", ".join(voice.languages)} — {voice.id}' for voice in rows], rows, alive)
+            if voice is None:
+                finish_choice('Voice selection cancelled. Previous selection retained.')
+                return
             languages = tuple(language for language in _LANGUAGES
                               if language in {item.lower().replace('_', '-').split('-')[0] for item in voice.languages})
-            language_selector = wx.SingleChoiceDialog(dialog, tr('Choose the language of progress notices.'),
-                tr('Progress notice language'), [_LANGUAGES[language] for language in languages])
-            language_selector.SetName(tr('Progress notice language'))
-            try:
-                if language_selector.ShowModal() != wx.ID_OK:
-                    return
-                language = languages[language_selector.GetSelection()]
-            finally:
-                language_selector.Destroy()
-            choose.Disable()
+            language = _choose_progress_value(wx, dialog, frame,
+                tr('Choose the language of progress notices.'), tr('Progress notice language'),
+                tr('Progress notice language'), [_LANGUAGES[item] for item in languages], languages, alive)
+            if language is None:
+                finish_choice('Voice selection cancelled. Previous selection retained.')
+                return
             status.SetLabel(tr('Checking the selected voice and local runtime identity.'))
             def verified(fingerprint):
+                if not alive():
+                    return
                 selected[:] = (voice.id, language, fingerprint)
                 registry[0] = current
-                choose.Enable()
                 voice_label.SetLabel(tr('Selected voice: ') + voice.id + ' — ' + _LANGUAGES[language])
-                status.SetLabel(tr('Voice checked. Choose OK to save; Cancel keeps the previous settings.'))
-            futures.append(presenter.voice_task(
-                lambda cancelled: voice_fingerprint(current, voice.id, language, cancelled=cancelled),
-                verified, failure, alive=alive))
-        futures.append(presenter.voice_task(discover, loaded, failure, alive=alive))
+                finish_choice('Voice checked. Choose OK to save; Cancel keeps the previous settings.')
+            try:
+                futures.append(presenter.voice_task(
+                    lambda cancelled: voice_fingerprint(current, voice.id, language, cancelled=cancelled),
+                    verified, failure, alive=alive))
+            except Exception as exc:
+                failure(exc)
+        try:
+            futures.append(presenter.voice_task(discover, loaded, failure, alive=alive))
+        except Exception as exc:
+            failure(exc)
     choose.Bind(wx.EVT_BUTTON, choose_voice)
     def save(event):
         try:
             if not alive():
                 raise ValueError('The library changed while progress settings were open.')
-            preferences = ProgressPreferences(mode=modes[mode.GetSelection()],
-                interval_seconds=float(interval.GetValue().replace(',', '.') if language == 'uk' else interval.GetValue()),
-                volume=float(volume.GetValue().replace(',', '.') if language == 'uk' else volume.GetValue()),
+            if voice_busy[0]:
+                raise ValueError('Wait for voice verification to finish or cancel these settings.')
+            preferences = ProgressPreferences(mode=_checked_progress_choice(mode, modes),
+                interval_seconds=_parse_progress_number(interval.GetValue(), language, 'Enter a valid notification interval.'),
+                volume=_parse_progress_number(volume.GetValue(), language, 'Enter a valid notification volume.'),
                 **{key: field.GetValue() for key, field in values.items()},
                 voice_id=selected[0], voice_language=selected[1], voice_fingerprint=selected[2])
             presenter.configure(preferences, registry=registry[0])
