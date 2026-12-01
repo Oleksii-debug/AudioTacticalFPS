@@ -83,3 +83,30 @@ network observations, loaded-model evidence and runtime versions. Do not
 substitute synthetic HTTP responses for inference. Review LibreTranslate's
 AGPL obligations independently from fork, wheel, SBD and model licenses.
 No final application build or installation is required for these checks.
+
+
+## 2026-12-01 — actual archive acquisition, not inference
+
+The local container still has no DNS resolution or engine/model files. To remove the
+acquisition blocker without touching the application installation or canonical branch,
+a separate standard public GitHub Actions runner executed the existing read-only
+archive verifier. Diagnostic commit `dcd3423b866bb8929dbc7b147d13c899ed534d3b`;
+exact product tree `e77bd91877774933fa74e4104d5b016a9d45d58c`.
+[Run 46691312900](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46691312900),
+[completed successful archive job](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46691312900/job/142799184294)
+and [metadata-only artifact](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46691312900/artifacts/15512670092).
+
+| Direction | Actual HTTPS status | Bytes | Measured archive SHA-256 |
+|---|---:|---:|---|
+| en -> uk 1.4 | 200 | 119889246 | `037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3` |
+| uk -> en 1.9 | 200 | 76077099 | `374fd797fd403875c241d018398c77f239b092c6ba5ed7488320838fa1532850` |
+
+Both actual downloads passed the paired metadata/version, member hashing and
+ZIP-integrity verification using the existing script. The artifact digest reported
+by upload-artifact is `sha256:40a6389d145050c553d425e74a07e2c03b69bf6abeeb0df13d62b052a7de5fbe`.
+This is measured-unpinned acquisition evidence, not an upstream signed hash, an
+approval of the licenses, or evidence of installed/loaded weights. Raw archives
+were temporary and were **not** uploaded, packaged or committed.
+Use the measured hashes as explicit experimental pins on a separate re-download;
+if either differs, fail before extraction. Model and runtime/SBD rights remain
+REVIEW_REQUIRED; actual model inference, distribution, Windows/NVDA remain NOT_RUN.
