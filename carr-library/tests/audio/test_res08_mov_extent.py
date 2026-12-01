@@ -1,9 +1,10 @@
 """Declared ISO BMFF extents, independent of codec/presentation duration."""
+import io
 import json
-import os
 import shutil
 import struct
 import subprocess
+from types import SimpleNamespace
 
 import pytest
 from carr_library.audio import media_worker as worker
@@ -109,21 +110,19 @@ def test_cancellation_restores_position(tmp_path, stop_at):
         assert calls == stop_at
 
 
-@pytest.mark.skipif(os.name == 'nt', reason='POSIX sparse-file geometry fixture; Windows not qualified')
 @pytest.mark.parametrize('size', [2**32+16, 2**33+16, 2**36+16])
 @pytest.mark.parametrize('short', [False, True])
-def test_sparse_extended_box(tmp_path, size, short):
-    p = tmp_path / 'sparse.mov'
-    with p.open('wb') as stream:
-        stream.write(struct.pack('>I4sQ', 1, b'mdat', size))
-        stream.truncate(size - int(short))
-    try:
-        with p.open('rb') as stream:
-            if short:
-                with pytest.raises(AudioError, match='declared MOV box'):
-                    worker.check_mov_extent(stream, cancelled=lambda: False)
-            else:
+def test_large_extended_box_geometry(monkeypatch, size, short):
+    # Model the file geometry without allocating a multi-GiB file on Windows.
+    class Header(io.BytesIO):
+        def fileno(self):
+            return 1
+    monkeypatch.setattr(worker, 'os', SimpleNamespace(
+        fstat=lambda _: SimpleNamespace(st_size=size - int(short))))
+    with Header(struct.pack('>I4sQ', 1, b'mdat', size)) as stream:
+        if short:
+            with pytest.raises(AudioError, match='declared MOV box'):
                 worker.check_mov_extent(stream, cancelled=lambda: False)
-            assert stream.tell() == 0
-    finally:
-        p.unlink()
+        else:
+            worker.check_mov_extent(stream, cancelled=lambda: False)
+        assert stream.tell() == 0
