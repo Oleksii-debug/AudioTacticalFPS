@@ -37,8 +37,9 @@ def test_master_blend_gain(tmp_path, ffmpeg, rate, frames, mix, gain_db):
     process_master(source,output,ffmpeg=ffmpeg,effects=(Effect('gain',(('gain_db',gain_db),)),),mix=mix)
     info=audio.wav_info(output)
     assert (info.frames,info.rate,info.channels)==(frames,rate,2)
-    with wave.open(str(output),'rb') as stream:
-        got=array('h',stream.readframes(frames))
+    with output.open('rb') as stream:
+        stream.seek(info.data_offset)
+        got=array('h',stream.read(info.data_size))
     if sys.byteorder != 'little':
         got.byteswap()
     factor=1-mix+mix*10**(gain_db/20)

@@ -29,8 +29,12 @@ def write(path, rate, frames):
 
 
 def read(path):
-    with wave.open(str(path), 'rb') as stream:
-        result = array('h', stream.readframes(stream.getnframes()))
+    info = audio.wav_info(path)
+    with path.open('rb') as stream:
+        stream.seek(info.data_offset)
+        raw = stream.read(info.data_size)
+    assert len(raw) == info.data_size
+    result = array('h', raw)
     if sys.byteorder != 'little':
         result.byteswap()
     return result
