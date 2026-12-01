@@ -73,7 +73,8 @@ def _license_members(path, metadata):
 def audit(lock, sbom, wheelhouse, notices=None):
     lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
     pins = bundle.read_lock(lock)
-    raw = bundle.regular(sbom).read_bytes()
+    with bundle.regular(sbom).open('rb') as stream:
+        raw = stream.read(4 * 1024 * 1024 + 1)
     if not 0 < len(raw) <= 4 * 1024 * 1024:
         raise ValueError("SBOM exceeds byte budget")
     bom = bundle.load_runtime_sbom(raw)
@@ -83,10 +84,13 @@ def audit(lock, sbom, wheelhouse, notices=None):
         bundle.regular(path)
         if path.suffix != ".whl":
             raise ValueError("unexpected wheelhouse entry")
-        name, version, metadata = bundle.wheel_metadata(path)
+        name, version, _build, _tags = bundle.parse_wheel_filename(path.name)
         digest = bundle.sha256(path)
         if name in selected or name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
             raise ValueError("wheelhouse identity differs from dependency lock")
+        actual_name, actual_version, metadata = bundle.wheel_metadata(path)
+        if actual_name != name or actual_version != version:
+            raise ValueError('wheel metadata differs from admitted identity')
         selected[name] = (path, version, metadata)
         inventory[path.name] = digest
     if set(selected) != set(pins):

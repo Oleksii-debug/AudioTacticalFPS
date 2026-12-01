@@ -159,37 +159,10 @@ jobs:
             tests/e2e/test_res14_profile_publication.py \
             tests/e2e/test_res14_provider_composition.py \
             2>&1 | tee res14-source-results/provider-regression.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: res14-source-trust-${{ github.sha }}
-          path: carr-library/res14-source-results/
-          if-no-files-found: warn
-          retention-days: 7
-
-  selected-wheel-evidence:
-    name: Exact selected Windows wheel license evidence (download only)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: bash
-        working-directory: carr-library
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-      - name: Acquire audit dependency only
-        run: python -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: packaging
-      - name: Download exact core and semantic dependencies, without installation
+      - name: "Read-only selected Windows wheel license evidence"
+        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          mkdir -p res14-wheel-evidence
-          git rev-parse HEAD > res14-wheel-evidence/tested-commit.txt
           for variant in core semantic; do
             if [ "$variant" = core ]; then
               lock=packaging/windows-cp311.lock
@@ -199,14 +172,15 @@ jobs:
               sbom=packaging/windows-semantic-sbom.cdx.json
             fi
             wheels=$(mktemp -d)
-            python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --require-hashes --only-binary=:all: --platform win_amd64 --python-version 3.11 --implementation cp --abi cp311 --dest "$wheels" -r "$lock" 2>&1 | tee "res14-wheel-evidence/$variant-download.txt"
-            python packaging/audit_wheel_license_evidence.py --lock "$lock" --sbom "$sbom" --wheelhouse "$wheels" --notices packaging/wheel-notices --output "res14-wheel-evidence/$variant.json"
+            python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --require-hashes --only-binary=:all: --platform win_amd64 --python-version 3.11 --implementation cp --abi cp311 --dest "$wheels" -r "$lock" 2>&1 | tee "res14-source-results/$variant-download.txt"
+            python packaging/audit_wheel_license_evidence.py --lock "$lock" --sbom "$sbom" --wheelhouse "$wheels" --notices packaging/wheel-notices --output "res14-source-results/$variant-wheel-evidence.json"
             rm -rf "$wheels"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res14-wheel-evidence-${{ github.sha }}
-          path: carr-library/res14-wheel-evidence/
+          name: res14-source-trust-${{ github.sha }}
+          path: carr-library/res14-source-results/
           if-no-files-found: warn
           retention-days: 7
+
