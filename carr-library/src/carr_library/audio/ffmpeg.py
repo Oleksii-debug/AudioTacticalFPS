@@ -590,11 +590,15 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
             'loudness_range_lu': finite('input_lra'), 'measurement': 'FFmpeg loudnorm input measurements'}
 
 
-def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda: False):
+def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):
     from contextlib import ExitStack
     check_cancelled(cancelled)
     if not isinstance(format, str) or format not in FORMATS or format == 'wav':
         raise ValueError('Choose a supported compressed audio format.')
+    if type(gain_db) not in (int, float) or not -6 <= gain_db <= 0:
+        raise ValueError('Listening-copy gain must be between -6 and 0 dB.')
+    if gain_db and format in ('flac', 'aiff'):
+        raise ValueError('Lossless exports must preserve the PCM programme.')
     output = _destination(output)
     check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.encode-', dir=output.parent) as temp:
@@ -613,6 +617,8 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda
                 metadata = _retain_dsp_input(readers, metadata, cancelled)
                 args += ['-protocol_whitelist', 'file', '-f', 'ffmetadata', '-i', str(metadata), '-map_metadata', '1', '-map_chapters', '1']
             args += ['-map', '0:a:0', '-c:a', codec]
+            if gain_db:
+                args += ['-af', f'volume={gain_db:.8f}dB']
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
             if format == 'wma':
