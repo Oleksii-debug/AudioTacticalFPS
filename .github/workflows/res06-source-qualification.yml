@@ -1,0 +1,64 @@
+name: RES-06 source-only qualification
+on:
+  push:
+    branches: [resonance/res06-source-qualification-eeb9cad]
+permissions:
+  contents: read
+jobs:
+  studio-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record source identity and provision only source test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          git rev-parse HEAD | tee res06-source-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
+          git diff --exit-code eeb9cad198004bd38e3d9caba033a1398904a006 HEAD -- carr-library
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          # No application build or install; import exact checkout via ci_check.py.
+          dependencies = project['dependencies'] + ['pytest==9.0.2'] + project['optional-dependencies']['sync']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *dependencies])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/packages.json
+          ffmpeg -version | tee res06-source-results/ffmpeg.txt
+          ffmpeg -hide_banner -filters > res06-source-results/filters.txt 2>&1
+          grep -w flite res06-source-results/filters.txt
+      - name: Require actual local HTTP, Studio save reopen and Flite render without skips
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py 2>&1 | tee res06-source-results/loopback.txt
+      - name: Require offline assistant file and admission contracts
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res06_studio_document_contract.py tests/assistant/test_res06_plan_file_roundtrip.py tests/assistant/test_res06_control_admission.py tests/assistant/test_res06_language_admission.py tests/assistant/test_res06_concrete_sapi_voice.py tests/packaging/test_ci_check.py 2>&1 | tee res06-source-results/offline.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res06-source-results/
+          if-no-files-found: error
+          retention-days: 7
