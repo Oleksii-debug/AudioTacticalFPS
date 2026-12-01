@@ -357,18 +357,31 @@ def state_paths(root, *, cancelled=lambda: False):
 
 
 @contextmanager
-def snapshot_guard(root):
+def snapshot_guard(root, *, cancelled=lambda: False):
     """Caller already holds app writer; never reacquire it from a backup."""
+    def check():
+        if cancelled():
+            raise InterruptedError('Translation snapshot cancelled.')
+
+    check()
     directory = Path(root) / DIRECTORY
-    if not optional_present(directory):
+    present = optional_present(directory)
+    check()
+    if not present:
         yield
         return
+    check()
     local_path(directory)
+    check()
     with state_write_guard(directory), ExitStack() as stack:
-        paths = state_paths(root)
+        check()
+        paths = state_paths(root, cancelled=cancelled)
         for path in paths:
+            check()
             if _JOB.fullmatch(path.name):
                 stack.enter_context(snapshot_job_guard(directory, path.stem))
+                check()
+        check()
         yield
 
 
