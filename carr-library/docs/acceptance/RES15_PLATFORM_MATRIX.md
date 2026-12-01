@@ -12,6 +12,33 @@ PR чи історичний лог не переносить PASS на інши
 
 
 
+## Цикл 2026-12-01 — аудит часткового повного CI та узгодження тестових контрактів
+
+Робочий HEAD `cd79a68cb738df8bef50d9c039be424cb25c9f7f` (повторно звірено compare, identical), інтеграційний parent #837 `e2eebd22615c6a89b1ddf8a31b15a39e3df354e0` (нащадок актуального #828 `2baec13e4a822dabde50d2efd626708abbdabe72`). Новий source `2b620c25925670caa906abcef3497f0ae66ce757`. Змінено тільки два тестові файли, без послаблення виробничих перевірок. #99 merged; #152/#173/#199–202 open. Сім стартових документів отримані, повний повторний детальний перегляд не завершено. Реєстр WORK_STATUS_UK прочитано. Прямий Git DNS exit 128; GitHub API працює.
+
+### Частковий фактичний результат [46749455555](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749455555)
+
+Діагностичний SHA `38e332ae02ee9993663097cb1e2181aaa17f6202`, source `c30df914a03d97a3c354f9f86eaf3565e65f3349`. Підрахунок із рядків junit_passed/failed/skipped/pytest_exit у п'яти завершених job logs, а не перенесення PASS на новий SHA. 435/1042 файлів, 15385 PASS, 153 FAIL/ERROR, 9 SKIP. 6 jobs виконуються, 1 queued. Решта 607 файлів ще не має перевіреного підсумку.
+
+| Shard / job | PASS | FAIL/ERROR | SKIP | Files |
+|---|---:|---:|---:|---:|
+| 0 / 143008219053 | 2712 | 54 | 3 | 87 |
+| 2 / 143008219265 | 2573 | 16 | 2 | 87 |
+| 3 / 143008218419 | 3932 | 20 | 1 | 87 |
+| 4 / 143008219092 | 3873 | 22 | 3 | 87 |
+| 7 / 143008219042 | 2295 | 41 | 0 | 87 |
+
+Пріоритетні групи: 29 native Windows vault failures на Linux (не доказ дефекту Windows vault); 45 standard installer failures (invalid installation target / native package identity), 5 uv wheelhouse failures (trusted executable missing), 9 KX-47 symlink fixture failures, 3 retained-source search cancellation spy failures, 12 OCR identity fixture type errors, 9 spelling optional-component failures. Інші помилки не класифікуються автоматично як fixture-only. Cue admission 2 failures already covered by #828 corrected 473 PASS on Linux/Windows; #837 already contains updated backup crash fixture and recovery boundaries. Усі історичні FAIL зберігаються; підтвердити повторним тестуванням актуального source.
+
+### Патчі тестів
+
+- `tests/e2e/test_retained_source_search_integrity.py`: три spies передають обов'язковий keyword `cancelled` та інші аргументи оригінальному resolve. Додано перевірку callable. Не змінено asserts cache, selection retention, deadline, authorization, exact quote. Коміт `1ba9b106e2f6ef9d551f5563039f6f83b608d99f`. Повторне виконання NOT_RUN на момент публікації.
+- `tests/audio/test_kx47_voice_profile.py`: у synthetic peer tests обрано canonical existing Python executable через Path.resolve(strict=True); production rejection of linked runtime assets unchanged. Коміт `2b620c25925670caa906abcef3497f0ae66ce757`. Повторне виконання NOT_RUN на момент публікації.
+- Підтверджено focused historical CI [46749208235](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46749208235): Linux 1922 PASS, 2 SKIP; Windows 154 PASS, 2 SKIP (strict FAIL); 15 academic and 38 production/CLI routes PASS on c30df91, not new source. Exact pinned MP3 144/432 PASS, 288 FAIL remains OPEN. Earlier #828 correction and native isolation preserved below.
+
+Усі 18 напрямів OPEN. Нова мовна кваліфікація, реальний професійний клон, слухова оцінка, інтерактивне Windows/NVDA, цифровий підпис/відкат NOT_RUN. Немає фінального build/install/merge. Наступні незалежні дії: exact-source fixture CI; platform-aware remaining full suite with explicit mandatory Windows/optional components; review separately pinned MP3 runtime correction without altering source PCM.
+
+
 ## Цикл 2026-12-01 — межі скасування, literal Markdown, cue lock, citation timeout і реальна кваліфікація FFmpeg 9.1
 
 Робоча база на початку `cd79a68cb738df8bef50d9c039be424cb25c9f7f`, parent #803 `4affdd72e3f4f413a14128943a59f4d3416a1643` (261 ahead/0 behind робочої бази), source `c30df914a03d97a3c354f9f86eaf3565e65f3349`, root tree `6bf7ed1e94ba2149de4491bad02b99a558f1026b`, product tree `0e726cd2e8815c67762ea84941018f9153c40e14`. Нетрунковані дерева: 2047 leaf entries, 15 змінених paths щодо parent (8 additions, 7 modifications, no deletions or out-of-product changes). #99 merged; #152/#173/#199–202 open; #805 supersedes overlapping #792/#799. Усі сім обов'язкових документів отримані, повне повторне читання не завершено. Прямий git ls-remote DNS exit 128; GitHub API read/write works.
