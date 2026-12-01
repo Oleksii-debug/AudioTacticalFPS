@@ -1,12 +1,11 @@
 """Native task metadata and cooperative allowances on the existing executor."""
-from dataclasses import asdict
-import json
 from pathlib import Path
 import threading
 
 from ..operations import OperationFacade, ResourceBroker, ResourceLimits
 from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
-from .operations_labels import task_text, task_accessible_name, operation_row
+from .operations_labels import (task_text, task_accessible_name, operation_row,
+                                operation_details, resource_details)
 
 MIB = 1024**2
 GIB = 1024**3
@@ -39,6 +38,7 @@ def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
         raise TypeError('Use the previously validated resource policy.')
     displayed = policy_fields(previous) if previous is not None else {}
     devices = []
+    prior_devices = dict(previous.gpu_devices) if previous is not None else {}
     if previous is not None and gpu == displayed['gpu']:
         devices = previous.gpu_devices
     else:
@@ -49,7 +49,12 @@ def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
             digits = capacity.strip()
             if not separator or not digits.isascii() or not digits.isdigit() or len(digits) > 19:
                 raise ValueError('Use one GPU per line, for example cuda:0=4096, with memory in MiB.')
-            devices.append((name.strip(), int(digits) * MIB))
+            name, mib = name.strip(), int(digits)
+            prior = prior_devices.get(name)
+            # Editing one GPU must not round up other, unchanged allowances.
+            capacity_bytes = (prior if prior is not None and (prior + MIB - 1) // MIB == mib
+                              else mib * MIB)
+            devices.append((name, capacity_bytes))
     capacities = {}
     for field, name, factor in (
             ('cpu', 'cpu_slots', 1), ('memory_mib', 'memory_bytes', MIB),
@@ -79,6 +84,13 @@ def _error_text(error):
         return 'The resource coordinator is busy. Retry after its current short update finishes.'
     if isinstance(error, ResourceConflict):
         return 'The new allowances conflict with active reservations. Existing reservations remain active.'
+    # The worker forwards only these redacted messages through RuntimeError.
+    # Preserve their category on the UI thread, never arbitrary diagnostics.
+    if (type(error) is RuntimeError and len(error.args) == 1
+            and type(error.args[0]) is str and error.args in (
+            ('The resource coordinator is busy. Retry after its current short update finishes.',),
+            ('The new allowances conflict with active reservations. Existing reservations remain active.',))):
+        return error.args[0]
     return 'The task view could not complete this request. Review the original workflow and retry.'
 
 
@@ -111,10 +123,21 @@ class OperationsController:
         return (self._stop.is_set() or not self.current()
                 or self.frame.cancel_event.is_set())
 
-    def report(self, message, *, focus=False):
-        if not self.closed:
-            self.status = str(message)
+    def _notify(self, focus=False):
+        # Presentation is not the owner of the saved operation or its receipt.
+        if self.closed:
+            return False
+        try:
             self.changed(focus)
+        except Exception:
+            return False
+        return True
+
+    def report(self, message, *, focus=False):
+        if self.closed:
+            return False
+        self.status = str(message)
+        return self._notify(focus)
 
     def _pair(self):
         self.guard()
@@ -132,21 +155,26 @@ class OperationsController:
                 'resources': facade.resources(cancelled=self.cancelled)}
 
     def _display(self, result):
-        self.jobs, self.snapshot = tuple(result['jobs']), result['resources']
-        self.policy = ResourceLimits.from_dict(self.snapshot['limits'])
-        self.status = (f'{len(self.jobs)} saved operations; {len(self.snapshot["leases"])} live reservations. '
+        jobs, snapshot = tuple(result['jobs']), result['resources']
+        policy = ResourceLimits.from_dict(snapshot['limits'])
+        status = (f'{len(jobs)} saved operations; {len(snapshot["leases"])} live reservations. '
             'Completion is a journal observation. Verify results and resume in the original workflow.')
+        # Publish one coherent observation only after all required fields validate.
+        self.jobs, self.snapshot, self.policy, self.status = jobs, snapshot, policy, status
 
     def _settled(self, token):
         if self.closed or self._token is not token:
             return
         self.operation_finished = True
         if self.close_pending or not self.current():
+            self._token = None
             self.busy = False
             self.close_pending = True
-            self.changed(False)
+            self._notify(False)
 
     def _job(self, title, operation, done):
+        if self.close_pending:
+            return False
         if not self.current():
             self.close_pending = True
             self.report('The selected data folder changed. Reopen Tasks and resources.', focus=True)
@@ -158,15 +186,34 @@ class OperationsController:
         self.busy, self.operation_finished = True, False
         self._stop.clear()
         token = self._token = object()
-        self.report(title + '…')
+        presented = self.report(title + '…')
+        # Rendering may fail or synchronously close/switch the task view.
+        # No worker has been admitted yet: release its token without running it.
+        if (not presented or self.close_pending or not self.current()
+                or self._token is not token):
+            if self._token is token or (self.closed and self._token is None):
+                self._token = None
+                self.busy, self.operation_finished = False, True
+                self._stop.set()
+                if not self.current():
+                    self.close_pending = True
+                self.status = 'The task-view request did not start.'
+                if presented:
+                    self._notify(False)
+            return False
+
+        terminal_error = False
 
         def arrived(result=None, error=None):
+            nonlocal terminal_error
             if self.closed or self._token is not token:
                 return
+            self._token = None
+            terminal_error = error is not None
             self.busy, self.operation_finished = False, True
             if self.close_pending or not self.current():
                 self.close_pending = True
-                self.changed(False)
+                self._notify(False)
                 return
             if error is not None:
                 self.report(_error_text(error), focus=True)
@@ -176,12 +223,12 @@ class OperationsController:
             except Exception:
                 self.report('The request returned; refresh the task view to review its saved state.', focus=True)
             else:
-                self.changed(False)
+                self._notify(False)
 
         def work():
             try:
                 self.guard()
-                if self.cancelled():
+                if self._token is not token or self.cancelled():
                     raise InterruptedError('The task-view request was cancelled.')
                 return operation()
             except (InterruptedError, ResourceCancelled) as exc:
@@ -207,11 +254,13 @@ class OperationsController:
             return False
         if started is False or (self.busy and not getattr(self.frame, 'working', False)
                                 and not self.operation_finished):
-            self.busy = False
-            self._stop.set()
-            self.report('The task-view request did not start.', focus=True)
+            if self._token is token:
+                self._token = None
+                self.busy = False
+                self._stop.set()
+                self.report('The task-view request did not start.', focus=True)
             return False
-        return True
+        return not terminal_error
 
     def refresh(self):
         return self._job('Loading tasks and allowances', self._load, self._display)
@@ -224,17 +273,21 @@ class OperationsController:
             broker, _ = self._pair()
             broker.configure(policy)
             try:
-                return self._load()
+                observation = self._load()
             except Exception:
-                # A cancelled optional refresh cannot undo a durable save.
-                return {'saved_policy': policy.to_dict()}
+                observation = None
+            # The durable save and the optional observation are separate results.
+            return {'saved_policy': policy.to_dict(), 'observation': observation}
 
         def done(result):
-            if 'saved_policy' in result:
-                self.policy = ResourceLimits.from_dict(result['saved_policy'])
+            saved = ResourceLimits.from_dict(result['saved_policy'])
+            try:
+                self._display(result['observation'])
+            except Exception:
+                self.policy = saved
+                self.snapshot = None
                 self.status = 'Resource allowances saved. Refresh was not completed; reload the view when ready.'
             else:
-                self._display(result)
                 self.status = 'Resource allowances saved. ' + self.status
         return self._job('Saving local resource allowances', work, done)
 
@@ -248,15 +301,20 @@ class OperationsController:
             _, facade = self._pair()
             receipt = facade.control(selected.kind, selected.id, action,
                 workspace=selected.workspace, cancelled=self.cancelled)
+            if type(receipt) is not dict or receipt.get('requested') is not True:
+                raise ValueError('The owning workflow did not confirm the control request.')
             try:
-                result = self._load()
+                observation = self._load()
             except Exception:
-                result = {}
-            return dict(result, control_receipt=receipt)
+                observation = None
+            return {'control_receipt': receipt, 'observation': observation}
 
         def done(result):
-            if 'resources' in result:
-                self._display(result)
+            try:
+                self._display(result['observation'])
+            except Exception:
+                # A failed optional observation cannot undo an admitted request.
+                pass
             self.status = (action.capitalize() + ' requested. Its owning workflow records when it stops. '
                            'Refresh to observe the next checkpoint.')
         return self._job('Requesting ' + action, work, done)
@@ -371,14 +429,18 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def selected(self, event=None):
             current = self.selection()
-            self.detail.ChangeValue(json.dumps(asdict(current), ensure_ascii=False, indent=2) if current else '')
+            detail = operation_details(self._language, current)
+            if self.detail.GetValue() != detail:
+                self.detail.ChangeValue(detail)
             self.render_controls()
 
         def render_controls(self):
-            ready = self.controller.policy is not None and not self.controller.busy
+            idle = (not self.controller.busy and not self.controller.close_pending
+                    and self.controller.current())
+            ready = self.controller.policy is not None and idle
             for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum):
                 control.Enable(ready)
-            self.buttons['refresh'].Enable(not self.controller.busy)
+            self.buttons['refresh'].Enable(idle)
             self.buttons['save'].Enable(ready)
             current = self.selection()
             for action in ('pause', 'cancel'):
@@ -390,10 +452,17 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             current = self.selection()
             selected = current.key if current else None
             rows = tuple(self.controller.jobs)
-            self.listing.Set([operation_row(self._language, row) for row in rows])
-            self._displayed_jobs = rows
-            # A vanished selection does not grant control of its former neighbor.
-            self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+            labels = [operation_row(self._language, row) for row in rows]
+            before = [(row.key, operation_row(self._language, row)) for row in self._displayed_jobs]
+            if before != [(row.key, label) for row, label in zip(rows, labels)]:
+                self.listing.Set(labels)
+                self._displayed_jobs = rows
+                # A vanished selection does not grant control of its former neighbor.
+                self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+            else:
+                # Metadata may change without a different list label. Keep the
+                # native selection and refresh the underlying row identity.
+                self._displayed_jobs = rows
             policy = self.controller.policy
             if policy is not None and policy.to_dict() != self._shown_policy:
                 self._shown_policy = policy.to_dict()
@@ -404,11 +473,14 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.free.SetValue(values['free_mib'])
                 self.gpu.ChangeValue(values['gpu'])
                 self.maximum.SetValue(values['max_leases'])
-            self.reservations.ChangeValue(json.dumps(self.controller.snapshot, ensure_ascii=False, indent=2)
-                                          if self.controller.snapshot is not None else '')
-            self.status.ChangeValue(task_text(self._language, self.controller.status))
+            reservations = resource_details(self._language, self.controller.snapshot)
+            if self.reservations.GetValue() != reservations:
+                self.reservations.ChangeValue(reservations)
+            status = task_text(self._language, self.controller.status)
+            if self.status.GetValue() != status:
+                self.status.ChangeValue(status)
             self.selected()
-            if focus:
+            if focus and not self.controller.close_pending and self.controller.current():
                 self.status.SetFocus()
             if self.controller.close_pending and not self.controller.busy:
                 wx.CallAfter(self.close)

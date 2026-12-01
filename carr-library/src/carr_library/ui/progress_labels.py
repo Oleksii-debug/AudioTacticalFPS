@@ -2,6 +2,23 @@
 from math import ceil
 
 _UK = {
+    'Enter a valid notification interval.': 'Введіть коректний інтервал повідомлень.',
+    'Enter a valid notification volume.': 'Введіть коректну гучність повідомлень.',
+    'Choose Off, Beep, Speech, or Beep and Speech.': 'Виберіть «Вимкнено», «Сигнал», «Мовлення» або «Сигнал і мовлення».',
+    'Notification interval must be between 0.5 and 120.': 'Інтервал повідомлень має бути від 0,5 до 120 секунд.',
+    'Notification volume must be between 0 and 1.': 'Гучність повідомлень має бути від 0 до 1.',
+    'Progress voice identity must be bounded, readable single-line text.': 'Ідентифікатор голосу повідомлень має бути обмеженим за довжиною читабельним однорядковим текстом.',
+    'Select one verified local voice and its notification language.': 'Виберіть один перевірений локальний голос і мову повідомлень.',
+    'Invalid progress voice selection.': 'Некоректний вибір голосу повідомлень.',
+    'Choose an explicit local voice before enabling progress speech.': 'Явно виберіть локальний голос перед увімкненням мовленнєвих повідомлень.',
+    'Use validated progress preferences.': 'Використовуйте перевірені налаштування повідомлень.',
+    'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+    'Voice selection cancelled. Previous selection retained.': 'Вибір голосу скасовано. Попередній вибір збережено.',
+    'The progress settings are no longer active.': 'Налаштування перебігу більше не активні.',
+    'Local progress voice discovery was cancelled.': 'Пошук локального голосу для повідомлень скасовано.',
+    'Local progress voice discovery exceeded its time limit.': 'Перевищено час пошуку локального голосу для повідомлень.',
+    'Wait for voice verification to finish or cancel these settings.': 'Дочекайтеся завершення перевірки голосу або скасуйте ці налаштування.',
+
     'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
     '{title}: could not start: {error}': '{title}: не вдалося розпочати: {error}',
     '{title}: result returned.': '{title}: отримано результат.',
@@ -13,6 +30,14 @@ _UK = {
     'Preparing and verifying original source file': 'Підготовка й перевірка оригінального файла джерела',
     'Saving verified quotation': 'Збереження перевіреної цитати',
     'Checking library folder before opening': 'Перевірка папки бібліотеки перед відкриттям',
+    'Choose an existing research-library data folder': 'Виберіть наявну папку даних дослідницької бібліотеки',
+    'Choose an existing research-library data folder containing library.sqlite.': 'Виберіть наявну папку даних дослідницької бібліотеки, що містить library.sqlite.',
+    'The current library folder changed. Choose the folder again.': 'Поточна папка бібліотеки змінилася. Виберіть папку ще раз.',
+    'The selected library folder or catalog changed. Choose the folder again.': 'Вибрана папка бібліотеки або каталог змінилися. Виберіть папку ще раз.',
+    'Library validation finished; opening was cancelled. Any completed schema upgrade was retained.': 'Перевірку бібліотеки завершено; відкриття скасовано. Виконані оновлення схеми збережено.',
+    'Opening the library folder was cancelled before validation.': 'Відкриття папки бібліотеки скасовано до перевірки.',
+    'Opened library folder: {path}': 'Відкрито папку бібліотеки: {path}',
+    'Library folder was not opened: {error}': 'Папку бібліотеки не відкрито: {error}',
     'Importing books': 'Імпортування книжок',
     'Saving original text': 'Збереження оригінального тексту',
     'Resuming import': 'Продовження імпорту',
@@ -66,11 +91,17 @@ _UK = {
 _STATES = {'running': 'Робота триває', 'paused': 'Призупинено',
            'complete': 'Завершено', 'failed': 'Помилка', 'cancelled': 'Скасовано'}
 _UNITS = {'items': 'од.', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
-          'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав'}
+          'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав',
+          'checkpoints': 'контрольних точок'}
 
 
 def caption(language, value):
-    return _UK.get(value, value) if language == 'uk' else value
+    if language != 'uk' or not isinstance(value, str):
+        return value
+    if value in _UK:
+        return _UK[value]
+    from .operations_labels import task_text
+    return task_text(language, value)
 
 
 def progress_text(event, language, error=''):
