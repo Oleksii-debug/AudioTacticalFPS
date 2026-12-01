@@ -72,7 +72,13 @@ jobs:
           vocab = json.loads(vocab_path.read_text(encoding='utf-8'))
           assert type(vocab) is list and 1000 < len(vocab) < 500_000
           assert all(type(x) is str for x in vocab)
-          assert {'<s>', '</s>', '<unk>'} <= set(vocab)
+          # CT2 v4.9.1 Vocabulary appends an absent unknown token itself.
+          # Keep the published ID order untouched; load/infer in the actual runtime.
+          print('Vocabulary admission', source, target, len(vocab),
+              {token: (vocab.index(token) if token in vocab else None)
+               for token in ('<s>', '</s>', '<unk>', '<pad>')}, flush=True)
+          assert len(set(vocab)) == len(vocab), 'Duplicate vocabulary tokens'
+          assert '</s>' in vocab, 'Configured EOS absent'
           notice = root/'README.md'
           assert 0 < notice.stat().st_size < 100_000
           assert 'cc-by-4.0' in notice.read_text(encoding='utf-8').lower()
@@ -140,6 +146,25 @@ jobs:
             sleep 1
           done
           test -s "$EVIDENCE/live-languages.json"
+          # Validate actual native CT2 and SentencePiece loading without rewriting vocabulary.
+          "$STAGE/server/bin/python" - <<'PY'
+          import json, os
+          from pathlib import Path
+          import ctranslate2, sentencepiece
+          stage = Path(os.environ['STAGE'])
+          out = []
+          for direction, sample in [('en-uk','Olena read 17 books in Kyiv.'), ('uk-en','Олена прочитала 17 книжок у Києві.')]:
+              root = stage/'packages'/('hplt-'+direction)
+              sp = sentencepiece.SentencePieceProcessor(model_file=str(root/'sentencepiece.model'))
+              tr = ctranslate2.Translator(str(root/'model'), device='cpu', compute_type='int8', intra_threads=2)
+              tokens = sp.encode(sample, out_type=str)
+              result = tr.translate_batch([tokens], beam_size=4)[0]
+              translated = sp.decode(result.hypotheses[0])
+              assert translated.strip() and translated != sample
+              out.append(dict(direction=direction, source=sample, output=translated, token_count=len(tokens)))
+          (Path(os.environ['EVIDENCE'])/'direct-ct2-smoke.json').write_text(json.dumps(out, ensure_ascii=False, indent=2))
+          print('Direct CT2 smoke:', json.dumps(out, ensure_ascii=False), flush=True)
+          PY
           # Independent short engine smoke before the existing application path.
           "$STAGE/client/bin/python" - <<'PY'
           import json, os, urllib.request
