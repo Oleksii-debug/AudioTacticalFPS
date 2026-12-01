@@ -57,7 +57,13 @@ jobs:
           import tomllib
           from pathlib import Path
           config = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          deps = list(dict.fromkeys(config['dependencies'] + config['optional-dependencies']['test']))
+          extras = config['optional-dependencies']
+          # Synthetic NPZ/profile-exchange tests use already declared dependencies.
+          # No application install or model acquisition.
+          numpy = [dep for dep in extras['language-identification'] if dep.startswith('numpy==')]
+          if len(numpy) != 1:
+              raise SystemExit('Missing pinned NumPy test dependency')
+          deps = list(dict.fromkeys(config['dependencies'] + extras['test'] + extras['sync'] + numpy))
           subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
           try:
               m.distribution(config['name'])
@@ -86,6 +92,7 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
             tests/audio/test_res04_output_inventory.py \
+            tests/audio/test_res04_book_provenance_inventory.py \
             tests/audio/test_res04_recording_reopen.py \
             tests/audio/test_res04_recording_publication.py \
             tests/audio/test_res04_segment_settlement.py \
@@ -109,6 +116,16 @@ jobs:
             tests/audio/test_res04_master_stems_reopen.py \
             tests/audio/test_res04_dry_music_stem.py \
             2>&1 | tee res04-source-results/studio-lifecycle.txt
+      - name: Managed book export interoperability with exact studio inventory
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_book_batch.py \
+            tests/audio/test_book_duration_cli.py \
+            tests/audio/test_measured_book_audio.py \
+            tests/audio/test_publication_cleanup.py \
+            2>&1 | tee res04-source-results/book-export-interoperability.txt
       - name: Strict real local DSP and encoding regression
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |

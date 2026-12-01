@@ -692,7 +692,7 @@ def _publish_verified_output(staged_output, output_dir, snapshots, *, cancelled,
     publish_noreplace(staged_output, output_dir, cancelled=publication_guard)
 
 
-def _verified_output(directory, run_key, cancelled, *, plan):
+def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
@@ -739,6 +739,19 @@ def _verified_output(directory, run_key, cancelled, *, plan):
         if (not required.issubset(names)
                 or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
+        # A book export carries one additional, caller-bound provenance file.
+        # Do not relax ordinary render inventories or allow receipt collisions.
+        if book_source is not None:
+            companion = directory / 'book-source.json'
+            if type(book_source) is not dict or companion.name in names:
+                return None
+            with verified_reader(companion) as stream:
+                identity = file_identity(os.fstat(stream.fileno()))
+                native_time = stream_change_time(stream)
+                if canonical(_read_json(companion, limit=4 * 1024**2)) != canonical(book_source):
+                    return None
+                snapshots.append((companion, identity, native_time))
+            check_cancelled(cancelled)
         for record in records:
             path = directory / record['name']
             with verified_reader(path) as stream:
@@ -762,6 +775,8 @@ def _verified_output(directory, run_key, cancelled, *, plan):
         # Retain directory identity across that scan and the final snapshots.
         directory_identity = file_identity(directory.lstat())
         remaining = names | {marker.name}
+        if book_source is not None:
+            remaining.add('book-source.json')
         with os.scandir(directory) as entries:
             for entry in entries:
                 check_cancelled(cancelled)
