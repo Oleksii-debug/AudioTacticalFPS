@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -91,6 +92,32 @@ def read_lock(path):
     return pins
 
 
+def _archive_path_key(name):
+    # Conservative Windows collision key, not a claim about every NTFS locale.
+    return tuple(part.rstrip(" .").casefold()
+                 for part in name.replace("\\", "/").rstrip("/").split("/"))
+
+
+def reject_archive_aliases(archive, names, *, label):
+    """Reject aliases and file/directory conflicts involving a selected member."""
+    keys = {_archive_path_key(name) for name in names}
+    if len(keys) != len(names):
+        raise ValueError(f"ambiguous {label} archive member")
+    seen = set()
+    for info in archive.infolist():
+        key = _archive_path_key(info.filename)
+        if key in keys:
+            if key in seen or info.is_dir():
+                raise ValueError(f"ambiguous {label} archive member")
+            seen.add(key)
+        if any(key[:length] in keys for length in range(1, len(key))):
+            raise ValueError(f"ambiguous {label} archive member")
+        # A regular archive member may not be a parent directory of a notice.
+        if not info.is_dir() and any(len(notice) > len(key) and notice[:len(key)] == key
+                                     for notice in keys):
+            raise ValueError(f"ambiguous {label} archive member")
+
+
 def wheel_metadata(path, *, raw=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
@@ -100,7 +127,14 @@ def wheel_metadata(path, *, raw=None):
         metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
         if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(expected))
+        reject_archive_aliases(archive, [expected], label="wheel metadata")
+        info = archive.getinfo(expected)
+        if (info.orig_filename != expected or info.is_dir()
+                or info.external_attr & 0x10
+                or (info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16)
+                    not in (0, stat.S_IFREG))):
+            raise ValueError("expected ordinary wheel metadata")
+        parsed = BytesParser().parsebytes(archive.read(info))
     if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
             "Name", "Version", "Metadata-Version", "Requires-Python", "License",
             "License-Expression")):
@@ -349,8 +383,14 @@ def load_runtime_sbom(raw, *, label="runtime SBOM"):
     def invalid_constant(value):
         raise ValueError(f"non-finite {label} JSON number")
 
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            invalid_constant(value)
+        return number
+
     return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                      parse_constant=invalid_constant)
+                      parse_constant=invalid_constant, parse_float=finite_float)
 
 
 MAX_WHEEL_NOTICE_BYTES = 4 * 1024 * 1024
