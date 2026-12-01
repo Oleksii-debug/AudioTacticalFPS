@@ -12,9 +12,10 @@ from pathlib import Path
 import re
 
 from .backup_files import local_path, regular, sync_directory, optional_present
+from .native_file_metadata import stream_change_time
 from .backup_legacy_state import (
     MAX_STATE_FILES, MAX_STATE_BYTES, MAX_TYPED_ARCHIVE_BYTES,
-    validate_state, verify_state, _inventory, _stamp,
+    validate_state, verify_state, _inventory, _stamp, _open_state_file,
 )
 from .ingest.bundle import _unique_object
 from .audio.legacy_playlist_state import (
@@ -158,11 +159,11 @@ def _manifest(path, digest):
     before = regular(path)
     if not 0 < before.st_size <= MAX_MANIFEST:
         raise ValueError('Historical state manifest exceeds its size budget.')
-    with path.open('rb') as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
-            raise ValueError('Historical state manifest changed during read.')
-        raw = stream.read(MAX_MANIFEST + 1)
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+    with _open_state_file(path, _stamp(before)) as stream:
+        native_before = stream_change_time(stream)
+        raw = stream.read(before.st_size + 1)
+        if (stream_change_time(stream) != native_before
+                or _stamp(os.fstat(stream.fileno())) != _stamp(before)):
             raise ValueError('Historical state manifest changed during read.')
     if (len(raw) != before.st_size or _stamp(regular(path)) != _stamp(before)
             or sha256(raw).hexdigest() != digest):
