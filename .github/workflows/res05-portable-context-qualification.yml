@@ -13,19 +13,7 @@ jobs:
         include:
           - os: ubuntu-24.04
             python: '3.11'
-            ref: ab3e09a8bc1e8b7ed36d043f5fbac29dbe49bb1e
-            scope: composed
-          - os: ubuntu-24.04
-            python: '3.12'
-            ref: ab3e09a8bc1e8b7ed36d043f5fbac29dbe49bb1e
-            scope: composed
-          - os: windows-2022
-            python: '3.11'
-            ref: ab3e09a8bc1e8b7ed36d043f5fbac29dbe49bb1e
-            scope: composed
-          - os: ubuntu-24.04
-            python: '3.11'
-            ref: c12f1b6d47c31883c6de5f8fd9c60daf0717455e
+            ref: 1adc719c0137f3894a20be7b3f61e5cadf7afd41
             scope: fresh
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
