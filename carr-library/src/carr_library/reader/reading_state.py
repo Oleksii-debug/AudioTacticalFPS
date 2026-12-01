@@ -239,16 +239,31 @@ class ReadingState:
             before = self.path.lstat()
         except FileNotFoundError:
             return None, None
+        if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                or getattr(before, 'st_file_attributes', 0) & 0x400):
+            raise ValueError('Reading-state file changed while opening.')
         if not 0 < before.st_size <= MAX_BYTES:
             raise ValueError('Reading-state file is empty or exceeds its size limit.')
-        flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-        with os.fdopen(os.open(self.path, flags), 'rb') as stream:
+        flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+                 | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                 | getattr(os, 'O_CLOEXEC', 0))
+        try:
+            descriptor = os.open(self.path, flags)
+        except OSError as exc:
+            raise ValueError('Reading-state file could not be opened safely.') from exc
+        try:
+            stream = os.fdopen(descriptor, 'rb')
+        except BaseException:
+            os.close(descriptor)
+            raise
+        with stream:
             opened = os.fstat(stream.fileno())
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
+                    or getattr(opened, 'st_file_attributes', 0) & 0x400
                     or _file_identity(opened) != _file_identity(before)):
                 raise ValueError('Reading-state file changed while opening.')
             native_before = stream_change_time(stream)
-            raw = stream.read(MAX_BYTES + 1)
+            raw = stream.read(before.st_size + 1)
             if (stream_change_time(stream) != native_before
                     or _file_identity(os.fstat(stream.fileno())) != _file_identity(before)):
                 raise ValueError('Reading-state file changed while reading.')
