@@ -1602,9 +1602,19 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
                                       cancelled=cancelled)
         snapshot = stage / DATABASE
         _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
-        destination.mkdir(mode=0o700)
-        _sync_file(destination / INCOMPLETE, b'Restore has not completed. Do not open this data directory.\n')
-        _sync_directory(destination)
+        # Reserve the final name with its incomplete marker already durable.
+        # A crash or disk-full error before marker creation must not expose an
+        # empty directory that LibraryApp could initialise as a new library.
+        claim = stage / '.restore-destination-claim'
+        claim.mkdir(mode=0o700)
+        _sync_file(claim / INCOMPLETE, b'Restore has not completed. Do not open this data directory.\n')
+
+        def claim_cancelled():
+            if cancelled():
+                raise InterruptedError('Library restore cancelled before completion.')
+            return False
+
+        file_jobs.publish_noreplace(claim, destination, cancelled=claim_cancelled)
         (destination / ORIGINALS).mkdir(mode=0o700)
         file_jobs.publish_noreplace(snapshot, destination / DATABASE, cancelled=cancelled)
         for entry in entries:
