@@ -317,6 +317,24 @@ def validate_runtime_sbom(bom, pins):
         seen.add(origin)
 
 
+def validate_selected_sbom(bom, selected, inventory):
+    """Reject supplied SHA-256 evidence that excludes the actual selected wheel.
+
+    An upstream resolver inventory may omit hashes; the exact selected digest
+    is then supplied by install.lock and the sealed bundle manifest. Do not
+    invent missing license or hash evidence or rewrite the reviewed source SBOM.
+    """
+    for component in bom["components"]:
+        name = canonicalize_name(component["name"])
+        path, version, _metadata = selected[name]
+        if str(version) != component["version"]:
+            raise ValueError("runtime SBOM version differs from the selected wheel")
+        digests = {row["content"] for row in component.get("hashes", [])
+                   if row["alg"] == "SHA-256"}
+        if digests and inventory[path.name] not in digests:
+            raise ValueError("runtime SBOM SHA-256 evidence excludes the selected wheel")
+
+
 def load_runtime_sbom(raw):
     """Reject ambiguous JSON before any consumer can choose different values."""
     def unique_object(pairs):
@@ -375,7 +393,7 @@ def publish_bundle(stage, output):
     publication.publish_directory_no_replace(stage, output)
 
 
-def admitted_staged_inventory(staged, inventory, install_bytes, *, omit_manifest=False):
+def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=None, omit_manifest=False):
     """Seal regular staged files and retain the original wheel/lock authority."""
     files = {}
     for path in sorted(staged.rglob("*")):
@@ -398,6 +416,9 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, omit_manifest
         raise ValueError("staged wheel inventory differs from admission")
     if files.get("install.lock") != hashlib.sha256(install_bytes).hexdigest():
         raise ValueError("staged install lock differs from admission")
+    expected_sbom = None if sbom_bytes is None else hashlib.sha256(sbom_bytes).hexdigest()
+    if files.get("runtime-sbom.cdx.json") != expected_sbom:
+        raise ValueError("staged runtime SBOM differs from admission")
     return files
 
 
@@ -422,11 +443,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
     spelling = spellcheck_snapshot(spellcheck_wheel) if spellcheck_wheel is not None else None
     if spelling is not None and sbom is None:
         raise ValueError('Optional spelling requires the matching base runtime SBOM.')
+    sbom_bytes = None
     if sbom is not None:
         sbom = regular(Path(sbom))
         # Seal the very bytes whose dependency inventory was validated.
         # Do not re-open a mutable input later in the build.
-        sbom_bytes = sbom.read_bytes()
+        with sbom.open("rb") as stream:
+            sbom_bytes = stream.read(4 * 1024**2 + 1)
+        if len(sbom_bytes) > 4 * 1024**2:
+            raise ValueError("runtime SBOM exceeds its byte bound")
         bom = load_runtime_sbom(sbom_bytes)
         validate_runtime_sbom(bom, pins)
         if spelling is not None:
@@ -450,6 +475,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
     if spelling is not None:
         selected["spylls"] = (spelling["wheel"], spelling["version"], spelling["metadata"])
         inventory[SPELLCHECK_NAME] = SPELLCHECK_SHA256
+    if sbom_bytes is not None:
+        validate_selected_sbom(load_runtime_sbom(sbom_bytes), selected, inventory)
     regular(wheel)
     name, version, _build, _tags = parse_wheel_filename(wheel.name)
     if name != "universal-research-library" or name in selected:
@@ -647,7 +674,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        files = admitted_staged_inventory(staged, inventory, install_bytes)
+        files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes)
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -661,7 +688,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         manifest_path = staged / "bundle-manifest.json"
         manifest_path.write_bytes(manifest_bytes)
         manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
-        if admitted_staged_inventory(staged, inventory, install_bytes, omit_manifest=True) != files:
+        if admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes, omit_manifest=True) != files:
             raise ValueError("staged bundle changed after manifest preparation")
         if sha256(regular(manifest_path)) != manifest_sha256:
             raise ValueError("staged manifest differs from prepared bytes")
