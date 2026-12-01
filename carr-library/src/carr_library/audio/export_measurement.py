@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from . import ffmpeg as audio
-from .jobs import check_cancelled, file_identity, regular_file, verified_reader
+from .jobs import check_cancelled, file_identity, regular_file, sha256_file, verified_reader
 
 
 ENCODED_MEASUREMENT_REVISION = 1
@@ -29,7 +29,8 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
     info = regular_file(path)
     if info.st_size == 0:
         raise ValueError('The encoded output is empty.')
-    with verified_reader(path, expected_identity=file_identity(info)):
+    identity = file_identity(info)
+    with verified_reader(path, expected_identity=identity):
         check_cancelled(cancelled)
         log = audio.run_ffmpeg(ffmpeg, ['-nostats', '-xerror', '-protocol_whitelist', 'file',
             '-f', _DEMUXERS[format], '-i', str(path), '-map', '0:a:0', '-vn', '-sn', '-dn',
@@ -47,8 +48,9 @@ def measure_encoded_output(path, *, format, ffmpeg, cancelled=lambda: False):
             level, peak, loudness_range = (finite(key) for key in ('input_i', 'input_tp', 'input_lra'))
         except (ValueError, KeyError, TypeError, OverflowError) as exc:
             raise RuntimeError('Invalid encoded-output loudness measurement.') from exc
+        checksum = sha256_file(path, cancelled=cancelled, expected_identity=identity)
     check_cancelled(cancelled)
-    return {'artifact': path.name, 'format': format, 'integrated_lufs': level,
+    return {'artifact': path.name, 'format': format, 'sha256': checksum, 'integrated_lufs': level,
             'true_peak_dbfs': peak, 'loudness_range_lu': loudness_range,
             'status': 'measured' if level is not None and peak is not None else 'unmeasurable',
             'true_peak_over_full_scale': None if peak is None else peak > 0,
