@@ -1003,8 +1003,9 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
               '-filter_threads', '1', '-f', 'lavfi', '-i', graph, '-af', f'apad=whole_len={frames},atrim=end_sample={frames}',
               '-ac', '1', '-ar', '24000', '-threads', '1', '-c:a', 'pcm_s16le', '-f', 'wav', '-n', rendered],
              timeout=max(30, seconds), cancelled=cancelled, env=offline_environment(), output=rendered)
-        if wav_info(rendered).frames != frames:
-            raise ValueError('The generated cue does not match its expected PCM duration.')
+        info = wav_info(rendered)
+        if (info.frames, info.rate, info.channels) != (frames, 24000, 1):
+            raise ValueError('The generated cue does not match its expected mono PCM geometry.')
         provenance = {'schema_version': 1, 'engine': 'procedural-sfx', 'cue': cue,
                       'frames': frames, 'sample_rate': 24000, 'seed': seed,
                       'sha256': digest_file(rendered, cancelled=cancelled),
