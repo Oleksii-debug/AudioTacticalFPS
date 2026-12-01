@@ -164,3 +164,24 @@ def test_real_invalid_payload_rejected(tmp_path, binary):
     target.write_bytes(b'not an audio stream')
     with pytest.raises(Exception):
         measure_encoded_output(target, format='mp3', ffmpeg=binary)
+
+
+def test_retained_receipt_binds_format_checksum_and_measurement(tmp_path, monkeypatch):
+    from carr_library.audio.export_measurement import encoded_measurement_matches
+    target = tmp_path / 'master.mp3'
+    target.write_bytes(b'fake')
+    monkeypatch.setattr(audio, 'run_ffmpeg', lambda *a, **k: GOOD)
+    report = measure_encoded_output(target, format='mp3', ffmpeg=None)
+    files = [{'name': target.name, 'sha256': report['sha256']}]
+    assert encoded_measurement_matches(report, target.name, files)
+    for key, bad in [('artifact', 'master.wav'), ('format', 'aac'), ('sha256', '0' * 64),
+                     ('integrated_lufs', True), ('integrated_lufs', 10**400), ('true_peak_dbfs', float('nan')),
+                     ('loudness_range_lu', []), ('status', 'unmeasurable'),
+                     ('true_peak_over_full_scale', 1), ('measurement', 'PCM16')]:
+        assert not encoded_measurement_matches({**report, key: bad}, target.name, files)
+    for key in ('integrated_lufs', 'true_peak_dbfs', 'loudness_range_lu', 'true_peak_over_full_scale'):
+        assert not encoded_measurement_matches({k: v for k, v in report.items() if k != key}, target.name, files)
+    for bad_files in ([], files + files, [{'name': target.name, 'sha256': '0' * 64}]):
+        assert not encoded_measurement_matches(report, target.name, bad_files)
+    assert not encoded_measurement_matches(None, target.name, files)
+    assert not encoded_measurement_matches(report, 'master.wav', files)
