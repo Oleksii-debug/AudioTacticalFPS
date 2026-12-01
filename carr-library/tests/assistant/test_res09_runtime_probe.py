@@ -36,7 +36,7 @@ def test_no_consent_no_call(monkeypatch, tmp_path):
 
 @pytest.fixture
 def evidence():
-    parts, mask = ['Olena 42', '\n```\nKEEP_LITERAL_42\n```\n', 'River bank'], [True, False, True]
+    parts, mask = ['Olena 42', '\n```\nKEEP_LITERAL_42\n```\n', '\n\n', 'River bank'], [True, False, False, True]
     receipts, ops, posts = [], [], []
     for i, (part, remote) in enumerate(zip(parts, mask)):
         text = 'Synthetic ' + part if remote else part
@@ -49,7 +49,12 @@ def evidence():
             ops.append(dict(id=op, job='job', state='complete', estimate_micros=0,
                             request_hash=row['request_hash'], output_sha256=row['response_sha256']))
             posts.append((row['source_sha256'], 'en', 'uk'))
-    job = dict(id='job', source_text=''.join(parts), source_language='en', target_language='uk', receipts=receipts)
+    documents = [dict(title='First', kind='document', context={'source_anchor': {'edition': 'first'}},
+                      sections=[dict(kind='paragraph', text=parts[0]), dict(kind='literal', text=parts[1])]),
+                 dict(title='Second', kind='document', context={'source_anchor': {'edition': 'second'}},
+                      sections=[dict(kind='paragraph', text=parts[3])])]
+    job = dict(id='job', source_text=''.join(parts), source_language='en', target_language='uk', receipts=receipts,
+               structure={'documents': documents})
     return parts, mask, deepcopy(receipts[:1]), job, ops, posts
 
 
@@ -71,9 +76,9 @@ def test_reject_inconsistent_receipts(evidence, case):
     elif case == 'literal_changed':
         job['receipts'][1]['text'] += '!'
         job['receipts'][1]['translation_sha256'] = probe.digest(job['receipts'][1]['text'].encode())
-    elif case == 'source_hash': job['receipts'][2]['source_sha256'] = 'f'*64
-    elif case == 'output_hash': job['receipts'][2]['translation_sha256'] = 'f'*64
-    elif case == 'wrong_index': job['receipts'][2]['index'] = 1
+    elif case == 'source_hash': job['receipts'][3]['source_sha256'] = 'f'*64
+    elif case == 'output_hash': job['receipts'][3]['translation_sha256'] = 'f'*64
+    elif case == 'wrong_index': job['receipts'][3]['index'] = 1
     elif case == 'missing_operation': ops.pop()
     elif case == 'extra_operation': ops.append(dict(ops[0], id='extra'))
     elif case == 'duplicate_operation': ops[1]['id'] = ops[0]['id']
@@ -93,6 +98,13 @@ def exported(tmp_path, evidence):
         (tmp_path/name).write_bytes(b'Synthetic fixture')
     (tmp_path/'original.txt').write_bytes(job['source_text'].encode())
     (tmp_path/'translated.txt').write_bytes(''.join(row['text'] for row in job['receipts']).encode())
+    documents = deepcopy(job['structure']['documents'])
+    for item, indexes in zip(documents, ((0, 1), (3,))):
+        for section, i in zip(item['sections'], indexes):
+            section['translated'] = job['receipts'][i]['text']
+    structured = dict(schema='carr-structured-translation-export/1', documents=documents,
+                      source_is_immutable=True, quotation_authority=False)
+    (tmp_path/'structured-translation.json').write_text(json.dumps(structured), encoding='utf-8')
     report = dict(schema='carr-translation-export/4', job_id=job['id'], source_sha256=probe.digest(job['source_text'].encode()),
                   documents=2, source_language='en', target_language='uk', quotation_authority=False,
                   source_is_immutable=True, local_runtime_identity='not attested by the local API',
@@ -165,3 +177,44 @@ def test_rejection_probe_refuses_false_success(case):
         raise ValueError('local language inventory changed')
     with pytest.raises(RuntimeError):
         probe.expect_rejected(reject, lambda: state, ValueError, 'inventory changed')
+
+
+@pytest.mark.parametrize('case', ['anchor', 'original_section', 'literal', 'translation', 'authority', 'document_count'])
+def test_structured_export_rejects_rehashed_semantic_corruption(exported, case):
+    folder, job, report = exported
+    path = folder / 'structured-translation.json'
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    if case == 'anchor': payload['documents'][0]['context']['source_anchor']['edition'] = 'wrong'
+    elif case == 'original_section': payload['documents'][0]['sections'][0]['text'] += '!'
+    elif case == 'literal': payload['documents'][0]['sections'][1]['translated'] += '!'
+    elif case == 'translation': payload['documents'][0]['sections'][0]['translated'] += '!'
+    elif case == 'authority': payload['quotation_authority'] = True
+    else: payload['documents'].pop()
+    path.write_text(json.dumps(payload), encoding='utf-8')
+    report['files'][path.name] = probe.digest(path.read_bytes())
+    (folder/'translation-provenance.json').write_text(json.dumps(report), encoding='utf-8')
+    with pytest.raises(RuntimeError):
+        probe.verify_export(folder, job)
+
+
+@pytest.mark.parametrize('case', ['valid', 'changed_bytes', 'wrong_asset', 'wrong_workspace', 'wrong_edition', 'wrong_anchor_hash', 'reordered'])
+def test_retained_source_assets_and_anchors(tmp_path, case):
+    sources, docs = [], []
+    for i, original in enumerate((b'First source', 'Другий текст'.encode())):
+        path = tmp_path / str(i)
+        path.write_bytes(original)
+        asset = probe.digest(original)
+        book = {'asset': asset, 'edition': str(i)}
+        sources.append((book, path, original))
+        docs.append({'context': {'source_anchor': {'workspace': 'work', 'edition': str(i), 'asset_sha256': asset}}})
+    if case == 'changed_bytes': sources[0][1].write_bytes(b'changed')
+    elif case == 'wrong_asset': sources[0][0]['asset'] = 'a'*64
+    elif case == 'wrong_workspace': docs[0]['context']['source_anchor']['workspace'] = 'wrong'
+    elif case == 'wrong_edition': docs[0]['context']['source_anchor']['edition'] = 'wrong'
+    elif case == 'wrong_anchor_hash': docs[0]['context']['source_anchor']['asset_sha256'] = 'a'*64
+    elif case == 'reordered': docs.reverse()
+    if case == 'valid':
+        assert len(probe.verify_retained_sources('work', sources, {'documents': docs})) == 2
+    else:
+        with pytest.raises(RuntimeError):
+            probe.verify_retained_sources('work', sources, {'documents': docs})
