@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import wave
-from zipfile import BadZipFile, ZipFile
+from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
+from zlib import error as ZlibError
 
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, checked_directory, file_identity, publish_noreplace,
@@ -100,17 +101,24 @@ def _copy_input(source, destination, *, maximum, cancelled):
 
 
 def _check_profile(path, *, generated=False):
-    if generated and not 0 < regular_file(path).st_size <= 8192:
-        raise ValueError('KX-47 did not produce a bounded OpenVoice profile.')
+    limit = 8192 if generated else MAX_PROFILE_BYTES
+    if not 0 < regular_file(path).st_size <= limit:
+        raise ValueError('KX-47 did not produce a bounded OpenVoice profile.' if generated else
+                         'Use a valid, bounded KX-47 OpenVoice profile.')
     try:
         with ZipFile(path) as archive:
             needed = {'version.npy', 'speaker.npy'}
             members = [item for item in archive.infolist() if item.filename in needed]
             if (len(members) != 2 or {item.filename for item in members} != needed
-                    or any(not 0 < item.file_size <= 4096 or item.flag_bits & 1 for item in members)
-                    or (generated and (len(archive.infolist()) != 2 or archive.testzip() is not None))):
+                    or any(not 0 < item.file_size <= 4096 or item.flag_bits & 1
+                           or item.compress_type not in (ZIP_STORED, ZIP_DEFLATED) for item in members)
+                    or (generated and len(archive.infolist()) != 2)):
                 raise ValueError('Use a valid, bounded KX-47 OpenVoice profile.')
-    except BadZipFile as exc:
+            for item in members:
+                with archive.open(item) as stream:
+                    if len(stream.read(4097)) != item.file_size:
+                        raise ValueError('Use a valid, bounded KX-47 OpenVoice profile.')
+    except (BadZipFile, EOFError, NotImplementedError, RuntimeError, ZlibError) as exc:
         raise ValueError('Use a valid, bounded KX-47 OpenVoice profile.') from exc
 
 
