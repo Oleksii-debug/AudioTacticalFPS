@@ -173,3 +173,71 @@ def test_real_isolated_three_model_inventory(tmp_path):
     isolated = subprocess.run([exe, '--tessdata-dir', '.', '--list-langs'], cwd=root,
                               check=True, capture_output=True, timeout=30).stdout.decode('utf-8')
     assert set(ocr.parse_language_report(isolated)) == set(codes)
+
+
+@pytest.mark.parametrize('order', ORDERS)
+@pytest.mark.parametrize('shape', SHAPES, ids=['legacy', 'auto', 'fast', 'best-auto'])
+def test_public_preset_roundtrip_is_library_local(tmp_path, order, shape):
+    first = tmp_path / 'Бібліотека А'
+    second = tmp_path / 'Knižnica B'
+    first.mkdir()
+    second.mkdir()
+    name = 'Мовний профіль'
+    config = SimpleNamespace(languages=order, orientation=True, model_policy='default', **shape)
+    other = SimpleNamespace(languages='eng', orientation=False, model_policy='default')
+    ocr.store_preset(first, name, config)
+    ocr.store_preset(second, name, other)
+    expected_other = ocr.load_presets(second)
+    original_other = (second / ocr.PRESET_FILE).read_bytes()
+    assert ocr.load_presets(first) == (preset(order, shape, name),)
+    with pytest.raises(FileExistsError):
+        ocr.store_preset(first, name.upper(), other)
+    assert ocr.load_presets(first) == (preset(order, shape, name),)
+    ocr.store_preset(first, name.upper(), other, replace=True)
+    assert ocr.load_presets(first) == (dict(name=name.upper(), languages='eng', orientation=False,
+                                             model_policy='default'),)
+    ocr.delete_preset(first, name)
+    assert ocr.load_presets(first) == ()
+    with pytest.raises(ocr.OcrLanguageError):
+        ocr.delete_preset(first, name)
+    assert ocr.load_presets(second) == expected_other
+    assert (second / ocr.PRESET_FILE).read_bytes() == original_other
+    assert not list(first.glob('.ocr-language-presets-*.tmp'))
+    assert not list(second.glob('.ocr-language-presets-*.tmp'))
+
+
+def test_public_preset_writer_contention_preserves_other_library(tmp_path):
+    import sys
+    from carr_library.ingest.writer_guard import exclusive_writer
+    first = tmp_path / 'Бібліотека з блокуванням'
+    second = tmp_path / 'Друга бібліотека'
+    first.mkdir()
+    second.mkdir()
+    config = SimpleNamespace(languages='ukr+eng', orientation=False, model_policy='default')
+    ocr.store_preset(first, 'Старий', config)
+    original = (first / ocr.PRESET_FILE).read_bytes()
+    code = '''
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from carr_library.extract import ocr_languages as ocr
+from carr_library.ingest.writer_guard import WriterBusy
+config = SimpleNamespace(languages='slk', orientation=False, model_policy='default')
+try:
+    ocr.store_preset(Path(sys.argv[1]), 'Новий', config)
+except WriterBusy:
+    pass
+else:
+    raise AssertionError('The occupied writer root admitted a second writer')
+ocr.store_preset(Path(sys.argv[2]), 'Інший', config)
+'''
+    env = os.environ.copy()
+    env['PYTHONPATH'] = str(Path(ocr.__file__).resolve().parents[2]) + os.pathsep + env.get('PYTHONPATH', '')
+    with exclusive_writer(first):
+        proc = subprocess.run([sys.executable, '-c', code, str(first), str(second)],
+                              capture_output=True, env=env, timeout=30)
+        assert proc.returncode == 0, proc.stderr.decode('utf-8', 'replace')
+        assert (first / ocr.PRESET_FILE).read_bytes() == original
+    assert ocr.load_presets(second)[0]['languages'] == 'slk'
+    ocr.store_preset(first, 'Новий', config)
+    assert len(ocr.load_presets(first)) == 2
