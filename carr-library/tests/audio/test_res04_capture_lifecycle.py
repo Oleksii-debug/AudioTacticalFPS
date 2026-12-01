@@ -95,12 +95,15 @@ def test_cancel_after_segment_header_before_accounting(tmp_path, monkeypatch, ch
     options = rec.RecordingOptions(max_seconds=1, sample_rate=16000, channels=channels)
     device = SimpleNamespace(backend='winmm', alternative='synthetic-input')
     progress, audio_calls = [], []
-    original_reader = rec.verified_reader
+    # Inject after the WAV header closes, not after the outer immutable
+    # reader closes (which now deliberately includes full PCM validation).
+    original_open = wave.open
     @contextmanager
-    def reader(path, **kwargs):
-        with original_reader(path, **kwargs) as stream:
+    def reader(path, mode=None):
+        with original_open(path, mode) as stream:
             yield stream
-        flags.cancel = True
+        if mode == 'rb':
+            flags.cancel = True
     def capture(identity, path, *, rate, channels, **kwargs):
         with wave.open(str(path), 'wb') as writer:
             writer.setparams((channels, 2, rate, 0, 'NONE', 'PCM'))
@@ -108,7 +111,7 @@ def test_cancel_after_segment_header_before_accounting(tmp_path, monkeypatch, ch
     def audio(*args):
         audio_calls.append(args)
         raise rec.AudioCancelled('late PCM verification')
-    monkeypatch.setattr(rec, 'verified_reader', reader)
+    monkeypatch.setattr(rec.wave, 'open', reader)
     monkeypatch.setattr(windows_recording, 'capture_pcm', capture)
     monkeypatch.setattr(service, '_audio', audio)
     staged = tmp_path / 'capture.wav'

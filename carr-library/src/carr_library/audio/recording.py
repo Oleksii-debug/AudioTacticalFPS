@@ -906,6 +906,7 @@ class RecordingService:
                         raise ValueError('A recording segment changed its admitted frame count.')
                 elif regular(segment_path).st_size > 4096:
                     raise ValueError('An empty recording segment exceeds its header allowance.')
+            check()
             if count:
                 parts.append((segment_path, audio, ended_by))
                 frames += count
