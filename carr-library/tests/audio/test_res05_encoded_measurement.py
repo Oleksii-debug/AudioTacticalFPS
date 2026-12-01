@@ -1,5 +1,6 @@
 """Encoded loudness is independent of the exact PCM master/timeline."""
 from array import array
+import hashlib
 import json
 import math
 import random
@@ -64,6 +65,7 @@ def test_native_encoded_measurement(tmp_path, binary, rate, material, format):
     actual = measure_encoded_output(target, format=format, ffmpeg=binary)
     assert actual['artifact'] == target.name and actual['format'] == format
     assert actual['status'] == 'measured'
+    assert actual['sha256'] == hashlib.sha256(encoded).hexdigest()
     assert math.isfinite(actual['integrated_lufs']) and math.isfinite(actual['true_peak_dbfs'])
     assert actual['true_peak_over_full_scale'] == (actual['true_peak_dbfs'] > 0)
     if format in ('flac', 'aiff'):
