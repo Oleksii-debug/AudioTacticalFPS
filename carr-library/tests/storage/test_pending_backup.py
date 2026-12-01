@@ -474,9 +474,9 @@ def test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot(
                         lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size, 0, 0))
     write = pending_backup._write
     changed = False
-    def mutate_after_copied_sidecar(path, raw):
+    def mutate_after_copied_sidecar(path, raw, **kwargs):
         nonlocal changed
-        result = write(path, raw)
+        result = write(path, raw, **kwargs)
         if not changed and path.parent.name == 'originals':
             original.write_bytes(before.replace(b'Pending quotation', b'Changed quotation'))
             changed = True
