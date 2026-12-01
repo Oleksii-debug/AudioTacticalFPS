@@ -321,7 +321,8 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
         os.close(directory_fd)
 
 
-def replace_json_file(source, destination):
+def replace_json_file(source, destination, *, expected_stage_identity=None,
+                      expected_parent_identity=None):
     """Atomically publish a flushed JSON staging file in the same local directory.
 
     Callers retain their existing state writer lock and fsync the staged bytes.
@@ -338,6 +339,10 @@ def replace_json_file(source, destination):
     source_identity = _replacement_identity(source_info)
     parent_info = parent.lstat()
     directory_identity = (parent_info.st_dev, parent_info.st_ino)
+    if expected_stage_identity is not None and source_identity != expected_stage_identity:
+        raise ValueError('JSON publication stage changed before replacement.')
+    if expected_parent_identity is not None and directory_identity != expected_parent_identity:
+        raise ValueError('JSON publication parent changed before replacement.')
 
     def target_identity():
         try:
@@ -371,23 +376,45 @@ def replace_json_file(source, destination):
         raise ValueError('JSON publication identity changed during replacement.')
 
 
+def _admit_json_stage(stage, owner, encoded):
+    """Bind a closed stage to its writer and verify the exact encoded bytes."""
+    info = regular_file(stage)
+    if (info.st_dev, info.st_ino) != owner or info.st_size != len(encoded):
+        raise ValueError('JSON publication stage changed after writing.')
+    with verified_reader(stage, expected_identity=file_identity(info)) as stream:
+        for offset in range(0, len(encoded), 1024 * 1024):
+            block = encoded[offset:offset + 1024 * 1024]
+            if stream.read(len(block)) != block:
+                raise ValueError('JSON publication bytes changed after writing.')
+        if stream.read(1):
+            raise ValueError('JSON publication bytes changed after writing.')
+    return _replacement_identity(info)
+
+
 def atomic_json(path, value):
     path = Path(path)
     parent = checked_directory(path.parent)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     encoded = _json_bytes(value)
+    parent_info = parent.lstat()
+    parent_identity = (parent_info.st_dev, parent_info.st_ino)
     descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
+    stage = Path(name)
+    owner = None
     try:
         with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(stream.fileno())
+            owner = (info.st_dev, info.st_ino)
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        replace_json_file(name, path)
+        admitted = _admit_json_stage(stage, owner, encoded)
+        replace_json_file(name, path, expected_stage_identity=admitted,
+                          expected_parent_identity=parent_identity)
         _sync_directory(parent)
     finally:
-        if os.path.exists(name):
-            os.unlink(name)
+        _discard_owned_stage(stage, owner, parent_identity)
 
 
 def publish_noreplace(source, destination, *, cancelled=lambda: False,
