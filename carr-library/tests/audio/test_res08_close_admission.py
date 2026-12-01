@@ -154,3 +154,23 @@ def test_close_before_start_notification(source, paused):
     assert not errors and not opened
     assert player.status().state == 'closed'
     assert states[-1] == 'closed'
+
+
+def test_failed_close_retains_cleanup_diagnostic(source):
+    entered = threading.Event()
+    class RetainedSink(Sink):
+        def close(self):
+            raise playback.PlaybackError('Synthetic retained buffer')
+    sink = RetainedSink()
+    def factory(*args):
+        entered.set()
+        return sink
+    player = playback.PCMPlayer(_backend_factory=factory)
+    player.play(source, start_paused=True)
+    assert entered.wait(5)
+    with pytest.raises(playback.PlaybackError, match='Restart.*retained buffer'):
+        player.close()
+    assert player.status().state == 'error'
+    with pytest.raises(playback.PlaybackError, match='Restart.*retained buffer'):
+        player.play(source)
+    assert player._thread is not None and not player._thread.is_alive()
