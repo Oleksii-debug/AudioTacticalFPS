@@ -180,3 +180,62 @@ def test_actual_parser_and_segmentation(languages, edited, extended):
         assert ''.join(pieces) == lines[-1].text
         assert len(set(pieces)) == len(pieces)
         assert lines[1].text not in pieces
+
+
+def prepared_fixture(tmp_path):
+    files = {'sample.wav': '1' * 64, 'sample.txt': '2' * 64}
+    settings = {'toolkit_root': str(tmp_path / 'toolkit'), 'owner_authorized': True,
+                'device': 'CPU', 'languages': ['ja', 'pl'], 'interpreter_sha256': '3' * 64,
+                'runtime': '4' * 64}
+    return files, settings
+
+
+@pytest.mark.parametrize('formatting', ['compact', 'pretty', 'crlf'])
+def test_prepared_manifest_binds_exact_reviewed_bytes(tmp_path, formatting):
+    import hashlib
+    files, settings = prepared_fixture(tmp_path)
+    manifest = {'engine': 'kx47-omnivoice', 'personal_noncommercial': True,
+                'files': files, 'settings': settings}
+    raw = json.dumps(manifest, indent=None if formatting == 'compact' else 2).encode()
+    if formatting == 'crlf':
+        raw = raw.replace(b'\n', b'\r\n')
+    path = tmp_path / 'manifest.json'
+    path.write_bytes(raw)
+    assert probe.prepared_manifest_sha(path, engine='kx47-omnivoice', files=files,
+        settings=settings) == hashlib.sha256(raw).hexdigest()
+
+
+@pytest.mark.parametrize('field', ['engine', 'personal_noncommercial', 'sample.wav', 'sample.txt',
+    'toolkit_root', 'owner_authorized', 'device', 'languages', 'interpreter_sha256', 'runtime',
+    'extra_file', 'extra_setting', 'missing_file', 'missing_setting'])
+def test_prepared_manifest_rejects_replaced_profile(tmp_path, field):
+    files, settings = prepared_fixture(tmp_path)
+    manifest = {'engine': 'kx47-omnivoice', 'personal_noncommercial': True,
+                'files': dict(files), 'settings': dict(settings)}
+    if field in ('engine', 'personal_noncommercial'):
+        manifest[field] = None
+    elif field in files:
+        manifest['files'][field] = 'f' * 64
+    elif field in settings:
+        manifest['settings'][field] = None
+    elif field == 'extra_file':
+        manifest['files']['other.wav'] = 'f' * 64
+    elif field == 'extra_setting':
+        manifest['settings']['unreviewed'] = True
+    elif field == 'missing_file':
+        del manifest['files']['sample.wav']
+    else:
+        del manifest['settings']['device']
+    path = tmp_path / 'manifest.json'
+    write_json(path, manifest)
+    with pytest.raises(ValueError, match='differs'):
+        probe.prepared_manifest_sha(path, engine='kx47-omnivoice', files=files, settings=settings)
+
+
+@pytest.mark.parametrize('raw', [b'', b' ' * 65537, b'[]', b'null', b'{'])
+def test_prepared_manifest_rejects_malformed_input(tmp_path, raw):
+    files, settings = prepared_fixture(tmp_path)
+    path = tmp_path / 'manifest.json'
+    path.write_bytes(raw)
+    with pytest.raises(ValueError):
+        probe.prepared_manifest_sha(path, engine='kx47-omnivoice', files=files, settings=settings)
