@@ -1,0 +1,62 @@
+name: RES-15 real MP3 receipt regression
+on:
+  push:
+    branches: [resonance/res15-mp3-receipt-ci-ae4314a]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      EXPECTED_PARENT: ae4314ab07a2d189c44696264d79c99680bb5848
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify identical source and provision test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res15-mp3-receipt-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD:carr-library > res15-mp3-receipt-results/product-tree.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('res15-mp3-receipt-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs))+'\n', encoding='utf-8')
+          PY
+          python -m pip install -r res15-mp3-receipt-results/requirements.txt
+          python -m pip check
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffmpeg -version > res15-mp3-receipt-results/ffmpeg.txt
+          python -m pip list --format=json > res15-mp3-receipt-results/packages.json
+      - name: Execute required source suites without skips
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res03_export_receipt_identity.py 2>&1 | tee res15-mp3-receipt-results/tests.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-mp3-receipt-ae4314a
+          path: carr-library/res15-mp3-receipt-results/
+          if-no-files-found: warn
+          retention-days: 7
