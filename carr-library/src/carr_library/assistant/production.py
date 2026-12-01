@@ -293,6 +293,15 @@ class LocalProduction:
         plan = self.plan(arguments, max_bytes=max_bytes, cancelled=cancelled)
         _require_studio_assets(plan, cancelled)
         _require_concrete_render_voices(plan, cancelled)
+        # Submission is an independent authority boundary: a reviewed voice
+        # may disappear or lose a language/control before the job is saved.
+        # Use the same fresh registry admission as dispatch, without invoking
+        # the renderer or discovering speech for voice-free projects.
+        if plan.synthesis_roles:
+            _cancelled(cancelled)
+            registry = self._registry()
+            _refresh_render_voices(plan, registry, cancelled)
+        _cancelled(cancelled)
         return plan
 
     def __call__(self, arguments, output_directory, cancelled, progress):

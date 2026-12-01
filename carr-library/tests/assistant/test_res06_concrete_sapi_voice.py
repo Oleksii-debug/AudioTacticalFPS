@@ -101,7 +101,7 @@ def test_unselected_text_preview_stays_inert_until_voice_binding(fixture):
     assert service.store.load(identity)['plan_sha256'] == approved.digest
     assert service.store.load(identity)['status'] == 'queued'
     assert draft.steps[0].arguments == args
-    assert engine.reads == 1 and not calls and not list(output.iterdir())
+    assert engine.reads == 2 and not calls and not list(output.iterdir())
 
 
 def test_unused_default_and_voice_free_script_are_not_blocked(fixture):
