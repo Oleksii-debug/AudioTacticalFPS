@@ -184,7 +184,7 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      PYTHONPATH: ${{ github.workspace }}/carr-library/src
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       HF_HUB_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -218,7 +218,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip list --format=json | Set-Content reader-ci-results/packages.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -c "import json,os,pathlib,platform,sqlite3,struct,sys,wx,carr_library; source=pathlib.Path('src').resolve(); actual=pathlib.Path(carr_library.__file__).resolve(); assert os.name=='nt' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); assert actual.is_relative_to(source), actual; print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version(),package=str(actual),mode='source',product_installed=False)))" | Tee-Object reader-ci-results/native-runtime.json
+          python -c "import json,os,pathlib,platform,sqlite3,struct,sys,wx,carr_library,bootstrap; source=pathlib.Path('src').resolve(); actual=pathlib.Path(carr_library.__file__).resolve(); bootstrap_source=pathlib.Path('bootstrap').resolve(); bootstrap_actual=pathlib.Path(bootstrap.__file__).resolve(); assert os.name=='nt' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); assert actual.is_relative_to(source), actual; assert bootstrap_actual.is_relative_to(bootstrap_source), bootstrap_actual; print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version(),package=str(actual),bootstrap=str(bootstrap_actual),mode='source',product_installed=False)))" | Tee-Object reader-ci-results/native-runtime.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the existing pinned FFmpeg test runtime
         id: reader-audio
