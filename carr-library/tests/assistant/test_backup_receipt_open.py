@@ -153,3 +153,47 @@ def test_substituted_handle_is_rejected_before_native_metadata(tmp_path, monkeyp
     with pytest.raises(ValueError, match='changed during verification'):
         receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
     assert substituted
+
+
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+@pytest.mark.parametrize('failure', ['directory', 'wrapper'])
+def test_failed_handle_admission_closes_descriptor(tmp_path, monkeypatch, phase, failure):
+    import errno
+    root = tmp_path / 'backup'; target, checksum = fixture(root)
+    original_open, original_fdopen = receipt.os.open, receipt.os.fdopen
+    visits = 0
+    opened = []
+    def hooked(path, flags, *args, **kwargs):
+        nonlocal visits
+        if Path(path) != target:
+            return original_open(path, flags, *args, **kwargs)
+        visits += 1
+        if visits != phase:
+            return original_open(path, flags, *args, **kwargs)
+        if failure == 'directory':
+            target.unlink()
+            target.mkdir()
+        try:
+            fd = original_open(path, flags, *args, **kwargs)
+        except OSError:
+            if failure == 'directory':
+                pytest.skip('platform refuses directory handles at open')
+            raise
+        opened.append(fd)
+        return fd
+    def wrap(fd, *args, **kwargs):
+        if failure == 'wrapper' and opened and fd == opened[0]:
+            raise OSError(errno.ENOMEM, 'synthetic stream construction failure')
+        return original_fdopen(fd, *args, **kwargs)
+    monkeypatch.setattr(receipt.os, 'open', hooked)
+    monkeypatch.setattr(receipt.os, 'fdopen', wrap)
+    with pytest.raises((OSError, ValueError)):
+        receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
+    assert len(opened) == 1 and visits == phase
+    try:
+        os.fstat(opened[0])
+    except OSError as exc:
+        assert exc.errno == errno.EBADF
+    else:
+        os.close(opened[0])  # Clean up the intentionally reproduced leak.
+        pytest.fail('A rejected receipt leaked its input descriptor')
