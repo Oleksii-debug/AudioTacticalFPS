@@ -96,6 +96,18 @@ def _checkpoint_binding(path):
     return file_identity(info), info.st_ctime_ns
 
 
+def _checkpoint_target(path):
+    # Windows timestamps can remain unchanged across equal-length writes.
+    # Bind the original destination's bytes as well as its file metadata.
+    before = _checkpoint_binding(path)
+    if before is None:
+        return None
+    digest = sha256(bounded_bytes(path, MAX_RESULT_BYTES)).hexdigest()
+    if _checkpoint_binding(path) != before:
+        raise ValueError('A transcription checkpoint changed while capturing its destination.')
+    return before, digest
+
+
 def publish_json(path, value):
     # Parallel supplied-worker callbacks must not race each other while a
     # previous status is waiting for a Windows reader to release it.
@@ -106,7 +118,7 @@ def publish_json(path, value):
 def _publish_json(path, value):
     encoded = canonical(value)
     parent = _checkpoint_parent(path.parent)
-    previous = _checkpoint_binding(path)
+    previous = _checkpoint_target(path)
     stage = None
     owned = None
     published = False
@@ -132,7 +144,7 @@ def _publish_json(path, value):
                     or _checkpoint_binding(stage) != captured
                     or bounded_bytes(stage, len(encoded)) != encoded
                     or _checkpoint_binding(stage) != captured
-                    or _checkpoint_binding(path) != previous
+                    or _checkpoint_target(path) != previous
                     or _checkpoint_parent(path.parent) != parent):
                 raise ValueError('A transcription checkpoint changed before publication.')
             try:
