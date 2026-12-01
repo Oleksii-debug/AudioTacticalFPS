@@ -1121,60 +1121,105 @@ class DesktopFrame(WorkspaceFrame):
             self.report(caption(getattr(self, 'ui_language', 'en'),
                                 'Library folder was not opened: {error}').format(error=exc))
 
+    def _require_library_dialog_scope(self, library, active):
+        """Modal consent belongs to the data folder and view that opened it."""
+        if (self.library is not library or self.active != active
+                or getattr(self, '_closing', False)):
+            raise ValueError(self._shell_text('The library view changed. Open the command again.'))
+        if self.working or getattr(self, 'busy', False):
+            raise ValueError(self._shell_text('An operation is already running. Wait or choose Cancel current operation.'))
+
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
-        if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+        library, active = self.library, self.active
+        tr = self._shell_text
+        try:
+            self._require_library_dialog_scope(library, active)
+            name = text_dialog(self, tr('New library'), tr('Library name'))
+            if name is None:
+                return
+            self._require_library_dialog_scope(library, active)
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
-            try:
-                self._open_workspace(self.library.create_workspace(name, description))
-            except Exception as exc:
-                self.report(str(exc))
+            self._require_library_dialog_scope(library, active)
+            self._open_workspace(library.create_workspace(name, description))
+        except Exception as exc:
+            self.report(tr(str(exc)))
 
     def rename_library(self, event):
+        library, active = self.library, self.active
+        tr = self._shell_text
         try:
+            self._require_library_dialog_scope(library, active)
             workspace = self._workspace()
-            current = next(w for w in self.library.workspaces() if w.id == workspace)
-            name = text_dialog(self, 'Rename library', 'Library name', current.name)
-            if name is not None:
-                description = text_dialog(self, 'Describe library', 'Library description (optional)',
-                                          current.description, multiline=True)
-                if description is None:
-                    return
-                self.library.rename_workspace(workspace, name, description)
-                self.refresh_scopes()
-        except Exception as exc:
-            self.report(str(exc))
-
-    def archive_library(self, event):
-        try:
-            workspace = self._workspace()
-            name = next(w.name for w in self.library.workspaces() if w.id == workspace)
-            if wx.MessageBox(f'Archive library "{name}"? Its sources and notes will be preserved.',
-                'Archive library', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
+            current = next(w for w in library.workspaces() if w.id == workspace)
+            self._require_library_dialog_scope(library, active)
+            name = text_dialog(self, tr('Rename library'), tr('Library name'), current.name)
+            if name is None:
                 return
-            if not self._confirm():
+            self._require_library_dialog_scope(library, active)
+            description = text_dialog(self, tr('Describe library'), tr('Library description (optional)'),
+                                      current.description, multiline=True)
+            if description is None:
                 return
-            self.library.archive_workspace(workspace)
+            self._require_library_dialog_scope(library, active)
+            library.rename_workspace(workspace, name, description)
             self.refresh_scopes()
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr(str(exc)))
+
+    def archive_library(self, event):
+        library, active = self.library, self.active
+        tr = self._shell_text
+        try:
+            self._require_library_dialog_scope(library, active)
+            workspace = self._workspace()
+            name = next(w.name for w in library.workspaces() if w.id == workspace)
+            self._require_library_dialog_scope(library, active)
+            dialog = wx.MessageDialog(self,
+                tr('Archive library "{name}"? Its sources and notes will be preserved.', name=name),
+                tr('Archive library'), style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+            try:
+                dialog.SetYesNoLabels(tr('Archive'), tr('Keep library'))
+                accepted = dialog.ShowModal() == wx.ID_YES
+            finally:
+                dialog.Destroy()
+            if not accepted:
+                return
+            self._require_library_dialog_scope(library, active)
+            if not self._confirm():
+                self._require_library_dialog_scope(library, active)
+                self._restore_note_focus()
+                return
+            self._require_library_dialog_scope(library, active)
+            library.archive_workspace(workspace)
+            self.refresh_scopes()
+        except Exception as exc:
+            self.report(tr(str(exc)))
 
     def unarchive_library(self, event):
-        rows = [w for w in self.library.workspaces(include_archived=True) if w.archived]
-        if not rows:
-            self.report('There are no archived libraries.')
-            return
-        dialog = wx.SingleChoiceDialog(self, 'Choose a library to restore.', 'Archived libraries', [w.name for w in rows])
+        from .research_actions import NativeDialogs
+        library, active = self.library, self.active
+        tr = self._shell_text
         try:
-            if dialog.ShowModal() == wx.ID_OK:
-                workspace = rows[dialog.GetSelection()].id
-                self.library.restore_workspace(workspace)
-                self._open_workspace(workspace)
-        finally:
-            dialog.Destroy()
+            self._require_library_dialog_scope(library, active)
+            rows = tuple(w for w in library.workspaces(include_archived=True) if w.archived)
+            self._require_library_dialog_scope(library, active)
+            if not rows:
+                self.report(tr('There are no archived libraries.'))
+                return
+            choices = scope_labels(((w.id, None, w.name) for w in rows), translate=tr)
+            index = NativeDialogs().choose(self, tr('Archived libraries'),
+                tr('Choose a library to restore.'), choices)
+            if index is None:
+                return
+            self._require_library_dialog_scope(library, active)
+            workspace = rows[index].id
+            library.restore_workspace(workspace)
+            self._open_workspace(workspace)
+        except Exception as exc:
+            self.report(tr(str(exc)))
 
     def import_center(self, event=None):
         try:
