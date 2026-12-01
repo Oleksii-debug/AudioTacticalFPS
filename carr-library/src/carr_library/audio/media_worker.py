@@ -640,8 +640,38 @@ def _mp3_check_frame_count(stream, start, end, count, *, cancelled):
     check(cancelled)
 
 
+def _mp3_check_unindexed_tail(stream, start, end, *, cancelled):
+    """Reject a partial conventional frame after two confirmed frame boundaries.
+
+    Without Xing/Info, a complete-frame prefix has no independent length.
+    Follow only conventional same-version/rate Layer III headers, including
+    variable bitrates. Unknown framing or trailers remain decoder-validated.
+    Read only headers and retain cancellation during long recordings.
+    """
+    offset, complete, signature = start, 0, None
+    while offset < end:
+        check(cancelled)
+        stream.seek(offset)
+        head = stream.read(4)
+        if len(head) != 4:
+            return
+        value = int.from_bytes(head, 'big')
+        size = _mp3_frame_size(value)
+        current = value & 0x001e0c00  # MPEG version, layer, sample-rate index.
+        if size is None or (signature is not None and current != signature):
+            return
+        if size > end - offset:
+            if complete >= 2:
+                raise AudioError('Local audio worker failed: incomplete MP3 audio frame.')
+            return
+        signature = current
+        complete += 1
+        offset += size
+    check(cancelled)
+
+
 def check_mp3_extent(stream, *, cancelled):
-    """Reject a physically truncated MPEG Layer III Xing/Info extent.
+    """Reject a truncated conventional MPEG Layer III frame or Xing/Info extent.
 
     Inspect the first frame after a conventional ID3v2 tag; when a possible
     ID3v1 trailer overlaps the declared extent, confirm its frame boundary.
@@ -672,23 +702,30 @@ def check_mp3_extent(stream, *, cancelled):
         value = int.from_bytes(head, 'big')
         version, mode = (value >> 19) & 3, (value >> 6) & 3
         frame_size = _mp3_frame_size(value)
-        if frame_size is None or not value & 0x10000:
+        if frame_size is None:
+            return
+        if not value & 0x10000:
+            _mp3_check_unindexed_tail(stream, start, total, cancelled=cancelled)
             return
         # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
         side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
         offset = 4 + side
         if offset + 8 > frame_size:
+            _mp3_check_unindexed_tail(stream, start, total, cancelled=cancelled)
             return
         stream.seek(start + offset)
         marker = stream.read(8)
         if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
+            _mp3_check_unindexed_tail(stream, start, total, cancelled=cancelled)
             return
         flags = int.from_bytes(marker[4:8], 'big')
         if flags & ~15 or not flags & 3:
+            _mp3_check_unindexed_tail(stream, start, total, cancelled=cancelled)
             return
         offset += 8
         fields = 4 * (bool(flags & 1) + bool(flags & 2))
         if offset + fields > frame_size:
+            _mp3_check_unindexed_tail(stream, start, total, cancelled=cancelled)
             return
         stream.seek(start + offset)
         lengths = stream.read(fields)
@@ -711,6 +748,8 @@ def check_mp3_extent(stream, *, cancelled):
         if count:
             _mp3_check_frame_count(stream, start + frame_size, total, count,
                                    cancelled=cancelled)
+        elif declared < frame_size:
+            _mp3_check_unindexed_tail(stream, start, total, cancelled=cancelled)
         check(cancelled)
     finally:
         stream.seek(position)
