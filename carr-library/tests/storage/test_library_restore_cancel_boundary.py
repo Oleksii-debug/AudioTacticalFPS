@@ -1,6 +1,5 @@
 """Cancellation at legacy database copying and restored-root commit boundaries."""
 from hashlib import sha256
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -55,28 +54,21 @@ def test_restore_marker_is_commit_boundary(tmp_path, monkeypatch, when):
             stopped = True
         return [], [], []
     monkeypatch.setattr(backup, '_verify_contents', verify_contents)
-    def publish(source, target, *, cancelled):
-        if cancelled():
-            raise InterruptedError('publication cancelled')
-        # Exclusive destination; no overwrite. A real payload is persisted.
-        with target.open('xb') as stream:
-            stream.write(source.read_bytes())
-            stream.flush()
-            os.fsync(stream.fileno())
-    monkeypatch.setattr(backup.file_jobs, 'publish_noreplace', publish)
+    # Use the actual native publisher for both the marker-bearing directory
+    # claim and the synthetic database payload. A file-only stub cannot
+    # represent the new atomic reservation boundary.
     def sidecars(*a, **k):
         nonlocal stopped
         if when == 'after_sidecars':
             stopped = True
     monkeypatch.setattr(backup, '_publish_sidecars', sidecars)
     sync = backup._sync_directory
-    dest_syncs = 0
     def sync_directory(path):
-        nonlocal stopped, dest_syncs
+        nonlocal stopped
         sync(path)
         if path == destination:
-            dest_syncs += 1
-            if when == 'after_final_sync' and dest_syncs == 2:
+            if (when == 'after_final_sync' and (destination / backup.DATABASE).is_file()
+                    and (destination / backup.INCOMPLETE).is_file()):
                 stopped = True
             if when == 'after_commit' and not (destination / backup.INCOMPLETE).exists():
                 stopped = True

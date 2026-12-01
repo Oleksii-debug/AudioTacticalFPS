@@ -64,6 +64,7 @@ class SaveCoordinator:
         self.participants = {}
         self.busy = False
         self._completion_observers = []
+        self._save_generation = 0
 
     def register(self, key, label, *, dirty, save, focus=None):
         if not isinstance(key, str) or not key or not isinstance(label, str) or not label:
@@ -105,6 +106,8 @@ class SaveCoordinator:
         if self.busy:
             return False
         self.busy = True
+        self._save_generation += 1
+        generation = self._save_generation
         pending = deque(self.participants.items())
         # Keep failures by registration identity, not just the reusable key.
         saved, failures = [], {}
@@ -150,6 +153,10 @@ class SaveCoordinator:
             # document that happens to reuse the same key. Focus only a live
             # failed registration after both completion and close observers.
             for key, participant in failures:
+                # A notification or focus callback may start another save,
+                # even one that finishes synchronously. Its result owns focus.
+                if self._save_generation != generation:
+                    break
                 if participant is None or self.participants.get(key) is not participant:
                     continue
                 if participant.focus is None:
@@ -259,6 +266,13 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
     if getattr(owner, '_save_close_pending', False):
         return True
     owner._save_close_pending = True
+    generation = coordinator._save_generation
+
+    def superseded():
+        return coordinator._save_generation != generation
+
+    def report_superseded():
+        report('The window remains open because a newer Save All superseded the close request.')
 
     def finish(summary):
         owner._save_close_pending = False
@@ -266,6 +280,9 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
             return
         if not summary.complete:
             report('The window remains open. ' + summary.message())
+            return
+        if superseded():
+            report_superseded()
             return
 
         def retry():
@@ -280,6 +297,9 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
                 report('The window remains open because saving could not be verified: ' + str(exc))
                 return
             if alive():
+                if superseded():
+                    report_superseded()
+                    return
                 close()
 
         post(retry)

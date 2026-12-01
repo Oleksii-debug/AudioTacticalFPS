@@ -24,14 +24,15 @@ def assert_unchanged(source, target, digest):
 
 def test_cancel_after_manifest_read(tmp_path, monkeypatch):
     source, target, digest = fixture_path(tmp_path)
-    read = zipfile.ZipFile.read
+    read = zipfile.ZipExtFile.read
     stop = False
-    def cancel_after_read(self, name, *args, **kwargs):
+    def cancel_after_read(self, size=-1):
         nonlocal stop
-        result = read(self, name, *args, **kwargs)
-        stop = True
+        result = read(self, size)
+        if self.name == 'manifest.json' and result:
+            stop = True
         return result
-    monkeypatch.setattr(zipfile.ZipFile, 'read', cancel_after_read)
+    monkeypatch.setattr(zipfile.ZipExtFile, 'read', cancel_after_read)
     def unexpected(_):
         pytest.fail('Manifest record processed after cancellation')
     monkeypatch.setattr(backup, '_member', unexpected)
