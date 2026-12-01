@@ -17,7 +17,8 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
-from ._files import TrustError, _identity, component, directory, file_info, locked, read_bytes
+from ._files import (TrustError, _identity, component, directory, file_info, locked,
+                     read_bytes, require_snapshot, snapshot_reader)
 
 
 class UpdateCancelled(TrustError):
@@ -222,25 +223,21 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                 raise DownloadHTTPError('Offline metadata or target is absent.', 404) from None
             if before.st_size > maximum:
                 raise TrustError('Offline repository object exceeds its resource budget.')
-            fd = os.open(source, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
-            with os.fdopen(fd, 'rb') as stream:
-                if _identity(os.fstat(stream.fileno())) != _identity(before):
-                    raise TrustError('Offline repository file changed while opening.')
-                used = 0
-                while block := stream.read(65536):
+            with snapshot_reader(source, before) as stream:
+                remaining = before.st_size
+                while remaining:
                     _cancel(cancelled)
-                    used += len(block)
-                    if used > maximum:
-                        raise TrustError('Offline repository object exceeded its resource budget.')
+                    require_snapshot(source, stream, before)
+                    block = stream.read(min(65536, remaining))
+                    if not block:
+                        raise TrustError('Offline repository object was truncated.')
+                    remaining -= len(block)
+                    require_snapshot(source, stream, before)
                     yield block
                 _cancel(cancelled)
-                try:
-                    unchanged = (_identity(os.fstat(stream.fileno())) == _identity(before)
-                                 and _identity(file_info(source)) == _identity(before))
-                except FileNotFoundError:
-                    unchanged = False
-                if not unchanged:
-                    raise TrustError('Offline repository file changed while reading.')
+                require_snapshot(source, stream, before)
+                if stream.read(1):
+                    raise TrustError('Offline repository object grew while reading.')
     return LocalOnlyFetcher()
 
 
