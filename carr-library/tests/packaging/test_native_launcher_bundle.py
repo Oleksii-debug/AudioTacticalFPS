@@ -111,7 +111,9 @@ def test_installer_rejects_incomplete_or_unannounced_native_payload(tmp_path, fl
     manifest = {"schema": 1, "files": {name: "0" * 64 for name in required}, "bundled_launcher": flag}
     (root / "ResearchLibrary.exe").write_bytes(b"Unannounced native file")
     (root / "bundle-manifest.json").write_text(json.dumps(manifest))
-    with pytest.raises(ValueError, match="launcher"):
+    # Strict manifest readers reject a non-boolean flag before launcher inventory checks.
+    message = "launcher" if type(flag) is bool else "launcher|optional component flags"
+    with pytest.raises(ValueError, match=message):
         installer.verify(root)
     assert (root / "ResearchLibrary.exe").read_bytes() == b"Unannounced native file"
 
