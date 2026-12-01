@@ -438,6 +438,9 @@ def run(job):
         if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
             raise ValueError('The reviewed transcription runtime changed before completion publication.')
         ensure_active(job)
+        if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
+            raise ValueError('The transcription selection changed before completion publication.')
+        ensure_active(job)
         checksum = publish_json(job / 'logs/completion-v1.json', {
             'schema': PROTOCOL, 'payload': payload, 'sha256': sha256(canonical(payload)).hexdigest()})
         publish_json(job / 'job_status.json', {
