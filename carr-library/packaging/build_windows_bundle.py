@@ -125,10 +125,38 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
     evidence = regular(directory / receipt_name)
     if executable.stat().st_size > 2 * 1024 * 1024 or evidence.stat().st_size > 1024 * 1024:
         raise ValueError("native launcher build inputs exceed their bounds")
-    binary, receipt = executable.read_bytes(), evidence.read_bytes()
+    with executable.open("rb") as stream:
+        binary = stream.read(2 * 1024 * 1024 + 1)
+    with evidence.open("rb") as stream:
+        receipt = stream.read(1024 * 1024 + 1)
     if len(binary) > 2 * 1024 * 1024 or len(receipt) > 1024 * 1024:
         raise ValueError("native launcher build inputs changed or exceed their bounds")
-    report = json.loads(receipt.decode("utf-8-sig"))
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate native launcher receipt field")
+            result[key] = value
+        return result
+
+    def invalid_constant(_value):
+        raise ValueError("non-finite native launcher receipt value")
+
+    try:
+        report = json.loads(receipt.decode("utf-8-sig"), object_pairs_hook=unique_object,
+                            parse_constant=invalid_constant)
+    except (ValueError, RecursionError):
+        raise ValueError("invalid or ambiguous native launcher build receipt") from None
+    pending = [(report, 0)]
+    while pending:
+        value, depth = pending.pop()
+        if depth > 64 or (type(value) is float and not float("-inf") < value < float("inf")):
+            raise ValueError("invalid or excessively nested native launcher build receipt")
+        if isinstance(value, dict):
+            pending.extend((item, depth + 1) for item in value.values())
+        elif isinstance(value, list):
+            pending.extend((item, depth + 1) for item in value)
     if (not isinstance(report, dict) or type(report.get("schema")) is not int or report["schema"] != 1
             or report.get("release_status") != "unsigned-private-candidate"):
         raise ValueError("unsupported native launcher build receipt")
@@ -153,11 +181,13 @@ def verify_native_launcher(directory, source_commit, *, receipt_name="build-evid
         "carr_launcher_pe", HERE / "native-launcher" / "probe_pe.py")
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
-    pe = verifier.inspect_pe(executable)
+    pe = verifier.inspect_pe_bytes(binary, executable.name)
     expected = hashlib.sha256(binary).hexdigest()
     recorded_pe = report.get("pe")
     if (pe["sha256"] != expected or not isinstance(recorded_pe, dict)
-            or recorded_pe.get("sha256") != expected):
+            or recorded_pe.get("sha256") != expected
+            or any(key not in pe or type(value) is not type(pe[key]) or value != pe[key]
+                   for key, value in recorded_pe.items())):
         raise ValueError("native launcher differs from its build receipt")
     return binary, receipt
 
