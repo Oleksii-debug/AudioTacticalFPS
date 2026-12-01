@@ -74,7 +74,8 @@ class Note:
 
 
 def _settings(duration, mood, tempo, seed, gain, sample_rate):
-    duration = _number(duration, 1 / 48000, 1e12, 'Music duration in seconds')
+    # The rounded PCM frame count, not a fixed 48 kHz duration, is the lower bound.
+    duration = _number(duration, 0, 1e12, 'Music duration in seconds')
     if mood not in MOODS:
         raise ValueError('Choose a supported music mood: ' + ', '.join(MOODS) + '.')
     tempo = _number(tempo, 30, 240, 'Music tempo in beats per minute')
@@ -1142,27 +1143,76 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     finally:
         assembled.unlink(missing_ok=True)
 
+@contextmanager
+def _audio_cue_lock(target):
+    """Lock a shared cue stem without truncating or adopting foreign files."""
+    import stat
+
+    lock_path = local_path(target.with_name(target.stem + '.wav.music.lock'), must_exist=False)
+    try:
+        info = regular_file(lock_path)
+    except FileNotFoundError:
+        pass
+    else:
+        if info.st_nlink != 1 or info.st_size != 0:
+            raise FileExistsError(lock_path)
+    # Use the same native lock primitives as project_lock, but keep the
+    # existing empty cue lock protocol and never open with O_TRUNC.
+    flags = (os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
+    descriptor = os.open(lock_path, flags, 0o600)
+    try:
+        def validate():
+            held = os.fstat(descriptor)
+            if (not stat.S_ISREG(held.st_mode) or held.st_nlink != 1 or held.st_size != 0
+                    or getattr(held, 'st_file_attributes', 0) & 0x400):
+                raise FileExistsError(lock_path)
+            current = regular_file(lock_path)
+            if not os.path.samestat(held, current) or current.st_size != 0 or current.st_nlink != 1:
+                raise FileExistsError(lock_path)
+
+        validate()
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError('This music cue is already rendering in another worker.') from exc
+        validate()
+        yield
+    finally:
+        # Closing releases the native lock. Never unlink a path that may
+        # have been replaced by another process or belong to someone else.
+        os.close(descriptor)
+
+def _reject_other_cue_family(target, *, sound):
+    """Do not strand or mislabel another generator's pending WAV companions."""
+    suffixes = ('.music.json', '.mid', '.music-work') if sound else ('.sfx.json',)
+    for suffix in suffixes:
+        marker = target.with_name(target.stem + suffix)
+        try:
+            marker.lstat()
+        except FileNotFoundError:
+            continue
+        raise FileExistsError(f'Another audio generator owns this stem: {marker}. Choose a new WAV name.')
+
+
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
-    from filelock import FileLock, Timeout
     target = _output(output)
-    # Both WAV extension spellings share the same stem-based work and receipts.
-    lock_path = local_path(target.with_name(target.stem + '.wav.music.lock'), must_exist=False)
-    lock = FileLock(lock_path)
-    try:
-        lock.acquire(timeout=0)
-    except Timeout as exc:
-        raise RuntimeError('This music cue is already rendering in another worker.') from exc
-    try:
+    with _audio_cue_lock(target):
+        _reject_other_cue_family(target, sound=False)
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
                              max_output_bytes=max_output_bytes, description=description,
                              **_direction_options(direction))
-    finally:
-        lock.release()
 
 
 def generate_music(output, **kwargs):
@@ -1244,6 +1294,15 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled,
 
 
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
+    """Serialize WAV-last sound cue publication with the music renderer."""
+    target = _output(output)
+    with _audio_cue_lock(target):
+        _reject_other_cue_family(target, sound=True)
+        return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
+                                       ffmpeg=ffmpeg, cancelled=cancelled)
+
+
+def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
     """Create one procedural PCM sound cue with its own source receipt."""
     from .ffmpeg import wav_info
     from .jobs import _json_bytes, file_identity, sha256_file
