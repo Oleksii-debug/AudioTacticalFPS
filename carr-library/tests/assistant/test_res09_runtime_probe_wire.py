@@ -53,7 +53,7 @@ def test_probe_observes_actual_local_gateway_and_refuses_replay(tmp_path, source
         profile = ProviderProfile('probe', 'Synthetic server', 'libretranslate-local', origin,
                                   'fixture-not-a-model', ('translation',), local=True)
         ledger = BudgetLedger(tmp_path/'operations.sqlite')
-        counted = probe.CountedTransport(DirectTransport())
+        counted = probe.CountedTransport(DirectTransport(), profile)
         gateway = ProviderGateway(ledger, vault=probe.NoCredentials(), transport=counted)
         discovery = LocalTranslationRequest(operation='languages')
         request = LocalTranslationRequest(text, source, target)
