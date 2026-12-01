@@ -1,16 +1,19 @@
 """Present an approved OpenVoice profile as a local speech-registry voice."""
 from pathlib import Path
+import os
 import re
 from tempfile import TemporaryDirectory
 
-from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _invoke, _number, _output
+from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
+                      _invoke, _number, _output, _publish, _wave_info)
 from .jobs import atomic_json, checked_directory, publish_noreplace
 from .kx47_voice_profile import (
-    MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input,
+    MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input, _stopped,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
 )
 from .model_manifest import digest_file, local_path
 from .models import digest, text
+from .openvoice_npz import check_embedding
 
 
 ENGINE = 'kx47-openvoice'
@@ -29,11 +32,14 @@ def _locale(value):
 
 
 def _carrier(registry, identity, language, cancelled):
+    _stopped(cancelled)
     engine = registry._engine(identity)
+    _stopped(cancelled)
     if isinstance(engine, NamedOpenVoiceEngine):
         raise EngineUnavailable('Choose a base speech voice as the OpenVoice carrier.')
     review = getattr(engine, 'review_voice', None)
     paired = _invoke(review, identity, cancelled=cancelled) if callable(review) else None
+    _stopped(cancelled)
     if paired is None:
         voice = next((row for row in _invoke(engine.voices, cancelled=cancelled)
                       if row.id == identity and row.available), None)
@@ -49,12 +55,15 @@ def _carrier(registry, identity, language, cancelled):
     if not any(language == item or language.startswith(item + '-') or item.startswith(language + '-')
                for item in supported):
         raise EngineUnavailable('The selected carrier voice and language are unavailable.')
+    _stopped(cancelled)
     if paired is None:
         fingerprint = registry.cache_identity(identity, cancelled=cancelled)
+    _stopped(cancelled)
     return voice, digest(fingerprint)
 
 
-def profile_parameters(manifest):
+def profile_parameters(manifest, *, cancelled=lambda: False):
+    _stopped(cancelled)
     settings = manifest.settings
     common = {'toolkit_root', 'owner_authorized', 'runtime'}
     single = {'carrier_voice', 'language', 'carrier_sha256'}
@@ -73,6 +82,7 @@ def profile_parameters(manifest):
                                                        'sha256': settings['carrier_sha256']}}
     carriers = {}
     for raw_language, row in raw_carriers.items():
+        _stopped(cancelled)
         language = _locale(raw_language)
         if (language in carriers or type(row) is not dict or set(row) != {'voice', 'sha256'}
                 or type(row['sha256']) is not str or not _SHA.fullmatch(row['sha256'])):
@@ -91,8 +101,12 @@ def profile_parameters(manifest):
         raise ValueError('The OpenVoice profile has invalid model or helper digests.')
     if digest({'embedding': dict(manifest.files)[_PROFILE], 'settings': settings}) != manifest.revision:
         raise ValueError('The OpenVoice profile parameters differ from their saved revision.')
+    _stopped(cancelled)
     embedding = manifest.asset(_PROFILE)
+    _stopped(cancelled)
     _check_profile(embedding)
+    _stopped(cancelled)
+    check_embedding(embedding, dict(manifest.files)[_PROFILE], cancelled=cancelled)
     return toolkit, carriers, embedding
 
 
@@ -144,6 +158,7 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
         else:
             _, checksum = _copy_input(embedding, pending / _PROFILE, maximum=MAX_PROFILE_BYTES, cancelled=cancelled)
             _check_profile(pending / _PROFILE)
+        check_embedding(pending / _PROFILE, checksum, cancelled=cancelled)
         settings = dict(toolkit_root=str(toolkit), owner_authorized=True, runtime=runtime)
         if len(reviewed) == 1:
             locale, row = next(iter(reviewed.items()))
@@ -180,10 +195,11 @@ class NamedOpenVoiceEngine:
         self.voice_id = self.id + ':voice'
 
     def _selected(self, voice, cancelled):
+        _stopped(cancelled)
         if voice != self.voice_id:
             raise ValueError('Choose the named voice in this registered OpenVoice profile.')
         reviewed = self.store.admit(self.profile_id, engine=ENGINE, cancelled=cancelled).manifest
-        toolkit, carriers, embedding = profile_parameters(reviewed)
+        toolkit, carriers, embedding = profile_parameters(reviewed, cancelled=cancelled)
         return reviewed, toolkit, carriers, embedding
 
     def _verified_carrier(self, selected, language, cancelled):
@@ -211,6 +227,7 @@ class NamedOpenVoiceEngine:
                 'adapter': 'kx47-registered-voice-2'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+        _cancelled(cancelled)
         manifest, toolkit, carriers, embedding = self._selected(voice, cancelled)
         requested = _locale(language)
         root = requested.split('-')[0]
@@ -225,20 +242,28 @@ class NamedOpenVoiceEngine:
             selected_language = same_family[0]
         carrier = self._verified_carrier(carriers[selected_language], selected_language, cancelled)
         volume = _number(settings.pop('volume', 1), 0, 1, 'Speech volume')
+        _cancelled(cancelled)
         output = _output(output)
+        parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.kx47-voice-', dir=output.parent) as folder:
             carrier_audio, ready = (Path(folder) / name for name in ('carrier.wav', 'voice.wav'))
             self.carriers.synthesize(text, carrier_audio, voice=carrier.id, language=selected_language,
                                      cancelled=cancelled, volume=1, **settings)
             transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
+            _wave_info(ready, cancelled=cancelled)
             if volume < 1:
                 adjusted = ready.with_name('gain.wav')
                 _apply_pcm16_gain(ready, adjusted, volume, cancelled)
                 ready = adjusted
+                _wave_info(ready, cancelled=cancelled)
             current, _, _, _ = self._selected(voice, cancelled)
             if current.manifest_sha256 != manifest.manifest_sha256:
                 raise EngineUnavailable('The local voice registration changed during synthesis.')
             self._verified_carrier(carriers[selected_language], selected_language, cancelled)
-            publish_noreplace(ready, output, cancelled=cancelled)
+            if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+                raise EngineUnavailable('The OpenVoice model changed during synthesis.')
+            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                raise ValueError('The selected voice output directory changed during synthesis.')
+            _publish(ready, output, cancelled=cancelled)
         return output
