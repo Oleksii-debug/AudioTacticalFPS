@@ -236,6 +236,15 @@ class LocalProduction:
         _cancelled(cancelled)
         return plan, defaults
 
+    def editable_plan(self, arguments, *, max_bytes, cancelled=None):
+        """Admit only results the existing Studio can open without losing edits."""
+        from ..audio.studio_document import reconstruct_studio_settings
+        cancelled = self.cancelled if cancelled is None else cancelled
+        plan, defaults = self.plan_for_studio(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        reconstruct_studio_settings(plan, studio_defaults=defaults, cancelled=cancelled)
+        _cancelled(cancelled)
+        return plan, defaults
+
     def review_audio_choices(self, arguments, *, max_bytes, render, cancelled=None):
         """Freeze a chosen text default before review; never synthesize here."""
         cancelled = self.cancelled if cancelled is None else cancelled

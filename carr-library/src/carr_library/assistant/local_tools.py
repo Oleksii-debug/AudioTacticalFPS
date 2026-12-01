@@ -132,7 +132,9 @@ def plan_production(service, arguments, scope, *, cancelled, studio=False):
     """Use the same bounded planner for preview and execution, including older adapters."""
     from functools import partial
     from ..audio.engines import _invoke
-    planner = getattr(service.production, 'plan_for_studio', None) if studio else None
+    planner = getattr(service.production, 'editable_plan', None) if studio else None
+    if studio and not callable(planner):
+        planner = getattr(service.production, 'plan_for_studio', None)
     if callable(planner):
         return _invoke(partial(planner, max_bytes=scope.max_bytes), arguments, cancelled=cancelled)
     plan = _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
@@ -155,7 +157,10 @@ def validate_admission(service, step, scope, *, cancelled=lambda: False):
     if tool in ('voice.list', 'audio.plan') and service.production is None:
         raise RuntimeError('Configure the existing local voice/production service first.')
     if tool == 'audio.plan':
-        plan_production(service, args, scope, cancelled=cancelled)
+        # Real local production shares the Studio's exact reconstruction gate.
+        # Older adapters retain their original validation contract.
+        editable = callable(getattr(service.production, 'editable_plan', None))
+        plan_production(service, args, scope, cancelled=cancelled, studio=editable)
 
 
 def execute(service, step, scope, *, workspace, cancelled):

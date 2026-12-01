@@ -158,44 +158,15 @@ class StudioController:
     @classmethod
     def from_production_plan(cls, private_root, plan, *, studio_defaults=None):
         """Open a detached editable copy when its source reconstructs the exact typed plan."""
-        from ..audio.models import ProductionPlan
-        if not isinstance(plan, ProductionPlan):
-            raise ValueError('Choose a verified production plan to open in Audio Studio.')
-        narrator = next((role for role in plan.roles if role.name == 'Narrator'), None)
-        if narrator is None:
-            raise ValueError('The plan needs an explicit script with the default Narrator role.')
-        if studio_defaults is None:
-            voice, language = narrator.voice, narrator.language
-        else:
-            if type(studio_defaults) is not dict or set(studio_defaults) != {'voice', 'language'}:
-                raise ValueError('Invalid Studio parser defaults.')
-            voice = _plain(studio_defaults['voice'], 'local voice', limit=2048)
-            language = _plain(studio_defaults['language'], 'language code', limit=80)
+        from ..audio.studio_document import reconstruct_studio_settings
+        voice, language, settings = reconstruct_studio_settings(plan, studio_defaults=studio_defaults)
         controller = cls(private_root=private_root)
         controller.new(plan.original_script, title=plan.title, input_kind=plan.input_kind)
-        controller.configure(voice=voice, language=language)
-        defaults = controller.plan()
-        settings = {key: getattr(plan, key) for key in
-                    ('output_format', 'export_stems', 'sample_rate', 'disk_budget_bytes')
-                    if getattr(plan, key) != getattr(defaults, key)}
-        controller.configure(output_options=settings)
-        reconstructed = controller.plan()
-        if reconstructed == plan:
-            return controller
-        # Legacy structured results omit the original parser defaults. Infer at
-        # most one alternative from mismatched role fields, never from text or
-        # the live voice registry. Reparse and require complete typed equality.
-        actual = {role.name: role for role in reconstructed.roles}
-        if studio_defaults is None and set(actual) == {role.name for role in plan.roles}:
-            voices = {role.voice for role in plan.roles if role.voice != actual[role.name].voice}
-            languages = {role.language for role in plan.roles if role.language != actual[role.name].language}
-            if (voices or languages) and len(voices) <= 1 and len(languages) <= 1:
-                controller.configure(voice=next(iter(voices), controller.voice),
-                                     language=next(iter(languages), controller.language))
-                if controller.plan() == plan:
-                    return controller
-        raise ValueError('The source script does not reconstruct all typed plan edits. '
-                         'Include the edits in the structured script before opening it in Studio.')
+        controller.configure(voice=voice, language=language, output_options=settings)
+        if controller.plan() != plan:
+            raise ValueError('The source script does not reconstruct all typed plan edits. '
+                             'Include the edits in the structured script before opening it in Studio.')
+        return controller
 
     def _protect_original(self, selected):
         from ..reader.narration import READING_REFERENCE_KIND, protect_original_path
