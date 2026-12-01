@@ -67,7 +67,6 @@ def test_flac_exact_reference(tmp_path, ffmpeg, rate, channels):
     assert sha256(source.read_bytes()).hexdigest() == original
 
 
-
 @pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
 @pytest.mark.parametrize('channels', [1, 2])
 def test_mp3_actual_decoded_geometry_for_project_rates(tmp_path, ffmpeg, rate, channels):
