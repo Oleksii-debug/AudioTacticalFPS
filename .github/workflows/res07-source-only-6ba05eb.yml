@@ -1,0 +1,103 @@
+name: RES-07 exact candidate source qualification only
+
+on:
+  pull_request:
+    branches: [resonance/res07-native-process-bounds-c7b12c5]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    name: ${{ matrix.os }} RES-07 source only
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6ba05ebecc8c3bcdf6d905c7e9832c352f806c1f
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Exact source and test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res07-source-results
+          git rev-parse HEAD | tee res07-source-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = 6ba05ebecc8c3bcdf6d905c7e9832c352f806c1f
+          python -m venv .res07-test-env
+          if [ "$RUNNER_OS" = Windows ]; then
+            py=.res07-test-env/Scripts/python.exe
+            "$py" -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          else
+            py=.res07-test-env/bin/python
+          fi
+          "$py" -B -m pip install --only-binary=:all: pytest==9.0.2 numpy==2.3.5 scipy==1.17.0 rapidfuzz==3.14.3
+          "$py" -B -m pip check
+          "$py" -B -m pip list --format=json > res07-source-results/test-dependencies.json
+      - name: Exact numerical and direct-child limits
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            py=.res07-test-env/Scripts/python.exe
+            export PYTHONPATH='src;.;scripts/qualification/res07'
+          else
+            py=.res07-test-env/bin/python
+            export PYTHONPATH='src:.:scripts/qualification/res07'
+          fi
+          "$py" -B -m pytest -q scripts/qualification/res07/test_native_process_limits.py scripts/qualification/res07/test_score_pcm_observation.py 2>&1 | tee res07-source-results/child-pcm.txt
+          "$py" -B scripts/qualification/res07/crosscheck_metric_limits.py | tee res07-source-results/metric-oracles.json
+      - name: Actual media decode and four exports
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            py=.res07-test-env/Scripts/python.exe
+            export PYTHONPATH='src;.;scripts/qualification/res07'
+          else
+            py=.res07-test-env/bin/python
+            export PYTHONPATH='src:.:scripts/qualification/res07'
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          "$py" -B -m pytest -q scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py 2>&1 | tee res07-source-results/video-export.txt
+      - name: Source supervisor and receipt contracts
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then
+            py=.res07-test-env/Scripts/python.exe
+            export PYTHONPATH='src;.;scripts/qualification/res07'
+          else
+            py=.res07-test-env/bin/python
+            export PYTHONPATH='src:.:scripts/qualification/res07'
+          fi
+          "$py" -B -m pytest -q tests/test_res07_checkpoint_publication.py tests/test_res07_runtime_finalization.py tests/test_transcription_service.py tests/test_res07_terminal_authority.py 2>&1 | tee res07-source-results/supervisor.txt
+      - name: Native Windows controls with synthetic presentation service
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: |
+          set -euo pipefail
+          export PYTHONPATH='src;.'
+          .res07-test-env/Scripts/python.exe -B scripts/windows_transcription_smoke.py --native --source --output res07-source-results/native-transcription.json 2>&1 | tee res07-source-results/native.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res07-source-only-${{ matrix.os }}-${{ github.run_attempt }}
+          path: carr-library/res07-source-results/
+          retention-days: 7
+          if-no-files-found: warn
