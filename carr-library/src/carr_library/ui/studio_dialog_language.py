@@ -21,7 +21,21 @@ def dialog_translator(parent, translations):
 
 
 def accessible_caption(label):
-    """Remove a fixed native mnemonic from a translated control's spoken name."""
-    if len(label) >= 5 and label[-5:-2] == ' (&' and label[-1] == ')':
-        return label[:-5]
-    return label.replace('&', '')
+    """Strip mnemonic syntax but retain literal ampersands escaped as ``&&``."""
+    # Our Ukrainian labels keep the original Latin shortcut as a final suffix.
+    if (len(label) >= 5 and label[-5:-2] == ' (&' and label[-1] == ')'
+            and label[-2].isalnum()):
+        label = label[:-5]
+    result = []
+    index = 0
+    while index < len(label):
+        character = label[index]
+        if character == '&' and index + 1 < len(label):
+            index += 1
+            # A double ampersand is literal; a single one marks the next
+            # character, which is still part of the readable label.
+            result.append(label[index])
+        else:
+            result.append(character)
+        index += 1
+    return ''.join(result)
