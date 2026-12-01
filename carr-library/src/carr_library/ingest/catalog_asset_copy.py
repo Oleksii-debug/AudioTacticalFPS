@@ -135,7 +135,11 @@ def copy_catalog_assets(db, source, destination, *, cancelled=lambda: False, **l
         # The existing file-backed retention path also accepts ordinary assets
         # within MAX_BYTES. It verifies the held input and streams it in bounded
         # blocks, with cancellation before atomic publication.
-        target.retain_file(path, entry.mime, entry.digest, entry.size,
-                           profile=entry.profile, cancelled=cancelled)
+        from ..audio.jobs import RenderCancelled
+        try:
+            target.retain_file(path, entry.mime, entry.digest, entry.size,
+                               profile=entry.profile, cancelled=cancelled)
+        except RenderCancelled as exc:
+            raise InterruptedError('Original asset operation cancelled.') from exc
         _check_cancelled(cancelled)
     return verify_catalog_assets(db, target, cancelled=cancelled, **limits)
