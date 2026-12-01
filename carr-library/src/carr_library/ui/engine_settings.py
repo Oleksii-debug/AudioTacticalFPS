@@ -66,15 +66,19 @@ class EngineSettingsDialog:
         self.list.Bind(self.wx.EVT_LISTBOX, self.selected)
         self.dialog.Bind(self.wx.EVT_CLOSE, self.close)
 
+    def _idle(self):
+        return (not self.session.busy and not self.session.close_requested
+                and self.session.current() and not getattr(self, '_projecting', False))
+
     def report(self, value):
-        if not self.session.closed:
+        if self.session.current():
             self.status.ChangeValue(str(value))
             self.status.SetInsertionPoint(0)
 
     def controls(self):
         if self.session.closed:
             return
-        idle = not self.session.busy and self.session.current()
+        idle = self._idle()
         selected = 0 <= self.list.GetSelection() < len(self.profiles)
         self.list.Enable(idle)
         self.name.Enable(idle)
@@ -85,53 +89,103 @@ class EngineSettingsDialog:
             self.buttons[key].Enable(idle and selected)
 
     def refresh(self, event=None):
-        if self.session.busy:
+        if not self._idle():
             return
+        self._projecting = True
+        self.reviewed, self.profiles = None, ()
         try:
-            self.reviewed = None
             snapshot = self.store.snapshot()
-            self.profiles = snapshot.profiles
-            self.list.SetItems([row.name + ' — ' + row.engine + ' — ' +
-                                ('enabled' if row.enabled else 'disabled') for row in self.profiles])
-            self.controls()
+            profiles = tuple(snapshot.profiles)
+            labels = [row.name + ' — ' + row.engine + ' — ' +
+                      ('enabled' if row.enabled else 'disabled') for row in profiles]
+            if not self.session.current() or self.session.close_requested:
+                return
+            self.list.SetItems(labels)
+            self.list.SetSelection(-1)
+            self.name.ChangeValue('')
+            self.details.ChangeValue('')
+            if not self.session.current() or self.session.close_requested:
+                return
+            self.profiles = profiles
             self.report('Legacy executable declarations are preserved but inactive. Choose reviewed manifests to register locally.'
                         if snapshot.legacy else
                         str(len(self.profiles)) + ' local registrations. Current files are verified again before use.')
         except Exception as exc:
+            self.profiles = ()
             self.report(_error_text(exc))
+        finally:
+            self._projecting = False
             self.controls()
 
     def selected(self, event=None):
+        if not self._idle():
+            return
         self.reviewed = None
-        index = self.list.GetSelection()
-        if 0 <= index < len(self.profiles):
-            profile = self.profiles[index]
-            self.name.ChangeValue(profile.name)
-            detail = (profile.name + '\nEngine: ' + profile.engine + '\nManifest: ' + profile.manifest_path +
-                      '\nSHA-256: ' + profile.manifest_sha256 + '\nState: ' +
-                      ('enabled' if profile.enabled else 'disabled'))
-            if profile.engine in MUSIC_ENGINES:
-                detail += '\nStructured-script reference: model_manifest=' + profile_reference(profile)
-            self.details.ChangeValue(detail)
-        self.controls()
+        self._projecting = True
+        try:
+            index = self.list.GetSelection()
+            if 0 <= index < len(self.profiles):
+                profile = self.profiles[index]
+                detail = (profile.name + '\nEngine: ' + profile.engine + '\nManifest: ' + profile.manifest_path +
+                          '\nSHA-256: ' + profile.manifest_sha256 + '\nState: ' +
+                          ('enabled' if profile.enabled else 'disabled'))
+                if profile.engine in MUSIC_ENGINES:
+                    detail += '\nStructured-script reference: model_manifest=' + profile_reference(profile)
+                self.name.ChangeValue(profile.name)
+                self.details.ChangeValue(detail)
+            else:
+                self.name.ChangeValue('')
+                self.details.ChangeValue('')
+        except Exception as exc:
+            self.profiles = ()
+            self.report(_error_text(exc))
+        finally:
+            self._projecting = False
+            self.controls()
 
     def _reviewed(self, reviewed, *, name=None):
-        self.reviewed = reviewed
-        self.name.ChangeValue((reviewed.manifest.model_id if name is None else name)[:128])
-        self.details.ChangeValue(str(reviewed.manifest.path) + '\n' + reviewed.description())
-        self.controls()
-        self.report('Review the captured identity and license, then Save reviewed registration. No engine has run.')
+        if not self._idle():
+            return
+        self.reviewed = None
+        self._projecting = True
+        try:
+            self.list.SetSelection(-1)
+            self.name.ChangeValue((reviewed.manifest.model_id if name is None else name)[:128])
+            self.details.ChangeValue(str(reviewed.manifest.path) + '\n' + reviewed.description())
+            if self.session.current() and not self.session.close_requested:
+                self.reviewed = reviewed
+        except Exception:
+            self.profiles = ()
+            raise
+        finally:
+            self._projecting = False
+            self.controls()
+        if self.reviewed is reviewed:
+            self.report('Review the captured identity and license, then Save reviewed registration. No engine has run.')
 
     def choose(self, event=None):
-        if self.session.busy:
+        if not self._idle():
             return
+        generation, profiles, reviewed = self.session.generation, self.profiles, self.reviewed
+        selection = self.list.GetSelection()
+        def current_intent():
+            return (self._idle() and self.session.generation == generation
+                    and self.profiles is profiles and self.reviewed is reviewed
+                    and self.list.GetSelection() == selection)
         picker = self.wx.FileDialog(self.dialog, 'Choose an installed local-model manifest',
                                     wildcard='JSON manifest (*.json)|*.json',
                                     style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
         try:
-            if picker.ShowModal() == self.wx.ID_OK:
+            if picker.ShowModal() == self.wx.ID_OK and current_intent():
                 path = picker.GetPath()
+                if not current_intent():
+                    return
                 self.reviewed = None
+                self.controls()
+                if (not self._idle() or self.session.generation != generation
+                        or self.profiles is not profiles or self.reviewed is not None
+                        or self.list.GetSelection() != selection):
+                    return
                 self.session.submit('Verifying installed local engine files',
                     lambda: self.store.inspect(path, cancelled=self.session.stopped), self._reviewed, kind='review')
         except Exception as exc:
@@ -140,9 +194,11 @@ class EngineSettingsDialog:
             picker.Destroy()
 
     def register(self, event=None):
-        if self.reviewed is None:
+        if not self._idle() or self.reviewed is None:
             return
         reviewed, name = self.reviewed, self.name.GetValue()
+        if not self._idle() or self.reviewed is not reviewed:
+            return
         def saved(profile):
             self.reviewed = None
             self.refresh()
@@ -153,6 +209,8 @@ class EngineSettingsDialog:
             saved, kind='save')
 
     def _selected(self):
+        if not self._idle():
+            raise ValueError('Choose a saved local engine profile.')
         index = self.list.GetSelection()
         if not 0 <= index < len(self.profiles):
             raise ValueError('Choose a saved local engine profile.')
