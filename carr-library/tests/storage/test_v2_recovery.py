@@ -79,6 +79,7 @@ def child(*args):
 
 @pytest.mark.parametrize('mode', ['DELETE', 'WAL'])
 @pytest.mark.parametrize('committed', [False, True])
+@pytest.mark.usefixtures('source_child_path')
 def test_process_exit_combined_publication(tmp_path, mode, committed):
     path = tmp_path / 'library.db'
     seed(path, mode)
@@ -141,6 +142,7 @@ def test_v2_foreign_wal_and_retry_snapshot(tmp_path):
         assert hits(restored, 'foreigntoken', 'b') == []
 
 
+@pytest.mark.usefixtures('source_child_path')
 def test_process_exit_before_v2_backup_publication(tmp_path):
     path, target = tmp_path / 'library.db', tmp_path / 'snapshot.db'
     seed(path, 'WAL')

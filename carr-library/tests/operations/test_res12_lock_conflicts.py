@@ -140,6 +140,7 @@ def test_empty_lock_native_contention_then_release(tmp_path, existing):
 
 
 @pytest.mark.skipif(sys.platform == 'win32', reason='POSIX child death and lock ownership evidence')
+@pytest.mark.usefixtures('source_child_path')
 def test_process_crash_releases_empty_native_lock(tmp_path):
     path = tmp_path / '.admission.lock'
     script = ('import os,sys; from carr_library.operations._locks import NativeLock; '
@@ -183,6 +184,7 @@ def test_recreated_leaf_with_foreign_payload_is_not_admitted(tmp_path, monkeypat
 
 
 @pytest.mark.skipif(sys.platform == 'win32' or not hasattr(os, 'fork'), reason='POSIX fork evidence')
+@pytest.mark.usefixtures('source_child_path')
 def test_fork_close_error_does_not_strand_other_inherited_contexts_or_guard(tmp_path):
     # Isolate real process fork, signal, and file descriptors from pytest.
     script = r'''
