@@ -11,7 +11,9 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
+import struct
 import zipfile
+import zlib
 
 CANDIDATES = {
     'en-uk': ('en', 'uk', '1.4', '1.4'),
@@ -48,6 +50,122 @@ def file_digest(stream, maximum):
     return digest.hexdigest(), count
 
 
+
+def local_zip_sizes(extra, compressed, expanded):
+    """Resolve only the ZIP64 sizes that the local header marks as extended."""
+    if 0xffffffff not in (compressed, expanded):
+        return compressed, expanded
+    extended = None
+    cursor = 0
+    while cursor < len(extra):
+        if cursor + 4 > len(extra):
+            raise ValueError('Truncated ZIP local extra field.')
+        tag, length = struct.unpack_from('<HH', extra, cursor)
+        cursor += 4
+        if cursor + length > len(extra):
+            raise ValueError('Truncated ZIP local extra field.')
+        if tag == 1:
+            if extended is not None:
+                raise ValueError('Duplicate ZIP64 local extra field.')
+            extended = extra[cursor:cursor + length]
+        cursor += length
+    needed = 8 * sum(size == 0xffffffff for size in (compressed, expanded))
+    if extended is None or len(extended) < needed:
+        raise ValueError('Missing ZIP64 local member lengths.')
+    cursor = 0
+    if expanded == 0xffffffff:
+        expanded, = struct.unpack_from('<Q', extended, cursor)
+        cursor += 8
+    if compressed == 0xffffffff:
+        compressed, = struct.unpack_from('<Q', extended, cursor)
+    return compressed, expanded
+
+
+def exact_member_digest(raw, archive, info, end_offset):
+    """Check the complete stored/deflate extent, not ZipExtFile's truncated view.
+
+    ZipExtFile trusts the central expanded length and can stop before the end
+    of the compressed stream. A valid CRC of a prefix does not qualify the
+    hidden suffix. Unsupported compression is deliberately not qualified.
+    """
+    if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+        raise ValueError('Unsupported compression for exact archive evidence.')
+    # The standard reader checks local name, encryption and member overlap.
+    with archive.open(info):
+        pass
+    raw.seek(info.header_offset)
+    header = raw.read(30)
+    if len(header) != 30 or header[:4] != b'PK\x03\x04':
+        raise ValueError('Invalid ZIP local member header.')
+    flags, method = struct.unpack_from('<HH', header, 6)
+    if (flags, method) != (info.flag_bits, info.compress_type):
+        raise ValueError('ZIP local flags or compression disagree with the directory.')
+    local_crc, local_compressed, local_expanded = struct.unpack_from('<III', header, 14)
+    extended = 0xffffffff in (local_compressed, local_expanded)
+    name_size, extra_size = struct.unpack_from('<HH', header, 26)
+    raw.seek(name_size, os.SEEK_CUR)
+    extra = raw.read(extra_size)
+    if len(extra) != extra_size or raw.tell() + info.compress_size > end_offset:
+        raise ValueError('ZIP member extends beyond its local record boundary.')
+    local_compressed, local_expanded = local_zip_sizes(extra, local_compressed, local_expanded)
+    receipt = (info.CRC, info.compress_size, info.file_size)
+    local_receipt = (local_crc, local_compressed, local_expanded)
+    descriptor = bool(flags & 8)
+    if (not descriptor and local_receipt != receipt or
+            descriptor and any(actual not in (0, expected)
+                               for actual, expected in zip(local_receipt, receipt))):
+        raise ValueError('ZIP local member receipt disagrees with its directory.')
+    if method == zipfile.ZIP_STORED and info.compress_size != info.file_size:
+        raise ValueError('Stored archive member length disagrees with its directory.')
+    remaining, count, crc = info.compress_size, 0, 0
+    digest = hashlib.sha256()
+    decoder = zlib.decompressobj(-15) if method == zipfile.ZIP_DEFLATED else None
+
+    def accept(data):
+        nonlocal count, crc
+        count += len(data)
+        if count > info.file_size or count > MAX_UNPACKED:
+            raise ValueError('Archive member expands beyond its declared length.')
+        digest.update(data)
+        crc = zlib.crc32(data, crc)
+
+    try:
+        while remaining:
+            data = raw.read(min(BLOCK, remaining))
+            if not data:
+                raise ValueError('Truncated compressed archive member.')
+            remaining -= len(data)
+            if decoder is None:
+                accept(data)
+                continue
+            while True:
+                output = decoder.decompress(data, min(BLOCK, info.file_size - count + 1))
+                accept(output)
+                if decoder.eof:
+                    if decoder.unused_data or decoder.unconsumed_tail or remaining:
+                        raise ValueError('Trailing bytes after the archive deflate stream.')
+                    break
+                data = decoder.unconsumed_tail
+                if not data and not output:
+                    break
+                # Drain any output buffered at the bounded output boundary.
+        if decoder is not None and not decoder.eof:
+            raise ValueError('Incomplete archive deflate stream.')
+    except zlib.error as exc:
+        raise ValueError('Invalid archive deflate stream.') from exc
+    if count != info.file_size or crc != info.CRC:
+        raise ValueError('Archive member length or CRC disagrees with its directory.')
+    if descriptor:
+        # Data descriptors may have an optional signature and use 64-bit sizes
+        # even for small members written through a forced ZIP64 local header.
+        fmt = '<IQQ' if extended or max(info.compress_size, info.file_size) >= 0xffffffff else '<III'
+        expected = struct.pack(fmt, *receipt)
+        data = raw.read(min(len(expected) + 4, end_offset - raw.tell()))
+        if not (data.startswith(expected) or data.startswith(b'PK\x07\x08' + expected)):
+            raise ValueError('ZIP data descriptor disagrees with its directory.')
+    return digest.hexdigest(), count
+
+
 def archive_name(info):
     name = info.orig_filename
     parts = (name[:-1] if name.endswith('/') else name).split('/')
@@ -59,8 +177,9 @@ def archive_name(info):
            or part.split('.', 1)[0].rstrip(' ').upper() in WINDOWS_DEVICES
            for part in parts):
         raise ValueError('Unsafe Windows archive member name.')
-    if info.is_dir() and info.file_size:
-        raise ValueError('Archive directory contains unaccounted payload.')
+    if info.is_dir() and (info.file_size or info.CRC or
+                          (info.compress_type == zipfile.ZIP_STORED and info.compress_size)):
+        raise ValueError('Archive directory contains unaccounted payload or invalid CRC.')
     mode = stat.S_IFMT(info.external_attr >> 16)
     if mode not in (0, stat.S_IFREG, stat.S_IFDIR):
         raise ValueError('Non-regular archive member.')
@@ -69,6 +188,25 @@ def archive_name(info):
     if info.flag_bits & 1:
         raise ValueError('Encrypted archive member.')
     return PurePosixPath(*parts)
+
+
+def selected_stat(path):
+    """Reject visible link/reparse aliases; bind the selected regular file."""
+    for component in (*reversed(path.parents), path):
+        current = component.lstat()
+        if (stat.S_ISLNK(current.st_mode) or
+                getattr(current, 'st_file_attributes', 0) & 0x400):
+            raise ValueError('Linked or reparse archive paths are not accepted.')
+        if component == path:
+            selected = current
+    if not stat.S_ISREG(selected.st_mode):
+        raise ValueError('Supply a local regular archive file.')
+    return selected
+
+
+def identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+            info.st_mtime_ns, info.st_ctime_ns)
 
 
 def inspect_archive(path, direction, expected_sha256=None):
@@ -82,11 +220,14 @@ def inspect_archive(path, direction, expected_sha256=None):
     # The operating system still determines whether a mapped volume is local.
     if os.fspath(path).startswith(('\\\\', '//')):
         raise ValueError('Stage the archive on a local disk; UNC/network paths are not accepted.')
-    path = Path(path)
-    if path.is_symlink() or not path.is_file():
-        raise ValueError('Supply a local regular archive file.')
-    with path.open('rb') as raw:
+    path = Path(path).absolute()
+    selected = selected_stat(path)
+    # Where supported, avoid following a replaced leaf or blocking on a FIFO.
+    flags = getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as raw:
         start = os.fstat(raw.fileno())
+        if identity(start) != identity(selected):
+            raise ValueError('Archive identity changed before inspection.')
         if not stat.S_ISREG(start.st_mode) or start.st_size > MAX_ARCHIVE:
             raise ValueError('Archive is not a bounded regular file.')
         archive_sha, size = file_digest(raw, MAX_ARCHIVE)
@@ -127,9 +268,19 @@ def inspect_archive(path, direction, expected_sha256=None):
             root = metadata[0].parent
             if any(not p.is_relative_to(root) for p in (*files, *directories)):
                 raise ValueError('Archive contains members outside its package root.')
+            offsets = sorted(info.header_offset for info in infos)
+            if (len(set(offsets)) != len(offsets) or offsets[0] < 0 or offsets[-1] >= z.start_dir):
+                raise ValueError('Invalid ZIP local member offsets.')
+            end_offsets = dict(zip(offsets, offsets[1:] + [z.start_dir]))
+            # Qualify the exact bytes even when ZipExtFile would stop at the
+            # claimed length (including empty directory entries).
+            for info in infos:
+                if info.is_dir():
+                    exact_member_digest(raw, z, info, end_offsets[info.header_offset])
             meta_info = files[metadata[0]]
             if meta_info.file_size > MAX_METADATA:
                 raise ValueError('Oversized package metadata.')
+            metadata_digest = exact_member_digest(raw, z, meta_info, end_offsets[meta_info.header_offset])
             with z.open(meta_info) as stream:
                 meta = json.loads(stream.read(MAX_METADATA + 1).decode('utf-8'),
                                   object_pairs_hook=unique,
@@ -147,17 +298,15 @@ def inspect_archive(path, direction, expected_sha256=None):
                 raise ValueError('Expected non-empty CTranslate2 weights and tokenizer.')
             entries = []
             for name, info in sorted(relative.items()):
-                with z.open(info) as stream:
-                    digest, count = file_digest(stream, MAX_UNPACKED)
-                if count != info.file_size:
-                    raise ValueError('Archive member length changed or disagrees with metadata.')
+                digest, count = (metadata_digest if info is meta_info else
+                                 exact_member_digest(raw, z, info, end_offsets[info.header_offset]))
                 entries.append(dict(path=name, bytes=count, sha256=digest))
         raw.seek(0)
         after_sha, after_size = file_digest(raw, MAX_ARCHIVE)
         end = os.fstat(raw.fileno())
         if (archive_sha != after_sha or size != after_size or
-                (start.st_dev, start.st_ino, start.st_size, start.st_mtime_ns) !=
-                (end.st_dev, end.st_ino, end.st_size, end.st_mtime_ns)):
+                identity(start) != identity(end) or
+                identity(end) != identity(selected_stat(path))):
             raise ValueError('Archive changed during inspection.')
     notices = [row['path'] for row in entries if any(
         token in PurePosixPath(row['path']).name.casefold()
