@@ -427,6 +427,22 @@ class ProductionRenderTests(unittest.TestCase):
         with self.assertRaisesRegex(EngineUnavailable, 'revoked'):
             self.run_plan(edited)
 
+    def test_completed_output_uses_effective_segment_limit_and_retains_short_cached_lines(self):
+        content = ' '.join(f'word{index}' for index in range(18))
+        script = f'[output sample_rate=8000 stems=false]\nAlice: {content}\nAlice: Unchanged.'
+        plan = parse_script(script)
+        self.engine.segment_limit = lambda voice: 50
+        first = self.run_plan(plan)
+        self.engine.segment_limit = lambda voice: 35
+        second = self.run_plan(plan)
+        self.assertNotEqual(first['run_key'], second['run_key'])
+        self.assertEqual(self.engine.calls.count('Unchanged.'), 1)
+        self.assertTrue(all(piece in self.engine.calls for piece in speech_segments(content, 35)))
+        self.assertIn(content, Path(second['subtitles']).read_text('utf-8'))
+        calls = self.engine.calls.copy()
+        self.assertEqual(self.run_plan(plan)['run_key'], second['run_key'])
+        self.assertEqual(self.engine.calls, calls)
+
     def test_generated_music_companions_survive_complete_render(self):
         plan = parse_script('[output sample_rate=8000 stems=true]\n[music mood=calm tempo=90 seed=7]\nNarrator: Music fixture.\n[pause 0.3]')
         result = self.run_plan(plan)

@@ -25,6 +25,7 @@ from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_
 
 # Version 1 could seal a step before detecting a changed external input.
 PIPELINE_VERSION = 2
+DEFAULT_SPEECH_SEGMENT_LIMIT = 7000
 
 
 SCRIPT_HELP = '''Local audio script format
@@ -511,7 +512,7 @@ def _timestamp(frames, rate, *, srt=False):
     return f'{hours:02}:{minutes:02}:{seconds:02}{"," if srt else "."}{ms:03}'
 
 
-def speech_segments(value, maximum=7000):
+def speech_segments(value, maximum=DEFAULT_SPEECH_SEGMENT_LIMIT):
     """Bound requests at sentence/word boundaries without dropping a character.
 
     Splitting is an execution detail. The source and line-level subtitle retain
@@ -695,7 +696,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         if role.name not in synthesized_roles:
             continue
         limit = speech_segment_limit(engine, role.voice, cancelled=cancelled)
-        if limit is not None and limit < 7000:
+        if limit is not None and limit < DEFAULT_SPEECH_SEGMENT_LIMIT:
             segment_limits[role.name] = limit
         identify = getattr(engine, 'cache_identity', None)
         # Unknown engines cannot reuse prior speech across process invocations.
@@ -738,6 +739,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    effective_limits = {
+        event.role: segment_limits[event.role]
+        for scene in plan.scenes for event in scene.events
+        if isinstance(event, Line) and event.selected_take is None and event.role in segment_limits
+        and len(event.text) > segment_limits[event.role]
+    }
+    if effective_limits:
+        run_settings['speech_segment_limits'] = effective_limits
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
@@ -870,7 +879,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             pause_after = round(pause_after * plan.sample_rate)
                         spoken_parts = []
                         if event.selected_take is None:
-                            pieces = speech_segments(event.text, segment_limits.get(role.name, 7000)) or ('',)
+                            limit = segment_limits.get(role.name, DEFAULT_SPEECH_SEGMENT_LIMIT)
+                            pieces = speech_segments(event.text, limit) or ('',)
                         else:
                             pieces = ()
                             name = event.selected_take

@@ -183,6 +183,48 @@ def test_language_routing_uses_exact_text_and_explicit_voices(tmp_path, monkeypa
                       language_voices=(replace(route, language='en-GB'),))
 
 
+def test_language_route_survives_fragment_retry_and_short_remainder(tmp_path, monkeypatch):
+    from carr_library.reader import language_routing
+
+    first = 'Український голос читає повне речення так.'
+    last = 'The next sentence uses the default voice.'
+    source = f'{first} {last}'
+    ranked = []
+
+    def rank(value):
+        ranked.append(value)
+        return [('uk', -80.), ('ru', -100.)] if value == first else [('en', -80.), ('nl', -100.)]
+
+    monkeypatch.setattr(language_routing, '_ranker', lambda: rank)
+    engine = PcmEngine()
+    monkeypatch.setattr(engine, 'voices', lambda **_: (
+        Voice('fixture:voice', 'Default', ('en',), 'fixture'),
+        Voice('fixture:other', 'Ukrainian', ('uk',), 'fixture')))
+    engine.segment_limit = lambda voice: 38 if voice == 'fixture:other' else None
+    settings = SpeechSettings('fixture:voice', 'en')
+    route = SpeechSettings('fixture:other', 'uk')
+    session = SpeechSession(tmp_path, source, settings, SpeechSelection(0, len(source)),
+                            registry=engine, language_voices=(route,))
+    try:
+        initial = session.render_next()
+        assert initial.language == 'uk' and initial.selection.end < len(first)
+        session.release(completed=False)
+        assert session.render_next().selection == initial.selection
+        session.release(completed=True)
+        tail = session.render_next()
+        assert source[tail.selection.start:tail.selection.end] == 'так.'
+        assert tail.language == 'uk' and engine.calls[-1] == ('так.', asdict(route))
+        session.release(completed=False)
+        assert session.render_next().language == 'uk'
+        session.release(completed=True)
+        assert session.render_next().language == 'en' and engine.calls[-1] == (last, asdict(settings))
+        session.release(completed=True)
+        assert session.render_next() is None
+    finally:
+        session.close()
+    assert ranked == [first, last]
+
+
 def test_stop_without_observed_completion_repeats_utterance_instead_of_skipping(prepared):
     session, engine, broker = prepared
     first = session.render_next()

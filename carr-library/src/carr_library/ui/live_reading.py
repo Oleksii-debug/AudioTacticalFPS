@@ -397,7 +397,8 @@ class LiveReadingDialog:
             return
         wx = self.wx
         dialog = wx.MultiChoiceDialog(self.dialog,
-            'Choose one voice per additional language. Short, uncertain and unassigned excerpts use the default voice.',
+            'Choose one voice per additional language. Short, uncertain and unassigned excerpts use the default voice. '
+            'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.',
             'Automatic language voices', [label for _, _, label in rows])
         dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
                               if (voice, locale) in self.language_voices])
@@ -421,6 +422,22 @@ class LiveReadingDialog:
         budget = AudioBudget(max_output_bytes=int(self.playback_mib.GetValue()) * 1024**2,
             timeout=float(self.playback_timeout.GetValue()))
         return controls, budget
+
+    def _automatic_settings(self, settings):
+        primary = language_base(settings.language)
+        voices = {(voice.id, locale): voice for voice in self.voice_rows if voice.available
+                  for locale in voice.languages}
+        routes = []
+        for voice_id, locale in self.language_voices:
+            if language_base(locale) == primary:
+                continue
+            voice = voices.get((voice_id, locale))
+            if voice is None:
+                raise ValueError('Refresh and choose the automatic voice again for ' + locale + '.')
+            defaults = {control: value for control, value in (('rate', 0), ('pitch', 0), ('volume', 1))
+                        if control not in voice.controls}
+            routes.append(replace(settings, voice=voice_id, language=locale, **defaults))
+        return tuple(routes)
 
     def read(self, event=None, *, play=True):
         if self.future is not None or self.session is not None or self.close_pending:
@@ -447,10 +464,7 @@ class LiveReadingDialog:
 
     def _new_session(self, settings, selected, play):
         controls, budget = self._playback_settings()
-        default_language = language_base(settings.language)
-        language_voices = tuple(replace(settings, voice=voice, language=locale)
-                                for voice, locale in self.language_voices
-                                if language_base(locale) != default_language)
+        language_voices = self._automatic_settings(settings)
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
