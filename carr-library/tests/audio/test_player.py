@@ -34,9 +34,9 @@ def test_pcm_preflight_pause_resume_seek_stop_and_close(tmp_path, monkeypatch, r
     monkeypatch.setattr(player_module, 'os', SimpleNamespace(name='nt'))
     class NativeDouble(PCMPlayer):
         # Facade routing only; the real worker and native ABI have separate tests.
-        def play(self, selected, *, start_seconds=0, end_seconds=None, device_id=None):
+        def play(self, selected, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
             info = wav_info(selected)
-            self._update(state='playing', path=str(selected), total_frames=info.frames,
+            self._update(state='paused' if start_paused else 'playing', path=str(selected), total_frames=info.frames,
                          position_frames=self._frame(start_seconds, info.rate, info.frames),
                          sample_rate=info.rate, channels=info.channels, device_id=device_id)
         def pause(self):
@@ -108,11 +108,11 @@ def native_player(monkeypatch):
     monkeypatch.setattr(player_module, 'os', SimpleNamespace(name='nt'))
     state = {'mode': 'stopped', 'position': 0, 'clock': 0.0, 'plays': []}
     class NativeDouble(PCMPlayer):
-        def play(self, selected, *, start_seconds=0, end_seconds=None, device_id=None):
+        def play(self, selected, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
             info = wav_info(selected)
             state['plays'].append({'path': selected, 'start': start_seconds, 'end': end_seconds, 'device_id': device_id})
-            state.update(mode='playing', position=round(start_seconds * 1000))
-            self._update(state='playing', path=str(selected), total_frames=info.frames,
+            state.update(mode='paused' if start_paused else 'playing', position=round(start_seconds * 1000))
+            self._update(state='paused' if start_paused else 'playing', path=str(selected), total_frames=info.frames,
                          position_frames=round(start_seconds * info.rate), sample_rate=info.rate,
                          channels=info.channels, device_id=device_id)
         def status(self):
