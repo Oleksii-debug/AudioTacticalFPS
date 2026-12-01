@@ -138,3 +138,67 @@ def test_wrong_workspace_never_renders(pending, renderer):
     with pytest.raises(ValueError, match='another library'):
         worker._pending_review(root, 'library-two', RID)
     assert not renderer and source.read_bytes() == data
+
+
+def test_many_review_snapshots_two_independent_libraries(tmp_path, renderer):
+    """Real journal files and 256 PDF originals; no human OCR approval implied."""
+    expected = []
+    for index in range(2):
+        workspace = f'library-{index}'
+        root = tmp_path / f'Бібліотека {index} č'
+        root.mkdir()
+        originals = root / 'originals'
+        originals.mkdir()
+        with closing(sqlite3.connect(root / 'imports.sqlite')) as db:
+            db.executescript('''
+            PRAGMA foreign_keys=ON;
+            CREATE TABLE job(id TEXT PRIMARY KEY, workspace TEXT NOT NULL,
+              edition TEXT NOT NULL, asset TEXT NOT NULL, config TEXT NOT NULL,
+              count INTEGER NOT NULL, expected_active TEXT, state TEXT NOT NULL,
+              error TEXT);
+            CREATE TABLE checkpoint(job TEXT NOT NULL REFERENCES job(id),
+              ordinal INTEGER NOT NULL, payload TEXT NOT NULL, digest TEXT NOT NULL,
+              PRIMARY KEY(job,ordinal));
+            ''')
+            for i in range(128):
+                rid = f'{i + 1:032x}'  # deliberately reused in other private library
+                job = f'{i + 1:064x}'
+                edition = f'edition-{i // 2}'
+                data = pdf(120 + i + 128 * index)
+                digest = sha256(data).hexdigest()
+                path = originals / (digest + '.pdf')
+                path.write_bytes(data)
+                raw = f'Ґрунт, їжак, čerešňa — {index}/{i}'
+                record = dict(status='review_required', physical_index=1,
+                    raw_text=raw, provenance=dict(asset_sha256=digest, method='ocr'))
+                payload = worker.canonical(record)
+                db.execute('INSERT INTO job VALUES(?,?,?,?,?,?,?,?,?)', (job, workspace,
+                    edition, digest, '{}', 1, None, 'quarantined', None))
+                db.execute('INSERT INTO checkpoint VALUES(?,?,?,?)',
+                    (job, 1, payload, sha256(payload.encode('utf-8')).hexdigest()))
+                worker._store(root, rid, dict(version=1, request_id=rid,
+                    data_dir=str(root.resolve()), workspace=workspace, job=job,
+                    metadata={'edition_id': edition}, asset_sha256=digest), create=True)
+                expected.append((root, workspace, rid, path, digest, raw))
+            db.commit()
+            assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+            assert not db.execute('PRAGMA foreign_key_check').fetchall()
+    assert len({row[4] for row in expected}) == 256
+    results = []
+    for root, workspace, rid, path, digest, raw in expected:
+        result = worker._pending_review(root, workspace, rid)
+        assert (result['workspace'], result['asset_sha256'], result['raw_text']) == (workspace, digest, raw)
+        assert result['physical'] == 1
+        assert result['raw_sha256'] == sha256(raw.encode('utf-8')).hexdigest()
+        results.append(result)
+    for result, (root, workspace, rid, path, digest, _) in zip(results, expected):
+        assert worker._pending_review(root, workspace, rid) == result
+        assert sha256(path.read_bytes()).hexdigest() == digest
+        with pytest.raises(ValueError, match='another library'):
+            worker._pending_review(root, 'library-other', rid)
+    assert len(renderer) == 512
+    assert len({result['checksum'] for result in results}) == 256
+    for index in range(2):
+        root = tmp_path / f'Бібліотека {index} č'
+        assert len(list((root / 'import-requests').glob('*.json'))) == 128
+        assert not list(root.rglob('*.tmp'))
