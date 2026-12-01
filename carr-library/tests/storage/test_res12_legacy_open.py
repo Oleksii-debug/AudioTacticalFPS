@@ -82,6 +82,7 @@ def _race_child(root, phase, replacement):
 @pytest.mark.skipif(os.name == 'nt', reason='POSIX descriptor-race regression')
 @pytest.mark.parametrize('phase', ['copy', 'verify', 'manifest'])
 @pytest.mark.parametrize('replacement', ['fifo', 'symlink', 'file', 'hardlink'])
+@pytest.mark.usefixtures('source_child_path')
 def test_replacement_is_rejected_without_hang(tmp_path, phase, replacement):
     result = subprocess.run([sys.executable, __file__, str(tmp_path), phase, replacement],
                             capture_output=True, text=True, timeout=3)
