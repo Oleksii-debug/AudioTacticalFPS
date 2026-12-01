@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 import pytest
 from carr_library.ui.search_model import Hit, SearchModel
-from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
+from carr_library.ui.search_result_notices import edition_display, factual_support_notice, source_verification_notice
 
 
 @pytest.fixture
@@ -123,3 +123,22 @@ def test_search_details_distinguish_integrity_from_factual_support(panel, langua
                               factual_support_notice(language))
     assert h.quote in details and h.citation in details and h.reason in details
     assert details.index(factual_support_notice(language)) < details.index(h.quote)
+    p.details.SetInsertionPoint.assert_called_once_with(0)
+
+
+@pytest.mark.parametrize('language, expected', [('en', 'Unknown edition'), ('uk', 'Невідоме видання')])
+@pytest.mark.parametrize('edition', ['', '  ', None])
+def test_search_details_unknown_edition_keeps_citation_unchanged(panel, language, expected, edition):
+    from dataclasses import replace
+    p, h, clip = panel
+    h = replace(h, edition=edition, verified=True)
+    p.model.replace('library', [h])
+    p.frame = SimpleNamespace(ui_language=language)
+    p._refresh_details()
+    assert 'Edition: ' + expected in p.details.ChangeValue.call_args.args[0]
+    assert h.page in p.details.ChangeValue.call_args.args[0]
+    for field in ('quote', 'citation'):
+        clip.reset_mock()
+        p.copy(field)
+        clip.SetData.assert_called_once_with(getattr(h, field))
+    assert p.model.hit(0).edition == edition

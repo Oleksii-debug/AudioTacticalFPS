@@ -73,14 +73,15 @@ class SearchPanel(wx.Panel):
         try:
             hit = self.selected()
             from carr_library.ui.search_result_notices import (
-                factual_support_notice, source_verification_notice)
+                edition_display, factual_support_notice, source_verification_notice)
             language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
             self.details.ChangeValue(
                 source_verification_notice(hit.verified, language) + '\n' +
                 factual_support_notice(language) + '\n\n' +
-                f'Title: {hit.title}\nAuthor: {hit.author}\nEdition: {hit.edition}\nPage: {hit.page}'
+                f'Title: {hit.title}\nAuthor: {hit.author}\nEdition: {edition_display(hit.edition, language)}\nPage: {hit.page}'
                 f'\nCitation: {hit.citation}\n\nQuotation:\n{hit.quote}' +
                 ('\n\nRetrieval information:\n' + hit.reason if hit.reason else ''))
+            self.details.SetInsertionPoint(0)
         except ValueError:
             self.details.ChangeValue('')
 

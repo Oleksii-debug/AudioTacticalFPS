@@ -22,3 +22,10 @@ def source_verification_notice(verified, language='en'):
         return ('UNVERIFIED EXTRACTION — independent review required. '
                 'Verified quotation copying and saving are unavailable.')
     return 'Source verification status not supplied.'
+
+
+def edition_display(value, language='en'):
+    """Keep actual metadata verbatim; visibly label missing or blank editions."""
+    if isinstance(value, str) and value.strip():
+        return value
+    return 'Невідоме видання' if language == 'uk' else 'Unknown edition'
