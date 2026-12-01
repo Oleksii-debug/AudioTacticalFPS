@@ -19,7 +19,8 @@ from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measuremen
 from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
+from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
@@ -644,7 +645,13 @@ def _verified_output(directory, run_key, cancelled, *, plan):
     if not marker.exists():
         return None
     try:
-        result = _read_json(marker)
+        check_cancelled(cancelled)
+        # A completion receipt binds the entire set, not just independently
+        # valid files. Keep bounded snapshots rather than one open descriptor
+        # per chapter (a plan may contain up to 100,000 chapters).
+        with verified_reader(marker) as stream:
+            snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
+            result = _read_json(marker)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -682,13 +689,27 @@ def _verified_output(directory, run_key, cancelled, *, plan):
             return None
         for record in records:
             path = directory / record['name']
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
-                return None
+            with verified_reader(path) as stream:
+                info = os.fstat(stream.fileno())
+                identity = file_identity(info)
+                native_time = stream_change_time(stream)
+                if (info.st_size != record['size'] or sha256_file(
+                        path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
+                    return None
+                snapshots.append((path, identity, native_time))
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
                 or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
             return None
+        check_cancelled(cancelled)
+        # A previously hashed file or the receipt may have changed while a
+        # later artifact was being inspected. Reopen using the original
+        # identity and compare Windows native change time as well as stat.
+        for path, identity, native_time in snapshots:
+            with verified_reader(path, expected_identity=identity) as stream:
+                if stream_change_time(stream) != native_time:
+                    raise RuntimeError('A completed production artifact changed during verification.')
         return result
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
