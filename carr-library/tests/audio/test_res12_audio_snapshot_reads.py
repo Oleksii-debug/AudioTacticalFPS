@@ -87,7 +87,13 @@ def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
                 yield stream if isinstance(stream, Wrapper) else Wrapper(stream)
         monkeypatch.setattr(jobs, '_open_payload_file', observe_payload)
         assert backup._read_json(path, budget=1024 * 1024) == {'ready': True}
-    assert calls == [len(raw) + 1]
+    if reader == 'json':
+        assert calls == [len(raw) + 1]
+    else:
+        # Immutable metadata reads retain the same exact byte cap while
+        # providing a Stop boundary before the one-byte EOF probe.
+        assert calls == [len(raw), 1]
+        assert sum(calls) == len(raw) + 1
 
 
 def test_metadata_rejects_regular_file_replacement(tmp_path, monkeypatch):

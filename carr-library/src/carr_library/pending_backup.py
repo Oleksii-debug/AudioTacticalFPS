@@ -134,14 +134,17 @@ def _read(path, maximum, *, cancelled=lambda: False):
     return raw
 
 
-def _write(path, raw):
+def _write(path, raw, *, cancelled=lambda: False):
+    _check(cancelled)
     path = local_path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with path.open('xb') as stream:
         stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
-    return {'filename': path.name, 'size_bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+    entry = {'filename': path.name, 'size_bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+    _verify_written(path, entry, cancelled)
+    return entry
 
 
 def _copy(source, target, entry, cancelled):
@@ -181,6 +184,17 @@ def _copy(source, target, entry, cancelled):
     if (_stamp(regular(source)) != _stamp(before) or size != entry['size_bytes']
             or hashed.hexdigest() != entry['sha256']):
         raise ValueError('Pending import backup checksum mismatch.')
+    _verify_written(target, entry, cancelled)
+
+
+def _verify_written(path, expected, cancelled):
+    """Check actual closed stage bytes, not just the input to write()."""
+    _check(cancelled)
+    if regular(path).st_size != expected['size_bytes']:
+        raise ValueError('Written pending import size mismatch.')
+    actual = _entry(path, path.name, cancelled)
+    if (actual['size_bytes'], actual['sha256']) != (expected['size_bytes'], expected['sha256']):
+        raise ValueError('Written pending import checksum mismatch.')
     _check(cancelled)
 
 
@@ -633,21 +647,33 @@ def _inventory(root, *, cancelled=lambda: False):
     return found
 
 
-def _records(root, data_dir, db, names, *, cancelled=lambda: False):
+def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_files=None):
     requests, batches, reviews = {}, {}, {}
     for name in sorted(names):
         _check(cancelled)
         if name == 'imports.sqlite' or name.startswith('originals/'):
             continue
         path = root / name
-        if name.startswith('import-batches/'):
-            value = _decode(_read(path, MAX_BATCH))
+        batch = name.startswith('import-batches/')
+        review = name.startswith('import-requests/reviews/')
+        maximum = MAX_BATCH if batch else MAX_REVIEWS if review else MAX_REQUEST
+        raw = _read(path, maximum, cancelled=cancelled)
+        _check(cancelled)
+        if expected_files is not None:
+            # Parse only the exact manifest-bound bytes. A prior hash pass and
+            # matching path metadata cannot authorize a different second read.
+            expected = expected_files[name]
+            if len(raw) != expected['size_bytes'] or sha256(raw).hexdigest() != expected['sha256']:
+                raise ValueError('Pending import record checksum mismatch during validation.')
+        _check(cancelled)
+        value = _decode(raw)
+        _check(cancelled)
+        if batch:
             _batch(value, path.stem, data_dir, db)
             batches[path.stem] = value
-        elif name.startswith('import-requests/reviews/'):
-            reviews[path.stem] = _decode(_read(path, MAX_REVIEWS))
+        elif review:
+            reviews[path.stem] = value
         else:
-            value = _decode(_read(path, MAX_REQUEST))
             _request(value, path.stem, data_dir, db)
             requests[path.stem] = value
     _check(cancelled)
@@ -868,10 +894,11 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 raw = _read(root / name, maximum, cancelled=cancelled)
                 if _stamp(regular(root / name)) != stamp:
                     raise ValueError('Pending import state changed during backup; retry after pausing imports.')
-                entry = _write(target / name, raw)
+                entry = _write(target / name, raw, cancelled=cancelled)
                 entry['filename'] = name
                 files.append(entry)
-            requests, batches, reviews = _records(target, str(root), catalog, before, cancelled=cancelled)
+            requests, batches, reviews = _records(target, str(root), catalog, before, cancelled=cancelled,
+                                                   expected_files={entry['filename']: entry for entry in files})
             _relations(requests, batches, reviews, jobs, journal)
 
             def retain(expected=None, known=None, source=None, profile=None):
@@ -910,7 +937,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                     _copy(selected, target / 'originals' / name, entry, cancelled)
                     _remember_profile(profiles, incoming.digest, profile)
                 else:
-                    entry = _write(target / 'originals' / name, incoming.data)
+                    entry = _write(target / 'originals' / name, incoming.data, cancelled=cancelled)
                 entry['filename'] = name
                 entry['mime'] = incoming.mime
                 assets[incoming.digest] = entry
@@ -1088,8 +1115,28 @@ def validate_pending(metadata, *, cancelled=lambda: False):
     _check(cancelled)
 
 
-def _component_inventory(source, *, cancelled=lambda: False):
+def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None):
     names, pending, count = {}, [source], 0
+    if restored_paths is not None:
+        # A restored component is embedded in the full library. Traverse only
+        # its three reserved roots, not unrelated catalog or sidecar files.
+        pending = []
+        allowed = ('imports.sqlite', 'import-requests', 'import-batches')
+        present = set()
+        for name in allowed:
+            _check(cancelled)
+            path = source / name
+            if not optional_present(path):
+                continue
+            present.add(name)
+            count += 1
+            if name == 'imports.sqlite':
+                names[name] = _stamp(regular(path))
+            else:
+                regular(path, directory=True)
+                pending.append(path)
+        if present != set(restored_paths):
+            raise ValueError('Restored pending import root inventory mismatch.')
     while pending:
         _check(cancelled)
         directory = pending.pop()
@@ -1115,6 +1162,19 @@ def _component_inventory(source, *, cancelled=lambda: False):
     return names
 
 
+def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+    """Check exact final pending bytes before the enclosing commit marker."""
+    actual = _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths)
+    if set(actual) != {item['filename'] for item in records}:
+        raise ValueError('Published pending import inventory mismatch.')
+    for item in records:
+        _check(cancelled)
+        if _entry(root / item['filename'], item['filename'], cancelled) != item:
+            raise ValueError('Published pending import digest mismatch.')
+    if _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths) != actual:
+        raise ValueError('Published pending import changed during verification.')
+
+
 def _validated_contents(source, catalog_path, metadata, *, journal_path, cancelled):
     """One relational/source validator for restore and read-only verification."""
     limits = pending_capacity(metadata)
@@ -1125,7 +1185,8 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
             jobs = {}
             if 'imports.sqlite' in names:
                 journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
-            requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled)
+            requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled,
+                                                   expected_files={entry['filename']: entry for entry in metadata['files']})
             _relations(requests, batches, reviews, jobs, journal)
             summaries = _scan_manifest(batches)
             if (metadata.get('scan_pages', []) != summaries
@@ -1216,7 +1277,8 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
         shutil.rmtree(verified)
 
 
-def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False):
+def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False,
+                    include_publication_files=False):
     """Restore into a private staging root; return extra assets and root paths.
 
     stage/library.sqlite is already the enclosing verified catalog. Source paths
@@ -1244,6 +1306,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     if _component_inventory(source, cancelled=cancelled) != before:
         raise ValueError('Pending import backup changed during restore.')
 
+    publication_files = []
     for request_id, request in requests.items():
         _check(cancelled)
         binding = bindings['import-requests/' + request_id + '.json', None]
@@ -1255,8 +1318,9 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
         request.pop('publication_candidate', None)
         request.pop('publication_watermark', None)
         _check(cancelled)
-        _write(stage / 'import-requests' / (request_id + '.json'),
-               (canonical(request) + '\n').encode('utf-8'))
+        name = 'import-requests/' + request_id + '.json'
+        receipt = _write(stage / name, (canonical(request) + '\n').encode('utf-8'), cancelled=cancelled)
+        publication_files.append(dict(receipt, filename=name))
     for batch_id, batch in batches.items():
         _check(cancelled)
         batch['data_dir'] = str(new_root)
@@ -1278,12 +1342,14 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
             if row['duplicate_of'] in rebased:
                 row['duplicate_of'] = rebased[row['duplicate_of']]
         _check(cancelled)
-        _write(stage / 'import-batches' / (batch_id + '.json'),
-               (canonical(batch) + '\n').encode('utf-8'))
+        name = 'import-batches/' + batch_id + '.json'
+        receipt = _write(stage / name, (canonical(batch) + '\n').encode('utf-8'), cancelled=cancelled)
+        publication_files.append(dict(receipt, filename=name))
     by_name = {entry['filename']: entry for entry in metadata['files']}
     for name in sorted(before):
         if name == 'imports.sqlite' or name.startswith('import-requests/reviews/'):
             _copy(verified / name, stage / name, by_name[name], cancelled)
+            publication_files.append(by_name[name])
     _check(cancelled)
     (stage / 'originals').mkdir(mode=0o700, exist_ok=True)
     added = []
@@ -1303,5 +1369,8 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     _check(cancelled)
     sync_directory(stage)
     _check(cancelled)
-    return {'assets': added, 'paths': [name for name in ('imports.sqlite', 'import-requests', 'import-batches')
-                                      if (stage / name).exists()]}
+    report = {'assets': added, 'paths': [name for name in ('imports.sqlite', 'import-requests', 'import-batches')
+                                        if (stage / name).exists()]}
+    if include_publication_files:
+        report['publication_files'] = publication_files
+    return report

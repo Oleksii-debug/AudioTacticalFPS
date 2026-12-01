@@ -31,11 +31,15 @@ def _bytes(value):
 
 def _regions(blocks):
     groups, order = {}, []
+    truncated = False
     for word in blocks:
         key = tuple(word['line'][:2])
         if key not in groups:
             if len(groups) >= MAX_REGIONS:
-                return tuple(groups[key] for key in order), True
+                # Later rows may still belong to an admitted paragraph.
+                # Keep its bounded inventory complete; skip only new groups.
+                truncated = True
+                continue
             groups[key] = {'words': [], 'bbox': None, 'source_paragraph': list(key),
                            'word_limit': False}
             order.append(key)
@@ -52,7 +56,7 @@ def _regions(blocks):
             box = group['bbox']
             group['bbox'] = [min(box[0], left), min(box[1], top),
                              max(box[2], right), max(box[3], bottom)]
-    return tuple(groups[key] for key in order), False
+    return tuple(groups[key] for key in order), truncated
 
 
 def language_candidates(image, raw, tsv, config, remaining, recognize):

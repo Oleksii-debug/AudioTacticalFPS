@@ -288,6 +288,7 @@ def test_archive_replacement_during_unpack_rejected(tmp_path):
 
 
 @pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='POSIX FIFO test')
+@pytest.mark.usefixtures('source_child_path')
 def test_fifo_replacement_between_admission_and_open_does_not_hang(tmp_path):
     import subprocess
     import sys

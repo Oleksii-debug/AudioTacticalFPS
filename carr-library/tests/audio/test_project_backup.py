@@ -338,8 +338,8 @@ def test_real_process_crash_after_publication_leaves_one_complete_independent_sn
 import os, sys
 import carr_library.audio.backup as module
 publish = module.publish_noreplace
-def crash_after_move(source, destination):
-    publish(source, destination)
+def crash_after_move(source, destination, **kwargs):
+    publish(source, destination, **kwargs)
     os._exit(43)
 module.publish_noreplace = crash_after_move
 if sys.argv[1] == 'backup':
@@ -423,3 +423,41 @@ def test_snapshot_uses_shared_local_drive_guard_before_reading(project, tmp_path
     with pytest.raises(ValueError, match='Mapped network'):
         backup_project(file, tmp_path / 'never.zip', project_dir=root)
     assert calls == [file.parent] and not (tmp_path / 'never.zip').exists()
+
+
+@pytest.mark.parametrize('strict', [False, True])
+def test_pre_cancelled_input_admission_never_reads_project(project, monkeypatch, strict):
+    from carr_library.audio import backup
+    _, file, root = project
+    monkeypatch.setattr(backup, '_read_json',
+                        lambda *a, **k: pytest.fail('project read after Stop'))
+    with pytest.raises(RenderCancelled):
+        backup.input_assets(file, root, strict=strict, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('route', ['backup', 'restore'])
+def test_stop_at_historical_queue_boundary_retains_audio_contract(project, tmp_path, monkeypatch, route):
+    from carr_library.audio import legacy_playlist_state
+    _, file, root = project
+    original = file.read_bytes()
+    source = tmp_path / 'snapshot.zip'
+    backup_project(file, source, project_dir=root)
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    stopped = False
+    actual = legacy_playlist_state.provenance_assets
+    def observe(*args, **kwargs):
+        nonlocal stopped
+        stopped = True
+        return actual(*args, **kwargs)
+    monkeypatch.setattr(legacy_playlist_state, 'provenance_assets', observe)
+    target = tmp_path / 'cancelled'
+    with pytest.raises(RenderCancelled):
+        if route == 'backup':
+            backup_project(file, target, project_dir=root, cancelled=lambda: stopped)
+        else:
+            restore_project(source, target, cancelled=lambda: stopped)
+    assert stopped and not target.exists()
+    assert file.read_bytes() == original
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
+    assert not list(tmp_path.glob('.audio-restore-*'))
+    assert not list(tmp_path.glob('.audio-snapshot-*'))
