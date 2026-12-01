@@ -1,0 +1,83 @@
+name: Resonance focused source regression (diagnostic only)
+on:
+  push:
+    branches: [resonance/res15-focused-ci-7042d19]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_SOURCE: 7042d19d5eb49cd0e1f4dc32d2a06a933753e07b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify unchanged source and provision test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p source-ci-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_SOURCE:carr-library")"
+          git rev-parse HEAD > source-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > source-ci-results/product-tree.txt
+          python --version | tee source-ci-results/python.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('source-ci-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r source-ci-results/requirements.txt 2>&1 | tee source-ci-results/dependency-install.txt
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee source-ci-results/ffmpeg.txt
+      - name: Execute reviewed exact-source regression and route suites
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/packaging/test_ci_check.py \
+            tests/storage/test_res12_legacy_open.py \
+            tests/storage/test_incremental_backup.py \
+            tests/reader/test_reading_desk.py \
+            tests/reader/test_res02_reading_state_cancel.py \
+            tests/audio/test_res04_consolidation_settlement.py \
+            tests/audio/test_res04_pcm_partitions.py \
+            tests/audio/test_res04_silent_sidechain_master_matrix.py \
+            tests/audio/test_res03_subtitle_timing.py \
+            tests/e2e/test_academic_workflow.py \
+            tests/e2e/test_academic_workflows.py \
+            tests/e2e/test_research_workflows.py \
+            tests/e2e/test_audio_cli.py \
+            tests/audio/test_production.py \
+            2>&1 | tee source-ci-results/focused.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-focused-source-7042d19
+          path: carr-library/source-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
