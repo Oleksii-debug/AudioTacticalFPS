@@ -59,8 +59,9 @@ def archive_name(info):
            or part.split('.', 1)[0].rstrip(' ').upper() in WINDOWS_DEVICES
            for part in parts):
         raise ValueError('Unsafe Windows archive member name.')
-    if info.is_dir() and info.file_size:
-        raise ValueError('Archive directory contains unaccounted payload.')
+    if info.is_dir() and (info.file_size or info.CRC or
+                          (info.compress_type == zipfile.ZIP_STORED and info.compress_size)):
+        raise ValueError('Archive directory contains unaccounted payload or invalid CRC.')
     mode = stat.S_IFMT(info.external_attr >> 16)
     if mode not in (0, stat.S_IFREG, stat.S_IFDIR):
         raise ValueError('Non-regular archive member.')
@@ -69,6 +70,25 @@ def archive_name(info):
     if info.flag_bits & 1:
         raise ValueError('Encrypted archive member.')
     return PurePosixPath(*parts)
+
+
+def selected_stat(path):
+    """Reject visible link/reparse aliases; bind the selected regular file."""
+    for component in (path, *path.parents):
+        current = component.lstat()
+        if (stat.S_ISLNK(current.st_mode) or
+                getattr(current, 'st_file_attributes', 0) & 0x400):
+            raise ValueError('Linked or reparse archive paths are not accepted.')
+        if component == path:
+            selected = current
+    if not stat.S_ISREG(selected.st_mode):
+        raise ValueError('Supply a local regular archive file.')
+    return selected
+
+
+def identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+            info.st_mtime_ns, info.st_ctime_ns)
 
 
 def inspect_archive(path, direction, expected_sha256=None):
@@ -82,11 +102,14 @@ def inspect_archive(path, direction, expected_sha256=None):
     # The operating system still determines whether a mapped volume is local.
     if os.fspath(path).startswith(('\\\\', '//')):
         raise ValueError('Stage the archive on a local disk; UNC/network paths are not accepted.')
-    path = Path(path)
-    if path.is_symlink() or not path.is_file():
-        raise ValueError('Supply a local regular archive file.')
-    with path.open('rb') as raw:
+    path = Path(path).absolute()
+    selected = selected_stat(path)
+    # Where supported, avoid following a replaced leaf or blocking on a FIFO.
+    flags = getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as raw:
         start = os.fstat(raw.fileno())
+        if identity(start) != identity(selected):
+            raise ValueError('Archive identity changed before inspection.')
         if not stat.S_ISREG(start.st_mode) or start.st_size > MAX_ARCHIVE:
             raise ValueError('Archive is not a bounded regular file.')
         archive_sha, size = file_digest(raw, MAX_ARCHIVE)
@@ -116,6 +139,10 @@ def inspect_archive(path, direction, expected_sha256=None):
                     if previous != str(prefix):
                         raise ValueError('Case-colliding archive hierarchy.')
                 if info.is_dir():
+                    # Even empty directories need a valid local header and CRC.
+                    with z.open(info) as stream:
+                        if stream.read(1):
+                            raise ValueError('Archive directory contains unaccounted payload.')
                     directories.add(name)
                 else:
                     files[name] = info
@@ -156,8 +183,8 @@ def inspect_archive(path, direction, expected_sha256=None):
         after_sha, after_size = file_digest(raw, MAX_ARCHIVE)
         end = os.fstat(raw.fileno())
         if (archive_sha != after_sha or size != after_size or
-                (start.st_dev, start.st_ino, start.st_size, start.st_mtime_ns) !=
-                (end.st_dev, end.st_ino, end.st_size, end.st_mtime_ns)):
+                identity(start) != identity(end) or
+                identity(end) != identity(selected_stat(path))):
             raise ValueError('Archive changed during inspection.')
     notices = [row['path'] for row in entries if any(
         token in PurePosixPath(row['path']).name.casefold()
