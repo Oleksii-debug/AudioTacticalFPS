@@ -34,6 +34,8 @@ import uuid
 
 MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
+# Local chat proposals are text, not binary audio. Bound them before JSON decoding.
+MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
@@ -974,6 +976,14 @@ class BudgetLedger:
                 raise ProviderError('Only an uncertain operation can be reconciled without charge.')
 
 
+def _response_budget(profile, route):
+    if profile.provider in GOOGLE_TRANSLATION_PROVIDERS or profile.provider == LOCAL_TRANSLATION_PROVIDER:
+        return MAX_TRANSLATION_RESPONSE
+    if profile.local and profile.provider == 'openai-compatible' and route == '/chat/completions':
+        return MAX_LOCAL_LLM_RESPONSE
+    return MAX_RESPONSE
+
+
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
     def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
@@ -1007,7 +1017,7 @@ class DirectTransport:
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
         elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):
             raise ProviderError('Invalid adapter route.')
-        maximum = MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE
+        maximum = _response_budget(profile, route)
         host = parts.hostname
         deadline = monotonic() + 120
         sent = False
@@ -1231,7 +1241,7 @@ class ProviderGateway:
                 output = self.transport.get(profile, route, headers, **transport_options)
             else:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
-            if not isinstance(output, bytes) or not 0 < len(output) <= MAX_RESPONSE:
+            if not isinstance(output, bytes) or not 0 < len(output) <= _response_budget(profile, route):
                 raise ProviderError('Invalid or oversized provider result.')
             if isinstance(request, GoogleTranslationRequest):
                 decode_translation_response(request, output, secret=secret, profile=profile)
