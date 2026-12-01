@@ -181,7 +181,10 @@ def test_endpoint_rounding_and_overlap():
 def test_synthetic_pipeline_roundtrip(fixture, monkeypatch):
     def infer(config, pcm, cache, cancelled):
         assert pcm == fixture.pcm and cache.parent.is_dir()
-        assert config['pipeline']['params']['embedding']['checkpoint'] == str(fixture.pack)
+        snapshot = Path(config['pipeline']['params']['embedding']['checkpoint'])
+        assert snapshot != fixture.pack
+        assert all((snapshot / name).read_bytes() == (fixture.pack / name).read_bytes()
+                   for name in runner.ASSETS)
         return annotation([(0, .8, 'A'), (.5, 1, 'B')]), {'synthetic': True}
     monkeypatch.setattr(runner, '_infer', infer)
     report = run(fixture, trust_reviewed_checkpoints=True)
