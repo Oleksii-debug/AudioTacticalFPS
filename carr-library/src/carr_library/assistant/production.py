@@ -236,6 +236,31 @@ class LocalProduction:
         _cancelled(cancelled)
         return plan, defaults
 
+    def _review_music_profiles(self, plan, cancelled):
+        # Only the shared renderer uses this application's saved profile store.
+        # A detached editable plan and explicitly injected renderer retain their
+        # existing authority boundaries. Do not initialize music for other plans.
+        if not self._default_renderer:
+            return
+        store = None
+        seen = set()
+        for scene in plan.scenes:
+            _cancelled(cancelled)
+            cue = getattr(scene, 'music', None)
+            if cue is None or cue.model_manifest is None:
+                continue
+            key = (cue.model_manifest, cue.engine)
+            if key in seen:
+                continue
+            if store is None:
+                from ..runtime_settings import EngineProfileStore
+                store = EngineProfileStore(self.private_root)
+            _cancelled(cancelled)
+            store.music_manifest(*key, cancelled=cancelled)
+            _cancelled(cancelled)
+            seen.add(key)
+        _cancelled(cancelled)
+
     def review_audio_choices(self, arguments, *, max_bytes, render, cancelled=None):
         """Freeze a chosen text default before review; never synthesize here."""
         cancelled = self.cancelled if cancelled is None else cancelled
@@ -269,6 +294,7 @@ class LocalProduction:
             # the existing UI picker can bind the voice and review again.
             unselected = 'script' not in args and not args.get('voice_ids')
             _require_concrete_render_voices(plan, cancelled, allow_unselected=unselected)
+            self._review_music_profiles(plan, cancelled)
             identities = tuple(voice for voice in _synthesis_voice_ids(plan)
                                if not (unselected and voice == 'sapi5:default'))
             if identities:
@@ -293,6 +319,7 @@ class LocalProduction:
         plan = self.plan(arguments, max_bytes=max_bytes, cancelled=cancelled)
         _require_studio_assets(plan, cancelled)
         _require_concrete_render_voices(plan, cancelled)
+        self._review_music_profiles(plan, cancelled)
         # Submission is an independent authority boundary: a reviewed voice
         # may disappear or lose a language/control before the job is saved.
         # Use the same fresh registry admission as dispatch, without invoking
