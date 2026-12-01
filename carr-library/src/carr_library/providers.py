@@ -132,21 +132,49 @@ def _plain(path, *, directory=False):
 
 
 def _atomic_json(path, value):
-    path = _plain(path)
-    _plain(path.parent, directory=True)
-    raw = _json(value)
-    if len(raw) > MAX_REQUEST:
-        raise ProviderError('Connection settings exceed their resource budget.')
-    fd, name = tempfile.mkstemp(prefix='.connections-', dir=path.parent)
+    from .security._files import _identity, component, directory, file_info, read_bytes
+    path = Path(path)
     try:
-        with os.fdopen(fd, 'wb') as out:
-            out.write(raw)
-            out.flush()
-            os.fsync(out.fileno())
-        os.replace(name, path)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
+        path = directory(path.parent) / component(path.name)
+
+        def destination_identity():
+            try:
+                return _identity(file_info(path))
+            except FileNotFoundError:
+                return None
+
+        previous = destination_identity()
+        raw = _json(value)
+        if len(raw) > MAX_REQUEST:
+            raise ProviderError('Connection settings exceed their resource budget.')
+        fd, name = tempfile.mkstemp(prefix='.connections-', dir=path.parent)
+        published = False
+        try:
+            with os.fdopen(fd, 'wb') as out:
+                out.write(raw)
+                out.flush()
+                os.fsync(out.fileno())
+                staged = _identity(os.fstat(out.fileno()))
+            if read_bytes(name, MAX_REQUEST) != raw or _identity(file_info(name)) != staged:
+                raise ProviderError('Staged connection settings changed before publication.')
+            if destination_identity() != previous:
+                raise ProviderError('Connection settings changed before publication.')
+            if _identity(file_info(name)) != staged:
+                raise ProviderError('Staged connection settings changed before publication.')
+            os.replace(name, path)
+            # Never report a failure after successful replacement: the caller
+            # would otherwise discard the credential referenced by the new file.
+            published = True
+        finally:
+            if not published:
+                try:
+                    os.unlink(name)
+                except FileNotFoundError:
+                    pass
+    except ProviderError:
+        raise
+    except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+        raise ProviderError('Connection settings could not be saved securely.') from None
 
 
 @dataclass(frozen=True)
