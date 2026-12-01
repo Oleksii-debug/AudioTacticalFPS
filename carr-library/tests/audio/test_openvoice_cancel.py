@@ -1,13 +1,20 @@
 """Named OpenVoice review must preserve the caller's cancellation callback."""
 from hashlib import sha256
+from struct import pack
 from types import SimpleNamespace
 from zipfile import ZipFile
 
-import numpy as np
 import pytest
 from carr_library.audio import kx47_named_voice as named
 from carr_library.audio.model_manifest import LocalModelManifest
 from carr_library.runtime_settings import EngineProfileStore
+
+
+def _npy(descr, shape, payload):
+    # NPY v1.0: the header ends in a newline and the full prefix is 64-byte aligned.
+    header = repr(dict(descr=descr, fortran_order=False, shape=shape)).encode('ascii')
+    header += b' ' * (-(10 + len(header) + 1) % 64) + b'\n'
+    return b'\x93NUMPY\x01\x00' + pack('<H', len(header)) + header + payload
 
 
 @pytest.fixture
@@ -17,7 +24,9 @@ def registered(tmp_path):
     toolkit = tmp_path / 'toolkit'
     toolkit.mkdir()
     embedding = root / 'profile.npz'
-    np.savez(embedding, version=np.array(1), speaker=np.ones((1, 256, 1), dtype=np.float32))
+    with ZipFile(embedding, 'w') as archive:
+        archive.writestr('version.npy', _npy('<i4', (), pack('<i', 1)))
+        archive.writestr('speaker.npy', _npy('<f4', (1, 256, 1), pack('<256f', *([1.0] * 256))))
     checksum = sha256(embedding.read_bytes()).hexdigest()
     settings = {'toolkit_root': str(toolkit), 'owner_authorized': True,
                 'carriers': {'uk': {'voice': 'base:uk', 'sha256': 'a' * 64},
