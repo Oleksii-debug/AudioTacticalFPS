@@ -139,7 +139,7 @@ jobs:
                 if ($result.schema -ne 'carr-retrieval-threshold-diagnostic/1' -or $result.production_change -ne $false -or $result.calibration.Count -ne 9 -or $result.selection_scope -ne 'CALIBRATION_ONLY') { throw 'Invalid diagnostic receipt' }
                 Write-Host ('Diagnostic threshold: ' + $result.selected_threshold + '; held-out recall/MRR retained: ' + $result.holdout.retains_quality)
               }
-              $prominence = & $env:CARR_SOURCE_PYTHON -B scripts/diagnose_prominence.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --comparison tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5
+              $prominence = & $env:CARR_SOURCE_PYTHON -B scripts/diagnose_prominence.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --comparison tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json --fresh tests/search/fixtures/res11_prominence_fresh_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5
               if ($LASTEXITCODE -ne 0) {
                 $failures += 'prominence diagnostic'
               } else {
@@ -147,6 +147,8 @@ jobs:
                 $p = Get-Content -Raw res11-source-results/prominence-diagnostic.json | ConvertFrom-Json
                 if ($p.schema -ne 'carr-retrieval-prominence-diagnostic/1' -or $p.production_change -ne $false -or $p.calibration.Count -ne 6 -or $p.comparison_independence -ne 'PREVIOUSLY_OBSERVED') { throw 'Invalid prominence receipt' }
                 Write-Host ('Diagnostic prominence: ' + $p.selected_prominence + '; comparison recall/MRR retained: ' + $p.comparison.retains_quality)
+                if ($p.fresh.fixture_sha256 -ne '79eb12eb5586b17f1f57169609e74a2a35685afbad578073ece15996b33cb400' -or $p.fresh.frozen_prominence -ne 0.25 -or $p.fresh.selection_scope -ne 'NOT_USED_FOR_SELECTION') { throw 'Invalid frozen fresh comparison receipt' }
+                Write-Host ('Frozen fresh comparison: retained=' + $p.fresh.retains_quality + '; negative rate change=' + $p.fresh.negative_false_positive_rate_change)
               }
             } else {
               @{status='NOT_RUN'; reason='Approved model acquisition failed or was unavailable'} | ConvertTo-Json | Set-Content res11-source-results/semantic-status.json
