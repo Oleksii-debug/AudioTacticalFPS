@@ -120,5 +120,7 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
                 if actual != info.file_size:
                     raise ValueError('archive size mismatch')
             return mime
+    except (InterruptedError, TimeoutError):
+        raise
     except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, EOFError, zlib.error) as exc:
         raise ValueError('invalid or corrupt document archive') from exc
