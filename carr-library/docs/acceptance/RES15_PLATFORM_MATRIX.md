@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `2932e8a1918d93f886face2a19e2c8e413910654`. Попередній source SHA: `d0e9812c033e7b7681c0b5aaa452977906e31c5b`. Попередня композиція 171 компонентного PR збережена як історія; нова базова реалізація OmniVoice і #402 узгоджені в попередньому циклі. У цьому циклі додано #365, #404, #405, #406, #410, #412, #413. Старий несумісний протокол #239 замінено. Усі історичні результати прив'язані до власних SHA; поточні докази наведено нижче. Джерело вимог —
+Поточний складений source SHA: `6163d3b941d9d5822dc3df0bcdcd6bd76feb3f5f`. Попередній source SHA: `d0e9812c033e7b7681c0b5aaa452977906e31c5b`. Попередня композиція 171 компонентного PR збережена як історія; нова базова реалізація OmniVoice і #402 узгоджені в попередньому циклі. У цьому циклі додано #365, #404, #405, #406, #410, #412, #413. Старий несумісний протокол #239 замінено. Усі історичні результати прив'язані до власних SHA; поточні докази наведено нижче. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,7 +10,31 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
-## Поточний цикл — вхідна цілісність, DSP, кваліфікаційні матеріали і пошук
+## Поточний цикл — цілісність експорту, межі Unicode, дослідницькі дані, відновлення
+
+База `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній кандидат `b758bc0cdb1b91aefc754fbd7feb2ded70eded09`; source SHA `6163d3b941d9d5822dc3df0bcdcd6bd76feb3f5f`; окрема гілка `resonance/res15-review-export-72e6a5c`. Для всіх 18 вимог це поточний контекст; попередні докази залишаються історичними. 9 композицій і 3 відтворені тестові контури (12 одиниць). GitHub compare: 8 source-комітів ahead, 0 behind, 21 змінений шлях, усі під carr-library, нуль видалень.
+
+| PR | Source checkpoint | Спосіб композиції |
+|---|---|---|
+| #445, #452 | 47eca8f5e626080d4885c32b2f243ee82e089b19 | 5 точних blobs, prior blobs збігаються з базою або шлях відсутній; bounds SQLite і read-only Argos archive evidence |
+| #444 | 57b32bf9e8bd093a13d276ae0a809787c35e6ca0 | 5 hunks; звужено лише незмінений контекст одного hunk через різний docstring, збережено попередню повторну перевірку хешів і JSON |
+| #439 | 5387d988e468ee07650fc8ad7e19048acb387ade | 3 точні hunks у kx47_omnivoice, без втрати попередньої перевірки рушія |
+| #440 | 1f6aaa2278748525735ee5b8e97c662f2b6a5540 | 10 точних hunks, pending import bytes/cancel, 2 точні test blobs |
+| #438 | 869de969df29cdeb6de1c255e3ad219334fd3407 | ручне узгодження UTF-8 byte budget і попереднього Windows device prefix; 4 додаткових регресійних випадки |
+| #450 | 8145544d1281379acd8b42e172debbbb6f946e54 | 3+2 точні hunks, історична назва підтверджується саме квитанцією |
+| #437 | 79e760650e1646b069c1ad6a00d20d3b382e4345 | 3 точні hunks, reader cancellation і rejected PCM cleanup |
+| #443 | 6163d3b941d9d5822dc3df0bcdcd6bd76feb3f5f | 1 точний hunk, provider ledger inventory; збережено попередні перевірки перекладача |
+
+Для автоматичних hunk-композицій перевірено відтворення donor source на базі та унікальність контекстів. Всі donor test counts залишаються історичними, їх не зараховано як свіжі.
+
+**Свіжий локальний доказ (Linux, синтетичні матеріали):**
+- `python -m pytest -q test_fragments.py`: 36 passed (6 звірень ідентичності фрагментів, 11 файлових inventory сценаріїв, 19 SQLite admission/tag сценаріїв). Точні _verify_stage_inventory, _admit_topics, _matrix_tags, _name, relative_path, file_identity; FNV-1a ідентичності перевірені. Справжні filesystem/SQLite, але спрощена тестова схема і контрольовані dependencies jobs/path. Не повний application export або search.
+- `BOOK_BEFORE=1 python -m pytest -q book/test_book.py`: 13 failed, 17 passed. `python -m pytest -q book/test_book.py`: 30 passed. Точний output_name до/після (FNV-1a 062b58ff/ccafca6a), точний paths.py (68099a84), справжнє mkdir/write/read, multilingual filename byte limits, unchanged historical short names, distinct job suffixes, 4 Windows reserved-device cases. Збережено попередню prefix validation. Це не Windows native execution або повний book export. After blob 656ac39e2f73663231ac63dac90f63a3a8696c19; test blob 370b204416c3ec7096ce57cd78fff87570d7be4b.
+- Загалом 66 PASS, із них 6 перевірок ідентичності фрагментів; 60 поведінкових випадків. 13 before failures відтворено й усунуто в book name. Локальні команди/докази: /mnt/data/res15-review-export/reproduce.sh, tests.log, book/before.log, book/after.log, source-verification.txt, manifest.json. #452 Argos archive script складено, але фактичні архіви/моделі НЕ перевірені цим циклом.
+- Свіжий HEAD наприкінці source-композиції: та сама база. CI source SHA: 0 PR-triggered workflow runs observed. Пряме клонування GitHub знову не виконалося (DNS). Повний pytest, обидва наскрізні маршрути, реальний локальний інференс, слухова оцінка, 135 мов, Windows/UIA/MSAA/NVDA, підпис і відкат NOT_RUN. Усі 18 фінальних напрямів OPEN. Інтерфейс, TTS, клонування, вимова, OCR, ASR, переклад, пошук залишаються окремими доказовими полями.
+- Серед непогоджених PR: #420/#421/#428/#433/#436/#441/#442/#446/#448/#449/#451/#453; перелік не вичерпний, інші воркери продовжують роботу. Не переносити їхні тести й не закривати PR до незалежного приймання.
+
+## Історичний цикл — вхідна цілісність, DSP, кваліфікаційні матеріали і пошук
 
 База `72e6a5c066e3ed791d8d97134aefd65510379d12`; початковий кандидат `49e517e85a378e7aac2ed8904ce2efd6511c3667`; source SHA `2932e8a1918d93f886face2a19e2c8e413910654`; окрема гілка `resonance/res15-qualification-convergence-72e6a5c`. Для всіх рядків 1–18 цей base/source SHA є поточним контекстом, а раніше наведені докази залишаються історичними. 18 компонентних композицій, 2 свіжі відтворені тестові контури (20 одиниць), 17 source-комітів; порівняння GitHub від попереднього кандидата: ahead 17, behind 0, 47 шляхів, усі під carr-library, нуль видалень. Не дорівнює завершенню функціонального приймання.
 
