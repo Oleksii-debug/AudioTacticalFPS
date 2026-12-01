@@ -14,6 +14,8 @@ class Hit:
     page: str  # already formatted by citation service, never inferred by UI
     quote: str
     citation: str
+    verified: bool | None = None
+    reason: str = ''
 
 
 class SearchModel(GridModel):

@@ -366,6 +366,41 @@ def copy_wheel_notices(notices_root, selected, staged):
             json.dumps(included, indent=2) + "\n", encoding="utf-8")
 
 
+def publish_bundle(stage, output):
+    """Reuse the source-tree exclusive rename without importing app startup."""
+    source = Path(__file__).resolve().parents[1] / "src/carr_library/file_publication.py"
+    spec = importlib.util.spec_from_file_location("carr_bundle_publication", source)
+    publication = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(publication)
+    publication.publish_directory_no_replace(stage, output)
+
+
+def admitted_staged_inventory(staged, inventory, install_bytes, *, omit_manifest=False):
+    """Seal regular staged files and retain the original wheel/lock authority."""
+    files = {}
+    for path in sorted(staged.rglob("*")):
+        info = path.lstat()
+        if (path.is_symlink()
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError("unexpected link in staged bundle")
+        if stat.S_ISDIR(info.st_mode):
+            continue
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("unexpected non-private file in staged bundle")
+        relative = path.relative_to(staged).as_posix()
+        if omit_manifest and relative == "bundle-manifest.json":
+            continue
+        files[relative] = sha256(path)
+    expected_wheels = {f"wheelhouse/{name}": digest for name, digest in inventory.items()}
+    if ({path.name for path in (staged / "wheelhouse").iterdir()} != set(inventory)
+            or {name: digest for name, digest in files.items() if name.startswith("wheelhouse/")}
+            != expected_wheels):
+        raise ValueError("staged wheel inventory differs from admission")
+    if files.get("install.lock") != hashlib.sha256(install_bytes).hexdigest():
+        raise ValueError("staged install lock differs from admission")
+    return files
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -402,13 +437,13 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         regular(path)
         if path.suffix != ".whl":
             raise ValueError("wheelhouse must contain wheels only")
-        name, version, metadata = wheel_metadata(path)
+        name, version, _build, _tags = parse_wheel_filename(path.name)
         digest = sha256(path)
         if name not in pins or str(version) != pins[name][0] or digest not in pins[name][1]:
             raise ValueError(f"wheel not admitted by dependency lock: {path.name}")
         if name in selected:
             raise ValueError("more than one wheel for a dependency")
-        selected[name] = (path, version, metadata)
+        selected[name] = (path, version, None)
         inventory[path.name] = digest
     if set(selected) != set(pins):
         raise ValueError("incomplete wheelhouse")
@@ -416,15 +451,12 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         selected["spylls"] = (spelling["wheel"], spelling["version"], spelling["metadata"])
         inventory[SPELLCHECK_NAME] = SPELLCHECK_SHA256
     regular(wheel)
-    name, version, metadata = wheel_metadata(wheel)
+    name, version, _build, _tags = parse_wheel_filename(wheel.name)
     if name != "universal-research-library" or name in selected:
         raise ValueError("expected the application wheel")
-    with ZipFile(wheel) as archive:
-        if "carr_library/__main__.py" not in archive.namelist():
-            raise ValueError("application wheel has no production entrypoint")
     source_evidence = (verify_application_source(wheel, source_commit)
                        if source_commit is not None else None)
-    selected[name] = (wheel, version, metadata)
+    selected[name] = (wheel, version, None)
     # Retain the digest of the exact bytes inspected by the source verifier.
     # A concurrent build can replace this fixed-name wheel before copying it;
     # the existing copy-time comparison must reject that replacement.
@@ -432,7 +464,11 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                             if source_evidence is not None else sha256(wheel))
     if python_archive is not None:
         python_archive = regular(Path(python_archive))
-        runtime = json.loads((HERE / "windows-python.json").read_text(encoding="utf-8"))
+        with regular(HERE / "windows-python.json").open("rb") as stream:
+            runtime_bytes = stream.read(1024 * 1024 + 1)
+        if len(runtime_bytes) > 1024 * 1024:
+            raise ValueError("Python runtime provenance exceeds its build budget")
+        runtime = json.loads(runtime_bytes.decode("utf-8"))
         if sha256(python_archive) != runtime["download"]["sha256"]:
             raise ValueError("Python runtime archive checksum mismatch")
     if (model_dir is None) != (model_manifest is None):
@@ -485,38 +521,53 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         if len(audio_manifest_bytes) > 1024 * 1024:
             raise ValueError("audio runtime manifest exceeds its build budget")
 
-    # Validate active Windows requirements from every wheel. Pip performs the
-    # actual offline resolution again at install time; this is a build preflight.
-    environment = default_environment()
-    environment.update(os_name="nt", sys_platform="win32", platform_system="Windows",
-                       platform_machine="AMD64", python_version="3.11",
-                       python_full_version="3.11.0", implementation_name="cpython",
-                       platform_python_implementation="CPython", extra="")
-    for _path, _version, metadata in selected.values():
-        for raw in metadata.get_all("Requires-Dist", []):
-            req = Requirement(raw)
-            if req.marker and not req.marker.evaluate(environment):
-                continue
-            dependency = selected.get(canonicalize_name(req.name))
-            if req.url or dependency is None or dependency[1] not in req.specifier:
-                raise ValueError(f"unsatisfied Windows dependency: {req}")
-
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:
-        staged = Path(scratch)
+        staged = Path(scratch) / "bundle"
+        staged.mkdir()
         staged_wheels = staged / "wheelhouse"
         staged_wheels.mkdir()
         install = []
+        staged_selected = {}
         for name, (source, version, _metadata) in sorted(selected.items()):
             destination = staged_wheels / source.name
-            shutil.copyfile(source, destination)
+            shutil.copyfile(regular(source), destination)
             if sha256(destination) != inventory[source.name]:
                 raise ValueError("wheel changed during bundle assembly")
+            staged_name, staged_version, metadata = wheel_metadata(destination)
+            if (staged_name, staged_version) != (name, version):
+                raise ValueError("staged wheel identity differs from admission")
+            staged_selected[name] = (destination, version, metadata)
+            if name == "universal-research-library":
+                with ZipFile(destination) as archive:
+                    if "carr_library/__main__.py" not in archive.namelist():
+                        raise ValueError("application wheel has no production entrypoint")
             install.append(f"{name}=={version} --hash=sha256:{inventory[source.name]}")
-        (staged / "install.lock").write_text("\n".join(install) + "\n", encoding="utf-8")
+        # Validate active Windows requirements from every wheel. Pip performs the
+        # actual offline resolution again at install time; this is a build preflight.
+        environment = default_environment()
+        environment.update(os_name="nt", sys_platform="win32", platform_system="Windows",
+                           platform_machine="AMD64", python_version="3.11",
+                           python_full_version="3.11.0", implementation_name="cpython",
+                           platform_python_implementation="CPython", extra="")
+        for _path, _version, metadata in staged_selected.values():
+            for raw in metadata.get_all("Requires-Dist", []):
+                req = Requirement(raw)
+                if req.marker and not req.marker.evaluate(environment):
+                    continue
+                dependency = staged_selected.get(canonicalize_name(req.name))
+                if req.url or dependency is None or dependency[1] not in req.specifier:
+                    raise ValueError(f"unsatisfied Windows dependency: {req}")
+
+        install_bytes = ("\n".join(install) + "\n").encode("utf-8")
+        (staged / "install.lock").write_bytes(install_bytes)
         if python_archive is not None:
             unpacked = staged / "_python"
-            with tarfile.open(python_archive, "r:gz") as archive:
+            runtime_input = staged / "_python-input.tar.gz"
+            shutil.copyfile(regular(python_archive), runtime_input)
+            if sha256(runtime_input) != runtime["download"]["sha256"]:
+                raise ValueError("Python runtime archive changed during bundle assembly")
+            with tarfile.open(runtime_input, "r:gz") as archive:
                 members = archive.getmembers()
                 if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:
                     raise ValueError("Python runtime archive exceeds the build limit")
@@ -528,7 +579,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                 archive.extractall(unpacked, filter="data")
             shutil.move(str(unpacked / "python"), staged / "runtime")
             unpacked.rmdir()
-            shutil.copyfile(HERE / "windows-python.json", staged / "python-provenance.json")
+            runtime_input.unlink()
+            (staged / "python-provenance.json").write_bytes(runtime_bytes)
             shutil.copytree(HERE / "runtime-notices", staged / "notices" / "python")
         if launcher_snapshot is not None:
             (staged / "ResearchLibrary.exe").write_bytes(launcher_snapshot[0])
@@ -595,8 +647,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        files = {p.relative_to(staged).as_posix(): sha256(p)
-                 for p in sorted(staged.rglob("*")) if p.is_file()}
+        files = admitted_staged_inventory(staged, inventory, install_bytes)
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -606,14 +657,18 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         if source_commit is not None:
             manifest["source_commit"] = source_commit
             manifest["source_tree"] = source_evidence["source_tree"]
-        (staged / "bundle-manifest.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        # Reserve a fresh destination; never overwrite an existing installation.
-        output.mkdir(exist_ok=False)
-        for item in staged.iterdir():
-            shutil.move(str(item), output / item.name)
+        manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        manifest_path = staged / "bundle-manifest.json"
+        manifest_path.write_bytes(manifest_bytes)
+        manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+        if admitted_staged_inventory(staged, inventory, install_bytes, omit_manifest=True) != files:
+            raise ValueError("staged bundle changed after manifest preparation")
+        if sha256(regular(manifest_path)) != manifest_sha256:
+            raise ValueError("staged manifest differs from prepared bytes")
+        # Commit the whole verified directory at once, never replace an existing target.
+        publish_bundle(staged, output)
     return {"target": TARGET, "wheels": len(selected), "output": str(output),
-            "manifest_sha256": sha256(output / "bundle-manifest.json")}
+            "manifest_sha256": manifest_sha256}
 
 
 def main():
