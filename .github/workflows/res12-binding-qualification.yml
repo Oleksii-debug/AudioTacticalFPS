@@ -1,16 +1,15 @@
-name: RES12 manifest binding qualification
+name: RES12 manifest binding and convergence qualification
 on:
   push:
     branches: [resonance/res12-binding-ci-cd79a68]
 permissions:
   contents: read
 jobs:
-  qualify:
+  direct:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        variant: [baseline, candidate]
     runs-on: ${{ matrix.os }}
     env:
       PYTHONUTF8: '1'
@@ -19,37 +18,63 @@ jobs:
         with:
           ref: 5e0ecdf5b271a12b304c8df15166952578a32052
           persist-credentials: false
-          path: candidate
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: matrix.variant == 'baseline'
-        with:
-          ref: 8f3c1089abfd9f6d036e7a15c34f3282afa884ec
-          persist-credentials: false
-          path: baseline
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
       - name: Verify source and install declared dependencies
-        working-directory: ${{ matrix.variant }}/carr-library
+        working-directory: carr-library
         shell: bash
         run: |
           git rev-parse HEAD
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
-      - name: Baseline reproduction (same regression tests)
-        if: matrix.variant == 'baseline'
+      - name: Direct candidate
+        working-directory: carr-library
         shell: bash
         run: |
-          cp candidate/carr-library/tests/audio/test_res12_restore_metadata_binding.py baseline/carr-library/tests/audio/
-          cd baseline/carr-library
-          python -m pytest -ra -q tests/audio/test_res12_restore_metadata_binding.py --junitxml=res12-results.xml
-      - name: Candidate regression and existing recovery routes
-        if: matrix.variant == 'candidate'
-        working-directory: candidate/carr-library
-        shell: bash
-        run: |
-          python -m pytest -ra -q tests/audio/test_res12_restore_metadata_binding.py tests/audio/test_res12_snapshot_metadata_stop.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_input_asset_backup.py tests/audio/test_audio_backup.py --junitxml=res12-results.xml
+          python -m pytest -ra -q tests/audio/test_res12_restore_metadata_binding.py tests/audio/test_res12_snapshot_metadata_stop.py tests/audio/test_project_backup.py tests/audio/test_input_asset_backup.py tests/audio/test_audio_backup.py --junitxml=res12-results.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: res12-binding-${{ matrix.os }}-${{ matrix.variant }}
-          path: ${{ matrix.variant }}/carr-library/res12-results.xml
+          name: res12-direct-${{ matrix.os }}
+          path: carr-library/res12-results.xml
+  convergence:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        suite: [audio, storage, operations, ingest, assistant]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2ffb1c4ebbe3692119a2b8e77b442465ae52a900
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install declared dependencies
+        working-directory: carr-library
+        shell: bash
+        run: |
+          git rev-parse HEAD
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Combined source qualification
+        working-directory: carr-library
+        shell: bash
+        run: |
+          case '${{ matrix.suite }}' in
+            audio) args=(tests/audio/test_res12_*.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_input_asset_backup.py tests/audio/test_audio_backup.py tests/audio/test_job_integrity.py tests/audio/test_publication.py tests/audio/test_publication_acceptance.py) ;;
+            storage) args=(tests/storage) ;;
+            operations) args=(tests/operations tests/sync tests/ui/test_res12_save_generation.py tests/ui/test_evidence_draft_recovery.py) ;;
+            ingest) args=(tests/ingest) ;;
+            assistant) args=(tests/assistant tests/test_transcription_service.py) ;;
+          esac
+          printf '%s\n' "${args[@]}"
+          python -m pytest -ra -q "${args[@]}" --junitxml=res12-results.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-convergence-${{ matrix.os }}-${{ matrix.suite }}
+          path: carr-library/res12-results.xml
