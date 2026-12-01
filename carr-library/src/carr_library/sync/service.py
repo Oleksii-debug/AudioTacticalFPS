@@ -413,7 +413,7 @@ class SyncService:
             return result
 
     @contextmanager
-    def _opened(self, folder, token, password, cancelled, on_status):
+    def _opened(self, folder, token, password, cancelled, on_status, *, pending_destination=None):
         from .vault import Vault, VaultMaterializedError
         self._bound()
         token = _token(token)
@@ -451,8 +451,11 @@ class SyncService:
             cancelled_check(cancelled)
             _message(on_status, 'Verifying database, originals, citations and backup identities.')
             verified = transient / 'verified-library'
+            # Inspect uses the private verification root; a real restore binds
+            # pending jobs to the chosen final root before staging is removed.
+            options = {} if pending_destination is None else {'_pending_destination': pending_destination}
             restore_backup(unpacked / 'backup', verified,
-                           expected_manifest_sha256=metadata['backup_checksum'], cancelled=cancelled)
+                           expected_manifest_sha256=metadata['backup_checksum'], cancelled=cancelled, **options)
             cancelled_check(cancelled)
             manifest = read_json(unpacked / 'backup' / 'manifest.json', max_bytes=8 * 1024 * 1024)
             # Read only the validated staging database, never the live library.
@@ -503,7 +506,8 @@ class SyncService:
                 try:
                     with TemporaryDirectory(prefix='.carr-portable-restore-', dir=destination.parent) as staging:
                         prepared = Path(staging) / 'library'
-                        with self._opened(folder, token, password, cancelled, on_status) as (verified, metadata, _):
+                        with self._opened(folder, token, password, cancelled, on_status,
+                                          pending_destination=destination) as (verified, metadata, _):
                             cancelled_check(cancelled)
                             _message(on_status, 'Restoring the checked checkpoint to the new data folder.')
                             cancelled_check(cancelled)
