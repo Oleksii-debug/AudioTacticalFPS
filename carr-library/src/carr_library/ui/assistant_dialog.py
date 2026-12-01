@@ -324,10 +324,24 @@ def show_assistant(frame, *, production=None, on_ready=None):
                             choice.Destroy()
                         if not 0 <= selected < len(voices):
                             raise ValueError('Choose an available local voice before narration.')
-                        steps = tuple(Step(step.tool, {**step.arguments, 'voice_ids': [voices[selected].id]})
-                                      if step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
-                                      and 'script' not in step.arguments
-                                      else step for step in candidate.steps)
+                        selected_voice = voices[selected]
+
+                        def bind_selected(step):
+                            if (step.tool != 'audio.produce' or step.arguments.get('voice_ids')
+                                    or 'script' in step.arguments):
+                                return step
+                            args = {**step.arguments, 'voice_ids': [selected_voice.id]}
+                            if 'language' not in args:
+                                # Bind the first language from the catalogue the
+                                # user actually saw. A fresh worker review may
+                                # reject it, but must never silently select a
+                                # different language after the choice dialog.
+                                if not selected_voice.languages:
+                                    raise ValueError('Select an explicit language for the reviewed voice.')
+                                args['language'] = selected_voice.languages[0]
+                            return Step(step.tool, args)
+
+                        steps = tuple(bind_selected(step) for step in candidate.steps)
                         candidate = Plan(scope, steps, candidate.summary)
                         def validate_selected():
                             if stopped():
