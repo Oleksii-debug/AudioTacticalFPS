@@ -141,3 +141,27 @@ def test_transport_delegates_only_exact_local_requests():
         with pytest.raises(RuntimeError):
             transport.post(profile, route, payload, headers)
     assert len(calls) == 2
+
+
+def test_expected_rejection_keeps_evidence():
+    state = {'receipts': ['accepted'], 'wire': []}
+    def reject():
+        raise ValueError('local language inventory changed')
+    probe.expect_rejected(reject, lambda: state, ValueError, 'inventory changed')
+
+
+@pytest.mark.parametrize('case', ['accepted', 'wrong_reason', 'mutated_receipts', 'sent_request'])
+def test_rejection_probe_refuses_false_success(case):
+    state = {'receipts': ['accepted'], 'wire': []}
+    def reject():
+        if case == 'accepted':
+            return
+        if case == 'wrong_reason':
+            raise ValueError('unrelated error')
+        if case == 'mutated_receipts':
+            state['receipts'].append('changed')
+        else:
+            state['wire'].append('POST')
+        raise ValueError('local language inventory changed')
+    with pytest.raises(RuntimeError):
+        probe.expect_rejected(reject, lambda: state, ValueError, 'inventory changed')
