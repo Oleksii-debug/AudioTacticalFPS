@@ -510,9 +510,9 @@ def _audio_document(path):
     return value
 
 
-def _assistant_documents(root, max_files=MAX_SIDECAR_FILES):
+def _assistant_documents(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: False):
     """Reuse the canonical strict namespace and caller's tighter file budget."""
-    documents = _assistant_files(root)
+    documents = _assistant_files(root, cancelled=cancelled)
     if len(documents) > max_files:
         raise RestoreError('assistant checkpoints exceed the backup file budget')
     return documents
@@ -523,9 +523,15 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     from filelock import FileLock, Timeout
     from .audio.jobs import project_lock
     from .assistant.state import snapshot_job_guard, state_write_guard
+    def check():
+        if cancelled():
+            raise InterruptedError('Library backup cancelled.')
+
+    check()
     projects = _projects(root)
-    assistant = _assistant_documents(root, max_files)
-    translation = _translation_files(root)
+    check()
+    assistant = _assistant_documents(root, max_files, cancelled=cancelled)
+    translation = _translation_files(root, cancelled=cancelled)
     transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
     recordings = _recording_files(root, cancelled=cancelled)
@@ -534,8 +540,13 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     voices = voice_profile_backup.state_paths(root, cancelled=cancelled)
     sessions = session_paths(root, cancelled=cancelled)
     with ExitStack() as stack:
-        stack.enter_context(_legacy_asr_guard(root))
-        stack.enter_context(session_snapshot_guard(root, cancelled=cancelled))
+        def enter(guard):
+            check()
+            stack.enter_context(guard)
+            check()
+
+        enter(_legacy_asr_guard(root))
+        enter(session_snapshot_guard(root, cancelled=cancelled))
         if session_paths(root, cancelled=cancelled) != sessions:
             raise RestoreError('Canonical reading drafts changed before backup. Retry when idle.')
         directory = root / 'state' / 'assistant'
@@ -544,67 +555,69 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             try:
                 # The outer application writer is already held. Publication and
                 # snapshot use that same order; never reacquire it reentrantly.
-                stack.enter_context(state_write_guard(directory))
-                stack.enter_context(template_snapshot_guard(root))
+                enter(state_write_guard(directory))
+                enter(template_snapshot_guard(root, cancelled=cancelled))
                 for identity in sorted({path.name[:32] for path in assistant if path.parent == directory}):
-                    stack.enter_context(snapshot_job_guard(directory, identity))
+                    enter(snapshot_job_guard(directory, identity))
             except RuntimeError as exc:
                 raise RestoreError('An assistant job or control is being updated. Retry the backup after it stops.') from exc
-            if _assistant_documents(root, max_files) != assistant:
+            if _assistant_documents(root, max_files, cancelled=cancelled) != assistant:
                 raise RestoreError('Assistant checkpoints changed before backup. Retry when they are idle.')
         if optional_present(root / 'state' / 'translation'):
             try:
-                stack.enter_context(_translation_adapter().snapshot_guard(root))
+                enter(_translation_adapter().snapshot_guard(root, cancelled=cancelled))
             except RuntimeError as exc:
                 raise RestoreError('A translation job is active; retry the backup when it is idle.') from exc
-            if _translation_files(root) != translation:
+            if _translation_files(root, cancelled=cancelled) != translation:
                 raise RestoreError('Translation checkpoints changed before backup; retry when idle.')
         if optional_present(root / 'transcription-jobs'):
             try:
-                stack.enter_context(_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
+                enter(_transcription_adapter().snapshot_guard(root, cancelled=cancelled))
             except RuntimeError as exc:
                 raise RestoreError('A supplied transcription worker is active; retry the backup when it is idle.') from exc
             transcription = _transcription_files(root, cancelled=cancelled)
-        stack.enter_context(_recording_guard(root, cancelled=cancelled))
+        enter(_recording_guard(root, cancelled=cancelled))
         if _recording_files(root, cancelled=cancelled) != recordings:
             raise RestoreError('Recording originals changed before backup; retry when capture is idle.')
-        stack.enter_context(_media_guard(root, cancelled=cancelled))
+        enter(_media_guard(root, cancelled=cancelled))
         if _media_files(root, cancelled=cancelled) != media:
             raise RestoreError('Media jobs changed before backup; retry when conversion is idle.')
-        stack.enter_context(_book_guard(root, cancelled=cancelled))
+        enter(_book_guard(root, cancelled=cancelled))
         if _book_files(root, cancelled=cancelled) != books:
             raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
-        stack.enter_context(voice_profile_backup.snapshot_guard(root, cancelled=cancelled))
+        enter(voice_profile_backup.snapshot_guard(root, cancelled=cancelled))
         if voice_profile_backup.state_paths(root, cancelled=cancelled) != voices:
             raise RestoreError('Voice references changed before backup. Retry when their review is idle.')
-        stack.enter_context(_resource_policy_guard(root, cancelled=cancelled))
+        enter(_resource_policy_guard(root, cancelled=cancelled))
         if _resource_policy_files(root, cancelled=cancelled) != resource_policy:
             raise RestoreError('Resource allowances changed before backup; retry after the update.')
-        stack.enter_context(_legacy_ui_guard(root))
-        stack.enter_context(_appearance_guard(root))
+        enter(_legacy_ui_guard(root))
+        enter(_appearance_guard(root))
         keymap_lock = root / 'keyboard-shortcuts.json.lock'
         _regular_if_present(keymap_lock, empty=True)
         try:
-            stack.enter_context(FileLock(str(keymap_lock), timeout=0))
+            enter(FileLock(str(keymap_lock), timeout=0))
         except Timeout as exc:
             raise RestoreError('Keyboard shortcuts are being saved. Retry the backup after it stops.') from exc
         for project in projects:
+            check()
             lock_path = project / '.draft.lock'
             _regular_if_present(lock_path, empty=True)
             try:
-                stack.enter_context(FileLock(str(lock_path), timeout=0))
+                enter(FileLock(str(lock_path), timeout=0))
             except Timeout as exc:
                 raise RestoreError('An audio project is being edited. Retry the backup after it stops.') from exc
             if optional_present(project / 'studio' / 'project.json'):
                 try:
                     # A saved draft may have no render files yet. Establish its
                     # canonical lock before a renderer can publish those files.
-                    stack.enter_context(project_lock(project / 'audio'))
+                    enter(project_lock(project / 'audio'))
                 except RuntimeError as exc:
                     raise RestoreError('An audio project is rendering. Retry the backup after it stops.') from exc
         def verify():
-            if (_projects(root) != projects or _assistant_documents(root, max_files) != assistant
-                    or _translation_files(root) != translation
+            check()
+            if (_projects(root) != projects or _assistant_documents(root, max_files, cancelled=cancelled) != assistant
+                    or _translation_files(root, cancelled=cancelled) != translation
                     or _transcription_files(root, cancelled=cancelled) != transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
@@ -613,6 +626,8 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or voice_profile_backup.state_paths(root, cancelled=cancelled) != voices
                     or session_paths(root, cancelled=cancelled) != sessions):
                 raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')
+            check()
+        check()
         yield verify
 
 
