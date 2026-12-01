@@ -58,8 +58,17 @@ class AssistantService:
         from .templates import WorkflowTemplateStore
         return WorkflowTemplateStore(self.app.root)
 
-    def preview(self, instruction, scope):
-        return self.review(preview(instruction, scope))
+    def preview(self, instruction, scope, *, cancelled=None):
+        if cancelled is None:
+            return self.review(preview(instruction, scope))
+        if not callable(cancelled):
+            raise TypeError('Plan preview needs a callable cancellation signal.')
+        if cancelled() or self.validation_cancelled():
+            raise InterruptedError('Assistant plan preview stopped; no assistant plan was approved.')
+        candidate = preview(instruction, scope)
+        if cancelled() or self.validation_cancelled():
+            raise InterruptedError('Assistant plan preview stopped; no assistant plan was approved.')
+        return self.review(candidate, cancelled=cancelled)
 
     def review(self, plan, *, cancelled=None):
         """Return the exact plan shown for separate, explicit approval."""

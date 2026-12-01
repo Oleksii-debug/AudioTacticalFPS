@@ -275,7 +275,9 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     raise InterruptedError('Plan preview cancelled.')
                 # Audio plan validation may discover a cold local runtime. Keep
                 # that existing service and voice path off the event thread.
-                candidate = service.preview(goal, scope)
+                candidate = service.preview(goal, scope, cancelled=stopped)
+                if stopped():
+                    raise InterruptedError('Plan preview cancelled.')
                 voices = None
                 if any(step.tool == 'audio.produce' and not step.arguments.get('voice_ids')
                        and 'script' not in step.arguments for step in candidate.steps):
