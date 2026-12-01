@@ -10,8 +10,7 @@ from pathlib import Path, PurePosixPath
 from ..backup_files import optional_present
 import re
 
-from filelock import FileLock, Timeout
-
+from ..operations._locks import NativeLock
 from ..operations._state import local_path, regular
 from .jobs import read_json
 from .recording import (RecordingOptions, RecordingService, validate_recording_receipt,
@@ -97,8 +96,8 @@ def state_paths(root, *, cancelled=lambda: False):
             else:
                 info = regular(path)
                 if entry.name == '.recording.lock':
-                    if info.st_size > 1:
-                        raise ValueError('The recording lock is not a bounded lock file.')
+                    if info.st_size != 0:
+                        raise ValueError('The recording lock contains unexpected data.')
                     continue
                 if _METADATA_STAGE.fullmatch(entry.name):
                     if info.st_size > MAX_RECEIPT_BYTES:
@@ -120,6 +119,7 @@ def state_paths(root, *, cancelled=lambda: False):
 
 def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Validate the exact typed producer; the database grants no device authority."""
+    _cancel(cancelled)
     root = local_path(root, exists=True)
     paths = state_paths(root, cancelled=cancelled)
     inventory = {path.relative_to(root).as_posix() for path in paths}
@@ -141,6 +141,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
 @contextmanager
 def snapshot_guard(root, *, cancelled=lambda: False):
     """Borrow only the recorder's actual guard under the outer library writer."""
+    _cancel(cancelled)
     root = local_path(root, exists=True)
     directory = root / DIRECTORY
     _cancel(cancelled)
@@ -149,18 +150,21 @@ def snapshot_guard(root, *, cancelled=lambda: False):
         yield
         return
     local_path(directory, root=root, exists=True)
-    regular(directory, directory=True)
+    admitted = regular(directory, directory=True)
     path = directory / '.recording.lock'
     if optional_present(path):
-        if regular(path).st_size > 1:
-            raise ValueError('The recording lock is not a bounded lock file.')
+        if regular(path).st_size != 0:
+            raise ValueError('The recording lock contains unexpected data.')
     _cancel(cancelled)
-    lock = FileLock(path, timeout=0, mode=0o600, thread_local=False)
+    lock = NativeLock(path)
+    _cancel(cancelled)
+    if not lock.acquire():
+        raise RuntimeError('A microphone recording or owned cleanup is active. Retry the backup after it stops.')
     try:
-        lock.acquire()
-    except Timeout as exc:
-        raise RuntimeError('A microphone recording or owned cleanup is active. Retry the backup after it stops.') from exc
-    try:
+        _cancel(cancelled)
+        current = regular(directory, directory=True)
+        if (current.st_dev, current.st_ino) != (admitted.st_dev, admitted.st_ino):
+            raise ValueError('The recording directory changed before backup.')
         _cancel(cancelled)
         yield
     finally:
