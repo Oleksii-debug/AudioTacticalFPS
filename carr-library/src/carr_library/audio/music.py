@@ -6,6 +6,7 @@ Long scores are disk-backed, hash-checked chunks, never a full in-memory wave.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import hashlib
 import json
@@ -214,8 +215,31 @@ def _atomic_json(path, data):
         temporary.unlink(missing_ok=True)
 
 
+@contextmanager
+def _temporary_music_text(directory, *, suffix, text):
+    """Own a unique, closed ASCII input for FFmpeg; never reuse a sibling name."""
+    descriptor, name = tempfile.mkstemp(prefix='.music-', suffix=suffix, dir=directory)
+    path = Path(name)
+    try:
+        with os.fdopen(descriptor, 'w', encoding='ascii', newline='\n') as stream:
+            stream.write(text)
+        yield path
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def _legacy_filter_script(build):
+    """Select the file-valued filter option for the observed FFmpeg 6 family.
+
+    Modern FFmpeg (including the packaged Windows runtime) retains the new
+    option. No retry after an engine failure and no unbounded inline graph.
+    """
+    return re.match(rb'ffmpeg version n?6\.', build) is not None
+
+
 def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total_frames, sample_rate,
-                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None):
+                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None,
+                             legacy_filter_script=False):
     notes = _notes_for_bars(first_bar, 4, sample_rate=sample_rate, tempo=tempo,
                             mood=mood, seed=seed, total_frames=total_frames, **_direction_options(direction))
     graph, labels = [], []
@@ -237,20 +261,17 @@ def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total
     graph.append(''.join(labels) + f'amix=inputs={len(labels)}:normalize=0,'
                  f'volume={gain:.8f},apad=whole_len={frame_count},atrim=end_sample={frame_count}[music]')
     # Keep the numeric filter graph outside the Windows command-line limit.
-    # FFmpeg 9 removed filter_complex_script; the file-valued option is supported.
+    # FFmpeg 6 needs the legacy file option; FFmpeg 9 removed it.
+    filter_option = '-filter_complex_script' if legacy_filter_script else '-/filter_complex'
     filters = ';\n'.join(graph)
     if len(filters) > 24000:
         raise ValueError('The bounded music filter graph exceeds its size budget.')
-    script = Path(path).with_suffix('.filters')
-    try:
-        script.write_text(filters, encoding='ascii')
+    with _temporary_music_text(Path(path).parent, suffix='.filters', text=filters) as script:
         _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-filter_complex_threads', '1',
-              '-/filter_complex', script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
+              filter_option, script, '-map', '[music]', '-ar', str(sample_rate), '-ac', '1',
               '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              timeout=max(120, frame_count / sample_rate * 10), cancelled=cancelled,
              env=offline_environment())
-    finally:
-        script.unlink(missing_ok=True)
 
 
 _MUSICGEN_WORKER = r'''
@@ -728,10 +749,11 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         _music_profile(model, engine)
     elif manifest is not None:
         raise ValueError('Procedural music does not use an installed asset manifest.')
+    build = _run([binary, '-version'], timeout=15, cancelled=cancelled, env=offline_environment())
     settings = {'version': COMPOSER_VERSION, 'engine': engine, 'frames': frames, 'sample_rate': sample_rate,
                 'mood': mood, 'tempo': tempo, 'seed': seed, 'gain': gain,
                 'ffmpeg_sha256': digest_file(binary),
-                'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
+                'build_sha256': hashlib.sha256(build).hexdigest(),
                 'model': model.cache_identity() if model else None}
     if description:
         settings['description'] = description
@@ -796,7 +818,8 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 if engine == 'procedural':
                     _render_procedural_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, total_frames=frames, sample_rate=sample_rate, tempo=tempo,
-                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled, **direction_options)
+                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled,
+                        legacy_filter_script=_legacy_filter_script(build), **direction_options)
                 elif engine == 'fluidsynth':
                     _render_fluidsynth_chunk(partial, first_bar=number * 4, start_frame=start,
                         frame_count=count, sample_rate=sample_rate, tempo=tempo, mood=mood, seed=seed,
@@ -921,26 +944,42 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         assembled.unlink(missing_ok=True)
 
 
-def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
-                 gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
-                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
-    """Serialize writes to one cue while allowing independent cues to render."""
+@contextmanager
+def _audio_cue_lock(target):
+    """Use one stem lock for music and sound cues, including WAV aliases."""
     from filelock import FileLock, Timeout
-    target = _output(output)
-    lock_path = local_path(target.with_name(target.name + '.music.lock'), must_exist=False)
+    lock_path = local_path(target.with_name(target.stem + '.wav.music.lock'), must_exist=False)
+    try:
+        info = regular_file(lock_path)
+    except FileNotFoundError:
+        pass
+    else:
+        # FileLock can truncate an existing path. Do not adopt user payloads
+        # or hardlinks as coordination files.
+        if info.st_nlink != 1 or info.st_size != 0:
+            raise FileExistsError(lock_path)
     lock = FileLock(lock_path)
     try:
         lock.acquire(timeout=0)
     except Timeout as exc:
         raise RuntimeError('This music cue is already rendering in another worker.') from exc
     try:
+        yield
+    finally:
+        lock.release()
+
+
+def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
+                 gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
+                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
+    """Serialize writes to one cue while allowing independent cues to render."""
+    target = _output(output)
+    with _audio_cue_lock(target):
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
                              max_output_bytes=max_output_bytes, description=description,
                              **_direction_options(direction))
-    finally:
-        lock.release()
 
 
 def generate_music(output, **kwargs):
@@ -973,6 +1012,14 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled):
 
 
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
+    """Serialize WAV-last sound cue publication with the music renderer."""
+    target = _output(output)
+    with _audio_cue_lock(target):
+        return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
+                                       ffmpeg=ffmpeg, cancelled=cancelled)
+
+
+def _render_sound_cue_bound(output, *, cue, duration, seed, ffmpeg, cancelled):
     """Create one procedural PCM sound cue with its own source receipt."""
     from .ffmpeg import wav_info
 
