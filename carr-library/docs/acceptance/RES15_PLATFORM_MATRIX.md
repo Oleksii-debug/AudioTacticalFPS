@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `c16c6541eb53ca969b466ea52b526d0f4d39b2f4`. Попередній source SHA: `48f90c7689ede735c2dc6f7fb7fcd1577fc1e41b`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `3bd6012a2dba76d1b57e2e31bf150b874104c68c`. Попередній source SHA: `48f90c7689ede735c2dc6f7fb7fcd1577fc1e41b`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -12,7 +12,7 @@ PR чи історичний лог не переносить PASS на інши
 
 ## Поточний цикл — замикання залежностей ASR, імпорт, переклад і чернетки доказів
 
-Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній інтеграційний кандидат `4296d851687563ea0d155a4f1516da093b114d3d`; складений source SHA `c16c6541eb53ca969b466ea52b526d0f4d39b2f4`. Окрема гілка `resonance/res15-qualification-closure-4296d85`. Чотири великі одиниці — композиції точних Git blobs з повторним recursive tree readback. Порівняно path/blob SHA/mode/type, усі дерева нетрунковані. 1765 попередніх і 1798 кінцевих файлових записів; 45 змін (33 нові, 12 модифікованих), 0 видалень, 0 за межами carr-library, 0 невідповідностей.
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній інтеграційний кандидат `4296d851687563ea0d155a4f1516da093b114d3d`; складений source SHA `3bd6012a2dba76d1b57e2e31bf150b874104c68c`; first composition checkpoint `c16c6541eb53ca969b466ea52b526d0f4d39b2f4`. Окрема гілка `resonance/res15-qualification-closure-4296d85`. П'ять великих одиниць — чотири композиції точних Git blobs з повторним recursive tree readback і одна локальна композиція чотирьох hunks з незалежним тестом контракту. Порівняно path/blob SHA/mode/type, усі дерева нетрунковані. 1765 попередніх і 1798 кінцевих файлових записів; 45 змін (33 нові, 12 модифікованих), 0 видалень, 0 за межами carr-library, 0 невідповідностей.
 
 | PR | Frozen donor HEAD | Доказ цього циклу |
 |---|---|---|
@@ -21,9 +21,11 @@ PR чи історичний лог не переносить PASS на інши
 | #529 / RES-09 | `1796ece01d9727547e3f181b12e94a5269156232` | 10/10 missing exact шляхів локального перекладу та probe; 23 інші зміни донорського дерева вже ідентичні на #251, їх не переписано. Історичні 405 перевірок донора не є новим тестуванням. |
 | #553 / RES-12 | `7867ef73242c8fc1102fc90aba0588eb69de1cfa` | 2/2 exact шляхи evidence_drafts.py і regression test. Старий blob збігався з робочою базою. Донор повідомляє 13 PASS, включно з двома POSIX crash cases; повтор NOT_RUN. |
 
-#549: narration_text.py має різні blobs на робочій базі (1501a228ce0db770138d926a013b7c9f316cd80b) і попередньому #251 (c258def945039dd4a1d07199d2b98256dc432c95). Не замінювати цілий файл; потрібне локальне узгодження. Відкриті PR звірено до #553; #99 merged, #152/#173/#199–202 unmerged. PR #251 reported base_sha e7a9223e54692c118bb811062fa46fc4f7d37ae7, live ref 72e6a5c066e3ed791d8d97134aefd65510379d12.
+#549 / RES-02: narration_text.py має різні blobs на робочій базі (1501a228ce0db770138d926a013b7c9f316cd80b) і попередньому #251 (c258def945039dd4a1d07199d2b98256dc432c95). Чотири точні hunks відтворюють повний donor blob fdcac300595585e930f48f00dc4c8c5626afce29, далі застосовані унікально до поточного кандидата без заміни решти файла. Новий blob 9ba4c3dd48580bc840f308eedcc2fe15bc7dfe5a, exact donor test 3d70c7c1a4422cacf57d95701d9b1f9cac2ba3ef, source checkpoint 3bd6012a2dba76d1b57e2e31bf150b874104c68c. Перевірено реальний контракт write_export(require_absent=...), blob 190df3bfc5315233ff480cfe71db4af701c8247a. Сумарно 47 source paths (34 нові, 13 змінені), без видалень. Donor full 26/51 PASS не зараховувати як нові власні тести.
 
-Власні докази: GitHub GET /git/trees/{ref}?recursive=1 для бази, кандидатів і донорів; перевірено exact SHA/mode/type та незмінність усіх інших шляхів. Direct git ls-remote exit 128 (DNS). Python 3.13.5 / pytest 9.0.2 available, але повний checkout і всі нові Python suite NOT_RUN. Власних нових pytest PASS: 0. Повне E2E обох маршрутів, реальний ASR/TTS/переклад/OCR, слухова оцінка, Windows/UIA/MSAA/NVDA, мови, rights/signatures/rollback NOT_RUN/OPEN. Фінальні ворота 0/18, жодної нової мовної кваліфікації. Не було фінальної збірки, інсталяції, платного API або canonical merge.
+Власний незалежний Linux test replay: `cd /mnt/data/res15-closure-narration && sh reproduce.sh` (Python 3.13.5, pytest 9.0.2), before 13 FAIL / 3 PASS exit 1, after 16 PASS exit 0. Exact save method fragment fingerprints (FNV-1a32, not cryptographic): before 484/01549d78, after 854/358a8eca. Контрольований Draft/публікатор, справжні temp files та POSIX link/replace: invalid overwrite/callback, early Stop, require_absent forwarding, racing foreign file preserved, existing-file denial, explicit replace, Unicode JSON. Не є тестом повного production export_file.py, збереженої історії, приватного кореня, Windows або NVDA. Donor full test suite NOT_RUN. Локальні source fragments, harness, replay і SHA-256 manifest: /mnt/data/res15-closure-narration/. Відкриті PR звірено до #553; #99 merged, #152/#173/#199–202 unmerged. PR #251 reported base_sha e7a9223e54692c118bb811062fa46fc4f7d37ae7, live ref 72e6a5c066e3ed791d8d97134aefd65510379d12.
+
+Власні докази: GitHub GET /git/trees/{ref}?recursive=1 для бази, кандидатів і донорів; перевірено exact SHA/mode/type та незмінність усіх інших шляхів. Direct git ls-remote exit 128 (DNS). Python 3.13.5 / pytest 9.0.2 available, але повний checkout і повні нові donor Python suites NOT_RUN. Власних нових isolated pytest PASS: 16. Повне E2E обох маршрутів, реальний ASR/TTS/переклад/OCR, слухова оцінка, Windows/UIA/MSAA/NVDA, мови, rights/signatures/rollback NOT_RUN/OPEN. Фінальні ворота 0/18, жодної нової мовної кваліфікації. Не було фінальної збірки, інсталяції, платного API або canonical merge.
 
 ## Історичний цикл — PCM корпусу, медіа, PDF і відновлення
 
