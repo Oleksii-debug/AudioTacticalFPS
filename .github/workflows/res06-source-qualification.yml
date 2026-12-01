@@ -27,12 +27,14 @@ jobs:
         with:
           python-version: '3.11'
       - name: Record source identity and provision only source test dependencies
+        id: provision
         run: |
           set -euo pipefail
           mkdir -p res06-source-results
           git rev-parse HEAD | tee res06-source-results/commit.txt
           git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
-          git diff --exit-code eeb9cad198004bd38e3d9caba033a1398904a006 HEAD -- carr-library
+          test "$(git rev-parse HEAD:carr-library)" = c8683495b6f8e33486f98235ee6b86122917d5c2
+          git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
           python - <<'PY'
           import subprocess, sys, tomllib
           with open('pyproject.toml', 'rb') as stream:
@@ -51,7 +53,7 @@ jobs:
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py tests/assistant/test_res06_local_wire_budget.py tests/assistant/test_res06_local_budget_review_handoff.py 2>&1 | tee res06-source-results/loopback.txt
       - name: Require offline assistant file and admission contracts
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res06_studio_document_contract.py tests/assistant/test_res06_plan_file_roundtrip.py tests/assistant/test_res06_control_admission.py tests/assistant/test_res06_language_admission.py tests/assistant/test_res06_concrete_sapi_voice.py tests/packaging/test_ci_check.py 2>&1 | tee res06-source-results/offline.txt
