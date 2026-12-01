@@ -1,0 +1,143 @@
+"""Probe helper tests only: no installed model or application-level acceptance."""
+from copy import deepcopy
+import importlib.util
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import argparse
+import pytest
+
+SPEC = importlib.util.spec_from_file_location('res09_probe', Path(__file__).resolve().parents[2] / 'scripts/res09_local_runtime_probe.py')
+probe = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(probe)
+
+
+@pytest.mark.parametrize('bad', ['http://localhost:5000', 'https://127.0.0.1:5000',
+    'http://127.0.0.1:0', 'http://127.0.0.1:65536', 'http://127.0.0.1:05000',
+    'http://127.0.0.1:5000/', 'http://127.0.0.1:5000?x=1', 'http://127.0.0.1:5000@evil.test',
+    'http://[::1]:5000', 'http://192.168.1.1:5000'])
+def test_origin_rejects_noncanonical_or_nonloopback(bad):
+    with pytest.raises(argparse.ArgumentTypeError):
+        probe.origin(bad)
+
+
+@pytest.mark.parametrize('port', [1, 5000, 65535])
+def test_origin_accepts_explicit_ipv4(port):
+    url = f'http://127.0.0.1:{port}'
+    assert probe.origin(url) == url
+
+
+def test_no_consent_no_call(monkeypatch, tmp_path):
+    monkeypatch.setattr(probe, 'run', lambda *args: pytest.fail('Probe must not run without consent.'))
+    with pytest.raises(SystemExit) as exc:
+        probe.main(['--origin', 'http://127.0.0.1:5000', '--model-label', 'fixture', '--output', str(tmp_path/'new')])
+    assert exc.value.code == 2 and not (tmp_path/'new').exists()
+
+
+@pytest.fixture
+def evidence():
+    parts, mask = ['Olena 42', '\n```\nKEEP_LITERAL_42\n```\n', 'River bank'], [True, False, True]
+    receipts, ops, posts = [], [], []
+    for i, (part, remote) in enumerate(zip(parts, mask)):
+        text = 'Synthetic ' + part if remote else part
+        op = 'job_' + str(i) if remote else None
+        row = dict(index=i, text=text, source_sha256=probe.digest(part.encode()),
+                   translation_sha256=probe.digest(text.encode()), operation_id=op,
+                   request_hash='a'*64 if remote else None, response_sha256='b'*64 if remote else None)
+        receipts.append(row)
+        if remote:
+            ops.append(dict(id=op, job='job', state='complete', estimate_micros=0,
+                            request_hash=row['request_hash'], output_sha256=row['response_sha256']))
+            posts.append((row['source_sha256'], 'en', 'uk'))
+    job = dict(id='job', source_text=''.join(parts), source_language='en', target_language='uk', receipts=receipts)
+    return parts, mask, deepcopy(receipts[:1]), job, ops, posts
+
+
+def test_exact_receipts(evidence):
+    probe.verify_receipts(*evidence)
+
+
+@pytest.mark.parametrize('case', ['reordered_posts', 'wrong_pair', 'repeated_post', 'missing_post',
+    'changed_prefix', 'literal_changed', 'source_hash', 'output_hash', 'wrong_index',
+    'missing_operation', 'extra_operation', 'duplicate_operation', 'nonzero_budget', 'uncertain',
+    'wrong_job', 'wrong_request', 'wrong_response'])
+def test_reject_inconsistent_receipts(evidence, case):
+    parts, mask, accepted, job, ops, posts = evidence
+    if case == 'reordered_posts': posts.reverse()
+    elif case == 'wrong_pair': posts[0] = (posts[0][0], 'uk', 'en')
+    elif case == 'repeated_post': posts.append(posts[0])
+    elif case == 'missing_post': posts.pop()
+    elif case == 'changed_prefix': accepted[0]['text'] += '!'
+    elif case == 'literal_changed':
+        job['receipts'][1]['text'] += '!'
+        job['receipts'][1]['translation_sha256'] = probe.digest(job['receipts'][1]['text'].encode())
+    elif case == 'source_hash': job['receipts'][2]['source_sha256'] = 'f'*64
+    elif case == 'output_hash': job['receipts'][2]['translation_sha256'] = 'f'*64
+    elif case == 'wrong_index': job['receipts'][2]['index'] = 1
+    elif case == 'missing_operation': ops.pop()
+    elif case == 'extra_operation': ops.append(dict(ops[0], id='extra'))
+    elif case == 'duplicate_operation': ops[1]['id'] = ops[0]['id']
+    elif case == 'nonzero_budget': ops[1]['estimate_micros'] = 1
+    elif case == 'uncertain': ops[1]['state'] = 'uncertain'
+    elif case == 'wrong_job': ops[1]['job'] = 'other'
+    elif case == 'wrong_request': ops[1]['request_hash'] = 'c'*64
+    else: ops[1]['output_sha256'] = 'd'*64
+    with pytest.raises(RuntimeError):
+        probe.verify_receipts(*evidence)
+
+
+@pytest.fixture
+def exported(tmp_path, evidence):
+    job = evidence[3]
+    for name in probe.FILES:
+        (tmp_path/name).write_bytes(b'Synthetic fixture')
+    (tmp_path/'original.txt').write_bytes(job['source_text'].encode())
+    (tmp_path/'translated.txt').write_bytes(''.join(row['text'] for row in job['receipts']).encode())
+    report = dict(schema='carr-translation-export/4', job_id=job['id'], source_sha256=probe.digest(job['source_text'].encode()),
+                  documents=2, source_language='en', target_language='uk', quotation_authority=False,
+                  source_is_immutable=True, local_runtime_identity='not attested by the local API',
+                  files={name: probe.digest((tmp_path/name).read_bytes()) for name in probe.FILES})
+    (tmp_path/'translation-provenance.json').write_text(json.dumps(report), encoding='utf-8')
+    return tmp_path, job, report
+
+
+def test_exact_export(exported):
+    folder, job, report = exported
+    assert probe.verify_export(folder, job) == report['files']
+
+
+@pytest.mark.parametrize('case', ['original', 'derivative', 'html', 'missing_file', 'extra_file', 'quote', 'model_claim', 'pair', 'documents'])
+def test_reject_export_corruption(exported, case):
+    folder, job, report = exported
+    if case == 'original': (folder/'original.txt').write_bytes(b'changed')
+    elif case == 'derivative': (folder/'translated.txt').write_bytes(b'changed')
+    elif case == 'html': (folder/'structured-bilingual.html').write_bytes(b'changed')
+    elif case == 'missing_file': report['files'].pop('bilingual.txt')
+    elif case == 'extra_file': report['files']['../outside'] = 'a'*64
+    elif case == 'quote': report['quotation_authority'] = True
+    elif case == 'model_claim': report['local_runtime_identity'] = 'attested'
+    elif case == 'pair': report['target_language'] = 'fr'
+    else: report['documents'] = 1
+    (folder/'translation-provenance.json').write_text(json.dumps(report), encoding='utf-8')
+    with pytest.raises(RuntimeError):
+        probe.verify_export(folder, job)
+
+
+def test_transport_delegates_only_exact_local_requests():
+    calls = []
+    def sent(*args, **kwargs):
+        calls.append((args, kwargs))
+        return b'{}'
+    transport = probe.CountedTransport(SimpleNamespace(get=sent, post=sent))
+    profile = SimpleNamespace(local=True)
+    assert transport.get(profile, '/languages', {}) == b'{}'
+    body = json.dumps(dict(q='Олена', source='uk', target='en', format='text')).encode()
+    assert transport.post(profile, '/translate', body, {}) == b'{}'
+    assert transport.calls == ['GET', 'POST']
+    assert transport.posts == [(probe.digest('Олена'.encode()), 'uk', 'en')]
+    assert len(calls) == 2
+    for route, payload, headers in [('/other', body, {}), ('/translate', body, {'Authorization':'x'}),
+                                    ('/translate', b'{}', {})]:
+        with pytest.raises(RuntimeError):
+            transport.post(profile, route, payload, headers)
+    assert len(calls) == 2
