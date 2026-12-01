@@ -288,6 +288,51 @@ def verify_exact_replay(second, replay, expected, hashes):
             'Exact replay changed its measured line identities.')
 
 
+def verify_requested_timeline(result, plan):
+    """Bind every rendered line and its frame span to the dry probe plan."""
+    path = Path(result['output']).parent / 'timeline.json'
+    require(path.is_file() and path.resolve(strict=True) == path,
+            'Redirected or missing timeline receipt.')
+    timeline = read_json(path)
+    scenes, lines, chapters = (timeline.get(k) for k in ('scenes', 'lines', 'chapters'))
+    require(isinstance(scenes, list) and isinstance(lines, list) and isinstance(chapters, list)
+            and len(scenes) == len(chapters) == len(plan.scenes) == 2,
+            'Unexpected probe timeline structure.')
+    index = 0
+    cursor = 0
+    for planned_scene, scene, chapter in zip(plan.scenes, scenes, chapters):
+        start, end = chapter.get('start_frame'), chapter.get('end_frame')
+        require(scene.get('scene_id') == chapter.get('id') == planned_scene.id
+                and type(start) is int and type(end) is int and start == cursor < end,
+                'Timeline chapter differs from requested plan.')
+        events = scene.get('events')
+        require(isinstance(events, list) and len(events) == len(planned_scene.events)
+                and not scene.get('clips'), 'Unexpected timeline events or clips.')
+        for planned, event in zip(planned_scene.events, events):
+            require(index < len(lines), 'Missing requested dialogue line.')
+            line = lines[index]
+            require(event.get('kind') == 'line' and event.get('event_id') == planned.id == line.get('event_id')
+                    and line.get('role') == planned.role and line.get('text') == planned.text
+                    and event.get('language') == planned.language
+                    and line.get('literal_narration') is planned.literal
+                    and {'source_start', 'source_end'} <= line.keys()
+                    and line.get('source_start') == planned.source_start
+                    and line.get('source_end') == planned.source_end
+                    and not {'selected_take', 'delivery', 'pause_after_frames'} & event.keys(),
+                    'Rendered dialogue identity or provenance differs from requested line.')
+            offset, length = event.get('start_frame'), event.get('frames')
+            require(type(offset) is int and type(length) is int and length > 0
+                    and offset == cursor - start and type(line.get('start_frame')) is int
+                    and type(line.get('end_frame')) is int and line['start_frame'] == cursor
+                    and line['end_frame'] == cursor + length <= end,
+                    'Unexpected gap, overlap or frame geometry in dry dialogue.')
+            cursor += length
+            index += 1
+        require(cursor == end, 'Unexpected unassigned chapter audio.')
+    require(index == len(lines) and cursor == result['frames'],
+            'Unexpected unassigned programme audio or dialogue.')
+
+
 def verify_plan_receipt(result, project, plan, *, digest):
     """Bind the probe receipt and metadata to the independently requested plan."""
     key = result.get('run_key')
@@ -539,6 +584,7 @@ def run(args):
         result = render_project(plan, project, engine=registry, ffmpeg=ffmpeg,
                                 broker=broker, **kwargs)
         verify_plan_receipt(result, project, plan, digest=digest)
+        verify_requested_timeline(result, plan)
         return result
 
     try:
