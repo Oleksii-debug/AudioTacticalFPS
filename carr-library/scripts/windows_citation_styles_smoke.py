@@ -1,10 +1,13 @@
 """Exercise installed BibTeX and citation controls on a real Windows desktop.
 
 Run with python -I scripts/windows_citation_styles_smoke.py after installing
-the application wheel. All records and exported documents are synthetic and
+the application wheel, or explicitly add --source to exercise the checkout
+containing this script without installing the application. The receipt
+distinguishes the two package origins. All records and exported documents are synthetic and
 temporary. This checks native simulated keys and the Windows clipboard, not
 manual keyboard use, native file pickers, NVDA speech or a packaged installer.
 """
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from collections import deque
 from hashlib import sha256
@@ -35,7 +38,11 @@ CUSTOM_STYLE = b'''<?xml version="1.0" encoding="utf-8"?>
 </style>'''
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', action='store_true',
+                        help='Exercise this exact source checkout; do not claim installed acceptance.')
+    args = parser.parse_args(argv)
     if os.name != 'nt':
         print(json.dumps({
             'result': 'NOT_RUN', 'reason': 'A native Windows session is required.',
@@ -44,6 +51,12 @@ def main():
             'native_file_pickers': 'NOT_RUN', 'nvda': 'NOT_RUN',
         }), flush=True)
         return 77
+
+    source_root = Path(__file__).resolve().parents[1] if args.source else None
+    if source_root is not None:
+        if not (source_root / 'src' / 'carr_library' / '__init__.py').is_file():
+            raise ValueError('The explicit native source probe checkout is unavailable.')
+        sys.path[:0] = [str(source_root / 'src'), str(source_root)]
 
     from carr_library.native_runtime import activate_bundled_runtime
     activate_bundled_runtime()
@@ -280,11 +293,17 @@ def main():
     installed = Path(sysconfig.get_path('purelib')).resolve()
     modules = (academic_library_dialog, citation_styles_dialog, bibliography_workbench,
                bibtex_import, csl)
-    check('isolated installed CPython 3.11 x64 is running',
+    check('isolated CPython 3.11 x64 environment is running',
           sys.flags.isolated == 1 and sys.version_info[:2] == (3, 11)
           and struct.calcsize('P') == 8 and sys.prefix != sys.base_prefix)
-    check('all feature modules come from this environment site-packages',
-          all(Path(module.__file__).resolve().is_relative_to(installed) for module in modules))
+    if source_root is not None:
+        check('all feature modules come from the exact source checkout', all(
+            Path(module.__file__).resolve() ==
+            (source_root / 'src' / Path(*module.__name__.split('.')).with_suffix('.py')).resolve()
+            for module in (*modules, sys.modules[LibraryApp.__module__])))
+    else:
+        check('all feature modules come from this environment site-packages',
+              all(Path(module.__file__).resolve().is_relative_to(installed) for module in modules))
     check('wx uses native Windows controls', wx.Platform == '__WXMSW__')
     check('the pinned bibliography and native dependencies are installed',
           all(version(name) == expected for name, expected in (
@@ -488,7 +507,7 @@ def main():
 
                 destination = root / 'formatted bibliography.txt'
                 text = dialog.workbench.export(formatted, destination, require_absent=True)
-                check('installed service exports exact UTF-8 plain text',
+                check('actual service exports exact UTF-8 plain text',
                       destination.read_bytes() == text.encode('utf-8')
                       and text == formatted.bibliography)
                 before = destination.read_bytes()
@@ -497,14 +516,14 @@ def main():
                 check('refused create-only export preserves the existing bytes', destination.read_bytes() == before)
                 html = dialog.workbench.export(formatted, root / 'formatted bibliography.html',
                                               format='html', require_absent=True)
-                check('installed service exports inert self-contained HTML',
+                check('actual service exports inert self-contained HTML',
                       'Content-Security-Policy' in html and '<script' not in html
                       and 'href=' not in html and 'Український текст' in html)
                 word = dialog.workbench.export(formatted, root / 'formatted bibliography.docx',
                                               format='docx', require_absent=True)
                 from docx import Document
                 document = Document(BytesIO(word))
-                check('installed service exports an editable Word bibliography',
+                check('actual service exports an editable Word bibliography',
                       document.paragraphs[0].text == 'Bibliography'
                       and any('Український текст' in paragraph.text for paragraph in document.paragraphs))
                 with ZipFile(BytesIO(word)) as archive:
@@ -802,7 +821,8 @@ def main():
                 print(json.dumps({
                     'result': 'PASS', 'checks': len(checks), 'python': platform.python_version(),
                     'platform': platform.platform(), 'wx': wx.version(), 'style': 'harvard',
-                    'installed_modules': {
+                    'package_mode': 'source' if source_root is not None else 'installed',
+                    ('source_modules' if source_root is not None else 'installed_modules'): {
                         module.__name__: sha256(Path(module.__file__).read_bytes()).hexdigest()
                         for module in modules
                     },

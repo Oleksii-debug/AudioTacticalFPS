@@ -1,24 +1,38 @@
 """Exercise the installed academic UI with real Windows wx controls and SQLite.
 
 Run with the installed interpreter: python -I scripts/windows_academic_smoke.py.
+For source qualification, explicitly add --source; this uses the checkout
+containing this script and records source execution rather than installation.
 The external viewer is a recording callback. Manual key presses, native file
 pickers and NVDA speech remain separate acceptance work, never inferred here.
 """
+import argparse
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import platform
+import sys
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 import traceback
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', action='store_true',
+                        help='Exercise this exact source checkout; do not claim installed acceptance.')
+    args = parser.parse_args(argv)
     if os.name != 'nt':
         print(json.dumps({'result': 'NOT_RUN', 'reason': 'A native Windows session is required.',
                           'nvda': 'NOT_RUN'}), flush=True)
         return 77
+
+    source_root = Path(__file__).resolve().parents[1] if args.source else None
+    if source_root is not None:
+        if not (source_root / 'src' / 'carr_library' / '__init__.py').is_file():
+            raise ValueError('The explicit native source probe checkout is unavailable.')
+        sys.path[:0] = [str(source_root / 'src'), str(source_root)]
 
     from carr_library.native_runtime import activate_bundled_runtime
     activate_bundled_runtime()
@@ -93,8 +107,16 @@ def main():
         check('native modal action returned its expected result', result == expected)
 
     source = Path(ui.__file__).resolve()
-    check('academic UI comes from the installed package',
-          'site-packages' in tuple(part.casefold() for part in source.parts))
+    if source_root is not None:
+        modules = (ui, sys.modules[LibraryApp.__module__],
+                   sys.modules[AcademicLibrary.__module__], sys.modules[DesktopFrame.__module__])
+        check('academic UI and services come from the exact source checkout', all(
+            Path(module.__file__).resolve() ==
+            (source_root / 'src' / Path(*module.__name__.split('.')).with_suffix('.py')).resolve()
+            for module in modules))
+    else:
+        check('academic UI comes from the installed package',
+              'site-packages' in tuple(part.casefold() for part in source.parts))
     check('wx uses real native Windows controls', wx.Platform == '__WXMSW__')
     frame = academic = None
     with TemporaryDirectory(prefix='research-academic-native-') as temporary:
@@ -327,7 +349,10 @@ def main():
             gui.Yield()
             check('keyboard focus can return to the retained native research draft', focused(before_note))
             print(json.dumps({'result': 'PASS', 'checks': len(checks), 'platform': platform.system(),
-                              'wx': wx.version(), 'installed_ui_sha256': sha256(source.read_bytes()).hexdigest(),
+                              'package_mode': 'source' if source_root is not None else 'installed',
+                              'wx': wx.version(),
+                              ('source_ui_sha256' if source_root is not None else 'installed_ui_sha256'):
+                                  sha256(source.read_bytes()).hexdigest(),
                               'nvda': 'NOT_RUN', 'manual_keyboard': 'NOT_RUN', 'native_file_pickers': 'NOT_RUN',
                               'external_viewer': 'recording callback only'}, sort_keys=True), flush=True)
         finally:

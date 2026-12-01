@@ -41,6 +41,16 @@ class Evidence:
     span_count: int = 1
 
 
+def _identity(value):
+    if not isinstance(value, str) or not value.strip() or "\x00" in value:
+        raise ValueError("missing or invalid identity")
+    try:
+        value.encode("utf-8", errors="strict")
+    except UnicodeError as exc:
+        raise ValueError("invalid identity Unicode") from exc
+    return value
+
+
 def _check(scope, topic, row):
     if not isinstance(row, Evidence):
         raise ValueError("invalid evidence record")
@@ -59,10 +69,9 @@ def _check(scope, topic, row):
                 raise ValueError("invalid evidence Unicode: " + field) from exc
     if row.workspace_id != scope or row.topic_id != topic:
         raise ValueError("evidence outside selected workspace/topic")
-    if not all(isinstance(v, str) and v.strip() for v in (
-        scope, topic, row.evidence_id, row.edition_id, row.revision_id
-    )):
-        raise ValueError("missing identity")
+    for value in (scope, topic, row.workspace_id, row.topic_id, row.evidence_id,
+                  row.edition_id, row.revision_id):
+        _identity(value)
     if row.verified is not True:
         raise ValueError("unverified source")
     if (type(row.span_index) is not int or type(row.span_count) is not int
@@ -107,8 +116,8 @@ def _locator(row):
 
 
 def _records(workspace_id, topic_id, rows):
-    if not all(isinstance(v, str) and v.strip() for v in (workspace_id, topic_id)):
-        raise ValueError("scope required")
+    _identity(workspace_id)
+    _identity(topic_id)
     seen = {}
     for row in rows:
         _check(workspace_id, topic_id, row)
