@@ -42,8 +42,8 @@ def text_hash(value):
 
 
 def _text(value):
-    if (not isinstance(value, str) or not value.strip() or '\x00' in value
-            or len(value) > MAX_TEXT_CHARACTERS):
+    if (not isinstance(value, str) or len(value) > MAX_TEXT_CHARACTERS
+            or not value.strip() or '\x00' in value):
         raise ValueError('Choose a nonempty reading section of at most two million characters.')
     try:
         value.encode('utf-8')
@@ -56,6 +56,24 @@ def _text(value):
 class SpeechSelection:
     start: int
     end: int
+
+    def __post_init__(self):
+        if (type(self.start) is not int or type(self.end) is not int
+                or not 0 <= self.start < self.end <= MAX_TEXT_CHARACTERS):
+            raise ValueError('Choose a nonempty bounded speech range.')
+
+
+def _paragraph_ranges(text):
+    # Keep separators in the following source slice (the existing LF
+    # contract), but treat CRLF as one newline and never return blank units.
+    newline = r'(?:\r\n|\r(?!\n)|(?<!\r)\n)'
+    start = 0
+    for boundary in re.finditer(newline + r'(?:[ \t]*' + newline + r')+', text):
+        end = boundary.start()
+        if text[start:end].strip():
+            yield start, end
+            start = end
+    yield start, len(text)
 
 
 def select_range(text, mode, *, cursor=0, selection=None):
@@ -77,17 +95,15 @@ def select_range(text, mode, *, cursor=0, selection=None):
         # Sentence boundaries are an explicit punctuation-based navigation aid,
         # not a linguistic claim for abbreviations or every supported language.
         patterns = {'word': r'\S+', 'line': r'[^\r\n]+',
-                    'sentence': r'[^.!?。！？\n]+(?:[.!?。！？]+|(?=\n|$))',
-                    'paragraph': r'(?s).+?(?=\r?\n[ \t]*\r?\n|\Z)'}
+                    'sentence': r'[^.!?。！？\n]+(?:[.!?。！？]+|(?=\n|$))'}
         point = min(cursor, len(text) - 1)
-        found = None
-        for match in re.finditer(patterns[mode], text):
-            if match.end() > point:
-                found = match
+        ranges = (_paragraph_ranges(text) if mode == 'paragraph' else
+                  (match.span() for match in re.finditer(patterns[mode], text)))
+        for start, end in ranges:
+            if end > point and text[start:end].strip():
                 break
-        if found is None:
+        else:
             raise ValueError('There is no readable unit at this cursor.')
-        start, end = found.span()
     if not text[start:end].strip():
         raise ValueError('The selected range contains no text to speak.')
     return SpeechSelection(start, end)
@@ -95,7 +111,8 @@ def select_range(text, mode, *, cursor=0, selection=None):
 
 def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     """Return an exact bounded slice, preferring punctuation then whitespace."""
-    if (type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
+    if (not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS
+            or type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
             or type(maximum) is not int or not 32 <= maximum <= MAX_UTTERANCE_CHARACTERS):
         raise ValueError('Invalid bounded speech range.')
     while start < end and text[start].isspace():
@@ -124,14 +141,21 @@ class SpeechSettings:
     volume: float = .8
 
     def __post_init__(self):
-        if (not isinstance(self.voice, str) or ':' not in self.voice or len(self.voice) > 2048
-                or any(ord(char) < 32 for char in self.voice)):
+        if (not isinstance(self.voice, str) or len(self.voice) > 2048
+                or ':' not in self.voice or not all(part.strip() for part in self.voice.split(':', 1))
+                or any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in self.voice)):
             raise ValueError('Explicitly choose an enumerated local voice.')
         _request('Selected reading text', self.language, self.rate, self.pitch, self.volume)
 
     def check_voice(self, voice):
         if type(voice) is not Voice or voice.id != self.voice or not voice.available:
             raise ValueError('The selected local voice is unavailable; refresh and choose it explicitly.')
+        # Match the local engine base-language contract. The exact requested
+        # locale is still forwarded unchanged and the engine is final authority.
+        if (not isinstance(voice.languages, (tuple, list)) or not any(
+                isinstance(code, str) and language_base(code) == language_base(self.language)
+                for code in voice.languages)):
+            raise ValueError('The selected local voice does not advertise this language; choose a matching voice.')
         for control, value, default in (('rate', self.rate, 0), ('pitch', self.pitch, 0),
                                         ('volume', self.volume, 1)):
             if control not in voice.controls and value != default:
