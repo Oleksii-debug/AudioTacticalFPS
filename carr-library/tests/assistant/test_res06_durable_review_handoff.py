@@ -248,3 +248,105 @@ def test_checkpoint_publication_failure_retains_original(context, monkeypatch):
     assert not list(path.parent.glob('*.tmp'))
     assert c.reopen().get(identity).status == 'queued'
     assert c.dispatches == []
+
+
+@pytest.mark.parametrize('case', ['run', 'decline', 'invalid-json', 'unknown-voice'])
+def test_local_http_review_to_durable_studio(context, tmp_path, monkeypatch, case):
+    """Use actual loopback transport and ledger, then the ordinary job store."""
+    from hashlib import sha256
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import socket
+    from threading import Thread
+    from carr_library.assistant.llm import local_plan_request, propose_local_plan
+    from carr_library.providers import BudgetLedger, JobApproval, ProviderGateway, ProviderProfile
+
+    c = context
+    args = dict(text=SOURCE, input_kind='script', voice_ids=[VOICE], title='Scene',
+                format='flac', stems=False)
+    if case == 'unknown-voice':
+        args['voice_ids'] = ['fixture:unknown']
+    document = {'schema': 'carr-assistant-plan/1', 'summary': 'Review only',
+                'steps': [{'tool': 'audio.plan', 'arguments': args}]}
+    content = '{broken JSON' if case == 'invalid-json' else json.dumps(document, ensure_ascii=False)
+    raw = json.dumps({'model': 'fixture-model', 'choices': [{'index': 0, 'finish_reason': 'stop',
+                     'message': {'role': 'assistant', 'content': content}}]}).encode()
+    requests = []
+    real_dns = socket.getaddrinfo
+
+    def loopback_only(host, *a, **kw):
+        assert host == '127.0.0.1'
+        return real_dns(host, *a, **kw)
+
+    monkeypatch.setattr(socket, 'getaddrinfo', loopback_only)
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            requests.append((self.path, json.loads(self.rfile.read(int(self.headers['Content-Length'])))))
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server:
+        thread = Thread(target=lambda: server.serve_forever(poll_interval=.01), daemon=True)
+        thread.start()
+        try:
+            profile = ProviderProfile('fixture', 'Loopback fixture', 'openai-compatible',
+                f'http://127.0.0.1:{server.server_port}/v1', 'fixture-model', ('llm',), local=True)
+            ledger = BudgetLedger(tmp_path / 'operations.sqlite')
+            gateway = ProviderGateway(ledger)
+            goal = 'Prepare a detached bilingual scene.'
+            approval = JobApproval('review', profile.fingerprint,
+                (local_plan_request(goal).fingerprint(profile),), allow_loopback=True)
+
+            def propose():
+                return propose_local_plan(c.service, gateway, profile, goal, c.scope,
+                    approval=approval, operation_id='one')
+
+            if case in ('invalid-json', 'unknown-voice'):
+                with pytest.raises(ValueError, match='valid bounded JSON|available, unambiguous local voice'):
+                    propose()
+            else:
+                reviewed = propose()
+                assert reviewed.steps[0].arguments == {**args, 'language': 'uk'}
+                assert c.service.store.identities() == ()
+                assert c.dispatches == []
+                if case == 'run':
+                    identity = c.service.submit(reviewed)
+                    assert c.dispatches == []
+                    c.catalogue.languages = ('en', 'uk')
+                    report = c.reopen().run(identity)
+                    assert report.status == 'complete', report.message
+                    assert c.dispatches == ['audio.plan']
+                    restarted = c.reopen()
+                    captured = studio_results(restarted.get(identity))
+                    row = current_studio_result(restarted, captured, 0)
+                    controller = StudioController.from_production_plan(c.root,
+                        ProductionPlan.from_dict(row['production_plan']), studio_defaults=row['studio_defaults'])
+                    assert controller.plan() == c.manual
+                    controller.configure(voice='fixture:edited', language='en')
+                    assert controller.plan() != c.manual
+                    assert current_studio_result(restarted, captured, 0) == row
+                    assert restarted.store.load(identity)['plan_sha256'] == reviewed.digest
+            if case != 'run':
+                assert c.service.store.identities() == () and c.dispatches == []
+            assert c.source.read_bytes() == SOURCE.encode('utf-8')
+            assert not list(c.output.iterdir())
+            assert len(requests) == 1
+            path, wire = requests[0]
+            assert path == '/v1/chat/completions' and wire['model'] == 'fixture-model'
+            assert wire['stream'] is False
+            assert 'Narrator: Hello.' not in json.dumps(wire)
+            row, = ledger.report('review')
+            assert row['state'] == 'complete' and row['estimate_micros'] == 0
+            assert row['output_sha256'] == sha256(raw).hexdigest()
+            with pytest.raises(ValueError):
+                propose()
+            assert len(requests) == 1
+        finally:
+            server.shutdown()
+            thread.join(timeout=3)
