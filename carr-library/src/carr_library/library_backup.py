@@ -1536,8 +1536,10 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
             sidecars.extend(_retain_historical(source, stage / SIDECARS, manifest,
                                               expected_manifest_sha256, cancelled=cancelled))
             _validate_historical(stage / SIDECARS, cancelled=cancelled)
-        else:
-            _verify_historical_source(source, manifest, cancelled=cancelled)
+        # Re-admit the original inventory after archive retention. The private
+        # copy is sealed, but source drift during the restore must fail before
+        # publishing a new root, including same-size timestamp-preserved edits.
+        _verify_historical_source(source, manifest, cancelled=cancelled)
     if manifest.get('pending') is not None and not copy_files:
         from .pending_backup import verify_pending
         verify_pending(source / PENDING, stage, manifest['pending'], cancelled=cancelled)

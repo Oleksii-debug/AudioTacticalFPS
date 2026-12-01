@@ -110,9 +110,10 @@ def test_atomic_replacement_is_a_complete_snapshot(sidecar, monkeypatch, phase):
     updated = dict(record, note='Нова контрольна точка')
     replacement.write_text(json.dumps(updated, ensure_ascii=False), encoding='utf-8')
     swapped = []
+    denied = []
 
     def replace(candidate):
-        if candidate != path or swapped:
+        if candidate != path or swapped or denied:
             return original_open(candidate)
         def mutate():
             os.replace(replacement, path)
@@ -123,6 +124,14 @@ def test_atomic_replacement_is_a_complete_snapshot(sidecar, monkeypatch, phase):
         stream = original_open(candidate)
         try:
             mutate()
+        except PermissionError as exc:
+            # The pinned native Windows handle can deny delete sharing. This
+            # is also a complete snapshot: the original name remains bound
+            # until the reader closes. Do not mask other platforms/errors.
+            if sys.platform != 'win32' or getattr(exc, 'winerror', None) not in (5, 32, 33):
+                stream.close()
+                raise
+            denied.append(exc.winerror)
         except BaseException:
             stream.close()
             raise
@@ -130,7 +139,13 @@ def test_atomic_replacement_is_a_complete_snapshot(sidecar, monkeypatch, phase):
 
     monkeypatch.setattr(jobs, '_open_json_file', replace)
     assert load(root, rid) == (updated if phase == 'before-open' else record)
+    if denied:
+        assert phase == 'after-open' and not swapped
+        assert replacement.is_file() and json.loads(path.read_bytes()) == record
+        os.replace(replacement, path)  # succeeds only after reader release
+        swapped.append(True)
     assert swapped and load(root, rid) == updated
+    assert not replacement.exists()
 
 
 def test_hardlink_rejected_without_touching_target(sidecar):
