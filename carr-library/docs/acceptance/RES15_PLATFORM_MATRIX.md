@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,9 +10,27 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
+## Результат свіжої конвергенції — фактичний CI та виправлення тестів
+
+[CI 46727527584](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46727527584), job 142929527919, diagnostic `b43eb682ab7074482ab8b933255be32d9d74c9d5`, exact product source `0af2e85c9b4a8c79c9f543240169e29ec251e8c2`. Exact parent and product tree assertions PASS; 26 suite receipts: 22 suite PASS, 4 FAIL, 8 planned worker suites NOT_RUN because preceding voice step failed. Totals: 3258 junit passed, 9 failed/errors, 1 skipped (actual installed Windows SAPI; Linux runner), subtests not added. No gate relaxation.
+
+- 12 voice/reader/UI/backup suites: 300 PASS, 9 failed/errors, 1 skip. 8/12 suites PASS. Reader live speech 50, source boundaries 20, reader lifecycle 34, UI live reading 27, live reading backup 7 PASS; voice profiles 26, OmniVoice final admission 31, voice final admission 42 PASS.
+- 9 document component suites: 2905 PASS, zero fails/skips.
+- 5 synthetic integration route suites: 53 PASS, zero fails/skips, including 32 production (real FFmpeg scene/stems/subtitles/cache, selected takes, effective segment limit, multilingual cached chunks), 6 audio CLI, 15 academic/research. No actual cloning or manual NVDA inferred.
+- 8 worker/publication/format/crash suites: NOT_RUN in this CI; prior 151 PASS remains attached to `496250e46477a33db8cb7005e8067d1a0b5ff765`.
+
+| Reproduced issue in current CI | Exact place | Patch commit; recheck pending |
+|---|---|---|
+| 4 OmniVoice setup errors: Linux sys.executable is a symlink; strict local_path correctly rejects it | tests/audio/test_kx47_omnivoice.py: enrolled fixture | `90eaa091e5d37fe3f23fb0f0e471d5666520a17d`: test supplies resolved interpreter; no production policy relaxation. |
+| 1 synthetic native SAPI token/identity case rejects Linux launcher symlink | tests/audio/test_engines.py: test_native_sapi_fallback_keeps_normal_token_identity_and_renders_exact_voice | `eafc0c74ea62295f0b4d1255b47c744d4f6906ed`: fixture uses regular executable for identity, no production security change. |
+| 3 managed-alias cases: obsolete admitted fixture does not accept publish callback and fake synth produces no PCM | tests/audio/test_res01_managed_admission.py: alias | `adf8107e25e76134a636330ada631078870a2e7e`: fixture produces WAV, accepts publication and checks output; strict source implementation untouched. |
+| 1 managed UI case: selected profile was never re-reviewed, so intended explicit-language gate unreachable | tests/ui/test_managed_voice_profiles.py: test_installed_voice_review_uses_composed_registry_base_and_explicit_language_check | `47ea78549415e1d4cd4af35da38138aabfad33e4`: execute selection/review worker, check exact reference SHA before binding. |
+
+The four changes are committed test-fixture reconciliations, not yet proved fixes by rerun. Actual installed Windows SAPI remains NOT_RUN here, mandatory skip still fails ci_check.py. [Follow-up CI 46728362037](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46728362037), diagnostic `b69103343dcf1306637378a8eaeec66cba09debe`, source `47ea78549415e1d4cd4af35da38138aabfad33e4`: in_progress at last observation. Worker group now runs independently after successful provisioning even if voice step fails. No final app build/install. PR [#790](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/790) remains draft; no merge. All final direction gates OPEN; test source evidence is not final native/acoustic/language quality evidence.
+
 ## Цикл 2026-12-01 — конвергенція зі свіжим робочим HEAD і завершені CI
 
-**SOURCE COMPOSED; combined exact-source execution NOT_RUN.** Робоча гілка змінилася після попереднього циклу: новий HEAD `cd79a68cb738df8bef50d9c039be424cb25c9f7f`, 7 комітів від `72e6a5c066e3ed791d8d97134aefd65510379d12`. #778 `37cc23412da0fa0167d357df39efb67bd2b64226` був 251 commits ahead/7 behind, а не поточний робочий HEAD. #99 merged; #152/#173/#199–202 open. #251 open, mergeable false на момент перевірки. Нову гілку створено від свіжого HEAD, не змінено main/carr-library/resonance/cloud-handoff. Merge commit `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` має обох батьків; повні recursive trees не truncated. 2 032 нетеревних path/mode/blob записи збігаються з очікуваною композицією, рівно 21 змінений шлях щодо #778 (12 exact fresh blobs, 9 reconciled), без незапланованих змін. Root AGENTS.md перенесено без змін із робочої гілки разом з її новим [реєстром виконання](../WORK_STATUS_UK.md); це збереження чинної політики, не нова зміна політики RES-15.
+**SOURCE COMPOSED; exact-source CI EXECUTED (22/26 executed suites PASS; 4 FAIL; 8 NOT_RUN).** Робоча гілка змінилася після попереднього циклу: новий HEAD `cd79a68cb738df8bef50d9c039be424cb25c9f7f`, 7 комітів від `72e6a5c066e3ed791d8d97134aefd65510379d12`. #778 `37cc23412da0fa0167d357df39efb67bd2b64226` був 251 commits ahead/7 behind, а не поточний робочий HEAD. #99 merged; #152/#173/#199–202 open. #251 open, mergeable false на момент перевірки. Нову гілку створено від свіжого HEAD, не змінено main/carr-library/resonance/cloud-handoff. Merge commit `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` має обох батьків; повні recursive trees не truncated. 2 032 нетеревних path/mode/blob записи збігаються з очікуваною композицією, рівно 21 змінений шлях щодо #778 (12 exact fresh blobs, 9 reconciled), без незапланованих змін. Root AGENTS.md перенесено без змін із робочої гілки разом з її новим [реєстром виконання](../WORK_STATUS_UK.md); це збереження чинної політики, не нова зміна політики RES-15.
 
 | Узгоджений контракт | Доказ source composition; runtime нового SHA NOT_RUN |
 |---|---|
