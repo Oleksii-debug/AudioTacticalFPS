@@ -40,6 +40,8 @@ def render_fingerprint(data, physical):
 def render_document_fingerprint(doc, physical):
     """Same reviewed raster identity, with a caller-held current PDF document."""
     import pypdfium2 as pdfium
+    if pdfium.raw.FPDF_GetSecurityHandlerRevision(doc.raw) != -1:
+        raise ValueError('encrypted PDF')
     if type(physical) is not int or not 1 <= physical <= len(doc) <= 1000:
         raise ValueError('invalid PDF page')
     with closing(doc[physical - 1]) as page:
