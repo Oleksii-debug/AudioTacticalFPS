@@ -243,6 +243,8 @@ class OcrOptionsActions:
             return
         import wx
         model_profile = self._model_profile()
+        token = object()
+        self._ocr_operation = token
         self.busy = True
         self.cancel_event.clear()
         self.ok.Disable()
@@ -250,14 +252,29 @@ class OcrOptionsActions:
         self._enable_pack_controls(False)
         self.report('Checking the selected local OCR engine and its installed models…', focus=False)
 
+        def settle():
+            if self.closed or getattr(self, '_ocr_operation', None) is not token:
+                return False
+            self._ocr_operation = None
+            self.busy = False
+            self.rescan_button.Enable()
+            self._enable_pack_controls(True)
+            return True
+
+        def fail(exc):
+            self.catalog = None
+            self.visible_codes = ()
+            self.available.SetItems([])
+            self.ok.Disable()
+            self.report(f'Model check did not complete: {exc} Use Rescan after correcting the installation.')
+
         def finish(future):
             def apply():
-                if self.closed:
+                if not settle():
                     return
-                self.busy = False
-                self.rescan_button.Enable()
-                self._enable_pack_controls(True)
                 try:
+                    if self.cancel_event.is_set():
+                        raise OcrLanguageError('OCR model check was cancelled.')
                     catalog = future.result()
                     if catalog.model_profile != model_profile:
                         raise OcrLanguageError('The returned OCR inventory belongs to a different profile.')
@@ -289,11 +306,7 @@ class OcrOptionsActions:
                     self.ok.Enable()
                     self.report(message, focus=False)
                 except Exception as exc:
-                    self.catalog = None
-                    self.visible_codes = ()
-                    self.available.SetItems([])
-                    self.ok.Disable()
-                    self.report(f'Model check did not complete: {exc} Use Rescan after correcting the installation.')
+                    fail(exc)
             if not self.closed:
                 wx.CallAfter(apply)
 
@@ -301,7 +314,11 @@ class OcrOptionsActions:
         options = dict(model_pack_path=pack[0], model_pack_sha256=pack[1]) if pack else {}
         if model_profile != 'installed':
             options['model_profile'] = model_profile
-        self.executor.submit(discover_languages, cancelled=self.cancel_event.is_set, **options).add_done_callback(finish)
+        try:
+            self.executor.submit(discover_languages, cancelled=self.cancel_event.is_set, **options).add_done_callback(finish)
+        except Exception as exc:
+            if settle():
+                fail(exc)
 
     def _enable_pack_controls(self, enabled):
         self.profile.Enable() if enabled else self.profile.Disable()
@@ -317,6 +334,8 @@ class OcrOptionsActions:
         if self.busy or self.closed:
             return
         import wx
+        token = object()
+        self._ocr_operation = token
         self.busy = True
         self.cancel_event.clear()
         self.ok.Disable()
@@ -326,8 +345,9 @@ class OcrOptionsActions:
 
         def finished(future):
             def apply():
-                if self.closed:
+                if self.closed or getattr(self, '_ocr_operation', None) is not token:
                     return
+                self._ocr_operation = None
                 self.busy = False
                 self.rescan_button.Enable()
                 self._enable_pack_controls(True)
@@ -351,6 +371,9 @@ class OcrOptionsActions:
         try:
             self.executor.submit(job).add_done_callback(finished)
         except Exception as exc:
+            if self.closed or getattr(self, '_ocr_operation', None) is not token:
+                return
+            self._ocr_operation = None
             self.busy = False
             self.rescan_button.Enable()
             self._enable_pack_controls(True)
@@ -473,6 +496,8 @@ class OcrOptionsActions:
         self.rescan()
 
     def stop_pack(self, event=None):
+        if self.closed or not self.busy:
+            return
         self.cancel_event.set()
         self.report('Stopping the current OCR model operation…', focus=False)
 
