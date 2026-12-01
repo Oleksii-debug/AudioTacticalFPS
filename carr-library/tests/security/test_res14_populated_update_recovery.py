@@ -59,11 +59,12 @@ def test_populated_local_data_reopens_after_signed_update(setup_update, tmp_path
     first.unlink()
     second.unlink()
 
-    # A real planned import keeps the original available from pending storage.
+    # A planned import references the original until the verified backup seals it.
+    # Keep it through the transaction and live resume; remove it only before
+    # restoring the backup to prove recovery uses the retained copy.
     queued = tmp_path / 'queued-source.txt'
     queued.write_text('Retained queued original text.', encoding='utf-8')
     batch = app.plan_import_batch(workspace, [queued])
-    queued.unlink()
 
     class PowerLoss(BaseException):
         pass
@@ -137,11 +138,13 @@ def test_populated_local_data_reopens_after_signed_update(setup_update, tmp_path
         assert new_review.state == queue_state
         assert tuple(p.read_bytes() for p in new_queue.paths(new_review)) == queue_bytes
         assert all(p.is_relative_to(root) for p in new_queue.paths(new_review))
-        # Resume without the original external source, no network or activation.
+        # Resume through the actual import service, no network or activation.
         result = reopened.run_import_batch(workspace, batch['batch_id'])
         assert result['state'] == 'complete'
         assert reopened.search(workspace, 'Retained queued')[0].quote == 'Retained queued'
 
+    verify_populated(app.root)
+    queued.unlink()
     if boundary != 'backup-unavailable':
         record = json.loads(tx.journal.read_bytes())
         assert record['phase'] == ('complete' if committed else 'rolled-back')
@@ -149,4 +152,3 @@ def test_populated_local_data_reopens_after_signed_update(setup_update, tmp_path
         verify_backup(backup, record['backup_sha256'])
         restored = restore_backup(backup, tmp_path / 'restored-populated', record['backup_sha256'])
         verify_populated(restored)
-    verify_populated(app.root)
