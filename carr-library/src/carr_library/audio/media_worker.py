@@ -276,7 +276,51 @@ def preflight_vorbis_choices(choices, selected=None, *, cancelled):
     check(cancelled)
 
 
-def check_declared_extent(stream, container):
+def check_pcm_chunk_extent(stream, head, total, container, *, cancelled):
+    """Check the first declared audio payload, not just its outer container.
+
+    A RIFF/FORM size may be rewritten to match a shortened file while the
+    data/SSND size still describes the original payload. Inspect chunk
+    headers by seeking over metadata and audio, never reading their bodies.
+    Unknown streaming sizes remain unknown; RF64/BW64 resolves data through
+    the mandatory leading ds64 chunk when present.
+    """
+    rf64_size = None
+    if container == 'wav' and head[8:12] == b'WAVE':
+        if head[:4] not in (b'RIFF', b'RIFX', b'RF64', b'BW64'):
+            return
+        endian, audio_id = ('big' if head[:4] == b'RIFX' else 'little'), b'data'
+        if (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
+                and int.from_bytes(head[16:20], 'little') >= 28):
+            rf64_size = int.from_bytes(head[28:36], 'little')
+    elif container == 'aiff' and head[:4] == b'FORM' and head[8:12] in (b'AIFF', b'AIFC'):
+        endian, audio_id = 'big', b'SSND'
+    else:
+        return
+    offset = 12
+    while offset + 8 <= total:
+        check(cancelled)
+        stream.seek(offset)
+        chunk = stream.read(8)
+        if len(chunk) != 8:
+            return  # The retained reader separately validates identity.
+        size = int.from_bytes(chunk[4:8], endian)
+        if chunk[:4] == audio_id:
+            if size == 0xffffffff and rf64_size is not None:
+                size = rf64_size
+                unknown = (0, 0xffffffffffffffff)
+            else:
+                unknown = (0, 0xffffffff)
+            if size not in unknown and size > total - offset - 8:
+                raise AudioError('Local audio worker failed: declared media audio chunk is truncated.')
+            return
+        if size == 0xffffffff:
+            return  # No trustworthy next offset for an unresolved chunk.
+        offset += 8 + size + (size & 1)
+    check(cancelled)
+
+
+def check_declared_extent(stream, container, *, cancelled=lambda: False):
     """Reject a truncated declared RIFF/RF64/AIFF; return native FLAC extent.
 
     A decoder may accept a complete prefix at an audio-frame boundary even
@@ -290,6 +334,7 @@ def check_declared_extent(stream, container):
         return
     position = stream.tell()
     try:
+        check(cancelled)
         stream.seek(0)
         head = stream.read(48)
         total = os.fstat(stream.fileno()).st_size
@@ -324,6 +369,7 @@ def check_declared_extent(stream, container):
                 declared = value
         if declared is not None and declared + 8 > total:
             raise AudioError('Local audio worker failed: declared media container is truncated.')
+        check_pcm_chunk_extent(stream, head, total, container, cancelled=cancelled)
     finally:
         stream.seek(position)
 
@@ -506,7 +552,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
-            source_extent = check_declared_extent(incoming, row['container'])
+            source_extent = check_declared_extent(incoming, row['container'], cancelled=cancelled)
             if row['container'] == 'ogg':
                 check_ogg_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'mp3':
@@ -529,7 +575,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
-                output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format])
+                output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format], cancelled=cancelled)
                 if OUTPUT_CONTAINERS[preset.format] == 'ogg':
                     check_ogg_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
