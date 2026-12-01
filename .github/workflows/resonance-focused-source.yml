@@ -1,0 +1,116 @@
+name: Resonance focused source regression (diagnostic only)
+on:
+  push:
+    branches: [resonance/res15-focused-ci-a2272e2]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_SOURCE: a2272e209f7be8faf967164f17d8939f3bac6fe1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify unchanged source and provision test dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p source-ci-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_SOURCE:carr-library")"
+          git rev-parse HEAD > source-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > source-ci-results/product-tree.txt
+          python --version | tee source-ci-results/python.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('source-ci-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r source-ci-results/requirements.txt 2>&1 | tee source-ci-results/dependency-install.txt
+          python -m pip check
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
+          ffmpeg -version | tee source-ci-results/ffmpeg.txt
+          tesseract --version | tee source-ci-results/tesseract.txt
+          tesseract --list-langs | tee source-ci-results/tesseract-languages.txt
+          for lang in eng ukr slk; do grep -Fx "$lang" source-ci-results/tesseract-languages.txt; done
+      - name: Execute reviewed exact-source regression and route suites
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/storage/test_res12_finite_recovery_json.py \
+            tests/research/test_res11_bibtex_depth.py \
+            tests/extract/test_ocr_preset_boundaries.py \
+            tests/packaging/test_ci_check.py \
+            tests/storage/test_res12_legacy_open.py \
+            tests/storage/test_incremental_backup.py \
+            tests/reader/test_reading_desk.py \
+            tests/reader/test_res02_reading_state_cancel.py \
+            tests/audio/test_res04_consolidation_settlement.py \
+            tests/audio/test_res04_pcm_partitions.py \
+            tests/audio/test_res04_silent_sidechain_master_matrix.py \
+            tests/audio/test_res03_subtitle_timing.py \
+            tests/e2e/test_academic_workflow.py \
+            tests/e2e/test_academic_workflows.py \
+            tests/e2e/test_research_workflows.py \
+            tests/e2e/test_audio_cli.py \
+            tests/catalog/test_res11_catalog_report_boundaries.py \
+            tests/research/test_res11_outline_admission.py \
+            tests/reader/test_res02_source_view_cancel.py \
+            tests/reader/test_res02_fragment_admission.py \
+            tests/reader/test_res02_archive_cancel.py \
+            tests/audio/test_res12_media_processor_admission.py \
+            tests/citations/test_res10_encrypted_pdf_review.py \
+            tests/audio/test_production.py \
+            2>&1 | tee source-ci-results/focused.txt
+      - name: Reviewed numeric loopback fixtures
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          tree = ast.parse(Path('scripts/ci_check.py').read_text(encoding='utf-8'))
+          for n in tree.body:
+              if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'LOOPBACK_SUITES' for t in n.targets):
+                  paths = sorted(ast.literal_eval(n.value.args[0]))
+                  assert len(paths) == 13
+                  assert all(Path(p).is_file() for p in paths)
+                  Path('source-ci-results/loopback-suites.txt').write_text('\n'.join(paths) + '\n', encoding='utf-8')
+                  break
+          else:
+              raise RuntimeError('No reviewed loopback allowlist')
+          PY
+          mapfile -t suites < source-ci-results/loopback-suites.txt
+          python scripts/ci_check.py --jobs 2 --allow-loopback "${suites[@]}" 2>&1 | tee source-ci-results/loopback.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-focused-source-a2272e2
+          path: carr-library/source-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
