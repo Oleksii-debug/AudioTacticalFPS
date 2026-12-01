@@ -1,6 +1,8 @@
 """Fail closed when the local music worker inventory cannot be fully inspected."""
 import os
 import socket
+import stat
+import sys
 from pathlib import Path
 
 import pytest
@@ -16,6 +18,12 @@ def test_special_worker_entries_are_rejected(tmp_path, kind):
     try:
         if kind == 'fifo':
             os.mkfifo(path)
+        elif sys.platform.startswith('linux'):
+            # The worker scanner inspects the inode type, not a live socket.
+            # Create an actual socket inode without binding any socket, so the
+            # strict offline CI policy remains active throughout this test.
+            os.mknod(path, stat.S_IFSOCK | 0o600)
+            assert stat.S_ISSOCK(path.lstat().st_mode)
         else:
             sock = socket.socket(socket.AF_UNIX)
             sock.bind(str(path))
