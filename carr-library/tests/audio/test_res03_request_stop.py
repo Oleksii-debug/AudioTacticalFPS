@@ -153,3 +153,31 @@ def test_render_forwards_stop_to_real_request(tmp_path, monkeypatch):
         p.render_project(plan, tmp_path, engine=SimpleNamespace(synthesize=lambda: None), ffmpeg=None,
                          broker=Broker(), cancelled=lambda: stop)
     assert trace == ['take-0.wav', 'unlock']
+
+
+@pytest.mark.parametrize('stop_at', [4, 17, 81])
+def test_stop_in_unmeasured_speech_and_pause_loop(tmp_path, stop_at, monkeypatch):
+    script = ['[role A voice="local:a"]', '[role B voice="local:b"]']
+    for i in range(24):
+        script.extend([f'# Chapter {i+1}', 'A: Приві́т?', '[pause 0.25]', 'B: Yes!'])
+    plan = p.parse_script('\n'.join(script))
+    polls = []
+    constructed = []
+    def cancelled():
+        polls.append(1)
+        return len(polls) >= stop_at
+    def construct(**kw):
+        constructed.append(kw)
+        return ResourceRequest(**kw)
+    monkeypatch.setattr(admission, 'ResourceRequest', construct)
+    with pytest.raises(RenderCancelled):
+        call_request(plan, tmp_path, ResourceLimits(), cancelled=cancelled)
+    assert len(polls) == stop_at
+    assert not constructed
+
+
+def test_existing_default_cancellation_contract(tmp_path):
+    plan, sounds = plan_and_sounds()
+    default = admission.production_request(plan, tmp_path, ResourceLimits(), sound_seconds=sounds)
+    explicit = call_request(plan, tmp_path, ResourceLimits(), sound_seconds=sounds, cancelled=lambda: False)
+    assert default == explicit
