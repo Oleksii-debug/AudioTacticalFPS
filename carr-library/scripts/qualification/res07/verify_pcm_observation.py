@@ -9,8 +9,9 @@ import json
 import os
 from pathlib import Path
 import re
-import stat
 import struct
+
+from observation_file import ordinary, open_observation
 
 MAX_MEDIA = 32 * 1024**3
 MAX_CHUNKS = 100_000
@@ -83,12 +84,12 @@ def verify_pcm_observation(media, expected_sha256, expected_duration_ms, *, canc
         raise ValueError('Expected a SHA-256 and a positive integer duration up to seven days.')
     path = Path(media)
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_MEDIA:
+    if not ordinary(info) or info.st_size > MAX_MEDIA:
         raise ValueError('Expected a bounded ordinary media file.')
     digest = hashlib.sha256()
-    with path.open('rb') as stream:
+    with open_observation(path) as stream:
         opened = os.fstat(stream.fileno())
-        if _identity(opened) != _identity(info):
+        if not ordinary(opened) or _identity(opened) != _identity(info):
             raise ValueError('Media changed before reading.')
         result = _pcm_structure(stream, info.st_size, cancelled)
         stream.seek(0)
@@ -101,6 +102,7 @@ def verify_pcm_observation(media, expected_sha256, expected_duration_ms, *, canc
         extra = stream.read(1)
         current, after = os.fstat(stream.fileno()), path.lstat()
         if (extra or _identity(current) != _identity(info)
+                or not ordinary(current) or not ordinary(after)
                 or _identity(after) != _identity(info)
                 or current.st_ctime_ns != opened.st_ctime_ns
                 or after.st_ctime_ns != info.st_ctime_ns):
