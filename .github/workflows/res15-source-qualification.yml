@@ -1,0 +1,148 @@
+name: RES-15 source-only route recheck
+on:
+  push:
+    branches: [resonance/res15-route-recheck-7b407aa]
+permissions:
+  contents: read
+concurrency:
+  group: res15-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      CARR_LONG_AUDIO_TESTS: '1'
+      SDL_AUDIODRIVER: dummy
+      SDL_VIDEODRIVER: dummy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7b407aaa052c26ef513c863545817a0b07de5039
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify complete source checkout; install test dependencies only
+        id: dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res15-source-results
+          git rev-parse HEAD | tee res15-source-results/source-sha.txt
+          test "$(git rev-parse HEAD)" = "7b407aaa052c26ef513c863545817a0b07de5039"
+          git status --porcelain --untracked-files=no | tee res15-source-results/tracked-status.txt
+          test ! -s res15-source-results/tracked-status.txt
+          python -B -m venv "$RUNNER_TEMP/res15-test"
+          p="$RUNNER_TEMP/res15-test/bin/python"
+          "$p" -B -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; d=list(dict.fromkeys([*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['trusted-client']])); subprocess.check_call([sys.executable,'-m','pip','install','--only-binary=:all:',*d])"
+          "$p" -m pip check
+          "$p" -m pip freeze > res15-source-results/dependencies.txt
+          if command -v ffmpeg >/dev/null; then
+            echo "CARR_FFMPEG=$(command -v ffmpeg)" >> "$GITHUB_ENV"
+            ffmpeg -version > res15-source-results/ffmpeg.txt
+          fi
+          if command -v tesseract >/dev/null; then tesseract --version > res15-source-results/tesseract.txt; fi
+          PYTHONPATH=src:. "$p" -B -c "import carr_library,pathlib; assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve()); print(carr_library.__file__)" | tee res15-source-results/source-path.txt
+      - name: Recheck backup, audio and library routes with exact source
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/res15-test/bin/python" -B scripts/ci_check.py --jobs 3 tests/assistant/test_production_bridge.py tests/e2e/test_application.py tests/e2e/test_research_workflow_roundtrip.py tests/audio/test_production.py tests/audio/test_res03_ogg_chapters.py 2>&1 | tee res15-source-results/source.log
+      - name: Report only observed suite verdicts
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          grep -E '^(PASS|FAIL): .*: junit_passed=|^FAIL: .*did not complete|^Required suites complete:' res15-source-results/*.log || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res15-linux-routes-7b407aa
+          path: carr-library/res15-source-results/
+          if-no-files-found: error
+          retention-days: 7
+  windows-source:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7b407aaa052c26ef513c863545817a0b07de5039
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify exact source and install locked dependencies only
+        id: dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res15-source-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($sha -cne '7b407aaa052c26ef513c863545817a0b07de5039') { throw 'Wrong checkout' }
+          $sha | Set-Content res15-source-results/source-sha.txt
+          python -B -m venv "$env:RUNNER_TEMP/res15-test"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $p = Join-Path $env:RUNNER_TEMP 'res15-test/Scripts/python.exe'
+          & $p -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $p -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $p -m pip freeze | Out-File res15-source-results/dependencies.txt
+          & $p -B -c "import carr_library,pathlib; assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve()); print(carr_library.__file__)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$p" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & $p -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & $p -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Out-File res15-source-results/ffmpeg.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Required application routes and cross-module source regressions
+        run: |
+          $suites = @('tests/e2e/test_application.py','tests/e2e/test_research_workflow_roundtrip.py','tests/e2e/test_res11_conflicting_editions.py','tests/assistant/test_res07_assistant_checkpoint.py','tests/test_res07_terminal_authority.py','tests/test_res07_input_tree.py','tests/test_res07_receipt_namespace.py','tests/ui/test_res07_session_guards.py','tests/ui/test_transcription_dialog.py','tests/audio/test_production.py','tests/assistant/test_production_bridge.py','tests/audio/test_res12_chunk_admission.py')
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res15-source-results/windows-source.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real wxMSW controls using synthetic transcription presentation
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          & $env:CARR_SOURCE_PYTHON -B scripts/windows_transcription_smoke.py --native --source --output res15-source-results/native-transcription.json 2>&1 | Tee-Object res15-source-results/native.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res15-windows-source-7b407aa
+          path: carr-library/res15-source-results/
+          if-no-files-found: error
+          retention-days: 7
