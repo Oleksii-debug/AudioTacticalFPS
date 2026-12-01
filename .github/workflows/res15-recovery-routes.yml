@@ -1,0 +1,69 @@
+name: RES-15 exact source recovery, OCR and audio routes
+on:
+  push:
+    branches: [resonance/res15-recovery-routes-ci-2b620c2]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      EXPECTED_PARENT: 2b620c25925670caa906abcef3497f0ae66ce757
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify identical source and provision test dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res15-recovery-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_PARENT:carr-library")"
+          git rev-parse HEAD:carr-library > res15-recovery-results/product-tree.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('res15-recovery-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs))+'\n', encoding='utf-8')
+          PY
+          python -m pip install -r res15-recovery-results/requirements.txt
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -q && sudo apt-get install -y --no-install-recommends ffmpeg; fi
+          ffmpeg -version > res15-recovery-results/ffmpeg.txt
+          python -m pip list --format=json > res15-recovery-results/packages.json
+      - name: Required production routes and OCR boundaries
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 3 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/test_res10_ocr_word_boundaries.py tests/audio/test_res03_export_receipt_identity.py 2>&1 | tee res15-recovery-results/routes.txt
+      - name: Required recovery integrity regression suites
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 3 tests/audio/test_res12_backup_metadata_admission.py tests/audio/test_project_backup.py tests/audio/test_job_integrity.py tests/storage/test_library_backup.py tests/storage/test_library_backup_reading_state.py tests/storage/test_backup_pending_integration.py tests/storage/test_crash_backup.py 2>&1 | tee res15-recovery-results/recovery.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-recovery-routes-2b620c2
+          path: carr-library/res15-recovery-results/
+          if-no-files-found: warn
+          retention-days: 7
