@@ -1,6 +1,8 @@
 """Deterministic publication races; native OpenVoice inference is not exercised."""
 import hashlib
 import json
+from struct import pack
+from zipfile import ZipFile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,6 +13,11 @@ from carr_library.audio import kx47_named_voice as named
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+
+def npy(dtype, shape, raw):
+    header = repr(dict(descr=dtype, fortran_order=False, shape=shape)).encode('ascii')
+    header += b' ' * (-(10 + len(header) + 1) % 64) + b'\n'
+    return b'\x93NUMPY\x01\x00' + pack('<H', len(header)) + header + raw
 
 @pytest.fixture
 def context(tmp_path, monkeypatch):
@@ -23,7 +30,9 @@ def context(tmp_path, monkeypatch):
         voices[lang] = tmp_path / (lang + '.bin')
         voices[lang].write_bytes(lang.encode())
     embedding = tmp_path / 'source.npz'
-    embedding.write_bytes(b'synthetic embedding')
+    with ZipFile(embedding, 'w') as archive:
+        archive.writestr('version.npy', npy('<i4', (), pack('<i', 1)))
+        archive.writestr('speaker.npy', npy('<f4', (1, 256, 1), pack('<256f', *([1.] * 256))))
     destination = tmp_path / 'profile'
     calls = []
     state = SimpleNamespace(stopped=False, fault=None)
@@ -67,7 +76,7 @@ def context(tmp_path, monkeypatch):
 
     for name, value in {'_carrier': carrier, 'openvoice_transfer_identity': runtime,
                         '_copy_input': copy, 'create_voice_profile': create,
-                        '_check_profile': lambda path: None, 'atomic_json': write,
+                        'atomic_json': write,
                         'publish_noreplace': publish}.items():
         monkeypatch.setattr(named, name, value)
 
