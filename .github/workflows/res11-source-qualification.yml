@@ -1,0 +1,97 @@
+name: RES-11 conflicting editions source qualification
+
+on:
+  push:
+    branches: [resonance/res11-conflicting-editions-qualification-8c868db]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-qualification:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install only locked dependencies, never the application
+        id: dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-source-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:GITHUB_SHA) { throw 'Wrong checkout' }
+          $sha | Set-Content res11-source-results/tested-commit.txt
+          $expected = @{
+            'carr-library/src/carr_library/ui/desktop_app.py' = '1fc9b8329e43ab81464018c880078c39e80435fa'
+            'carr-library/src/carr_library/ui/federated_search.py' = '7ce136066b6955c67abeb419f7baa0c3db1fbb13'
+            'carr-library/src/carr_library/application.py' = 'dd84f5aca5dca8799966c67014c6cf3ea640f146'
+            'carr-library/src/carr_library/research/review_matrix.py' = '7f118e4ef7d6457be031ae951831d12d28b42222'
+            'carr-library/tests/e2e/test_res11_conflicting_editions.py' = 'c02ff9fcc4bf7841fb4ddb788b02af8c6421346b'
+          }
+          $receipt = foreach ($path in $expected.Keys) {
+            $actual = (git rev-parse ("HEAD:" + $path)).Trim()
+            if ($LASTEXITCODE -ne 0 -or $actual -cne $expected[$path]) { throw "Wrong source blob: $path" }
+            "$actual $path"
+          }
+          $receipt | Set-Content res11-source-results/source-blobs.txt
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object res11-source-results/locked-dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library, bootstrap, pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print(carr_library.__file__); print(bootstrap.__file__)" | Tee-Object res11-source-results/source-path.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require actual source regression suites without application installation
+        id: source_tests
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 20
+        run: |
+          $suites = @(
+            'tests/e2e/test_res11_conflicting_editions.py',
+            'tests/e2e/test_advanced_research_search.py',
+            'tests/e2e/test_research_workflow_roundtrip.py'
+          )
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain textual source evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-source-${{ github.sha }}
+          path: carr-library/res11-source-results/
+          if-no-files-found: error
+          retention-days: 7
