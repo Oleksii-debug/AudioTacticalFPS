@@ -416,6 +416,11 @@ class AssistantService:
                         expected = result.pop('_renderer_receipts')
                         result['artifacts'] = bind_render_receipts(
                             result, expected, plan.scope, stopped, self._artifacts)
+                    elif step.tool == 'library.create' and result.get('artifacts', []) == []:
+                        # The workspace transaction has committed and has no external
+                        # artifact to verify. Retain its receipt even if the deadline
+                        # or pause arrives now; the next dispatch still checks stopped().
+                        result['artifacts'] = []
                     else:
                         result['artifacts'] = self._artifacts(result, plan.scope, stopped)
                     checkpoint['result'] = result
