@@ -130,14 +130,17 @@ def _read(path, maximum):
     return raw
 
 
-def _write(path, raw):
+def _write(path, raw, *, cancelled=lambda: False):
+    _check(cancelled)
     path = local_path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with path.open('xb') as stream:
         stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
-    return {'filename': path.name, 'size_bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+    entry = {'filename': path.name, 'size_bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+    _verify_written(path, entry, cancelled)
+    return entry
 
 
 def _copy(source, target, entry, cancelled):
@@ -166,6 +169,18 @@ def _copy(source, target, entry, cancelled):
     if (_stamp(regular(source)) != _stamp(before) or size != entry['size_bytes']
             or hashed.hexdigest() != entry['sha256']):
         raise ValueError('Pending import backup checksum mismatch.')
+    _verify_written(target, entry, cancelled)
+
+
+def _verify_written(path, expected, cancelled):
+    """Check actual closed stage bytes, not just the input to write()."""
+    _check(cancelled)
+    if regular(path).st_size != expected['size_bytes']:
+        raise ValueError('Written pending import size mismatch.')
+    actual = _entry(path, path.name, cancelled)
+    if (actual['size_bytes'], actual['sha256']) != (expected['size_bytes'], expected['sha256']):
+        raise ValueError('Written pending import checksum mismatch.')
+    _check(cancelled)
 
 
 def _entry(path, name, cancelled):
@@ -821,7 +836,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 raw = _read(root / name, maximum)
                 if _stamp(regular(root / name)) != stamp:
                     raise ValueError('Pending import state changed during backup; retry after pausing imports.')
-                entry = _write(target / name, raw)
+                entry = _write(target / name, raw, cancelled=cancelled)
                 entry['filename'] = name
                 files.append(entry)
             requests, batches, reviews = _records(target, str(root), catalog, before)
@@ -863,7 +878,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                     _copy(selected, target / 'originals' / name, entry, cancelled)
                     _remember_profile(profiles, incoming.digest, profile)
                 else:
-                    entry = _write(target / 'originals' / name, incoming.data)
+                    entry = _write(target / 'originals' / name, incoming.data, cancelled=cancelled)
                 entry['filename'] = name
                 entry['mime'] = incoming.mime
                 assets[incoming.digest] = entry
@@ -1207,7 +1222,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
         request.pop('publication_candidate', None)
         request.pop('publication_watermark', None)
         _write(stage / 'import-requests' / (request_id + '.json'),
-               (canonical(request) + '\n').encode('utf-8'))
+               (canonical(request) + '\n').encode('utf-8'), cancelled=cancelled)
     for batch_id, batch in batches.items():
         _check(cancelled)
         batch['data_dir'] = str(new_root)
@@ -1227,7 +1242,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
             if row['duplicate_of'] in rebased:
                 row['duplicate_of'] = rebased[row['duplicate_of']]
         _write(stage / 'import-batches' / (batch_id + '.json'),
-               (canonical(batch) + '\n').encode('utf-8'))
+               (canonical(batch) + '\n').encode('utf-8'), cancelled=cancelled)
     by_name = {entry['filename']: entry for entry in metadata['files']}
     for name in sorted(before):
         if name == 'imports.sqlite' or name.startswith('import-requests/reviews/'):
