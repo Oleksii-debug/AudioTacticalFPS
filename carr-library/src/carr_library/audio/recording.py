@@ -988,12 +988,24 @@ class RecordingService:
 
     def get(self, identity, *, cancelled=lambda: False):
         self._validate_root()
-        value = self._receipt(identity)
-        options = RecordingOptions(**value['limits'])
-        output = self.root / value['filename']
-        if self._audio(output, options, cancelled) != value['audio']:
-            raise ValueError('The retained recording differs from its verified receipt.')
-        verify_recording_segments(output, value, cancelled=cancelled)
+        if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
+            raise ValueError('Invalid recording identity.')
+        if cancelled():
+            raise AudioCancelled('Recording verification cancelled.')
+        # The immutable receipt and original are one verified pair. Retain
+        # both until every PCM range and the final cancellation/root checks
+        # have settled, including the legacy receipt without segment hashes.
+        with verified_reader(self.root / (identity + '.json')):
+            value = self._receipt(identity)
+            options = RecordingOptions(**value['limits'])
+            output = self.root / value['filename']
+            with verified_reader(output):
+                if self._audio(output, options, cancelled) != value['audio']:
+                    raise ValueError('The retained recording differs from its verified receipt.')
+                verify_recording_segments(output, value, cancelled=cancelled)
+                if cancelled():
+                    raise AudioCancelled('Recording verification cancelled.')
+                self._validate_root()
         return {**value, 'path': str(output)}
 
     def list(self, *, cancelled=lambda: False):

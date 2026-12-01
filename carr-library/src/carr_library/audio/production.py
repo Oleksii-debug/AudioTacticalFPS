@@ -758,7 +758,20 @@ def _verified_output(directory, run_key, cancelled, *, plan):
         # A previously hashed file or the receipt may have changed while a
         # later artifact was being inspected.
         _verify_output_snapshots(snapshots)
+        # The receipt binds the entire directory, not only its listed files.
+        # Check again at the end so a late unreceipted artifact cannot be
+        # returned as part of a verified production. Stop on the first extra
+        # entry rather than accumulating an unbounded directory inventory.
+        remaining = names | {marker.name}
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                if entry.name not in remaining:
+                    return None
+                remaining.remove(entry.name)
         check_cancelled(cancelled)
+        if remaining:
+            return None
         return result
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None

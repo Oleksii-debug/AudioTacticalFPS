@@ -1,0 +1,122 @@
+"""Reopen all recording receipt versions as one retained PCM/metadata pair."""
+from dataclasses import asdict
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import struct
+import wave
+
+import pytest
+from carr_library.audio import recording
+from carr_library.audio.capture_types import AudioCancelled
+
+RATES = (16000, 24000, 44100, 48000)
+VERSIONS = (1, 2, 3)
+CHANNELS = (1, 2)
+IDENTITY = 'a' * 32
+
+
+def fixture(root, version, rate, channels):
+    service = recording.RecordingService(root)
+    options = recording.RecordingOptions(max_seconds=1, sample_rate=rate, channels=channels)
+    output = service.root / (IDENTITY + '.wav')
+    marker = service.root / (IDENTITY + '.json')
+    frames = 257
+    first = struct.pack('<h', 1234) * channels * 17
+    second = struct.pack('<h', -2345) * channels * (frames - 17)
+    with wave.open(str(output), 'wb') as stream:
+        stream.setparams((channels, 2, rate, frames, 'NONE', 'not compressed'))
+        stream.writeframes(first + second)
+    audio = dict(sha256=sha256(output.read_bytes()).hexdigest(), size_bytes=output.stat().st_size,
+                 sample_rate=rate, channels=channels, frames=frames, sample_width=2,
+                 duration_seconds=frames / rate)
+    receipt = {'schema': f'carr-recording/{version}', 'id': IDENTITY, 'filename': output.name,
+               'title': 'Recording test', 'created': '2026-01-01T00:00:00+00:00',
+               'source': dict(kind='microphone', backend='winmm' if version == 3 else 'dshow',
+                              device_id='b' * 64, name='Synthetic device'),
+               'runtime_sha256' if version == 3 else 'ffmpeg_sha256': 'c' * 64,
+               'audio': audio, 'limits': asdict(options), 'completion': 'stopped'}
+    if version > 1:
+        receipt.update(segments=[dict(start_frame=0, frames=17, pcm_sha256=sha256(first).hexdigest(), ended_by='paused'),
+                                 dict(start_frame=17, frames=frames-17, pcm_sha256=sha256(second).hexdigest(), ended_by='stopped')],
+                       monitoring=dict(enabled=False, output_identity=None, submitted_frames=0, dropped_frames=0),
+                       timeline=recording._FRAME_NOTICE)
+    marker.write_text(json.dumps(receipt), encoding='utf-8')
+    return service, marker, output, receipt
+
+
+def mutate(path, mode):
+    before = path.stat()
+    data = path.read_bytes()
+    if path.suffix == '.json':
+        changed = data.replace(b'Recording test', b'Recording fake')
+    else:
+        changed = data[:-1] + bytes([data[-1] ^ 1])
+    assert len(changed) == len(data) and changed != data
+    try:
+        if mode == 'replace':
+            stage = path.with_suffix('.tmp')
+            stage.write_bytes(changed)
+            os.utime(stage, ns=(before.st_atime_ns, before.st_mtime_ns))
+            os.replace(stage, path)
+        else:
+            path.write_bytes(changed)
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    except PermissionError:
+        # Windows immutable readers may refuse the write/rename outright.
+        return False
+    return True
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('target', ['receipt', 'pcm'])
+@pytest.mark.parametrize('mode', ['overwrite', 'replace'])
+def test_reopen_settles_receipt_and_pcm(tmp_path, monkeypatch, rate, version, channels, target, mode):
+    service, marker, output, receipt = fixture(tmp_path, version, rate, channels)
+    path = marker if target == 'receipt' else output
+    original = recording.verify_recording_segments
+    attempted = []
+    def verify_then_mutate(*args, **kwargs):
+        original(*args, **kwargs)
+        attempted.append(mutate(path, mode))
+    monkeypatch.setattr(recording, 'verify_recording_segments', verify_then_mutate)
+    rejected = False
+    try:
+        result = service.get(IDENTITY)
+    except (RuntimeError, ValueError, OSError):
+        rejected = True
+    assert len(attempted) == 1
+    assert rejected or attempted == [False], 'Reopen acknowledged a changed recording or receipt'
+    if not rejected:
+        assert result == {**receipt, 'path': str(output)}
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+def test_clean_recording_reopens(tmp_path, rate, version, channels):
+    service, marker, output, receipt = fixture(tmp_path, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    assert service.get(IDENTITY) == {**receipt, 'path': str(output)}
+    assert (marker.read_bytes(), output.read_bytes()) == before
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+def test_late_cancel_reopen(tmp_path, monkeypatch, rate, version, channels):
+    service, marker, output, _ = fixture(tmp_path, version, rate, channels)
+    before = (marker.read_bytes(), output.read_bytes())
+    original = recording.verify_recording_segments
+    stopped = False
+    def verify_then_cancel(*args, **kwargs):
+        nonlocal stopped
+        original(*args, **kwargs)
+        stopped = True
+    monkeypatch.setattr(recording, 'verify_recording_segments', verify_then_cancel)
+    with pytest.raises(AudioCancelled):
+        service.get(IDENTITY, cancelled=lambda: stopped)
+    assert stopped and (marker.read_bytes(), output.read_bytes()) == before
