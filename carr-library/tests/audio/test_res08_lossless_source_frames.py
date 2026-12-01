@@ -71,7 +71,7 @@ def test_same_rate_pcm_result_extent(tmp_path, monkeypatch, rate, source_channel
         assert (result['sample_rate'], result['channels'], result['pcm_bits']) == (rate, channels, bits)
         assert not (stage / 'verification.wav').exists()
     else:
-        with pytest.raises(ValueError, match='lossless audio differs from the source PCM frame count'):
+        with pytest.raises(ValueError, match='lossless audio differs from the expected PCM frame count'):
             worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
         # Prove that the injected defect is not simply a corrupt container.
         pcm = subprocess.check_output([binary, '-v', 'error', '-threads', '1', '-filter_threads', '1',
@@ -101,8 +101,8 @@ def test_extent_scope(tmp_path, container, index, fmt, rate, width, expected):
         stream.setparams((1, width, 8000, 0, 'NONE', 'not compressed'))
         stream.writeframes(b'\x11' * (257 * width))
     preset = worker.ConversionPreset(format=fmt, sample_rate=rate, channels=1)
-    assert worker.expected_lossless_pcm_frames(source, {'container': container, 'stream_index': index},
-                                               preset, cancelled=lambda: False) == expected
+    assert worker.lossless_pcm_recipe(source, {'container': container, 'stream_index': index},
+                                               preset, cancelled=lambda: False) == (expected, ())
 
 
 @pytest.mark.parametrize('cancel_at', [1, 2])
@@ -117,5 +117,5 @@ def test_extent_cancellation(tmp_path, cancel_at):
         calls += 1
         return calls >= cancel_at
     with pytest.raises(InterruptedError):
-        worker.expected_lossless_pcm_frames(source, {'container': 'wav', 'stream_index': 0},
+        worker.lossless_pcm_recipe(source, {'container': 'wav', 'stream_index': 0},
             worker.ConversionPreset(format='wav', sample_rate=8000), cancelled=cancelled)
