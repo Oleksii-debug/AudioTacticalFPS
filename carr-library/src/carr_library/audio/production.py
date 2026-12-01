@@ -338,9 +338,13 @@ def replace_line_take(script, lineno, asset, *, voice='sapi5:default', language=
     event, directive_line, _, _ = sources[lineno]
     if asset is None and directive_line is None:
         raise ValueError('This line already uses voice synthesis.')
+    if asset == event.selected_take:
+        return script
     replace(event, selected_take=asset)
     directive = None if asset is None else '[take ' + shlex.quote(asset) + ']'
-    return _edit_line_directive(script, lineno, directive_line, directive)
+    result = _edit_line_directive(script, lineno, directive_line, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', language='en'):
@@ -351,8 +355,8 @@ def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', la
     parse_script(script, voice=voice, language=language, _line_sources=sources)
     if lineno not in sources:
         raise ValueError('Place the cursor in one spoken line.')
-    _, _, existing, _ = sources[lineno]
-    if delivery is None and existing is None:
+    event, _, existing, _ = sources[lineno]
+    if delivery == event.delivery:
         return script
     directive = None
     if delivery is not None:
@@ -362,7 +366,9 @@ def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', la
             if value is not None:
                 fields.append(f'{name}={value}')
         directive = '[delivery ' + ' '.join(fields) + ']'
-    return _edit_line_directive(script, lineno, existing, directive)
+    result = _edit_line_directive(script, lineno, existing, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def replace_line_language(script, lineno, selected_language, *, voice='sapi5:default', language='en'):
@@ -376,7 +382,9 @@ def replace_line_language(script, lineno, selected_language, *, voice='sapi5:def
         return script
     replace(event, language=selected_language)
     directive = None if selected_language is None else '[language ' + selected_language + ']'
-    return _edit_line_directive(script, lineno, existing, directive)
+    result = _edit_line_directive(script, lineno, existing, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def _edit_line_directive(script, lineno, existing, directive):
@@ -494,14 +502,17 @@ def _read_json(path, limit=16 * 1024 ** 2):
     return read_json(path, limit=limit)
 
 
+MAX_PLAN_JSON_BYTES = 16 * 1024 ** 2
+
+
 def save_plan(plan, path):
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
-    atomic_json(path, plan.to_dict())
+    atomic_json(path, plan.to_dict(), limit=MAX_PLAN_JSON_BYTES)
 
 
 def load_plan(path):
-    return ProductionPlan.from_dict(_read_json(path))
+    return ProductionPlan.from_dict(_read_json(path, limit=MAX_PLAN_JSON_BYTES))
 
 
 def _timestamp(frames, rate, *, srt=False):
