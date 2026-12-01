@@ -746,7 +746,7 @@ def extract_epub(data: bytes):
                 toc, page_hints = [], []
                 for record in records:
                     record['headings'] = []
-    except EpubError:
+    except (EpubError, InterruptedError, TimeoutError):
         raise
     except Exception:
         # Do not disclose raw XML, source paths or archive errors to application
