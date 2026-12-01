@@ -323,10 +323,12 @@ class PCMPlayer:
         with self._lock:
             return self._snapshot
 
-    def _update(self, *, _expected_generation=None, **values):
+    def _update(self, *, _expected_generation=None, _only_if_cancelled=False, **values):
         with self._lock:
             if _expected_generation is not None and _expected_generation != self._stop_generation:
                 return
+            if _only_if_cancelled and not self._cancel.is_set():
+                return  # A newer admitted Play has already cleared the stop.
             # A concurrent close can finish before a pending start notification.
             if ((self._closed and values.get("state") == "starting") or
                     (self._snapshot.state == "closed" and values.get("state") not in ("closed", "error", "unavailable"))):
@@ -446,6 +448,7 @@ class PCMPlayer:
         with self._lock:
             if invalidate:
                 self._stop_generation += 1
+            generation = self._stop_generation
             self._cancel.set()
             self._wake.set()
             thread = self._thread
@@ -460,7 +463,8 @@ class PCMPlayer:
         if cleanup_error is not None:
             raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + cleanup_error)
         if self.status().state not in ("error", "unavailable", "closed"):
-            self._update(state="stopped", position_frames=0, buffered_bytes=0)
+            self._update(_expected_generation=generation, _only_if_cancelled=True,
+                         state="stopped", position_frames=0, buffered_bytes=0)
 
     def close(self):
         # Reject reentrant play from the synchronous stopped observer before
