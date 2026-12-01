@@ -7,7 +7,6 @@ on:
     branches:
       - 'resonance/res04-reconverge-*'
       - 'resonance/res04-source-*'
-      - 'resonance/res04-capture-*'
   pull_request:
     branches:
       - 'resonance/res04-short-*'
@@ -44,6 +43,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Acquire test dependencies only; record exact source and runtime
+        id: dependencies
         run: |
           set -euo pipefail
           mkdir -p res04-source-results
@@ -67,7 +67,19 @@ jobs:
           PY
           python -m pip check
           python -m pip list --format=json > res04-source-results/dependencies.json
-          ffmpeg -version | tee res04-source-results/ffmpeg.txt
+          # Hosted Linux runners do not guarantee that FFmpeg is installed.
+          # This is a portable test runtime, not the pinned Windows release pack.
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg_path="$(readlink -f "$(command -v ffmpeg)")"
+          ffprobe_path="$(readlink -f "$(command -v ffprobe)")"
+          test -x "$ffmpeg_path" && test -x "$ffprobe_path"
+          printf 'CARR_FFMPEG=%s\n' "$ffmpeg_path" >> "$GITHUB_ENV"
+          "$ffmpeg_path" -version | tee res04-source-results/ffmpeg.txt
+          "$ffprobe_path" -version | tee res04-source-results/ffprobe.txt
+          sha256sum "$ffmpeg_path" "$ffprobe_path" | tee res04-source-results/native-sha256.txt
       - name: Strict new recording and output inventory regression
         run: |
           set -euo pipefail
@@ -80,7 +92,7 @@ jobs:
             tests/audio/test_res04_stage_output_set.py \
             2>&1 | tee res04-source-results/recording-and-inventory.txt
       - name: Strict real local DSP and encoding regression
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 1 \
@@ -94,7 +106,7 @@ jobs:
             tests/audio/test_res04_limiter_file_native.py \
             2>&1 | tee res04-source-results/native-dsp.txt
       - name: Full portable source audio inventory (skips remain non-green)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 1 tests/audio \
