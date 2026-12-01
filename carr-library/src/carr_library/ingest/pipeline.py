@@ -31,6 +31,13 @@ def digest(text):
     return sha256(text.encode('utf-8')).hexdigest()
 
 
+def _text_checkpoint(text, asset):
+    """The ordinary TXT checkpoint is determined by the exact decoded source."""
+    return dict(physical_index=None, printed_label=None, printed_label_verified=False,
+                raw_text=text, status='candidate', blocks=[], warnings=[],
+                provenance=dict(asset_sha256=asset, method='strict_utf8'))
+
+
 class Ingest:
     def __init__(self, journal, storage):
         self.storage = storage
@@ -203,6 +210,11 @@ class Ingest:
                     with self.transaction():
                         row = self._job(workspace, job)
                         records = self._validated(row)
+                        if segments is not None:
+                            for ordinal, record in enumerate(records):
+                                expected = _text_checkpoint(segments[ordinal], asset.digest)
+                                if record != expected or record['printed_label_verified'] is not False:
+                                    raise IngestError('TXT checkpoint differs from exact original bytes')
                         if self._recover(row, records):
                             break
                         if row['state'] != 'pending':
@@ -230,9 +242,7 @@ class Ingest:
                         if segments is None:
                             p = extract_page(staged, i, config)
                         else:
-                            p = dict(physical_index=None, printed_label=None, printed_label_verified=False,
-                                     raw_text=segments[i-1], status='candidate', blocks=[], warnings=[],
-                                     provenance=dict(asset_sha256=asset.digest, method='strict_utf8'))
+                            p = _text_checkpoint(segments[i-1], asset.digest)
                         payload = canonical(p)
                         if len(payload.encode('utf-8')) > 16 * 1024 * 1024:
                             raise IngestError('checkpoint resource limit')
