@@ -15,9 +15,15 @@ _MENU_UK = {
     'Settings': 'Підключення (&E)',
     'Tools': 'Інструменти (&T)',
     'Options': 'Параметри (&O)',
+    'Languages': 'Мови (&G)',
+    'Documents': 'Документи (&C)',
 }
 
 _ACTION_UK = {
+    'Rename or describe library': 'Перейменувати бібліотеку або змінити опис',
+    'Resume interrupted import': 'Продовжити перерваний імпорт',
+    'Edit selected book metadata': 'Редагувати метадані вибраної книжки',
+    'Edit selected evidence tags': 'Редагувати мітки вибраного джерельного свідчення',
     'Save current changes': 'Зберегти поточні зміни',
     'Save all changes': 'Зберегти всі зміни',
     'New reading copy...': 'Нова копія для читання...',

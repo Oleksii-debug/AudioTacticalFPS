@@ -436,16 +436,18 @@ def install_language_actions(frame):
     if bar is None:
         raise ValueError("Install the native menu bar before language actions.")
     menu = None
-    for title in ("Audio", "Voice", "Help"):
+    for title in ("Audio", "Voice", "Help", "Languages"):
         for index in range(bar.GetMenuCount()):
             if bar.GetMenuLabel(index).replace("&", "") == title:
                 menu = bar.GetMenu(index)
+                if title == "Languages" and bar.GetMenuLabel(index) == "Languages":
+                    bar.SetMenuLabel(index, "Lan&guages")
                 break
         if menu is not None:
             break
     if menu is None:
         menu = wx.Menu()
-        bar.Append(menu, "Languages")
+        bar.Append(menu, "Lan&guages")
     elif menu.GetMenuItems():
         menu.AppendSeparator()
     item = menu.Append(wx.ID_ANY, "Languages and capability evidence...")

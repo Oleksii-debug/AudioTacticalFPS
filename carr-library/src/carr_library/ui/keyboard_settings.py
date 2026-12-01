@@ -239,8 +239,29 @@ class KeyboardManager:
         if binding is None or self.frame is None or getattr(self.frame, '_closing', False):
             return False
         try:
-            return (self.frame.IsEnabled() and binding.item.IsEnabled()
-                    and self.frame.GetMenuBar().IsEnabledTop(binding.top_index))
+            if not self.frame.IsEnabled() or not binding.item.IsEnabled():
+                return False
+            bar = self.frame.GetMenuBar()
+            if bar is None:
+                return False
+            wanted = binding.item.GetId()
+
+            def paths(menu, enabled):
+                for item in menu.GetMenuItems():
+                    if item.IsSeparator():
+                        continue
+                    submenu = item.GetSubMenu()
+                    active = enabled and item.IsEnabled()
+                    if submenu is not None:
+                        yield from paths(submenu, active)
+                    elif item.GetId() == wanted:
+                        yield active and item == binding.item
+
+            # A cached top index is not authoritative after native menu edits.
+            # Reject detached commands, disabled ancestors and ambiguous IDs.
+            matches = [active for index in range(bar.GetMenuCount())
+                       for active in paths(bar.GetMenu(index), bar.IsEnabledTop(index))]
+            return matches == [True]
         except RuntimeError:
             return False
 
