@@ -169,13 +169,8 @@ def _owned_output(path, admitted):
             and os.path.samestat(current, admitted))
 
 
-def pack_directory(source, destination, *, cancelled=lambda: False, on_status=None):
-    source = local_path(source, exists=True, directory=True)
-    destination = local_path(destination)
-    if destination.is_relative_to(source):
-        raise ValueError('Archive destination must be outside its source directory.')
-    if os.path.lexists(destination):
-        raise FileExistsError('Snapshot archive destination already exists.')
+def _scan_tree(source, cancelled):
+    root_identity = _identity(local_path(source, exists=True, directory=True).lstat())
     entries, aliases, file_aliases, total = [], set(), set(), 0
 
     def walk_error(error):
@@ -192,9 +187,11 @@ def pack_directory(source, destination, *, cancelled=lambda: False, on_status=No
             if alias in aliases:
                 raise ValueError('Snapshot contains duplicate portable path identities.')
             aliases.add(alias)
-            admitted = None
-            if not is_directory:
-                admitted = path.lstat()
+            admitted = path.lstat()
+            if is_directory:
+                if not stat.S_ISDIR(admitted.st_mode) or getattr(admitted, 'st_file_attributes', 0) & 0x400:
+                    raise ValueError('Snapshot directory changed during inventory.')
+            else:
                 if not stat.S_ISREG(admitted.st_mode) or admitted.st_nlink != 1:
                     raise ValueError('Snapshot file changed during inventory.')
                 total += admitted.st_size
@@ -207,6 +204,61 @@ def pack_directory(source, destination, *, cancelled=lambda: False, on_status=No
         raise ValueError('Portable snapshot metadata is missing.')
     _check_parent_aliases(file_aliases, (entry[0] for entry in entries), cancelled)
     cancelled_check(cancelled)
+    if _identity(local_path(source, exists=True, directory=True).lstat()) != root_identity:
+        raise ValueError('Snapshot source directory changed during inventory.')
+    return root_identity, entries, file_aliases, total
+
+
+def _tree_identities(entries):
+    return {relative: (is_directory, _identity(admitted))
+            for relative, _, is_directory, admitted in entries}
+
+
+def _verify_packed_tree(source, root_identity, entries, native_pins, cancelled):
+    """Reject late source changes without reopening an unbounded inventory."""
+    current_root, current, _, _ = _scan_tree(source, cancelled)
+    if current_root != root_identity or _tree_identities(current) != _tree_identities(entries):
+        raise ValueError('Snapshot source tree changed after inventory.')
+    # Reuse the bounded reader to authenticate the exact bytes that entered
+    # the ZIP. Even native timestamps can collide on rapid same-size writes.
+    for path, (identity, native, expected) in native_pins.items():
+        cancelled_check(cancelled)
+        stream, before = _open_regular(path)
+        with stream:
+            if _identity(before) != identity or stream_change_time(stream) != native:
+                raise ValueError('Snapshot source file changed after packing.')
+            digest = sha256()
+            for block in _verified_blocks(path, stream, before, cancelled):
+                digest.update(block)
+            if digest.hexdigest() != expected:
+                raise ValueError('Snapshot source bytes changed after packing.')
+    # Cancellation probes are caller code. Recheck the root and all known names
+    # after them without calling out; still not a hostile-filesystem transaction.
+    cancelled_check(cancelled)
+    if _identity(local_path(source, exists=True, directory=True).lstat()) != root_identity:
+        raise ValueError('Snapshot source directory changed after packing.')
+    for _, path, is_directory, admitted in entries:
+        if _identity(local_path(path, exists=True, directory=is_directory).lstat()) != _identity(admitted):
+            raise ValueError('Snapshot source entry changed after packing.')
+        if not is_directory and native_pins[path][1] is not None:
+            stream, before = _open_regular(path)
+            with stream:
+                if (_identity(before) != _identity(admitted)
+                        or stream_change_time(stream) != native_pins[path][1]):
+                    raise ValueError('Snapshot source file changed after packing.')
+    if _identity(local_path(source, exists=True, directory=True).lstat()) != root_identity:
+        raise ValueError('Snapshot source directory changed after packing.')
+
+
+def pack_directory(source, destination, *, cancelled=lambda: False, on_status=None):
+    source = local_path(source, exists=True, directory=True)
+    destination = local_path(destination)
+    if destination.is_relative_to(source):
+        raise ValueError('Archive destination must be outside its source directory.')
+    if os.path.lexists(destination):
+        raise FileExistsError('Snapshot archive destination already exists.')
+    root_identity, entries, file_aliases, total = _scan_tree(source, cancelled)
+    native_pins = {}
     output_owned = None
     try:
         with destination.open('xb') as outer:
@@ -219,16 +271,21 @@ def pack_directory(source, destination, *, cancelled=lambda: False, on_status=No
                     info.create_system = 3
                     info.external_attr = ((stat.S_IFDIR | 0o700) if is_directory else (stat.S_IFREG | 0o600)) << 16
                     if is_directory:
-                        local_path(path, exists=True, directory=True)
+                        if _identity(local_path(path, exists=True, directory=True).lstat()) != _identity(admitted):
+                            raise ValueError('Snapshot directory changed after inventory.')
                         archive.writestr(info, b'')
                         continue
                     incoming, before = _open_regular(path)
                     with incoming:
                         if _identity(before) != _identity(admitted):
                             raise ValueError('Snapshot file changed after inventory.')
+                        native = stream_change_time(incoming)
+                        digest = sha256()
                         with archive.open(info, 'w', force_zip64=True) as outgoing:
                             for block in _verified_blocks(path, incoming, before, cancelled):
+                                digest.update(block)
                                 outgoing.write(block)
+                        native_pins[path] = (_identity(before), native, digest.hexdigest())
                     if on_status:
                         on_status(f'Preparing portable snapshot: {index} of {len(entries)} entries.')
             cancelled_check(cancelled)
@@ -238,10 +295,21 @@ def pack_directory(source, destination, *, cancelled=lambda: False, on_status=No
         published = local_path(destination, exists=True).lstat()
         if not os.path.samestat(published, output_owned):
             raise ValueError('Snapshot output ownership changed before hashing.')
+        stream, before = _open_regular(destination)
+        with stream:
+            if _identity(before) != _identity(published):
+                raise ValueError('Snapshot output changed before hashing.')
+            output_native = stream_change_time(stream)
         digest = hash_file(destination, cancelled=cancelled)
         cancelled_check(cancelled)
+        _verify_packed_tree(source, root_identity, entries, native_pins, cancelled)
         if _identity(local_path(destination, exists=True).lstat()) != _identity(published):
             raise ValueError('Snapshot output changed while hashing.')
+        if output_native is not None:
+            stream, before = _open_regular(destination)
+            with stream:
+                if _identity(before) != _identity(published) or stream_change_time(stream) != output_native:
+                    raise ValueError('Snapshot output changed while hashing.')
         return {'files': len(file_aliases), 'bytes': total, 'sha256': digest}
     except BaseException:
         if output_owned is not None and _owned_output(destination, output_owned):
