@@ -944,17 +944,25 @@ def _publish_sidecars(stage, destination, entries, output_directories=(), *, can
         _sync_directory(directory)
 
 
-def _verify_sidecar_tree(root, entries, max_files, ignored=(), *, cancelled=lambda: False):
+def _verify_sidecar_tree(root, entries, max_files, ignored=(), *, output_directories=(), cancelled=lambda: False):
     by_name = {entry['path']: entry for entry in entries}
     expected = set(by_name)
     directories = {parent.as_posix() for name in expected
                    for parent in PurePosixPath(name).parents if parent != PurePosixPath('.')}
+    required_directories = set(output_directories)
+    for name in required_directories:
+        directories.add(name)
+        directories.update(parent.as_posix() for parent in PurePosixPath(name).parents
+                           if parent != PurePosixPath('.'))
     seen = set()
+    seen_directories = set()
     identities = {}
     pending = [root]
     _plain(root, directory=True)
     while pending:
-        for child in _children(pending.pop(), max_files + len(directories)):
+        _check_backup_stop(cancelled)
+        for child in _children(pending.pop(), max_files + len(directories), cancelled=cancelled):
+            _check_backup_stop(cancelled)
             relative = child.relative_to(root).as_posix()
             if relative in ignored:
                 continue
@@ -966,11 +974,12 @@ def _verify_sidecar_tree(root, entries, max_files, ignored=(), *, cancelled=lamb
                 seen.add(relative)
             elif relative in directories:
                 _plain(child, directory=True)
+                seen_directories.add(relative)
                 pending.append(child)
             else:
                 raise RestoreError('unexpected file or directory in sidecar backup')
-    if seen != expected:
-        raise RestoreError('missing file in sidecar backup')
+    if seen != expected or not required_directories <= seen_directories:
+        raise RestoreError('missing file or required directory in sidecar backup')
     _check_internal_links(root, identities, cancelled=cancelled)
 
 
@@ -1017,7 +1026,8 @@ def _database_digest(path, cancelled):
     return sha256_file(path, cancelled=stopping)
 
 
-def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *, cancelled):
+def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *,
+                               other_roots=(), output_directories=(), cancelled):
     """Re-admit the published catalog, originals and sidecars before commit.
 
     Earlier admission of a private stage does not prove that the bytes at the
@@ -1029,7 +1039,10 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
         return False
 
     def plain_file(path):
-        return _plain(path)
+        info = _plain(path)
+        if info.st_nlink != 1:
+            raise RestoreError('published catalog or original has an external hard link')
+        return info
 
     def verify(path, entry, inspect):
         stopping()
@@ -1074,6 +1087,18 @@ def _verify_published_payloads(root, database, assets, sidecars, sidecar_root, *
         relative = entry['path']
         verify(sidecar_root / relative, entry,
                lambda path, name=relative: _sidecar_info(sidecar_root, name))
+    ignored = {DATABASE, ORIGINALS, *other_roots}
+    if sidecar_root == root:
+        _verify_sidecar_tree(root, sidecars, len(sidecars) + len(ignored), ignored=ignored,
+                             output_directories=output_directories, cancelled=cancelled)
+    else:
+        _verify_sidecar_tree(sidecar_root, sidecars, len(sidecars),
+                             output_directories=output_directories, cancelled=cancelled)
+        expected_roots = ignored | {SIDECARS}
+        actual_roots = {path.name for path in _children(root, len(expected_roots) + 1,
+                                                        cancelled=cancelled)}
+        if actual_roots != expected_roots:
+            raise RestoreError('published library root inventory mismatch')
     for path, inspect, identity in checked:
         stopping()
         if _identity(inspect(path)) != identity:
@@ -1235,7 +1260,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             if cancelled():
                 raise InterruptedError('Library backup cancelled before manifest publication.')
             _verify_published_payloads(destination, manifest['database'], manifest['assets'],
-                sidecars, destination / SIDECARS if managed else destination, cancelled=cancelled)
+                sidecars, destination / SIDECARS if managed else destination,
+                other_roots=(PENDING,) if pending is not None else (), cancelled=cancelled)
             _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
                 dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
             _sync_directory(destination)
@@ -1760,7 +1786,8 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     if cancelled():
         raise InterruptedError('Library restore cancelled before completion.')
     _verify_published_payloads(destination, manifest['database'], _asset_manifest(entries) + pending['assets'],
-        sidecars, destination, cancelled=cancelled)
+        sidecars, destination, other_roots=(INCOMPLETE, *pending['paths']),
+        output_directories=output_directories, cancelled=cancelled)
     # Every published file now belongs to the restored namespace.
     (destination / INCOMPLETE).unlink()
     _sync_directory(destination)
