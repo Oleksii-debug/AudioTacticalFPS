@@ -133,7 +133,25 @@ def _studio(payload):
     return payload
 
 
-def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None, expected_sha256=None):
+def _read_exact_metadata(stream, size, *, cancelled, message):
+    """Retain only admitted metadata bytes and poll Stop between bounded reads."""
+    raw = bytearray()
+    while len(raw) < size:
+        check_cancelled(cancelled)
+        block = stream.read(min(BLOCK, size - len(raw)))
+        if not block or len(block) > size - len(raw):
+            raise ValueError(message)
+        raw.extend(block)
+    check_cancelled(cancelled)
+    if stream.read(1):
+        raise ValueError(message)
+    check_cancelled(cancelled)
+    return raw
+
+
+def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None, expected_sha256=None,
+               cancelled=lambda: False):
+    check_cancelled(cancelled)
     info = _safe(path)
     identity = file_identity(info)
     if expected_identity is not None and identity != expected_identity:
@@ -141,14 +159,17 @@ def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None, expected
     if info.st_size > budget:
         raise ValueError('Project metadata exceeds the configured metadata budget.')
     with verified_reader(path, expected_identity=identity) as stream:
-        raw = stream.read(info.st_size + 1)
-        if len(raw) != info.st_size:
-            raise ValueError('Project metadata changed during snapshot reading.')
+        raw = _read_exact_metadata(stream, info.st_size, cancelled=cancelled,
+                                   message='Project metadata changed during snapshot reading.')
+    check_cancelled(cancelled)
     if file_identity(_safe(path)) != identity:
         raise ValueError('Project metadata changed during snapshot reading.')
     if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
         raise ValueError('Snapshot metadata differs from its manifest checksum.')
-    return decode_json(raw.decode('utf-8'))
+    check_cancelled(cancelled)
+    value = decode_json(raw.decode('utf-8'))
+    check_cancelled(cancelled)
+    return value
 
 
 def _asset_references(project, *, file_budget, cancelled):
@@ -186,11 +207,11 @@ def input_assets(project_file, project_dir, *, strict=False,
     check_cancelled(cancelled)
     _budget(DEFAULT_BYTE_BUDGET, file_budget)
     project_file = Path(project_file)
-    project = _studio(_read_json(project_file))
+    project = _studio(_read_json(project_file, cancelled=cancelled))
     projects = [project]
     recovery = project_file.with_name(project_file.name + '.recovery.json')
     if recovery.exists() or recovery.is_symlink():
-        value = _read_json(recovery)
+        value = _read_json(recovery, cancelled=cancelled)
         if (type(value) is not dict or set(value) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
                 or value['kind'] != 'audio-studio-recovery' or type(value['version']) is not int
                 or value['version'] != 1 or value['project_id'] != project['project_id']):
@@ -365,7 +386,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
     with _snapshot_lock(root):
         check_cancelled(cancelled)
         project_identity = file_identity(_safe(source))
-        project = _studio(_read_json(source, expected_identity=project_identity))
+        project = _studio(_read_json(source, expected_identity=project_identity, cancelled=cancelled))
         if (isinstance(project.get('source_reference'), dict)
                 and project['source_reference'].get('kind') == 'book-audio-part'):
             raise ValueError('Use complete library backup for a source-bound book batch; its retained plan and original belong together.')
@@ -468,7 +489,9 @@ def _archive_manifest(archive, *, byte_budget, file_budget, cancelled=lambda: Fa
     manifest_info = archive.getinfo('manifest.json')
     if manifest_info.file_size > MANIFEST_BUDGET:
         raise ValueError('Snapshot manifest exceeds its metadata budget.')
-    raw = archive.read(manifest_info)
+    with archive.open(manifest_info) as stream:
+        raw = _read_exact_metadata(stream, manifest_info.file_size, cancelled=cancelled,
+                                   message='Snapshot manifest size changed during reading.')
     check_cancelled(cancelled)
     value = decode_json(raw.decode('utf-8'))
     check_cancelled(cancelled)
@@ -610,7 +633,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
                 on_status(f'Restore: verified {number} of {len(records)} files.')
         project_path = stage / 'studio' / 'project.json'
         old_hash = records['studio/project.json']['sha256']
-        project = _studio(_read_json(project_path, expected_sha256=old_hash))
+        project = _studio(_read_json(project_path, expected_sha256=old_hash, cancelled=cancelled))
         if project['project_id'] != manifest['project_id']:
             raise ValueError('The snapshot project identity does not match its manifest.')
         assets = input_assets(project_path, stage / 'audio', strict=True,
@@ -634,7 +657,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         recovery_relocated = False
         recovery_name = 'studio/project.json.recovery.json'
         if recovery_name in records:
-            value = _read_json(recovery, expected_sha256=records[recovery_name]['sha256'])
+            value = _read_json(recovery, expected_sha256=records[recovery_name]['sha256'],
+                               cancelled=cancelled)
             if (type(value) is not dict or set(value) != {'kind', 'version', 'project_id', 'base_sha256', 'project'}
                     or value['kind'] != 'audio-studio-recovery' or type(value['version']) is not int
                     or value['version'] != 1 or value['project_id'] != project['project_id']):
