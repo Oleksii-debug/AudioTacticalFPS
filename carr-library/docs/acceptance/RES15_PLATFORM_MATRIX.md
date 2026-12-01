@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `6f3ceb79ee561d7a8d7229e043086d0109de873c`. Попередній інтеграційний кандидат: `d1949c9d9a46b9685c3991c0f008d9ca2872db95`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `d797c05bbc023f914d271d9d47eb50614ee3a6e1`. Попередній інтеграційний кандидат: `604ee655b55d73a7d04627b7004095023564b75d`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -11,7 +11,41 @@ PR чи історичний лог не переносить PASS на інши
 
 
 
-## Поточний цикл — PCM assembly, зупинка читання, голосовий вихід і квитанції консолідації
+## Поточний цикл — 9 донорів, наскрізні маршрути та реальні регресії CI
+
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; live #251 `d1949c9d9a46b9685c3991c0f008d9ca2872db95`, його дочірній #634 `604ee655b55d73a7d04627b7004095023564b75d` є замороженою основою цього циклу. Окрема гілка `resonance/res15-source-convergence-604ee65`. Перший складений source `e17daa18b0e6c7f5bc9b55724830a994fff1b733`: 56 змінених шляхів, 26 доданих, 30 modified, 1993 non-tree entries, 0 mismatches. Другий `f748ade2ac07fd8f49c216091abafb6b99c44613`: 62 змінених шляхи від #634, 29 доданих, 33 modified, 1996 entries, 0 mismatches, без видалень чи змін поза carr-library. Третій source `d797c05bbc023f914d271d9d47eb50614ee3a6e1` (tree `611616c32f5aa431e889cbc233994a55c84b3b1d`) додає виправлення cancellation contract та два тестові адаптери. Ні #251, ні #634, ні канонічну гілку не переписано.
+
+| PR / exact donor | Шляхи та доказ |
+|---|---|
+| #620 / `9e2cd0d5a387cdccb0818e247856c49f7cf2d53c` | 3, ранжування і порядкові номери доказів; 268 PASS на CI e17. |
+| #623 / `d4d8afe4d19b880cc14552c72cbf707ed174b8bb` | 2, strict semantic source ID; 44 PASS. |
+| #625 / `00c9d62d02c72fa0200e936aa8aac84dd01c5bcc` | 2, скасування і цілісність PCM checkpoint; 6 skipped, FFmpeg відсутній. |
+| #627 / `317fb406328a6415b1aca5ec1ff0e7af5268f62a` | 6, terminal settlement та двомовний вибір каталогу; 242 + 20 PASS, не NVDA. |
+| #631 / `27494be56859945673cb7772a2a07cec6f0d27f1` | 6, identity архівної пари та прив'язана до джерела оцінка перекладу; 54 + 229 PASS, не інференс. |
+| #632 / `b5bff8944a9c05b050be5b41d2f012399c68a3b7` | 9, Stop у typed snapshot admission; 208 PASS. |
+| #633 / `5706e0d04d1d2a81e6e119f81611f5cc419fb8fb` | 4, durable uncertainty при renewal; 39 PASS. |
+| #628 / `88b9faf8a74e9acdd7ec22f3df56cf7d31579675` | 26 донорських шляхів, 24 змінено, 2 уже exact; grouped memory, terminal authority, score observation, PCM verification: 272+39+19+26 PASS. |
+| #624 / `924bed82bbd187e808a8d60e63d875425f7f3c05` | 6 шляхів; dispatcher + 3 тести exact, по 2 hunks у text/XML parser з відтворенням донорського патча перед перенесенням. 267 локальних PASS, baseline 72 FAIL/195 PASS; прямі тести parser ще не підтверджено. |
+
+### Власна незалежна перевірка
+
+Linux Python 3.13.5 / pytest 9.0.2: 496 різних тестів PASS, exit 0. Повторено разом: 267 document preview boundary + 229 bilingual quality cases. Git blob hashes: dispatcher `59ebe546aeaf8fbf82a383a54cf0ddbf340b1943`, test `cfae15fc72663faac3e96e01818213875449b537`, baseline dispatcher `3e788c31efd61c2a1fae06a0f2b6a8849649e346`; translation quality `adde63ab35e68826e6bc10ecf44fdd37663c7aaa`, test `a7ba1e902e9c57c97e08eb87ad70cb80e3b3516f`. Команда: PYTHONPATH="$PWD/src" python -m pytest -q -p no:cacheprovider tests/test_res10_preview_boundaries.py tests/assistant/test_res09_quality_cases.py. Baseline: PYTHONPATH="$PWD/baseline" python -m pytest -q -p no:cacheprovider --tb=no tests/test_res10_preview_boundaries.py. 72 регресійні випадки — не 72 незалежні дефекти. 32 синтетичні UK/EN пари, 64 напрямки, перевірка маркерів, source identity та відсутніх дериватів; не реальний переклад.
+
+### Source-only CI і наскрізні маршрути
+
+[Run 46655130564](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46655130564), CI commit `e009dd19b9ed4445e131a3047c2bcbfac61c4368`, точний e17 source + окремий workflow; checkout/dependency setup PASS, overall FAIL. 22 suites, 17 PASS / 5 FAIL, JUnit 1544 PASS, 7 FAIL, 26 skipped. Групи: документи 338/3/0; виробництво 266/4/26; компоненти 940/0/0 (PASS/FAIL/SKIP). [Збережені докази](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46655130564/artifacts/15490992615), SHA256 `b60d9b3f9411017dd330347caa7139aa0238958db8e698fbcdbf2d6b2783369a`. Не додавати повторні 229 local quality до CI як нові унікальні випадки, не переносити PASS між SHA.
+- Документ → бібліотека → пошук → цитата: реальний LibraryApp source-level маршрут `test_manual_import_search_citation_notes_export_and_reopen` PASS; `test_result_modes_metadata_tags_and_backup_keep_the_same_historical_quote` PASS; EPUB 8 PASS. Повний контур документів FAIL через 3 старі resolve test doubles, що не приймають cancelled.
+- Сценарій → голоси → дублі → сцена → експорт → відновлення: повний маршрут NOT_RUN; native FFmpeg відсутній, 26 skip та 1 fail; синтетичний граф 4 PASS, unified audio backup 18 PASS, Stop propagation 208 PASS. Не реальний клон, інференс чи оцінка слухом.
+- `audio/backup.py:558` → `input_assets:223` → legacy provenance викидає InterruptedError замість RenderCancelled. У d797 збережено публічний cancellation contract через check_cancelled у predicate та після restore progress. Тестові адаптери resolve і crash_after_move передають нові keyword arguments реальній функції. П'ять TypeError у тестових адаптерах, одна міжмодульна регресія Stop; не послаблено assertions. Патч опубліковано, повтор CI ще без завершеного результату.
+- [Повтор 46656538488](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46656538488), CI commit `ca86edf2c5b8b20af7244edb8a97090d949f1ec2`, source d797 + workflow: підготовка Linux FFmpeg як залежності, додано два parser suites, без компіляції чи встановлення фінального застосунку. IN_PROGRESS на момент запису. Повний старий CI 46646959410 CANCELLED; 46651536636 IN_PROGRESS. Не фінальний PASS.
+
+### Прив'язка до єдиної матриці
+
+Рядки 3–7, 9–18: докази цього циклу наведено вище та в існуючих записах, статус релізу OPEN. Рядки 1, 2, 8: нової фактичної кваліфікації немає. Каталог мов: UK/EN UI — source contract тільки; UK/EN translation — synthetic quality contract, actual translation NOT_RUN; TTS, cloning, pronunciation, OCR accuracy, ASR accuracy, multilingual search quality — NOT_RUN для реальних рушіїв/матеріалів цього циклу. Не присвоювати PASS заявленим 135 мовам. Windows native/UIA/MSAA/NVDA, аудіювання, права, цифровий підпис та нативний rollback NOT_RUN: немає потрібного локального Windows середовища, моделей і ручних доказів. Усі 18 фінальних напрямів залишаються OPEN.
+
+#626 HOLD: конфлікти в clip_consolidation.py, ffmpeg.py та tests/audio/test_res04_consolidation_settlement.py; не замінювати цілі файли. Локальний git transport DNS exit 128, API/CI доступні. Документи передачі, README, AGENTS, acceptance прочитано; великі owner/scope/reuse отримано, повний перегляд не завершено. Історичні #99 merged, #152/#173/#199–202 open; не переписувати їх широкими патчами. Наступні дії: завершений повтор CI, узгодження #626 і повний аудіомаршрут, реальна Windows/engine/language qualification. 
+
+## Історичний цикл — PCM assembly, зупинка читання, голосовий вихід і квитанції консолідації
 
 Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; фактичний початковий HEAD PR #251 `d1949c9d9a46b9685c3991c0f008d9ca2872db95` (166 commits ahead / 0 behind робочої гілки). Опис #251 ще вказував попередній `b9541b38b6c31e9ac03047879bec807131765c22`, тому за основу взято live head, не текст опису. Окрема гілка `resonance/res15-assembly-admission-d1949c9`; складений source `6f3ceb79ee561d7a8d7229e043086d0109de873c`.
 
