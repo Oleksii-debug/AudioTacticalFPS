@@ -15,6 +15,9 @@ _MENU_UK = {
     'Settings': 'Підключення (&E)',
     'Tools': 'Інструменти (&T)',
     'Options': 'Параметри (&O)',
+    # Fallback menus for hosts without Audio/Help or Tools.
+    'Languages': 'Мови',
+    'Documents': 'Документи',
 }
 
 _ACTION_UK = {
