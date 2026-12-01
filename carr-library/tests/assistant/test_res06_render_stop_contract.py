@@ -153,3 +153,80 @@ def test_native_render_cancelled_is_not_a_generic_failure(tmp_path):
     failed = service.run(service.submit(request))
     assert failed.status == 'failed' and not failed.results
     assert 'Unrelated renderer failure' in failed.message
+
+
+@pytest.mark.parametrize('command,expected', [('cancel', 'cancelled'), ('pause', 'paused')])
+def test_stop_after_publication_before_assistant_receipt_reuses_output(tmp_path, monkeypatch, command, expected):
+    binary, registry, voice, calls = real_registry(monkeypatch)
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'output'
+    output.mkdir()
+    _, plan = fixture_plan(voice, 24000)
+    request = Plan(Scope(output_root=output, max_bytes=BUDGET),
+                   (Step('audio.produce', {'script': plan.to_dict()}),))
+    service = AssistantService(app, production=LocalProduction(app.root, registry=registry, ffmpeg=binary))
+    job = service.submit(request)
+    published = []
+
+    def progress(done, total, message):
+        if message.startswith('Audio production complete:'):
+            markers = list(output.rglob('complete.json'))
+            assert len(markers) == 1
+            published.append(markers[0])
+            getattr(service, command)(job)
+
+    stopped = service.run(job, progress=progress)
+    assert stopped.status == expected, stopped.message
+    assert stopped.completed == 0 and not stopped.results
+    assert calls == [FIRST, SECOND] and len(published) == 1
+    marker = published[0]
+    receipt = json.loads(marker.read_text(encoding='utf-8'))
+    marker_hash = sha(marker)
+    journal, = output.rglob('render-journal.json')
+    assert json.loads(journal.read_text(encoding='utf-8'))['state'] == 'complete'
+    before = {row['name']: sha(marker.parent / row['name']) for row in receipt['files']}
+    assert before == {row['name']: row['sha256'] for row in receipt['files']}
+
+    service = AssistantService(LibraryApp(app.root),
+        production=LocalProduction(app.root, registry=registry, ffmpeg=binary))
+    resumed = service.resume(job)
+    assert resumed.status == 'complete', resumed.message
+    assert resumed.results[0]['run_key'] == receipt['run_key']
+    assert Path(resumed.results[0]['output']).parent == marker.parent
+    assert calls == [FIRST, SECOND]
+    assert list(output.rglob('complete.json')) == [marker]
+    assert sha(marker) == marker_hash
+    assert {name: sha(marker.parent / name) for name in before} == before
+
+
+def test_native_studio_stop_exception_and_reopen_reuse_same_sealed_speech(tmp_path, monkeypatch):
+    binary, registry, voice, calls = real_registry(monkeypatch)
+    app = LibraryApp(tmp_path / 'library')
+    output = tmp_path / 'output'
+    output.mkdir()
+    script, plan = fixture_plan(voice, 48000)
+    studio = StudioController(private_root=app.root, registry=registry, ffmpeg=binary)
+    studio.new(script, title=plan.title, input_kind='script')
+    studio.configure(voice=voice, language='en', output_dir=output)
+    assert studio.plan() == plan
+    saved = studio.save(tmp_path / 'studio.json')
+    before = sha(saved)
+    stop = []
+
+    def progress(message):
+        if message == 'Chapter 1 is complete and saved.':
+            stop.append(message)
+
+    with pytest.raises(RenderCancelled):
+        studio.render(cancelled=lambda: bool(stop), on_status=progress)
+    assert stop and calls == [FIRST]
+    assert not list(output.rglob('complete.json'))
+    journal = json.loads((output / 'render-journal.json').read_text(encoding='utf-8'))
+    assert journal['state'] == 'cancelled' and journal['completed_steps'] > 0
+    reopened = StudioController(private_root=app.root, registry=registry, ffmpeg=binary).open(saved)
+    assert reopened.plan() == plan
+    result = reopened.render()
+    assert result['status'] == 'complete' and result['run_key'] == journal['run_key']
+    assert calls == [FIRST, SECOND] and sha(saved) == before
+    assert reopened.render()['run_key'] == result['run_key']
+    assert calls == [FIRST, SECOND]
