@@ -68,3 +68,18 @@ def test_oversized_document(tmp_path, content):
     p.write_bytes(content * 2)
     with pytest.raises(ValueError, match='budget'):
         reader.read_document(p, byte_budget=len(content))
+
+
+def test_failed_stream_wrap_closes_descriptor(tmp_path, monkeypatch):
+    p = tmp_path / 'selected'
+    p.write_bytes(b'original')
+    descriptors = []
+    def fail(descriptor, *args, **kwargs):
+        descriptors.append(descriptor)
+        raise MemoryError('synthetic stream allocation failure')
+    monkeypatch.setattr(reader.os, 'fdopen', fail)
+    with pytest.raises(MemoryError):
+        reader.read_document(p)
+    assert len(descriptors) == 1
+    with pytest.raises(OSError):
+        os.fstat(descriptors[0])
