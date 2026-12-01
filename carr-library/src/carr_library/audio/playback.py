@@ -439,7 +439,12 @@ class PCMPlayer:
     def close(self):
         self.stop()
         self._closed = True
-        if self.status().state not in ("error", "unavailable"):
+        state = self.status().state
+        # A worker observer cannot join itself. Defer the terminal notification
+        # until its device is released; _run preserves the closed state.
+        if self._thread is threading.current_thread() and state in ("starting", "playing", "paused"):
+            return
+        if state not in ("error", "unavailable", "closed"):
             self._update(state="closed")
 
     def __enter__(self):
@@ -529,7 +534,8 @@ class PCMPlayer:
                     cleanup_error = failure
             with self._lock:
                 self._cleanup_error = cleanup_error
-            self._update(state=state, buffered_bytes=0, error=failure,
+            final_state = "closed" if self._closed and state in ("completed", "stopped") else state
+            self._update(state=final_state, buffered_bytes=0, error=failure,
                          **({"position_frames": end} if state == "completed" else
                             {"position_frames": 0} if state == "stopped" else {}))
 
