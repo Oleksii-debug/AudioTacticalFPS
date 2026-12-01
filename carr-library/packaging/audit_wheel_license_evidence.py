@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 import tempfile
 import stat
 import os
+import re
 from zipfile import ZipFile
 
 import build_windows_bundle as bundle
@@ -19,6 +20,21 @@ import build_windows_bundle as bundle
 MAX_LICENSE_BYTES = 4 * 1024 * 1024
 MAX_LICENSE_FILES = 128
 MAX_LICENSE_TOTAL = 32 * 1024 * 1024
+
+# A reviewed text encoding is not legal clearance. Bind the exception to the
+# exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
+REVIEWED_NOTICE_ENCODINGS = {
+    ("pypdfium2-5.13.0-py3-none-win_amd64.whl",
+     "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/freetype.txt"): {
+        "encoding": "iso-8859-1",
+        "wheel_sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",
+        "member_sha256": "f4b133e25df1f86ad3ffea453aa0e613f0474f34778dbbb3e437e7b2724937d8",
+        "source_utf8_sha256": "4a9a548027a2c1d37788519dea833294c9c81f1ebc280e817f41f50d0c642d78",
+        "source_commit": "a4659102e4c258ee18c661232c0f9763f6c85ad0",
+        "source": "https://github.com/pypdfium2-team/pypdfium2/blob/"
+                  "a4659102e4c258ee18c661232c0f9763f6c85ad0/BUILD_LICENSES/freetype.txt",
+    },
+}
 
 
 def _safe_notice_path(name):
@@ -32,32 +48,6 @@ def _safe_notice_path(name):
     return all(part not in ("", ".", "..") and not part.endswith((" ", "."))
                and part.split(".", 1)[0].rstrip(" ").upper() not in reserved
                for part in name.split("/"))
-
-
-def _notice_path_key(name):
-    # Conservative Windows collision key, not a claim about every NTFS locale.
-    return tuple(part.rstrip(" .").casefold()
-                 for part in name.replace("\\", "/").rstrip("/").split("/"))
-
-
-def _reject_notice_aliases(archive, names):
-    """Reject aliases and file/directory conflicts involving a selected notice."""
-    keys = {_notice_path_key(name) for name in names}
-    if len(keys) != len(names):
-        raise ValueError("ambiguous license archive member")
-    seen = set()
-    for info in archive.infolist():
-        key = _notice_path_key(info.filename)
-        if key in keys:
-            if key in seen or info.is_dir():
-                raise ValueError("ambiguous license archive member")
-            seen.add(key)
-        if any(key[:length] in keys for length in range(1, len(key))):
-            raise ValueError("ambiguous license archive member")
-        # A regular archive member may not be a parent directory of a notice.
-        if not info.is_dir() and any(len(notice) > len(key) and notice[:len(key)] == key
-                                     for notice in keys):
-            raise ValueError("ambiguous license archive member")
 
 
 def _bounded_bytes(path, maximum):
@@ -86,6 +76,39 @@ def _copy_wheel_snapshot(path, snapshot):
         if source.read(1):
             raise ValueError("wheel grew during the evidence audit")
     return digest.hexdigest(), info.st_size
+
+
+def _notice_text_candidate(raw):
+    """Classify readable text conservatively; never infer legal clearance."""
+    # UTF-32 signatures overlap the UTF-16 little-endian signature.
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        encoding = "utf-32"
+    elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encoding = "utf-16"
+    else:
+        encoding = "utf-8-sig"
+    try:
+        text = raw.decode(encoding)
+    except UnicodeDecodeError:
+        return False
+    # Preserve hashes even for unknown encodings or opaque documents; they
+    # require human review rather than being accepted as sufficient notices.
+    return bundle.notice_text_candidate(text)
+
+
+def _reviewed_notice_encoding(path, member, raw):
+    review = REVIEWED_NOTICE_ENCODINGS.get((path.name, member))
+    if (review is None or review["encoding"] != "iso-8859-1"
+            or sha256(raw).hexdigest() != review["member_sha256"]
+            or not re.fullmatch(r"[0-9a-f]{40}", review["source_commit"])
+            or not bundle._notice_source_is_pinned(review["source"], review["source_commit"])):
+        return None
+    text = raw.decode("iso-8859-1")
+    if (not bundle.notice_text_candidate(text)
+            or sha256(text.encode("utf-8")).hexdigest() != review["source_utf8_sha256"]
+            or bundle.sha256(path) != review["wheel_sha256"]):
+        return None
+    return dict(review)
 
 
 def _license_members(path, metadata):
@@ -131,7 +154,7 @@ def _license_members(path, metadata):
                 by_name[candidate] = archive.getinfo(candidate)
         if len(by_name) > MAX_LICENSE_FILES:
             raise ValueError("license inventory exceeds file-count budget")
-        _reject_notice_aliases(archive, by_name)
+        bundle.reject_archive_aliases(archive, by_name, label="license")
         total = 0
         evidence = []
         for name, info in sorted(by_name.items()):
@@ -139,7 +162,8 @@ def _license_members(path, metadata):
                 raise ValueError("unsafe license archive member")
             if info.is_dir() or info.file_size > MAX_LICENSE_BYTES:
                 raise ValueError("license member exceeds byte budget or is a directory")
-            if info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):
+            if (info.external_attr & 0x10 or (info.create_system == 3
+                    and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG))):
                 raise ValueError("expected an ordinary license document")
             total += info.file_size
             if total > MAX_LICENSE_TOTAL:
@@ -148,8 +172,13 @@ def _license_members(path, metadata):
                 raw = stream.read(info.file_size + 1)
             if len(raw) != info.file_size:
                 raise ValueError("license member length differs from its ZIP record")
-            evidence.append({"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
-                             "nonblank": bool(raw.strip())})
+            candidate = _notice_text_candidate(raw)
+            review = None if candidate else _reviewed_notice_encoding(path, name, raw)
+            entry = {"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+                     "nonblank": bool(raw.strip()), "text_candidate": candidate or review is not None}
+            if review is not None:
+                entry["reviewed_encoding"] = review
+            evidence.append(entry)
     return declared, missing, evidence
 
 
@@ -188,7 +217,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
     if notices is not None:
         with tempfile.TemporaryDirectory(prefix="carr-notice-audit-") as directory:
             stage = Path(directory)
-            bundle.copy_wheel_notices(Path(notices), selected, stage)
+            bundle.copy_wheel_notices(Path(notices),
+                                      {name: str(version) for name, (_, version, _) in selected.items()}, stage)
             source = stage / "notices" / "wheels" / "SOURCES.json"
             if source.exists():
                 for entry in json.loads(source.read_text(encoding="utf-8")):
@@ -207,7 +237,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
                    declared_license_files=declared, missing_declared_files=missing,
                    license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
                    source_sbom_licenses=sbom_components[name].get('licenses', []))
-        row["notice_review_required"] = bool(missing or any(not item["nonblank"] for item in files)
+        row["notice_review_required"] = bool(missing or any(not item["text_candidate"] for item in files)
                                              or not (files or extra_notices.get(name)))
         records.append(row)
     for path, _version, _metadata in selected.values():
