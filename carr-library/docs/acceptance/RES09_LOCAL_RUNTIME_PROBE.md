@@ -4,7 +4,7 @@ Run the following only against an explicitly selected, already running
 LibreTranslate instance on numeric IPv4 loopback, with both reviewed model
 directions available. The probe never installs models, launches a server,
 reads an existing library, reads a real credential, or sends private text.
-It uses a disposable library, the production TranslationService, ProfileStore,
+It creates synthetic retained documents in a disposable LibraryApp library, and uses the production TranslationService, ProfileStore,
 BudgetLedger, ProviderGateway and DirectTransport, with a transparent request
 counter. It creates a new output directory; do not reuse an old evidence folder.
 
@@ -26,7 +26,8 @@ paragraph. It measures the exact imported module bytes; checks no traffic
 during preview/submission, pauses after one durable provider receipt, reopens
 the same job, compares the full accepted prefix and the exact ordered text
 request hashes, and checks the ledger, budget, completed-job idempotence,
-original bytes, distinct derivative bytes and all six export-file hashes.
+original asset bytes and edition/asset/workspace anchors, distinct derivative bytes,
+structured document lineage and literal sections, and all six export-file hashes.
 It tests rejection of an absent direction, a changed profile model label and
 a deliberately changed cached inventory inside its disposable library.
 Those last two are negative controls, not evidence that real model weights
@@ -62,7 +63,7 @@ disposable output after review, never a user library.
 ## Cloud evidence for this addition
 
 Base: 72e6a5c066e3ed791d8d97134aefd65510379d12. Linux Python 3.13.5;
-50 component checks passed, including 48 helper tests and two real loopback
+63 component checks passed, including 61 helper tests and two real loopback
 TCP/Gateway/SQLite tests using synthetic HTTP responses and extracted
 source classes (not a full checkout). DirectTransport, ProviderGateway and
 BudgetLedger fragment fingerprints match the base. Source syntax check passed.
