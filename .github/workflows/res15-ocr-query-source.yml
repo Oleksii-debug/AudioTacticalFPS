@@ -1,0 +1,116 @@
+name: RES-15 OCR, query and recovery exact-source regression
+on:
+  push:
+    branches: [resonance/res15-ocr-query-ci-e9816ea]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_SOURCE: e9816ea0923ef005defc3227931eb3e72bbd2df6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify unchanged source and provision test dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p source-ci-results
+          git merge-base --is-ancestor "$EXPECTED_SOURCE" HEAD
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_SOURCE:carr-library")"
+          git rev-parse HEAD > source-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > source-ci-results/product-tree.txt
+          python --version | tee source-ci-results/python.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('source-ci-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r source-ci-results/requirements.txt 2>&1 | tee source-ci-results/dependency-install.txt
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee source-ci-results/ffmpeg.txt
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
+          tesseract --version | tee source-ci-results/tesseract.txt
+          tesseract --list-langs | tee source-ci-results/tessdata-inventory.txt
+          for lang in eng ukr slk; do
+            grep -Fx "$lang" source-ci-results/tessdata-inventory.txt
+          done
+          dpkg-query -W tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk > source-ci-results/tessdata-packages.txt
+          find /usr/share/tesseract-ocr -type f -name '*.traineddata' -exec sha256sum {} + > source-ci-results/tessdata-sha256.txt
+          # Provision only the exact existing product pins, before offline tests.
+          python - <<'PY'
+          import hashlib, os, pathlib, re, runpy, shutil, subprocess
+          table = runpy.run_path('src/carr_library/extract/pinned_tessdata.py')
+          report = subprocess.check_output(['tesseract','--list-langs'], text=True)
+          origin = pathlib.Path(re.search(r'^List of available languages in "([^"]+)"', report, re.M)[1])
+          dest = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res15-reviewed-tessdata'
+          dest.mkdir()
+          for lang, (size, digest) in {**table['MODELS'], 'osd': table['OSD_MODEL']}.items():
+              filename = lang + '.traineddata'
+              p = dest / filename
+              if (origin / filename).is_file():
+                  shutil.copyfile(origin / filename, p)
+              if not p.is_file() or p.stat().st_size != size or hashlib.sha256(p.read_bytes()).hexdigest() != digest:
+                  subprocess.run(['curl','--fail','--silent','--show-error','--location','--max-time','90',
+                      'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/'+table['REVISION']+'/'+filename,
+                      '--output',str(p)], check=True)
+              assert p.stat().st_size == size and hashlib.sha256(p.read_bytes()).hexdigest() == digest, filename
+              print(filename, digest)
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              env.write('TESSDATA_PREFIX='+str(dest)+'\n')
+          PY
+      - name: Execute reviewed exact-source regression and route suites
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/extract/test_runtime_identity.py \
+            tests/ui/test_desktop_query_jobs.py \
+            tests/extract/test_res10_region_inventory.py \
+            tests/audio/test_res03_export_receipt_identity.py \
+            tests/audio/test_res12_written_snapshot.py \
+            tests/storage/test_res12_catalog_publication_digest.py \
+            tests/storage/test_res12_pending_written_bytes.py \
+            tests/storage/test_res12_sidecar_publication_digest.py \
+            tests/storage/test_backup_pending_integration.py \
+            tests/e2e/test_academic_workflow.py \
+            tests/e2e/test_academic_workflows.py \
+            tests/e2e/test_research_workflows.py \
+            tests/audio/test_production.py \
+            tests/e2e/test_audio_cli.py \
+            2>&1 | tee source-ci-results/focused.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-ocr-query-e9816ea
+          path: carr-library/source-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
