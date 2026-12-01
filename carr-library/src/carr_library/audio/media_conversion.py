@@ -388,6 +388,8 @@ class MediaConversionService:
                                 source={name: row[name] for name in ('name', 'bytes', 'sha256')},
                                 stream_index=row['stream_index'], preset=row['preset'],
                                 processor=definition['processor'], output=output), definition, row)
+                            if receipt['output']['bytes'] >= allowance.disk_bytes - used:
+                                raise ValueError('The verified output exceeds the remaining job disk allowance.')
                             atomic_json(stage / 'receipt.json', receipt)
                             _hash(stage / output['path'], output, check)
                             media_worker.check(check)
