@@ -203,3 +203,20 @@ def test_cancellation_between_probe_and_decode(decoded_clips, tmp_path, monkeypa
     with pytest.raises(InterruptedError):
         video.score_video(*annotations(tmp_path, files['aac16'], 1402),
                           ffprobe=ffprobe, ffmpeg=ffmpeg, cancelled=lambda: stopped)
+
+
+@pytest.mark.parametrize('decode', [False, True])
+@pytest.mark.parametrize('new_text', ['', 'another output'])
+def test_hypothesis_change_during_video_verification(decoded_clips, tmp_path, monkeypatch, decode, new_text):
+    ffmpeg, ffprobe, files = decoded_clips
+    paths = annotations(tmp_path, files['aac16'], 1402)
+    real = video.probe_snapshot
+    def modified(*args):
+        result = real(*args)
+        row = json.loads(paths[2].read_text())
+        row['text'] = new_text
+        paths[2].write_text(json.dumps(row))
+        return result
+    monkeypatch.setattr(video, 'probe_snapshot', modified)
+    with pytest.raises(ValueError, match='changed between'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg if decode else None)
