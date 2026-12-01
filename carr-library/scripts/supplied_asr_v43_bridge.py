@@ -5,6 +5,7 @@ manifest. Its sibling supplied_v43.py is prepared privately from the reviewed
 source. The worker owns recognition and output formatting.
 """
 from argparse import ArgumentParser
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import math
@@ -49,12 +50,28 @@ def unchanged(path, before, stream, opened):
             and before.st_ctime_ns == after.st_ctime_ns and opened.st_ctime_ns == current.st_ctime_ns)
 
 
+@contextmanager
+def admitted_reader(path, before):
+    # The standalone bridge cannot import the product package. Match its
+    # descriptor-first admission: a substituted FIFO must not block opening
+    # on POSIX, and no bytes may be read from a mismatched descriptor.
+    def opener(name, flags):
+        return os.open(name, flags | getattr(os, 'O_NONBLOCK', 0)
+                       | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0))
+
+    with open(path, 'rb', opener=opener) as stream:
+        opened = os.fstat(stream.fileno())
+        if (file_identity(opened) != file_identity(before)
+                or getattr(opened, 'st_file_attributes', 0) & 0x400):
+            raise ValueError('A transcription input changed before reading.')
+        yield stream, opened
+
+
 def bounded_bytes(path, maximum):
     before = regular(path)
     if before.st_size > maximum:
         raise ValueError('A transcription record exceeds its byte allowance.')
-    with path.open('rb') as stream:
-        opened = os.fstat(stream.fileno())
+    with admitted_reader(path, before) as (stream, opened):
         raw = stream.read(maximum + 1)
         if len(raw) != before.st_size or not unchanged(path, before, stream, opened):
             raise ValueError('A transcription record changed while being read.')
@@ -107,6 +124,7 @@ def ensure_active(job):
 
 
 def verify_input(row, job):
+    ensure_active(job)
     target, root = Path(row['path']), Path(row['root'])
     relative = Path(row['relative'])
     if (relative.is_absolute() or '..' in relative.parts or target != root / relative
@@ -116,10 +134,14 @@ def verify_input(row, job):
     if before.st_size != row['bytes'] or not 0 < before.st_size <= 32 * 1024**3:
         raise ValueError('A retained input differs from its selection.')
     checksum, count = sha256(), 0
-    with target.open('rb') as stream:
-        opened = os.fstat(stream.fileno())
-        while block := stream.read(1024**2):
+    ensure_active(job)
+    with admitted_reader(target, before) as (stream, opened):
+        ensure_active(job)
+        while True:
+            block = stream.read(1024**2)
             ensure_active(job)
+            if not block:
+                break
             count += len(block)
             if count > before.st_size:
                 raise ValueError('A retained input grew during verification.')
@@ -128,6 +150,7 @@ def verify_input(row, job):
             raise ValueError('A retained input changed while being checked.')
     if checksum.hexdigest() != row['sha256']:
         raise ValueError('A retained input does not match its selected bytes.')
+    ensure_active(job)
     return before
 
 
