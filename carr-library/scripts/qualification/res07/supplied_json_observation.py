@@ -8,7 +8,8 @@ import json
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
-from score_observation import MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check, read_bound
+from score_observation import (MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check, read_bound,
+                               require_bound_digests)
 
 
 def _unique(pairs):
@@ -56,6 +57,7 @@ def supplied_observation(media, output, *, expected_media_sha256, expected_outpu
         raise ValueError('Supply one explicitly aligned cue ID per output segment.')
     cues = None if cue_map is None else []
     labels = set()
+    segment_text = []
     previous = 0
     for i, row in enumerate(rows):
         check(cancelled)
@@ -68,6 +70,7 @@ def supplied_observation(media, output, *, expected_media_sha256, expected_outpu
         if not previous <= start < end <= meta['duration'] or not a < b <= duration:
             raise ValueError('Segment timing cannot be used without explicit review.')
         previous = start
+        segment_text.append(row['text'])
         if cues is not None:
             label = cue_map[i]
             if (type(label) is not str or not label.strip() or len(label) > 128
@@ -77,7 +80,10 @@ def supplied_observation(media, output, *, expected_media_sha256, expected_outpu
             label.encode('utf-8')
             labels.add(label)
             cues.append(dict(id=label, start_ms=a, end_ms=b))
-    check(cancelled)
+    if ' '.join(meta['text'].split()) != ' '.join(' '.join(segment_text).split()):
+        raise ValueError('JSON transcript text differs from its ordered segments.')
+    require_bound_digests(((media, media_hash, MAX_MEDIA),
+                           (output, output_hash, MAX_ANNOTATION)), cancelled)
     # ASR segment timing is not speaker activity. Never derive speaker labels
     # even if a private worker happens to add an undocumented speaker field.
     return dict(schema=SCHEMA, role='hypothesis', origin='observed_output',

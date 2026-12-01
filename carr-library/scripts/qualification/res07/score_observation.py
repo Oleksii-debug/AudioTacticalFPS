@@ -63,6 +63,19 @@ def read_bound(path, limit, cancelled, *, retain=False):
     return digest.hexdigest(), data
 
 
+def require_bound_digests(records, cancelled):
+    """Recheck ordinary edits before returning a multi-file qualification result.
+
+    This is not a filesystem transaction or a guarantee against concurrent
+    changes after validation. Hashes identify the actual evaluated snapshots.
+    """
+    for path, expected, limit in records:
+        actual, _ = read_bound(path, limit, cancelled)
+        if actual != expected:
+            raise ValueError('Input changed during qualification.')
+    check(cancelled)
+
+
 def annotation(path, role, media_hash, cancelled):
     digest, data = read_bound(path, MAX_ANNOTATION, cancelled, retain=True)
 
@@ -124,7 +137,9 @@ def score(media, reference, hypothesis, *, cancelled=lambda: False):
         else:
             options['duration_ms'] = duration
         metrics[name] = {'status': 'MEASURED', 'result': evaluator(a, b, **options)}
-    check(cancelled)
+    require_bound_digests(((media, media_hash, MAX_MEDIA),
+                           (reference, ref_hash, MAX_ANNOTATION),
+                           (hypothesis, hyp_hash, MAX_ANNOTATION)), cancelled)
     return dict(schema='res07-score-v1', media_sha256=media_hash, duration_ms=duration,
                 reference_sha256=ref_hash, hypothesis_sha256=hyp_hash,
                 reference_origin=ref['origin'], hypothesis_origin=hyp['origin'],
