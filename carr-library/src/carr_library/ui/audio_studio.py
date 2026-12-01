@@ -585,9 +585,15 @@ class StudioController:
         if self.output_dir is None:
             raise ValueError('Choose the project audio folder before retaining clips.')
         self.draft.assert_source()
+        from ..audio.models import digest
+        folder = self._output_folder(self.output_dir)
+        info = folder.stat()
+        scope = digest({'project_id': self.project_id, 'source_reference': self.source_reference,
+                        'source_sha256': self.draft.source_sha256, 'source_id': self.draft.source_id,
+                        'root_identity': (info.st_dev, info.st_ino)})
         return {'script': self.script, 'title': self.title, 'voice': self.voice,
                 'language': self.language, 'input_kind': self.input_kind,
-                'project_dir': self._output_folder(self.output_dir)}
+                'project_dir': folder, 'scope': scope}
 
     def clip_editor(self, snapshot):
         from ..audio.clips import ClipEditor
@@ -595,11 +601,7 @@ class StudioController:
 
     def _assert_clip_snapshot(self, fingerprint):
         from ..audio.clips import script_fingerprint
-        self.draft.assert_source()
-        current = script_fingerprint(self.script, title=self.title, voice=self.voice,
-                                     language=self.language, input_kind=self.input_kind,
-                                     project_dir=self.output_dir or self.private_root)
-        if self.output_dir is None or current != fingerprint:
+        if self.output_dir is None or script_fingerprint(**self.clip_snapshot()) != fingerprint:
             raise ValueError('The Studio draft changed during clip editing. Review the current chapter and retry.')
 
     def prepare_clip_edit(self, editor, request, *, cancelled=lambda: False):
