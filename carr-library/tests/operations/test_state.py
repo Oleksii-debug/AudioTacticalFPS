@@ -12,14 +12,14 @@ def test_transient_windows_sharing_retries_the_same_flushed_stage(tmp_path, monk
     _state.atomic_json(target, {'value': 'old'})
     real_replace = _state.jobs.replace_json_file
     attempts, sleeps = [], []
-    def replace(stage, destination):
+    def replace(stage, destination, **expected):
         raw = Path(stage).read_bytes()
         attempts.append((Path(stage), raw, Path(stage).stat().st_ino))
         if len(attempts) <= 2:
             failure = PermissionError('Synthetic Windows sharing conflict')
             failure.winerror = code
             raise failure
-        return real_replace(stage, destination)
+        return real_replace(stage, destination, **expected)
     monkeypatch.setattr(_state.jobs, 'replace_json_file', replace)
     monkeypatch.setattr(_state.time, 'sleep', sleeps.append)
     _state.atomic_json(target, {'value': 'new'}, replace=True)
@@ -34,7 +34,7 @@ def test_exhausted_sharing_retry_preserves_the_original_and_cleans_only_its_stag
     _state.atomic_json(target, {'value': 'old'})
     original = target.read_bytes()
     calls, sleeps = [], []
-    def fail(stage, destination):
+    def fail(stage, destination, **expected):
         calls.append(Path(stage))
         failure = PermissionError('Synthetic persistent sharing conflict')
         failure.winerror = 32
@@ -53,7 +53,7 @@ def test_unrelated_publication_error_has_no_retry_or_destination_removal(tmp_pat
     _state.atomic_json(target, {'value': 'old'})
     original = target.read_bytes()
     calls = []
-    def fail(stage, destination):
+    def fail(stage, destination, **expected):
         calls.append(stage)
         raise PermissionError('Synthetic unrelated denial')
     monkeypatch.setattr(_state.jobs, 'replace_json_file', fail)
@@ -84,7 +84,7 @@ def test_sharing_retry_refuses_changed_publication_identity(tmp_path, monkeypatc
     target = tmp_path / 'policy.json'
     _state.atomic_json(target, {'value': 'old'})
     calls = []
-    def fail(stage, destination):
+    def fail(stage, destination, **expected):
         calls.append(Path(stage))
         if change == 'destination':
             replacement = tmp_path / 'replacement.json'
@@ -120,7 +120,7 @@ def test_disk_full_before_publication_preserves_old_record(tmp_path, monkeypatch
     def fail(descriptor):
         raise OSError(errno.ENOSPC, 'Synthetic disk full during flush')
     monkeypatch.setattr(_state.os, 'fsync', fail)
-    monkeypatch.setattr(_state.jobs, 'replace_json_file', lambda *args: calls.append(args))
+    monkeypatch.setattr(_state.jobs, 'replace_json_file', lambda *args, **kwargs: calls.append((args, kwargs)))
     with pytest.raises(OSError) as exc:
         _state.atomic_json(target, {'value': 'new'}, replace=True)
     assert exc.value.errno == errno.ENOSPC
@@ -131,7 +131,7 @@ def test_disk_full_before_publication_preserves_old_record(tmp_path, monkeypatch
 def test_replace_true_with_missing_target_does_not_overwrite_late_arrival(tmp_path, monkeypatch):
     target = tmp_path / 'policy.json'
     calls = []
-    def fail(stage, destination):
+    def fail(stage, destination, **expected):
         calls.append(Path(stage))
         Path(destination).write_text('{"value":"late arrival"}', encoding='utf-8')
         failure = PermissionError('Synthetic sharing conflict with late destination')

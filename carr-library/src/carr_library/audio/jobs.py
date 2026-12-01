@@ -344,7 +344,18 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
         os.close(directory_fd)
 
 
-def replace_json_file(source, destination):
+def _json_target_identity(path):
+    try:
+        info = regular_file(path)
+    except FileNotFoundError:
+        return None
+    if info.st_nlink != 1:
+        raise ValueError('JSON destination cannot have hard-link aliases.')
+    return _replacement_identity(info)
+
+
+def replace_json_file(source, destination, *, expected_stage_identity=None,
+                      expected_parent_identity=None, expected_target_identity=...):
     """Atomically publish a flushed JSON staging file in the same local directory.
 
     Callers retain their existing state writer lock and fsync the staged bytes.
@@ -361,24 +372,22 @@ def replace_json_file(source, destination):
     source_identity = _replacement_identity(source_info)
     parent_info = parent.lstat()
     directory_identity = (parent_info.st_dev, parent_info.st_ino)
+    if expected_stage_identity is not None and source_identity != expected_stage_identity:
+        raise ValueError('JSON publication stage changed before replacement.')
+    if expected_parent_identity is not None and directory_identity != expected_parent_identity:
+        raise ValueError('JSON publication parent changed before replacement.')
 
-    def target_identity():
-        try:
-            info = regular_file(destination)
-        except FileNotFoundError:
-            return None
-        if info.st_nlink != 1:
-            raise ValueError('JSON destination cannot have hard-link aliases.')
-        return _replacement_identity(info)
-
-    before_target = target_identity()
+    before_target = _json_target_identity(destination)
+    # Ellipsis leaves target selection to this publisher; None binds absence.
+    if expected_target_identity is not ... and before_target != expected_target_identity:
+        raise ValueError('JSON publication target changed before replacement.')
 
     def unchanged():
         checked_directory(parent)
         info = parent.lstat()
         if ((info.st_dev, info.st_ino) != directory_identity
                 or _replacement_identity(regular_file(source)) != source_identity
-                or target_identity() != before_target):
+                or _json_target_identity(destination) != before_target):
             raise ValueError('JSON publication paths changed before replacement.')
 
     unchanged()
@@ -394,26 +403,51 @@ def replace_json_file(source, destination):
         raise ValueError('JSON publication identity changed during replacement.')
 
 
+def _admit_json_stage(stage, owner, encoded):
+    """Bind a closed stage to its writer and verify the exact encoded bytes."""
+    info = regular_file(stage)
+    if (info.st_dev, info.st_ino) != owner or info.st_size != len(encoded):
+        raise ValueError('JSON publication stage changed after writing.')
+    with verified_reader(stage, expected_identity=file_identity(info)) as stream:
+        for offset in range(0, len(encoded), 1024 * 1024):
+            block = encoded[offset:offset + 1024 * 1024]
+            if stream.read(len(block)) != block:
+                raise ValueError('JSON publication bytes changed after writing.')
+        if stream.read(1):
+            raise ValueError('JSON publication bytes changed after writing.')
+    return _replacement_identity(info)
+
+
 def atomic_json(path, value):
     path = Path(path)
     parent = checked_directory(path.parent)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
+    target_identity = _json_target_identity(path)
     encoded = _json_bytes(value)
+    parent_info = parent.lstat()
+    parent_identity = (parent_info.st_dev, parent_info.st_ino)
     descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
+    stage = Path(name)
+    owner = None
     try:
         with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(stream.fileno())
+            owner = (info.st_dev, info.st_ino)
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        replace_json_file(name, path)
+        admitted = _admit_json_stage(stage, owner, encoded)
+        replace_json_file(name, path, expected_stage_identity=admitted,
+                          expected_parent_identity=parent_identity,
+                          expected_target_identity=target_identity)
         _sync_directory(parent)
     finally:
-        if os.path.exists(name):
-            os.unlink(name)
+        _discard_owned_stage(stage, owner, parent_identity)
 
 
-def publish_noreplace(source, destination, *, cancelled=lambda: False):
+def publish_noreplace(source, destination, *, cancelled=lambda: False,
+                      expected_stage_identity=None, expected_parent_identity=None):
     """Move a complete local stage atomically without replacing any destination.
 
     Windows rename has no-replace semantics. Linux needs RENAME_NOREPLACE,
@@ -424,20 +458,41 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         raise ValueError('An audio publication cancellation callback is required.')
     check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
-    checked_directory(source.parent)
-    checked_directory(destination.parent)
-    if source.is_dir():
-        checked_directory(source)
+    def parent_identity(path):
+        info = checked_directory(path).lstat()
+        return info.st_dev, info.st_ino
+
+    source_parent = parent_identity(source.parent)
+    destination_parent = parent_identity(destination.parent)
+    if expected_parent_identity is not None and destination_parent != expected_parent_identity:
+        raise ValueError('Publication parent changed before admission.')
+    directory = source.is_dir()
+
+    def stage_identity():
+        info = checked_directory(source).lstat() if directory else regular_file(source)
+        return _replacement_identity(info)
+
+    admitted = stage_identity()
+    if expected_stage_identity is not None and admitted != expected_stage_identity:
+        raise ValueError('Publication stage changed before admission.')
+    if directory:
         _sync_directory(source)
     else:
-        regular_file(source)
         # Windows CRT rejects fsync on read-only file descriptors. Stages are
         # writable; immutable/read-only inputs use publish_new's private copy.
         with source.open('r+b') as stream:
+            if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                raise ValueError('Publication stage changed while opening.')
             os.fsync(stream.fileno())
-    # A flush can block while the user requests Stop. This is the final
-    # pre-commit check; after the move succeeds, the output is published.
+            if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                raise ValueError('Publication stage changed during flush.')
+    # Stop can run a callback after the flush. Re-admit the selected stage and
+    # both parent directories afterwards, before exposing anything at the target.
     check_cancelled(cancelled)
+    if (parent_identity(source.parent) != source_parent
+            or parent_identity(destination.parent) != destination_parent
+            or stage_identity() != admitted):
+        raise ValueError('Publication paths changed before commit.')
     if os.name == 'nt':
         os.rename(source, destination)
     elif sys.platform.startswith('linux'):
@@ -457,6 +512,21 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         _sync_directory(source.parent)
 
 
+def _discard_owned_stage(stage, owner, parent_identity):
+    """Never unlink a replacement stage or a path in a substituted directory."""
+    if owner is None:
+        return
+    try:
+        parent = checked_directory(stage.parent).lstat()
+        if (parent.st_dev, parent.st_ino) != parent_identity:
+            return
+        info = regular_file(stage)
+    except (FileNotFoundError, ValueError):
+        return
+    if (info.st_dev, info.st_ino) == owner and info.st_nlink == 1:
+        stage.unlink(missing_ok=True)
+
+
 def publish_new(source, destination, *, cancelled=lambda: False, expected_identity=None):
     """Publish an independent, durable copy without altering a source or output.
 
@@ -468,14 +538,22 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     parent = checked_directory(destination.parent)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f'Audio output already exists: {destination.name}')
+    parent_info = parent.lstat()
+    parent_identity = (parent_info.st_dev, parent_info.st_ino)
     check_cancelled(cancelled)
+    current_parent = checked_directory(parent).lstat()
+    if (current_parent.st_dev, current_parent.st_ino) != parent_identity:
+        raise ValueError('Publication parent changed before staging.')
     descriptor, name = tempfile.mkstemp(prefix='.publish-', dir=parent)
     stage = Path(name)
+    owner = None
     try:
         with os.fdopen(descriptor, 'wb') as target:
+            info = os.fstat(target.fileno())
+            owner = (info.st_dev, info.st_ino)
             check_cancelled(cancelled)
             with verified_reader(source, expected_identity=expected_identity) as stream:
-                remaining = os.fstat(stream.fileno()).st_size
+                expected_size = remaining = os.fstat(stream.fileno()).st_size
                 while remaining:
                     check_cancelled(cancelled)
                     block = stream.read(min(1024 * 1024, remaining))
@@ -485,10 +563,20 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
                     remaining -= len(block)
             target.flush()
             os.fsync(target.fileno())
+            if os.fstat(target.fileno()).st_size != expected_size:
+                raise ValueError('Publication copy size changed during flush.')
+        # Windows can defer the last-write timestamp until close. Bind the
+        # closed path to our open descriptor before recording its full identity.
+        info = regular_file(stage)
+        if (info.st_dev, info.st_ino) != owner or info.st_size != expected_size:
+            raise ValueError('Publication copy changed before admission.')
+        admitted = _replacement_identity(info)
         check_cancelled(cancelled)
-        publish_noreplace(stage, destination, cancelled=cancelled)
+        publish_noreplace(stage, destination, cancelled=cancelled,
+                          expected_stage_identity=admitted,
+                          expected_parent_identity=parent_identity)
     finally:
-        stage.unlink(missing_ok=True)
+        _discard_owned_stage(stage, owner, parent_identity)
 
 
 def storage_bytes(root, *, cancelled=lambda: False):
