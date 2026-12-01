@@ -240,6 +240,7 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
         raise AudioCancelled('Audio operation cancelled before starting.')
     watched = tuple(Path(path) for path in watch)
     overflow = threading.Event()
+    stream_failed = threading.Event()
     buffers = {'stdout': bytearray(), 'stderr': bytearray()}
     latest = [None]
     if owned_tree and os.name == 'nt':
@@ -255,6 +256,16 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
     started = time.monotonic()
     stopped_at = None
 
+    def progress_line(line):
+        if len(line) > 1024:
+            overflow.set()
+            return
+        if line.startswith(b'out_time_us='):
+            try:
+                latest[0] = max(0, int(line.split(b'=', 1)[1]) / 1000000)
+            except (ValueError, OverflowError):
+                pass
+
     def read_pipe(pipe, name):
         count = 0
         partial = b''
@@ -262,30 +273,34 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
             while True:
                 data = pipe.read1(4096)
                 if not data:
+                    if name == 'stdout' and progress is not None and partial:
+                        progress_line(partial)
                     break
                 if name == 'stdout' and progress is not None:
-                    partial += data
-                    if len(partial) > budget.max_log_bytes:
-                        overflow.set()
-                        partial = b''
-                    lines = partial.split(b'\n')
+                    # Only the unfinished record is retained. A read may contain
+                    # many complete records, regardless of the diagnostic cap.
+                    lines = (partial + data).split(b'\n')
                     partial = lines.pop()
+                    if len(partial) > 1024:
+                        overflow.set()
+                        return
                     for line in lines:
-                        if len(line) > 1024:
-                            overflow.set()
-                        if line.startswith(b'out_time_us='):
-                            try:
-                                latest[0] = max(0, int(line.split(b'=', 1)[1]) / 1000000)
-                            except (ValueError, OverflowError):
-                                pass
+                        progress_line(line)
                     continue
                 count += len(data)
                 if count > budget.max_log_bytes:
                     overflow.set()
                 available = budget.max_log_bytes - len(buffers[name])
                 buffers[name].extend(data[:max(0, available)])
+        except Exception:
+            # A reader failure must not look like clean EOF, even if the child
+            # exits zero. Do not copy arbitrary diagnostic text into UI errors.
+            stream_failed.set()
         finally:
-            pipe.close()
+            try:
+                pipe.close()
+            except Exception:
+                stream_failed.set()
 
     threads = []
     last_progress = None
@@ -308,6 +323,8 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
             raise AudioError('Audio capture did not finalize within its stop allowance; incomplete output discarded.')
         if overflow.is_set():
             raise AudioError('Audio worker exceeded its diagnostic output budget.')
+        if stream_failed.is_set():
+            raise AudioError('Audio worker diagnostic stream could not be read or closed.')
         if time.monotonic() - started > budget.timeout:
             raise AudioError('Audio worker exceeded its time allowance; completed chunks remain reusable.')
         total, count = 0, 0
@@ -335,9 +352,10 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
                 raise AudioError('Audio worker exceeded its output disk budget.')
         if watched and shutil.disk_usage(watched[0].parent).free < budget.reserve_disk_bytes:
             raise AudioError('Audio render stopped to preserve the configured free disk reserve.')
-        if progress is not None and latest[0] is not None and latest[0] != last_progress:
-            progress(latest[0])
-            last_progress = latest[0]
+        current_progress = latest[0]
+        if progress is not None and current_progress is not None and current_progress != last_progress:
+            progress(current_progress)
+            last_progress = current_progress
 
     try:
         for pipe, name in ((process.stdout, 'stdout'), (process.stderr, 'stderr')):

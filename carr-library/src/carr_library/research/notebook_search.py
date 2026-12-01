@@ -112,6 +112,14 @@ def _tags(store, topic, evidence, budget):
     return tuple(_name(row[0]) for row in rows)
 
 
+def _validate_row(row, workspace, topic, evidence):
+    # Fresh selection/copy must bind the returned row just as search does.
+    if (not isinstance(row, SavedEvidence) or row.topic_id != topic or row.evidence_id != evidence
+            or not row.anchors or row.anchors[0] != row.anchor
+            or any(a.identity.workspace != workspace for a in row.anchors)):
+        raise ValueError('invalid or cross-scope saved evidence')
+
+
 def _hit(store, row, fields, topics, include_archived, budget):
     path, archived = topics.describe(row.topic_id)
     if archived and not include_archived:
@@ -133,6 +141,8 @@ def get_notebook_hit(store, workspace, topic, evidence, *, include_archived=Fals
     if archived and not include_archived:
         raise ValueError('unknown or archived topic')
     row = store.get_saved(topic, evidence, cancelled=budget.stopped)
+    budget.check()
+    _validate_row(row, workspace, topic, evidence)
     return _hit(store, row, (), topics, include_archived, budget)
 
 
@@ -195,10 +205,7 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
             if len(rows) >= count:
                 raise ValueError('inconsistent saved evidence snapshot')
             row = store.get_saved(topic, evidence, cancelled=budget.stopped)
-            if (not isinstance(row, SavedEvidence) or row.topic_id != topic or row.evidence_id != evidence
-                    or not row.anchors or row.anchors[0] != row.anchor
-                    or any(a.identity.workspace != workspace for a in row.anchors)):
-                raise ValueError('invalid or cross-scope saved evidence')
+            _validate_row(row, workspace, topic, evidence)
             rows.append(row)
             if query:
                 texts = ([(a.quote, 'quote') for a in row.anchors] if field in ('quote', 'both') else [])

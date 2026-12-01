@@ -16,7 +16,7 @@ from .backup_receipt import capture_backup_receipt, verify_backup_receipt
 
 
 from .validation import validate_arguments as _check_arguments
-from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_admission, execute as execute_local
+from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_admission, plan_production, execute as execute_local
 
 
 def _hash_file(path, cancelled=lambda: False):
@@ -59,8 +59,41 @@ class AssistantService:
         return WorkflowTemplateStore(self.app.root)
 
     def preview(self, instruction, scope):
-        plan = preview(instruction, scope)
+        return self.review(preview(instruction, scope))
+
+    def review(self, plan, *, cancelled=None):
+        """Return the exact plan shown for separate, explicit approval."""
+        from .models import Step
+
+        def stopped():
+            return ((cancelled is not None and cancelled())
+                    or getattr(self, 'validation_cancelled', lambda: False)())
+
+        if stopped():
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         self.validate(plan)
+        if stopped():
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
+        bind = getattr(getattr(self, 'production', None), 'review_audio_choices', None)
+        if not callable(bind):
+            return plan
+        steps = []
+        for step in plan.steps:
+            if stopped():
+                raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
+            if step.tool in ('audio.plan', 'audio.produce'):
+                args = bind(step.arguments, max_bytes=plan.scope.max_bytes,
+                            render=step.tool == 'audio.produce', cancelled=stopped)
+                if args != step.arguments:
+                    step = Step(step.tool, args)
+            steps.append(step)
+        if stopped():
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
+        if tuple(steps) != plan.steps:
+            plan = Plan(plan.scope, tuple(steps), plan.summary, plan.schema)
+            self.validate(plan)
+        if stopped():
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         return plan
 
     def validate(self, plan):
@@ -86,7 +119,7 @@ class AssistantService:
                     and step.tool not in INDEPENDENT_TOOLS and not workspace):
                 raise PermissionError('Choose a library before this operation.')
             if step.tool in LOCAL_TOOLS:
-                validate_admission(self, step, plan.scope)
+                validate_admission(self, step, plan.scope, cancelled=self.validation_cancelled)
             if step.tool == 'audio.transcribe':
                 from .transcription import validate_admission as validate_transcription
                 validate_transcription(self, step, plan.scope)
@@ -106,7 +139,8 @@ class AssistantService:
                 if self.production is None:
                     raise RuntimeError('The audio production runtime is not configured.')
                 if callable(getattr(self.production, 'plan', None)):
-                    self.production.plan(step.arguments, max_bytes=plan.scope.max_bytes)
+                    plan_production(self, step.arguments, plan.scope,
+                                    cancelled=self.validation_cancelled)
         if self.validation_cancelled():
             raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         return plan
@@ -203,24 +237,42 @@ class AssistantService:
         return self.run(identity, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
-        from ..audio.jobs import regular_file
-        raw = result.get('artifacts', []) if isinstance(result, dict) else []
+        from ..audio.jobs import file_identity, regular_file, sha256_file
+
+        def check_stopped():
+            if cancelled():
+                raise InterruptedError('Assistant artifact verification was stopped.')
+            return False
+
+        check_stopped()
+        if not isinstance(result, dict):
+            raise ValueError('Tool artifact manifest is invalid.')
+        raw = result.get('artifacts', [])
         if not isinstance(raw, (list, tuple)) or len(raw) > scope.max_files:
             raise ValueError('Tool artifact manifest is invalid.')
-        records = []
+        records, seen = [], set()
         total = 0
         for item in raw:
+            check_stopped()
             value = item.get('path') if isinstance(item, dict) else item
+            if not isinstance(value, (str, Path)) or not str(value).strip():
+                raise ValueError('A tool returned an invalid artifact path.')
             path = local_path(value)
-            if scope.output_root is None or not path.is_relative_to(local_path(scope.output_root)):
-                raise PermissionError('A tool returned an artifact outside the selected output folder.')
-            # Read-only render/cache artifacts may be intentional hard links.
-            # Private assistant checkpoint files retain their stricter rule.
-            size = regular_file(path).st_size
-            total += size
+            if (scope.output_root is None or not path.is_relative_to(local_path(scope.output_root))
+                    or path.is_relative_to(local_path(self.app.root))):
+                raise PermissionError('A tool returned an artifact outside the selected output folder or inside the private library.')
+            if path in seen:
+                raise ValueError('A tool repeated an artifact path.')
+            seen.add(path)
+            # Distinct read-only render/cache artifacts may be intentional hard links.
+            # Bind the byte budget to the same file identity that is hashed.
+            info = regular_file(path)
+            total += info.st_size
             if total > scope.max_bytes:
                 raise ValueError('Produced artifacts exceed the approved byte budget.')
-            records.append({'path': str(path), 'size': size, 'sha256': _hash_file(path, cancelled)})
+            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=file_identity(info))
+            records.append({'path': str(path), 'size': info.st_size, 'sha256': checksum})
+        check_stopped()
         return records
 
     def _verify_completed(self, result, scope, cancelled, *, checkpoint=None):
@@ -280,13 +332,28 @@ class AssistantService:
                     if record['workspace']:
                         with self.app.read(record['workspace']):
                             pass
-                    if checkpoint['status'] == 'complete':
+                    if checkpoint['status'] == 'complete' or (checkpoint['status'] == 'failed'
+                            and checkpoint['result'] is not None):
+                        # Older versions marked a completed step failed when receipt
+                        # verification stopped. Such retained results are verification-
+                        # only: never dispatch them again, even after repeated Resume.
                         try:
                             self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
-                        except Exception:
-                            checkpoint['status'] = 'failed'
+                        except InterruptedError:
                             raise
+                        except Exception as exc:
+                            if stopped():
+                                raise InterruptedError('Completed verification stopped; its receipt is retained.') from exc
+                            raise PermissionError('A previously completed step could not be verified; '
+                                'its receipt is retained. Restore the original output before resuming. '
+                                + str(exc)) from exc
+                        if checkpoint['status'] != 'complete':
+                            checkpoint['status'] = 'complete'
+                            checkpoint['message'] = ''
+                            persist()
                         continue
+                    if checkpoint['result'] is not None:
+                        raise PermissionError('An unfinished step already has a result. Review the saved job.')
                     checkpoint['status'] = 'running'
                     checkpoint['message'] = ''
                     persist()
@@ -298,7 +365,13 @@ class AssistantService:
                     result = _plain(result)
                     if not isinstance(result, dict):
                         raise RuntimeError('Tool returned an invalid result.')
-                    result['artifacts'] = self._artifacts(result, plan.scope, stopped)
+                    if step.tool == 'audio.produce' and '_renderer_receipts' in result:
+                        from .render_receipt import bind_render_receipts
+                        expected = result.pop('_renderer_receipts')
+                        result['artifacts'] = bind_render_receipts(
+                            result, expected, plan.scope, stopped, self._artifacts)
+                    else:
+                        result['artifacts'] = self._artifacts(result, plan.scope, stopped)
                     checkpoint['result'] = result
                     checkpoint['status'] = 'complete'
                     persist()
@@ -314,7 +387,7 @@ class AssistantService:
                 # No credentials enter local tools or exceptions; remote adapters redact separately.
                 record['message'] = str(exc)[:2000]
                 for checkpoint in record['steps']:
-                    if checkpoint['status'] == 'running':
+                    if checkpoint['status'] == 'running' and checkpoint['result'] is None:
                         checkpoint['status'] = 'failed'
                         checkpoint['message'] = record['message']
             settle_run(record, _schedule_ticket)

@@ -12,16 +12,17 @@ import re
 from ..catalog.membership import Catalog
 from ..catalog.read_views import get_edition
 from ..citations.anchors import Identity
+from ..extract.epub_ordered import MAX_TEXT
 from ..ingest.pipeline import canonical
 from ..research.topic_tree import TopicTree
 from .ebook import _chapters as _legacy_chapters
+from .ebook import _metadata_text, _section_row
 
 
 ADAPTER = 'epub-spine-v1'
 MAX_SETTINGS = 4 * 1024 * 1024
 MAX_NAVIGATION = 2 * 1024 * 1024
 MAX_ITEMS = 2000
-MAX_TEXT = 10_000_000
 _DIGEST = re.compile('[0-9a-f]{64}')
 
 
@@ -33,7 +34,7 @@ def _check_cancelled(cancelled):
 
 
 def _label(value, *, empty=False, limit=4096):
-    if (not isinstance(value, str) or len(value) > limit or '\x00' in value
+    if (not _metadata_text(value, limit)
             or (not empty and not value.strip())):
         raise ValueError('Invalid electronic-book contents label.')
     return value
@@ -50,8 +51,9 @@ def _descriptions(entries):
     return [text for _, text in entries if text.strip()]
 
 
-def _navigation(value):
+def _navigation(value, *, cancelled=lambda: False):
     """Validate controls and offsets; the persisted byte bound is separate."""
+    _check_cancelled(cancelled)
     if (not isinstance(value, dict) or type(value.get('version')) is not int
             or value['version'] != 1):
         raise ValueError('Unsupported electronic-book contents version.')
@@ -60,6 +62,7 @@ def _navigation(value):
         raise ValueError('Invalid electronic-book chapter count.')
     total, navigation_count, chapters = 0, 0, []
     for ordinal, record in enumerate(records, 1):
+        _check_cancelled(cancelled)
         if (not isinstance(record, dict) or type(record.get('ordinal')) is not int
                 or record['ordinal'] != ordinal or type(record.get('linear')) is not bool
                 or type(record.get('characters')) is not int or record['characters'] < 0
@@ -74,15 +77,18 @@ def _navigation(value):
         if (not isinstance(headings, list) or not isinstance(descriptions, list)
                 or len(descriptions) > 10000):
             raise ValueError('Invalid electronic-book heading or image-description list.')
+        navigation_count += len(headings)
+        if navigation_count > MAX_ITEMS:
+            raise ValueError('Electronic-book navigation exceeds its budget.')
         checked_headings = []
         for heading in headings:
+            _check_cancelled(cancelled)
             if (not isinstance(heading, dict) or type(heading.get('offset')) is not int
                     or not 0 <= heading['offset'] <= record['characters']
                     or type(heading.get('level')) is not int or not 1 <= heading['level'] <= 6):
                 raise ValueError('Invalid electronic-book heading location.')
             checked_headings.append(dict(title=_label(heading.get('title')),
                                          offset=heading['offset'], level=heading['level']))
-        navigation_count += len(checked_headings)
         chapters.append(dict(ordinal=ordinal, title=_label(record.get('title')),
             member=_label(record.get('member')), linear=record['linear'],
             characters=record['characters'], text_sha256=record['text_sha256'],
@@ -94,8 +100,11 @@ def _navigation(value):
         if not isinstance(rows, list):
             raise ValueError('Invalid electronic-book navigation list.')
         navigation_count += len(rows)
+        if navigation_count > MAX_ITEMS:
+            raise ValueError('Electronic-book navigation exceeds its budget.')
         checked = []
         for row in rows:
+            _check_cancelled(cancelled)
             if (not isinstance(row, dict) or type(row.get('depth', 0)) is not int
                     or not 0 <= row.get('depth', 0) <= 64
                     or type(row.get('heading_only', False)) is not bool):
@@ -125,10 +134,12 @@ def _navigation(value):
         raise ValueError('Invalid electronic-book metadata hints.')
     metadata = {}
     for key in ('titles', 'creators', 'languages', 'identifiers', 'publishers'):
+        _check_cancelled(cancelled)
         items = hints.get(key, [])
         if not isinstance(items, (list, tuple)) or len(items) > 100:
             raise ValueError('Invalid electronic-book metadata hint values.')
         metadata[key] = [_label(item) for item in items]
+    _check_cancelled(cancelled)
     return dict(version=1, chapters=chapters, toc=toc, page_hints=page_hints,
                 metadata_hints=metadata,
                 # Legacy settings permit 1000 warnings; the honest fallback
@@ -196,30 +207,35 @@ def extraction_settings(extracted):
     return settings
 
 
-def _page_shapes(db, revision, count):
-    rows = db.execute('SELECT ordinal,physical,printed,verified,length(raw),digest,typeof(raw) '
+def _page_shapes(db, revision, count, *, cancelled=lambda: False):
+    _check_cancelled(cancelled)
+    rows = db.execute('SELECT ordinal,physical,printed,verified,length(raw),digest,typeof(raw),instr(raw,char(0)) '
         'FROM page WHERE revision=? ORDER BY ordinal LIMIT 1001', (revision,)).fetchall()
+    _check_cancelled(cancelled)
     if len(rows) != count:
         raise ValueError('Electronic-book chapters differ from their sealed extraction.')
     total, shapes = 0, []
     for ordinal, row in enumerate(rows, 1):
-        position, physical, printed, verified, characters, digest, kind = tuple(row)
+        _check_cancelled(cancelled)
+        position, physical, printed, verified, characters, digest, kind, nul = tuple(row)
         if (type(position) is not int or position != ordinal or physical is not None
                 or printed is not None or type(verified) is not int or verified != 0
-                or kind != 'text' or type(characters) is not int or characters < 0
+                or kind != 'text' or nul != 0 or type(characters) is not int or characters < 0
                 or not isinstance(digest, str) or not _DIGEST.fullmatch(digest)):
             raise ValueError('Invalid electronic-book stored chapter identity.')
         total += characters
         if total > MAX_TEXT:
             raise ValueError('Electronic-book text exceeds its budget.')
         shapes.append((ordinal, None, None, 0, characters, digest))
+    _check_cancelled(cancelled)
     return tuple(shapes)
 
 
-def _fallback(chapters, warnings, descriptions, shapes):
+def _fallback(chapters, warnings, descriptions, shapes, *, cancelled=lambda: False):
     """Describe only stored chapter starts; do not reconstruct missing anchors."""
     records = []
     for chapter, entries, shape in zip(chapters, descriptions, shapes):
+        _check_cancelled(cancelled)
         records.append(dict(ordinal=chapter.position, title=chapter.title, member=chapter.resource,
             linear=chapter.linear, characters=shape[4], text_sha256=shape[5], headings=[],
             warnings=[], image_descriptions=_descriptions(entries)))
@@ -228,18 +244,23 @@ def _fallback(chapters, warnings, descriptions, shapes):
         warnings.append('embedded_contents_unavailable')
     return _navigation(dict(version=1, chapters=records,
         toc=[dict(title=chapter.title, ordinal=chapter.position, offset=0, depth=0)
-             for chapter in chapters], page_hints=[], metadata_hints={}, warnings=warnings))
+             for chapter in chapters], page_hints=[], metadata_hints={}, warnings=warnings), cancelled=cancelled)
 
 
 def _selected(app, db, workspace, edition, revision, *, authorized_topic, cancelled):
     _check_cancelled(cancelled)
     if authorized_topic is not None:
         TopicTree(db, workspace)._visible(authorized_topic)
+    _check_cancelled(cancelled)
     view = get_edition(Catalog(db, workspace), edition)
-    row = db.execute('SELECT r.id,r.asset,r.config,a.mime FROM active x '
+    _check_cancelled(cancelled)
+    row = db.execute("SELECT r.id,r.asset,CASE WHEN typeof(r.config)='text' "
+        "AND instr(r.config,char(0))=0 AND length(CAST(r.config AS BLOB))<=? "
+        "THEN r.config END AS config,a.mime FROM active x "
         'JOIN revision r ON r.id=x.revision AND r.workspace=x.workspace AND r.edition=x.edition '
         'JOIN sealed s ON s.revision=r.id JOIN catalog_asset a ON a.digest=r.asset '
-        'WHERE x.workspace=? AND x.edition=?', (workspace, edition)).fetchone()
+        'WHERE x.workspace=? AND x.edition=?', (MAX_SETTINGS, workspace, edition)).fetchone()
+    _check_cancelled(cancelled)
     if row is None or row['mime'] != 'application/epub+zip' or row['asset'] != view.asset:
         raise ValueError('Select an imported EPUB book in Books and Collections first.')
     if revision is not None and revision != row['id']:
@@ -256,28 +277,36 @@ def _selected(app, db, workspace, edition, revision, *, authorized_topic, cancel
     identity = Identity(workspace, edition, row['asset'], row['id'])
     # Reuse the accepted canonical schema and deterministic sealed-baseline
     # proof. Its UUID metadata revisions remain valid without rewriting them.
-    legacy = _legacy_chapters(db, identity)
+    legacy = _legacy_chapters(db, identity, cancelled=cancelled)
     if legacy is None:
         raise ValueError('Unsupported electronic-book extraction settings.')
     chapters, warnings, descriptions, baseline = legacy
+    _check_cancelled(cancelled)
     app._retained_source(db, workspace, identity, cancelled=cancelled)
-    shapes = _page_shapes(db, identity.revision, len(chapters))
-    if baseline != identity.revision and _page_shapes(db, baseline, len(chapters)) != shapes:
+    shapes = _page_shapes(db, identity.revision, len(chapters), cancelled=cancelled)
+    if baseline != identity.revision and _page_shapes(
+            db, baseline, len(chapters), cancelled=cancelled) != shapes:
         raise ValueError('Electronic-book chapters differ from their original extraction.')
     if 'ebook' in settings:
-        if len(canonical(settings['ebook']).encode('utf-8')) > MAX_NAVIGATION:
+        _check_cancelled(cancelled)
+        try:
+            size = len(canonical(settings['ebook']).encode('utf-8'))
+        except (UnicodeError, RecursionError) as exc:
+            raise ValueError('Electronic-book contents are unreadable.') from exc
+        if size > MAX_NAVIGATION:
             raise ValueError('Electronic-book contents exceed the navigation budget.')
-        book = _navigation(settings['ebook'])
+        book = _navigation(settings['ebook'], cancelled=cancelled)
         if len(book['chapters']) != len(chapters) or book['warnings'] != list(warnings):
             raise ValueError('Electronic-book contents differ from their section index.')
         for record, chapter, entries in zip(book['chapters'], chapters, descriptions):
+            _check_cancelled(cancelled)
             if (record['ordinal'], record['title'], record['member'], record['linear'],
                     record['image_descriptions']) != (
                     chapter.position, chapter.title, chapter.resource, chapter.linear,
                     _descriptions(entries)):
                 raise ValueError('Electronic-book contents differ from their section index.')
     else:
-        book = _fallback(chapters, warnings, descriptions, shapes)
+        book = _fallback(chapters, warnings, descriptions, shapes, cancelled=cancelled)
     expected = tuple((record['ordinal'], None, None, 0, record['characters'], record['text_sha256'])
                      for record in book['chapters'])
     if shapes != expected:
@@ -308,17 +337,19 @@ def read_chapter(app, workspace, edition, revision, ordinal, *, authorized_topic
                                    authorized_topic=authorized_topic, cancelled=cancelled)
         if not 1 <= ordinal <= len(book['chapters']):
             raise ValueError('Choose a valid electronic-book chapter.')
-        row = db.execute('SELECT raw,digest FROM page WHERE revision=? AND ordinal=?',
-                         (revision, ordinal)).fetchone()
+        _check_cancelled(cancelled)
+        row = _section_row(db, revision, ordinal)
+        _check_cancelled(cancelled)
         chapter = book['chapters'][ordinal - 1]
-        if (row is None or not isinstance(row['raw'], str) or '\x00' in row['raw']
-                or sha256(row['raw'].encode('utf-8')).hexdigest() != chapter['text_sha256']
-                or row['digest'] != chapter['text_sha256']):
+        if (row is None or row[0] is None or len(row[0]) != chapter['characters']
+                or row[2] is not None or row[3] is not None or type(row[4]) is not int or row[4] != 0
+                or sha256(row[0].encode('utf-8')).hexdigest() != chapter['text_sha256']
+                or row[1] != chapter['text_sha256']):
             raise ValueError('The extracted chapter text has changed.')
         if baseline != revision:
-            original = db.execute('SELECT raw,digest FROM page WHERE revision=? AND ordinal=?',
-                                  (baseline, ordinal)).fetchone()
-            if original is None or tuple(original) != tuple(row):
+            _check_cancelled(cancelled)
+            original = _section_row(db, baseline, ordinal)
+            if original is None or type(original[4]) is not int or tuple(original) != tuple(row):
                 raise ValueError('The extracted chapter differs from its original extraction.')
         _check_cancelled(cancelled)
-        return dict(chapter, raw_text=row['raw'], revision=revision, verified=False)
+        return dict(chapter, raw_text=row[0], revision=revision, verified=False)

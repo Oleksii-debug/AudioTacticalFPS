@@ -168,14 +168,18 @@ def test_language_routing_uses_exact_text_and_explicit_voices(tmp_path, monkeypa
                             registry=engine, language_voices=(route,))
     try:
         expected = ((english, voice), (ukrainian, route), (short, voice),
-                    (ambiguous, voice), (unassigned, voice))
+                    (ambiguous, voice))
         for excerpt, selected in expected:
             result = session.render_next()
             assert source[result.selection.start:result.selection.end] == excerpt
             assert result.language == selected.language
             assert engine.calls[-1] == (excerpt, asdict(selected))
             session.release(completed=True)
-        assert session.render_next() is None
+        cursor, calls = session.cursor, len(engine.calls)
+        with pytest.raises(ValueError, match='language de'):
+            session.render_next()
+        assert session.cursor == cursor and len(engine.calls) == calls
+        assert session.current is None
     finally:
         session.close()
     with pytest.raises(ValueError, match='one voice for each language'):
