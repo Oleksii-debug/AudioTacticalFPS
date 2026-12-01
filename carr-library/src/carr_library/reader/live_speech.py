@@ -66,13 +66,25 @@ class SpeechSelection:
 def _paragraph_ranges(text):
     # Keep separators in the following source slice (the existing LF
     # contract), but treat CRLF as one newline and never return blank units.
-    newline = r'(?:\r\n|\r(?!\n)|(?<!\r)\n)'
-    start = 0
-    for boundary in re.finditer(newline + r'(?:[ \t]*' + newline + r')+', text):
-        end = boundary.start()
-        if text[start:end].strip():
-            yield start, end
-            start = end
+    newline = re.compile(r'\r\n|[\r\n]')
+    horizontal = re.compile(r'[ \t]*')
+    start, previous, separator = 0, None, None
+    # Stream individual newline tokens instead of repeating a capture-heavy
+    # regex over an entire blank block (which can use hundreds of MiB).
+    for match in newline.finditer(text):
+        first, last = match.span()
+        if previous is not None and horizontal.fullmatch(text, previous[1], first):
+            if separator is None:
+                separator = previous[0]
+        elif separator is not None:
+            if text[start:separator].strip():
+                yield start, separator
+                start = separator
+            separator = None
+        previous = first, last
+    if separator is not None and text[start:separator].strip():
+        yield start, separator
+        start = separator
     yield start, len(text)
 
 
