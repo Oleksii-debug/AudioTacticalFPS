@@ -20,23 +20,26 @@ PROVIDERS = (('crossref', 'Crossref'), ('europe_pmc', 'Europe PMC'),
              ('unpaywall', 'Unpaywall'))
 
 
-def _value(value):
-    return str(value) if value not in (None, '') else 'Not supplied'
+_EN = dialog_translator(None, ACQUISITION_UK)
+
+
+def _value(value, tr=_EN):
+    return str(value) if value not in (None, '') else tr('Not supplied')
 
 
 def _downloadable(source):
     return source is not None and source.format == 'pdf' and source.reported_open_access is True
 
 
-def metadata_text(preview):
+def metadata_text(preview, tr=_EN):
     """Render provider claims separately from local source verification."""
     metadata = preview.metadata
     lines = [
-        'DOI metadata proposal',
+        tr('DOI metadata proposal'),
         f'DOI: {preview.doi}',
-        f'Retrieved at UTC: {_value(preview.fetched_utc)}',
-        'Result: ' + ('cached response' if preview.cached else 'fresh lookup'),
-        'Provider metadata does not verify quotations or grant download rights.',
+        f"{tr('Retrieved at UTC')}: {_value(preview.fetched_utc, tr)}",
+        f"{tr('Result')}: " + tr('cached response' if preview.cached else 'fresh lookup'),
+        tr('Provider metadata does not verify quotations or grant download rights.'),
         '',
     ]
     labels = (('title', 'Title'), ('year', 'Year'), ('item_type', 'Item type'),
@@ -44,46 +47,46 @@ def metadata_text(preview):
               ('volume', 'Volume'), ('issue', 'Issue'), ('pages', 'Publication page extent'),
               ('language', 'Language'), ('source_url', 'Metadata source URL'))
     for name, label in labels:
-        lines.append(f'{label}: {_value(getattr(metadata, name))}')
-    lines.append('Authors in provider order:')
+        lines.append(f'{tr(label)}: {_value(getattr(metadata, name), tr)}')
+    lines.append(tr('Authors in provider order:'))
     lines.extend(f'{index}. {name}' for index, name in enumerate(metadata.authors, 1))
     if not metadata.authors:
-        lines.append('Not supplied')
-    lines.extend(('ISBN: ' + (', '.join(metadata.isbn) or 'Not supplied'),
-                  'Abstract: ' + _value(metadata.abstract), '', 'Provider provenance:'))
+        lines.append(tr('Not supplied'))
+    lines.extend(('ISBN: ' + (', '.join(metadata.isbn) or tr('Not supplied')),
+                  f"{tr('Abstract')}: " + _value(metadata.abstract, tr), '', tr('Provider provenance:')))
     for record in preview.provider_records:
-        lines.extend((f'Provider: {record.provider}', f'DOI: {record.doi}',
-                      f'Record title: {_value(record.title)}',
-                      f'Source URL: {_value(record.source_url)}',
-                      f'Response SHA-256: {_value(record.raw_sha256)}'))
-        lines.extend(f'Provider warning: {warning}' for warning in record.warnings)
+        lines.extend((f"{tr('Provider')}: {record.provider}", f'DOI: {record.doi}',
+                      f"{tr('Record title')}: {_value(record.title, tr)}",
+                      f"{tr('Source URL')}: {_value(record.source_url, tr)}",
+                      f"{tr('Response SHA-256')}: {_value(record.raw_sha256, tr)}"))
+        lines.extend(f"{tr('Provider warning')}: {warning}" for warning in record.warnings)
         lines.append('')
-    lines.append(f'Source locations reported: {len(preview.sources)}. Review the Download source tab.')
-    lines.extend(f'Warning: {warning}' for warning in preview.warnings)
+    lines.append(tr('Source locations reported: {count}. Review the Download source tab.', count=len(preview.sources)))
+    lines.extend(f"{tr('Warning')}: {warning}" for warning in preview.warnings)
     result = '\n'.join(lines)
     if len(result) > MAX_PREVIEW_CHARACTERS:
-        raise ValueError('The complete metadata preview is too large to display. '
-                         'Look up this DOI using fewer providers.')
+        raise ValueError(tr('The complete metadata preview is too large to display. '
+                            'Look up this DOI using fewer providers.'))
     return result
 
 
-def source_text(source):
-    claim = {True: 'Yes, according to the provider', False: 'No',
-             None: 'Unknown'}[source.reported_open_access]
+def source_text(source, tr=_EN):
+    claim = tr({True: 'Yes, according to the provider', False: 'No',
+                None: 'Unknown'}[source.reported_open_access])
     result = '\n'.join((
-        f'Provider: {source.provider}', f'Download URL: {_value(source.url)}',
-        f'Landing page: {_value(source.landing_url)}', f'Format: {source.format}',
-        f'Version or edition: {_value(source.version)}',
-        f'License reported by the provider: {_value(source.license)}',
-        f'Reported open access: {claim}', f'Host type: {_value(source.host_type)}',
-        '', 'A URL or an open-access claim does not by itself establish permission.',
-        'Check the source, version and license before confirming your right to download.',
-        'Only provider-reported open-access PDFs can be downloaded here. The file and provenance receipt',
-        'are saved in your chosen new folder, then processed by the normal import workflow.',
-        'Imported text remains subject to the existing extraction and quotation review rules.',
+        f"{tr('Provider')}: {source.provider}", f"{tr('Download URL')}: {_value(source.url, tr)}",
+        f"{tr('Landing page')}: {_value(source.landing_url, tr)}", f"{tr('Format')}: {source.format}",
+        f"{tr('Version or edition')}: {_value(source.version, tr)}",
+        f"{tr('License reported by the provider')}: {_value(source.license, tr)}",
+        f"{tr('Reported open access')}: {claim}", f"{tr('Host type')}: {_value(source.host_type, tr)}",
+        '', tr('A URL or an open-access claim does not by itself establish permission.'),
+        tr('Check the source, version and license before confirming your right to download.'),
+        tr('Only provider-reported open-access PDFs can be downloaded here. The file and provenance receipt'),
+        tr('are saved in your chosen new folder, then processed by the normal import workflow.'),
+        tr('Imported text remains subject to the existing extraction and quotation review rules.'),
     ))
     if len(result) > MAX_PREVIEW_CHARACTERS:
-        raise ValueError('The complete source information is too large to display.')
+        raise ValueError(tr('The complete source information is too large to display.'))
     return result
 
 
@@ -326,7 +329,7 @@ class AcquisitionDialog(wx.Dialog):
             self.frame.cancel_event.set()
         try:
             source = self._selected_source()
-            _set_complete(self.source_preview, source_text(source))
+            _set_complete(self.source_preview, source_text(source, self._tr))
         except Exception as exc:
             self.sources.SetSelection(-1)
             self.source_preview.SetValue('')
@@ -423,16 +426,16 @@ class AcquisitionDialog(wx.Dialog):
         self._online_allowed = bool(self.online.GetValue())
         try:
             if not self._online_allowed:
-                raise ValueError('Enable online access explicitly before looking up a DOI.')
+                raise ValueError(self._tr('Enable online access explicitly before looking up a DOI.'))
             doi = self.doi.GetValue().strip()
             if not doi or len(doi) > 2100:
-                raise ValueError('Enter a DOI or DOI resolver link.')
+                raise ValueError(self._tr('Enter a DOI or DOI resolver link.'))
             providers = tuple(identity for identity, _ in PROVIDERS if self.providers[identity].GetValue())
             if not providers:
-                raise ValueError('Choose at least one metadata provider.')
+                raise ValueError(self._tr('Choose at least one metadata provider.'))
             email = self.email.GetValue().strip() if 'unpaywall' in providers else ''
             if 'unpaywall' in providers and not email:
-                raise ValueError('Enter your email to query Unpaywall, or deselect Unpaywall.')
+                raise ValueError(self._tr('Enter your email to query Unpaywall, or deselect Unpaywall.'))
         except ValueError as exc:
             self._message(str(exc))
             return False
@@ -443,8 +446,8 @@ class AcquisitionDialog(wx.Dialog):
         def show(preview):
             try:
                 if preview.workspace != self.workspace:
-                    raise ValueError('The lookup returned a preview for another library.')
-                rendered = metadata_text(preview)
+                    raise ValueError(self._tr('The lookup returned a preview for another library.'))
+                rendered = metadata_text(preview, self._tr)
                 _set_complete(self.metadata_preview, rendered)
                 self.sources.Set([f'{index}. {source.provider} — {source.format.upper()} — {source.host}'
                                   for index, source in enumerate(preview.sources, 1)])
@@ -453,13 +456,13 @@ class AcquisitionDialog(wx.Dialog):
                     self.sources.SetSelection(0)
                     self.on_source_changed()
                 else:
-                    self.source_preview.SetValue('No source locations were reported by the selected providers.')
+                    self.source_preview.SetValue(self._tr('No source locations were reported by the selected providers.'))
                 self.tabs.SetSelection(0)
-                self.status.SetValue('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.')
+                self.status.SetValue(self._tr('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.'))
                 self.metadata_preview.SetFocus()
                 if (self._closed or not self._same_host() or generation != self._generation
                         or self.preview is not preview):
-                    raise ValueError('The DOI request changed during display. Look it up again.')
+                    raise ValueError(self._tr('The DOI request changed during display. Look it up again.'))
             except Exception:
                 # No action may use a preview that was not fully presented.
                 self.preview = None
