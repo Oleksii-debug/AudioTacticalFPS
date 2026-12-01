@@ -73,7 +73,8 @@ class Note:
 
 
 def _settings(duration, mood, tempo, seed, gain, sample_rate):
-    duration = _number(duration, 1 / 48000, 1e12, 'Music duration in seconds')
+    # The rounded PCM frame count, not a fixed 48 kHz duration, is the lower bound.
+    duration = _number(duration, 0, 1e12, 'Music duration in seconds')
     if mood not in MOODS:
         raise ValueError('Choose a supported music mood: ' + ', '.join(MOODS) + '.')
     tempo = _number(tempo, 30, 240, 'Music tempo in beats per minute')
