@@ -95,3 +95,111 @@ def test_cancel_and_mutation(clips, tmp_path, monkeypatch):
     monkeypatch.setattr(video, 'probe_snapshot', modified)
     with pytest.raises(ValueError, match='changed between'):
         video.score_video(*paths, ffprobe=ffprobe)
+
+
+@pytest.fixture(scope='module')
+def decoded_clips(tmp_path_factory):
+    root = tmp_path_factory.mktemp('decoded_video')
+    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
+    assert ffmpeg and ffprobe
+    files = {}
+    for name, codec, rate, channels, duration, ext in (
+            ('aac16', 'aac', 16000, 1, '1.402', 'mp4'),
+            ('aac48', 'aac', 48000, 2, '0.750', 'mp4'),
+            ('pcm16', 'pcm_s16le', 16000, 1, '1.402', 'mov'),
+            ('pcm24', 'pcm_s24le', 48000, 2, '0.750', 'mov'),
+            ('alac', 'alac', 16000, 1, '1.402', 'mov')):
+        path = root / (name + '.' + ext)
+        subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                        '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=2',
+                        '-f', 'lavfi', '-i', f'sine=frequency=440:sample_rate={rate}:duration={duration}',
+                        '-c:v', 'mpeg4', '-c:a', codec, '-ac', str(channels),
+                        '-movflags', '+faststart', str(path)], check=True, timeout=30)
+        files[name] = path
+    original = files['aac16'].read_bytes()
+    truncated = root / 'truncated.mp4'
+    truncated.write_bytes(original[:len(original) * 2 // 3])
+    files['truncated'] = truncated
+    return ffmpeg, ffprobe, files
+
+
+@pytest.mark.parametrize('name,rate,channels,duration,expected', [
+    ('aac16', 16000, 1, 1402, 22432),
+    ('aac48', 48000, 2, 750, 36000),
+    ('pcm16', 16000, 1, 1402, 22432),
+    ('pcm24', 48000, 2, 750, 36000),
+])
+def test_actual_decoded_sample_frames(decoded_clips, tmp_path, name, rate, channels, duration, expected):
+    ffmpeg, ffprobe, files = decoded_clips
+    report = video.score_video(*annotations(tmp_path, files[name], duration),
+                               ffprobe=ffprobe, ffmpeg=ffmpeg)
+    observed = report['video_verification']
+    assert observed['decoded_sample_duration'] == 'MEASURED_PCM_FRAMES'
+    assert observed['decoded_sample_rate_hz'] == rate
+    assert observed['decoded_channels'] == channels
+    assert observed['declared_pcm_frames'] == expected
+    assert observed['decoded_pcm_frames'] == expected + observed['decoded_extra_frames']
+    assert 0 <= observed['decoded_extra_frames'] <= (2048 if name.startswith('aac') else 0)
+    assert observed['decoded_gapless_accuracy'] == 'NOT_CERTIFIED'
+    assert report['acceptance'] == 'NOT_CERTIFIED'
+    assert report['inference'] == 'NOT_RUN'
+
+
+def test_actual_faststart_truncation_not_certified_by_header(decoded_clips, tmp_path):
+    ffmpeg, ffprobe, files = decoded_clips
+    paths = annotations(tmp_path, files['truncated'], 1402)
+    # A complete header survives the truncated payload and yields the original
+    # timeline: the existing metadata-only check cannot establish decodability.
+    header = video.score_video(*paths, ffprobe=ffprobe)
+    assert header['video_verification']['decoded_sample_duration'] == 'NOT_RUN'
+    with pytest.raises(ValueError, match='FFmpeg audio decode|frame count'):
+        video.score_video(*paths, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+def test_actual_unsupported_codec_is_not_silently_accepted(decoded_clips, tmp_path):
+    ffmpeg, ffprobe, files = decoded_clips
+    with pytest.raises(ValueError, match='supports AAC'):
+        video.score_video(*annotations(tmp_path, files['alac'], 1402), ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+def test_decode_budget_is_enforced_before_decoder(decoded_clips, tmp_path, monkeypatch):
+    ffmpeg, ffprobe, files = decoded_clips
+    monkeypatch.setattr(video, 'MAX_DECODED_PCM', 8192)
+    with pytest.raises(ValueError, match='budget'):
+        video.score_video(*annotations(tmp_path, files['aac16'], 1402), ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+@pytest.mark.parametrize('field,value', [('sample_rate', '0'), ('sample_rate', '１６０００'),
+    ('sample_rate', '1e4'), ('sample_rate', 16000), ('channels', True), ('channels', 3),
+    ('index', True), ('index', -1), ('index', '1')])
+def test_invalid_decode_geometry(field, value):
+    a = dict(index=1, codec_type='audio', codec_name='aac', start_pts=0,
+             duration_ts=16000, time_base='1/16000', sample_rate='16000', channels=1)
+    a[field] = value
+    probe = {'streams': [a, dict(codec_type='video', start_pts=0)]}
+    with pytest.raises(ValueError, match='geometry'):
+        video._decode_geometry(probe, video.timeline(probe))
+
+
+def test_fractional_declared_frames_are_rejected():
+    a = dict(index=1, codec_type='audio', codec_name='aac', start_pts=0,
+             duration_ts=16001, time_base='1/32000', sample_rate='16000', channels=1)
+    probe = {'streams': [a, dict(codec_type='video', start_pts=0)]}
+    with pytest.raises(ValueError, match='integral'):
+        video._decode_geometry(probe, video.timeline(probe))
+
+
+def test_cancellation_between_probe_and_decode(decoded_clips, tmp_path, monkeypatch):
+    ffmpeg, ffprobe, files = decoded_clips
+    stopped = False
+    original = video._run
+    def run(command, cancelled, label):
+        nonlocal stopped
+        result = original(command, cancelled, label)
+        if label == 'FFprobe':
+            stopped = True
+        return result
+    monkeypatch.setattr(video, '_run', run)
+    with pytest.raises(InterruptedError):
+        video.score_video(*annotations(tmp_path, files['aac16'], 1402),
+                          ffprobe=ffprobe, ffmpeg=ffmpeg, cancelled=lambda: stopped)

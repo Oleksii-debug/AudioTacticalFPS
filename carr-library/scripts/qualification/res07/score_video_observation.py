@@ -6,10 +6,15 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+import wave
 
 from score_observation import annotation, check, read_bound, score
 
 MAX_FIXTURE = 64 * 1024**2
+MAX_DECODED_PCM = 64 * 1024**2
+PCM_CODECS = {'pcm_s16le', 'pcm_s24le', 'pcm_s32le', 'pcm_u8'}
+MOV_OPTIONS = ('-protocol_whitelist', 'file', '-f', 'mov',
+               '-enable_drefs', '0', '-use_absolute_path', '0')
 
 
 def timeline(probe):
@@ -41,44 +46,120 @@ def timeline(probe):
                 decoded_sample_duration='NOT_RUN', acceptance='NOT_CERTIFIED')
 
 
-def probe_snapshot(raw, ffprobe, cancelled):
+def _run(command, cancelled, label):
+    check(cancelled)
+    with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        deadline = time.monotonic() + 30
+        try:
+            while True:
+                check(cancelled)
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(label + ' qualification timed out.')
+                try:
+                    out, err = proc.communicate(timeout=0.1)
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            if proc.returncode or err or len(out) > 1024**2:
+                raise ValueError(label + ' failed or produced unexpected output.')
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.communicate()
+    check(cancelled)
+    return out
+
+
+def _decode_geometry(probe, verified):
+    audio = next(s for s in probe['streams'] if s.get('codec_type') == 'audio')
+    rate_text, channels, index = audio.get('sample_rate'), audio.get('channels'), audio.get('index')
+    if (type(rate_text) is not str or not rate_text.isascii() or not rate_text.isdecimal()
+            or len(rate_text) > 6 or not 1 <= int(rate_text) <= 768000
+            or type(channels) is not int or not 1 <= channels <= 2
+            or type(index) is not int or not 0 <= index <= 65535):
+        raise ValueError('Unsupported decoded audio geometry.')
+    codec = verified['codec']
+    if codec not in PCM_CODECS and codec != 'aac':
+        raise ValueError('Decoded qualification supports AAC and selected integer PCM only.')
+    rate = int(rate_text)
+    exact = (verified['audio_duration_ticks'] * Fraction(verified['time_base']) * rate)
+    if exact.denominator != 1 or exact <= 0:
+        raise ValueError('Audio timeline does not map to integral source sample frames.')
+    frames = int(exact)
+    # Allow at most one 2048-frame AAC block of untrimmed terminal padding.
+    # This is deliberately a restricted fixture policy, not AAC gapless proof.
+    allowance = 2048 if codec == 'aac' else 0
+    if (frames + allowance) * channels * 2 + 4096 >= MAX_DECODED_PCM:
+        raise ValueError('Decoded audio fixture exceeds qualification budget.')
+    return rate, channels, index, frames, allowance
+
+
+def _decode_snapshot(source, ffmpeg, probe, verified, cancelled):
+    rate, channels, index, expected, allowance = _decode_geometry(probe, verified)
+    destination = source.with_name('decoded.wav')
+    command = [str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-err_detect', 'explode',
+               *MOV_OPTIONS, '-i', str(source), '-map', '0:' + str(index),
+               '-vn', '-sn', '-dn', '-c:a', 'pcm_s16le', '-f', 'wav',
+               '-fs', str(MAX_DECODED_PCM), '-n', str(destination)]
+    _run(command, cancelled, 'FFmpeg audio decode')
+    size = destination.stat().st_size
+    if not 0 < size < MAX_DECODED_PCM:
+        raise ValueError('Decoded PCM is empty or oversized.')
+    # Inspect the decoder's actual output geometry rather than assuming it
+    # matches the input metadata. Count physically readable frames, not merely
+    # the WAV header's declaration.
+    with wave.open(str(destination), 'rb') as decoded:
+        if (decoded.getframerate(), decoded.getnchannels(), decoded.getsampwidth(),
+                decoded.getcomptype()) != (rate, channels, 2, 'NONE'):
+            raise ValueError('Decoded PCM geometry differs from the declared timeline.')
+        frames = 0
+        while True:
+            check(cancelled)
+            chunk = decoded.readframes(65536)
+            if not chunk:
+                break
+            if len(chunk) % (channels * 2):
+                raise ValueError('Decoded PCM is not frame-aligned.')
+            frames += len(chunk) // (channels * 2)
+        if frames != decoded.getnframes() or not frames:
+            raise ValueError('Decoded PCM header differs from readable frames.')
+    delta = frames - expected
+    if not 0 <= delta <= allowance:
+        raise ValueError('Decoded PCM frame count differs from the declared timeline.')
+    check(cancelled)
+    return dict(decoded_sample_duration='MEASURED_PCM_FRAMES',
+                decoded_sample_rate_hz=rate, decoded_channels=channels,
+                decoded_pcm_frames=frames, declared_pcm_frames=expected,
+                decoded_duration_ms_exact=str(Fraction(frames * 1000, rate)),
+                decoded_extra_frames=delta,
+                decoded_timeline_relation=('EXACT_FRAME_COUNT' if delta == 0
+                                           else 'AAC_EXTRA_FRAMES_NOT_TRIM_VERIFIED'),
+                decoded_gapless_accuracy='NOT_CERTIFIED')
+
+
+def probe_snapshot(raw, ffprobe, cancelled, ffmpeg=None):
     with tempfile.TemporaryDirectory(prefix='res07-video-') as folder:
         source = Path(folder) / 'fixture.mp4'
         source.write_bytes(raw)
         check(cancelled)
-        command = [str(ffprobe), '-v', 'error', '-protocol_whitelist', 'file',
-                   '-f', 'mov', '-enable_drefs', '0', '-use_absolute_path', '0',
-                   '-show_entries', 'stream=index,codec_type,codec_name,start_pts,duration_ts,time_base',
+        command = [str(ffprobe), '-v', 'error', *MOV_OPTIONS,
+                   '-show_entries', 'stream=index,codec_type,codec_name,start_pts,duration_ts,time_base,sample_rate,channels',
                    '-of', 'json', '-i', str(source)]
-        with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
-            deadline = time.monotonic() + 30
-            try:
-                while True:
-                    check(cancelled)
-                    if time.monotonic() >= deadline:
-                        raise TimeoutError('FFprobe qualification timed out.')
-                    try:
-                        out, err = proc.communicate(timeout=0.1)
-                        break
-                    except subprocess.TimeoutExpired:
-                        continue
-                if proc.returncode or err or len(out) > 1024**2:
-                    raise ValueError('FFprobe failed or produced unexpected output.')
-            finally:
-                if proc.poll() is None:
-                    proc.kill()
-                    proc.communicate()
+        probe = json.loads(_run(command, cancelled, 'FFprobe'))
+        verified = timeline(probe)
+        if ffmpeg is not None:
+            verified.update(_decode_snapshot(source, ffmpeg, probe, verified, cancelled))
         check(cancelled)
-        return timeline(json.loads(out))
+        return verified
 
 
-def score_video(media, reference, hypothesis, *, ffprobe, cancelled=lambda: False):
+def score_video(media, reference, hypothesis, *, ffprobe, ffmpeg=None, cancelled=lambda: False):
     if Path(media).suffix.lower() not in ('.mp4', '.mov'):
         raise ValueError('Only local MOV/MP4 qualification fixtures are supported.')
     # Probe immutable snapshot of the exact bytes hashed by the existing reader.
     media_hash, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
-    verified = probe_snapshot(raw, ffprobe, cancelled)
+    verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
     if ref['duration_ms'] != verified['duration_ms']:
         raise ValueError('Observation duration differs from audio stream timeline.')
     check(cancelled)
@@ -95,9 +176,10 @@ def main():
     for name in ('media', 'reference', 'hypothesis'):
         parser.add_argument(name, type=Path)
     parser.add_argument('--ffprobe', required=True, type=Path)
+    parser.add_argument('--ffmpeg', type=Path, help='Also independently decode the exact fixture audio to bounded PCM.')
     args = parser.parse_args()
     print(json.dumps(score_video(args.media, args.reference, args.hypothesis,
-                                 ffprobe=args.ffprobe), ensure_ascii=True,
+                                 ffprobe=args.ffprobe, ffmpeg=args.ffmpeg), ensure_ascii=True,
                      allow_nan=False, indent=2))
 
 
