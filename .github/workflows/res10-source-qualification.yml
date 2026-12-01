@@ -1,7 +1,7 @@
-name: RES-10 exact-source document import qualification
+name: RES-10 full-source mixed batch crash qualification
 on:
   push:
-    branches: [resonance/res10-source-qualification-ecdeadb]
+    branches: [resonance/res10-mixed-batch-source-qualification-b6248a8]
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,7 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      EXPECTED_PARENT: ecdeadb24d25ef7d42c1f2215d4950a466dd2afb
+      EXPECTED_PARENT: 7e587e2a7b9441cee623b6dae163b3be0ff43245
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -57,6 +57,7 @@ jobs:
         run: |
           set -o pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_res10_mixed_batch_process_exit.py \
             tests/e2e/test_import_worker.py \
             tests/e2e/test_import_worker_publication.py \
             tests/e2e/test_import_batches.py \
@@ -71,6 +72,7 @@ jobs:
         run: |
           set -o pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/extract/test_res10_epub_control_signal.py \
             tests/test_res10_metadata_cancel.py \
             tests/test_res10_scan_control_signal.py \
             tests/catalog/test_res10_catalog_admission.py \
@@ -79,7 +81,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res10-exact-source-ecdeadb
+          name: res10-mixed-batch-b6248a8
           path: carr-library/res10-source-results/
           if-no-files-found: warn
           retention-days: 7
