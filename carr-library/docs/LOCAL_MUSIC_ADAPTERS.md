@@ -184,3 +184,38 @@ The two actual FluidSynth tests require the installed Linux fixture and skip
 explicitly when it is absent. The remaining worker tests exercise synthetic
 contract doubles without weights. Native Windows runtime and real ACE-Step
 acceptance remain separate gates.
+
+## Verified listening-copy peak correction
+
+After the PCM programme is finalized, the encoded listening-copy guard
+measures the actual decoded signal. A lossy copy with a measured true peak
+above 0 dBTP is regenerated from the original PCM, never from a previous lossy
+copy. The initial candidate is discarded before a new candidate is created.
+The total attenuation is limited to 6 dB, with at most three encode attempts.
+A retry estimates gain toward -1 dBTP; acceptance requires a measured final
+peak at or below 0 dBTP. This is a bounded engineering policy, not a broadcast
+standard or a guarantee about every playback device.
+
+FLAC/AIFF preserve PCM, including a possible measured over-full-scale warning.
+Unmeasurable peaks are reported as unknown, not as passing. The original PCM
+master, chapters, stems and source metadata are not changed. The completed
+receipt records initial/final peak, applied attenuation and attempt count,
+separately from the PCM loudness target; an attenuated listening copy can be
+quieter than that target. The encoded completion key is versioned independently
+of reusable speech/music chunks.
+
+Focused source-tree checks:
+
+    python -m pytest -q -s tests/audio/test_res05_peak_guard.py tests/audio/test_res05_encoded_measurement.py tests/audio/test_res05_encoded_production.py
+
+The Linux component qualification used FFmpeg 7.1.5, deterministic stereo
+synthetic inputs, actual encoding/decoding and real file operations.
+The focused peak-guard replay passed 60 cases against each of the base
+encoder and PR426 retained-reader encoder. MP3, M4A, M4B and AAC transient
+overruns were corrected; nine encoded formats and silence/short examples
+were exercised. Separate 120.125-second MP3 and M4A probes preserved two
+chapter boundaries and verified source identity. The full source-tree
+production integration, Windows/NVDA, listening, physical devices, model
+inference and distribution gates remain NOT_RUN here. Simulated disk-write
+failure is not actual disk exhaustion. The final focused Studio message
+still needs localized display of the retained correction decision.
