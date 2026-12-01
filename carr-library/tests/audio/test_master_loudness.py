@@ -93,7 +93,9 @@ def test_bypass_no_measurement(tmp_path, monkeypatch, mix, effects):
 def test_explicit_report_distinguishes_unmeasurable_and_miss():
     effects = (effect(), Effect('gain', enabled=False))
     for level, peak, status in [(None, None, 'unmeasurable'), (-18, 0, 'outside_target'),
-                                (-20, -3, 'outside_target'), (-18.02, -3, 'within_target')]:
+                                (-20, -3, 'outside_target'), (-18.02, -3, 'within_target'),
+                                (-18.1, -3, 'within_target'), (-17.9, -3, 'within_target'),
+                                (-18.11, -3, 'outside_target')]:
         assert master_loudness_report(effects, 1, {'integrated_lufs': level,
             'true_peak_dbfs': peak})['status'] == status
 
