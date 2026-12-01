@@ -1,8 +1,8 @@
-name: RES-11 prominence and source qualification
+name: RES-11 dual intent source qualification
 
 on:
   push:
-    branches: [resonance/res11-prominence-diagnostic-72e6a5c]
+    branches: [resonance/res11-dual-intent-qualification-72e6a5c]
   workflow_dispatch:
 
 permissions:
@@ -123,35 +123,18 @@ jobs:
             if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Runtime paths not covered' }
             @{status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; scope='Python executable processes during source evaluation, not the installed app'} | ConvertTo-Json -Depth 4 | Set-Content res11-source-results/firewall.json
             $failures = @()
-            & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture tests/search/fixtures/res11_retrieval_gold_v1.json --thematic-only --k 5 | Tee-Object res11-source-results/expanded-thematic.json
-            if ($LASTEXITCODE -ne 0) { $failures += 'expanded thematic' }
-            if ($env:MODEL_ACQUISITION -eq 'success') {
-              foreach ($fixture in @('retrieval_smoke_uk_en_sk', 'res11_retrieval_gold_v1')) {
-                & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture "tests/search/fixtures/$fixture.json" --model-dir $env:CARR_SOURCE_MODEL --k 5 | Tee-Object "res11-source-results/$fixture-model.json"
-                if ($LASTEXITCODE -ne 0) { $failures += $fixture }
-              }
-              $diagnostic = & $env:CARR_SOURCE_PYTHON -B scripts/calibrate_retrieval.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --holdout tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5
-              if ($LASTEXITCODE -ne 0) {
-                $failures += 'threshold diagnostic'
+            foreach ($axis in @('topic', 'answer')) {
+              $fixture = Join-Path $env:RUNNER_TEMP "res11-$axis.json"
+              & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture tests/search/fixtures/res11_dual_intent_uk_en_sk.json --axis $axis --output $fixture | Tee-Object "res11-source-results/$axis-projection.json"
+              if ($LASTEXITCODE -ne 0) { throw "Projection failed: $axis" }
+              & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --thematic-only --k 5 | Tee-Object "res11-source-results/$axis-thematic.json"
+              if ($LASTEXITCODE -ne 0) { $failures += "$axis thematic" }
+              if ($env:MODEL_ACQUISITION -eq 'success') {
+                & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_SOURCE_MODEL --k 5 | Tee-Object "res11-source-results/$axis-model.json"
+                if ($LASTEXITCODE -ne 0) { $failures += "$axis model" }
               } else {
-                $diagnostic | Set-Content -Encoding utf8 res11-source-results/threshold-diagnostic.json
-                $result = Get-Content -Raw res11-source-results/threshold-diagnostic.json | ConvertFrom-Json
-                if ($result.schema -ne 'carr-retrieval-threshold-diagnostic/1' -or $result.production_change -ne $false -or $result.calibration.Count -ne 9 -or $result.selection_scope -ne 'CALIBRATION_ONLY') { throw 'Invalid diagnostic receipt' }
-                Write-Host ('Diagnostic threshold: ' + $result.selected_threshold + '; held-out recall/MRR retained: ' + $result.holdout.retains_quality)
+                $failures += 'Approved MiniLM unavailable'
               }
-              $prominence = & $env:CARR_SOURCE_PYTHON -B scripts/diagnose_prominence.py --calibration tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --comparison tests/search/fixtures/res11_threshold_holdout_uk_en_sk.json --fresh tests/search/fixtures/res11_prominence_fresh_uk_en_sk.json --model-dir $env:CARR_SOURCE_MODEL --k 5
-              if ($LASTEXITCODE -ne 0) {
-                $failures += 'prominence diagnostic'
-              } else {
-                $prominence | Set-Content -Encoding utf8 res11-source-results/prominence-diagnostic.json
-                $p = Get-Content -Raw res11-source-results/prominence-diagnostic.json | ConvertFrom-Json
-                if ($p.schema -ne 'carr-retrieval-prominence-diagnostic/1' -or $p.production_change -ne $false -or $p.calibration.Count -ne 6 -or $p.comparison_independence -ne 'PREVIOUSLY_OBSERVED') { throw 'Invalid prominence receipt' }
-                Write-Host ('Diagnostic prominence: ' + $p.selected_prominence + '; comparison recall/MRR retained: ' + $p.comparison.retains_quality)
-                if ($p.fresh.fixture_sha256 -ne '79eb12eb5586b17f1f57169609e74a2a35685afbad578073ece15996b33cb400' -or $p.fresh.frozen_prominence -ne 0.25 -or $p.fresh.selection_scope -ne 'NOT_USED_FOR_SELECTION') { throw 'Invalid frozen fresh comparison receipt' }
-                Write-Host ('Frozen fresh comparison: retained=' + $p.fresh.retains_quality + '; negative rate change=' + $p.fresh.negative_false_positive_rate_change)
-              }
-            } else {
-              @{status='NOT_RUN'; reason='Approved model acquisition failed or was unavailable'} | ConvertTo-Json | Set-Content res11-source-results/semantic-status.json
             }
             if ($failures.Count -gt 0) { throw ('Failed evaluations: ' + ($failures -join ', ')) }
           } finally {
@@ -180,7 +163,8 @@ jobs:
             'tests/search/test_res11_semantic_admission.py',
             'tests/search/test_res11_semantic_snapshot_bounds.py',
             'tests/search/test_res11_threshold_selection.py',
-            'tests/search/test_res11_prominence_diagnostic.py'
+            'tests/search/test_res11_prominence_diagnostic.py',
+            'tests/search/test_res11_dual_intent_projection.py'
           )
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-source-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
