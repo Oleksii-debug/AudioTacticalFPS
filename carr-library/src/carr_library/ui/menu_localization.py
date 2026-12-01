@@ -137,6 +137,36 @@ def capture_menu_labels(bar):
     return tuple(snapshots)
 
 
+def refresh_menu_labels(bar, previous):
+    """Admit new native menus while retaining live canonical captions.
+
+    Call before applying a language. New modules must create canonical English
+    captions; unknown captions are preserved verbatim. Existing Ukrainian
+    captions and rendered accelerators must never become the English source.
+    Removed native wrappers are discarded and reused numeric IDs do not inherit
+    the old caption. Conflicting previous captions remain ambiguous instead of being overwritten.
+    """
+    originals = {}
+    for _, _, items in previous:
+        for item, identifier, original in items:
+            originals.setdefault(identifier, []).append((item, original))
+    snapshots = []
+    for menu, title, items in capture_menu_labels(bar):
+        titles = list(dict.fromkeys(old for captured, old, _ in previous
+                                   if _same_native(menu, captured))) or [title]
+        refreshed = []
+        for item, identifier, caption in items:
+            captions = [old for captured, old in originals.get(identifier, ())
+                        if _same_native(item, captured)]
+            # Preserve conflicting originals so repeated refreshes also fail closed.
+            refreshed.extend((item, identifier, old) for old in
+                             dict.fromkeys(captions or [caption]))
+        # Conflicting titles must stay ambiguous without duplicating item records.
+        snapshots.extend((menu, old, tuple(refreshed) if i == 0 else ())
+                         for i, old in enumerate(titles))
+    return tuple(snapshots)
+
+
 def localized_action_caption(original):
     """Translate a known caption while retaining its native access key.
 
