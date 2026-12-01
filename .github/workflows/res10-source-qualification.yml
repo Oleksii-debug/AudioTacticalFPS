@@ -20,7 +20,7 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      EXPECTED_PARENT: 299066e3d52fab2e258cf15552c81198558f7e0c
+      EXPECTED_PARENT: d93fe7336f6e1cd75db40b989bb3f6411e2514a0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -57,6 +57,7 @@ jobs:
         run: |
           set -o pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_res10_mixed_pdf_checkpoint_layers.py \
             tests/e2e/test_res10_mixed_batch_process_exit.py \
             tests/e2e/test_import_worker.py \
             tests/e2e/test_import_worker_publication.py \
