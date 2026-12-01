@@ -324,6 +324,10 @@ class PCMPlayer:
 
     def _update(self, **values):
         with self._lock:
+            # A concurrent close can finish before a pending start notification.
+            if ((self._closed and values.get("state") == "starting") or
+                    (self._snapshot.state == "closed" and values.get("state") not in ("closed", "error", "unavailable"))):
+                return
             self._snapshot = replace(self._snapshot, **values)
             snapshot = self._snapshot
         if self.on_status is not None:
@@ -363,22 +367,26 @@ class PCMPlayer:
             info = wav_info(selected)
         start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
         self.stop()
-        if self._closed:
-            raise PlaybackError("The audio player is closed.")
-        self._range_end = end
-        self._commands = queue.Queue(maxsize=32)
-        self._cancel.clear()
-        self._wake.clear()
+        with self._lock:
+            if self._closed:
+                raise PlaybackError("The audio player is closed.")
+            self._range_end = end
+            self._commands = queue.Queue(maxsize=32)
+            self._cancel.clear()
+            self._wake.clear()
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
         # Stop/Close from the synchronous starting observer must not start a
         # new device after the observer returns.
-        if self._cancel.is_set() or self._closed:
-            return
-        self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
-                                        name="CARR native PCM playback", daemon=True)
-        self._thread.start()
+        # Publish and start the thread atomically with respect to stop/close.
+        # Never hold this lock while joining or invoking a status observer.
+        with self._lock:
+            if self._cancel.is_set() or self._closed:
+                return
+            self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
+                                            name="CARR native PCM playback", daemon=True)
+            self._thread.start()
 
     @staticmethod
     def _frame(seconds, rate, total):
@@ -420,9 +428,10 @@ class PCMPlayer:
     def stop(self, *, timeout=3):
         if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError("Use a positive playback cleanup timeout of at most 30 seconds.")
-        self._cancel.set()
-        self._wake.set()
-        thread = self._thread
+        with self._lock:
+            self._cancel.set()
+            self._wake.set()
+            thread = self._thread
         if thread is not None and thread.is_alive():
             if thread is threading.current_thread():
                 return
@@ -437,8 +446,11 @@ class PCMPlayer:
             self._update(state="stopped", position_frames=0, buffered_bytes=0)
 
     def close(self):
+        # Reject reentrant play from the synchronous stopped observer before
+        # stopping, not after it has already been allowed to launch a worker.
+        with self._lock:
+            self._closed = True
         self.stop()
-        self._closed = True
         state = self.status().state
         # A worker observer cannot join itself. Defer the terminal notification
         # until its device is released; _run preserves the closed state.
