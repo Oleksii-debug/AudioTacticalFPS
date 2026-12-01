@@ -68,3 +68,52 @@ def test_stage_admission(tmp_path, kind, mutation):
         if mutation != 'target-parent':
             assert content(source) == b'replaced'
     assert calls == 2
+
+
+def test_stage_replaced_when_opened(tmp_path, monkeypatch):
+    from pathlib import Path
+    source = tmp_path / 'stage'
+    original = tmp_path / 'original'
+    target = tmp_path / 'published'
+    source.write_bytes(b'accepted')
+    real_open = Path.open
+    swapped = False
+
+    def opening(path, mode='r', *args, **kwargs):
+        nonlocal swapped
+        if path == source and mode == 'r+b' and not swapped:
+            swapped = True
+            source.rename(original)
+            source.write_bytes(b'replaced')
+        return real_open(path, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'open', opening)
+    with pytest.raises(ValueError, match='Publication stage changed while opening'):
+        jobs.publish_noreplace(source, target)
+    assert swapped
+    assert original.read_bytes() == b'accepted'
+    assert source.read_bytes() == b'replaced'
+    assert not target.exists()
+
+
+def test_stage_mutated_during_flush(tmp_path, monkeypatch):
+    source = tmp_path / 'stage'
+    target = tmp_path / 'published'
+    source.write_bytes(b'accepted')
+    real_fsync = os.fsync
+    mutated = False
+
+    def flushing(fd):
+        nonlocal mutated
+        if not mutated:
+            mutated = True
+            os.lseek(fd, 0, os.SEEK_END)
+            os.write(fd, b'changed')
+        return real_fsync(fd)
+
+    monkeypatch.setattr(os, 'fsync', flushing)
+    with pytest.raises(ValueError, match='Publication stage changed during flush'):
+        jobs.publish_noreplace(source, target)
+    assert mutated
+    assert source.read_bytes() == b'acceptedchanged'
+    assert not target.exists()
