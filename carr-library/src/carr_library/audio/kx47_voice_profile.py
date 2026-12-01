@@ -1,5 +1,6 @@
 """Local OpenVoice enrollment and timbre transfer using the reviewed KX-47 toolkit."""
 
+from contextlib import ExitStack
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -293,23 +294,38 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             progress('Creating the local OpenVoice timbre profile' if action == 'enroll'
                      else 'Transferring the selected timbre to local speech')
         try:
-            run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
-                        action, result, models, *ready], cwd=stage, env=env, output=result,
-                       timeout=600, cancelled=cancelled)
-            if action == 'enroll':
-                _check_profile(result, generated=True)
-            else:
-                _read_wav(result, cancelled=cancelled)
-            if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
-                    or digest_file(executable, cancelled=cancelled) != interpreter):
-                raise ValueError('The KX-47 entry files changed during the operation.')
-            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
-                raise ValueError('The selected output directory changed during the operation.')
-            identity = digest_file(result, cancelled=cancelled)
-            if action == 'enroll':
-                # Validate the exact output receipt, not only the ZIP structure
-                # or a successful child exit, before exposing a reusable profile.
-                check_embedding(result, identity, cancelled=cancelled)
+            # Re-admit the copied inputs after progress callbacks and keep
+            # their reader fences active until the child finishes. A changed
+            # stage must not produce an output with the original input receipt.
+            with ExitStack() as guard:
+                for candidate, expected in zip(ready, identities):
+                    _stopped(cancelled)
+                    guard.enter_context(verified_reader(candidate))
+                    if digest_file(candidate, cancelled=cancelled, max_bytes=MAX_INPUT_BYTES) != expected:
+                        raise ValueError('A staged KX-47 input changed before launch.')
+                run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+                            action, result, models, *ready], cwd=stage, env=env, output=result,
+                           timeout=600, cancelled=cancelled)
+            # Bind structure, signal and semantic review to the same output
+            # bytes as the final receipt. Release readers before Windows rename.
+            result_identity = file_identity(regular_file(result))
+            with verified_reader(result, expected_identity=result_identity):
+                if action == 'enroll':
+                    _check_profile(result, generated=True)
+                else:
+                    _read_wav(result, cancelled=cancelled)
+                if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
+                        or digest_file(executable, cancelled=cancelled) != interpreter):
+                    raise ValueError('The KX-47 entry files changed during the operation.')
+                if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                    raise ValueError('The selected output directory changed during the operation.')
+                identity = digest_file(result, cancelled=cancelled)
+                if action == 'enroll':
+                    # Validate the exact output receipt, not only the ZIP structure
+                    # or a successful child exit, before exposing a reusable profile.
+                    check_embedding(result, identity, cancelled=cancelled)
+            if file_identity(regular_file(result)) != result_identity:
+                raise RuntimeError('The staged KX-47 result changed before publication.')
             publish_noreplace(result, output, cancelled=cancelled)
         except RenderCancelled as exc:
             raise InterruptedError('KX-47 voice operation cancelled.') from exc
