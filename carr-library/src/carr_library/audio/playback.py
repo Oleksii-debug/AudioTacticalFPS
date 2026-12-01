@@ -331,9 +331,11 @@ class PCMPlayer:
             except Exception:
                 pass  # An already-closed GUI observer must not leak a native buffer.
 
-    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
+    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
         if self._closed:
             raise PlaybackError("The audio player is closed.")
+        if type(start_paused) is not bool:
+            raise ValueError("Choose a Boolean initial playback pause state.")
         if self._thread is threading.current_thread():
             raise PlaybackError("Schedule a new play request outside the playback status callback.")
         if device_id is not None and (type(device_id) is not int or not 0 <= device_id <= 4095):
@@ -356,7 +358,7 @@ class PCMPlayer:
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
-        self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id),
+        self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
                                         name="CARR native PCM playback", daemon=True)
         self._thread.start()
 
@@ -428,11 +430,11 @@ class PCMPlayer:
     def __exit__(self, *_):
         self.close()
 
-    def _run(self, path, expected_identity, expected_change, info, start, end, device_id):
+    def _run(self, path, expected_identity, expected_change, info, start, end, device_id, start_paused):
         backend, pending = None, deque()
         state, failure, cleanup_error = "stopped", None, None
         base, cursor, completed = start, start, 0
-        paused, native_paused = False, True
+        paused, native_paused = start_paused, True
         align = info.channels * 2
         block_frames = max(1, info.rate * self.buffer_ms // 1000)
         try:
@@ -476,7 +478,7 @@ class PCMPlayer:
                             raise PlaybackError("The PCM audio source was truncated during playback.")
                         pending.append((backend.submit(data), count))
                         cursor += count
-                    if not pending and cursor == end:
+                    if not paused and not pending and cursor == end:
                         state = "completed"
                         break
                     if not paused and native_paused:
