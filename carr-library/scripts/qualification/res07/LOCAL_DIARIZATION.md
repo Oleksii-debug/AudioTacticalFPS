@@ -24,7 +24,8 @@ or executed for this candidate; unsupported configurations fail closed.
 
 Each invocation streams only the five manifest-bound assets into a private
 per-run model directory, verifies their digests while copying, and passes
-that directory to the pipeline. The snapshot is checked again after inference;
+that directory to the pipeline only after checking the actual staged bytes
+and exact directory inventory. The snapshot is checked again after inference;
 the supplied pack is still rechecked before RTTM publication. Allow temporary
 local disk space for another copy of the pack plus the runtime cache. Staging
 failure or cancellation prevents inference/publication and normally removes
@@ -65,7 +66,8 @@ A zero exit code and `PIPELINE_RETURNED` mean that the invocation returned an
 annotation and that the RTTM passed the existing observation contract. They do
 not certify speaker accuracy. No report is a successful completion if execution
 fails or is interrupted before publication. A private same-filesystem staging
-file is checked and flushed before an exclusive rename publishes it. Existing
+file is checked and flushed, then its bytes are rechecked at the publication
+boundary before an exclusive rename publishes it. Existing
 outputs are never overwritten. The rename is the commit point; cancellation
 requested afterward does not undo the committed RTTM. A postcommit failure
 (such as externally modified output or report-writing failure) may leave a

@@ -103,6 +103,26 @@ def verify_pack(pack, manifest, expected_sha, *, cancelled=lambda: False, snapsh
     return pack, meta, config
 
 
+def _verify_snapshot(snapshot, manifest, manifest_sha, expected_meta, cancelled):
+    """Check actual private staged bytes and exact inventory before loading."""
+    _, meta, config = verify_pack(snapshot, manifest, manifest_sha, cancelled=cancelled)
+    if meta != expected_meta:
+        raise ValueError('Private model snapshot manifest changed.')
+    expected = {}
+    for name in ASSETS:
+        parts = name.split('/')
+        expected.setdefault(snapshot, set()).add(parts[0])
+        if len(parts) == 2:
+            expected.setdefault(snapshot / parts[0], set()).add(parts[1])
+    for directory, names in expected.items():
+        check(cancelled)
+        _ordinary(directory, directory=True)
+        if {path.name for path in directory.iterdir()} != names:
+            raise ValueError('Private model snapshot contains an unreviewed entry.')
+    check(cancelled)
+    return config
+
+
 def _keys(value, keys):
     return type(value) is dict and set(value) == set(keys)
 
@@ -181,7 +201,10 @@ def pcm_bytes(media, media_sha, duration_ms, *, cancelled=lambda: False):
 
 def _deny_egress(event, args):
     if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
-                 'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
+                 'socket.gethostbyname', 'socket.gethostbyaddr', 'socket.getnameinfo',
+                 'socket.sendto', 'socket.sendmsg', 'urllib.Request', 'subprocess.Popen',
+                 'os.system', 'os.posix_spawn', 'os.exec', 'os.spawn', 'os.fork',
+                 'os.forkpty', 'os.startfile', 'os.startfile/2'):
         raise PermissionError('Local diarization denies Python network and child commands.')
 
 
@@ -265,18 +288,18 @@ def run(media, pack, manifest, output, *, manifest_sha, media_sha, duration_ms,
     with TemporaryDirectory(prefix='res07-diarization-') as directory:
         stage = Path(directory)
         snapshot = stage / 'model'
-        pack, meta, config = verify_pack(pack, manifest, manifest_sha,
-                                         cancelled=cancelled, snapshot=snapshot)
+        pack, meta, _ = verify_pack(pack, manifest, manifest_sha,
+                                    cancelled=cancelled, snapshot=snapshot)
+        # Hash the actual staged files before pickle-capable model loading,
+        # not just the input stream that was written to staging.
+        config = _verify_snapshot(snapshot, manifest, manifest_sha, meta, cancelled)
         config = local_configuration(_parse_yaml(config), snapshot)
         started = monotonic()
         annotation, runtime = _infer(config, pcm, stage / 'cache', cancelled)
         elapsed = monotonic() - started
         data = rttm_bytes(annotation, duration_ms, cancelled=cancelled)
         # Check the consumed private snapshot too, not only the source pack.
-        _, reviewed_snapshot, _ = verify_pack(snapshot, manifest, manifest_sha,
-                                              cancelled=cancelled)
-        if reviewed_snapshot != meta:
-            raise ValueError('Private model snapshot changed during inference.')
+        _verify_snapshot(snapshot, manifest, manifest_sha, meta, cancelled)
     digest = sha256(data).hexdigest()
 
     def require_parent():
@@ -301,6 +324,14 @@ def run(media, pack, manifest, output, *, manifest_sha, media_sha, duration_ms,
             role='hypothesis', origin='observed_output', cancelled=cancelled)
         require_parent()
         check(cancelled)
+        # No user callback between the final staged-byte check and commit.
+        # This reduces accidental publication of a damaged staging file; it
+        # is not an OS-level exclusion of same-account concurrent writers.
+        _ordinary(staged)
+        final_digest, _ = read_bound(staged, MAX_ANNOTATION, lambda: False)
+        if final_digest != digest:
+            raise ValueError('Staged RTTM changed before publication.')
+        require_parent()
         publish_file_no_replace(staged, output)
     # The exclusive rename is the commit point. A late cancellation cannot
     # retroactively fail the published result; still verify its actual bytes.
