@@ -1,0 +1,92 @@
+"""Synthetic offline classifier protocol checks; not real LangID qualification."""
+import pytest
+from carr_library.reader import language_routing as routing
+
+
+SAMPLE = 'Українське озвучення: за́мок, замо́к. New York 42.'
+
+
+def install_ranking(monkeypatch, ranked):
+    monkeypatch.setattr(routing, '_ranker', lambda: lambda text: ranked)
+
+
+@pytest.mark.parametrize('bad', [
+    None, 4, '', [], [('uk', -10.)], {'uk': -10, 'en': -30},
+    [('uk', -10.), ('uk', -30.)],
+    [('uk', -30.), ('en', -10.)],
+    [('uk', float('nan')), ('en', -30.)],
+    [('uk', -10.), ('en', float('-inf'))],
+    [('uk', float('inf')), ('en', -30.)],
+    [('uk', 1e308), ('en', -1e308)],
+    [('uk', True), ('en', -30.)],
+    [('uk', '0'), ('en', -30.)],
+    [('uk', 10**400), ('en', -30.)],
+    [('uk-UA', -10.), ('en', -30.)],
+    [('UK', -10.), ('en', -30.)],
+    [('uk\x00', -10.), ('en', -30.)],
+    [(None, -10.), ('en', -30.)],
+    [('uk', -10.), ('en',)],
+    [('uk', -10.), ('en', -30., 'extra')],
+    [('uk', -10.), ('', -30.)],
+])
+def test_invalid_ranking_is_not_default_voice(monkeypatch, bad):
+    install_ranking(monkeypatch, bad)
+    with pytest.raises(ValueError, match='invalid ranking'):
+        routing.resolve_language(SAMPLE, 'en-US', {'uk': object()})
+
+
+@pytest.mark.parametrize('text', [None, 42, b'not Unicode', ['letters'],
+                                  SAMPLE + '\x00', SAMPLE + '\ud800',
+                                  'a' * 2_000_001],
+                         ids=['none', 'integer', 'bytes', 'list', 'nul', 'surrogate', 'oversize'])
+def test_invalid_input_never_invokes_classifier(monkeypatch, text):
+    monkeypatch.setattr(routing, '_ranker', lambda: pytest.fail('ranker loaded'))
+    with pytest.raises(ValueError, match='bounded Unicode'):
+        routing.detect_language(text)
+
+
+def test_backend_failure_has_actionable_status(monkeypatch):
+    def failed(text):
+        raise RuntimeError('fixture native classifier error')
+    monkeypatch.setattr(routing, '_ranker', lambda: failed)
+    with pytest.raises(ValueError, match='explicitly selected voice') as exc:
+        routing.resolve_language(SAMPLE, 'en-US', {'uk': object()})
+    assert isinstance(exc.value.__cause__, RuntimeError)
+
+
+def test_missing_component_status_is_preserved(monkeypatch):
+    def missing():
+        raise ValueError('Automatic language switching needs the local LangID component.')
+    monkeypatch.setattr(routing, '_ranker', missing)
+    with pytest.raises(ValueError, match='needs the local LangID component'):
+        routing.detect_language(SAMPLE)
+
+
+@pytest.mark.parametrize('score, expected', [(-20., 'uk'), (-20.0001, None), (-30., None)])
+def test_threshold_and_exact_source(monkeypatch, score, expected):
+    seen = []
+    def rank(text):
+        seen.append(text)
+        return [('uk', score), ('en', -30.)]
+    monkeypatch.setattr(routing, '_ranker', lambda: rank)
+    assert routing.detect_language(SAMPLE) == expected
+    assert seen == [SAMPLE]
+
+
+def test_explicit_route_default_and_unassigned(monkeypatch):
+    install_ranking(monkeypatch, [('uk', -20.), ('en', -30.)])
+    assert routing.resolve_language(SAMPLE, 'uk-UA', {}) is None
+    assert routing.resolve_language(SAMPLE, 'en_US', {'uk': object()}) == 'uk'
+    with pytest.raises(ValueError, match='No automatic reading voice is selected for language uk'):
+        routing.resolve_language(SAMPLE, 'en-US', {})
+
+
+def test_short_sample_does_not_load_ranker(monkeypatch):
+    monkeypatch.setattr(routing, '_ranker', lambda: pytest.fail('ranker loaded'))
+    assert routing.detect_language('а' * 19 + ' 42 !') is None
+
+
+def test_numpy_log_scores_are_supported(monkeypatch):
+    np = pytest.importorskip('numpy')
+    install_ranking(monkeypatch, [('uk', np.float32(-20.)), ('en', np.float32(-30.))])
+    assert routing.detect_language(SAMPLE) == 'uk'
