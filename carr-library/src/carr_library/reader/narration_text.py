@@ -163,7 +163,9 @@ class NarrationDraft:
                         pos = item.source_start + start - item.reading_start
                         return pos, pos, True
                     return item.source_start, item.source_end, False
-            return len(self._source), len(self._source), True
+            # No retained piece can identify an exact source caret after a
+            # complete deletion. Keep the original bounds as approximate.
+            return 0, len(self._source), not self._source
         pieces = [item for item in self.spans() if item.reading_end > start and item.reading_start < end]
         mapped = []
         for item in pieces:
@@ -351,6 +353,8 @@ class NarrationDraft:
                 or type(value['version']) is not int or value['version'] != 1
                 or type(value['edits']) is not list):
             raise ValueError('Unsupported narration draft.')
+        if type(value['source_sha256']) is not str:
+            raise ValueError('The saved draft requires its original source digest.')
         draft = cls(value['source_text'], source_id=value['source_id'])
         draft.assert_source(source_text, source_sha256=value['source_sha256'])
         if source_id is not None and source_id != draft.source_id:
