@@ -544,16 +544,56 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled):
+def _stem_inventory_matches(plan, result, cancelled):
+    """The receipt cannot decide which tracks the reviewed plan requested."""
+    roles, tracks = set(), set()
+    sound = music = False
+    if plan.export_stems:
+        for scene in plan.scenes:
+            check_cancelled(cancelled)
+            music = music or scene.music is not None
+            for event in scene.events:
+                check_cancelled(cancelled)
+                if isinstance(event, Line):
+                    roles.add(event.role)
+                elif isinstance(event, Sound):
+                    sound = True
+            for clip in scene.clips:
+                check_cancelled(cancelled)
+                tracks.add(clip.track)
+    count = len(roles) + len(tracks) + int(sound) + int(music)
+    expected = [f'stem-{index:03d}.wav' for index in range(1, count + 1)]
+    stems = result.get('stem_names')
+    if stems != expected:
+        return False
+    # Historical receipts may lack labels, but a present label map must
+    # identify each stem exactly once and never silently duplicate a track.
+    if 'stem_labels' in result:
+        labels = result['stem_labels']
+        if (not isinstance(labels, dict) or set(labels) != set(expected)
+                or any(not isinstance(label, str) or not label.strip() for label in labels.values())
+                or len(set(labels.values())) != count):
+            return False
+    return True
+
+
+def _verified_output(directory, run_key, cancelled, *, plan=None):
+    check_cancelled(cancelled)
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
         result = _read_json(marker)
+        check_cancelled(cancelled)
+        if not isinstance(result, dict):
+            return None
         if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':
+            return None
+        if plan is not None and not _stem_inventory_matches(plan, result, cancelled):
             return None
         names = set()
         for record in result['files']:
+            check_cancelled(cancelled)
             name = record['name']
             if not isinstance(name, str) or Path(name).name != name or name in ('.', '..'):
                 return None
@@ -567,8 +607,12 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if any(not isinstance(name, str) or name not in names for name in result['stem_names']):
             return None
+        if plan is not None and set(result['stem_names']) != {
+                name for name in names if name.startswith('stem-') and name.endswith('.wav')}:
+            return None
         if 'subtitles.srt' not in names:
             return None
+        check_cancelled(cancelled)
         return result
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
         return None
@@ -748,7 +792,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
         if previous:
             source_guard()
             check_cancelled(cancelled)
@@ -768,7 +812,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+        check_cancelled(cancelled)
         quarantine = checked_directory(root / 'quarantine', create=True)
+        check_cancelled(cancelled)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
     atomic_json(root / ('plan-' + run_key + '.json'), plan.to_dict())
@@ -1251,6 +1297,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if frame < end:
                         playback_markers.append({'frame': frame, 'label': marker.label})
                 result['playback_markers'] = playback_markers
+            if not _stem_inventory_matches(plan, result, cancelled):
+                raise RuntimeError('The produced stem inventory differs from the reviewed plan.')
             atomic_json(staged_output / 'complete.json', result)
             wait_for_production()
             check_cancelled(cancelled)
