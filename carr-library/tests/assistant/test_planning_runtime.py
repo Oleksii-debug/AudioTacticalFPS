@@ -31,7 +31,8 @@ def test_assistant_discovers_the_current_registered_engine_path_lazily(tmp_path,
     plan = producer.plan({'text': 'Literal fixture', 'voice_ids': [voice.id]}, max_bytes=2 * 1024**2)
     assert plan.original_script == 'Literal fixture'
     assert producer.voices() == (voice,)
-    assert calls == ['configured', 'voices']
+    # Each new discovery must observe current engine registrations.
+    assert calls == ['configured', 'voices'] * 2
 
 
 def test_voice_discovery_forwards_and_honors_cancellation(tmp_path):
@@ -113,7 +114,7 @@ def test_only_default_renderer_uses_shared_resource_and_music_admission(tmp_path
     producer = LocalProduction(app.root, registry=registry, ffmpeg=binary,
                                **({} if default else {'renderer': legacy}))
     result = producer({'operation_id': identity, '_artifact_budget_bytes': 2 * 1024**2,
-                       'text': 'Literal fixture', 'language': 'en'}, output, cancelled, progress)
+                       'text': 'Literal fixture', 'language': 'en', 'voice_ids': ['fixture:voice']}, output, cancelled, progress)
     assert result['operation_id'] == identity and len(result['artifacts']) == 1
     assert admissions == ([cancelled] if default else [])
     assert resolutions == ([('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled)] if default else [])
@@ -161,11 +162,13 @@ def test_assistant_resolves_sealed_bundle_runtime_lazily_for_voice_and_render(tm
     assert producer.voices() == ()
     assert producer.voices() == ()
     result = producer({'operation_id': uuid4().hex, '_artifact_budget_bytes': 2 * 1024**2,
-                       'text': 'Original literal text', 'language': 'en'},
+                       'text': 'Original literal text', 'language': 'en', 'voice_ids': ['fixture:voice']},
                       output, lambda: False, lambda _: None)
     assert len(result['artifacts']) == 1
-    assert calls == ['resolve current runtime', 'configure voices with admitted runtime',
-                     'resolve current runtime', 'render with admitted runtime']
+    # Voice requests each discover a fresh catalogue. Dispatch resolves once
+    # and passes that same admitted binary to the catalogue and renderer.
+    assert calls == ['resolve current runtime', 'configure voices with admitted runtime'] * 3 + [
+        'render with admitted runtime']
 
 
 @pytest.mark.parametrize('mode', ['missing', 'invalid-explicit'])
@@ -189,6 +192,6 @@ def test_unadmitted_runtime_fails_before_renderer_or_output_publication(tmp_path
     match = 'existing admission' if mode == 'invalid-explicit' else 'reviewed local FFmpeg'
     with pytest.raises(ValueError, match=match):
         producer({'operation_id': uuid4().hex, '_artifact_budget_bytes': 2 * 1024**2,
-                  'text': 'Original literal text', 'language': 'en'},
+                  'text': 'Original literal text', 'language': 'en', 'voice_ids': ['fixture:voice']},
                  output, lambda: False, lambda _: None)
     assert list(output.iterdir()) == []

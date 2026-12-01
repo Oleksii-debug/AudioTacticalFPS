@@ -310,8 +310,15 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         return False
     if allow_loopback and suite not in (
             'tests/loopback/test_local_planning.py',
-            'tests/loopback/test_translation_local_adapter.py'):
-        print('FAIL: numeric loopback is limited to the two explicit local planning/translation HTTP fixtures.', flush=True)
+            'tests/loopback/test_translation_local_adapter.py',
+            'tests/assistant/test_res06_durable_review_handoff.py',
+            'tests/assistant/test_res06_proposal_authority.py',
+            'tests/assistant/test_res06_real_loopback_review.py',
+            'tests/assistant/test_res06_review_voice_loopback.py',
+            'tests/assistant/test_res06_music_profile_admission.py',
+            'tests/assistant/test_res06_real_studio_production.py',
+            'tests/assistant/test_res06_script_disk_budget.py'):
+        print('FAIL: numeric loopback is limited to the explicit local planning/translation HTTP fixtures.', flush=True)
         return False
     env = dict(os.environ)
     for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
