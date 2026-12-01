@@ -197,3 +197,37 @@ def test_signed_state_and_user_data_survive_failed_outcome(client, monkeypatch, 
     now[0] = NOW+2001
     assert all(reopen().status().permits(action) for action in PROTECTED)
     assert not reopen().status().permits('render')
+
+
+@pytest.mark.parametrize('manual', [True, False])
+@pytest.mark.parametrize('stale', [True, False])
+def test_durable_review_is_visible_before_transport_and_after_acknowledgement(tmp_path, manual, stale):
+    clock = [NOW]
+    first, _, _ = make(tmp_path, clock)
+    if stale:
+        second, _, authority = make(tmp_path, clock)
+    first._save({'version': 1, 'failures': 0, 'next_attempt': 0, 'review': True})
+    if not stale:
+        second, _, authority = make(tmp_path, clock)
+        assert 'requires explicit review' in second.message
+    assert not second.tick(manual=manual)
+    assert 'requires explicit review' in second.message
+    assert not authority.calls
+    second.acknowledge_review()
+    assert 'review acknowledged' in second.message
+    assert second.tick(manual=True)
+    settle(second)
+    assert len(authority.calls) == 1
+    assert 'refreshed' in second.message
+
+
+def test_other_client_acknowledgement_updates_stale_review_message(tmp_path):
+    clock = [NOW]
+    first, _, _ = make(tmp_path, clock)
+    first._save({'version': 1, 'failures': 0, 'next_attempt': 0, 'review': True})
+    second, _, authority = make(tmp_path, clock)
+    assert 'requires explicit review' in second.message
+    first.acknowledge_review()
+    assert not second.tick()
+    assert not authority.calls
+    assert 'review acknowledged by another client' in second.message

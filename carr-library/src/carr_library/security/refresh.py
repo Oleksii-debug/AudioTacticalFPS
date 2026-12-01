@@ -62,6 +62,8 @@ class RefreshWorker:
         self._last = 'Automatic renewal has not run.'
         self._schedule = self._load()
         self._schedule_dirty = False
+        if self._schedule['review']:
+            self._last = 'Renewal requires explicit review. The last verified entitlement is retained.'
 
     @staticmethod
     def _check_provider(provider):
@@ -95,6 +97,7 @@ class RefreshWorker:
         # The active-operation lease serializes admission and schedule commits.
         # A second worker may have advanced durable backoff or review since
         # this instance was created. Never discard an unsaved local guard.
+        was_review = self._schedule['review']
         durable = self._load()
         if not self._schedule_dirty or durable == self._schedule:
             self._schedule = durable
@@ -105,6 +108,11 @@ class RefreshWorker:
                 'failures': max(local['failures'], durable['failures']),
                 'next_attempt': max(local['next_attempt'], durable['next_attempt']),
                 'review': local['review'] or durable['review']}
+        if self._schedule['review'] != was_review:
+            with self._guard:
+                self._last = ('Renewal requires explicit review. The last verified entitlement is retained.'
+                              if self._schedule['review'] else
+                              'Renewal review acknowledged by another client. The last verified entitlement is retained.')
 
     def _save(self, value):
         with locked(self.store.root, '.refresh.lock'):
@@ -261,6 +269,8 @@ class RefreshWorker:
                 self._save({'version': 1, 'failures': 0,
                             'next_attempt': int(self.clock()) + (grant.refresh_interval if grant and grant.refresh_interval else 0),
                             'review': False})
+                with self._guard:
+                    self._last = 'Renewal review acknowledged. The last verified entitlement is retained.'
         finally:
             with self._guard:
                 self._checking = False
