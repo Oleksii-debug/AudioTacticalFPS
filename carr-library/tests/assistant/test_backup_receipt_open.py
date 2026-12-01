@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import signal
 
 import pytest
 from carr_library.assistant import backup_receipt as receipt
@@ -18,12 +19,13 @@ def fixture(root):
     return payload, hashlib.sha256(manifest.read_bytes()).hexdigest()
 
 
-@pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='POSIX FIFO test')
+@pytest.mark.skipif(not hasattr(os, 'mkfifo') or not hasattr(signal, 'alarm'),
+                    reason='POSIX FIFO and alarm test')
 @pytest.mark.parametrize('phase', [1, 2, 3, 4])
 def test_fifo_substitution_does_not_block(tmp_path, phase):
     # Isolate real blocking open in a child so a regression cannot hang pytest.
     script = r'''
-import hashlib, os, sys
+import hashlib, os, sys, signal
 from pathlib import Path
 from carr_library.assistant import backup_receipt as r
 root = Path(sys.argv[1]); target = root / 'a-дані.txt'; phase = int(sys.argv[2])
@@ -37,18 +39,21 @@ def hooked(path, flags, *args, **kwargs):
             target.unlink(); os.mkfifo(target)
     return actual(path, flags, *args, **kwargs)
 r.os.open = hooked
+signal.alarm(3)
 try:
     r.capture_backup_receipt(root, hashlib.sha256((root/'manifest.json').read_bytes()).hexdigest(), max_bytes=1024, max_files=4)
 except (ValueError, OSError):
     assert visits == phase
+    signal.alarm(0)
     print('rejected', phase)
 else:
     raise AssertionError('Substituted object accepted')
 '''
     root = tmp_path / 'backup'
     fixture(root)
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join(str(Path(p).absolute()) for p in sys.path))
     result = subprocess.run([sys.executable, '-c', script, str(root), str(phase)],
-                            capture_output=True, text=True, timeout=2)
+                            capture_output=True, text=True, timeout=30, env=env)
     assert result.returncode == 0, result.stderr
     assert f'rejected {phase}' in result.stdout
 
@@ -126,3 +131,25 @@ def test_budget_and_cancellation_preserve_source(tmp_path, limit):
     with pytest.raises(InterruptedError if limit == 'cancel' else ValueError):
         receipt.capture_backup_receipt(root, checksum, **kw)
     assert target.read_bytes() == b'123456789'
+
+
+def test_substituted_handle_is_rejected_before_native_metadata(tmp_path, monkeypatch):
+    root = tmp_path / 'backup'; target, checksum = fixture(root)
+    replacement = tmp_path / 'replacement'; replacement.write_bytes(target.read_bytes())
+    original_open = receipt.os.open
+    original_native = receipt.stream_change_time
+    substituted = []
+    replacement_inode = replacement.stat().st_ino
+    def hooked(path, flags, *args, **kwargs):
+        if Path(path) == target and not substituted:
+            os.replace(replacement, target)
+            substituted.append(True)
+        return original_open(path, flags, *args, **kwargs)
+    def native(stream):
+        assert os.fstat(stream.fileno()).st_ino != replacement_inode
+        return original_native(stream)
+    monkeypatch.setattr(receipt.os, 'open', hooked)
+    monkeypatch.setattr(receipt, 'stream_change_time', native)
+    with pytest.raises(ValueError, match='changed during verification'):
+        receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
+    assert substituted
