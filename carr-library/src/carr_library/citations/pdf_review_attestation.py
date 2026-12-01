@@ -90,7 +90,7 @@ def pdf_review_attestor(workspace, resolve_asset, lookup_review, *, renderer=ren
                 return False
             renderer_identity, fingerprint = renderer(data, locator.index)
             return review.renderer == renderer_identity and review.rendered_sha256 == fingerprint
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, LookupError, ValueError, RuntimeError, ImportError):
             return False
