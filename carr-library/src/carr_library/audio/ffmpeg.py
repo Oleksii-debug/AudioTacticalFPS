@@ -30,6 +30,15 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 MIX_REVISION = 2
 
 
+# Cache only the DSP steps affected by the loudnorm finite-sample correction.
+LOUDNESS_REVISION = 1
+
+
+def loudness_cache_identity(effects):
+    return {'loudness_revision': LOUDNESS_REVISION} if any(
+        effect.enabled and effect.kind == 'loudness' for effect in effects) else {}
+
+
 @dataclass(frozen=True)
 class WaveInfo:
     rate: int
@@ -250,7 +259,11 @@ def _extended_effect(effect, sample_rate):
     if kind == 'width':
         return [f'extrastereo=m={v["factor"]:.8f}:c=0']
     if kind == 'loudness':
-        return [f'loudnorm=I={v["target_lufs"]:.8f}:TP={v["peak_db"]:.8f}:LRA={v["range_lu"]:.8f}']
+        # Some FFmpeg builds emit NaN for silent or below-gate input. Never
+        # feed a non-finite sample into the safety limiter (which can turn it
+        # into near-full-scale DC). Preserve every finite channel sample.
+        return [f'loudnorm=I={v["target_lufs"]:.8f}:TP={v["peak_db"]:.8f}:LRA={v["range_lu"]:.8f}',
+                "aeval=exprs='if(isnan(val(ch))+isinf(val(ch)),0,val(ch))':channel_layout=same"]
     raise ValueError('Unsupported audio effect.')
 
 
@@ -477,9 +490,11 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
 
 def measure_peak(path, *, cancelled=lambda: False):
     """Integer peak measurement in 1 MiB blocks, independent of project length."""
+    check_cancelled(cancelled)
     identity = file_identity(regular_file(path))
-    info, peak = wav_info(path), 0
     with verified_reader(path, expected_identity=identity) as source:
+        info, peak = wav_info(path), 0
+        check_cancelled(cancelled)
         source.seek(info.data_offset)
         remaining = info.data_size
         while remaining:
@@ -493,19 +508,25 @@ def measure_peak(path, *, cancelled=lambda: False):
                 values.byteswap()
             peak = max(peak, abs(min(values)), abs(max(values)))
             remaining -= len(block)
+    check_cancelled(cancelled)
     return {'peak': peak / 32768, 'clipped': peak >= 32767,
             'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,
             'duration_seconds': info.seconds}
 
 
 def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
+    check_cancelled(cancelled)
+    path = Path(path).absolute()
     identity = file_identity(regular_file(path))
-    wav_info(path)
-    log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(Path(path).absolute()),
-                             '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
-                     cancelled=cancelled, loglevel='info')
-    if file_identity(regular_file(path)) != identity:
-        raise RuntimeError('An audio input changed during loudness measurement.')
+    # Hold the same immutable-input lease across WAV admission and native DSP.
+    # Windows readers can coexist, but writers and renames are excluded.
+    with verified_reader(path, expected_identity=identity):
+        wav_info(path)
+        check_cancelled(cancelled)
+        log = run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(path),
+                                 '-af', 'loudnorm=I=-18:TP=-1:LRA=11:print_format=json', '-f', 'null', '-'],
+                         cancelled=cancelled, loglevel='info')
+    check_cancelled(cancelled)
     match = re.search(r'\{\s*"input_i".*?\}', log, re.DOTALL)
     if not match:
         raise RuntimeError('FFmpeg did not return a loudness measurement.')
@@ -518,7 +539,11 @@ def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):
             'loudness_range_lu': finite('input_lra'), 'measurement': 'FFmpeg loudnorm input measurements'}
 
 
-def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda: False):
+def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, cancelled=lambda: False):
+    if type(gain_db) not in (int, float) or not -6 <= gain_db <= 0:
+        raise ValueError('Listening-copy gain must be between -6 and 0 dB.')
+    if gain_db and format in ('flac', 'aiff'):
+        raise ValueError('Lossless exports must preserve the PCM programme.')
     source, output = Path(source).absolute(), _destination(output)
     identities = [(source, file_identity(regular_file(source)))]
     wav_info(source)
@@ -534,6 +559,8 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, cancelled=lambda
         identities.append((metadata, file_identity(regular_file(metadata))))
         args += ['-protocol_whitelist', 'file', '-f', 'ffmetadata', '-i', str(Path(metadata).absolute()), '-map_metadata', '1', '-map_chapters', '1']
     args += ['-map', '0:a:0', '-c:a', codec]
+    if gain_db:
+        args += ['-af', f'volume={gain_db:.8f}dB']
     if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
         args += ['-b:a', '192k']
     if format == 'wma':
