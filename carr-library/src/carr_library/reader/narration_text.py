@@ -66,12 +66,18 @@ def read_document(path, *, byte_budget=64 * 1024 * 1024):
     # Compare both the opened descriptor and the selected name. This is a
     # local snapshot check, not a sandbox against hostile directory changes.
     flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0)
-             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+             | getattr(os, 'O_CLOEXEC', 0))
     try:
         descriptor = os.open(selected, flags)
     except OSError as exc:
         raise ValueError('The selected document could not be opened safely.') from exc
-    with os.fdopen(descriptor, 'rb') as stream:
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    with stream:
         if identity(os.fstat(stream.fileno())) != expected:
             raise ValueError('The selected document changed while opening.')
         native_before = stream_change_time(stream)
