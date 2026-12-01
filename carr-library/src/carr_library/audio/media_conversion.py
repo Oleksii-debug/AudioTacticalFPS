@@ -144,6 +144,9 @@ class MediaConversionService:
     def inspect(self, paths, *, cancelled=lambda: False, progress=None):
         if type(paths) not in (list, tuple) or not 1 <= len(paths) <= MAX_ITEMS:
             raise ValueError('Choose between one and 1000 explicit local media files.')
+        paths = tuple(paths)
+        if not 1 <= len(paths) <= MAX_ITEMS:
+            raise ValueError('Choose between one and 1000 explicit local media files.')
         result = []
         with self._admission('media:inspect:' + uuid4().hex, cancelled=cancelled) as lease:
             def check():
@@ -154,11 +157,15 @@ class MediaConversionService:
                 media_worker.check(check)
                 result.append(media_worker.inspect_file(path, self.ffmpeg, cancelled=check))
                 _notify(progress, number, len(paths), 'Inspected local audio streams')
+            media_worker.check(check)
         return tuple(result)
 
     def prepare(self, choices, *, allowance=None, title='Media conversion', cancelled=lambda: False,
                 progress=None):
-        if (type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS
+        if type(choices) not in (tuple, list) or not 1 <= len(choices) <= MAX_ITEMS:
+            raise ValueError('Inspect and explicitly select a stream for every media input.')
+        choices = tuple(choices)
+        if (not 1 <= len(choices) <= MAX_ITEMS
                 or any(type(row) is not MediaChoice for row in choices)):
             raise ValueError('Inspect and explicitly select a stream for every media input.')
         allowance = allowance or ConversionAllowance()
