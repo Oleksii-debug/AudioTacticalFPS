@@ -138,6 +138,7 @@ jobs:
             tests/packaging/test_res14_update_target_admission.py \
             tests/packaging/test_res14_wheel_admission.py \
             tests/packaging/test_res14_wheel_license_evidence.py \
+            tests/packaging/test_res14_license_input_admission.py \
             2>&1 | tee res14-source-results/packaging-regression.txt
       - name: Provider consent, reservations, profiles and offline data
         if: ${{ !cancelled() }}
