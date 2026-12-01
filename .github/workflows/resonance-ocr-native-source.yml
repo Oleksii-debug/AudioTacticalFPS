@@ -1,0 +1,82 @@
+name: Resonance OCR exact-source regression (diagnostic only)
+on:
+  push:
+    branches: [resonance/res15-ocr-native-ci-bf34571]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      EXPECTED_SOURCE: bf345714a29481c4a4f11fa09ab522deef025bed
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify unchanged source and provision test dependencies only
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p source-ci-results
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_SOURCE:carr-library")"
+          git rev-parse HEAD > source-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > source-ci-results/product-tree.txt
+          python --version | tee source-ci-results/python.txt
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(project['dependencies'])
+          for group in ('test', 'sync', 'trusted-client', 'language-identification', 'ocr-language-detection', 'semantic'):
+              reqs.extend(project['optional-dependencies'][group])
+          Path('source-ci-results/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs)) + '\n', encoding='utf-8')
+          PY
+          python -m pip install -r source-ci-results/requirements.txt 2>&1 | tee source-ci-results/dependency-install.txt
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee source-ci-results/ffmpeg.txt
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
+          tesseract --version | tee source-ci-results/tesseract.txt
+          tesseract --list-langs | tee source-ci-results/tessdata-inventory.txt
+          for lang in eng ukr slk; do
+            grep -Fx "$lang" source-ci-results/tessdata-inventory.txt
+          done
+          dpkg-query -W tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk > source-ci-results/tessdata-packages.txt
+          find /usr/share/tesseract-ocr -type f \\( -name eng.traineddata -o -name ukr.traineddata -o -name slk.traineddata \\) -exec sha256sum {} + > source-ci-results/tessdata-sha256.txt
+      - name: Execute reviewed exact-source regression and route suites
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/extract/test_ocr_preset_boundaries.py \
+            tests/extract/test_res10_runtime_control_signals.py \
+            2>&1 | tee source-ci-results/focused.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-ocr-native-bf34571
+          path: carr-library/source-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
