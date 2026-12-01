@@ -390,7 +390,8 @@ def atomic_json(path, value):
             os.unlink(name)
 
 
-def publish_noreplace(source, destination, *, cancelled=lambda: False):
+def publish_noreplace(source, destination, *, cancelled=lambda: False,
+                      expected_stage_identity=None, expected_parent_identity=None):
     """Move a complete local stage atomically without replacing any destination.
 
     Windows rename has no-replace semantics. Linux needs RENAME_NOREPLACE,
@@ -407,6 +408,8 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
 
     source_parent = parent_identity(source.parent)
     destination_parent = parent_identity(destination.parent)
+    if expected_parent_identity is not None and destination_parent != expected_parent_identity:
+        raise ValueError('Publication parent changed before admission.')
     directory = source.is_dir()
 
     def stage_identity():
@@ -414,6 +417,8 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         return _replacement_identity(info)
 
     admitted = stage_identity()
+    if expected_stage_identity is not None and admitted != expected_stage_identity:
+        raise ValueError('Publication stage changed before admission.')
     if directory:
         _sync_directory(source)
     else:
@@ -451,22 +456,48 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         _sync_directory(source.parent)
 
 
+def _discard_owned_stage(stage, owner, parent_identity):
+    """Never unlink a replacement stage or a path in a substituted directory."""
+    if owner is None:
+        return
+    try:
+        parent = checked_directory(stage.parent).lstat()
+        if (parent.st_dev, parent.st_ino) != parent_identity:
+            return
+        info = regular_file(stage)
+    except (FileNotFoundError, ValueError):
+        return
+    if (info.st_dev, info.st_ino) == owner and info.st_nlink == 1:
+        stage.unlink(missing_ok=True)
+
+
 def publish_new(source, destination, *, cancelled=lambda: False, expected_identity=None):
     """Publish an independent, durable copy without altering a source or output.
 
     Copy in bounded blocks to a private writable stage. Exporting a cache chunk
     must not leave a shared inode that an editor can modify through the export.
     """
+    check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
     parent = checked_directory(destination.parent)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f'Audio output already exists: {destination.name}')
+    parent_info = parent.lstat()
+    parent_identity = (parent_info.st_dev, parent_info.st_ino)
+    check_cancelled(cancelled)
+    current_parent = checked_directory(parent).lstat()
+    if (current_parent.st_dev, current_parent.st_ino) != parent_identity:
+        raise ValueError('Publication parent changed before staging.')
     descriptor, name = tempfile.mkstemp(prefix='.publish-', dir=parent)
     stage = Path(name)
+    owner = None
     try:
         with os.fdopen(descriptor, 'wb') as target:
+            info = os.fstat(target.fileno())
+            owner = (info.st_dev, info.st_ino)
+            check_cancelled(cancelled)
             with verified_reader(source, expected_identity=expected_identity) as stream:
-                remaining = os.fstat(stream.fileno()).st_size
+                expected_size = remaining = os.fstat(stream.fileno()).st_size
                 while remaining:
                     check_cancelled(cancelled)
                     block = stream.read(min(1024 * 1024, remaining))
@@ -476,10 +507,20 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
                     remaining -= len(block)
             target.flush()
             os.fsync(target.fileno())
+            if os.fstat(target.fileno()).st_size != expected_size:
+                raise ValueError('Publication copy size changed during flush.')
+        # Windows can defer the last-write timestamp until close. Bind the
+        # closed path to our open descriptor before recording its full identity.
+        info = regular_file(stage)
+        if (info.st_dev, info.st_ino) != owner or info.st_size != expected_size:
+            raise ValueError('Publication copy changed before admission.')
+        admitted = _replacement_identity(info)
         check_cancelled(cancelled)
-        publish_noreplace(stage, destination, cancelled=cancelled)
+        publish_noreplace(stage, destination, cancelled=cancelled,
+                          expected_stage_identity=admitted,
+                          expected_parent_identity=parent_identity)
     finally:
-        stage.unlink(missing_ok=True)
+        _discard_owned_stage(stage, owner, parent_identity)
 
 
 def storage_bytes(root, *, cancelled=lambda: False):
