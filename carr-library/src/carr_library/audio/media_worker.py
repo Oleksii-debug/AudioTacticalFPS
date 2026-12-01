@@ -202,6 +202,115 @@ def encoding_options(preset):
     return options + ['-f', muxer]
 
 
+def check_ogg_extent(stream, *, cancelled):
+    """Check physical Ogg pages and logical end markers without decoding.
+
+    This is a structural completeness check, not a CRC or audio-quality
+    guarantee. Support chained and multiplexed logical streams.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
+    active = {}
+    saw_page = False
+    try:
+        stream.seek(0)
+        total = os.fstat(stream.fileno()).st_size
+        while stream.tell() < total:
+            check(cancelled)
+            head = stream.read(27)
+            if len(head) != 27 or head[:5] != b'OggS\x00' or head[5] & ~7:
+                raise AudioError(error)
+            flags = head[5]
+            serial = int.from_bytes(head[14:18], 'little')
+            sequence = int.from_bytes(head[18:22], 'little')
+            lacing = stream.read(head[26])
+            if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
+                raise AudioError(error)
+            if flags & 2:
+                if serial in active or sequence != 0 or len(active) >= 64:
+                    raise AudioError(error)
+                active[serial] = 0
+            if serial not in active or active[serial] != sequence:
+                raise AudioError(error)
+            if flags & 4:
+                del active[serial]
+            else:
+                active[serial] = (sequence + 1) & 0xffffffff
+            stream.seek(sum(lacing), os.SEEK_CUR)
+            saw_page = True
+        check(cancelled)
+        if not saw_page or active:
+            raise AudioError(error)
+    finally:
+        stream.seek(position)
+
+
+def check_mp3_extent(stream, *, cancelled):
+    """Reject a physically truncated MPEG Layer III Xing/Info byte extent.
+
+    Inspect only the first frame after a conventional ID3v2 tag. A missing
+    or unsupported header does not prove completeness; the normal decoder
+    still checks the payload. This is not a full MPEG frame/CRC validator.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared MP3 byte extent is truncated.'
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        stream.seek(0)
+        tag = stream.read(10)
+        start = 0
+        if tag[:3] == b'ID3':
+            if len(tag) != 10 or tag[3] not in (2, 3, 4) or any(b & 128 for b in tag[6:10]):
+                return
+            size = 0
+            for b in tag[6:10]:
+                size = (size << 7) | b
+            start = 10 + size + (10 if tag[3] == 4 and tag[5] & 16 else 0)
+            if start > total:
+                raise AudioError(error)
+        stream.seek(start)
+        head = stream.read(4)
+        if len(head) != 4:
+            return
+        value = int.from_bytes(head, 'big')
+        version, layer = (value >> 19) & 3, (value >> 17) & 3
+        bitrate, frequency, mode = (value >> 12) & 15, (value >> 10) & 3, (value >> 6) & 3
+        if (value >> 21 != 0x7ff or version == 1 or layer != 1 or not value & 0x10000
+                or bitrate in (0, 15) or frequency == 3):
+            return
+        # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
+        side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
+        rates = (44100, 48000, 32000)
+        rate = rates[frequency] // (1 if version == 3 else 2 if version == 2 else 4)
+        kbps = ((0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+                if version == 3 else (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))[bitrate]
+        frame_size = (144000 if version == 3 else 72000) * kbps // rate + ((value >> 9) & 1)
+        offset = 4 + side
+        if offset + 8 > frame_size:
+            return
+        stream.seek(start + offset)
+        marker = stream.read(8)
+        if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
+            return
+        flags = int.from_bytes(marker[4:8], 'big')
+        if flags & ~15 or not flags & 2:
+            return
+        offset += 8 + (4 if flags & 1 else 0)
+        if offset + 4 > frame_size:
+            return
+        stream.seek(start + offset)
+        length = stream.read(4)
+        if len(length) != 4:
+            raise AudioError(error)
+        declared = int.from_bytes(length, 'big')
+        if declared >= frame_size and start + declared > total:
+            raise AudioError(error)
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -224,6 +333,10 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
+            if row['container'] == 'ogg':
+                check_ogg_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'mp3':
+                check_mp3_extent(incoming, cancelled=cancelled)
             common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
             command = [*common, *input_options(row['container']), '-i', source,
@@ -236,6 +349,10 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
+                if OUTPUT_CONTAINERS[preset.format] == 'ogg':
+                    check_ogg_extent(output, cancelled=cancelled)
+                elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
+                    check_mp3_extent(output, cancelled=cancelled)
                 container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget)
                 if (video or len(streams) != 1 or container != OUTPUT_CONTAINERS[preset.format]
                         or streams[0].sample_rate != preset.sample_rate or streams[0].channels != preset.channels):
