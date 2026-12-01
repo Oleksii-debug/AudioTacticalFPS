@@ -329,15 +329,27 @@ class ProfileStore:
                             'Review this application\'s entries in Windows Credential Manager.')
 
     def profiles(self):
-        _plain(self.path)
-        if not self.path.exists():
-            return ()
-        if self.path.stat().st_size > MAX_REQUEST:
-            raise ProviderError('Connection settings exceed their resource budget.')
-        data = json.loads(self.path.read_text(encoding='utf-8'))
-        if type(data) is not dict or set(data) != {'version', 'profiles'} or data['version'] != 1 or type(data['profiles']) is not list:
+        from .security._files import json_value, read_bytes
+        try:
+            _plain(self.path)
+            try:
+                self.path.lstat()
+            except FileNotFoundError:
+                return ()
+            data = json_value(read_bytes(self.path, MAX_REQUEST), maximum=MAX_REQUEST)
+            # Reject escaped lone surrogates and non-finite numeric values even
+            # when the parsed fields would not be used by a provider adapter.
+            _json(data)
+        except (OSError, ValueError, TypeError, RecursionError, OverflowError):
+            raise ProviderError('Connection settings are invalid, changed or exceed their resource budget.') from None
+        if (type(data) is not dict or set(data) != {'version', 'profiles'}
+                or type(data['version']) is not int or data['version'] != 1
+                or type(data['profiles']) is not list):
             raise ProviderError('Unsupported connection settings.')
-        profiles = tuple(ProviderProfile.from_dict(p) for p in data['profiles'])
+        try:
+            profiles = tuple(ProviderProfile.from_dict(p) for p in data['profiles'])
+        except (ValueError, TypeError, RecursionError, OverflowError):
+            raise ProviderError('Invalid connection profile settings.') from None
         if len({p.id for p in profiles}) != len(profiles):
             raise ProviderError('Duplicate profile identifiers.')
         return profiles
