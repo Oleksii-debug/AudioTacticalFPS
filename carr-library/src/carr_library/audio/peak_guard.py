@@ -59,7 +59,7 @@ def encode_peak_guard(source, output, *, ffmpeg, format, metadata=None,
                     break
                 if peak is None or attempts >= MAX_ATTEMPTS:
                     raise RuntimeError('The encoded listening copy could not be verified below full scale.')
-                gain_db -= max(0.1, peak - TARGET_DBTP)
+                gain_db = round(gain_db - max(0.1, peak - TARGET_DBTP), 8)
                 if gain_db < -MAX_ATTENUATION_DB:
                     raise RuntimeError('The encoded listening copy needs more than the permitted peak correction.')
                 candidate.unlink()
@@ -102,5 +102,8 @@ def peak_guard_matches(decision, report):
         expected = 'unknown' if peak is None else 'over_full_scale' if peak > 0 else 'within_full_scale'
         return (gain == 0 and initial == peak and status == expected
                 and (format in LOSSLESS or peak is None or peak <= 0))
-    return (format in LOSSY and gain < 0 and initial is not None and initial > 0
-            and peak is not None and peak <= 0 and status == 'corrected')
+    if not (format in LOSSY and gain < 0 and initial is not None and initial > 0
+            and peak is not None and peak <= 0 and status == 'corrected'):
+        return False
+    first_gain = round(-max(0.1, initial - TARGET_DBTP), 8)
+    return gain == first_gain if attempts == 2 else gain < first_gain - 1.0
