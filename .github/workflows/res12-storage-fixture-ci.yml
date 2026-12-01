@@ -1,0 +1,44 @@
+name: RES12 integrated source qualification
+on:
+  push:
+    branches:
+      - resonance/res12-storage-fixture-ci-07b9d2c
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 07b9d2cad5b345f99d1bd7398d4cfed9325dc520
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install only declared source test dependencies
+        run: |
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['test']])"
+      - name: Run integrated source tests
+        run: |
+          git rev-parse HEAD
+          export PYTHONPATH="$(python -c 'from pathlib import Path; import os; print(os.pathsep.join(map(str,(Path("src").resolve(),Path.cwd()))))')"
+          python -m pytest -ra -q tests/storage/test_backup_content_revalidation.py tests/storage/test_canonical_common_backup.py tests/storage/test_backup_pending_integration.py tests/storage/test_crash_backup.py tests/storage/test_library_backup_reading_state.py tests/storage/test_incremental_backup.py tests/storage/test_incremental_backup_cli.py tests/storage/test_res12_legacy_open.py tests/storage/test_v2_recovery.py tests/sync/test_cli.py tests/sync/test_res12_pending_transfer.py tests/sync/test_res12_portable_archive.py tests/operations/test_res12_lock_conflicts.py --junitxml=res12-integrated.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-storage-fixtures-${{ matrix.os }}
+          path: carr-library/res12-integrated.xml
