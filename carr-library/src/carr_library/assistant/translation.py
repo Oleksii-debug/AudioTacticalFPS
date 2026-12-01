@@ -123,6 +123,8 @@ class TranslationService:
         return tuple(value['languages'])
 
     def refresh_languages(self, profile, *, approval, cancelled=lambda: False):
+        if cancelled():
+            raise InterruptedError('Language inventory refresh cancelled.')
         self._current_profile(profile)
         request = translation_request(profile, operation='languages')
         if (not isinstance(approval, JobApproval) or approval.profile_fingerprint != profile.fingerprint
@@ -133,8 +135,18 @@ class TranslationService:
                 or approval.allow_loopback is not profile.local
                 or not re.fullmatch('[0-9a-f]{32}', approval.job_id)):
             raise PermissionError('Approve only this account\'s supported-language query; no selected text is sent.')
+        def admit():
+            if cancelled():
+                raise InterruptedError('Language inventory refresh cancelled.')
+            self._current_profile(profile)
+            if cancelled():
+                raise InterruptedError('Language inventory refresh cancelled.')
+
+        admit()
         raw = self.gateway.perform(profile, request, approval=approval, operation_id=approval.job_id,
                                    estimated_micros=0, cancelled=cancelled)
+        if cancelled():
+            raise InterruptedError('Language inventory refresh cancelled.')
         rows = decode_translation_response(request, raw, profile=profile)['languages']
         schema = _cache_schema(profile)
         value = {'schema': schema, 'profile_id': profile.id,
@@ -142,7 +154,7 @@ class TranslationService:
             'fetched_at': now(), 'languages': rows, 'languages_sha256': text_hash(canonical(rows)),
             'operation_id': approval.job_id, 'request_hash': request.fingerprint(profile),
             'response_sha256': sha256(raw).hexdigest()}
-        self.jobs.save_cache(profile, value)
+        self.jobs.save_cache(profile, value, before_publish=admit)
         return tuple(rows)
 
     def preview(self, profile, value, source, target, *, rate_per_million=None, glossary='', structure=None):
