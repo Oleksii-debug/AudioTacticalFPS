@@ -11,6 +11,7 @@ import re
 from score_observation import MAX_ANNOTATION, MAX_MEDIA, check, read_bound
 from supplied_json_observation import _ms, _read_json
 from verify_pcm_observation import verify_pcm_observation
+from score_video_observation import MAX_FIXTURE, probe_snapshot
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 
@@ -70,12 +71,13 @@ def parse_plain_subtitles(raw, format, *, cancelled=lambda: False):
     return rows
 
 
-def verify_exports(media, files, expected_hashes, *, cancelled=lambda: False):
+def verify_exports(media, files, expected_hashes, *, ffprobe=None, ffmpeg=None, cancelled=lambda: False):
     """All four files are required; independently pinned hashes are mandatory.
 
     Compare at millisecond precision with a one-ms rounding tolerance. Only
     whitespace is normalized; punctuation, case, and diacritics remain exact.
-    No styled captions, grouped TXT, or video timeline are certified here.
+    Video requires an explicit FFprobe and FFmpeg pair and successful bounded
+    audio decoding. No styled captions, grouped TXT or recognition are certified.
     """
     if set(files) != set(FORMATS) or set(expected_hashes) != {*FORMATS, 'media'}:
         raise ValueError('Require all four per-input exports and five independent digests.')
@@ -86,7 +88,27 @@ def verify_exports(media, files, expected_hashes, *, cancelled=lambda: False):
     if observed != hashes['json'] or not isinstance(meta, dict):
         raise ValueError('JSON export identity or structure mismatch.')
     duration = _ms(meta.get('duration'))
-    verified = verify_pcm_observation(media, hashes['media'], duration, cancelled=cancelled)
+    video = Path(media).suffix.lower() in ('.mp4', '.mov')
+    if video:
+        if ffprobe is None or ffmpeg is None:
+            raise ValueError('Video export qualification requires both FFprobe and FFmpeg.')
+        media_limit = MAX_FIXTURE
+        media_digest, raw = read_bound(media, media_limit, cancelled, retain=True)
+        if media_digest != hashes['media']:
+            raise ValueError('Video media digest mismatch.')
+        verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
+        if verified['decoded_sample_duration'] != 'MEASURED_PCM_FRAMES':
+            raise ValueError('Video audio decoding was not measured.')
+        if verified['duration_ms'] != duration:
+            raise ValueError('JSON duration differs from the video audio timeline.')
+        media_report = {'video': verified}
+        schema = 'res07-plain-video-export-comparison-v1'
+    else:
+        if ffprobe is not None or ffmpeg is not None:
+            raise ValueError('Video decoder options require MOV or MP4 input.')
+        media_limit = MAX_MEDIA
+        media_report = {'pcm': verify_pcm_observation(media, hashes['media'], duration, cancelled=cancelled)}
+        schema = 'res07-plain-export-comparison-v1'
     segments = meta.get('segments')
     if type(segments) is not list or len(segments) > 100000:
         raise ValueError('Expected bounded JSON segments.')
@@ -124,11 +146,11 @@ def verify_exports(media, files, expected_hashes, *, cancelled=lambda: False):
             maximum = max(maximum, error)
         results[format] = {'status': 'MATCH', 'cues': len(actual), 'max_boundary_delta_ms': maximum}
     for key, path in [('media', media), *files.items()]:
-        digest, _ = read_bound(path, MAX_MEDIA if key == 'media' else MAX_ANNOTATION, cancelled)
+        digest, _ = read_bound(path, media_limit if key == 'media' else MAX_ANNOTATION, cancelled)
         if digest != hashes[key]:
             raise ValueError('Input changed during export qualification: ' + key)
     check(cancelled)
-    return dict(schema='res07-plain-export-comparison-v1', sha256=hashes, pcm=verified,
+    return dict(schema=schema, sha256=hashes, **media_report,
                 formats=results, inference='NOT_RUN', receipt_authentication='NOT_RUN',
                 acceptance='NOT_CERTIFIED')
 
@@ -136,13 +158,16 @@ def verify_exports(media, files, expected_hashes, *, cancelled=lambda: False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('media', type=Path)
+    parser.add_argument('--ffprobe', type=Path)
+    parser.add_argument('--ffmpeg', type=Path)
     for format in FORMATS:
         parser.add_argument('--' + format, type=Path, required=True)
     for key in ('media', *FORMATS):
         parser.add_argument('--' + key + '-sha256', required=True)
     args = vars(parser.parse_args())
     report = verify_exports(args['media'], {f: args[f] for f in FORMATS},
-                            {k: args[k + '_sha256'] for k in ('media', *FORMATS)})
+                            {k: args[k + '_sha256'] for k in ('media', *FORMATS)},
+                            ffprobe=args['ffprobe'], ffmpeg=args['ffmpeg'])
     print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))
 
 
