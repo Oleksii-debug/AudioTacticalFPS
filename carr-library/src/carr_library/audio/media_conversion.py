@@ -20,7 +20,7 @@ from .jobs import (RenderCancelled, atomic_json, checked_directory, file_identit
                    publish_new, publish_noreplace, read_json, verified_reader, _sync_directory)
 from . import media_worker
 from .media_types import (ConversionAllowance, ConversionPreset, DIRECTORY, MAX_ITEMS, MAX_JOBS,
-    MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_names, text, validate_control,
+    MAX_METADATA_BYTES, MAX_RECEIPT_BYTES, MediaChoice, digest, identity, metadata_reserve, output_name, output_names, text, validate_control,
     validate_definition, validate_job, validate_presets, validate_receipt)
 
 
