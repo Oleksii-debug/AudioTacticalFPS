@@ -1,9 +1,11 @@
 """Evaluate production thematic vs MiniLM hybrid retrieval on independently supplied gold.
 
 From the checkout's carr-library directory:
-  PYTHONPATH=src python scripts/evaluate_retrieval.py --fixture gold.json --model-dir MODEL --k 5
-  PYTHONPATH=src python scripts/evaluate_retrieval.py --fixture gold.json --thematic-only --k 5
-Windows: set PYTHONPATH=src in the shell or use the installed application.
+  PYTHONPATH=src:. python scripts/evaluate_retrieval.py --fixture gold.json --model-dir MODEL --k 5
+  PYTHONPATH=src:. python scripts/evaluate_retrieval.py --fixture gold.json --thematic-only --k 5
+Windows PowerShell: $env:PYTHONPATH = 'src;.' (from carr-library).
+Both source roots are required for an uninstalled checkout; the installed
+application may instead use its installed package roots.
 The fixture has schema carr-retrieval-gold/1, documents [{id,text}], queries
 [{language,text,relevant:[document IDs]}]. Empty relevant means a negative query.
 Use short, lawful, single-line documents and gold labels fixed before model use.
