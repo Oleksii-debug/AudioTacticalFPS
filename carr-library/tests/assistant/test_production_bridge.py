@@ -46,8 +46,16 @@ def test_actual_local_audio_is_literal_and_resumes_only_verified_artifacts(tmp_p
         before = stream.read(2)
         stream.seek(-2, 2)
         stream.write(bytes((before[0] ^ 1, before[1])))
-    failed = service.resume(identity)
-    assert failed.status == 'failed' and failed.completed == 0
+    for _ in range(2):
+        rejected = service.resume(identity)
+        assert rejected.status == 'attention' and rejected.completed == 1
+        assert rejected.results == report.results
+        assert 'receipt is retained' in rejected.message
+    with master.open('r+b') as stream:
+        stream.seek(-2, 2)
+        stream.write(before)
+    assert service.resume(identity).status == 'complete'
+    assert service.get(identity).results == report.results
 
 
 def test_script_interpretation_requires_explicit_json_mode_or_typed_project(tmp_path):
@@ -67,7 +75,7 @@ def test_script_interpretation_requires_explicit_json_mode_or_typed_project(tmp_
             Step('audio.produce', {'text': 'No secret controls', '_artifact_budget_bytes': 2 ** 50}),)))
 
 
-def test_full_backup_resume_checks_database_and_all_sidecar_bytes(tmp_path):
+def test_full_backup_resume_checks_database_and_all_sidecar_bytes(tmp_path, monkeypatch):
     app = LibraryApp(tmp_path / 'library')
     workspace = app.create_workspace('One')
     app.add_text(workspace, 'Original', 'Original source remains unchanged.')
@@ -87,9 +95,17 @@ def test_full_backup_resume_checks_database_and_all_sidecar_bytes(tmp_path):
         byte = stream.read(1)
         stream.seek(-1, 2)
         stream.write(bytes([byte[0] ^ 1]))
-    rejected = service.resume(identity)
-    assert rejected.status == 'failed' and rejected.completed == 0
-    assert 'completed backup changed' in rejected.message
+    monkeypatch.setattr(service, '_execute', lambda *a, **k: pytest.fail('Completed backup was repeated.'))
+    for _ in range(2):
+        rejected = service.resume(identity)
+        assert rejected.status == 'attention' and rejected.completed == 1
+        assert rejected.results == report.results
+        assert 'receipt is retained' in rejected.message
+    with database.open('r+b') as stream:
+        stream.seek(-1, 2)
+        stream.write(byte)
+    restored = service.resume(identity)
+    assert restored.status == 'complete' and restored.results == report.results
 
 
 def test_backup_over_budget_does_not_publish_destination(tmp_path):
