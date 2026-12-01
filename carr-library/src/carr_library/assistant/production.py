@@ -30,6 +30,16 @@ def _synthesis_voice_ids(plan):
     return tuple(dict.fromkeys(role.voice for role in plan.roles if role.name in used))
 
 
+def _require_bound_text_language(arguments, cancelled, *, cancel_check=_cancelled):
+    # Review freezes the parser language of an explicitly selected text voice.
+    # Typed projects already carry their own defaults and per-line languages.
+    cancel_check(cancelled)
+    if ('text' in arguments and arguments.get('voice_ids')
+            and not isinstance(arguments.get('language'), str)):
+        raise ValueError('Review the audio plan and select its explicit language before execution.')
+    cancel_check(cancelled)
+
+
 def _require_concrete_render_voices(plan, cancelled, *, allow_unselected=False, cancel_check=_cancelled):
     # The OS default may change between review and execution. Both SAPI
     # adapters resolve their own mutable default aliases at synthesis time.
@@ -196,7 +206,10 @@ class LocalProduction:
             voice = voices[0]
             language = arguments.get('language')
             if language is None:
-                selected = next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+                # An unselected draft has no catalogue authority. Its parser
+                # default must not change with a mutable system-voice alias.
+                selected = (next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+                            if arguments.get('voice_ids') else None)
                 language = selected.languages[0] if selected and selected.languages else 'en'
             defaults = dict(voice=voice, language=language)
             kind = arguments.get('input_kind', 'narration')
@@ -237,7 +250,7 @@ class LocalProduction:
             voice = args['voice_ids'][0]
             inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
             selected = _review_voice(inventory, voice)
-            if selected is None:  # Existing SAPI default alias is resolved at render.
+            if selected is None:  # Historical alias remains only for editable drafts.
                 language = 'en'
             else:
                 languages = selected.languages
@@ -270,9 +283,15 @@ class LocalProduction:
         _cancelled(cancelled)
         return args
 
+    def require_plan_authority(self, arguments, *, cancelled):
+        """Do not re-infer an explicitly selected voice's language after review."""
+        _require_bound_text_language(arguments, cancelled)
+
     def require_render_authority(self, arguments, *, max_bytes, cancelled):
-        """Reject unresolved system aliases before saving or running an audio job."""
+        """Reject unresolved language, system aliases and unstaged assets before queueing."""
+        self.require_plan_authority(arguments, cancelled=cancelled)
         plan = self.plan(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        _require_studio_assets(plan, cancelled)
         _require_concrete_render_voices(plan, cancelled)
         return plan
 
@@ -282,6 +301,8 @@ class LocalProduction:
         if not isinstance(identity, str) or re.fullmatch('[0-9a-f]{32}', identity) is None:
             raise ValueError('Audio production requires the executor-assigned operation identity.')
         budget = arguments.get('_artifact_budget_bytes')
+        # A persisted pre-fix job is not permission to guess a new language.
+        _require_bound_text_language(arguments, cancelled, cancel_check=check_cancelled)
         plan = self.plan(arguments, max_bytes=budget, cancelled=cancelled)
         check_cancelled(cancelled)
         # Dispatch also covers explicitly submitted or older persisted plans.

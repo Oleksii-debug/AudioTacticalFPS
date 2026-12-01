@@ -180,18 +180,25 @@ class AssistantService:
         self.validate(plan)
         # A text preview without a voice remains a draft for the UI picker.
         # Never persist such a draft as an executable audio job.
-        authority = getattr(getattr(self, 'production', None), 'require_render_authority', None)
-        if callable(authority):
-            for step in plan.steps:
-                if step.tool == 'audio.produce':
-                    authority(step.arguments, max_bytes=plan.scope.max_bytes,
-                              cancelled=self.validation_cancelled)
+        production = getattr(self, 'production', None)
+        authority = getattr(production, 'require_render_authority', None)
+        plan_authority = getattr(production, 'require_plan_authority', None)
+        for step in plan.steps:
+            if self.validation_cancelled():
+                raise InterruptedError('Assistant stopped before saving its reviewed plan.')
+            if step.tool == 'audio.produce' and callable(authority):
+                authority(step.arguments, max_bytes=plan.scope.max_bytes,
+                          cancelled=self.validation_cancelled)
+            elif step.tool == 'audio.plan' and callable(plan_authority):
+                plan_authority(step.arguments, cancelled=self.validation_cancelled)
         identity = uuid4().hex
         record = {'schema': 'carr-assistant-job/1', 'id': identity, 'data_dir': str(self.app.root),
                   'plan': plan.to_dict(), 'plan_sha256': plan.digest, 'created': now(), 'updated': now(),
                   'status': 'queued', 'message': '', 'workspace': plan.scope.workspace_id,
                   'steps': [{'status': 'pending', 'intent': {}, 'result': None, 'message': ''}
                             for _ in plan.steps]}
+        if self.validation_cancelled():
+            raise InterruptedError('Assistant stopped before saving its reviewed plan.')
         self.store.save(record)
         return identity
 
