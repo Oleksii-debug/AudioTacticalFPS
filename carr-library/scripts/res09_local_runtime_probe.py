@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Opt-in real loopback translation acceptance; synthetic input, no model installation.
+
+The endpoint must already be running. This verifies the application path, not
+server weight identity, server egress, linguistic quality, Windows or NVDA.
+"""
+import argparse
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+
+FIXTURES = {
+    'en': ('# Research note\n\nOlena paid 42 euros at the bank. We sat on the river bank.\n\n'
+           '"The castle has a lock," she said. The term is resonance.\n\n'
+           '```text\nKEEP_LITERAL_42 &amp;\n```\n',
+           'The sample contains 17 observations. Kyiv is named in the source; '
+           'the technical term resonance must remain consistent. ' * 60),
+    'uk': ('# Наукова нотатка\n\nОлена сплатила 42 євро в банку. Ми сиділи на березі річки.\n\n'
+           '«У замку є замок», — сказала вона. Термін — резонанс.\n\n'
+           '```text\nKEEP_LITERAL_42 &amp;\n```\n',
+           'Вибірка містить 17 спостережень. Київ названо в джерелі; '
+           'технічний термін резонанс має залишатися послідовним. ' * 60),
+}
+FILES = frozenset({'original.txt', 'translated.txt', 'bilingual.txt',
+                   'translation.narration.json', 'structured-bilingual.html',
+                   'structured-translation.json'})
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def origin(value):
+    match = re.fullmatch(r'http://127\.0\.0\.1:([1-9][0-9]{0,4})', value)
+    if not match or int(match[1]) > 65535:
+        raise argparse.ArgumentTypeError('Use an explicit numeric IPv4 loopback origin and port.')
+    return value
+
+
+def digest(value):
+    return sha256(value).hexdigest()
+
+
+class NoCredentials:
+    def get(self, *args, **kwargs):
+        raise RuntimeError('Local acceptance must never retrieve credentials.')
+    put = delete = get
+
+
+class CountedTransport:
+    """Count actual calls at the existing transport boundary, not text or secrets."""
+    def __init__(self, transport):
+        self.transport, self.calls, self.posts = transport, [], []
+
+    def get(self, profile, route, headers, **options):
+        require(profile.local and route == '/languages' and not headers, 'Unexpected discovery request.')
+        self.calls.append('GET')
+        return self.transport.get(profile, route, headers, **options)
+
+    def post(self, profile, route, payload, headers, **options):
+        require(profile.local and route == '/translate' and not headers, 'Unexpected translation request.')
+        body = json.loads(payload)
+        require(set(body) == {'q', 'source', 'target', 'format'} and body['format'] == 'text',
+                'Unexpected local wire payload.')
+        self.posts.append((digest(body['q'].encode()), body['source'], body['target']))
+        self.calls.append('POST')
+        return self.transport.post(profile, route, payload, headers, **options)
+
+
+def verify_receipts(parts, mask, accepted, job, operations, posts):
+    require(len(parts) == len(mask) == len(job['receipts']), 'Incomplete job structure.')
+    require(bool(accepted) and job['receipts'][:len(accepted)] == accepted, 'Accepted prefix changed.')
+    require(posts == [(digest(part.encode()), job['source_language'], job['target_language'])
+                      for part, remote in zip(parts, mask) if remote],
+            'Translation requests were missing, repeated, reordered or used a different pair.')
+    expected = {}
+    for index, (part, remote, row) in enumerate(zip(parts, mask, job['receipts'])):
+        require(row['index'] == index and row['source_sha256'] == digest(part.encode()), 'Source receipt mismatch.')
+        require(row['translation_sha256'] == digest(row['text'].encode()), 'Output receipt mismatch.')
+        if remote:
+            op = row['operation_id']
+            require(bool(op) and op not in expected, 'Missing or duplicate operation identity.')
+            expected[op] = row
+        else:
+            require(row['text'] == part and row['operation_id'] is None, 'Literal fragment changed.')
+    require(len(operations) == len(expected) and {row['id'] for row in operations} == set(expected),
+            'Provider ledger has missing or extra operations.')
+    for op in operations:
+        row = expected[op['id']]
+        require(op['state'] == 'complete' and op['job'] == job['id'] and op['estimate_micros'] == 0
+                and op['request_hash'] == row['request_hash'] and op['output_sha256'] == row['response_sha256'],
+                'Provider receipt does not match zero-budget accepted output.')
+
+
+def verify_export(folder, job):
+    report = json.loads((folder / 'translation-provenance.json').read_text(encoding='utf-8'))
+    original = job['source_text'].encode('utf-8')
+    require((folder / 'original.txt').read_bytes() == original, 'Original export changed.')
+    translated = ''.join(row['text'] for row in job['receipts']).encode('utf-8')
+    require((folder / 'translated.txt').read_bytes() == translated, 'Derivative export changed.')
+    require(report['schema'] == 'carr-translation-export/4' and report['job_id'] == job['id']
+            and report['source_sha256'] == digest(original) and report['documents'] == 2
+            and report['source_language'] == job['source_language']
+            and report['target_language'] == job['target_language']
+            and report['quotation_authority'] is False and report['source_is_immutable'] is True
+            and report['local_runtime_identity'] == 'not attested by the local API', 'Wrong provenance contract.')
+    require(set(report['files']) == FILES, 'Missing or unexpected derivative file.')
+    for name in FILES:
+        require(digest((folder / name).read_bytes()) == report['files'][name], 'Derivative file hash mismatch: ' + name)
+    return report['files']
+
+
+def run(origin_url, model_label, output):
+    from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
+    from carr_library.assistant.translation_state import job_parts
+    from carr_library.assistant.translation_structure import capture_text, source_text
+    from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
+
+    from carr_library import providers
+    from carr_library.assistant import translation, translation_state, translation_structure, translation_local
+    module_hashes = {module.__name__: digest(Path(module.__file__).read_bytes()) for module in
+                     (providers, translation, translation_state, translation_structure, translation_local)}
+    output = output.absolute()
+    output.mkdir(mode=0o700)  # Never overwrite prior evidence.
+    results = []
+    with TemporaryDirectory(prefix='res09-runtime-probe-') as temporary:
+        root = Path(temporary).resolve()
+        vault = NoCredentials()
+        profiles = ProfileStore(root / 'api-connections.json', vault)
+        profile = profiles.save(ProviderProfile('res09-probe', 'Explicit local test', 'libretranslate-local',
+                                               origin_url, model_label, ('translation',), local=True))
+        transport = CountedTransport(DirectTransport())
+        def reopen():
+            return TranslationService(root, profiles=ProfileStore(root / 'api-connections.json', vault),
+                gateway=ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault, transport=transport))
+        service = reopen()
+        service.refresh_languages(profile, approval=language_approval(profile))
+        require(transport.calls == ['GET'], 'Unexpected discovery transport traffic.')
+        for source, target in (('en', 'uk'), ('uk', 'en')):
+            started = monotonic()
+            structure = capture_text(FIXTURES[source][0], title='Synthetic note', markdown=True)
+            structure['documents'].extend(capture_text(FIXTURES[source][1], title='Synthetic long document')['documents'])
+            original = source_text(structure)
+            baseline = transport.calls.count('POST')
+            preview = service.preview(profile, original, source, target, structure=structure)
+            require(preview['calls'] >= 2 and preview['estimated_cost'] == '0', 'Probe must exercise multiple zero-budget calls.')
+            identity = service.submit(profile, original, source, target, structure=structure,
+                approval=translation_approval(profile, original, source, target, 0, structure=structure))
+            require(transport.calls.count('POST') == baseline, 'Preview or submit transmitted text.')
+            # Cancel only at the durable progress boundary, never while the HTTP
+            # response is in flight: the transport itself consults cancelled().
+            stop = False
+            def progress(*args):
+                nonlocal stop
+                if transport.calls.count('POST') > baseline:
+                    stop = True
+            paused = service.resume(identity, cancelled=lambda: stop, progress=progress)
+            require(paused['status'] == 'paused', 'Expected a durable paused job after the first actual request.')
+            accepted = deepcopy(service.jobs.load(identity)['receipts'])
+            require(sum(row['operation_id'] is not None for row in accepted) == 1, 'Pause did not retain exactly one provider receipt.')
+            service = reopen()
+            require(service.resume(identity)['status'] == 'complete', 'Reopened job did not finish.')
+            calls = list(transport.calls)
+            require(service.resume(identity)['status'] == 'complete' and transport.calls == calls, 'Completed job repeated a request.')
+            job = service.jobs.load(identity)
+            require(job['source_text'] == original and job['structure'] == structure, 'Persisted source changed.')
+            parts, mask = job_parts(job)
+            posts = transport.posts[baseline:]
+            verify_receipts(parts, mask, accepted, job, service.charge_report(identity)['operations'], posts)
+            folder = output / (source + '-' + target)
+            service.export(identity, folder)
+            results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
+                                source_characters=len(original), posts=len(posts), accepted_before_resume=1,
+                                files=verify_export(folder, job), elapsed_seconds=round(monotonic()-started, 3)))
+        require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
+    report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
+                  directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,
+                  model_identity='NOT_ATTESTED', actual_model_inference='NOT_INDEPENDENTLY_ATTESTED',
+                  server_egress='NOT_RUN', linguistic_quality='NOT_RUN', rights='REVIEW_REQUIRED', nvda='NOT_RUN')
+    with (output / 'runtime-evidence.json').open('x', encoding='utf-8') as stream:
+        json.dump(report, stream, ensure_ascii=False, indent=2, allow_nan=False)
+        stream.write('\n')
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--origin', required=True, type=origin)
+    parser.add_argument('--model-label', required=True, help='Operator label, NOT weight attestation.')
+    parser.add_argument('--output', required=True, type=Path, help='New evidence directory; must not exist.')
+    parser.add_argument('--allow-loopback', action='store_true', required=True, help='Send only the embedded synthetic fixtures.')
+    args = parser.parse_args(argv)
+    print(json.dumps(run(args.origin, args.model_label, args.output), ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
