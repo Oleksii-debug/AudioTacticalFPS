@@ -176,7 +176,11 @@ def verified_segments(meta, settings):
 
 
 def selected_outputs(worker, supplied, items, settings, groups, job):
-    selected, texts = {}, []
+    selected = {}
+    grouped = {name: _GroupedTextExpectation() for name in groups} if (
+        settings['output_txt'] and settings['output_mode'] == 'one_per_folder') else {}
+    whole = _GroupedTextExpectation() if (
+        settings['output_txt'] and settings['output_mode'] == 'one_whole_job') else None
     for index, item in enumerate(items):
         ensure_active(job)
         path = worker.meta_path(item)
@@ -189,7 +193,10 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
             raise ValueError('The supplied transcript does not match its original input and selected settings.')
         segments = verified_segments(meta, settings)
         text = supplied['normalize_text'](meta['text'])
-        texts.append(text)
+        if whole is not None:
+            whole.add(text, item, settings, whole=True)
+        elif grouped:
+            grouped[item['group']].add(text, item, settings, whole=False)
         base = worker.output_base(item)
         for format in FORMATS:
             if settings['output_' + format] and (format != 'txt' or settings['output_mode'] == 'separate'):
@@ -212,11 +219,11 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
     if settings['output_txt'] and settings['output_mode'] == 'one_per_folder':
         for name, indices in groups.items():
             target = worker.results_dir / (name + '.txt')
-            verify_group_text(target, indices, items, texts, settings, whole=False)
+            grouped[name].verify(target, job)
             selected[target] = indices
     if settings['output_txt'] and settings['output_mode'] == 'one_whole_job':
         target, indices = worker.results_dir / 'ALL_TRANSCRIPTS.txt', list(range(len(items)))
-        verify_group_text(target, indices, items, texts, settings, whole=True)
+        whole.verify(target, job)
         selected[target] = indices
     return selected
 
@@ -225,19 +232,52 @@ def read_text(path):
     return bounded_bytes(path, MAX_RESULT_BYTES).decode('utf-8').replace('\r\n', '\n')
 
 
-def verify_group_text(path, indices, items, texts, settings, *, whole):
-    parts = []
-    for index in indices:
-        text = texts[index]
+class _GroupedTextExpectation:
+    """Hash the old join/strip contract without retaining all source texts."""
+
+    def __init__(self):
+        self._running = sha256()
+        self._trimmed = self._running.copy()
+        self._size = self._trimmed_size = 0
+        self._has_parts = False
+
+    def add(self, text, item, settings, *, whole):
         if not text:
-            continue
-        item = items[index]
+            return
         if settings['include_headers']:
             title = (item['group'] + ' / ' if whole else '') + item['relative']
             text = '### ' + title + '\n' + text
-        parts.append(text)
-    if read_text(path) != '\n\n'.join(parts).strip() + ('\n' if parts else ''):
-        raise ValueError('The grouped transcript differs from its checked inputs.')
+        chunk = ('\n\n' if self._has_parts else '') + text
+        self._has_parts = True
+        if not self._trimmed_size:
+            chunk = chunk.lstrip()
+        head = chunk.rstrip()
+        if head:
+            data = head.encode('utf-8')
+            self._size += len(data)
+            if self._size + 1 > MAX_RESULT_BYTES:
+                raise ValueError('A grouped transcription exceeds its byte allowance.')
+            self._running.update(data)
+            self._trimmed = self._running.copy()
+            self._trimmed_size = self._size
+        # Preserve internal whitespace if another nonblank part follows, but
+        # exclude it from the final digest if it remains trailing whitespace.
+        tail = chunk[len(head):].encode('utf-8')
+        self._running.update(tail)
+        self._size += len(tail)
+
+    def verify(self, path, job):
+        ensure_active(job)
+        expected = self._trimmed.copy()
+        if self._has_parts:
+            expected.update(b'\n')
+        data = bounded_bytes(path, MAX_RESULT_BYTES)
+        actual = data.decode('utf-8').replace('\r\n', '\n').encode('utf-8')
+        if (len(actual) != self._trimmed_size + int(self._has_parts)
+                or sha256(actual).digest() != expected.digest()):
+            raise ValueError('The grouped transcript differs from its checked inputs.')
+        ensure_active(job)
+        return sha256(data).hexdigest()
 
 
 def run(job):
