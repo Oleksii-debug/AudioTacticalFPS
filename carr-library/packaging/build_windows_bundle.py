@@ -375,6 +375,32 @@ def publish_bundle(stage, output):
     publication.publish_directory_no_replace(stage, output)
 
 
+def admitted_staged_inventory(staged, inventory, install_bytes, *, omit_manifest=False):
+    """Seal regular staged files and retain the original wheel/lock authority."""
+    files = {}
+    for path in sorted(staged.rglob("*")):
+        info = path.lstat()
+        if (path.is_symlink()
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError("unexpected link in staged bundle")
+        if stat.S_ISDIR(info.st_mode):
+            continue
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("unexpected non-private file in staged bundle")
+        relative = path.relative_to(staged).as_posix()
+        if omit_manifest and relative == "bundle-manifest.json":
+            continue
+        files[relative] = sha256(path)
+    expected_wheels = {f"wheelhouse/{name}": digest for name, digest in inventory.items()}
+    if ({path.name for path in (staged / "wheelhouse").iterdir()} != set(inventory)
+            or {name: digest for name, digest in files.items() if name.startswith("wheelhouse/")}
+            != expected_wheels):
+        raise ValueError("staged wheel inventory differs from admission")
+    if files.get("install.lock") != hashlib.sha256(install_bytes).hexdigest():
+        raise ValueError("staged install lock differs from admission")
+    return files
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -533,7 +559,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                 if req.url or dependency is None or dependency[1] not in req.specifier:
                     raise ValueError(f"unsatisfied Windows dependency: {req}")
 
-        (staged / "install.lock").write_text("\n".join(install) + "\n", encoding="utf-8")
+        install_bytes = ("\n".join(install) + "\n").encode("utf-8")
+        (staged / "install.lock").write_bytes(install_bytes)
         if python_archive is not None:
             unpacked = staged / "_python"
             runtime_input = staged / "_python-input.tar.gz"
@@ -620,8 +647,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        files = {p.relative_to(staged).as_posix(): sha256(p)
-                 for p in sorted(staged.rglob("*")) if p.is_file()}
+        files = admitted_staged_inventory(staged, inventory, install_bytes)
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -631,10 +657,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         if source_commit is not None:
             manifest["source_commit"] = source_commit
             manifest["source_tree"] = source_evidence["source_tree"]
-        (staged / "bundle-manifest.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        manifest_path = staged / "bundle-manifest.json"
+        manifest_path.write_bytes(manifest_bytes)
+        manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+        if admitted_staged_inventory(staged, inventory, install_bytes, omit_manifest=True) != files:
+            raise ValueError("staged bundle changed after manifest preparation")
+        if sha256(regular(manifest_path)) != manifest_sha256:
+            raise ValueError("staged manifest differs from prepared bytes")
         # Commit the whole verified directory at once, never replace an existing target.
-        manifest_sha256 = sha256(staged / "bundle-manifest.json")
         publish_bundle(staged, output)
     return {"target": TARGET, "wheels": len(selected), "output": str(output),
             "manifest_sha256": manifest_sha256}
