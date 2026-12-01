@@ -560,10 +560,13 @@ class ChunkCache:
         if not audio.exists() and not meta.exists():
             return None
         try:
+            identities = {meta: file_identity(regular_file(meta))}
             info = read_json(meta, limit=65536)
             if not isinstance(info, dict) or info.get('schema_version') != 1 or info.get('key') != key:
                 raise ValueError('Invalid chunk checkpoint.')
-            if regular_file(audio).st_size != info['size'] or sha256_file(audio, cancelled=self.cancelled) != info['sha256']:
+            audio_identity = identities[audio] = file_identity(regular_file(audio))
+            if (audio_identity[2] != info['size']
+                    or sha256_file(audio, cancelled=self.cancelled, expected_identity=audio_identity) != info['sha256']):
                 raise ValueError('Audio chunk checksum mismatch.')
             from .ffmpeg import wav_info
             current = wav_info(audio)
@@ -574,10 +577,23 @@ class ChunkCache:
                 if name not in (key + '.mid', key + '.music.json'):
                     raise ValueError('Invalid audio companion path.')
                 path = self.root / name
-                if regular_file(path).st_size != companion['size'] or sha256_file(path, cancelled=self.cancelled) != companion['sha256']:
+                identity = identities[path] = file_identity(regular_file(path))
+                if (identity[2] != companion['size']
+                        or sha256_file(path, cancelled=self.cancelled, expected_identity=identity) != companion['sha256']):
                     raise ValueError('Audio companion checksum mismatch.')
+            # All components must still be the admitted snapshots. A WAV format
+            # check or later companion hash can outlive an earlier byte check.
+            check_cancelled(self.cancelled)
+            for path, identity in identities.items():
+                try:
+                    current_identity = file_identity(regular_file(path))
+                except (OSError, ValueError) as exc:
+                    raise RuntimeError('A cached audio component changed during verification; retry.') from exc
+                if current_identity != identity:
+                    raise RuntimeError('A cached audio component changed during verification; retry.')
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError):
+            check_cancelled(self.cancelled)
             quarantine = checked_directory(self.root / 'quarantine', create=True)
             for path in (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json')):
                 if path.exists() or path.is_symlink():
