@@ -25,14 +25,19 @@ def _mutate(path, mode):
     info = path.stat()
     data = path.read_bytes()
     changed = data[:-1] + bytes([data[-1] ^ 1])
-    if mode == 'replace':
-        temp = path.with_suffix('.replacement')
-        temp.write_bytes(changed)
-        os.replace(temp, path)
-    else:
-        path.write_bytes(changed)
-        if mode == 'restore-mtime':
-            os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+    try:
+        if mode == 'replace':
+            temp = path.with_suffix('.replacement')
+            temp.write_bytes(changed)
+            os.replace(temp, path)
+        else:
+            path.write_bytes(changed)
+            if mode == 'restore-mtime':
+                os.utime(path, ns=(info.st_atime_ns, info.st_mtime_ns))
+    except PermissionError:
+        if os.name == 'nt':
+            pytest.skip('Windows denied the injected modification while the stage was open.')
+        raise
 
 
 def _during_flush(monkeypatch, stage, action):
