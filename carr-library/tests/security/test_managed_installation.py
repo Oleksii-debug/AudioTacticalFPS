@@ -75,7 +75,7 @@ def _payload(root, version, commit):
             archive.writestr('carr_library/' + name, (ROOT / 'src/carr_library' / name).read_bytes())
     files = {path.relative_to(root).as_posix(): sha256(path.read_bytes()).hexdigest()
              for path in root.rglob('*') if path.is_file()}
-    raw = json_bytes(dict(schema=1, target='win_amd64', bundled_python=True,
+    raw = json_bytes(dict(schema=1, target='Windows x64 / CPython 3.11', bundled_python=True,
                          bundled_launcher=True, source_commit=commit, files=files))
     (root / 'bundle-manifest.json').write_bytes(raw)
     return sha256(raw).hexdigest()

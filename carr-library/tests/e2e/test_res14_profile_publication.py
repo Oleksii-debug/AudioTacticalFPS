@@ -42,6 +42,7 @@ def test_stage_mutation_blocks_credential_rotation(existing, monkeypatch, kind):
     values = vault.values.copy()
     original_fdopen = os.fdopen
     triggered = False
+    foreign_bytes = []
     @contextmanager
     def mutate_after_close(fd, mode, *args, **kwargs):
         nonlocal triggered
@@ -58,7 +59,8 @@ def test_stage_mutation_blocks_credential_rotation(existing, monkeypatch, kind):
                 stream.write(b' ')
         else:
             replacement = stage.with_name('replacement.json')
-            replacement.write_bytes(stage.read_bytes())
+            foreign_bytes.append(stage.read_bytes())
+            replacement.write_bytes(foreign_bytes[0])
             os.replace(replacement, stage)
     monkeypatch.setattr(api.os, 'fdopen', mutate_after_close)
     with pytest.raises(api.ProviderError):
@@ -67,7 +69,10 @@ def test_stage_mutation_blocks_credential_rotation(existing, monkeypatch, kind):
     assert store.path.read_bytes() == original
     assert store.profiles() == (previous,)
     assert vault.values == values
-    check_no_stage(store)
+    if kind == 'replace':
+        assert stage_for(store).read_bytes() == foreign_bytes[0]
+    else:
+        check_no_stage(store)
 
 
 def test_delete_rejects_replaced_destination_before_vault_cleanup(existing, monkeypatch):

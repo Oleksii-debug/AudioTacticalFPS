@@ -167,7 +167,13 @@ Root rotation is limited to 32 steps; this adapter does not enable delegations.
 Signed target custom fields are schema 1, kind `carr-application`, product,
 channel, version, increasing build, exact source commit, unchanged data schema
 and bounded notes. Wrong product/channel, rollback, unsupported migration and
-target changes after review are refused. Source commit is a publisher-signed
+target changes after review are refused. The desktop retains and compares
+the complete typed release (product, channel, version, build, source commit,
+data schema, target, length, SHA-256 and notes) after refreshing metadata and
+before admitting either a cached or freshly downloaded package. A re-signed
+release with identical package bytes but different displayed metadata must be
+reviewed again. The digest-only CLI/API compatibility path approves package
+bytes only, not the complete release display. Source commit is a publisher-signed
 provenance assertion, not proof of reproducible compilation. Only the TUF
 download path produces `VerifiedPackage`; a bare path/checksum cannot
 accidentally construct verified approval. The receipt is bound to its exact
@@ -251,7 +257,9 @@ research-library-trust check-update --repository OWNER_REPOSITORY \
   --cache PRIVATE_UPDATE_CACHE --target SIGNED_TARGET_PATH
 ~~~
 
-`download-update` adds the exact `--reviewed-sha256` printed by check.
+`download-update` adds the exact `--reviewed-sha256` printed by check. This
+CLI option approves the package SHA-256 only; use the desktop full-release
+review for explicit consent to all displayed signed release fields.
 `verify-permission` verifies explicit public inputs without importing or
 activating a grant. There are no signing, billing or account-management
 commands.
