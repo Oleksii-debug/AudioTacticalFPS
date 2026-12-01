@@ -127,3 +127,10 @@ def test_utterances_make_bounded_forward_progress(source):
         pieces.append(source[span.start:span.end])
         cursor = span.end
     assert ''.join(''.join(pieces).split()) == ''.join(source.split())
+
+
+def test_maximum_admitted_blank_separator_preserves_both_paragraphs():
+    source = 'A' + '\n' * (MAX_TEXT_CHARACTERS - 2) + 'B'
+    span = select_range(source, 'paragraph', cursor=1)
+    assert span == SpeechSelection(1, MAX_TEXT_CHARACTERS)
+    assert source[span.end - 1] == 'B'
