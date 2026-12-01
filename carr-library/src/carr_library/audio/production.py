@@ -732,6 +732,20 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
 
+def _dry_music_stem(core, music, output, *, ffmpeg, gain, cancelled):
+    """Export the generated bed without speech placement or ducking."""
+    from .clip_audio import mix_tracks
+    return mix_tracks(core, (), output, ffmpeg=ffmpeg, music=music,
+                      music_gain=gain, duck=False, cancelled=cancelled)
+
+
+def _music_stem_cache_identity(plan):
+    """Do not reuse completed exports made with mono voice placement."""
+    if plan.export_stems and any(scene.music is not None for scene in plan.scenes):
+        return {'music_stem_revision': 1}
+    return {}
+
+
 def _auxiliary_stem_labels(role_names):
     """Allocate stable non-dialogue labels once for the complete programme."""
     used = set(role_names)
@@ -845,6 +859,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if any(scene.clips for scene in plan.scenes):
         from .clip_audio import CLIP_MIX_REVISION
         run_settings['clip_revision'] = CLIP_MIX_REVISION
+    run_settings.update(_music_stem_cache_identity(plan))
     subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
     if subtitle_revision is not None:
         run_settings['subtitle_revision'] = subtitle_revision
@@ -1221,12 +1236,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             estimate=scene_frames * 4 + 80, dependencies=parts)
                         stems[name] = (stem, metadata)
                     if music_file:
-                        # Music stem is dry, without ducking, for independent remixing.
-                        stem, metadata = cached({'kind': 'music_stereo', 'raw_sha256': music_info['sha256'],
-                            'gain': scene.music.gain, 'rate': plan.sample_rate, 'processor': processor},
-                            lambda path: audio.process_voice(music_file, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
+                        # Reuse the positioned mixer on silence: preserve stereo,
+                        # gain and exact chapter frames, without ducking or speech pan.
+                        empty, empty_info = quiet(scene_frames)
+                        stem, metadata = cached({'kind': 'music_stereo_dry', 'raw_sha256': music_info['sha256'],
+                            'gain': scene.music.gain, 'rate': plan.sample_rate, 'processor': processor,
+                            'frames': scene_frames, 'music_stem_revision': 1},
+                            lambda path: _dry_music_stem(empty, music_file, path, ffmpeg=ffmpeg,
                                 gain=scene.music.gain, cancelled=cancelled), estimate=scene_frames * 4 + 80,
-                            dependencies=((music_file, music_info),))
+                            dependencies=((empty, empty_info), (music_file, music_info)))
                         stems[music_stem] = (stem, metadata)
                     if positioned:
                         from .clip_audio import mix_tracks, CLIP_MIX_REVISION
