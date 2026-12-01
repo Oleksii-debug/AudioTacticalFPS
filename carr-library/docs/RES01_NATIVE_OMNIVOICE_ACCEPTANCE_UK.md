@@ -20,7 +20,7 @@ python .\scripts\res01_omnivoice_acceptance.py --help
 python .\scripts\res01_omnivoice_acceptance.py --toolkit "D:\KX-47" --reference "D:\Private\reference.wav" --transcript "D:\Private\reference.txt" --ffmpeg "D:\Tools\ffmpeg.exe" --output "D:\Private\res01-preflight" --reference-language uk --languages ja pl --device Vulkan0 --authorized --personal-noncommercial --reference-is-monolingual --preflight-only
 ```
 
-Перша фактична проба перевіряє всі закріплені байти комплекту й допуск WAV. Вона не запускає інференс і створює тільки preflight.json зі статусом PREFLIGHT_PASS. Запитаний пристрій не є доказом фактично використаного GPU.
+Перша фактична проба перевіряє всі закріплені байти комплекту й допуск WAV. Вона не запускає інференс і створює єдину квитанцію preflight.json зі статусом PREFLIGHT_PASS. Запитаний пристрій не є доказом фактично використаного GPU.
 
 Для повної проби використайте іншу нову папку та приберіть --preflight-only:
 
@@ -28,7 +28,7 @@ python .\scripts\res01_omnivoice_acceptance.py --toolkit "D:\KX-47" --reference 
 python .\scripts\res01_omnivoice_acceptance.py --toolkit "D:\KX-47" --reference "D:\Private\reference.wav" --transcript "D:\Private\reference.txt" --ffmpeg "D:\Tools\ffmpeg.exe" --output "D:\Private\res01-render" --reference-language uk --languages ja pl --device Vulkan0 --authorized --personal-noncommercial --reference-is-monolingual
 ```
 
-Підтримувані контрольні пари цього скрипту: різні мови з ja, pl, uk, en. Це не обмежує 646 історично заявлених ідентифікаторів самого рушія. Для додаткової довгої репліки використайте --extended і ще одну нову папку. Це тест сегментації, не доказ професійної стабільності багатогодинної постановки.
+Підтримувані контрольні пари цього скрипту: різні мови з ja, pl, uk, en. Це не обмежує 646 історично заявлених ідентифікаторів самого рушія. Для додаткової довгої репліки використайте --extended і ще одну нову папку. Директива мови повторюється перед довгою реплікою, оскільки її область дії — одна репліка. Порівнюється точна послідовність фрагментів штатного сегментатора. Це тест сегментації, не доказ професійної стабільності багатогодинної постановки.
 
 ## Що перевіряється
 
@@ -51,4 +51,4 @@ python .\scripts\res01_omnivoice_acceptance.py --toolkit "D:\KX-47" --reference 
 python -m pytest -q tests/audio/test_res01_omnivoice_acceptance_probe.py
 ```
 
-313 параметризованих перевірок сценарію на синтетичних файлах і контрольованому реєстрі. Вони не запускають нейромережу. Повний реальний маршрут потребує встановленого Windows-комплекту і дозволеного WAV.
+361 перевірка сценарію: 313 на синтетичних файлах і контрольованому реєстрі, 48 — на штатному парсері та сегментаторі. У хмарному середовищі останні виконано на точних функціях вихідного коду з контрольованими моделями даних, а не повному checkout. Вони не запускають нейромережу. Повний реальний маршрут потребує встановленого Windows-комплекту і дозволеного WAV.
