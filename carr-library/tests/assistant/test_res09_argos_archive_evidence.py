@@ -159,3 +159,13 @@ def test_archive_inspection_read_only(tmp_path):
     inspect_archive(path, 'en-uk')
     assert path.read_bytes() == original
     assert set(tmp_path.iterdir()) == names
+
+
+@pytest.mark.parametrize('path', [r'\\server\share\model.argosmodel', '//server/share/model.argosmodel'])
+def test_explicit_network_path_rejected_before_access(path, monkeypatch):
+    def forbidden(*args):
+        pytest.fail('Network path must be rejected before filesystem access.')
+    monkeypatch.setattr(Path, 'is_file', forbidden)
+    monkeypatch.setattr(Path, 'is_symlink', forbidden)
+    with pytest.raises(ValueError, match='UNC/network'):
+        inspect_archive(path, 'en-uk')
