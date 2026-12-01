@@ -1395,10 +1395,7 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
         if actual != entry:
             raise RestoreError('sidecar size or digest mismatch')
     snapshot = stage / DATABASE
-    if manifest['version'] == 6:
-        _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
-    else:
-        _copy_database(source / DATABASE, snapshot, manifest)
+    _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
     with closing(Storage(snapshot, schema_version=manifest['schema_version'])) as storage:
         storage.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
         try:
@@ -1524,6 +1521,10 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
                 file_jobs.publish_noreplace(stage / name, destination / name, cancelled=cancelled)
         _sync_directory(destination / ORIGINALS)
         _sync_directory(destination)
+    # Keep the incomplete marker until the final cancellation boundary.
+    # A stop after commit (marker removal) cannot undo the published root.
+    if cancelled():
+        raise InterruptedError('Library restore cancelled before completion.')
     # Every published file now belongs to the restored namespace.
     (destination / INCOMPLETE).unlink()
     _sync_directory(destination)
