@@ -20,6 +20,7 @@ from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
+from .production_markers import playback_markers, retained_markers_match
 
 
 # Version 1 could seal a step before detecting a changed external input.
@@ -749,7 +750,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
         previous = _verified_output(output_dir, run_key, cancelled)
-        if previous:
+        if previous and retained_markers_match(output_dir, plan, previous, cancelled):
             source_guard()
             check_cancelled(cancelled)
             # The run key above was recomputed from this exact typed plan,
@@ -768,7 +769,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+        check_cancelled(cancelled)
         quarantine = checked_directory(root / 'quarantine', create=True)
+        check_cancelled(cancelled)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
     atomic_json(root / ('plan-' + run_key + '.json'), plan.to_dict())
@@ -1243,14 +1246,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:
-                boundaries = {row['id']: (row['start_frame'], row['end_frame']) for row in chapters}
-                playback_markers = []
-                for marker in plan.markers:
-                    start, end = boundaries[marker.scene_id]
-                    frame = start + round(marker.position * plan.sample_rate)
-                    if frame < end:
-                        playback_markers.append({'frame': frame, 'label': marker.label})
-                result['playback_markers'] = playback_markers
+                result['playback_markers'] = playback_markers(plan, chapters, position, cancelled)
             atomic_json(staged_output / 'complete.json', result)
             wait_for_production()
             check_cancelled(cancelled)
