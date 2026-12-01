@@ -1216,6 +1216,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     if set(before) != {entry['filename'] for entry in metadata['files']}:
         raise ValueError('Pending import backup has missing or unlisted files.')
     verified = stage / '.pending-import-restore'
+    _check(cancelled)
     verified.mkdir(mode=0o700)
     for entry in metadata['files']:
         _copy(source / entry['filename'], verified / entry['filename'], entry, cancelled)
@@ -1235,6 +1236,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
         request.pop('attempt', None)
         request.pop('publication_candidate', None)
         request.pop('publication_watermark', None)
+        _check(cancelled)
         _write(stage / 'import-requests' / (request_id + '.json'),
                (canonical(request) + '\n').encode('utf-8'))
     for batch_id, batch in batches.items():
@@ -1246,6 +1248,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
             batch['scan']['resumable'] = False
         rebased = {}
         for row in batch['rows']:
+            _check(cancelled)
             if row['manifest'] is None:
                 continue
             binding = bindings['import-batches/' + batch_id + '.json', row['row_id']]
@@ -1253,14 +1256,17 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
             rebased[row['source']] = replacement
             row['source'] = replacement
         for row in batch['rows']:
+            _check(cancelled)
             if row['duplicate_of'] in rebased:
                 row['duplicate_of'] = rebased[row['duplicate_of']]
+        _check(cancelled)
         _write(stage / 'import-batches' / (batch_id + '.json'),
                (canonical(batch) + '\n').encode('utf-8'))
     by_name = {entry['filename']: entry for entry in metadata['files']}
     for name in sorted(before):
         if name == 'imports.sqlite' or name.startswith('import-requests/reviews/'):
             _copy(verified / name, stage / name, by_name[name], cancelled)
+    _check(cancelled)
     (stage / 'originals').mkdir(mode=0o700, exist_ok=True)
     added = []
     for asset in metadata['assets']:
@@ -1273,8 +1279,11 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
         else:
             _copy(verified / 'originals' / asset['filename'], target, asset, cancelled)
             added.append(dict(asset))
+    _check(cancelled)
     import shutil
     shutil.rmtree(verified)
+    _check(cancelled)
     sync_directory(stage)
+    _check(cancelled)
     return {'assets': added, 'paths': [name for name in ('imports.sqlite', 'import-requests', 'import-batches')
                                       if (stage / name).exists()]}
