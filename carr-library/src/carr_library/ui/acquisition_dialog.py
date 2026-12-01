@@ -346,11 +346,12 @@ class AcquisitionDialog(wx.Dialog):
         self._request += 1
         request, generation = self._request, self._generation
         self.pending, self._network_job = True, network
+        settled = False
         self._enabled()
         self._message(title + '…')
 
         def cancelled():
-            return (self._closed or self.frame.cancel_event.is_set() or not self._same_host()
+            return (settled or self._closed or self.frame.cancel_event.is_set() or not self._same_host()
                     or request != self._request or generation != self._generation
                     or (network and not self._online_allowed))
 
@@ -363,11 +364,13 @@ class AcquisitionDialog(wx.Dialog):
             return value
 
         def finish(result=None, error=None):
-            if self._closed or request != self._request:
+            nonlocal settled
+            if settled or self._closed or request != self._request:
                 return
-            self.pending = self._network_job = False
             if error is None and not mutation and cancelled():
                 error = InterruptedError('Operation cancelled; the result was not displayed.')
+            settled = True
+            self.pending = self._network_job = False
             if mutation and error is None:
                 self.changed = True
             if not self._same_host() or generation != self._generation:
@@ -388,9 +391,11 @@ class AcquisitionDialog(wx.Dialog):
         try:
             self.frame.run_job(title, work, lambda value: finish(result=value),
                                lambda error: finish(error=error))
-            if self.pending and not self.frame.working:
+            if not settled and self.pending and not self.frame.working:
                 finish(error=RuntimeError('The operation could not be started. Try again.'))
         except Exception as exc:
+            if settled:
+                return True
             finish(error=exc)
             return False
         return True
@@ -416,22 +421,37 @@ class AcquisitionDialog(wx.Dialog):
             return False
         self._clear_preview()
 
+        generation = self._generation
+
         def show(preview):
-            if preview.workspace != self.workspace:
-                raise ValueError('The lookup returned a preview for another library.')
-            rendered = metadata_text(preview)
-            _set_complete(self.metadata_preview, rendered)
-            self.preview = preview
-            self.sources.Set([f'{index}. {source.provider} — {source.format.upper()} — {source.host}'
-                              for index, source in enumerate(preview.sources, 1)])
-            if preview.sources:
-                self.sources.SetSelection(0)
-                self.on_source_changed()
-            else:
-                self.source_preview.SetValue('No source locations were reported by the selected providers.')
-            self.tabs.SetSelection(0)
-            self.status.SetValue('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.')
-            self.metadata_preview.SetFocus()
+            try:
+                if preview.workspace != self.workspace:
+                    raise ValueError('The lookup returned a preview for another library.')
+                rendered = metadata_text(preview)
+                _set_complete(self.metadata_preview, rendered)
+                self.sources.Set([f'{index}. {source.provider} — {source.format.upper()} — {source.host}'
+                                  for index, source in enumerate(preview.sources, 1)])
+                self.preview = preview
+                if preview.sources:
+                    self.sources.SetSelection(0)
+                    self.on_source_changed()
+                else:
+                    self.source_preview.SetValue('No source locations were reported by the selected providers.')
+                self.tabs.SetSelection(0)
+                self.status.SetValue('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.')
+                self.metadata_preview.SetFocus()
+                if (self._closed or not self._same_host() or generation != self._generation
+                        or self.preview is not preview):
+                    raise ValueError('The DOI request changed during display. Look it up again.')
+            except Exception:
+                # No action may use a preview that was not fully presented.
+                self.preview = None
+                try:
+                    self._clear_preview()
+                except Exception:
+                    # Even a failing native control cannot restore the authority.
+                    pass
+                raise
 
         return self._start('Looking up DOI', lambda cancelled: self.library.lookup_doi(
             self.workspace, doi, online_allowed=True, providers=providers,
