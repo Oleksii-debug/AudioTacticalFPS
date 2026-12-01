@@ -119,7 +119,9 @@ def test_component_graph_protected_roundtrip(tmp_path, encrypted, state):
     media_backup.validate_state_tree(None,final); voice_profile_backup.validate_state_tree(None,final)
     j=final/media_backup.DIRECTORY/media_fixture.JOB
     assert [r['index'] for r in media_conversion.verified_results(j,definition)]==list(range(1,state[0]+1))
-    assert json.loads((j/'job.json').read_text())['completed']==state[1]
+    state_record = json.loads((j/'job.json').read_text(encoding='utf-8'))
+    assert state_record['completed'] == state[1]
+    assert state_record['message'] == 'Тест'
     assert not (j/'.work-abcdefgh').exists()
     voice=VoiceProfileStore(final)
     assert voice.snapshot()==source_voice.snapshot()
