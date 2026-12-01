@@ -969,12 +969,25 @@ def _audio_cue_lock(target):
         lock.release()
 
 
+def _reject_other_cue_family(target, *, sound):
+    """Do not strand or mislabel another generator's pending WAV companions."""
+    suffixes = ('.music.json', '.mid', '.music-work') if sound else ('.sfx.json',)
+    for suffix in suffixes:
+        marker = target.with_name(target.stem + suffix)
+        try:
+            marker.lstat()
+        except FileNotFoundError:
+            continue
+        raise FileExistsError(f'Another audio generator owns this stem: {marker}. Choose a new WAV name.')
+
+
 def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='procedural', ffmpeg,
                  gain=.18, sample_rate=48000, manifest=None, cancelled=lambda: False,
                  on_status=lambda message: None, max_output_bytes=16 * 1024**3, description='', direction=None):
     """Serialize writes to one cue while allowing independent cues to render."""
     target = _output(output)
     with _audio_cue_lock(target):
+        _reject_other_cue_family(target, sound=False)
         return _render_music(target, duration=duration, mood=mood, tempo=tempo, seed=seed,
                              engine=engine, ffmpeg=ffmpeg, gain=gain, sample_rate=sample_rate,
                              manifest=manifest, cancelled=cancelled, on_status=on_status,
@@ -1015,6 +1028,7 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
     """Serialize WAV-last sound cue publication with the music renderer."""
     target = _output(output)
     with _audio_cue_lock(target):
+        _reject_other_cue_family(target, sound=True)
         return _render_sound_cue_bound(target, cue=cue, duration=duration, seed=seed,
                                        ffmpeg=ffmpeg, cancelled=cancelled)
 
