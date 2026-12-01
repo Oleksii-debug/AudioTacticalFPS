@@ -313,6 +313,7 @@ class PCMPlayer:
         self._native = _backend_factory is None
         self._lock, self._commands = threading.Lock(), queue.Queue(maxsize=32)
         self._play_admission = threading.Lock()
+        self._stop_generation = 0
         self._wake, self._cancel = threading.Event(), threading.Event()
         self._thread, self._snapshot, self._closed = None, PlaybackStatus(), False
         self._cleanup_error = None
@@ -322,8 +323,10 @@ class PCMPlayer:
         with self._lock:
             return self._snapshot
 
-    def _update(self, **values):
+    def _update(self, *, _expected_generation=None, **values):
         with self._lock:
+            if _expected_generation is not None and _expected_generation != self._stop_generation:
+                return
             # A concurrent close can finish before a pending start notification.
             if ((self._closed and values.get("state") == "starting") or
                     (self._snapshot.state == "closed" and values.get("state") not in ("closed", "error", "unavailable"))):
@@ -339,15 +342,17 @@ class PCMPlayer:
     def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
         # The synchronous starting/stopped observer can request another play
         # before the new worker is assigned. Do not lose ownership of either.
-        if not self._play_admission.acquire(blocking=False):
-            raise PlaybackError("Another playback start is in progress.")
+        with self._lock:
+            if not self._play_admission.acquire(blocking=False):
+                raise PlaybackError("Another playback start is in progress.")
+            generation = self._stop_generation
         try:
             return self._play(path, start_seconds=start_seconds, end_seconds=end_seconds,
-                              device_id=device_id, start_paused=start_paused)
+                              device_id=device_id, start_paused=start_paused, generation=generation)
         finally:
             self._play_admission.release()
 
-    def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused):
+    def _play(self, path, *, start_seconds, end_seconds, device_id, start_paused, generation):
         if self._closed:
             if self._cleanup_error is not None:
                 raise PlaybackError("The audio device did not release playback. Restart the application before continuing: " + self._cleanup_error)
@@ -368,15 +373,20 @@ class PCMPlayer:
             change = stream_change_time(source)
             info = wav_info(selected)
         start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
-        self.stop()
+        # Stopping the previous worker is part of this Play, not a new
+        # user's Stop. A separate Stop during validation/cleanup invalidates
+        # the pending admission and must never be undone by clearing cancel.
+        self._stop(invalidate=False)
         with self._lock:
             if self._closed:
                 raise PlaybackError("The audio player is closed.")
+            if generation != self._stop_generation:
+                return
             self._range_end = end
             self._commands = queue.Queue(maxsize=32)
             self._cancel.clear()
             self._wake.clear()
-        self._update(state="starting", path=str(selected), position_frames=start,
+        self._update(_expected_generation=generation, state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
         # Stop/Close from the synchronous starting observer must not start a
@@ -384,7 +394,7 @@ class PCMPlayer:
         # Publish and start the thread atomically with respect to stop/close.
         # Never hold this lock while joining or invoking a status observer.
         with self._lock:
-            if self._cancel.is_set() or self._closed:
+            if self._cancel.is_set() or self._closed or generation != self._stop_generation:
                 return
             self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
                                             name="CARR native PCM playback", daemon=True)
@@ -428,9 +438,14 @@ class PCMPlayer:
         self._command("seek", self._frame(seconds, status.sample_rate, self._range_end))
 
     def stop(self, *, timeout=3):
+        self._stop(timeout=timeout, invalidate=True)
+
+    def _stop(self, *, timeout=3, invalidate):
         if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError("Use a positive playback cleanup timeout of at most 30 seconds.")
         with self._lock:
+            if invalidate:
+                self._stop_generation += 1
             self._cancel.set()
             self._wake.set()
             thread = self._thread
