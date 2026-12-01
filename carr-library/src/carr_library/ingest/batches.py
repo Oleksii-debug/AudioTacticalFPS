@@ -138,7 +138,8 @@ class ImportBatchStore:
                     or not _text(row['message'], 4000)
                     or (row['duplicate_of'] is not None and not _text(row['duplicate_of'], 32768))
                     or (row['result'] is not None and (not isinstance(row['result'], dict)
-                        or len(canonical(row['result']).encode('utf-8')) > 64_000))):
+                        or len(json.dumps(row['result'], ensure_ascii=False, allow_nan=False,
+                                          separators=(',', ':')).encode('utf-8')) > 64_000))):
                 raise ValueError('Invalid import batch row.')
             for key, identities in seen.items():
                 identity = row[key]
@@ -167,19 +168,16 @@ class ImportBatchStore:
         return record
 
     def _load(self, batch_id):
+        from ..audio.jobs import read_json
         path = self._path(batch_id)
         info = _regular(path)
         if info.st_size > MAX_BATCH:
             raise ValueError('Import batch journal exceeds its size limit.')
-        with path.open('rb') as stream:
-            opened = os.fstat(stream.fileno())
-            if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
-                raise ValueError('Import batch journal changed during read.')
-            raw = stream.read(MAX_BATCH + 1)
-        if len(raw) > MAX_BATCH:
-            raise ValueError('Import batch journal exceeds its size limit.')
         try:
-            record = json.loads(raw)
+            record = read_json(path, limit=MAX_BATCH)
+        except ValueError as exc:
+            raise ValueError('Invalid import batch journal.') from exc
+        try:
             return self._validate(record, batch_id)
         except (KeyError, TypeError, UnicodeError, RecursionError) as exc:
             raise ValueError('Invalid import batch journal.') from exc
@@ -505,7 +503,7 @@ class ImportBatchStore:
             row['state'] = 'queued' if included else 'excluded'
             if included:
                 row.update(duplicate_of=None, message='')
-            self._store(record)
+            self._store(record, paused=record['state'] == 'paused')
             return _copy(record)
 
     @staticmethod

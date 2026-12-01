@@ -600,6 +600,9 @@ def _chapter_metadata_revision(plan, *, cancelled=lambda: False):
         # Every historical chaptered MP3 may have an invalid ID3v2.4 table.
         # Re-encode the listening copy from the existing PCM chunk cache.
         return 2
+    if plan.output_format in ('ogg', 'opus'):
+        # Ogg chapter comments replace lossy/incorrect native chapter mapping.
+        return 3
     if _metadata_title(plan.title) != plan.title.replace('\r', ''):
         return 1
     for scene in plan.scenes:
@@ -627,6 +630,34 @@ def _validate_chaptered_export(plan):
     if plan.output_format == 'mp3' and len(plan.scenes) > 255:
         raise ValueError('Chaptered MP3 supports at most 255 chapters per file. '
                          'Choose M4B or WAV, or split the project into parts.')
+    # The native Vorbis-comment reader recognizes exactly three index digits.
+    if plan.output_format in ('ogg', 'opus') and len(plan.scenes) > 1000:
+        raise ValueError('Chaptered Ogg/Opus supports at most 1000 chapters per file. '
+                         'Choose M4B or WAV, or split the project into parts.')
+
+
+def _delivery_chapter_metadata(plan, chapters, sidecar, work, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
+    if plan.output_format not in ('ogg', 'opus'):
+        return sidecar
+    _validate_chaptered_export(plan)
+    # FFmpeg's native Opus chapter mapping can substitute the final end for
+    # the final start; the Vorbis muxer can omit chapters entirely. Feed only
+    # global chapter comments to the existing transcode adapter. The published
+    # sidecar and timeline still contain exact frame starts AND ends.
+    metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
+    for index, chapter in enumerate(chapters):
+        check_cancelled(cancelled)
+        if index >= 1000:
+            raise ValueError('Too many measured chapters for Ogg/Opus.')
+        key = f'CHAPTER{index:03d}'
+        metadata += [key + '=' + _timestamp(chapter['start_frame'], plan.sample_rate),
+                     key + 'NAME=' + _metadata_escape(chapter['title'])]
+    check_cancelled(cancelled)
+    path = Path(work) / 'delivery-chapters.ffmeta'
+    _write_text_new(path, '\n'.join(metadata) + '\n')
+    check_cancelled(cancelled)
+    return path
 
 
 def _write_text_new(path, value):
@@ -1441,8 +1472,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             output_name = 'master.wav'
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
+                delivery_metadata = _delivery_chapter_metadata(plan, chapters, staged_output / 'chapters.ffmeta',
+                                                               temp, cancelled=cancelled)
                 audio.transcode(master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
-                                metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled)
+                                metadata=delivery_metadata, cancelled=cancelled)
             files = [{'name': path.name, 'size': regular_file(path).st_size,
                       'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
             result = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
@@ -1458,6 +1491,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                           'Line timing is measured; word alignment is unavailable.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            if plan.output_format in ('ogg', 'opus'):
+                result['limitations'].append('Ogg chapter comments store rounded starts; the final end depends on the container/decoder. The WAV timeline retains exact frame boundaries.')
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:
