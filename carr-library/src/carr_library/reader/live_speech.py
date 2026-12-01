@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import unicodedata
 from uuid import uuid4
 
 from ..audio.engines import Voice, _request, speech_segment_limit
@@ -25,7 +26,7 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import detect_language, language_base
+from .language_routing import language_base, resolve_language
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -103,13 +104,29 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     if start == end:
         return None
     stop = min(end, start + maximum)
-    candidates = list(re.finditer(r'[.!?。！？]+(?=\s|$)|\n', text[start:stop]))
+    # Keep closing quotation marks with their sentence. CJK sentence marks
+    # do not require a following space, and retained source lines may use
+    # CR, NEL or Unicode line/paragraph separators instead of LF.
+    closers = r"[»”’\"')\]】」』）]*"
+    boundary = r'[.!?]+' + closers + r'(?=\s|$)|[。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
+    # Inspect one following character within the selected range so a period
+    # at the artificial size limit is not mistaken for a sentence end.
+    candidates = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
+                  if match.end() <= stop - start]
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
         spaces = list(re.finditer(r'\s+', text[start:stop]))
         if spaces and spaces[-1].start() > 0:
             stop = start + spaces[-1].start()
+    # An automatic split must not separate an explicit stress/combining
+    # mark from its preceding character. Do not extend an explicit range
+    # or exceed the engine's hard utterance budget.
+    if stop < end and unicodedata.category(text[stop]).startswith('M'):
+        while stop > start and unicodedata.category(text[stop]).startswith('M'):
+            stop -= 1
+        if stop == start:
+            raise ValueError('A combined character exceeds the bounded speech range.')
     while stop > start and text[stop - 1].isspace():
         stop -= 1
     return SpeechSelection(start, stop)
@@ -204,6 +221,8 @@ class SpeechPositionStore:
         row = self._read().get(_key(digest, location))
         expected = asdict(location) if location is not None else None
         if row is not None and row['text_sha256'] == digest and row['location'] == expected:
+            if row['characters'] != len(text):
+                raise ValueError('The saved live reading character count does not match its exact source.')
             return row
         return None
 
@@ -303,8 +322,8 @@ class SpeechSession:
             if self.current is not None or self._prepared_playback is not None:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
-            route = self._routed_utterance
-            boundary = self.selection.end if route is None else route[0]
+            routed = self._routed_utterance
+            boundary = self.selection.end if routed is None else routed[0]
             selected = next_utterance(self.text, self.cursor, boundary)
             if selected is None:
                 self.cursor = self.selection.end
@@ -313,10 +332,11 @@ class SpeechSession:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             value = self.text[selected.start:selected.end]
-            utterance_end = selected.end if route is None else route[0]
-            settings = self.settings if route is None else route[1]
-            if self.language_voices and route is None:
-                settings = self.language_voices.get(detect_language(value), self.settings)
+            utterance_end = selected.end if routed is None else routed[0]
+            settings = self.settings if routed is None else routed[1]
+            if self.language_voices and routed is None:
+                route = resolve_language(value, settings.language, self.language_voices)
+                settings = self.language_voices.get(route, settings)
             voices = self.registry.voices(cancelled=self._check)
             voice = next((voice for voice in voices if voice.id == settings.voice), None)
             settings.check_voice(voice)

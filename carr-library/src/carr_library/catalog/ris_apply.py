@@ -4,12 +4,11 @@ RIS identifiers are unverified bibliographic hints. They never establish a
 source, edition, page, quotation or attachment identity.
 """
 from dataclasses import dataclass
-import os
 from pathlib import Path
-import stat
 
 from .read_views import EditionView
 from .ris_preview import MAX_BYTES, RisHint, preview_ris
+from ..research.bibliography_file import read_local_metadata_file
 
 
 FIELDS = ('title', 'authors', 'language', 'edition', 'volume')
@@ -33,15 +32,9 @@ def _check(cancelled):
 def read_ris_file(path, *, cancelled=lambda: False):
     """Read at most the existing preview limit; never follow attachment hints."""
     _check(cancelled)
-    path = Path(path)
-    if not stat.S_ISREG(path.lstat().st_mode):
-        raise ValueError('Choose a regular local RIS file, not a link or device.')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NONBLOCK', 0)
-    flags |= getattr(os, 'O_NOFOLLOW', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as source:
-        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-            raise ValueError('Choose a regular local RIS file.')
-        data = source.read(MAX_BYTES + 1)
+    data = read_local_metadata_file(
+        path, max_bytes=MAX_BYTES, label='RIS',
+        size_message='RIS import files must be at most 4 MiB. Split this bibliography.')
     _check(cancelled)
     try:
         records = preview_ris(data)

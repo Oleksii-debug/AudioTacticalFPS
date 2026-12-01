@@ -9,52 +9,64 @@ from ..audio.runtime import resolve_ffmpeg
 from ..operations.admission import generation_request
 from ..progress import report_progress
 from .research_actions import NativeDialogs
+from .studio_labels import studio_text, studio_number
 
 
 ENGINES = ('procedural', 'fluidsynth', 'musicgen', 'ace-step')
 
 
-def _choose_music_direction(parent, dialogs):
+def _choose_music_direction(parent, dialogs, *, language='en'):
+    def text(message, **values):
+        return studio_text(language, message, **values)
+
     fields = (
-        ('genre', 'Genre (' + ', '.join(MUSIC_GENRES) + ')', 'cinematic', False),
-        ('instrumentation', 'Instrument (' + ', '.join(MUSIC_INSTRUMENTS) + ')', 'piano', False),
-        ('key', 'Key (' + ', '.join(MUSIC_KEYS) + ')', 'C', False),
-        ('mode', 'Mode (major or minor)', 'major', False),
-        ('meter', 'Meter (' + ', '.join(MUSIC_METERS) + ')', '4/4', False),
-        ('intensity', 'Musical intensity from 0 to 1', '0.5', False),
-        ('fade_in', 'Fade in, seconds', '0', False),
-        ('fade_out', 'Fade out, seconds', '0', False),
+        ('genre', text('Genre ({options})', options=', '.join(MUSIC_GENRES)), 'cinematic', False),
+        ('instrumentation', text('Instrument ({options})', options=', '.join(MUSIC_INSTRUMENTS)), 'piano', False),
+        ('key', text('Key ({options})', options=', '.join(MUSIC_KEYS)), 'C', False),
+        ('mode', text('Mode (major or minor)'), 'major', False),
+        ('meter', text('Meter ({options})', options=', '.join(MUSIC_METERS)), '4/4', False),
+        ('intensity', text('Musical intensity from 0 to 1'), '0.5', False),
+        ('fade_in', text('Fade in, seconds'), '0', False),
+        ('fade_out', text('Fade out, seconds'), '0', False),
     )
-    values = dialogs.fields(parent, 'Music composition directions', fields)
+    values = dialogs.fields(parent, text('Music composition directions'), fields)
     if values is None:
         return None
     return MusicDirection(
         genre=values['genre'].strip().lower(), instrumentation=values['instrumentation'].strip().lower(),
         key=values['key'].strip().capitalize(), mode=values['mode'].strip().lower(),
-        meter=values['meter'].strip(), intensity=float(values['intensity']),
-        fade_in=float(values['fade_in']), fade_out=float(values['fade_out']))
+        meter=values['meter'].strip(), intensity=studio_number(language, 'Intensity', values['intensity'], float),
+        fade_in=studio_number(language, 'Fade in', values['fade_in'], float),
+        fade_out=studio_number(language, 'Fade out', values['fade_out'], float))
 
 
 def show_generation(studio):
     if studio.busy or studio.closed:
         return
     wx, parent, dialogs = studio.wx, studio.dialog, NativeDialogs()
+    language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
+
+    def text(message, **values):
+        return studio_text(language, message, **values)
+
+    def choose(title, label, choices):
+        return dialogs.choose(parent, text(title), text(label), tuple(text(choice) for choice in choices))
 
     def choose_file(title, wildcard, style, default=''):
-        picker = wx.FileDialog(parent, title, wildcard=wildcard, style=style, defaultFile=default)
+        picker = wx.FileDialog(parent, text(title), wildcard=wildcard, style=style, defaultFile=default)
         try:
             return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
         finally:
             picker.Destroy()
 
     try:
-        mode = dialogs.choose(parent, 'Generate local audio', 'Choose what to generate.',
+        mode = choose('Generate local audio', 'Choose what to generate.',
                               ('Music', 'Procedural sound cue', 'Music with composition directions'))
         if mode is None:
             return
         sound = mode == 1
         if sound:
-            selection = dialogs.choose(parent, 'Procedural sound cue', 'Choose a cue.', SOUND_CUES)
+            selection = choose('Procedural sound cue', 'Choose a cue.', SOUND_CUES)
             if selection is None:
                 return
             title, name = 'Sound cue settings', SOUND_CUES[selection]
@@ -62,12 +74,12 @@ def show_generation(studio):
                       ('seed', 'Seed for reproducible generation', '0', False))
             engine, manifest_path = None, None
         else:
-            selection = dialogs.choose(parent, 'Local music engine', 'Choose an installed local engine.',
+            selection = choose('Local music engine', 'Choose an installed local engine.',
                 ('Procedural score and MIDI', 'FluidSynth and SoundFont', 'MusicGen', 'ACE-Step 1.5'))
             if selection is None:
                 return
             engine = ENGINES[selection]
-            selected_mood = dialogs.choose(parent, 'Music mood', 'Choose a mood.', MOODS)
+            selected_mood = choose('Music mood', 'Choose a mood.', MOODS)
             if selected_mood is None:
                 return
             title, name = 'Local music settings', 'music'
@@ -83,16 +95,19 @@ def show_generation(studio):
                     'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 if manifest_path is None:
                     return
-        values = dialogs.fields(parent, title, fields)
+        values = dialogs.fields(parent, text(title), tuple(
+            (key, text(label), value, multiline) for key, label, value, multiline in fields))
         if values is None:
             return
-        duration, seed = float(values['duration']), int(values['seed'])
+        duration = studio_number(language, 'Duration', values['duration'], float)
+        seed = studio_number(language, 'Seed', values['seed'], int)
         settings = {'cue': name, 'duration': duration, 'seed': seed} if sound else {
-            'duration': duration, 'seed': seed, 'tempo': float(values['tempo']), 'gain': float(values['gain']),
+            'duration': duration, 'seed': seed, 'tempo': studio_number(language, 'Tempo', values['tempo'], float),
+            'gain': studio_number(language, 'Source level', values['gain'], float),
             'mood': MOODS[selected_mood], 'engine': engine, 'description': values.get('description', '').strip(),
         }
         if mode == 2:
-            direction = _choose_music_direction(parent, dialogs)
+            direction = _choose_music_direction(parent, dialogs, language=language)
             if direction is None:
                 return
             settings['direction'] = direction
@@ -101,7 +116,7 @@ def show_generation(studio):
             return
         binary = resolve_ffmpeg(studio.controller.ffmpeg)
         if not binary:
-            raise ValueError('Choose an installed FFmpeg executable in Audio Studio Production.')
+            raise ValueError(text('Choose an installed FFmpeg executable in Audio Studio Production.'))
 
         def work():
             stopped = studio.cancelled.is_set
@@ -116,9 +131,10 @@ def show_generation(studio):
                                     on_status=lambda phase: report_progress(phase=phase), **settings)
 
         def finished(result):
-            studio._message('Generated locally.\n' + str(result['path']) + '\nRecipe: ' + str(result['manifest'])
-                + '\nOpen the WAV in Playback or add it to a chapter in Edit chapter clips.', focus=True)
+            studio._message(text('Generated locally.\n{path}\nRecipe: {manifest}\n'
+                'Open the WAV in Playback or add it to a chapter in Edit chapter clips.',
+                path=result['path'], manifest=result['manifest']), focus=True)
 
-        studio._run('Generating a local sound cue' if sound else 'Generating local music', work, finished)
+        studio._run(text('Generating a local sound cue' if sound else 'Generating local music'), work, finished)
     except Exception as exc:
         studio._error(exc)

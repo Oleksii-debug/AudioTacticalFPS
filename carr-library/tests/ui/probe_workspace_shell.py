@@ -12,14 +12,19 @@ class Control:
         self.items, self.pages = [], []
         self.selection, self.value = -1, ''
         self.destroyed = self.focused = self.hidden = False
+        self.name, self.label = '', kw.get('label', '')
     def SetSizer(self, x): pass
-    def SetName(self, x): pass
+    def SetName(self, x): self.name = x
+    def SetLabel(self, x): self.label = x
     def Bind(self, *args): pass
     def Layout(self): pass
     def Add(self, *args): pass
     def Detach(self, *args): pass
     def Clear(self): self.items, self.selection = [], -1
     def Append(self, x): self.items.append(x)
+    def GetCount(self): return len(self.items)
+    def GetString(self, index): return self.items[index]
+    def SetString(self, index, label): self.items[index] = label; self.selection = -1
     def SetSelection(self, x): self.selection = x
     def GetSelection(self): return self.selection
     def SetValue(self, x): self.value = x
@@ -29,6 +34,7 @@ class Control:
     def Destroy(self): self.destroyed = True
     def GetPageCount(self): return len(self.pages)
     def GetPage(self, index): return self.pages[index][0]
+    def SetPageText(self, index, label): self.pages[index] = (self.pages[index][0], label); return True
     def ChangeSelection(self, index): self.selection = index
     def AddPage(self, page, label):
         self.pages.append((page, label))
@@ -205,6 +211,123 @@ class Tests(unittest.TestCase):
         self.f.refresh_scopes()
         self.assertTrue(book.destroyed)
         self.assertEqual(self.f.scopes, [])
+
+    def switch(self, language):
+        self.f.ui_language = language
+        self.f.apply_workspace_language()
+
+    def test_locale_round_trip_preserves_identity_and_focus(self):
+        self.open(0)
+        book, note = self.f.book, self.f.evidence.note
+        pages = [page for page, _ in book.pages]
+        labels = self.f.choice.items[:]
+        note.SetValue('Незбережений draft')
+        book.ChangeSelection(3)
+        note.SetFocus()
+        with patch.object(self.f, 'list_scopes', side_effect=AssertionError('unexpected authorization refresh')), \
+                patch.object(self.f, 'bind_scope', side_effect=AssertionError('unexpected rebinding')):
+            self.switch('uk')
+            self.assertEqual(self.f.choice.name, 'Бібліотека й тема дослідження')
+            self.assertEqual(self.f.scope_caption.label, self.f.choice.name)
+            self.assertEqual(self.f.status.name, 'Стан операцій бібліотеки')
+            self.assertEqual(book.name, 'Розділи дослідницької бібліотеки')
+            self.assertEqual([label for _, label in book.pages], ['Пошук', 'Книжки й колекції', 'Теми й розділи', 'Джерельні свідчення й нотатки'])
+            self.assertEqual(self.f.status.value, 'Дослідницьку бібліотеку відкрито.')
+            self.assertEqual(self.f.choice.items, ['Same title (бібліотека a; тема t)', 'Same title (бібліотека b; тема t)', 'Library'])
+            self.assertEqual(self.f.choice.GetSelection(), 0)
+            self.assertEqual(self.f.active, ('a', 't'))
+            self.assertEqual(book.GetSelection(), 3)
+            self.assertTrue(note.focused)
+            self.assertEqual(note.GetValue(), 'Незбережений draft')
+            self.assertEqual([page for page, _ in book.pages], pages)
+            self.assertFalse(book.destroyed)
+            self.switch('en')
+            self.assertEqual([label for _, label in book.pages], ['Search', 'Books and Collections', 'Topics and Sections', 'Evidence and Notes'])
+            self.assertEqual(self.f.status.value, 'Research library opened.')
+            self.assertEqual(self.f.choice.items, labels)
+            self.assertEqual(self.f.choice.GetSelection(), 0)
+            self.assertEqual(note.GetValue(), 'Незбережений draft')
+
+    def test_new_library_only_pages_follow_language(self):
+        self.switch('uk')
+        self.open(2)
+        self.assertEqual(self.f.active, ('b', None))
+        self.assertEqual([label for _, label in self.f.book.pages], ['Пошук', 'Книжки й колекції', 'Теми й розділи'])
+        self.assertIsNone(self.f.evidence)
+        self.assertEqual(self.f.status.value, 'Дослідницьку бібліотеку відкрито.')
+
+    def test_unsaved_confirmation_and_cancel_focus_uk(self):
+        self.open(0)
+        self.f.evidence.note.SetValue('draft')
+        book, note = self.f.book, self.f.evidence.note
+        self.switch('uk')
+        book.ChangeSelection(0)
+        calls = []
+        M.wx.MessageBox = lambda *args: calls.append(args) or 0
+        self.open(1)
+        self.assertEqual(calls[0][:2], ('Відкинути незбережену дослідницьку нотатку?', 'Незбережена нотатка'))
+        self.assertIs(self.f.book, book)
+        self.assertEqual(book.GetSelection(), 3)
+        self.assertEqual(note.GetValue(), 'draft')
+        self.assertTrue(note.focused)
+
+    def test_external_status_and_extra_page_unchanged(self):
+        self.open(0)
+        book = self.f.book
+        extra = Control()
+        book.AddPage(extra, 'User-supplied label')
+        self.f.status.SetValue('External diagnostic: книга')
+        self.switch('uk')
+        self.switch('en')
+        self.assertEqual(self.f.status.value, 'External diagnostic: книга')
+        self.assertEqual(book.pages[-1], (extra, 'User-supplied label'))
+
+    def test_revocation_remains_fail_closed_in_uk(self):
+        self.open(0)
+        old = self.f.book
+        self.switch('uk')
+        self.scopes.pop(0)
+        self.f.refresh_scopes()
+        self.assertTrue(old.destroyed)
+        self.assertIsNone(self.f.active)
+        self.assertEqual(self.f._shell_pages, [])
+        self.assertEqual(self.f.status.value, 'Доступ змінився. Попереднє подання закрито; незбережені зміни не записано.')
+
+    def test_no_scope_and_authorization_failure_uk(self):
+        self.switch('uk')
+        self.scopes.clear()
+        self.f.refresh_scopes()
+        self.assertEqual(self.f.status.value, 'Немає доступних бібліотек.')
+        self.f.open_selected()
+        self.assertEqual(self.f.status.value, 'Спочатку виберіть бібліотеку або тему.')
+        with patch.object(self.f, 'list_scopes', side_effect=RuntimeError('denied')):
+            self.f.refresh_scopes()
+        self.assertEqual(self.f.status.value, 'Не вдалося перевірити доступ. Подання закрито; незбережені зміни не записано.')
+        self.assertEqual(self.f._shell_rows, ())
+        self.switch('en')
+        self.assertEqual(self.f.choice.items, [])
+
+    def test_uk_button_names_and_attribution_are_exact(self):
+        self.switch('uk')
+        self.assertEqual([b.label for b, _ in self.f._shell_buttons], ['Відкрити вибрану бібліотеку або тему', 'Оновити бібліотеки й теми'])
+        self.assertTrue(all(b.name == b.label for b, _ in self.f._shell_buttons))
+        self.assertTrue(self.f.citation_credit.name.endswith(M.ATTRIBUTION.replace('\n', ' ')))
+        self.switch('en')
+        self.assertEqual([b.label for b, _ in self.f._shell_buttons], ['Open selected scope', 'Refresh libraries and topics'])
+
+    def test_localized_scope_collision_preserves_selection_and_source_title(self):
+        self.scopes = [('a', None, 'Same'), ('a', 'none', 'Same'),
+                       ('a', 'other', 'Same (бібліотека a; тема none)')]
+        self.f.refresh_scopes()
+        self.f.choice.SetSelection(1)
+        self.switch('uk')
+        self.assertEqual(self.f.choice.GetSelection(), 1)
+        self.assertEqual(len(set(self.f.choice.items)), 3)
+        self.assertEqual(self.f.choice.items[0], 'Same (бібліотека a; лише бібліотека)')
+        self.assertEqual(self.f.choice.items[1], 'Same (бібліотека a; тема none)')
+        self.assertTrue(self.f.choice.items[2].startswith(self.scopes[2][2]))
+        self.f.open_selected()
+        self.assertEqual(self.f.active, ('a', 'none'))
 
 
 if __name__ == '__main__':

@@ -6,7 +6,6 @@ ordinary script text and uses the Studio draft's existing history and save CAS.
 from __future__ import annotations
 
 from dataclasses import replace
-import re
 import shlex
 from uuid import uuid4
 
@@ -15,11 +14,26 @@ from .models import Marker, MAX_MARKERS, digest
 from .production import parse_script
 
 
-_MARKER = re.compile(r'^\s*\[marker(?:\s|\])', re.MULTILINE)
-
-
 def has_markers(script):
-    return isinstance(script, str) and _MARKER.search(script) is not None
+    """Use the production parser's line boundaries and directive tokenization."""
+    if not isinstance(script, str):
+        return False
+    for raw in script.splitlines():
+        line = raw.strip()
+        if not line.startswith('['):
+            continue
+        body = line[1:-1] if line.endswith(']') else line[1:]
+        # Read only the directive name: a malformed later argument must not
+        # hide a marker from the full parser or from the scene-binding guard.
+        lexer = shlex.shlex(body, posix=True)
+        lexer.whitespace_split = True
+        lexer.commenters = ''
+        try:
+            if lexer.get_token() == 'marker':
+                return True
+        except ValueError:
+            continue
+    return False
 
 
 def marker_fingerprint(script, *, title, voice, language, input_kind, scope):
@@ -114,7 +128,8 @@ class MarkerEditor:
         self.lines, self.positions = _lines(script, cancelled=cancelled)
         if set(self.positions) != {marker.id for marker in self.plan.markers}:
             raise ValueError('The marker directives do not match the typed plan.')
-        self.newline = '\r\n' if '\r\n' in script else '\n'
+        self.newline = ('\r\n' if '\r\n' in script else
+                        next((ending for line in self.lines if (ending := _ending(line))), '\n'))
         check_cancelled(cancelled)
 
     def apply(self, request, *, cancelled=lambda: False):
@@ -146,6 +161,7 @@ class MarkerEditor:
         elif action == 'edit':
             marker = replace(old, position=request['position'], label=request['label'])
             if marker == old:
+                check_cancelled(cancelled)
                 return {'script': self.original, 'marker_id': old.id,
                         'fingerprint': self.fingerprint}
             lines = list(self.lines)
