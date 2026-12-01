@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
 from ._files import (TrustError, _identity, component, directory, file_info, locked,
-                     read_bytes, require_snapshot, snapshot_reader)
+                     read_bytes, require_snapshot, snapshot_reader, owned_stream)
 
 
 class UpdateCancelled(TrustError):
@@ -272,7 +272,7 @@ def _verify_download_bytes(path, release, cancelled, *, expected=None):
     flags = (os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
              | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
     fd = os.open(path, flags)
-    with os.fdopen(fd, 'rb') as stream:
+    with owned_stream(fd, 'rb') as stream:
         if _target_stamp(os.fstat(stream.fileno())) != before:
             raise TrustError('Update package changed while opening.')
         remaining = release.length
@@ -374,7 +374,7 @@ class LocalRepositoryClient:
                 flags = (os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
                          | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
                 fd = os.open(candidate, flags)
-                with os.fdopen(fd, 'r+b') as stream:
+                with owned_stream(fd, 'r+b') as stream:
                     if _target_stamp(os.fstat(stream.fileno())) != before:
                         raise TrustError('Update package changed while opening.')
                     info.verify_length_and_hashes(stream)
