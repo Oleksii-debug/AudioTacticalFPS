@@ -7,6 +7,7 @@ from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -47,8 +48,9 @@ def verify_inventory(result):
     return master
 
 
+@pytest.mark.parametrize('voice_mode', ['same', 'distinct'])
 @pytest.mark.parametrize('with_clip', [False, True])
-def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, with_clip):
+def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, with_clip, voice_mode):
     binary = shutil.which('ffmpeg')
     if not binary:
         pytest.skip('Requires installed local FFmpeg.')
@@ -57,9 +59,13 @@ def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, 
     if not voices:
         pytest.skip('Requires local FFmpeg with Flite.')
     voice = voices[0].id
+    second = next((row.id for row in voices if row.id != voice), None)
+    if voice_mode == 'distinct' and second is None:
+        pytest.skip('Requires two distinct installed Flite voices.')
+    other = second if voice_mode == 'distinct' else voice
     script = (f'[output format=wav sample_rate=24000 stems=true disk_budget_mb=256]\n'
               f'[role Alice voice={voice} language=en pan=left]\n'
-              f'[role Bob voice={voice} language=en pan=right]\n'
+              f'[role Bob voice={other} language=en pan=right]\n'
               '[music mood=calm tempo=90 gain=0.1 seed=7]\n'
               '[delivery profile=question]\nAlice: Is this the original?\n'
               '[pause 0.1]\nBob: An original answer.')
@@ -155,6 +161,19 @@ def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, 
     result = reopened.render()
     master = verify_inventory(result)
     assert result['source_sha256'] == edited_plan.source_sha256
+    assert result['engines']['Alice']['voice'] == voice
+    assert result['engines']['Bob']['voice'] == other
+    assert (result['engines']['Alice'] != result['engines']['Bob']) == (voice_mode == 'distinct')
+    labels = set(result['stem_labels'].values())
+    assert labels == {'Alice', 'Bob', 'Music (dry)'} | ({'Clip track: ambience'} if with_clip else set())
+    assert result['sample_rate'] == 24000 and result['frames'] > 12000
+    assert not result['measurements']['clipped']
+    timeline = json.loads((master.parent / 'timeline.json').read_text(encoding='utf-8'))
+    assert [row['role'] for row in timeline['lines']] == ['Alice', 'Bob']
+    assert timeline['lines'][0]['end_frame'] < timeline['lines'][1]['start_frame']
+    assert timeline['lines'][1]['text'] == 'An edited answer.'
+    for stem in result['stems']:
+        assert wav_info(stem).seconds == wav_info(master).seconds
     if not with_clip:
         # Both routes dispatch the same real renderer with exactly the same typed plan.
         direct = service.review(Plan(scope, (Step('audio.produce', {'script': edited_plan.to_dict()}),)))
@@ -171,3 +190,25 @@ def test_local_proposal_edit_save_reopen_and_real_render(tmp_path, monkeypatch, 
         verify_inventory(repeated)
     assert saved.read_bytes() == saved_bytes and original.read_bytes() == original_bytes
     assert source_asset.read_bytes() == asset_bytes and current_studio_result(service, captured, 0) == row
+    if os.environ.get('CARR_RES06_SYNTHETIC_EVIDENCE') == '1':
+        # Only the test's own synthetic speech, tone, score and verified
+        # derivatives are retained. Never copy a user library or profile.
+        folder = Path(__file__).resolve().parents[2] / 'res06-source-results' / 'audio' / (
+            voice_mode + ('-clip' if with_clip else '-no-clip'))
+        folder.mkdir(parents=True, exist_ok=False)
+        names = {'master.wav', 'subtitles.srt', *result['stem_names']}
+        receipts = []
+        for record in result['files']:
+            if record['name'] not in names:
+                continue
+            data = (master.parent / record['name']).read_bytes()
+            assert len(data) == record['size'] <= 16 * 1024**2
+            assert sha256(data).hexdigest() == record['sha256']
+            (folder / record['name']).write_bytes(data)
+            receipts.append(record)
+        (folder / 'receipt.json').write_text(json.dumps({
+            'fixture': 'synthetic-only', 'model': 'fixture-model',
+            'model_inference': False, 'voice_ids': [voice, other],
+            'sample_rate': result['sample_rate'], 'frames': result['frames'],
+            'run_key': result['run_key'], 'stem_labels': result['stem_labels'],
+            'files': receipts}, ensure_ascii=False, indent=2), encoding='utf-8')
