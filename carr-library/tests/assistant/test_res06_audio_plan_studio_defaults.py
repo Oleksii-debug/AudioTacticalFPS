@@ -42,7 +42,14 @@ def test_exact_inherited_defaults_reconstruct_script(tmp_path, language, line_en
     if language is not None:
         args['language'] = language
     original = copy.deepcopy(args)
-    result = run(production, args)
+    if language is None:
+        # Legacy/unreviewed execution must not infer a live catalogue language.
+        with pytest.raises(ValueError, match='explicit language before execution'):
+            run(production, args)
+        assert registry.calls == 0
+    frozen = production.review_audio_choices(args, max_bytes=BUDGET, render=False)
+    assert frozen['language'] == (language or 'uk')
+    result = run(production, frozen)
     assert registry.calls == (1 if language is None else 0)
     assert args == original and result['rendered'] is False
     expected = dict(voice='local:alice', language=language or 'uk')
@@ -56,7 +63,7 @@ def test_exact_inherited_defaults_reconstruct_script(tmp_path, language, line_en
     restored = replace(restored, output_format=reviewed.output_format,
         sample_rate=reviewed.sample_rate, export_stems=reviewed.export_stems,
         disk_budget_bytes=reviewed.disk_budget_bytes)
-    assert restored == reviewed == production.plan(args, max_bytes=BUDGET)
+    assert restored == reviewed == production.plan(frozen, max_bytes=BUDGET)
     wrong = parse_script(source, title=reviewed.title, voice=reviewed.roles[0].voice,
                          language=reviewed.roles[0].language)
     assert wrong.roles != reviewed.roles
