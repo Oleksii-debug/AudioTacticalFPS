@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from carr_library.audio import jobs as audio_jobs
 from carr_library.audio import media_backup as backup
 from carr_library.audio import media_conversion as conversion
 from carr_library.audio.media_types import output_name
@@ -65,7 +66,7 @@ def child(job, log):
 
 
 def calls(log):
-    return [int(line) for line in log.read_text().splitlines()]
+    return [int(line) for line in log.read_text(encoding='utf-8').splitlines()]
 
 
 def committed_hashes(job):
@@ -87,7 +88,7 @@ def test_process_crash_after_publication_resume_skips_committed(tmp_path, monkey
         pytest.fail('crash worker did not terminate')
     assert process.exitcode == 79
     assert calls(log) == [1, 2]
-    assert json.loads((job / 'job.json').read_text())['completed'] == 1
+    assert json.loads((job / 'job.json').read_text(encoding='utf-8'))['completed'] == 1
     assert len(conversion.verified_results(job, definition)) == 2
     admitted = committed_hashes(job)
     backup.validate_state_tree(None, source)
@@ -103,20 +104,20 @@ def test_enospc_after_publication_resume_skips_committed(tmp_path, monkeypatch):
     job, definition = fixture(source, committed=0, acknowledged=0, status='prepared')
     log = tmp_path / 'calls.log'
     monkeypatch.setattr(conversion.media_worker, 'convert_item', synthetic_worker(log))
-    original = conversion.publish_noreplace
-    def failed_sync(stage, target, **kwargs):
-        original(stage, target, **kwargs)
-        if target.name == '000001':
-            raise OSError(errno.ENOSPC, 'injected post-publication sync failure')
-    monkeypatch.setattr(conversion, 'publish_noreplace', failed_sync)
+    original = audio_jobs._sync_directory
+    def failed_sync(path):
+        if Path(path) == job / 'results' and (job / 'results' / '000001').exists():
+            raise OSError(errno.ENOSPC, 'injected post-publication directory sync failure')
+        original(path)
+    monkeypatch.setattr(audio_jobs, '_sync_directory', failed_sync)
     with pytest.raises(OSError) as exc:
         Harness(job).run(JOB)
     assert exc.value.errno == errno.ENOSPC
     assert calls(log) == [1]
-    assert json.loads((job / 'job.json').read_text())['completed'] == 0
+    assert json.loads((job / 'job.json').read_text(encoding='utf-8'))['completed'] == 0
     assert len(conversion.verified_results(job, definition)) == 1
     admitted = committed_hashes(job)
-    monkeypatch.setattr(conversion, 'publish_noreplace', original)
+    monkeypatch.setattr(audio_jobs, '_sync_directory', original)
     assert Harness(job).run(JOB)['completed'] == 3
     assert calls(log) == [1, 2, 3]
     assert all(committed_hashes(job)[key] == value for key, value in admitted.items())
@@ -140,7 +141,7 @@ def test_cancel_resume_ignores_old_run_control(tmp_path, monkeypatch):
     admitted = committed_hashes(job)
     # The fixture has a retained pause for a different run id. It remains data,
     # not permission to stop the new explicitly requested run.
-    assert json.loads((job / 'control.json').read_text())['action'] == 'pause'
+    assert json.loads((job / 'control.json').read_text(encoding='utf-8'))['action'] == 'pause'
     assert Harness(job).run(JOB)['completed'] == 3
     assert calls(log) == [1, 2, 3]
     assert all(committed_hashes(job)[key] == value for key, value in admitted.items())
