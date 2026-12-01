@@ -349,11 +349,16 @@ def verify_flac_extent(common, source, stream_index, extent, *, cancelled, budge
 
 
 def check_ogg_extent(stream, *, cancelled):
-    """Check physical Ogg pages and logical end markers without decoding.
+    """Check Ogg page bounds, CRC and logical end markers without decoding.
 
-    This is a structural completeness check, not a CRC or audio-quality
+    This is a structural integrity check, not an audio-quality
     guarantee. Support chained and multiplexed logical streams.
     """
+    from zlib import crc32
+
+    # Ogg uses the non-reflected 0x04c11db7 polynomial, initial zero and
+    # no final XOR. Reverse bits around the standard reflected CRC32.
+    reverse_bits = bytes(int(f'{value:08b}'[::-1], 2) for value in range(256))
     position = stream.tell()
     error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
     active = {}
@@ -382,7 +387,14 @@ def check_ogg_extent(stream, *, cancelled):
                 del active[serial]
             else:
                 active[serial] = (sequence + 1) & 0xffffffff
-            stream.seek(sum(lacing), os.SEEK_CUR)
+            payload = stream.read(sum(lacing))
+            if len(payload) != sum(lacing):
+                raise AudioError(error)
+            page = head[:22] + bytes(4) + head[26:] + lacing + payload
+            reflected = crc32(page.translate(reverse_bits), 0xffffffff) ^ 0xffffffff
+            actual = int.from_bytes(reflected.to_bytes(4, 'little').translate(reverse_bits), 'big')
+            if actual != int.from_bytes(head[22:26], 'little'):
+                raise AudioError(error + ' Ogg page CRC mismatch.')
             saw_page = True
         check(cancelled)
         if not saw_page or active:
