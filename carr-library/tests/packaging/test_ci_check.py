@@ -367,10 +367,14 @@ def test_parallel_barrier():
         self._assert_real_owned_suite_family(timed_out=False)
 
     def test_numeric_loopback_requires_the_explicit_fixture_path(self):
-        result = self.run_fixture('def test_ok(): assert True\n',
-                                  '--allow-loopback', 'test_sample.py')
-        self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to explicit synthetic local HTTP fixtures', result.stdout)
+        for path in ('test_sample.py', 'tests/assistant/test_local_assistant.py',
+                     'tests/assistant/test_res06_unknown_loopback.py',
+                     'tests/assistant/test_res06_project_cache_budget.py'):
+            with self.subTest(path=path):
+                result = self.run_fixture('def test_ok(): assert True\n',
+                                          '--allow-loopback', path, fixture_path=path)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('numeric loopback is limited to explicit synthetic local HTTP fixtures', result.stdout)
 
     def test_source_subprocess_imports_both_reviewed_package_roots(self):
         source = """import subprocess, sys
@@ -425,7 +429,18 @@ def test_local_only():
         with pytest.raises(OSError, match='disabled during offline verification'):
             denied()
 """
-        for path in ('tests/loopback/test_local_planning.py',
+        for path in ('tests/assistant/test_res06_durable_review_handoff.py',
+                     'tests/assistant/test_res06_local_budget_review_handoff.py',
+                     'tests/assistant/test_res06_local_wire_budget.py',
+                     'tests/assistant/test_res06_music_profile_admission.py',
+                     'tests/assistant/test_res06_proposal_authority.py',
+                     'tests/assistant/test_res06_real_loopback_review.py',
+                     'tests/assistant/test_res06_real_studio_production.py',
+                     'tests/assistant/test_res06_review_voice_loopback.py',
+                     'tests/assistant/test_res06_script_disk_budget.py',
+                     'tests/assistant/test_res09_gateway_loopback.py',
+                     'tests/assistant/test_res09_runtime_probe_wire.py',
+                     'tests/loopback/test_local_planning.py',
                      'tests/loopback/test_translation_local_adapter.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)

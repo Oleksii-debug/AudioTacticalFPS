@@ -20,10 +20,11 @@ BUDGET = 8 * 1024**2
 class Registry:
     def __init__(self):
         self.calls = 0
+        self.languages = ('uk', 'en')
 
     def voices(self, *, cancelled=lambda: False):
         self.calls += 1
-        return (SimpleNamespace(id='local:alice', languages=('uk', 'en')),)
+        return (SimpleNamespace(id='local:alice', languages=self.languages),)
 
 
 def run(production, arguments, *, cancelled=lambda: False, max_bytes=BUDGET):
@@ -42,7 +43,16 @@ def test_exact_inherited_defaults_reconstruct_script(tmp_path, language, line_en
     if language is not None:
         args['language'] = language
     original = copy.deepcopy(args)
-    result = run(production, args)
+    if language is None:
+        # A low-level execution call cannot bypass the review that freezes the
+        # implicit parser language. Reordering the catalogue after review must
+        # not change the stored defaults.
+        with pytest.raises(ValueError, match='explicit language'):
+            run(production, args)
+        assert registry.calls == 0
+    approved = production.review_audio_choices(args, max_bytes=BUDGET, render=False)
+    registry.languages = ('en', 'uk')
+    result = run(production, approved)
     assert registry.calls == (1 if language is None else 0)
     assert args == original and result['rendered'] is False
     expected = dict(voice='local:alice', language=language or 'uk')
@@ -56,7 +66,8 @@ def test_exact_inherited_defaults_reconstruct_script(tmp_path, language, line_en
     restored = replace(restored, output_format=reviewed.output_format,
         sample_rate=reviewed.sample_rate, export_stems=reviewed.export_stems,
         disk_budget_bytes=reviewed.disk_budget_bytes)
-    assert restored == reviewed == production.plan(args, max_bytes=BUDGET)
+    assert restored == reviewed == production.plan(approved, max_bytes=BUDGET)
+    assert registry.calls == (1 if language is None else 0)
     wrong = parse_script(source, title=reviewed.title, voice=reviewed.roles[0].voice,
                          language=reviewed.roles[0].language)
     assert wrong.roles != reviewed.roles
