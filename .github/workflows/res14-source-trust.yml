@@ -172,10 +172,16 @@ jobs:
             tests/e2e/test_res14_profile_admission.py \
             tests/e2e/test_res14_profile_publication.py \
             tests/e2e/test_res14_provider_composition.py \
-            tests/assistant/test_res06_local_wire_budget.py \
             tests/assistant/test_res06_local_envelope_budget.py \
-            tests/assistant/test_res06_local_budget_review_handoff.py \
             2>&1 | tee res14-source-results/provider-regression.txt
+      - name: Explicit numeric loopback fixtures for local planning only
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback --jobs 2 \
+            tests/assistant/test_res06_local_wire_budget.py \
+            tests/assistant/test_res06_local_budget_review_handoff.py \
+            2>&1 | tee res14-source-results/local-loopback-regression.txt
       - name: Native Linux kernel network-deny admission and offline recovery
         if: ${{ !cancelled() }}
         run: |
