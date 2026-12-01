@@ -1,0 +1,43 @@
+name: RES12 exact source qualification
+on:
+  push:
+    branches:
+      - resonance/res12-newline-source-ci-0c4f882
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0c4f882934f0bc8c4de2ded71385c44648897b4e
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install source test dependencies only
+        run: |
+          python -m pip install pytest filelock cryptography pillow pypdf python-docx beautifulsoup4 lxml
+      - name: Exact source and focused graph qualification
+        run: |
+          git rev-parse HEAD
+          python -m pytest -q tests/sync/test_res12_portable_pending_binding.py tests/storage/test_backup_reading_state.py tests/storage/test_res12_real_complete_graph.py --junitxml=res12-qualification.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-exact-${{ matrix.os }}
+          path: carr-library/res12-qualification.xml
