@@ -83,3 +83,70 @@ def test_valid_notice_and_hashes(fixture):
     assert result['source_sbom_sha256']==sha256(sbom.read_bytes()).hexdigest()
     assert result['components'][0]['notice_review_required'] is False
     assert result['redistribution_clearance']=='NOT_ESTABLISHED'
+
+
+def _wheel_bytes(tmp_path, *, expression='MIT', notice=b'notice', header=''):
+    path = tmp_path / 'replacement.zip'
+    with ZipFile(path, 'w') as archive:
+        archive.writestr(PREFIX+'METADATA', 'Metadata-Version: 2.4\nName: example-fixture\nVersion: 1.0\nLicense-Expression: '+expression+'\nLicense-File: LICENSE\n'+header+'\n')
+        archive.writestr(PREFIX+'licenses/LICENSE', notice)
+    return path.read_bytes()
+
+
+@pytest.mark.parametrize('expression,header', [('Apache-2.0',''),('GPL-3.0-only',''),('MIT','License: altered legacy\n'),('MIT','Classifier: License :: Other/Proprietary License\n')])
+def test_metadata_read_is_bound_to_admitted_wheel(fixture, tmp_path, monkeypatch, expression, header):
+    lock,sbom,wheels,wheel,repin=fixture
+    admitted = wheel.read_bytes()
+    replacement = _wheel_bytes(tmp_path,expression=expression,header=header)
+    parse = audit.bundle.wheel_metadata
+    def transient(path,*args,**kwargs):
+        wheel.write_bytes(replacement)
+        try: return parse(path,*args,**kwargs)
+        finally: wheel.write_bytes(admitted)
+    monkeypatch.setattr(audit.bundle,'wheel_metadata',transient)
+    row = audit.audit(lock,sbom,wheels)['components'][0]
+    assert row['license_expression']=='MIT'
+    assert row['legacy_license'] is None
+    assert row['license_classifiers']==[]
+    assert row['sha256']==sha256(admitted).hexdigest()
+
+
+@pytest.mark.parametrize('content',[b'changed notice',b'',b' ',b'longer synthetic document'])
+def test_notice_read_is_bound_to_admitted_wheel(fixture,tmp_path,monkeypatch,content):
+    lock,sbom,wheels,wheel,repin=fixture
+    admitted=wheel.read_bytes()
+    replacement=_wheel_bytes(tmp_path,notice=content)
+    read=audit._license_members
+    def transient(path,*args):
+        wheel.write_bytes(replacement)
+        try: return read(path,*args)
+        finally: wheel.write_bytes(admitted)
+    monkeypatch.setattr(audit,'_license_members',transient)
+    row=audit.audit(lock,sbom,wheels)['components'][0]
+    assert row['notice_review_required'] is False
+    assert row['license_members'][0]['sha256']==sha256(b'notice').hexdigest()
+    assert row['sha256']==sha256(admitted).hexdigest()
+
+
+@pytest.mark.parametrize('mutation',['change','remove','replace-link'])
+def test_earlier_wheel_is_rechecked_after_later_wheel(fixture,tmp_path,monkeypatch,mutation):
+    lock,sbom,wheels,wheel,repin=fixture
+    second=wheels/'second_fixture-1.0-py3-none-any.whl'
+    with ZipFile(second,'w') as archive:
+        archive.writestr('second_fixture-1.0.dist-info/METADATA','Metadata-Version: 2.4\nName: second-fixture\nVersion: 1.0\nLicense-File: LICENSE\n\n')
+        archive.writestr('second_fixture-1.0.dist-info/licenses/LICENSE',b'other notice')
+    digest=sha256(second.read_bytes()).hexdigest()
+    with lock.open('a') as stream: stream.write('second-fixture==1.0 --hash=sha256:'+digest+'\n')
+    bom=json.loads(sbom.read_text()); bom['components'].append(dict(name='second-fixture',version='1.0',hashes=[dict(alg='SHA-256',content=digest)])); sbom.write_text(json.dumps(bom))
+    read=audit._license_members
+    def mutate(path,*args):
+        result=read(path,*args)
+        if path.name==second.name:
+            if mutation=='change': wheel.write_bytes(b'changed')
+            elif mutation=='remove': wheel.unlink()
+            else:
+                saved=tmp_path/'saved.whl'; wheel.rename(saved); wheel.symlink_to(saved)
+        return result
+    monkeypatch.setattr(audit,'_license_members',mutate)
+    with pytest.raises((ValueError,FileNotFoundError),match='changed during the evidence audit|expected a regular file|No such file'):
+        audit.audit(lock,sbom,wheels)
