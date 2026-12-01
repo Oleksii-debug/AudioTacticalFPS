@@ -87,6 +87,11 @@ jobs:
           "$ffmpeg_path" -version | tee res04-source-results/ffmpeg.txt
           "$ffprobe_path" -version | tee res04-source-results/ffprobe.txt
           sha256sum "$ffmpeg_path" "$ffprobe_path" | tee res04-source-results/native-sha256.txt
+      - name: Portable export titles and uncertain cache receipt contract
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_book_export_unicode.py tests/audio/test_res03_book_names.py tests/audio/test_chunk_cache_budget.py 2>&1 | tee res04-source-results/export-title-cache-contract.txt
       - name: Strict Stop and project recovery regression
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
