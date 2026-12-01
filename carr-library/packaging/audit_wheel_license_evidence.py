@@ -34,32 +34,6 @@ def _safe_notice_path(name):
                for part in name.split("/"))
 
 
-def _notice_path_key(name):
-    # Conservative Windows collision key, not a claim about every NTFS locale.
-    return tuple(part.rstrip(" .").casefold()
-                 for part in name.replace("\\", "/").rstrip("/").split("/"))
-
-
-def _reject_notice_aliases(archive, names):
-    """Reject aliases and file/directory conflicts involving a selected notice."""
-    keys = {_notice_path_key(name) for name in names}
-    if len(keys) != len(names):
-        raise ValueError("ambiguous license archive member")
-    seen = set()
-    for info in archive.infolist():
-        key = _notice_path_key(info.filename)
-        if key in keys:
-            if key in seen or info.is_dir():
-                raise ValueError("ambiguous license archive member")
-            seen.add(key)
-        if any(key[:length] in keys for length in range(1, len(key))):
-            raise ValueError("ambiguous license archive member")
-        # A regular archive member may not be a parent directory of a notice.
-        if not info.is_dir() and any(len(notice) > len(key) and notice[:len(key)] == key
-                                     for notice in keys):
-            raise ValueError("ambiguous license archive member")
-
-
 def _bounded_bytes(path, maximum):
     with bundle.regular(path).open("rb") as stream:
         raw = stream.read(maximum + 1)
@@ -149,7 +123,7 @@ def _license_members(path, metadata):
                 by_name[candidate] = archive.getinfo(candidate)
         if len(by_name) > MAX_LICENSE_FILES:
             raise ValueError("license inventory exceeds file-count budget")
-        _reject_notice_aliases(archive, by_name)
+        bundle.reject_archive_aliases(archive, by_name, label="license")
         total = 0
         evidence = []
         for name, info in sorted(by_name.items()):
