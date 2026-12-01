@@ -1,0 +1,128 @@
+"""Exercise the complete receipt module against real filesystem changes."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+from carr_library.assistant import backup_receipt as receipt
+
+
+def fixture(root):
+    root.mkdir()
+    payload = root / 'a-дані.txt'
+    payload.write_bytes(b'123456789')
+    manifest = root / 'manifest.json'
+    manifest.write_bytes(b'{"synthetic":true}')
+    return payload, hashlib.sha256(manifest.read_bytes()).hexdigest()
+
+
+@pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='POSIX FIFO test')
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+def test_fifo_substitution_does_not_block(tmp_path, phase):
+    # Isolate real blocking open in a child so a regression cannot hang pytest.
+    script = r'''
+import hashlib, os, sys
+from pathlib import Path
+from carr_library.assistant import backup_receipt as r
+root = Path(sys.argv[1]); target = root / 'a-дані.txt'; phase = int(sys.argv[2])
+actual = r.os.open; visits = 0
+
+def hooked(path, flags, *args, **kwargs):
+    global visits
+    if Path(path) == target:
+        visits += 1
+        if visits == phase:
+            target.unlink(); os.mkfifo(target)
+    return actual(path, flags, *args, **kwargs)
+r.os.open = hooked
+try:
+    r.capture_backup_receipt(root, hashlib.sha256((root/'manifest.json').read_bytes()).hexdigest(), max_bytes=1024, max_files=4)
+except (ValueError, OSError):
+    assert visits == phase
+    print('rejected', phase)
+else:
+    raise AssertionError('Substituted object accepted')
+'''
+    root = tmp_path / 'backup'
+    fixture(root)
+    result = subprocess.run([sys.executable, '-c', script, str(root), str(phase)],
+                            capture_output=True, text=True, timeout=2)
+    assert result.returncode == 0, result.stderr
+    assert f'rejected {phase}' in result.stdout
+
+
+@pytest.mark.parametrize('phase', [1, 2, 3, 4])
+@pytest.mark.parametrize('kind', ['regular', 'symlink'])
+def test_replacement_at_each_handle_rejected(tmp_path, monkeypatch, phase, kind):
+    root = tmp_path / 'backup'; target, checksum = fixture(root)
+    replacement = tmp_path / 'replacement'; replacement.write_bytes(target.read_bytes())
+    actual = receipt.os.open; visits = 0
+    def hooked(path, flags, *args, **kwargs):
+        nonlocal visits
+        if Path(path) == target:
+            visits += 1
+            if visits == phase:
+                if kind == 'regular':
+                    os.replace(replacement, target)
+                else:
+                    target.unlink()
+                    try:
+                        target.symlink_to(replacement)
+                    except OSError:
+                        pytest.skip('symlink creation unavailable')
+        return actual(path, flags, *args, **kwargs)
+    monkeypatch.setattr(receipt.os, 'open', hooked)
+    with pytest.raises((ValueError, OSError)):
+        receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
+    assert visits == phase
+
+
+def test_small_file_reads_are_bounded_by_admitted_size(tmp_path, monkeypatch):
+    root = tmp_path / 'backup'; target, checksum = fixture(root)
+    actual = receipt.os.fdopen; reads = []
+    target_inode = target.stat().st_ino
+    class RecordingStream:
+        def __init__(self, stream): self.stream = stream
+        def __enter__(self): return self
+        def __exit__(self, *args): return self.stream.__exit__(*args)
+        def __getattr__(self, name): return getattr(self.stream, name)
+        def read(self, size):
+            reads.append(size)
+            return self.stream.read(size)
+    def hooked(fd, *args, **kwargs):
+        stream = actual(fd, *args, **kwargs)
+        return RecordingStream(stream) if os.fstat(fd).st_ino == target_inode else stream
+    monkeypatch.setattr(receipt.os, 'fdopen', hooked)
+    result = receipt.capture_backup_receipt(root, checksum, max_bytes=1024, max_files=4)
+    assert result.files == 2
+    assert reads == [10, 1, 10, 1, 9, 1]
+
+
+def test_real_roundtrip_sqlite_and_unicode(tmp_path):
+    import sqlite3
+    root = tmp_path / 'backup'; target, checksum = fixture(root)
+    with sqlite3.connect(root / 'library.sqlite') as db:
+        db.execute('create table source(id integer primary key, text text)')
+        db.execute('insert into source(text) values (?)', ('Українська',))
+    budget = dict(max_bytes=100000, max_files=8)
+    result = receipt.capture_backup_receipt(root, checksum, **budget)
+    assert result.files == 3
+    assert receipt.verify_backup_receipt(root, result.to_dict(), **budget) == result
+    with sqlite3.connect(root / 'library.sqlite') as db:
+        db.execute('update source set text=?', ('Змінений текст',))
+    with pytest.raises(ValueError, match='completed backup changed'):
+        receipt.verify_backup_receipt(root, result, **budget)
+
+
+@pytest.mark.parametrize('limit', ['bytes', 'files', 'cancel'])
+def test_budget_and_cancellation_preserve_source(tmp_path, limit):
+    root = tmp_path / 'backup'; target, checksum = fixture(root)
+    kw = dict(max_bytes=1024, max_files=4)
+    if limit == 'bytes': kw['max_bytes'] = 1
+    elif limit == 'files': kw['max_files'] = 1
+    else: kw['cancelled'] = lambda: True
+    with pytest.raises(InterruptedError if limit == 'cancel' else ValueError):
+        receipt.capture_backup_receipt(root, checksum, **kw)
+    assert target.read_bytes() == b'123456789'
