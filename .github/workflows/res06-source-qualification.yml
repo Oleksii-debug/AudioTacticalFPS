@@ -1,0 +1,94 @@
+name: RES-06 source-only qualification
+on:
+  push:
+    branches: [resonance/res06-render-stop-qualification-fce27b1]
+permissions:
+  contents: read
+jobs:
+  studio-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      CARR_RES06_SYNTHETIC_EVIDENCE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 4
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Record source identity and provision only source test dependencies
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          git rev-parse HEAD | tee res06-source-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
+          test "$(git rev-parse HEAD^)" = fce27b190e7bc656c1cec8213f78d88d430b87d0
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          # No application build or install; import exact checkout via ci_check.py.
+          dependencies = project['dependencies'] + ['pytest==9.0.2'] + project['optional-dependencies']['sync']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *dependencies])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/packages.json
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg | tee res06-source-results/ffmpeg-path.txt
+          ffmpeg -version | tee res06-source-results/ffmpeg.txt
+          dpkg-query -W ffmpeg libflite1 > res06-source-results/ffmpeg-packages.txt || true
+          ffmpeg -hide_banner -filters > res06-source-results/filters.txt 2>&1
+          grep -w flite res06-source-results/filters.txt
+      - name: Reproduce native renderer status regression on exact unchanged base
+        run: |
+          set -euo pipefail
+          baseline="$(mktemp -d)"
+          git worktree add --detach "$baseline" cd79a68cb738df8bef50d9c039be424cb25c9f7f
+          cp tests/assistant/test_res06_render_stop_contract.py "$baseline/carr-library/tests/assistant/"
+          export PYTHONPATH="$baseline/carr-library/src"
+          set +e
+          python -m pytest -q "$baseline/carr-library/tests/assistant/test_res06_render_stop_contract.py" -k native_render_cancelled --junitxml="$PWD/res06-source-results/baseline.xml" 2>&1 | tee res06-source-results/baseline.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          test "$rc" = 1
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          root = ET.parse('res06-source-results/baseline.xml')
+          failures = root.findall('.//testcase/failure')
+          assert len(failures) == 1 and not root.findall('.//testcase/error')
+          assert "failed" in failures[0].text and "paused" in failures[0].text
+          print("BASELINE: native RenderCancelled reproduced as failed rather than paused")
+          PY
+      - name: Require exact source real render stop and resume without skips
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_render_stop_contract.py 2>&1 | tee res06-source-results/render-stop.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-source-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: carr-library/res06-source-results/
+          if-no-files-found: error
+          retention-days: 7
