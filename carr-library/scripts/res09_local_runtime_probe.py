@@ -61,6 +61,7 @@ class CountedTransport:
         self.endpoint = origin(profile.endpoint)
         self.profile_fingerprint = profile.fingerprint
         self.transport, self.calls, self.posts = transport, [], []
+        self.discovery_responses, self.translation_responses = [], []
 
     def check_profile(self, profile):
         require(profile.local and profile.provider == 'libretranslate-local'
@@ -71,7 +72,9 @@ class CountedTransport:
         self.check_profile(profile)
         require(route == '/languages' and not headers, 'Unexpected discovery request.')
         self.calls.append('GET')
-        return self.transport.get(profile, route, headers, **options)
+        raw = self.transport.get(profile, route, headers, **options)
+        self.discovery_responses.append(discovery_evidence(raw))
+        return raw
 
     def post(self, profile, route, payload, headers, **options):
         self.check_profile(profile)
@@ -81,7 +84,66 @@ class CountedTransport:
                 'Unexpected local wire payload.')
         self.posts.append((digest(body['q'].encode()), body['source'], body['target']))
         self.calls.append('POST')
-        return self.transport.post(profile, route, payload, headers, **options)
+        raw = self.transport.post(profile, route, payload, headers, **options)
+        self.translation_responses.append(response_evidence(raw))
+        return raw
+
+
+def response_evidence(raw):
+    """Observe hashes without changing the gateway's response or error handling."""
+    try:
+        value = json.loads(raw.decode('utf-8'))
+        translated = value['translatedText']
+        text_hash = digest(translated.encode('utf-8')) if type(translated) is str else None
+    except (UnicodeError, ValueError, TypeError, KeyError, RecursionError):
+        text_hash = None
+    return digest(raw), text_hash
+
+
+def catalog_digest(rows):
+    return digest(json.dumps(list(rows), ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':'), allow_nan=False).encode('utf-8'))
+
+
+def discovery_evidence(raw):
+    """Independently normalize the observed wire catalog, retaining hashes only."""
+    try:
+        value = json.loads(raw.decode('utf-8'))
+        if type(value) is not list or any(type(row) is not dict or set(row) != {'code', 'name', 'targets'}
+                                           for row in value):
+            raise ValueError('Invalid discovery shape.')
+        catalog_hash = catalog_digest([{'language': row['code'], 'name': row['name'], 'targets': row['targets']}
+                                       for row in value])
+    except (UnicodeError, ValueError, TypeError, RecursionError):
+        catalog_hash = None
+    return digest(raw), catalog_hash
+
+
+def verify_wire_responses(job, mask, responses, source, target):
+    require((job['source_language'], job['target_language']) == (source, target),
+            'Persisted language pair differs from the requested direction.')
+    expected = [(row['response_sha256'], row['translation_sha256'])
+                for row, remote in zip(job['receipts'], mask) if remote]
+    require(len(mask) == len(job['receipts']) and len(responses) == len(expected)
+            and responses == expected and all(text_hash is not None for _, text_hash in responses),
+            'Accepted receipts do not match observed HTTP responses and translated text.')
+
+
+def verify_discovery(cache, catalog, responses, operations, approval, profile):
+    require(len(responses) == 1 and len(operations) == 1, 'Expected one observed discovery and ledger receipt.')
+    row = operations[0]
+    raw_hash, observed_catalog_hash = responses[0]
+    require(observed_catalog_hash is not None and observed_catalog_hash == catalog_digest(catalog),
+            'Returned language catalog differs from the observed HTTP response.')
+    require(cache['profile_id'] == profile.id and cache['profile_fingerprint'] == profile.fingerprint
+            and cache['endpoint'] == profile.endpoint and cache['model'] == profile.model
+            and tuple(cache['languages']) == tuple(catalog)
+            and cache['languages_sha256'] == observed_catalog_hash, 'Discovery cache differs from the selected profile or catalog.')
+    require(cache['operation_id'] == row['id'] == row['job'] == approval.job_id
+            and cache['request_hash'] == row['request_hash'] == approval.request_hashes[0]
+            and cache['response_sha256'] == row['output_sha256'] == raw_hash
+            and row['state'] == 'complete' and row['estimate_micros'] == 0,
+            'Discovery evidence does not match the observed zero-budget request.')
 
 
 def expect_rejected(action, snapshot, error, message):
@@ -251,8 +313,12 @@ def run(origin_url, model_label, output):
             return TranslationService(root, profiles=ProfileStore(root / 'api-connections.json', vault),
                 gateway=ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault, transport=transport))
         service = reopen()
-        catalog = service.refresh_languages(profile, approval=language_approval(profile))
+        discovery_approval = language_approval(profile)
+        catalog = service.refresh_languages(profile, approval=discovery_approval)
         require(transport.calls == ['GET'], 'Unexpected discovery transport traffic.')
+        discovery_cache = json.loads(service.jobs.cache_path(profile).read_text(encoding='utf-8'))
+        verify_discovery(discovery_cache, catalog, transport.discovery_responses,
+                         service.gateway.ledger.report(discovery_approval.job_id), discovery_approval, profile)
         for source, target in (('en', 'uk'), ('uk', 'en')):
             started = monotonic()
             workspace = source_app.create_workspace('Synthetic RES09 ' + source)
@@ -268,6 +334,7 @@ def run(origin_url, model_label, output):
             require('KEEP_LITERAL_42 &amp;' in literal, 'Synthetic fenced code was not captured as literal.')
             original = source_text(structure)
             baseline = transport.calls.count('POST')
+            response_baseline = len(transport.translation_responses)
             known = {row['language'] for row in catalog}
             missing = next(f'zz-{i:04d}' for i in range(1001) if f'zz-{i:04d}' not in known)
             expect_rejected(lambda: service.preview(profile, original, source, missing, structure=structure),
@@ -320,6 +387,7 @@ def run(origin_url, model_label, output):
             parts, mask = job_parts(job)
             posts = transport.posts[baseline:]
             verify_receipts(parts, mask, accepted, job, service.charge_report(identity)['operations'], posts)
+            verify_wire_responses(job, mask, transport.translation_responses[response_baseline:], source, target)
             folder = output / (source + '-' + target)
             service.export(identity, folder)
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
@@ -327,12 +395,15 @@ def run(origin_url, model_label, output):
             verify_export_details(folder, job, parts, section_parts)
             results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
+                                observed_response_sha256=[raw for raw, _ in transport.translation_responses[response_baseline:]],
                                 retained_sources=retained,
                                 negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
                                 files=files, elapsed_seconds=round(monotonic()-started, 3)))
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
     report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
                   directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,
+                  discovery_response_sha256=transport.discovery_responses[0][0],
+                  observed_catalog_sha256=transport.discovery_responses[0][1],
                   model_identity='NOT_ATTESTED', actual_model_inference='NOT_INDEPENDENTLY_ATTESTED',
                   server_egress='NOT_RUN', linguistic_quality='NOT_RUN', rights='REVIEW_REQUIRED', nvda='NOT_RUN')
     with (output / 'runtime-evidence.json').open('x', encoding='utf-8') as stream:
