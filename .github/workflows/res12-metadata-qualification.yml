@@ -1,0 +1,52 @@
+name: RES12 bounded metadata and recovery qualification
+on:
+  push:
+    branches: [resonance/res12-metadata-ci-b57e149]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        suite: [metadata, recovery, audio, ingest, assistant, protected]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b57e149bb4c54cd13a4095dcf073766435d386ce
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify source and install declared test dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = "b57e149bb4c54cd13a4095dcf073766435d386ce"
+          git rev-parse HEAD > tested-sha.txt
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['test']])"
+          python -m pip freeze > dependencies.txt
+      - name: Source qualification
+        run: |
+          export PYTHONPATH="$(python -c 'import os; from pathlib import Path; print(os.pathsep.join(map(str, (Path.cwd() / "src", Path.cwd()))))')"
+          case "${{ matrix.suite }}" in
+            metadata) python -m pytest -ra -q tests/audio/test_res12_snapshot_metadata_stop.py tests/audio/test_res12_restore_tree_integrity.py tests/audio/test_project_backup.py tests/audio/test_project_backup_publication.py tests/audio/test_input_asset_backup.py tests/audio/test_res12_snapshot_restore_route.py tests/audio/test_res12_snapshot_admission.py tests/audio/test_res12_audio_snapshot_reads.py tests/audio/test_audio_backup.py --junitxml=res12.xml ;;
+            recovery) python -m pytest -ra -q tests/storage/test_backup_reading_state.py tests/storage/test_res12_real_complete_graph.py tests/storage/test_res12_restore_root_claim.py tests/storage/test_pending_backup.py tests/storage/test_res12_pending_budget_cancel.py tests/ui/test_save_all.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_res12_save_generation.py --junitxml=res12.xml ;;
+            audio) python -m pytest -ra -q tests/audio/test_res12_chunk_admission.py tests/audio/test_res12_chunk_recovery.py tests/audio/test_res12_uncertain_receipt.py tests/audio/test_job_integrity.py tests/audio/test_audio_publication.py tests/audio/test_res12_media_recovery.py tests/audio/test_res12_publication_digest.py tests/operations/test_res12_publication_broker.py --junitxml=res12.xml ;;
+            ingest) python -m pytest -ra -q tests/ingest/test_worker_publication_boundary.py tests/ingest/test_canonical_publication_binding.py tests/ingest/test_res10_batch_journal_integrity.py tests/ingest/test_res10_checkpoint_canonical.py tests/ingest/test_retained_assets_recovery.py tests/storage/test_pending_backup_ocr.py tests/e2e/test_import_worker_publication.py --junitxml=res12.xml ;;
+            assistant) python -m pytest -ra -q tests/assistant/test_checkpoint_publication.py tests/assistant/test_res09_resume_admission.py tests/assistant/test_res09_resume_catalog.py tests/assistant/test_res12_translation_preflight.py tests/assistant/test_translation.py tests/storage/test_translation_structure_backup.py tests/storage/test_res12_transcription_admission.py tests/storage/test_res12_transcription_crash_links.py tests/storage/test_transcription_backup.py tests/assistant/test_transcription_tool.py --junitxml=res12.xml ;;
+            protected) python -m pytest -ra -q tests/sync/test_res12_portable_component_graph.py tests/sync/test_res12_portable_pending_binding.py tests/sync/test_res12_portable_archive.py tests/sync/test_res12_protected_archive.py tests/sync/test_res12_vault_native_recovery.py tests/sync/test_res12_crypto_ownership.py tests/operations/test_res12_lock_conflicts.py tests/operations/test_res12_policy_dashboard.py --junitxml=res12.xml ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-${{ matrix.os }}-${{ matrix.suite }}
+          path: |
+            carr-library/tested-sha.txt
+            carr-library/dependencies.txt
+            carr-library/res12.xml
