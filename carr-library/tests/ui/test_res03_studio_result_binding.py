@@ -172,3 +172,52 @@ def test_managed_save_rebind_settles_receipt_only_after_success(controller, monk
         assert c.output_dir == audio
         assert c.result is (receipt if same else None)
         assert json.loads(path.read_text(encoding='utf-8'))['output_dir'] == str(audio)
+
+
+# Cross-contract coverage: lifecycle invalidation must precede playback admission.
+@pytest.mark.parametrize('action', ['title', 'voice', 'language', 'input_kind',
+    'output_options', 'output_dir', 'ffmpeg', 'clear_output', 'same', 'invalid'])
+@pytest.mark.parametrize('format', ['wav', 'mp3'])
+@pytest.mark.parametrize('bad_metadata', [False, True])
+def test_lifecycle_and_master_navigation(controller, tmp_path, action, format, bad_metadata):
+    c = controller
+    old = c.output_dir / 'master.wav'
+    receipt = c.result
+    receipt['output'] = str(old.with_suffix('.' + format))
+    receipt['chapters'] = [{'start_frame': 0, 'title': 'Глава'}]
+    receipt['playback_markers'] = [{'frame': True if bad_metadata else 0, 'label': 'Реакція'}]
+    if action == 'clear_output':
+        c.draft = SimpleNamespace(difference_text=lambda: '')
+        studio.AudioStudioDialog._capture(dialog(c, ''))
+    elif action == 'invalid':
+        with pytest.raises(ValueError):
+            c.configure(title='Changed', input_kind='invalid')
+    else:
+        other = tmp_path / 'other'
+        other.mkdir()
+        executable = tmp_path / 'ffmpeg-other'
+        executable.write_bytes(b'placeholder')
+        values = {'title': 'New', 'voice': 'test:two', 'language': 'en',
+                  'input_kind': 'narration', 'output_options': {'output_format': 'mp3'},
+                  'output_dir': other, 'ffmpeg': executable}
+        if action == 'same':
+            c.configure(title=c.title, output_dir=c.output_dir, ffmpeg=c.ffmpeg)
+        else:
+            c.configure(**{action: values[action]})
+    calls, events = [], []
+    d = SimpleNamespace(controller=c, editing_dirty=False,
+        playback_device=SimpleNamespace(GetSelection=lambda: 0), playback_device_ids=[7],
+        playback=SimpleNamespace(play=lambda path, **kw: calls.append((path, kw))),
+        _last_playback_error='previous', _refresh_playback_choices=lambda: events.append('choices'),
+        refresh_playback=lambda: events.append('status'),
+        _message=lambda *a, **kw: events.append('message'), _error=events.append)
+    studio.AudioStudioDialog._play_after_progress(d)
+    if action in ('same', 'invalid') and not bad_metadata:
+        assert c.result is receipt
+        assert calls == [(old, {'device_id': 7, 'segment_frames': [(0, 'Глава — Marker: Реакція')]})]
+        assert events == ['choices', 'status', 'message']
+    else:
+        assert not calls and len(events) == 1 and isinstance(events[0], ValueError)
+        assert d._last_playback_error == 'previous'
+        assert c.result is (receipt if action in ('same', 'invalid') else None)
+    assert old.read_bytes() == b'previous material'
