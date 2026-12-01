@@ -763,10 +763,13 @@ class ChunkCache:
             # All components must still be the admitted snapshots. A WAV format
             # check or later companion hash can outlive an earlier byte check.
             for path, identity in identities.items():
+                check_cancelled(self.cancelled)
                 try:
                     current_identity = file_identity(regular_file(path))
                 except (OSError, ValueError) as exc:
+                    check_cancelled(self.cancelled)
                     raise RuntimeError('A cached audio component changed during verification; retry.') from exc
+                check_cancelled(self.cancelled)
                 if current_identity != identity:
                     raise RuntimeError('A cached audio component changed during verification; retry.')
             return audio, info
