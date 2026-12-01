@@ -318,3 +318,242 @@ def test_linked_ancestor_rejected_before_touching_child(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, 'lstat', no_child)
     with pytest.raises(ValueError, match='[Ll]ink|[Rr]eparse'):
         inspect_archive(alias / model.name, 'en-uk')
+
+
+def _zip_offsets(raw, name):
+    import io
+    import struct
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        info = z.getinfo(name)
+        local, central = info.header_offset, z.start_dir
+    while raw[central:central + 4] == b'PK\x01\x02':
+        name_len, extra_len, comment_len = struct.unpack_from('<HHH', raw, central + 28)
+        if raw[central + 46:central + 46 + name_len] == name.encode():
+            break
+        central += 46 + name_len + extra_len + comment_len
+    else:
+        pytest.fail('Missing central directory fixture entry.')
+    name_len, extra_len = struct.unpack_from('<HH', raw, local + 26)
+    return info, local, central, local + 30 + name_len + extra_len
+
+
+def _alter_member(path, name, defect):
+    import struct
+    import zlib
+    raw = bytearray(path.read_bytes())
+    info, local, central, data = _zip_offsets(raw, name)
+    if defect == 'truncated_output':
+        with zipfile.ZipFile(path) as z:
+            prefix = z.read(name)[:3]
+        for start, crc_at, length_at in ((local, 14, 22), (central, 16, 24)):
+            struct.pack_into('<I', raw, start + crc_at, zlib.crc32(prefix))
+            struct.pack_into('<I', raw, start + length_at, len(prefix))
+    elif defect == 'hidden_directory_data':
+        for start, crc_at, length_at in ((local, 14, 22), (central, 16, 24)):
+            struct.pack_into('<I', raw, start + crc_at, 0)
+            struct.pack_into('<I', raw, start + length_at, 0)
+    elif defect == 'trailing_deflate':
+        c = zlib.compressobj(wbits=-15)
+        prefix = b'x'
+        compressed = c.compress(prefix) + c.flush()
+        assert len(compressed) < info.compress_size
+        raw[data:data + info.compress_size] = compressed + b'X' * (info.compress_size - len(compressed))
+        for start, crc_at, length_at in ((local, 14, 22), (central, 16, 24)):
+            struct.pack_into('<I', raw, start + crc_at, zlib.crc32(prefix))
+            struct.pack_into('<I', raw, start + length_at, len(prefix))
+    elif defect == 'missing_deflate_end':
+        assert info.compress_size > 1
+        struct.pack_into('<I', raw, local + 18, info.compress_size - 1)
+        struct.pack_into('<I', raw, central + 20, info.compress_size - 1)
+    elif defect == 'local_method':
+        struct.pack_into('<H', raw, local + 8, zipfile.ZIP_STORED)
+    elif defect == 'local_flags':
+        struct.pack_into('<H', raw, local + 6, info.flag_bits ^ 0x800)
+    else:
+        pytest.fail('Unknown fixture mutation.')
+    path.write_bytes(raw)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('defect', ['truncated_output', 'trailing_deflate', 'missing_deflate_end',
+                                    'local_method', 'local_flags'])
+def test_refuse_inconsistent_compressed_file(tmp_path, direction, defect):
+    path = package(tmp_path, direction)
+    _alter_member(path, 'package/README.md', defect)
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, direction)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+def test_refuse_hidden_deflated_directory_data(tmp_path, direction):
+    path = package(tmp_path, direction, extra=[('package/hidden/', b'payload inside deflate')])
+    _alter_member(path, 'package/hidden/', 'hidden_directory_data')
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, direction)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+def test_refuse_inconsistent_stored_file_length(tmp_path, direction):
+    info = zipfile.ZipInfo('package/extra.bin')
+    info.compress_type = zipfile.ZIP_STORED
+    path = package(tmp_path, direction, extra=[(info, b'long stored payload')])
+    _alter_member(path, info.filename, 'truncated_output')
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, direction)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('compression', [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+@pytest.mark.parametrize('size', [0, 1, 257, 1024**2, 1024**2 + 1, 3 * 1024**2 + 7])
+def test_exact_stream_hashes_across_chunk_boundaries(tmp_path, direction, compression, size):
+    info = zipfile.ZipInfo('package/extra.bin')
+    info.compress_type = compression
+    data = (b'\x00\xffabcdefghijk' * (size // 13 + 1))[:size]
+    path = package(tmp_path, direction, extra=[(info, data)])
+    result = inspect_archive(path, direction)
+    row = next(r for r in result['files'] if r['path'] == 'extra.bin')
+    assert row['bytes'] == size
+    assert row['sha256'] == hashlib.sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('field,offset', [('crc',14), ('compressed_size',18), ('expanded_size',22)])
+def test_refuse_local_header_receipt_mismatch(tmp_path, direction, field, offset):
+    import struct
+    path = package(tmp_path, direction)
+    raw = bytearray(path.read_bytes())
+    _, local, _, _ = _zip_offsets(raw, 'package/README.md')
+    value, = struct.unpack_from('<I', raw, local + offset)
+    struct.pack_into('<I', raw, local + offset, value ^ 1)
+    path.write_bytes(raw)
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, direction)
+
+
+def _streaming_package(tmp_path, direction, compression, force_zip64):
+    import io
+    class Unseekable(io.BytesIO):
+        def seekable(self):
+            return False
+        def seek(self, *args):
+            raise io.UnsupportedOperation('fixture writes data descriptors')
+    original = package(tmp_path, direction)
+    buffer = Unseekable()
+    with zipfile.ZipFile(original) as before, zipfile.ZipFile(buffer, 'w', compression=compression) as after:
+        for name in before.namelist():
+            with after.open(name, 'w', force_zip64=force_zip64) as output:
+                output.write(before.read(name))
+    original.write_bytes(buffer.getvalue())
+    return original
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('compression', [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+@pytest.mark.parametrize('force_zip64', [False, True])
+def test_accept_streaming_descriptors(tmp_path, direction, compression, force_zip64):
+    path = _streaming_package(tmp_path, direction, compression, force_zip64)
+    result = inspect_archive(path, direction)
+    assert result['inference'] == 'NOT_RUN'
+    assert len(result['files']) == 4
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('compression', [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+@pytest.mark.parametrize('force_zip64', [False, True])
+@pytest.mark.parametrize('field', ['crc', 'compressed_size', 'expanded_size'])
+def test_refuse_data_descriptor_mismatch(tmp_path, direction, compression, force_zip64, field):
+    import struct
+    path = _streaming_package(tmp_path, direction, compression, force_zip64)
+    raw = bytearray(path.read_bytes())
+    info, _, _, data = _zip_offsets(raw, 'package/README.md')
+    start = data + info.compress_size
+    assert raw[start:start + 4] == b'PK\x07\x08'
+    offset = {'crc': 4, 'compressed_size': 8, 'expanded_size': 16 if force_zip64 else 12}[field]
+    raw[start + offset] ^= 1
+    path.write_bytes(raw)
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, direction)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('compression', [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+def test_accept_seekable_zip64_local_header(tmp_path, direction, compression):
+    import io
+    path = package(tmp_path, direction)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(path) as old, zipfile.ZipFile(buf, 'w', compression=compression) as new:
+        for name in old.namelist():
+            with new.open(name, 'w', force_zip64=True) as f:
+                f.write(old.read(name))
+    path.write_bytes(buf.getvalue())
+    assert len(inspect_archive(path, direction)['files']) == 4
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('compression', [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+@pytest.mark.parametrize('force_zip64', [False, True])
+def test_accept_descriptor_without_signature(tmp_path, direction, compression, force_zip64):
+    import struct
+    path = _streaming_package(tmp_path, direction, compression, force_zip64)
+    raw = bytearray(path.read_bytes())
+    info, _, _, data = _zip_offsets(raw, 'package/README.md')
+    start = data + info.compress_size
+    assert raw[start:start + 4] == b'PK\x07\x08'
+    assert raw[start + (24 if force_zip64 else 16):][:4] == b'PK\x01\x02'
+    del raw[start:start + 4]
+    end = raw.rfind(b'PK\x05\x06')
+    central, = struct.unpack_from('<I', raw, end + 16)
+    struct.pack_into('<I', raw, end + 16, central - 4)
+    path.write_bytes(raw)
+    assert len(inspect_archive(path, direction)['files']) == 4
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('defect', ['missing_tag', 'truncated_field', 'expanded_size', 'compressed_size'])
+def test_refuse_malformed_local_zip64_sizes(tmp_path, direction, defect):
+    import io
+    import struct
+    path = package(tmp_path, direction)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(path) as old, zipfile.ZipFile(buf, 'w', compression=zipfile.ZIP_DEFLATED) as new:
+        for name in old.namelist():
+            with new.open(name, 'w', force_zip64=True) as f:
+                f.write(old.read(name))
+    raw = bytearray(buf.getvalue())
+    _, local, _, _ = _zip_offsets(raw, 'package/README.md')
+    name_len, = struct.unpack_from('<H', raw, local + 26)
+    extra = local + 30 + name_len
+    assert raw[extra:extra + 4] == b'\x01\x00\x10\x00'
+    if defect == 'missing_tag':
+        raw[extra] = 2
+    elif defect == 'truncated_field':
+        raw[extra + 2] = 17
+    elif defect == 'expanded_size':
+        raw[extra + 4] ^= 1
+    else:
+        raw[extra + 12] ^= 1
+    path.write_bytes(raw)
+    with pytest.raises((ValueError, zipfile.BadZipFile)):
+        inspect_archive(path, direction)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+@pytest.mark.parametrize('compression', [zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA])
+def test_other_compression_is_not_qualified(tmp_path, direction, compression):
+    info = zipfile.ZipInfo('package/extra.bin')
+    info.compress_type = compression
+    path = package(tmp_path, direction, extra=[(info, b'unsupported method for this audit')])
+    with pytest.raises(ValueError, match='Unsupported compression'):
+        inspect_archive(path, direction)
+
+
+@pytest.mark.parametrize('direction', ['en-uk', 'uk-en'])
+def test_deflate_crosses_input_and_output_boundaries(tmp_path, direction):
+    import random
+    data = random.Random(735).randbytes(2 * 1024**2 + 19)
+    path = package(tmp_path, direction, extra=[('package/random.bin', data)])
+    with zipfile.ZipFile(path) as z:
+        assert z.getinfo('package/random.bin').compress_size > 2 * audit.BLOCK
+    row = next(r for r in inspect_archive(path, direction)['files'] if r['path'] == 'random.bin')
+    assert row['bytes'] == len(data)
+    assert row['sha256'] == hashlib.sha256(data).hexdigest()
