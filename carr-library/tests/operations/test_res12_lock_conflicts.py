@@ -131,15 +131,28 @@ def test_empty_lock_native_contention_then_release(tmp_path, existing):
     try:
         assert not second.acquire()
         assert first.held and not second.held
-        assert path.read_bytes() == b''
+        # Windows byte-range locks can deny an independent content read
+        # even for an empty file. Verify the held inode and length instead.
+        leaf = path.lstat()
+        held = os.fstat(first.lock._context.lock_file_fd)
+        assert (leaf.st_dev, leaf.st_ino) == (held.st_dev, held.st_ino)
+        assert leaf.st_size == held.st_size == 0
+        if sys.platform != 'win32':
+            assert path.read_bytes() == b''
     finally:
         first.release()
+    if path.exists():  # Windows filelock may remove the empty leaf.
+        assert path.read_bytes() == b''
     assert second.acquire()
-    second.release()
+    try:
+        assert path.lstat().st_size == os.fstat(second.lock._context.lock_file_fd).st_size == 0
+    finally:
+        second.release()
     assert not first.held and not second.held
 
 
 @pytest.mark.skipif(sys.platform == 'win32', reason='POSIX child death and lock ownership evidence')
+@pytest.mark.usefixtures('source_child_path')
 def test_process_crash_releases_empty_native_lock(tmp_path):
     path = tmp_path / '.admission.lock'
     script = ('import os,sys; from carr_library.operations._locks import NativeLock; '
@@ -183,6 +196,7 @@ def test_recreated_leaf_with_foreign_payload_is_not_admitted(tmp_path, monkeypat
 
 
 @pytest.mark.skipif(sys.platform == 'win32' or not hasattr(os, 'fork'), reason='POSIX fork evidence')
+@pytest.mark.usefixtures('source_child_path')
 def test_fork_close_error_does_not_strand_other_inherited_contexts_or_guard(tmp_path):
     # Isolate real process fork, signal, and file descriptors from pytest.
     script = r'''

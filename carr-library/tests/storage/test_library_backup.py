@@ -122,16 +122,20 @@ def test_interrupted_publication_is_explicitly_unopenable(populated,tmp_path,mon
     folder = tmp_path / 'backup'
     digest = create_backup(app,folder)
     destination = tmp_path / 'restored'
-    original_link = os.link
+    from carr_library.audio import jobs
+    original_publish = jobs.publish_noreplace
+    intercepted = []
 
-    def interrupted(source,target,*args,**kwargs):
-        if str(target).startswith(str(destination / 'originals')):
+    def interrupted(source, target, *args, **kwargs):
+        if Path(target).parent == destination / 'originals':
+            intercepted.append(Path(target))
             raise OSError('simulated publication interruption')
-        return original_link(source,target,*args,**kwargs)
+        return original_publish(source, target, *args, **kwargs)
 
-    monkeypatch.setattr(os,'link',interrupted)
+    monkeypatch.setattr(jobs, 'publish_noreplace', interrupted)
     with pytest.raises(OSError,match='interruption'):
         restore_backup(folder,destination,digest)
+    assert len(intercepted) == 1
     assert (destination / INCOMPLETE).is_file()
     with pytest.raises(ValueError,match='incomplete'):
         LibraryApp(destination)
@@ -427,20 +431,82 @@ def test_sidecar_publication_interruption_keeps_completion_marker_absent(with_si
     folder = tmp_path / 'backup'
     digest = create_backup(app, folder) if restore else None
     target = tmp_path / 'restored' if restore else folder
-    original = os.link
+    from carr_library.audio import jobs
+    original = jobs.publish_noreplace
+    intercepted = []
+
     def fail_sidecar(source, destination, *args, **kwargs):
-        if 'audio-projects' in Path(destination).parts:
+        destination = Path(destination)
+        if destination.is_relative_to(target) and 'audio-projects' in destination.parts:
+            intercepted.append(destination)
             raise OSError('sidecar publication interrupted')
         return original(source, destination, *args, **kwargs)
-    monkeypatch.setattr(os, 'link', fail_sidecar)
+
+    monkeypatch.setattr(jobs, 'publish_noreplace', fail_sidecar)
     with pytest.raises(OSError, match='interrupted'):
         if restore:
             restore_backup(folder, target, digest)
         else:
             create_backup(app, target)
+    assert len(intercepted) == 1
     if restore:
         assert (target / INCOMPLETE).is_file()
         with pytest.raises(ValueError, match='incomplete'):
             LibraryApp(target)
     else:
         assert not (target / 'manifest.json').exists()
+
+
+@pytest.mark.parametrize('profile', [None, 'large-source-v1'])
+def test_database_snapshot_receives_live_stop_before_copy(populated, tmp_path, monkeypatch, profile):
+    from carr_library import library_backup
+    app, *_ = populated
+    target = tmp_path / 'cancelled-db-backup'
+    original = library_backup.Storage.backup
+    stopped = False
+    completed_copy = []
+
+    def entering_database_backup(storage, path, *args, **kwargs):
+        nonlocal stopped
+        stopped = True
+        result = original(storage, path, *args, **kwargs)
+        completed_copy.append(Path(path))
+        return result
+
+    monkeypatch.setattr(library_backup.Storage, 'backup', entering_database_backup)
+    with pytest.raises(InterruptedError):
+        create_backup(app, target, capacity_profile=profile, cancelled=lambda: stopped)
+    assert stopped
+    assert not completed_copy, 'SQLite snapshot copied despite Stop at admission'
+    assert not target.exists()
+    assert not tuple(tmp_path.glob('.carr-library-backup-*'))
+    assert len(app.workspaces(include_archived=True)) == 2
+
+
+@pytest.mark.parametrize('profile', [None, 'large-source-v1'])
+def test_database_size_budget_reaches_sqlite_before_snapshot_publication(populated, tmp_path, monkeypatch, profile):
+    from carr_library import library_backup
+    from carr_library.audio import jobs
+    app, *_ = populated
+    target = tmp_path / 'oversize-db-backup'
+    actual_capacity = library_backup.capacity
+    publish = jobs.publish_noreplace
+    publications = []
+
+    def tiny_capacity(value=None):
+        limits = actual_capacity(value)
+        limits['database'] = 4096
+        return limits
+
+    def observe(source, destination, *args, **kwargs):
+        publications.append(Path(destination))
+        return publish(source, destination, *args, **kwargs)
+
+    monkeypatch.setattr(library_backup, 'capacity', tiny_capacity)
+    monkeypatch.setattr(jobs, 'publish_noreplace', observe)
+    with pytest.raises(ValueError, match='database exceeds'):
+        create_backup(app, target, capacity_profile=profile)
+    assert not publications, 'oversize database was published to private snapshot before rejection'
+    assert not target.exists()
+    assert not tuple(tmp_path.glob('.carr-library-backup-*'))
+    assert len(app.workspaces(include_archived=True)) == 2
