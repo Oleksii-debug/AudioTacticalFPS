@@ -119,3 +119,43 @@ def test_stop_from_prior_stopped_observer_cancels_pending_start(source, paused):
         assert player.status().state == 'stopped'
     finally:
         player.close()
+
+
+@pytest.mark.parametrize('paused', [False, True])
+def test_old_stop_cannot_publish_stopped_over_new_start(source, paused):
+    entered, release, playing = threading.Event(), threading.Event(), threading.Event()
+    errors, states = [], []
+    def observer(status):
+        states.append((threading.current_thread().name, status.state))
+        if status.state == ('paused' if paused else 'playing'):
+            playing.set()
+    player = playback.PCMPlayer(on_status=observer, _backend_factory=lambda *_: Sink())
+    original_update = player._update
+    def delayed_update(**values):
+        if threading.current_thread().name == 'old-stop' and values.get('state') == 'stopped':
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError('test barrier timed out')
+        original_update(**values)
+    player._update = delayed_update
+    def stop():
+        try:
+            player.stop()
+        except BaseException as exc:
+            errors.append(exc)
+    stopper = threading.Thread(target=stop, name='old-stop')
+    stopper.start()
+    try:
+        assert entered.wait(5)
+        player.play(source, start_paused=paused)
+        assert playing.wait(5)
+    finally:
+        release.set()
+        stopper.join(5)
+    try:
+        assert not stopper.is_alive() and not errors
+        assert ('old-stop', 'stopped') not in states
+        assert player.status().state == ('paused' if paused else 'playing')
+        assert player._thread is not None and player._thread.is_alive()
+    finally:
+        player.close()
