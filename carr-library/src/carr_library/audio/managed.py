@@ -79,6 +79,12 @@ class ManagedProjects:
 
     def write(self, project_id, path, value, *, expected_sha256=None, cancelled=lambda: False):
         """Commit exact UTF-8 bytes with conflict detection and crash-safe publication."""
+        def check():
+            if cancelled():
+                raise TimeoutError('Audio Studio save cancelled; the committed project is unchanged.')
+            return False
+
+        check()
         selected = Path(path).absolute()
         if self.locate(selected, project_id) is None:
             raise ValueError('Managed saves require a file inside this library project.')
@@ -86,13 +92,14 @@ class ManagedProjects:
         if len(payload) > MAX_DOCUMENT_BYTES:
             raise ValueError('The Audio Studio document exceeds its save budget.')
         temporary = None
+        check()
         with self.writer(project_id):
-            if cancelled():
-                raise TimeoutError('Audio Studio save cancelled; the committed project is unchanged.')
+            check()
             previous = self._state(selected)
             if ((previous is None and expected_sha256 is not None)
                     or (previous is not None and previous[1] != expected_sha256)):
                 raise ValueError('The saved project changed outside Audio Studio. Use Save As to preserve both versions.')
+            check()
             try:
                 descriptor, name = tempfile.mkstemp(prefix='.studio-save-', dir=selected.parent)
                 temporary = Path(name)
@@ -100,12 +107,12 @@ class ManagedProjects:
                     stream.write(payload)
                     stream.flush()
                     os.fsync(stream.fileno())
-                if cancelled():
-                    raise TimeoutError('Audio Studio save cancelled; the committed project is unchanged.')
+                check()
                 if self._state(selected) != previous:
                     raise ValueError('The saved project changed during Audio Studio save.')
+                check()
                 if previous is None:
-                    publish_noreplace(temporary, selected)
+                    publish_noreplace(temporary, selected, cancelled=check)
                 else:
                     os.replace(temporary, selected)
                 _sync_directory(selected.parent)
@@ -116,6 +123,8 @@ class ManagedProjects:
 
     def projects(self, *, metadata_budget=32 * 1024 ** 2):
         """List owned documents for the keyboard chooser with a bounded metadata read."""
+        if type(metadata_budget) is not int or metadata_budget <= 0:
+            raise ValueError('A positive project metadata budget is required.')
         base = self.library / 'audio-projects'
         if not base.exists():
             return ()
@@ -129,10 +138,16 @@ class ManagedProjects:
             if not os.path.lexists(path):
                 continue
             info = regular_file(path)
-            used += info.st_size
-            if used > metadata_budget:
+            remaining = metadata_budget - used
+            if info.st_size > remaining:
                 raise ValueError('The project list exceeds its metadata budget. Open a specific saved project file.')
-            payload = decode_json(read_document(path, byte_budget=metadata_budget))
+            if info.st_size == 0:
+                raise ValueError('A saved managed Audio Studio project is empty.')
+            data = read_document(path, byte_budget=info.st_size)
+            if len(data) != info.st_size:
+                raise ValueError('A saved managed Audio Studio project changed during listing.')
+            used += len(data)
+            payload = decode_json(data)
             if (not isinstance(payload, dict) or payload.get('kind') != 'research-audio-studio'
                     or payload.get('project_id') != directory.name or not isinstance(payload.get('title'), str)):
                 raise ValueError('A saved managed Audio Studio project is invalid.')
