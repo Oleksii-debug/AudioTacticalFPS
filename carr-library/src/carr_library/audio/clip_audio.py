@@ -76,16 +76,8 @@ def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda:
             check_cancelled(cancelled)
             filters = [f'atrim=start_sample={window.source_start}:end_sample={window.source_end}',
                        'asetpts=PTS-STARTPTS']
-            # swresample may emit no samples at EOF for a very short input.
-            # Pad only the already selected interval with silence before resampling,
-            # not with adjacent source material. The final output remains bounded
-            # by the original ClipWindow, including a one-frame selection.
-            if info.rate != sample_rate:
-                minimum = 64 * ((info.rate + sample_rate - 1) // sample_rate)
-                if window.source_end - window.source_start < minimum:
-                    filters.append(f'apad=whole_len={minimum}')
-            filters.extend((f'aresample={sample_rate}',
-                            f'apad=whole_len={window.frames}', f'atrim=end_sample={window.frames}'))
+            filters.extend(audio.exact_resample_filters(info.rate,
+                window.source_end - window.source_start, sample_rate, window.frames))
             if info.channels == 1:
                 angle = (clip.pan + 1) * math.pi / 4
                 filters.append(f'pan=stereo|c0={math.cos(angle):.12f}*c0|c1={math.sin(angle):.12f}*c0')
