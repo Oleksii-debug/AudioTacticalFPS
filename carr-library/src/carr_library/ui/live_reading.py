@@ -363,8 +363,21 @@ class LiveReadingDialog:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
+            usable = tuple(voice for voice in voices if voice.available)
+            available_engines = {voice.engine for voice in usable}
+            notes = {}
+            for row in getattr(self.registry, 'notices', ()):
+                identity = row['engine']
+                if row.get('available') is False and identity not in available_engines:
+                    notes.setdefault(identity, row['reason'])
+            for identity in getattr(self.registry, 'engines', {}):
+                if identity not in available_engines:
+                    notes.setdefault(identity, 'No usable installed voices were enumerated.')
+            for voice in voices:
+                if not voice.available:
+                    notes.setdefault(voice.id, voice.reason or 'Voice unavailable.')
             devices = output_devices() if self.player.native is not None else ()
-            return voices, devices
+            return usable, devices, tuple(notes.items())
         def discovered(result):
             self.voice_rows = list(result[0])
             self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
@@ -373,8 +386,16 @@ class LiveReadingDialog:
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems(['System default output'] + [device.name for device in result[1]])
             self.device.SetSelection(0)
-            self._say(f'{len(self.voice_rows)} local voices found. Choose one explicitly. '
-                      'Voice controls are independent of playback speed and pitch.')
+            if self.voice_rows:
+                message = (f'{len(self.voice_rows)} usable local voices found. Choose one explicitly. '
+                           'Voice controls are independent of playback speed and pitch.')
+            else:
+                message = ('No usable local voices found. Install or configure a local voice, then refresh. '
+                           'No substitute was used.')
+            if result[2]:
+                message += '\nUnavailable local routes:\n' + '\n'.join(
+                    f'{identity}: {reason}' for identity, reason in result[2])
+            self._say(message)
         self._work(discover, discovered)
 
     def _settings(self):
