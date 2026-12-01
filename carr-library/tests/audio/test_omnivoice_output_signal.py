@@ -110,9 +110,10 @@ def test_old_admission_cache_identity_is_not_reused(monkeypatch):
         yield None, None, None, {'ja','pl'}
     monkeypatch.setattr(omni, '_runtime', runtime)
     identity = engine.cache_identity(engine.voice_id)
-    previous = {**identity, 'adapter':'kx47-omnivoice-1'}
-    assert identity['adapter'] == 'kx47-omnivoice-2'
-    assert omni.digest(identity) != omni.digest(previous)
+    assert identity['adapter'] == 'kx47-omnivoice-3'
+    for revision in ('kx47-omnivoice-1', 'kx47-omnivoice-2'):
+        previous = {**identity, 'adapter': revision}
+        assert omni.digest(identity) != omni.digest(previous)
     assert identity == engine.cache_identity(engine.voice_id)
 
 
@@ -165,3 +166,68 @@ def test_registered_route_distinguishes_model_silence_from_user_gain(tmp_path, m
     assert ref.read_bytes() == original
     assert (manifest.parent / 'sample.wav').read_bytes() == original
     assert not list(tmp_path.glob('.omnivoice-render-*'))
+
+
+# Execute the worker's exact model-result block in process for the numeric
+# matrix. Full child-process smoke cases below still exercise the worker ABI.
+def quantize_model_result(tmp_path, samples, rate=24000):
+    import ast
+    import numpy as np
+    block = next(node for node in ast.parse(omni._WORKER).body if isinstance(node, ast.Try)
+                 and any(isinstance(item, ast.Assign) and isinstance(item.value, ast.Call)
+                         and isinstance(item.value.func, ast.Attribute)
+                         and item.value.func.attr == 'synthesize' for item in node.body))
+    closed = []
+    model = SimpleNamespace(synthesize=lambda *args, **kwargs: (samples, rate),
+                            close=lambda: closed.append(True))
+    output = tmp_path / 'numeric.wav'
+    try:
+        exec(compile(ast.Module(body=[block], type_ignores=[]), '<OmniVoice result>', 'exec'),
+             dict(np=np, model=model, language='ja', text='日本語の文章。', output=str(output), wave=wave))
+    finally:
+        assert closed == [True]
+    return output
+
+
+@pytest.mark.parametrize('dtype', ['float16', 'float32', 'float64', 'longdouble'])
+@pytest.mark.parametrize('values,expected', [
+    ([1, -1], [32767, -32768]),
+    ([2, -2, 0], [32767, -32768, 0]),
+    ([.5, -.5, .25, -.25], [16384, -16384, 8192, -8192]),
+    ([1/32768, -1/32768, 0], [1, -1, 0]),
+    ([.75, -.75, 1, -1], [24576, -24576, 32767, -32768]),
+    ([.125, -.125, 4, -4], [4096, -4096, 32767, -32768]),
+])
+def test_worker_saturates_float_pcm_without_polarity_wrap(tmp_path, dtype, values, expected):
+    np = pytest.importorskip('numpy')
+    output = quantize_model_result(tmp_path, np.array(values, dtype=dtype))
+    with wave.open(str(output), 'rb') as stream:
+        assert (stream.getnchannels(), stream.getsampwidth(), stream.getframerate(), stream.getnframes()) == (1, 2, 24000, len(expected))
+        assert list(struct.unpack('<' + 'h'*len(expected), stream.readframes(len(expected)))) == expected
+
+
+@pytest.mark.parametrize('expression', [
+    'np.array([1,-1], dtype=np.int16)',
+    'np.array([1,-1], dtype=np.int32)',
+    'np.array([1,0], dtype=np.uint8)',
+    'np.array([True,False], dtype=np.bool_)',
+    'np.array([1+1j,-1-1j], dtype=np.complex64)',
+    'np.array([1+0j,-1+0j], dtype=np.complex128)',
+    'np.array([1.,-1.], dtype=object)',
+    'np.array(["1","-1"])',
+    '[1.,-1.]',
+    '(1.,-1.)',
+])
+def test_worker_rejects_non_float_model_output(tmp_path, expression):
+    np = pytest.importorskip('numpy')
+    with pytest.raises(ValueError, match='invalid or excessive PCM'):
+        quantize_model_result(tmp_path, eval(expression, {'np': np}))
+    assert not (tmp_path / 'numeric.wav').exists()
+
+
+@pytest.mark.parametrize('language', ['ja', 'pl'])
+def test_worker_child_float16_full_scale(tmp_path, language):
+    result, output = run_worker(tmp_path, language, 'np.array([1,-1,2,-2], dtype=np.float16)')
+    assert result.returncode == 0, result.stderr.decode(errors='replace')
+    with wave.open(str(output), 'rb') as stream:
+        assert struct.unpack('<4h', stream.readframes(4)) == (32767, -32768, 32767, -32768)

@@ -81,9 +81,13 @@ exec(compile(source, script, 'exec'), namespace)
 model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
 try:
     samples, rate = model.synthesize('sample', language, text, steps=8)
-    if (rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
+    if (not isinstance(samples, np.ndarray) or samples.dtype.kind != 'f'
+            or rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
             or not np.isfinite(samples).all()):
         raise ValueError('OmniVoice returned invalid or excessive PCM.')
+    # Promote float16 before clipping: its nearest value to 32767/32768
+    # is 1.0, which would otherwise wrap positive full scale to -32768.
+    samples = samples.astype(np.result_type(samples.dtype, np.float32), copy=False)
     pcm = (np.clip(samples, -1, 32767 / 32768) * 32768).astype('<i2')
     if not np.any(pcm):
         raise ValueError('OmniVoice returned silent PCM.')
@@ -264,7 +268,7 @@ class OmniVoiceEngine:
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-2'}
+                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-3'}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
         _cancelled(cancelled)
