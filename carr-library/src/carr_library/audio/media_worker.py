@@ -104,16 +104,50 @@ def _integer(value, label):
     raise ValueError('Invalid reported ' + label + '.')
 
 
-def probe_media(probe, source, *, cancelled, budget):
+def check_output_metadata(inventory, expected, *, cancelled):
+    """Verify reviewed title/artist/album at container and audio-stream scope.
+
+    Muxers place these tags at different scopes and use different key case.
+    A selected value must be present and identical; an unselected value must
+    not inherit nonempty source metadata. Conflicting copies are errors, not
+    precedence guesses. Do not expose source tag values in diagnostics.
+    """
+    names = ('title', 'artist', 'album')
+    if type(expected) is not dict or set(expected) != set(names) or any(
+            type(expected[name]) is not str for name in names):
+        raise ValueError('Invalid reviewed output metadata.')
+    present = set()
+    scopes = [inventory['format'], *(row for row in inventory['streams'] if row.get('codec_type') == 'audio')]
+    for scope in scopes:
+        check(cancelled)
+        tags = scope.get('tags', {})
+        if type(tags) is not dict:
+            raise ValueError('Invalid encoded output metadata.')
+        for key, value in tags.items():
+            name = key.lower()
+            if name in expected:
+                if type(value) is not str or value != expected[name]:
+                    raise ValueError('The encoded output differs from the reviewed ' + name + ' tag.')
+                present.add(name)
+    for name in names:
+        if expected[name] and name not in present:
+            raise ValueError('The encoded output did not preserve the reviewed ' + name + ' tag.')
+    check(cancelled)
+
+
+def probe_media(probe, source, *, cancelled, budget, expected_tags=None):
     check(cancelled)
     # The MOV options forbid reading an external data reference. Other admitted
     # demuxers contain their audio bytes; playlist/concat/network demuxers and
     # protocols are absent. FFprobe accepts these explicit demuxer options.
+    entries = 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title'
+    if expected_tags is not None:
+        entries += ',artist,album:format_tags=title,artist,album'
     command = [probe, '-v', 'error', '-max_alloc', str(budget.max_alloc_bytes),
         '-protocol_whitelist', 'file', '-format_whitelist', WHITELIST,
         '-enable_drefs', '0', '-use_absolute_path', '0', '-max_streams', '64',
         '-probesize', str(16 * 1024**2), '-analyzeduration', '10000000',
-        '-show_entries', 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title',
+        '-show_entries', entries,
         '-of', 'json', source]
     raw = _run(command, cancelled=cancelled, budget=budget).stdout
     check(cancelled)
@@ -164,6 +198,8 @@ def probe_media(probe, source, *, cancelled, budget):
             duration, tags.get('language', ''), tags.get('title', ''), _integer(bits, 'bit depth')))
     if not streams:
         raise ValueError('The selected file has no supported audio stream to convert.')
+    if expected_tags is not None:
+        check_output_metadata(value, expected_tags, cancelled=cancelled)
     check(cancelled)
     return container, has_video, tuple(streams)
 
@@ -906,7 +942,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                     check_ogg_extent(output, cancelled=cancelled)
                 elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
                     check_mp3_extent(output, cancelled=cancelled)
-                container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget)
+                container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget,
+                    expected_tags={name: getattr(preset, name) for name in ('title', 'artist', 'album')})
                 if (video or len(streams) != 1 or container != OUTPUT_CONTAINERS[preset.format]
                         or streams[0].sample_rate != preset.sample_rate or streams[0].channels != preset.channels):
                     raise ValueError('The encoded output differs from the selected audio profile.')
