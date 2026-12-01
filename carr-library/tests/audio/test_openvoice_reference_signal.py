@@ -48,3 +48,22 @@ def test_cancel_during_long_silent_scan(tmp_path, monkeypatch, width, channels):
     with pytest.raises(InterruptedError):
         adapter._read_wav(path, cancelled=lambda: len(scans) >= 2)
     assert len(scans) == 2
+
+
+@pytest.mark.parametrize('languages', [('uk',), ('uk', 'pl'), ('uk', 'en', 'ja')])
+def test_new_admission_has_separate_cache_identity(monkeypatch, languages):
+    from types import SimpleNamespace
+    from carr_library.audio import kx47_named_voice as named
+    engine = object.__new__(named.NamedOpenVoiceEngine)
+    engine.profile_id = 'fixture'
+    runtime = {'weights': 'fixture'}
+    manifest = SimpleNamespace(settings={'runtime': runtime}, cache_identity=lambda: {'source': 'fixture'})
+    carriers = {language: ('carrier:' + language, 'a' * 64) for language in languages}
+    seen = []
+    cancel = lambda: False
+    monkeypatch.setattr(engine, '_selected', lambda voice, cancelled: (manifest, 'toolkit', carriers, 'profile'), raising=False)
+    monkeypatch.setattr(engine, '_verified_carrier', lambda row, language, cancelled: seen.append((row, language, cancelled)), raising=False)
+    monkeypatch.setattr(named, 'openvoice_transfer_identity', lambda toolkit, *, cancelled: runtime)
+    result = engine.cache_identity('local-fixture:voice', cancelled=cancel)
+    assert result == {'source': 'fixture', 'local_profile_id': 'fixture', 'adapter': 'kx47-registered-voice-4'}
+    assert seen == [(row, language, cancel) for language, row in carriers.items()]
