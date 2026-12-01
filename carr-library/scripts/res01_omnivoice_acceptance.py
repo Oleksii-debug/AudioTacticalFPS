@@ -50,7 +50,7 @@ def script_for(voice, languages, *, edited=False, extended=False):
         # distinguishable by its numeral; the product must segment the line.
         text = ' '.join(f'{i}. {CASES[b][0]}' for i in range(1, 41))
         require(len(text) > 400, 'Extended fixture is too short.')
-        result += f'Narrator: {text}\n'
+        result += f'[language {b}]\nNarrator: {text}\n'
     return result
 
 
@@ -129,7 +129,7 @@ class CountingRegistry:
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
     from carr_library.audio.jobs import RenderCancelled
-    from carr_library.audio.production import render_project
+    from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker
     from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
     from carr_library.ui.audio_studio import StudioController
@@ -140,6 +140,7 @@ def run(args):
     require(re.fullmatch(r'[a-z]{2,3}(?:-[a-z0-9]{2,8})*', args.reference_language),
             'Choose an explicit lowercase reference language code.')
     require(any(x != args.reference_language for x in languages), 'A target must be absent from the reference.')
+    require(omni._DEVICE.fullmatch(args.device), 'Choose CPU or an explicit Vulkan device.')
     require(args.authorized and args.personal_noncommercial and args.reference_is_monolingual,
             'Explicit reference consent, model terms and source-language attestation are required.')
     repo = Path(__file__).resolve().parents[2]
@@ -154,10 +155,13 @@ def run(args):
     output = args.output.resolve()
     require(not output.is_relative_to(repo) and not output.is_relative_to(toolkit),
             'Choose a new private output folder outside the checkout and toolkit.')
-    with args.transcript.open('rb') as stream:
+    transcript_path = args.transcript.resolve(strict=True)
+    with transcript_path.open('rb') as stream:
         raw = stream.read(16001)
     require(0 < len(raw) <= 16000, 'Reference transcript exceeds its byte budget.')
-    transcript = raw.decode('utf-8')
+    transcript = omni.text(raw.decode('utf-8'), 'Exact reference transcript', maximum=4000).strip()
+    require(bool(transcript), 'Reference transcript is empty.')
+    transcript_sha = hashlib.sha256(raw).hexdigest()
     require(reference.is_file() and 0 < reference.stat().st_size <= 2 * 1024**2,
             'Choose a bounded local reference WAV.')
     reference_sha = sha(reference)
@@ -177,7 +181,8 @@ def run(args):
                  'runtime_hashes': dict(omni._ASSETS), 'interpreter_sha256': interpreter_sha,
                  'ffmpeg_sha256': ffmpeg_sha, 'inference': 'NOT_RUN'}
     require(clean_source(repo) == source_sha and sha(reference) == reference_sha
-            and sha(ffmpeg) == ffmpeg_sha, 'An input changed during preflight.')
+            and sha(ffmpeg) == ffmpeg_sha and sha(transcript_path) == transcript_sha,
+            'An input changed during preflight.')
     with (output / 'preflight.json').open('x', encoding='utf-8') as stream:
         json.dump(preflight, stream, ensure_ascii=False, indent=2)
         stream.write('\n')
@@ -233,12 +238,12 @@ def run(args):
     old = verify_render(first, expected)
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
                    check=True, timeout=300, capture_output=True)
-    require(len(registry.calls) >= (3 if args.extended else 1), 'Missing speech requests on resume.')
-    require(all(v == voice and lang == languages[1] and 0 < len(text) <= 400
-                for v, lang, text in registry.calls), 'Unexpected voice, language or segment on resume.')
+    pieces = [expected[1]]
+    if args.extended:
+        pieces.extend(speech_segments(expected[2], 400))
+    require(registry.calls == [(voice, languages[1], piece) for piece in pieces],
+            'Unexpected resumed voice, language or exact segment text.')
     resume_calls = len(registry.calls)
-    if not args.extended:
-        require(resume_calls == 1 and registry.calls[0][2] == expected[1], 'Unexpected resumed speech.')
     studio.edit_script(script_for(voice, languages, edited=True, extended=args.extended))
     studio.save()
     studio.open(saved)
@@ -254,8 +259,8 @@ def run(args):
     replay = render()
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
-    require(studio.draft.source_text == script and sha(reference) == reference_sha,
-            'Original source or reference changed.')
+    require(studio.draft.source_text == script and sha(reference) == reference_sha
+            and sha(transcript_path) == transcript_sha, 'Original source, reference or transcript changed.')
     require(clean_source(repo) == source_sha and sha(ffmpeg) == ffmpeg_sha,
             'Checkout or FFmpeg changed during acceptance.')
     receipt = {'status': 'PASS', 'source_sha': source_sha, 'engine': omni.ENGINE,

@@ -27,8 +27,9 @@ def test_script_targets(languages, edited, extended):
     assert rows[3] == 'Narrator: ' + probe.CASES[a][0]
     assert rows[5] == f'[language {b}]'
     assert rows[6] == 'Narrator: ' + probe.CASES[b][int(edited)]
-    assert len(rows) == 7 + int(extended)
+    assert len(rows) == 7 + 2 * int(extended)
     if extended:
+        assert rows[7] == f'[language {b}]'
         assert 400 < len(rows[-1].removeprefix('Narrator: ')) < 7000
         assert rows[-1].endswith('40. ' + probe.CASES[b][0])
 
@@ -152,3 +153,30 @@ def test_clean_source_is_real_git(tmp_path):
     p.write_text('b')
     with pytest.raises(ValueError,match='dirty'):
         probe.clean_source(tmp_path)
+
+
+@pytest.mark.parametrize('languages', PAIRS)
+@pytest.mark.parametrize('edited', [False, True])
+@pytest.mark.parametrize('extended', [False, True])
+def test_actual_parser_and_segmentation(languages, edited, extended):
+    from carr_library.audio.production import parse_script, speech_segments
+    from carr_library.audio.models import Line
+    a, b = languages
+    voice = 'local-abc:voice'
+    script = probe.script_for(voice, languages, edited=edited, extended=extended)
+    plan = parse_script(script)
+    roles = {role.name: role for role in plan.roles}
+    lines = [event for scene in plan.scenes for event in scene.events if isinstance(event, Line)]
+    assert len(plan.scenes) == 2
+    assert len(lines) == 2 + int(extended)
+    assert all(roles[line.role].voice == voice for line in lines)
+    assert [line.language or roles[line.role].language for line in lines] == [a, b] + ([b] if extended else [])
+    assert lines[0].text == probe.CASES[a][0]
+    assert lines[1].text == probe.CASES[b][int(edited)]
+    if extended:
+        pieces = speech_segments(lines[-1].text, 400)
+        assert len(pieces) >= 2
+        assert all(0 < len(piece) <= 400 for piece in pieces)
+        assert ''.join(pieces) == lines[-1].text
+        assert len(set(pieces)) == len(pieces)
+        assert lines[1].text not in pieces
