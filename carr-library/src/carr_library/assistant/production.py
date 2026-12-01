@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 from ..audio.engines import _invoke
-from ..audio.jobs import regular_file, sha256_file
+from ..audio.jobs import check_cancelled, file_identity, regular_file, sha256_file
 from ..audio.models import ProductionPlan
 from ..audio.production import parse_script, plan_narration, render_project
 from ..audio.runtime import resolve_ffmpeg
@@ -95,21 +95,32 @@ class LocalProduction:
         records = result.get('files')
         if not isinstance(records, list) or not records:
             raise ValueError('The audio renderer returned no artifact inventory.')
-        artifacts, total = [], 0
+        artifacts, identities, total = [], {}, 0
         for record in records:
             name = record.get('name') if isinstance(record, dict) else None
             if not isinstance(name, str) or Path(name).name != name or '/' in name or '\\' in name:
                 raise ValueError('The audio renderer returned an invalid artifact name.')
             path = local_path(output.parent / name)
-            size = regular_file(path).st_size
+            info = regular_file(path)
+            verified_identity = file_identity(info)
+            size = info.st_size
             total += size
             if total > budget:
                 raise ValueError('Rendered artifacts exceed the approved byte budget.')
-            if size != record.get('size') or sha256_file(path, cancelled=cancelled) != record.get('sha256'):
+            if (size != record.get('size') or sha256_file(
+                    path, cancelled=cancelled, expected_identity=verified_identity) != record.get('sha256')):
                 raise ValueError('A completed audio artifact failed its renderer checksum.')
+            identities[path] = verified_identity
             artifacts.append(str(path))
         if str(output) not in artifacts:
             raise ValueError('The audio inventory omits the selected master.')
+        # Do not accept an earlier artifact changed while later ones were verified.
+        # This is a boundary recheck, not an atomic multi-file snapshot.
+        for path, verified_identity in identities.items():
+            check_cancelled(cancelled)
+            if file_identity(regular_file(path)) != verified_identity:
+                raise RuntimeError('A verified renderer artifact changed before acceptance.')
+        check_cancelled(cancelled)
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
                 'duration_seconds': result.get('duration_seconds'), 'run_key': result.get('run_key')}
