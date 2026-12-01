@@ -77,8 +77,8 @@ def _ocr_blocks(tsv, render_size):
 def _matching_ocr_blocks(tsv, render_size, raw):
     """Admit word coordinates only if recognized text agrees across both outputs."""
     blocks = _ocr_blocks(tsv, render_size)
-    raw_text = ''.join(raw.split())
-    layout_text = ''.join(part for block in blocks for part in block['text'].split())
+    raw_text = raw.split()
+    layout_text = [part for block in blocks for part in block['text'].split()]
     if raw_text != layout_text:
         raise ValueError('OCR layout and raw text disagree')
     return blocks
