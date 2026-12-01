@@ -5,6 +5,8 @@ on:
     branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']
     paths:
       - 'carr-library/scripts/qualification/res07/**'
+      - 'carr-library/scripts/supplied_asr_v43_bridge.py'
+      - 'carr-library/tests/test_res07_*.py'
       - '.github/workflows/res07-source-qualification.yml'
   workflow_dispatch:
 
@@ -49,6 +51,9 @@ jobs:
         run: |
           git rev-parse HEAD
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_video_process_limits.py
+      - name: Test production bridge text and segment authority
+        run: |
+          python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_transcript_consistency.py tests/test_res07_worker_metadata.py tests/test_res07_grouped_text_memory.py tests/test_res07_bridge_run.py tests/test_res07_bridge_integrity.py
       - name: Prepare independent Linux test decoder (not the product runtime)
         if: runner.os == 'Linux'
         run: |
