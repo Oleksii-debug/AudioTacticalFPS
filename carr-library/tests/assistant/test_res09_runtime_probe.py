@@ -140,8 +140,8 @@ def test_transport_delegates_only_exact_local_requests():
     def sent(*args, **kwargs):
         calls.append((args, kwargs))
         return b'{}'
-    transport = probe.CountedTransport(SimpleNamespace(get=sent, post=sent))
-    profile = SimpleNamespace(local=True)
+    profile = SimpleNamespace(local=True, provider='libretranslate-local', endpoint='http://127.0.0.1:5000', fingerprint='fixture')
+    transport = probe.CountedTransport(SimpleNamespace(get=sent, post=sent), profile)
     assert transport.get(profile, '/languages', {}) == b'{}'
     body = json.dumps(dict(q='Олена', source='uk', target='en', format='text')).encode()
     assert transport.post(profile, '/translate', body, {}) == b'{}'

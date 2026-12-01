@@ -56,16 +56,26 @@ class NoCredentials:
 
 class CountedTransport:
     """Count actual calls at the existing transport boundary, not text or secrets."""
-    def __init__(self, transport):
+    def __init__(self, transport, profile):
+        require(profile.local and profile.provider == 'libretranslate-local', 'Expected a local translation profile.')
+        self.endpoint = origin(profile.endpoint)
+        self.profile_fingerprint = profile.fingerprint
         self.transport, self.calls, self.posts = transport, [], []
 
+    def check_profile(self, profile):
+        require(profile.local and profile.provider == 'libretranslate-local'
+                and profile.endpoint == self.endpoint and profile.fingerprint == self.profile_fingerprint,
+                'Unexpected local translation profile.')
+
     def get(self, profile, route, headers, **options):
-        require(profile.local and route == '/languages' and not headers, 'Unexpected discovery request.')
+        self.check_profile(profile)
+        require(route == '/languages' and not headers, 'Unexpected discovery request.')
         self.calls.append('GET')
         return self.transport.get(profile, route, headers, **options)
 
     def post(self, profile, route, payload, headers, **options):
-        require(profile.local and route == '/translate' and not headers, 'Unexpected translation request.')
+        self.check_profile(profile)
+        require(route == '/translate' and not headers, 'Unexpected translation request.')
         body = json.loads(payload)
         require(set(body) == {'q', 'source', 'target', 'format'} and body['format'] == 'text',
                 'Unexpected local wire payload.')
@@ -163,12 +173,62 @@ def verify_export(folder, job):
     return report['files']
 
 
+def verify_export_details(folder, job, parts, section_parts):
+    """Independently bind every exported representation to accepted receipts."""
+    from html import escape
+    original = job['source_text']
+    receipts = job['receipts']
+    translated = ''.join(row['text'] for row in receipts)
+    require(len(parts) == len(receipts) and ''.join(parts) == original,
+            'Export parts do not reconstruct the accepted source.')
+    report = json.loads((folder / 'translation-provenance.json').read_text(encoding='utf-8'))
+    require(report['structure_sha256'] == digest(json.dumps(job['structure'], ensure_ascii=False,
+                sort_keys=True, separators=(',', ':'), allow_nan=False).encode())
+            and report['chunks'] == [{k: v for k, v in row.items() if k != 'text'} for row in receipts]
+            and all(report[key] == job['profile'][key] for key in ('provider', 'endpoint', 'model')),
+            'Export provenance is not bound to accepted receipts and profile.')
+    expected = 'MACHINE TRANSLATION DERIVATIVE; NOT SOURCE QUOTATION AUTHORITY\n\n' + '\n\n'.join(
+        'ORIGINAL\n' + part + '\nTRANSLATION\n' + row['text'] for part, row in zip(parts, receipts))
+    require((folder / 'bilingual.txt').read_bytes() == expected.encode(), 'Bilingual derivative changed.')
+    narration = json.loads((folder / 'translation.narration.json').read_text(encoding='utf-8'))
+    edits = [] if original == translated else [dict(start=0, end=len(original), before=original, after=translated,
+        reason='Machine translation derivative; not a source quotation', substitutions=[])]
+    require(narration == dict(kind='research-narration-draft', version=1,
+        source_id='translation-source:' + digest(original.encode()), source_text=original,
+        source_sha256=digest(original.encode()), reading_sha256=digest(translated.encode()), edits=edits),
+        'Narration derivative or its source history changed.')
+    payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
+    cursor = 0
+    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+             '</head><body><p>Machine translation derivative; original source retained.</p>']
+    for index, (item, source) in enumerate(zip(payload['documents'], job['structure']['documents'])):
+        if index:
+            require(parts[cursor] == '\n\n' and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
+            cursor += 1
+        lines.append('<article><h1>' + escape(source['title']) + '</h1>')
+        for row, section in zip(item['sections'], source['sections']):
+            chunks = tuple(section_parts(section))
+            end = cursor + len(chunks)
+            require(tuple(parts[cursor:end]) == chunks, 'Section source chunks changed.')
+            require(row['translated'] == ''.join(receipt['text'] for receipt in receipts[cursor:end]),
+                    'Structured derivative moved across section boundaries.')
+            cursor = end
+            tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
+            lines.append('<section><' + tag + '>' + escape(row['translated']) + '</' + tag +
+                '><details><summary>Original</summary><pre>' + escape(section['text']) + '</pre></details></section>')
+        lines.append('</article>')
+    require(cursor == len(receipts), 'Unaccounted export receipts.')
+    lines.append('</body></html>')
+    require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
+            'Structured HTML derivative changed.')
+
+
 def run(origin_url, model_label, output):
     origin(origin_url)
     from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_state import job_parts
-    from carr_library.assistant.translation_structure import capture_library, source_text
+    from carr_library.assistant.translation_structure import capture_library, source_text, section_parts
     from carr_library.application import LibraryApp
     from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
 
@@ -186,7 +246,7 @@ def run(origin_url, model_label, output):
         profiles = ProfileStore(root / 'api-connections.json', vault)
         profile = profiles.save(ProviderProfile('res09-probe', 'Explicit local test', 'libretranslate-local',
                                                origin_url, model_label, ('translation',), local=True))
-        transport = CountedTransport(DirectTransport())
+        transport = CountedTransport(DirectTransport(), profile)
         def reopen():
             return TranslationService(root, profiles=ProfileStore(root / 'api-connections.json', vault),
                 gateway=ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault, transport=transport))
@@ -263,11 +323,13 @@ def run(origin_url, model_label, output):
             folder = output / (source + '-' + target)
             service.export(identity, folder)
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
+            files = verify_export(folder, job)
+            verify_export_details(folder, job, parts, section_parts)
             results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
                                 retained_sources=retained,
                                 negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
-                                files=verify_export(folder, job), elapsed_seconds=round(monotonic()-started, 3)))
+                                files=files, elapsed_seconds=round(monotonic()-started, 3)))
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
     report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
                   directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,
