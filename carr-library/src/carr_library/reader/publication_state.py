@@ -59,6 +59,9 @@ class PublicationPositions:
         return None
 
     def remember(self, document, position, *, guard=lambda: None):
+        if not callable(guard):
+            raise ValueError('A publication reading guard must be callable.')
+        guard()
         from .media_overlay import PreparedOverlay
         if type(document) is not PreparedOverlay:
             raise ValueError('Prepare the exact publication before saving its cursor.')
@@ -68,9 +71,10 @@ class PublicationPositions:
         with exclusive_writer(self.root):
             guard()
             rows = self._read()
+            guard()
             rows[document.publication_sha256] = row
             value = {'schema': 'carr-publication-reading/1', 'positions': list(rows.values())}
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
             guard()
-            atomic_json(self.path, value)
+            atomic_json(self.path, value, guard=guard)
         return row
