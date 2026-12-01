@@ -7,7 +7,6 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import struct
 import subprocess
 
 import pytest
@@ -28,24 +27,9 @@ installer = module("install_windows")
 
 
 def synthetic_pe():
-    # Structurally sufficient inert PE data; never execute or claim compilation.
-    raw = bytearray(1536)
-    raw[:2] = b"MZ"
-    struct.pack_into("<I", raw, 0x3C, 0x80)
-    raw[0x80:0x84] = b"PE\0\0"
-    struct.pack_into("<HHIIIHH", raw, 0x84, 0x8664, 1, 0, 0, 0, 0xF0, 0)
-    optional = 0x98
-    struct.pack_into("<H", raw, optional, 0x20B)
-    struct.pack_into("<HH", raw, optional + 68, 2, 0x160)
-    struct.pack_into("<II", raw, optional + 120, 0x1000, 40)
-    struct.pack_into("<II", raw, optional + 128, 0x1100, 128)
-    struct.pack_into("<IIII", raw, optional + 0xF0 + 8, 1024, 0x1000, 1024, 512)
-    struct.pack_into("<IIIII", raw, 512, 0, 0, 0, 0x1060, 0)
-    name = b"KERNEL32.dll\0"
-    raw[608:608 + len(name)] = name
-    manifest = b'<assembly><requestedExecutionLevel level="asInvoker" uiAccess="false"/><longPathAware>true</longPathAware></assembly>'
-    raw[768:768 + len(manifest)] = manifest
-    return bytes(raw)
+    # Reuse the inert PE with a genuine RT_MANIFEST resource tree; never execute.
+    from test_res14_pe_admission import image
+    return bytes(image())
 
 
 @pytest.fixture
