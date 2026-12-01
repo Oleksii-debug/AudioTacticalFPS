@@ -131,11 +131,23 @@ def test_empty_lock_native_contention_then_release(tmp_path, existing):
     try:
         assert not second.acquire()
         assert first.held and not second.held
-        assert path.read_bytes() == b''
+        # Windows byte-range locks can deny an independent content read
+        # even for an empty file. Verify the held inode and length instead.
+        leaf = path.lstat()
+        held = os.fstat(first.lock._context.lock_file_fd)
+        assert (leaf.st_dev, leaf.st_ino) == (held.st_dev, held.st_ino)
+        assert leaf.st_size == held.st_size == 0
+        if sys.platform != 'win32':
+            assert path.read_bytes() == b''
     finally:
         first.release()
+    if path.exists():  # Windows filelock may remove the empty leaf.
+        assert path.read_bytes() == b''
     assert second.acquire()
-    second.release()
+    try:
+        assert path.lstat().st_size == os.fstat(second.lock._context.lock_file_fd).st_size == 0
+    finally:
+        second.release()
     assert not first.held and not second.held
 
 
