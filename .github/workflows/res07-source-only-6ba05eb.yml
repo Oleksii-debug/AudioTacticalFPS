@@ -47,6 +47,7 @@ jobs:
             "$py" -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           else
             py=.res07-test-env/bin/python
+            "$py" -B -m pip install --only-binary=:all: filelock==3.29.0 platformdirs==4.10.0
           fi
           "$py" -B -m pip install --only-binary=:all: pytest==9.0.2 numpy==2.3.5 scipy==1.17.0 rapidfuzz==3.14.3
           "$py" -B -m pip check
@@ -63,6 +64,18 @@ jobs:
           fi
           "$py" -B -m pytest -q scripts/qualification/res07/test_native_process_limits.py scripts/qualification/res07/test_score_pcm_observation.py 2>&1 | tee res07-source-results/child-pcm.txt
           "$py" -B scripts/qualification/res07/crosscheck_metric_limits.py | tee res07-source-results/metric-oracles.json
+      - name: Linux FFmpeg test tool only
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Windows FFmpeg test tool only
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install ffmpeg --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "C:\ProgramData\chocolatey\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Actual media decode and four exports
         run: |
           set -euo pipefail
@@ -73,8 +86,8 @@ jobs:
             py=.res07-test-env/bin/python
             export PYTHONPATH='src:.:scripts/qualification/res07'
           fi
-          ffmpeg -version | head -n 1
-          ffprobe -version | head -n 1
+          ffmpeg -version
+          ffprobe -version
           "$py" -B -m pytest -q scripts/qualification/res07/test_score_video_observation.py scripts/qualification/res07/test_verify_subtitle_exports.py scripts/qualification/res07/test_bridge_video_exports.py 2>&1 | tee res07-source-results/video-export.txt
       - name: Source supervisor and receipt contracts
         if: ${{ !cancelled() }}
