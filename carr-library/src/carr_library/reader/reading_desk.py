@@ -196,13 +196,16 @@ class ReadingDesk:
             # native text control. Oversized source segments remain available
             # through the existing external-original workflow.
             row = db.execute(
-                'SELECT ordinal,physical,printed,verified,digest,length(raw) AS size,typeof(raw) AS kind '
+                'SELECT ordinal,physical,printed,verified,digest,length(raw) AS size,typeof(raw) AS kind,'
+                'instr(raw,char(0)) AS has_nul '
                 'FROM page WHERE revision=? AND ordinal=?', (self.revision, ordinal)).fetchone()
             if row is None or row['kind'] != 'text':
                 raise ValueError('The selected source page is unavailable.')
             locator = _locator(row)
             if locator != expected.locator or row['digest'] != expected.text_sha256:
                 raise ValueError('The source page identity changed. Reopen the reader.')
+            if row['has_nul']:
+                raise ValueError('The stored source text has been damaged.')
             if type(row['size']) is not int or not 0 <= row['size'] <= MAX_PAGE_CHARACTERS:
                 raise ValueError('This page is too large for the reading window. Open the original source file.')
             raw = db.execute('SELECT raw FROM page WHERE revision=? AND ordinal=?',
