@@ -1,0 +1,161 @@
+"""Encoded loudness is independent of the exact PCM master/timeline."""
+from array import array
+import json
+import math
+import random
+from pathlib import Path
+import shutil
+import sys
+import wave
+
+import pytest
+from carr_library.audio import ffmpeg as audio
+from carr_library.audio.export_measurement import measure_encoded_output
+from carr_library.audio.jobs import RenderCancelled
+
+
+FORMATS = ('flac', 'mp3', 'opus', 'm4a', 'm4b', 'aiff', 'ogg', 'aac', 'wma')
+
+
+@pytest.fixture
+def binary():
+    path = shutil.which('ffmpeg')
+    if not path:
+        pytest.skip('Requires installed FFmpeg')
+    return Path(path)
+
+
+def pcm(path, *, rate=48000, material='dynamic'):
+    rng = random.Random(37)
+    frames = round(rate * (0.2 if material == 'short' else 2.125))
+    data = array('h')
+    for i in range(frames):
+        if material == 'silence':
+            left = right = 0
+        elif material == 'transient':
+            # Bounded deterministic impulses and alternating high-frequency bursts.
+            # Lossy reconstruction may exceed the original sample/true peak.
+            amp = 13000 if i % (rate // 8) < rate // 100 else 280
+            left = round(amp * (1 if rng.random() > .5 else -1))
+            right = round(amp * math.sin(2 * math.pi * 3001 * i / rate))
+        else:
+            amp = (1600, 9000, 2500, 6000)[(i // (rate // 2)) % 4]
+            left = round(amp * (.8 * math.sin(2 * math.pi * 220 * i / rate)
+                                + .2 * math.sin(2 * math.pi * 997 * i / rate)))
+            right = round(amp * math.sin(2 * math.pi * 331 * i / rate))
+        data.extend((left, right))
+    if sys.byteorder != 'little':
+        data.byteswap()
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((2, 2, rate, frames, 'NONE', ''))
+        stream.writeframes(data.tobytes())
+    return path
+
+
+@pytest.mark.parametrize('rate,material', [(24000, 'dynamic'), (48000, 'dynamic'), (48000, 'transient')])
+@pytest.mark.parametrize('format', FORMATS)
+def test_native_encoded_measurement(tmp_path, binary, rate, material, format):
+    source = pcm(tmp_path / 'майстер.wav', rate=rate, material=material)
+    original = source.read_bytes()
+    target = tmp_path / ('слухання.' + format)
+    audio.transcode(source, target, ffmpeg=binary, format=format)
+    encoded = target.read_bytes()
+    master = audio.measure_loudness(source, ffmpeg=binary)
+    actual = measure_encoded_output(target, format=format, ffmpeg=binary)
+    assert actual['artifact'] == target.name and actual['format'] == format
+    assert actual['status'] == 'measured'
+    assert math.isfinite(actual['integrated_lufs']) and math.isfinite(actual['true_peak_dbfs'])
+    assert actual['true_peak_over_full_scale'] == (actual['true_peak_dbfs'] > 0)
+    if format in ('flac', 'aiff'):
+        assert abs(actual['integrated_lufs'] - master['integrated_lufs']) <= .05
+        assert abs(actual['true_peak_dbfs'] - master['true_peak_dbfs']) <= .05
+    assert source.read_bytes() == original and target.read_bytes() == encoded
+    print('ENCODED ' + json.dumps(dict(rate=rate, material=material, format=format,
+        master=master, encoded=actual, bytes=len(encoded)), ensure_ascii=False))
+
+
+@pytest.mark.parametrize('material', ['silence', 'short'])
+@pytest.mark.parametrize('format', ['flac', 'mp3', 'aac'])
+def test_undefined_loudness(tmp_path, binary, format, material):
+    source = pcm(tmp_path / 'master.wav', material=material)
+    target = tmp_path / ('master.' + format)
+    audio.transcode(source, target, ffmpeg=binary, format=format)
+    actual = measure_encoded_output(target, format=format, ffmpeg=binary)
+    assert actual['integrated_lufs'] is None
+    assert actual['status'] == 'unmeasurable'
+    print('UNDEFINED ' + json.dumps(dict(material=material, format=format, encoded=actual)))
+
+
+GOOD = '{"input_i":"-18.01","input_tp":"0.30","input_lra":"2.0"}'
+
+
+@pytest.mark.parametrize('log', ['', '{}', GOOD + GOOD, '{"input_i":"-18"}',
+    '{"input_i":"nonsense","input_tp":"-1","input_lra":"0"}'])
+def test_invalid_measurement_is_not_success(tmp_path, monkeypatch, log):
+    target = tmp_path / 'master.mp3'
+    target.write_bytes(b'fake')
+    monkeypatch.setattr(audio, 'run_ffmpeg', lambda *a, **k: log)
+    with pytest.raises(RuntimeError, match='measurement'):
+        measure_encoded_output(target, format='mp3', ffmpeg=None)
+
+
+def test_float_peak_is_not_clamped(tmp_path, monkeypatch):
+    target = tmp_path / 'master.mp3'
+    target.write_bytes(b'fake')
+    def run(binary, args, **kwargs):
+        assert args[:6] == ['-nostats', '-xerror', '-protocol_whitelist', 'file', '-f', 'mp3']
+        assert args[-3:] == ['-f', 'null', '-']
+        return GOOD
+    monkeypatch.setattr(audio, 'run_ffmpeg', run)
+    result = measure_encoded_output(target, format='mp3', ffmpeg=None)
+    assert result['true_peak_dbfs'] == .3 and result['true_peak_over_full_scale'] is True
+
+
+def test_cancellation_precedes_io(tmp_path):
+    with pytest.raises(RenderCancelled):
+        measure_encoded_output(tmp_path / 'missing.mp3', format='mp3', ffmpeg=None, cancelled=lambda: True)
+
+
+def test_cancellation_after_native_return(tmp_path, monkeypatch):
+    target = tmp_path / 'master.mp3'
+    target.write_bytes(b'fake')
+    stopped = False
+    def run(*a, **k):
+        nonlocal stopped
+        stopped = True
+        return GOOD
+    monkeypatch.setattr(audio, 'run_ffmpeg', run)
+    with pytest.raises(RenderCancelled):
+        measure_encoded_output(target, format='mp3', ffmpeg=None, cancelled=lambda: stopped)
+
+
+@pytest.mark.skipif(sys.platform == 'win32', reason='Native Windows write denial requires separate qualification')
+def test_input_mutation_rejected(tmp_path, monkeypatch):
+    target = tmp_path / 'master.mp3'
+    target.write_bytes(b'fake')
+    def run(*a, **k):
+        target.write_bytes(b'evil')
+        return GOOD
+    monkeypatch.setattr(audio, 'run_ffmpeg', run)
+    with pytest.raises(RuntimeError, match='changed'):
+        measure_encoded_output(target, format='mp3', ffmpeg=None)
+
+
+@pytest.mark.parametrize('format', ['wav', 'concat', 'https', None, []])
+def test_invalid_format_precedes_io(tmp_path, format):
+    with pytest.raises(ValueError, match='supported'):
+        measure_encoded_output(tmp_path / 'missing', format=format, ffmpeg=None)
+
+
+def test_empty_file_rejected(tmp_path):
+    target = tmp_path / 'master.mp3'
+    target.touch()
+    with pytest.raises(ValueError, match='empty'):
+        measure_encoded_output(target, format='mp3', ffmpeg=None)
+
+
+def test_real_invalid_payload_rejected(tmp_path, binary):
+    target = tmp_path / 'master.mp3'
+    target.write_bytes(b'not an audio stream')
+    with pytest.raises(Exception):
+        measure_encoded_output(target, format='mp3', ffmpeg=binary)
