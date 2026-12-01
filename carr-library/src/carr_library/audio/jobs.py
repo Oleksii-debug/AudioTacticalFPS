@@ -401,20 +401,37 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False):
         raise ValueError('An audio publication cancellation callback is required.')
     check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
-    checked_directory(source.parent)
-    checked_directory(destination.parent)
-    if source.is_dir():
-        checked_directory(source)
+    def parent_identity(path):
+        info = checked_directory(path).lstat()
+        return info.st_dev, info.st_ino
+
+    source_parent = parent_identity(source.parent)
+    destination_parent = parent_identity(destination.parent)
+    directory = source.is_dir()
+
+    def stage_identity():
+        info = checked_directory(source).lstat() if directory else regular_file(source)
+        return _replacement_identity(info)
+
+    admitted = stage_identity()
+    if directory:
         _sync_directory(source)
     else:
-        regular_file(source)
         # Windows CRT rejects fsync on read-only file descriptors. Stages are
         # writable; immutable/read-only inputs use publish_new's private copy.
         with source.open('r+b') as stream:
+            if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                raise ValueError('Publication stage changed while opening.')
             os.fsync(stream.fileno())
-    # A flush can block while the user requests Stop. This is the final
-    # pre-commit check; after the move succeeds, the output is published.
+            if _replacement_identity(os.fstat(stream.fileno())) != admitted:
+                raise ValueError('Publication stage changed during flush.')
+    # Stop can run a callback after the flush. Re-admit the selected stage and
+    # both parent directories afterwards, before exposing anything at the target.
     check_cancelled(cancelled)
+    if (parent_identity(source.parent) != source_parent
+            or parent_identity(destination.parent) != destination_parent
+            or stage_identity() != admitted):
+        raise ValueError('Publication paths changed before commit.')
     if os.name == 'nt':
         os.rename(source, destination)
     elif sys.platform.startswith('linux'):
