@@ -326,7 +326,10 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         env.pop(key, None)
     env['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
     if not installed:
-        env['PYTHONPATH'] = str(ROOT / 'src')
+        # Both declared source package roots must also be visible to child
+        # scripts launched outside the checkout (for example recovery probes).
+        # Installed acceptance remains isolated and never uses these paths.
+        env['PYTHONPATH'] = os.pathsep.join((str(ROOT / 'src'), str(ROOT)))
     # Native ONNX initialization can precede Python socket mocks or API opt-outs.
     # Apply the documented opt-out before starting any test interpreter.
     env.update(ORT_DISABLE_TELEMETRY='1', HF_HUB_DISABLE_TELEMETRY='1',
