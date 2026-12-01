@@ -18,6 +18,7 @@ class Probe(player.WavePlayer):
         self._queue, self.playlist_index = (), None
         self._path, self._duration, self._device_id = None, 0, None
         self._ab, self.segments = None, ()
+        self._repeat_armed = False
         self._sleep_deadline = 50
         self._clock = lambda: 10
         self._auto_advance, self._ended, self._selection_cleared = True, False, False
@@ -31,12 +32,13 @@ class Probe(player.WavePlayer):
     def stop(self):
         self.stops += 1
         self._sleep_deadline = None
+        self._repeat_armed = False
         self.probe_state = 'stopped'
-    def _start(self, path, *, start_seconds=0, end_seconds=None):
-        self.starts.append((path, start_seconds, end_seconds))
+    def _start(self, path, *, start_seconds=0, end_seconds=None, start_paused=False):
+        self.starts.append((path, start_seconds, end_seconds, start_paused))
         if self.fail_start:
             raise RuntimeError('output unavailable')
-        self.probe_state = 'playing'
+        self.probe_state = 'paused' if start_paused else 'playing'
     def pause(self):
         self.pauses += 1
         self.probe_state = 'paused'
@@ -129,5 +131,6 @@ def test_ab_success_retains_pause_and_correct_bounds(recording, state, action):
     p.probe_state = state
     p.set_ab_loop(.2, .8) if action == 'set' else p.clear_ab_loop()
     assert p._ab == ((.2, .8) if action == 'set' else None)
-    assert p.pauses == (1 if state == 'paused' else 0)
-    assert p.starts == ([] if state == 'stopped' else [(recording, .3, .8 if action == 'set' else None)])
+    assert p.pauses == 0  # Initial pause is atomic, not a second device command.
+    assert p.probe_state == state
+    assert p.starts == ([] if state == 'stopped' else [(recording, .3, .8 if action == 'set' else None, state == 'paused')])
