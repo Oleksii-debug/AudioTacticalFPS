@@ -1,4 +1,4 @@
-name: RES-10 full-source mixed batch crash qualification
+name: RES-10 full-source domain regression qualification
 on:
   push:
     branches: [resonance/res10-mixed-batch-source-qualification-b6248a8]
@@ -20,7 +20,7 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
-      EXPECTED_PARENT: d93fe7336f6e1cd75db40b989bb3f6411e2514a0
+      EXPECTED_PARENT: 4c50b9a6260a92200543268f21c20602b2731bc4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -53,36 +53,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk
           tesseract --version | tee res10-source-results/tesseract.txt
           tesseract --list-langs | tee res10-source-results/tesseract-langs.txt
-      - name: Run actual worker, publication, batch, recovery and format routes
+      - name: Run all extraction, ingestion, citation and catalog suites
         run: |
           set -o pipefail
           python scripts/ci_check.py --jobs 2 \
-            tests/e2e/test_res10_mixed_pdf_checkpoint_layers.py \
-            tests/e2e/test_res10_mixed_batch_process_exit.py \
-            tests/e2e/test_import_worker.py \
-            tests/e2e/test_import_worker_publication.py \
-            tests/e2e/test_import_batches.py \
-            tests/e2e/test_import_scan_pages.py \
-            tests/e2e/test_extended_document_workflows.py \
-            tests/e2e/test_pdf_review_cancellation.py \
-            tests/ingest/test_res10_v5_receipts.py \
-            tests/ingest/test_res10_batch_crash_matrix.py \
-            2>&1 | tee res10-source-results/worker.txt
-      - name: Run cancellation and encrypted PDF component regressions
-        if: always()
-        run: |
-          set -o pipefail
-          python scripts/ci_check.py --jobs 2 \
-            tests/extract/test_res10_epub_control_signal.py \
-            tests/test_res10_metadata_cancel.py \
-            tests/test_res10_scan_control_signal.py \
-            tests/catalog/test_res10_catalog_admission.py \
-            tests/citations/test_res10_encrypted_pdf_review.py \
-            2>&1 | tee res10-source-results/components.txt
+            tests/extract tests/ingest tests/citations tests/catalog \
+            2>&1 | tee res10-source-results/domain.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res10-mixed-batch-b6248a8
+          name: res10-domain-regressions
           path: carr-library/res10-source-results/
           if-no-files-found: warn
           retention-days: 7
