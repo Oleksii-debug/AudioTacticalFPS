@@ -30,9 +30,27 @@ def output_parent(value, private_root):
 
 def output_name(plan, index):
     title = plan.project(index).title
+    try:
+        title.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError('Book export titles must contain valid Unicode characters.') from exc
     safe = ''.join('_' if c in '/\\:*?"<>|' or ord(c) < 32 or 127 <= ord(c) < 160 else c for c in title)
     safe = safe.strip(' .')[:110].rstrip(' .') or 'Book part'
-    return safe + '-' + plan.job_id(index)[:12]
+    from .paths import filename_component
+    suffix = '-' + plan.job_id(index)[:12]
+    encoded = safe.encode('utf-8')
+
+    def bounded(prefix):
+        budget = 255 - len((prefix + suffix).encode('utf-8'))
+        stem = encoded[:budget].decode('utf-8', errors='ignore').rstrip(' .') or 'Book part'
+        return prefix + stem + suffix
+
+    name = bounded('')
+    try:
+        return filename_component(name)
+    except ValueError:
+        # A dotted title can still start with a reserved Windows device.
+        return filename_component(bounded('_'))
 
 
 def _source(plan, index, result, root, cancelled):
