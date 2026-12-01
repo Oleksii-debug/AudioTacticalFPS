@@ -1,0 +1,42 @@
+name: RES04 exact-source qualification (no application installation)
+on:
+  push:
+    branches: [resonance/res04-source-check-a9815ac]
+permissions:
+  contents: read
+jobs:
+  source-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      SDL_AUDIODRIVER: dummy
+      SDL_VIDEODRIVER: dummy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a9815ac2dd245cc4a76cb3144787c3619cc2fe27
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Confirm exact source and native test runtime
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "a9815ac2dd245cc4a76cb3144787c3619cc2fe27"
+          python --version
+          command -v ffmpeg
+          command -v ffplay
+          ffmpeg -version
+          python -m pip install --only-binary=:all: pytest==9.0.2
+      - name: Source-only native DSP and playback regressions
+        run: |
+          python -m pytest -q -ra tests/audio/test_res04_scene_native_matrix.py tests/audio/test_res04_positioned_music_fades.py tests/audio/test_res04_master_stems_reopen.py
