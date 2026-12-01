@@ -166,6 +166,9 @@ try:
 except BusyError:
     sys.exit(17)
 ''', str(tmp_path)]
+    env = os.environ.copy()
+    src = str(Path(files.__file__).resolve().parents[2])
+    env['PYTHONPATH'] = os.pathsep.join(filter(None, (src, env.get('PYTHONPATH'))))
     with files.locked(tmp_path):
-        assert subprocess.run(command, timeout=10).returncode == 17
-    assert subprocess.run(command, timeout=10).returncode == 0
+        assert subprocess.run(command, env=env, timeout=10).returncode == 17
+    assert subprocess.run(command, env=env, timeout=10).returncode == 0
