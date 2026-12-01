@@ -82,6 +82,14 @@ class Release:
     notes: str
 
 
+def _same_release(first, second):
+    """Use one exact typed identity for the review and the package receipt."""
+    return (type(first) is Release and type(second) is Release
+            and all(type(getattr(first, name)) is type(getattr(second, name))
+                    for name in Release.__dataclass_fields__)
+            and first == second)
+
+
 _TUF_VERIFIED = object()
 
 
@@ -96,7 +104,9 @@ class VerifiedPackage:
                 or self.path != self.path.absolute()
                 or type(self._proof) is not tuple or len(self._proof) != 3
                 or self._proof[0] is not _TUF_VERIFIED
-                or self._proof[1:] != (self.release, self.path)):
+                or not _same_release(self.release, self._proof[1])
+                or type(self.path) is not type(self._proof[2])
+                or self.path != self._proof[2]):
             raise TrustError('Obtain the verified package through the TUF client; a pathname and checksum are not publisher approval.')
 
 
@@ -363,10 +373,8 @@ class LocalRepositoryClient:
                 raise TrustError('No trusted release exists at the requested target.')
             release = _release(info, self.policy)
             if (release.sha256 != reviewed_sha256
-                    or (reviewed_release is not None and (
-                        release != reviewed_release
-                        or any(type(getattr(release, name)) is not type(getattr(reviewed_release, name))
-                               for name in Release.__dataclass_fields__)))):
+                    or (reviewed_release is not None
+                        and not _same_release(release, reviewed_release))):
                 raise TrustError('The release changed after review. Review the new signed target first.')
             _cancel(cancelled)
             destination = self.downloads / (release.sha256 + '.zip')
