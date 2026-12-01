@@ -108,6 +108,23 @@ def verify_render(result, expected):
     return [event['sha256'] for event in events]
 
 
+def prepared_manifest_sha(path, *, engine, files, settings):
+    """Bind the prepared private profile to the exact preflight inputs.
+
+    Return the digest of the bytes actually inspected; the existing registry
+    must require that digest again under its writer transaction.
+    """
+    with Path(path).open('rb') as stream:
+        raw = stream.read(65537)
+    require(0 < len(raw) <= 65536, 'Invalid prepared manifest size.')
+    manifest = json.loads(raw)
+    require(isinstance(manifest, dict) and manifest.get('engine') == engine
+            and manifest.get('personal_noncommercial') is True
+            and manifest.get('files') == files and manifest.get('settings') == settings,
+            'Prepared profile differs from the preflight inputs.')
+    return hashlib.sha256(raw).hexdigest()
+
+
 class CountingRegistry:
     """Observes the normal registry call; never substitutes the engine."""
     def __init__(self, registry):
@@ -191,7 +208,13 @@ def run(args):
         return
     manifest = omni.prepare_profile(reference, transcript, toolkit, output / 'profile',
         name='Local qualification', languages=languages, device=args.device, authorized=True)
-    profile = EngineProfileStore(private).register(manifest)
+    manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
+        files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
+        settings={'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': args.device,
+                  'languages': list(languages), 'interpreter_sha256': interpreter_sha,
+                  'runtime': omni.digest(omni._ASSETS)})
+    profile = EngineProfileStore(private).register(manifest, expected_sha256=manifest_sha)
+    require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
     voice = 'local-' + profile.id + ':voice'
 
     def open_registry():
