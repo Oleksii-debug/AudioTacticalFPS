@@ -529,6 +529,13 @@ class PCMPlayer:
             with verified_reader(path, expected_identity=expected_identity) as source:
                 if stream_change_time(source) != expected_change:
                     raise PlaybackError("The selected audio file changed before playback started.")
+
+                def check_source():
+                    if (stream_change_time(source) != expected_change
+                            or _identity(os.fstat(source.fileno())) != expected_identity
+                            or _identity(regular_file(path)) != expected_identity):
+                        raise PlaybackError("The audio source changed during playback; playback was stopped.")
+
                 source.seek(info.data_offset + start * align)
                 if self._cancel.is_set():
                     return
@@ -561,10 +568,7 @@ class PCMPlayer:
                             source.seek(info.data_offset + cursor * align)
                     if self._cancel.is_set():
                         break
-                    if (stream_change_time(source) != expected_change
-                            or _identity(os.fstat(source.fileno())) != expected_identity
-                            or _identity(regular_file(path)) != expected_identity):
-                        raise PlaybackError("The audio source changed during playback; playback was stopped.")
+                    check_source()
                     while pending and backend.completed(pending[0][0]):
                         token, count = pending.popleft()
                         backend.release(token)
@@ -576,6 +580,10 @@ class PCMPlayer:
                             raise PlaybackError("The PCM audio source was truncated during playback.")
                         if self._cancel.is_set():
                             break
+                        # Device callbacks and the read can run after the outer
+                        # loop's validation. Recheck before any newly read bytes
+                        # reach the device, including a later initial buffer.
+                        check_source()
                         pending.append((backend.submit(data), count))
                         cursor += count
                     # A blocked native submit may have returned after Stop.
