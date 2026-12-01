@@ -93,6 +93,20 @@ def verify(raw, report):
     return rankings
 
 
+def same_execution_identity(a, b):
+    """Exact JSON identity, not tolerant numeric metric comparison."""
+    if type(a) is not type(b):
+        return False
+    if type(a) is dict:
+        return (a.keys() == b.keys() and all(type(k) is str for k in a)
+                and all(same_execution_identity(v, b[k]) for k, v in a.items()))
+    if type(a) is list:
+        return len(a) == len(b) and all(same_execution_identity(x, y) for x, y in zip(a, b))
+    if type(a) is float:
+        return math.isfinite(a) and math.isfinite(b) and a == b
+    return (a is None or type(a) in (str, bool, int)) and a == b
+
+
 def compare_axes(first_raw, first, second_raw, second):
     docs_a, queries_a = load_gold(first_raw)
     docs_b, queries_b = load_gold(second_raw)
@@ -103,7 +117,7 @@ def compare_axes(first_raw, first, second_raw, second):
     # Timing and cache observations are not identity or ranking invariants.
     for key in ('k', 'model_identity', 'model', 'harness_sha256', 'module_sha256',
                 'versions', 'runtime_profile', 'executed_modes'):
-        require(key in first and key in second and first[key] == second[key],
+        require(key in first and key in second and same_execution_identity(first[key], second[key]),
                 'Axes have different execution identity: ' + key)
     return {mode: [i for i, (x, y) in enumerate(zip(a[mode], b[mode]), 1) if x != y]
             for mode in a}

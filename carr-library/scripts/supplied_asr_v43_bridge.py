@@ -128,6 +128,15 @@ def verify_input(row, job):
             raise ValueError('A retained input changed while being checked.')
     if checksum.hexdigest() != row['sha256']:
         raise ValueError('A retained input does not match its selected bytes.')
+    return before
+
+
+def verify_snapshot(path, before):
+    # These are lstat snapshots, not a cross-API comparison of Windows ctime.
+    after = regular(path)
+    if (path.resolve(strict=True) != path or file_identity(before) != file_identity(after)
+            or before.st_ctime_ns != after.st_ctime_ns):
+        raise ValueError('A verified transcription artifact changed before completion.')
 
 
 def attach_local_boundary(job, stage):
@@ -373,8 +382,9 @@ def run(job):
     model_digest = sha256(canonical(model_files)).hexdigest()
 
     group_labels, groups, items = {}, {}, []
+    input_snapshots = []
     for index, row in enumerate(inputs):
-        verify_input(row, job)
+        input_snapshots.append((Path(row['path']), verify_input(row, job)))
         label = group_labels.setdefault(row['root'], f'input-{len(group_labels) + 1:04d}')
         groups.setdefault(label, []).append(index)
         items.append(dict(path=row['path'], root=row['root'], group=label, relative=row['relative']))
@@ -406,8 +416,9 @@ def run(job):
                        for name, value in counts.items())):
             raise RuntimeError('The supplied worker did not complete every requested input.')
         selected = selected_outputs(worker, supplied, items, settings, groups, job)
-        for row in inputs:
-            verify_input(row, job)
+        for path, before in input_snapshots:
+            ensure_active(job)
+            verify_snapshot(path, before)
         if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
             raise ValueError('The transcription selection changed during the current run.')
         if bounded_bytes(Path(config['runtime_manifest']), MAX_RESULT_BYTES) != manifest_bytes:
@@ -416,7 +427,7 @@ def run(job):
 
         published = result_root / run_id
         published.mkdir(mode=0o700)
-        records = []
+        records, output_snapshots = [], []
         for path, (indices, checksum) in sorted(selected.items()):
             ensure_active(job)
             relative = path.relative_to(worker.results_dir)
@@ -427,8 +438,18 @@ def run(job):
                 stream.write(data)
                 stream.flush()
                 os.fsync(stream.fileno())
+            output_snapshots.append((target, regular(target)))
             records.append(dict(path=relative.as_posix(), format=target.suffix[1:],
                                 source_indexes=indices, bytes=len(data), sha256=sha256(data).hexdigest()))
+        # Keep the second full source verification after copying outputs, not
+        # before it. This closes the copy window without a third large-audio scan.
+        for row, (path, before) in zip(inputs, input_snapshots):
+            verify_input(row, job)
+            verify_snapshot(path, before)
+        for record, (target, before) in zip(records, output_snapshots):
+            ensure_active(job)
+            checked_output_bytes(target, record['sha256'])
+            verify_snapshot(target, before)
         payload = dict(run_id=run_id, job_root=str(job), job_config_sha256=sha256(raw).hexdigest(),
             results_root=str(published), output_settings={name: settings[name] for name in OUTPUT_FIELDS},
             inputs=[dict(row, effective_settings=settings, model_sha256=model_digest,
@@ -440,6 +461,9 @@ def run(job):
         ensure_active(job)
         if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
             raise ValueError('The transcription selection changed before completion publication.')
+        for path, before in (*input_snapshots, *output_snapshots):
+            ensure_active(job)
+            verify_snapshot(path, before)
         ensure_active(job)
         checksum = publish_json(job / 'logs/completion-v1.json', {
             'schema': PROTOCOL, 'payload': payload, 'sha256': sha256(canonical(payload)).hexdigest()})
