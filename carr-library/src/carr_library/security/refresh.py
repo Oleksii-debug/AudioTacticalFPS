@@ -46,7 +46,7 @@ class RefreshWorker:
         validate_profile_id(profile_id)
         validate_reference(credential_reference, profile_id)
         self._check_provider(transport)
-        if not 0 < timeout_seconds <= 60:
+        if type(timeout_seconds) not in (int, float) or not 0 < timeout_seconds <= 60:
             raise TrustError('Invalid authority timeout.')
         self.store, self.transport = store, transport
         self.profile_id = profile_id
@@ -100,14 +100,23 @@ class RefreshWorker:
         Local vault/file/signature checks can block, so GUI callbacks must use
         IdleRenewalHost or the application's existing job executor.
         """
+        if type(manual) is not bool:
+            raise TrustError('Manual renewal admission must be explicit.')
         with self._guard:
             if self._stop.is_set() or cancelled() or self._checking or (self._thread is not None and self._thread.is_alive()):
                 return False
+            # Publish cancellation authority before any potentially blocking
+            # provider/vault admission, not only after those checks finish.
+            admission = threading.Event()
+            self._cancel = admission
             self._checking = True
         try:
             self._check_provider(self.transport)
+            if self._stop.is_set() or admission.is_set() or cancelled():
+                return False
             grant = self.store.current()
-            if grant is None or not grant.needs_refresh:
+            if (self._stop.is_set() or admission.is_set() or cancelled()
+                    or grant is None or not grant.needs_refresh):
                 return False
             now = int(self.clock())
             due = self._schedule['next_attempt'] or grant.issued_at + grant.refresh_interval
@@ -117,15 +126,20 @@ class RefreshWorker:
                                      grant.entitlement_id, grant.sequence, secrets.token_hex(16),
                                      self.profile_id, self.credential_reference, self.timeout_seconds)
             with self._guard:
-                # Closing while the local vault was busy cannot grant a late
-                # request authority to start a connection.
-                if self._stop.is_set() or cancelled():
+                # Reuse the same cancellation event throughout admission and
+                # execution: a cancelled local check cannot grant a late connection.
+                if self._stop.is_set() or admission.is_set() or cancelled():
                     return False
-                self._cancel = threading.Event()
-                self._last = 'Checking the configured authority in the background.'
-                self._thread = threading.Thread(target=self._run, args=(request, self._cancel),
+                self._thread = threading.Thread(target=self._run, args=(request, admission),
                                                 name='carr-entitlement-refresh', daemon=True)
-                self._thread.start()
+                self._last = 'Checking the configured authority in the background.'
+                try:
+                    self._thread.start()
+                except Exception:
+                    admission.set()
+                    self._thread = None
+                    self._last = 'Automatic renewal could not start. The last verified entitlement is retained.'
+                    raise TrustError(self._last) from None
                 return True
         finally:
             with self._guard:
@@ -191,7 +205,10 @@ class RefreshWorker:
         self._stop.set()
         self.cancel_current()
         thread = self._thread
-        if thread is not None:
+        # Admission may have published a Thread before start() settles.
+        # Never join an unstarted thread (or the current worker). The stop
+        # event already bars any subsequent transport or protected publication.
+        if thread is not None and thread is not threading.current_thread() and thread.is_alive():
             thread.join(max(0, min(1.0, timeout)))
         # An uncooperative owner transport cannot block shutdown or cause a
         # second thread storm. It remains one daemon, and late replies are ignored.
