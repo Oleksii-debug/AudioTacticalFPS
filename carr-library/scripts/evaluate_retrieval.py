@@ -2,6 +2,7 @@
 
 From the checkout's carr-library directory:
   PYTHONPATH=src python scripts/evaluate_retrieval.py --fixture gold.json --model-dir MODEL --k 5
+  PYTHONPATH=src python scripts/evaluate_retrieval.py --fixture gold.json --thematic-only --k 5
 Windows: set PYTHONPATH=src in the shell or use the installed application.
 The fixture has schema carr-retrieval-gold/1, documents [{id,text}], queries
 [{language,text,relevant:[document IDs]}]. Empty relevant means a negative query.
@@ -12,11 +13,17 @@ Only aggregate metrics and ordinal case evidence are printed, not source/query t
 Precision@k uses k as denominator, with missing ranks treated as misses.
 Binary nDCG@k uses all gold-relevant editions for the ideal ranking.
 Positive metrics exclude negative queries; source verification is counted separately.
-No downloads, no engine substitution, no model tuning, no release verdict.
+No downloads, no engine substitution, no production model tuning, no release verdict.
+An explicit --minimum-similarity is a diagnostic override only; keep calibration
+separate from held-out qualification and do not infer a production default.
+The explicit thematic-only mode requires no model and never reports semantic
+execution or qualification. Combined source_checks remains NOT_RUN;
+executed_source_checks reports only the requested/executed modes.
 Python socket blocking is not native/OS firewall evidence. Run behind the existing
 runtime firewall for offline qualification. Independent gold provenance is external.
 """
 import argparse
+from contextlib import nullcontext
 from hashlib import sha256
 import importlib.metadata
 import json
@@ -137,26 +144,51 @@ def source_summary(rows):
             'cases_with_hits': sum(r['source_verified_hits'] > 0 for r in rows)}
 
 
-def evaluate(raw, model_dir, k):
+def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None):
     _validate_k(k)
-    from carr_library import application, semantic, semantic_cache
-    from carr_library.search import semantic_windows, thematic
+    if type(thematic_only) is not bool or thematic_only != (model_dir is None):
+        raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
+    if minimum_similarity is not None and (thematic_only
+            or type(minimum_similarity) not in (int, float)
+            or not math.isfinite(minimum_similarity) or not 0 <= minimum_similarity <= 1):
+        raise ValueError('Diagnostic minimum similarity requires a model and a finite number from 0 to 1.')
+    if minimum_prominence is not None:
+        from carr_library.search.semantic_prominence import validate_prominence
+        validate_prominence(minimum_prominence)
+        if thematic_only:
+            raise ValueError('Diagnostic prominence requires a model.')
     docs, queries = load_gold(raw)
+    from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
     for _, query, _ in queries:
         if not thematic._groups(query):
             raise ValueError('Gold query must contain a production search concept.')
-    cases = {'thematic': [], 'semantic': []}
-    # Actual production model and app; no synthetic ranker or alternate BM25.
+    from carr_library import application
+    cases = {'thematic': []}
+    modules = [application, thematic]
+    if not thematic_only:
+        from carr_library import semantic, semantic_cache
+        from carr_library.search import semantic_windows
+        cases['semantic'] = []
+        from carr_library.search import semantic_prominence
+        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence))
+    # Actual production app; no synthetic ranker or alternate BM25.
+    # An explicit thematic-only run never imports or constructs a model here.
     blocked = AssertionError('Network is forbidden during evaluation.')
     with patch('socket.socket.connect', side_effect=blocked), \
             patch('socket.socket.connect_ex', side_effect=blocked), \
             patch('socket.create_connection', side_effect=blocked), \
             patch('socket.getaddrinfo', side_effect=blocked), TemporaryDirectory() as tmp:
-        started = perf_counter()
-        ranker = semantic.OfflineSemanticRanker(model_dir)
-        load_ms = (perf_counter() - started) * 1000
+        ranker = None
+        load_ms = None
+        if not thematic_only:
+            started = perf_counter()
+            ranker = (semantic.OfflineSemanticRanker(model_dir) if minimum_similarity is None
+                      else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
+            if minimum_prominence is not None:
+                ranker.minimum_prominence = minimum_prominence
+            load_ms = (perf_counter() - started) * 1000
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
         by_edition = {}
@@ -169,11 +201,14 @@ def evaluate(raw, model_dir, k):
         for index, (language, query, relevant) in enumerate(queries):
             for mode in cases:
                 statuses = []
-                with patch.object(ranker, 'rank', wraps=ranker.rank) as real_rank:
+                observe_rank = (patch.object(ranker, 'rank', wraps=ranker.rank)
+                                if ranker is not None else nullcontext(None))
+                with observe_rank as real_rank:
                     started = perf_counter()
                     hits = app.search(workspace, query, mode=mode, limit=100, on_status=statuses.append)
                     elapsed = (perf_counter() - started) * 1000
-                if statuses or real_rank.call_count != (1 if mode == 'semantic' else 0):
+                if statuses or (real_rank is not None and
+                                real_rank.call_count != (1 if mode == 'semantic' else 0)):
                     raise RuntimeError('Requested retrieval mode did not complete as declared.')
                 ranked = verify_hit_sources(app, workspace, docs, by_edition, hits)
                 row = {'ordinal': index + 1, 'language': language,
@@ -182,26 +217,39 @@ def evaluate(raw, model_dir, k):
                 if mode == 'semantic':
                     row['cache'] = dict(ranker.cache_statistics)
                 cases[mode].append(row)
-        # Recheck the actual approved bundle after the final query.
-        semantic.verify_model_bundle(model_dir)
-        model_id = semantic_cache.model_identity(semantic.APPROVED_MANIFEST)
+        # Recheck the actual approved bundle after the final query, only if used.
+        model_id = None
+        model_manifest = None
+        versions = {}
+        if ranker is not None:
+            semantic.verify_model_bundle(model_dir)
+            model_manifest = semantic.APPROVED_MANIFEST
+            model_id = semantic_cache.model_identity(model_manifest)
+            versions = {p: importlib.metadata.version(p) for p in
+                        ('fastembed', 'onnxruntime', 'tokenizers', 'numpy')}
     languages = sorted({q[0] for q in queries})
     source_evidence = {mode: source_summary(rows) for mode, rows in cases.items()}
     source_status = ('PASS' if all(v['status'] == 'PASS' for v in source_evidence.values())
                      else 'NOT_EXERCISED')
+    if thematic_only:
+        source_evidence['semantic'] = {'status': 'NOT_RUN', 'verified_hits': 0, 'cases_with_hits': 0}
     return {'schema': 'carr-retrieval-evaluation/1', 'fixture_sha256': sha256(raw).hexdigest(),
-            'model': semantic.APPROVED_MANIFEST, 'model_identity': model_id,
+            'model': model_manifest, 'model_identity': model_id,
+            'executed_modes': list(cases), 'semantic_status': 'NOT_RUN' if thematic_only else 'EXECUTED',
             'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
             'module_sha256': {m.__name__: sha256(Path(m.__file__).read_bytes()).hexdigest()
-                              for m in (application, semantic, semantic_cache, semantic_windows, thematic)},
-            'versions': {p: importlib.metadata.version(p) for p in
-                         ('fastembed', 'onnxruntime', 'tokenizers', 'numpy')},
+                              for m in modules},
+            'versions': versions,
             'k': k, 'documents': len(docs), 'model_load_ms': load_ms,
             'host_profile': {'os': platform.system(), 'machine': platform.machine(),
                              'logical_cpus': os.cpu_count()},
-            'runtime_profile': {'requested_provider': 'CPUExecutionProvider',
-                                'gpu_qualification': 'NOT_RUN', 'threads': 2},
-            'source_checks': source_status, 'source_evidence': source_evidence,
+            'runtime_profile': {'requested_provider': None if thematic_only else 'CPUExecutionProvider',
+                                'gpu_qualification': 'NOT_RUN', 'threads': None if thematic_only else 2,
+                                'minimum_similarity': None if ranker is None else ranker.minimum_similarity,
+                                'diagnostic_threshold_override': minimum_similarity is not None,
+                                'minimum_prominence': None if ranker is None else getattr(ranker, 'minimum_prominence', None)},
+            'source_checks': 'NOT_RUN' if thematic_only else source_status,
+            'executed_source_checks': source_status, 'source_evidence': source_evidence,
             'python_socket_policy': 'BLOCKED', 'native_egress': 'NOT_MEASURED',
             'gold_independence': 'NOT_ESTABLISHED_BY_HARNESS', 'qualification': 'NOT_DECIDED',
             'timing_scope': 'search of up to 100 hits; sequential queries, cache may warm; excludes copy verification',
@@ -215,12 +263,21 @@ def evaluate(raw, model_dir, k):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', required=True, type=Path)
-    parser.add_argument('--model-dir', required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--model-dir', type=Path)
+    mode.add_argument('--thematic-only', action='store_true')
     parser.add_argument('--k', type=int, default=5, choices=range(1, 21))
+    parser.add_argument('--minimum-similarity', type=float,
+                        help='Diagnostic model threshold only; never changes the application default')
     args = parser.parse_args()
+    if args.minimum_similarity is not None and (args.thematic_only
+            or not math.isfinite(args.minimum_similarity) or not 0 <= args.minimum_similarity <= 1):
+        parser.error('--minimum-similarity requires --model-dir and a finite number from 0 to 1')
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
-    print(json.dumps(evaluate(raw, args.model_dir, args.k), ensure_ascii=False, allow_nan=False))
+    print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
+                              minimum_similarity=args.minimum_similarity),
+                     ensure_ascii=False, allow_nan=False))
 
 
 if __name__ == '__main__':

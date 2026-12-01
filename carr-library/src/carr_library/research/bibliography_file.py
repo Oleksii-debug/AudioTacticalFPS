@@ -48,7 +48,7 @@ def _local_path(path, label):
 
 
 def read_local_metadata_file(path, *, max_bytes, label, size_message):
-    """Admit one regular file, then read only its admitted byte count plus one.
+    """Admit one regular file, with two bounded observations of its bytes.
 
     Path and handle observations detect ordinary replacement or mutation.
     They are not a native filesystem sandbox or a snapshot of hostile writes.
@@ -71,6 +71,21 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message):
         if len(data) > max_bytes:
             raise ValueError(size_message)
         if (len(data) != before.st_size or _state(os.fstat(source.fileno())) != _state(before)
+                or stream_change_time(source) != native_before):
+            raise ValueError(f'The {label} file changed while reading. Choose it again.')
+        # Windows timestamps (including native change time) may not distinguish
+        # a rapid same-size rewrite. Compare a second bounded observation on the
+        # same descriptor, bypassing the first read's buffered data. No reopen.
+        os.lseek(source.fileno(), 0, os.SEEK_SET)
+        expected = memoryview(data)
+        offset = 0
+        while offset < len(expected):
+            chunk = os.read(source.fileno(), min(65536, len(expected) - offset))
+            if not chunk or chunk != expected[offset:offset + len(chunk)]:
+                raise ValueError(f'The {label} file changed while reading. Choose it again.')
+            offset += len(chunk)
+        if (os.read(source.fileno(), 1)
+                or _state(os.fstat(source.fileno())) != _state(before)
                 or stream_change_time(source) != native_before):
             raise ValueError(f'The {label} file changed while reading. Choose it again.')
         after = requested.lstat()
