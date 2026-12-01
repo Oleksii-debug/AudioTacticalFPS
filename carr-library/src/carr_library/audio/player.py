@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import threading
 import time
 
 from .ffmpeg import wav_info
@@ -72,6 +73,48 @@ def _snapshot_item(path, *, cancelled=lambda: False):
     return item, identity, change, digest
 
 
+class _ExternalPlaybackDiagnostics:
+    """Drain stderr continuously, retaining only a bounded error prefix."""
+    MAX_BYTES = 4096
+
+    def __init__(self, stream):
+        self._stream = stream
+        self._prefix = bytearray()
+        self._failed = False
+        self._done = threading.Event()
+        self._thread = threading.Thread(target=self._drain, name='CARR ffplay diagnostics', daemon=True)
+        self._thread.start()
+
+    def _drain(self):
+        try:
+            with self._stream as stream:
+                while True:
+                    block = stream.read(self.MAX_BYTES)
+                    if not block:
+                        break
+                    self._prefix.extend(block[:self.MAX_BYTES - len(self._prefix)])
+        except Exception:
+            self._failed = True
+        finally:
+            self._done.set()
+
+    def outcome(self):
+        """None means still draining; empty text means no logged error."""
+        if not self._done.is_set():
+            return None
+        if self._failed:
+            return 'The local player error stream could not be read.'
+        if not self._prefix:
+            return ''
+        message = ''.join(char if char.isprintable() else ' ' for char in self._prefix.decode('utf-8', 'replace'))
+        return ' '.join(message.split()) or 'The local player reported an audio error.'
+
+    def join(self, timeout=1):
+        self._thread.join(timeout)
+        if self._thread.is_alive():
+            raise ValueError('The local audio player has not released its diagnostics stream.')
+
+
 class WavePlayer:
     MAX_PLAYLIST = 256
     MAX_SEGMENTS = 10000
@@ -79,6 +122,7 @@ class WavePlayer:
     def __init__(self, *, clock=time.monotonic):
         from .playback import PCMPlayer
         self.process = None
+        self._external_diagnostics = None
         self.native = PCMPlayer() if os.name == 'nt' else None
         self._external_status = PlaybackStatus()
         self._clock = clock
@@ -150,8 +194,13 @@ class WavePlayer:
             self.process = subprocess.Popen([executable, '-hide_banner', '-nodisp', '-autoexit',
                 '-loglevel', 'error', '-nostats', '-ss', str(float(start_seconds)),
                 '-protocol_whitelist', 'file,pipe', '-i', str(selected), *limit],
-                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                 shell=False, start_new_session=True)
+            try:
+                self._external_diagnostics = _ExternalPlaybackDiagnostics(self.process.stderr)
+            except BaseException:
+                self._halt()
+                raise
             self._external_status = PlaybackStatus(state='playing', path=str(selected),
                 position_frames=start, total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
                 device_name='System output through local ffplay', position_accuracy='external_player')
@@ -164,8 +213,15 @@ class WavePlayer:
         else:
             if self.process is not None and self.process.poll() is not None:
                 code = self.process.returncode
-                self._external_status = replace(self._external_status, state='completed' if code == 0 else 'error',
-                    error=None if code == 0 else f'The local audio player exited with code {code}.')
+                diagnostics = getattr(self, '_external_diagnostics', None)
+                detail = (diagnostics.outcome() if diagnostics is not None
+                          else 'The local player error stream is unavailable.')
+                # ffplay can exit zero after a demux/decode failure. Wait for
+                # stderr EOF without blocking the GUI before declaring success.
+                if detail is not None:
+                    error = (f'The local audio player exited with code {code}. ' if code else '') + detail
+                    self._external_status = replace(self._external_status,
+                        state='error' if error else 'completed', error=error or None)
             snapshot = self._external_status
         if getattr(self, '_selection_cleared', False) and snapshot.state not in ('error', 'unavailable', 'closed'):
             return PlaybackStatus()
@@ -232,7 +288,14 @@ class WavePlayer:
                 except subprocess.TimeoutExpired:
                     self.process.kill()
                     self.process.wait(timeout=1)
-            self.process = None
+            diagnostics = getattr(self, '_external_diagnostics', None)
+            if diagnostics is not None:
+                diagnostics.join()
+            else:
+                stream = getattr(self.process, 'stderr', None)
+                if stream is not None:
+                    stream.close()
+            self.process, self._external_diagnostics = None, None
             self._external_status = replace(self._external_status, state='stopped', position_frames=0)
         self._ended = False
 
