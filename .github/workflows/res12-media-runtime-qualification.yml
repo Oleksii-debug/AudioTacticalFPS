@@ -1,0 +1,85 @@
+name: RES12 actual media runtime recovery
+on:
+  push:
+    branches:
+      - resonance/res12-media-runtime-ci-437efe7
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 437efe74af93a516c75843519290e45242a331e3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install source test dependencies only
+        run: |
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['sync'],*p['optional-dependencies']['test']])"
+      - name: Admit local FFmpeg and ffprobe for real media recovery
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+              sudo apt-get update
+              sudo apt-get install -y --no-install-recommends ffmpeg
+            fi
+            python - <<'PY'
+          import hashlib, os, shutil, subprocess
+          from pathlib import Path
+          binary = Path(shutil.which("ffmpeg")).resolve(strict=True)
+          probe = binary.with_name("ffprobe")
+          assert probe.is_file()
+          for tool in (binary, probe):
+              print(tool, hashlib.file_digest(tool.open("rb"), "sha256").hexdigest())
+              subprocess.run([str(tool), "-version"], check=True)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as out:
+              out.write("CARR_FFMPEG=" + str(binary) + "\n")
+          PY
+          else
+            python - <<'PY'
+          import hashlib, os, subprocess, sys, urllib.request
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd() / "src"))
+          from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_BYTES, FFMPEG_ARCHIVE_SHA256
+          root = Path(os.environ["RUNNER_TEMP"])
+          archive = root / "res12-pinned-ffmpeg.zip"
+          target = root / "res12-pinned-audio-runtime"
+          digest, total = hashlib.sha256(), 0
+          with urllib.request.urlopen(FFMPEG_ARCHIVE_URL, timeout=60) as source, archive.open("xb") as out:
+              while block := source.read(1024 * 1024):
+                  total += len(block)
+                  if total > FFMPEG_ARCHIVE_BYTES:
+                      raise ValueError("Pinned archive exceeded reviewed size")
+                  digest.update(block)
+                  out.write(block)
+          assert total == FFMPEG_ARCHIVE_BYTES and digest.hexdigest() == FFMPEG_ARCHIVE_SHA256
+          subprocess.run([sys.executable, "packaging/prepare_ffmpeg_runtime.py", "--archive", str(archive), "--destination", str(target), "--verify-native"], check=True)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as out:
+              out.write("CARR_FFMPEG=" + str(target / "ffmpeg.exe") + "\n")
+          PY
+          fi
+      - name: Exact source and real media backup qualification
+        run: |
+          git rev-parse HEAD
+          python -m pytest -q tests/storage/test_media_conversion_backup.py --junitxml=res12-media-runtime.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-media-runtime-${{ matrix.os }}
+          path: carr-library/res12-media-runtime.xml
