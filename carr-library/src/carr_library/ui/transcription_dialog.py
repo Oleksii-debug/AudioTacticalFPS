@@ -742,7 +742,7 @@ class TranscriptionDialog:
 
         def compare():
             transcript = self.service.reading_copy(identity, relative, cancelled=self.session.stopped)
-            return review_recognized_words(expected, transcript.original_text)
+            return review_recognized_words(expected, transcript.original_text, cancelled=self.session.stopped)
 
         def present(report):
             lines = [f"Expected words {report['reference_words']}. Recognized words {report['recognized_words']}."]
