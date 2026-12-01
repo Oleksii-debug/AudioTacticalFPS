@@ -77,6 +77,7 @@ jobs:
           "$stage/server/bin/python" -m pip check
           "$stage/server/bin/python" -m pip list --format=json > "$evidence/server-packages.json"
           "$stage/server/bin/python" -m pytest -q diagnostic/carr-library/scripts/test_madlad_diagnostic.py | tee "$evidence/component-tests.log"
+          "$stage/server/bin/python" -m pytest -q diagnostic/carr-library/scripts/test_res09_madlad_segments.py | tee "$evidence/segmentation-tests.log"
           python - "$evidence/client-requirements.txt" <<'PY'
           import sys, tomllib
           from pathlib import Path
@@ -116,7 +117,9 @@ jobs:
           test -s "$EVIDENCE/live-languages.json"
           test -s "$EVIDENCE/direct-smoke.json"
           cd "$PRODUCT/carr-library"
-          "$STAGE/client/bin/python" scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label madlad400-3b-mt-ct2-int8-nextcloud-aa32bbd --output "$EVIDENCE/probe" --allow-loopback --quality-review
+          # Same source bytes and short quality cases; only new long-document sections refined.
+          export PYTHONPATH="$PYTHONPATH:$PRODUCT/carr-library/scripts"
+          "$STAGE/client/bin/python" "$DIAGNOSTIC/carr-library/scripts/res09_madlad_segmented_probe.py" --origin http://127.0.0.1:5000 --model-label madlad400-3b-mt-ct2-int8-nextcloud-aa32bbd --output "$EVIDENCE/probe" --allow-loopback --quality-review
           SH
           sudo unshare --net bash -c 'set -e; ip link set lo up; exec runuser -u "$1" -- env -i PATH=/usr/bin:/bin HOME="$2/home" PYTHONPATH="$3/carr-library/src:$3/carr-library" PYTHONUTF8=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 STAGE="$2" PRODUCT="$3" DIAGNOSTIC="$4" EVIDENCE="$5" HOST_NETNS="$6" bash "$2/inside.sh"' bash "$(id -un)" "$stage" "$GITHUB_WORKSPACE/product" "$GITHUB_WORKSPACE/diagnostic" "$evidence" "$(readlink /proc/self/ns/net)" 2>&1 | tee "$evidence/namespace-run.log"
       - name: Verify unchanged model files after runtime
