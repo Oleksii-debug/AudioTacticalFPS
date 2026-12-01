@@ -1,0 +1,110 @@
+name: RES05 isolated CLI diagnostics
+on:
+  pull_request:
+    branches:
+      - resonance/res05-cli-config-c38d801
+permissions:
+  contents: read
+jobs:
+  native-cli:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: '1'
+      PYTHONFAULTHANDLER: '1'
+      RES05_REQUIRE_CLI: '1'
+    steps:
+      - name: Provision distribution test dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3 python3-venv ffmpeg fluidsynth libfluidsynth3 timgm6mb-soundfont libseccomp2 time
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 5
+          persist-credentials: false
+      - name: Verify source and asset identity
+        id: setup
+        shell: bash
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          mkdir -p res05-cli-results
+          git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD HEAD:carr-library | tee res05-cli-results/tree.txt
+          test "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse HEAD:carr-library)" = "$(git -c safe.directory="$GITHUB_WORKSPACE" rev-parse eabd3534340f6fb3faa553379db63192d76b30b1:carr-library)"
+          dpkg-query -W ffmpeg fluidsynth libfluidsynth3 timgm6mb-soundfont libseccomp2 | tee res05-cli-results/packages.txt
+          fluidsynth --version 2>&1 | tee res05-cli-results/runtime.txt
+          ffmpeg -version | tee -a res05-cli-results/runtime.txt
+          sha256sum /usr/bin/fluidsynth /usr/bin/ffmpeg /usr/share/sounds/sf2/TimGM6mb.sf2 | tee res05-cli-results/hashes.txt
+          test "$(sha256sum /usr/share/sounds/sf2/TimGM6mb.sf2 | cut -d' ' -f1)" = c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854
+          ldd /usr/bin/fluidsynth > res05-cli-results/runtime-dependencies.txt
+          cp /usr/share/doc/timgm6mb-soundfont/copyright res05-cli-results/soundfont-license.txt
+          cp /usr/share/doc/fluidsynth/copyright res05-cli-results/runtime-license.txt
+          python3 -m venv /tmp/res05-venv
+          python3 - <<'PY'
+          from pathlib import Path
+          import tomllib
+          p=tomllib.loads(Path('pyproject.toml').read_text())['project']
+          req=p['dependencies']+p['optional-dependencies']['test']
+          Path('res05-cli-results/requirements.txt').write_text('\n'.join(dict.fromkeys(req))+'\n')
+          PY
+          /tmp/res05-venv/bin/python -m pip install -r res05-cli-results/requirements.txt
+          /tmp/res05-venv/bin/python -m pip check
+      - name: Isolate native CLI from pytest collection and application workers
+        if: steps.setup.outcome == 'success'
+        shell: bash
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          timeout -k 5s 40s /tmp/res05-venv/bin/python -u - <<'PY' 2>&1 | tee res05-cli-results/direct-native.txt
+          import hashlib, os, pathlib, runpy, struct, subprocess, tempfile, time
+          runpy.run_path('scripts/verify_offline.py')['deny_network']()
+          with tempfile.TemporaryDirectory() as tmp:
+              stage = pathlib.Path(tmp)
+              track = bytes.fromhex('00c00000903c648360803c0000ff2f00')
+              midi = stage/'fixture.mid'
+              midi.write_bytes(b'MThd'+struct.pack('>IHHH',6,0,1,480)+b'MTrk'+struct.pack('>I',len(track))+track)
+              cfg=stage/'empty.cfg'; cfg.touch()
+              clean=stage/'clean'; clean.mkdir()
+              poison=stage/'poison'; poison.mkdir()
+              (poison/'.fluidsynth').write_text('set synth.gain 0\n',encoding='utf-8')
+              results=[]
+              for home in (clean,poison):
+                  raw=home/'out.wav'
+                  started=time.monotonic()
+                  subprocess.run(['/usr/bin/fluidsynth','-f',str(cfg),'-n','-i','-q','-R','0','-C','0','-g','0.5',
+                      '-o','synth.cpu-cores=1','-r','16000','-F',str(raw),'-T','wav','-O','s16',
+                      '/usr/share/sounds/sf2/TimGM6mb.sf2',str(midi)],check=True,timeout=12,
+                      env=dict(os.environ,HOME=str(home),USERPROFILE=str(home)),stdin=subprocess.DEVNULL)
+                  results.append(hashlib.sha256(raw.read_bytes()).hexdigest())
+                  print('DIRECT_CLI',home.name,raw.stat().st_size,time.monotonic()-started,results[-1],flush=True)
+              assert results[0]==results[1]
+              print('DIRECT_CLI_CONFIG_MATCH',flush=True)
+          PY
+      - name: Bounded collection and traceback
+        if: always() && steps.setup.outcome == 'success'
+        shell: bash
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          timeout -k 5s 50s /tmp/res05-venv/bin/python -u scripts/verify_offline.py -vv -s -o faulthandler_timeout=20 --collect-only --import-mode=importlib tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_native_fluidsynth_cli.py 2>&1 | tee res05-cli-results/collection.txt
+      - name: Bounded configuration and PCM contract tests
+        if: always() && steps.setup.outcome == 'success'
+        shell: bash
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          timeout -k 5s 90s /tmp/res05-venv/bin/python -u scripts/verify_offline.py -vv -s -o faulthandler_timeout=20 --import-mode=importlib tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py 2>&1 | tee res05-cli-results/contracts.txt
+      - name: Bounded real CLI configuration and PCM qualification
+        if: always() && steps.setup.outcome == 'success'
+        shell: bash
+        working-directory: carr-library
+        run: |
+          set -euo pipefail
+          timeout -k 5s 180s /usr/bin/time -v /tmp/res05-venv/bin/python -u scripts/verify_offline.py -vv -s -o faulthandler_timeout=20 --import-mode=importlib tests/audio/test_res05_native_fluidsynth_cli.py::test_actual_cli_ignores_ambient_gain_and_preserves_user_config tests/audio/test_res05_native_fluidsynth_cli.py::test_actual_cli_at_explicit_rate 2>&1 | tee res05-cli-results/native.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res05-cli-config-evidence
+          path: carr-library/res05-cli-results/
