@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `01787d3046879ba43fe023d25d5db3e002676d06` (окрема гілка RES-15, не HEAD PR #251). Свіжий HEAD #251 наприкінці звірення: `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `bf345714a29481c4a4f11fa09ab522deef025bed` (окрема гілка RES-15, не HEAD PR #251). Свіжий HEAD #251 наприкінці звірення: `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -11,6 +11,52 @@ PR чи історичний лог не переносить PASS на інши
 
 
 
+
+## Цикл 2026-12-01 — фактичний результат CI та наступна OCR-конвергенція
+
+Робочий HEAD перевірено: `72e6a5c066e3ed791d8d97134aefd65510379d12`; #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`; #758 `3f1f18fd33635466b1ee349ac1c37318e5bfb794`. Новий source `bf345714a29481c4a4f11fa09ab522deef025bed` — окрема гілка від #758, нащадок робочого HEAD. #99 merged; #152/#173/#199–202 open. Не перезаписувати їх широкими змінами.
+
+[CI 46705387710](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46705387710), job 142849970435, diagnostic 204a0ec769f7d6e7040d0374e126f191337bfedd, exact product source 01787d3046879ba43fe023d25d5db3e002676d06: 30 завершених suite receipts, 2431 offline PASS, 628 loopback PASS; разом 3059 passed, 0 failed, 2 skipped (subtests не додано). Job FAILURE: gate відхилив два пропуски OCR inventory, хоча pytest exit 0. Пропущено test_real_local_tesseract_inventory та test_real_isolated_three_model_inventory. 16/17 offline suite PASS, 13/13 loopback suite PASS. Успішно 30/30 production після #716; попередні три провали FFmpeg не повторились на цьому source. G1 synthetic academic/research 6+4+5 PASS; audio CLI 6 PASS, real Studio 4 PASS, production 30 PASS. Не переносити ці результати на новий SHA. Full 975-file matrix, реальне клонування, слухова оцінка, Windows/NVDA, підпис і відкат NOT_RUN. OCR 28/30 native exact з попереднього циклу залишається окремим доказом.
+
+```text
+PASS: tests/research/test_res11_bibtex_depth.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0
+PASS: tests/storage/test_res12_finite_recovery_json.py: junit_passed=432, failed=0, skipped=0, pytest_exit=0
+FAIL: tests/extract/test_ocr_preset_boundaries.py: junit_passed=256, failed=0, skipped=2, pytest_exit=0
+PASS: tests/storage/test_res12_legacy_open.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0
+PASS: tests/storage/test_incremental_backup.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0
+PASS: tests/packaging/test_ci_check.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0
+PASS: tests/reader/test_res02_reading_state_cancel.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res04_consolidation_settlement.py: junit_passed=364, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res04_pcm_partitions.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0
+PASS: tests/reader/test_reading_desk.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res03_subtitle_timing.py: junit_passed=1013, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_academic_workflow.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_academic_workflows.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_research_workflows.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0
+PASS: tests/e2e/test_audio_cli.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_res04_silent_sidechain_master_matrix.py: junit_passed=126, failed=0, skipped=0, pytest_exit=0
+PASS: tests/audio/test_production.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_local_budget_review_handoff.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_durable_review_handoff.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_local_wire_budget.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_proposal_authority.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_music_profile_admission.py: junit_passed=153, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_real_loopback_review.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_review_voice_loopback.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_script_disk_budget.py: junit_passed=276, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res09_gateway_loopback.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res09_runtime_probe_wire.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/assistant/test_res06_real_studio_production.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0
+PASS: tests/loopback/test_local_planning.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0
+```
+
+Композиція на новому source:
+- #746 delta 6ffefb98e44f9426e90861c7659638271bd1b39c → 4a2c5deccf4c23ef2d527efdfdd67626ff7fce1e: один test blob, попередній 4baae25b39412fd87a9a826d5a1f88ea2338ae5a ідентичний target; новий 1131d7f93f2ca481d04a798da4a6acf365f1798a, +68 lines, 25 тестових сценаріїв public preset roundtrip та contention. NOT_RUN на новому source.
+- #772 donor 1ef6b8b65965f864a8396479b596f307fc1367de: runtime preimage f64119eafb56e585a4391ceb88190633eeccbcde ідентичний target, exact after fe3b0bccea8f35ec332b4601e6fc954fa1855d48. Дві стрічки preserve InterruptedError/TimeoutError перед OSError sanitization; test c1360c6db00ac29c15466222bbe1ff0a33b7c3f3 був відсутній, точний blob підтверджено. Donor повідомляє 104 component PASS (32 baseline FAIL); не є незалежним тестом цього циклу. Новий assembled pytest NOT_RUN.
+- Compare #758 → new source: 3 product paths (2 modified, 1 added), 0 deleted, 0 outside. Змінювати лише окрему diagnostic branch для підготовки Tesseract + eng/ukr/slk; не послаблювати правило відсутності SKIP, не називати distro models pinned qualification.
+
+Всі 18 final gates OPEN. Заявлені й виконані мовні можливості не змінено. Незакрита дія: перевірити обидві OCR suites на новому source із локально доступним Tesseract/моделями, повний integrated suite та попередній MP3 gapless blocker. Нативний Windows/NVDA, реальні голосові моделі, підпис/відкат — окреме приймання.
 
 ## Цикл 2026-12-01 — узгодження локальної студії, відновлення, OCR і BibTeX
 
