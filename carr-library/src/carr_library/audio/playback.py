@@ -329,10 +329,7 @@ class PCMPlayer:
         selected = local_path(path)
         identity = _identity(regular_file(selected))
         info = wav_info(selected)
-        start = self._frame(start_seconds, info.rate, info.frames)
-        end = info.frames if end_seconds is None else self._frame(end_seconds, info.rate, info.frames)
-        if end < start:
-            raise ValueError("The playback end must not precede the starting position.")
+        start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
         self.stop()
         self._range_end = end
         self._commands = queue.Queue(maxsize=32)
@@ -347,9 +344,17 @@ class PCMPlayer:
 
     @staticmethod
     def _frame(seconds, rate, total):
-        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 <= seconds <= total / rate:
+        if type(seconds) not in (int, float) or not 0 <= seconds <= total / rate:
             raise ValueError("Choose a playback position within this audio file, in seconds.")
         return min(total, round(seconds * rate))
+
+    @classmethod
+    def _bounds(cls, start_seconds, end_seconds, rate, total):
+        start = cls._frame(start_seconds, rate, total)
+        end = total if end_seconds is None else cls._frame(end_seconds, rate, total)
+        if end_seconds is not None and end_seconds < start_seconds:
+            raise ValueError("The playback end must not precede the starting position.")
+        return start, end
 
     def _command(self, operation, value=None):
         if self._closed:
@@ -453,7 +458,6 @@ class PCMPlayer:
                         cursor += count
                     if not pending and cursor == end:
                         state = "completed"
-                        self._update(state=state, position_frames=end, buffered_bytes=0)
                         break
                     if not paused and native_paused:
                         backend.resume()
@@ -482,7 +486,8 @@ class PCMPlayer:
             with self._lock:
                 self._cleanup_error = cleanup_error
             self._update(state=state, buffered_bytes=0, error=failure,
-                         **({"position_frames": 0} if state == "stopped" else {}))
+                         **({"position_frames": end} if state == "completed" else
+                            {"position_frames": 0} if state == "stopped" else {}))
 
 
 PlaybackController = PCMPlayer
