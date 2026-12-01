@@ -318,6 +318,7 @@ class PCMPlayer:
         self._thread, self._snapshot, self._closed = None, PlaybackStatus(), False
         self._cleanup_error = None
         self._range_end = 0
+        self._commands_open = False
 
     def status(self) -> PlaybackStatus:
         with self._lock:
@@ -406,6 +407,7 @@ class PCMPlayer:
             self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
                                             name="CARR native PCM playback", daemon=True)
             self._thread.start()
+            self._commands_open = True
 
     @staticmethod
     def _frame(seconds, rate, total):
@@ -428,7 +430,8 @@ class PCMPlayer:
     def _command_locked(self, operation, value=None):
         if self._closed:
             raise PlaybackError("The audio player is closed.")
-        if self._cancel.is_set() or self._thread is None or not self._thread.is_alive():
+        if (not self._commands_open or self._cancel.is_set()
+                or self._thread is None or not self._thread.is_alive()):
             raise PlaybackError("Start playback before using this control.")
         try:
             self._commands.put_nowait((operation, value))
@@ -567,9 +570,13 @@ class PCMPlayer:
                     if not paused and not pending and cursor == end:
                         # A bounded drain may leave a seek/resume queued.
                         # Do not discard it merely because the old range ended.
-                        if not self._commands.empty():
-                            continue
-                        state = "completed"
+                        with self._lock:
+                            if not self._commands.empty():
+                                continue
+                            # Linearize completion against command admission.
+                            # The worker remains alive while releasing the device.
+                            self._commands_open = False
+                            state = "completed"
                         break
                     if not paused and native_paused:
                         backend.resume()
@@ -593,6 +600,8 @@ class PCMPlayer:
             if isinstance(exc, _PlaybackCleanupError):
                 cleanup_error = failure
         finally:
+            with self._lock:
+                self._commands_open = False
             if backend is not None:
                 try:
                     backend.close()
