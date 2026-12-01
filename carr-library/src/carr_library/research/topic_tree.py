@@ -1,5 +1,6 @@
 """Candidate research topic service; migration and caller authorization are external."""
 from dataclasses import dataclass
+import unicodedata
 
 
 @dataclass(frozen=True)
@@ -12,13 +13,15 @@ class Topic:
 
 
 def _id(value):
-    if not isinstance(value, str) or not value.strip() or len(value) > 256 or '\x00' in value:
+    if (not isinstance(value, str) or not value.strip() or len(value) > 256
+            or '\x00' in value or any(unicodedata.category(c) == 'Cs' for c in value)):
         raise ValueError('invalid topic or workspace identity')
     return value
 
 
 def _name(value):
-    if not isinstance(value, str) or not value.strip() or len(value) > 512 or '\x00' in value:
+    if (not isinstance(value, str) or not value.strip() or len(value) > 512
+            or '\x00' in value or any(unicodedata.category(c) == 'Cs' for c in value)):
         raise ValueError('invalid topic name')
     return value
 

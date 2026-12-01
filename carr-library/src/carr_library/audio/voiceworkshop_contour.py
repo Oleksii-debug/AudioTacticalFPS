@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 
 from . import jobs
 from .ffmpeg import wav_info
+from .kx47_voice_profile import _copy_input, _stopped
 from .models import number
 from .voiceworkshop_review import (
     _WORKER_SETUP, _WORKSHOP_FILES, _comparison_inputs, _new_output,
@@ -57,6 +58,7 @@ def render_dialogue_contour(source, installation, destination, semitones, *, ffm
     """Keep the source and create one independent take with unchanged line timing."""
     from ..progress import report_progress
 
+    _stopped(cancelled)
     if not isinstance(semitones, (list, tuple)) or len(semitones) != 3:
         raise ValueError('Enter pitch adjustments for the beginning, middle and end.')
     values = tuple(number(value, -6, 6, 'Line pitch adjustment') for value in semitones)
@@ -76,13 +78,24 @@ def render_dialogue_contour(source, installation, destination, semitones, *, ffm
         root = Path(folder)
         request = root / 'dialogue-input.json'
         output = root / 'dialogue.wav'
-        request.write_bytes(jobs._json_bytes([{'audio_path': str(audio), 'semitones': values}]))
+        staged = root / 'source.wav'
+        _stopped(cancelled)
+        _, staged_sha = _copy_input(audio, staged, maximum=128 * 1024**2, cancelled=cancelled)
+        if staged_sha != checksum:
+            raise ValueError('The selected take changed before private contour staging.')
+        request.write_bytes(jobs._json_bytes([{'audio_path': str(staged), 'semitones': values}]))
         report_progress(phase='Adjusting the voiced pitch contour with Praat')
+        _stopped(cancelled)
+        if _comparison_inputs(staged, None, cancelled)[1:3] != (seconds, checksum):
+            raise ValueError('The staged dialogue take differs from the verified source.')
+        _stopped(cancelled)
         _run_workshop(_CONTOUR_WORKER, assets, request, output, cancelled=cancelled, timeout=160)
         info = wav_info(output)
         if (info.rate != 24000 or info.channels != 1 or abs(info.frames - round(seconds * info.rate)) > 1
-                or _comparison_inputs(audio, None, cancelled)[2] != checksum
+                or _comparison_inputs(staged, None, cancelled)[1:3] != (seconds, checksum)
+                or _comparison_inputs(audio, None, cancelled)[1:3] != (seconds, checksum)
                 or _workshop_fingerprint(assets, _CONTOUR_SOURCES, cancelled) != tool_identity):
             raise ValueError('The shaped WAV or its source differs from the verified line timing and identity.')
+        _stopped(cancelled)
         _publish_workshop_output(output, destination, cancelled)
     return info

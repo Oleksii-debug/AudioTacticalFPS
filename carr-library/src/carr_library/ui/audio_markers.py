@@ -1,5 +1,30 @@
 """Native marker controls for the existing Studio draft and worker."""
 from ..audio.models import Marker, ProductionPlan, SAMPLE_RATES, MAX_CLIP_SECONDS, number
+from .studio_dialog_language import dialog_translator, accessible_caption
+
+_UK = {
+    'Scene markers': 'Мітки сцен',
+    'Name a position relative to an existing scene. Enter seconds to the nearest project sample.\nSave the project to keep the marker.': 'Назвіть позицію в наявній сцені. Введіть секунди з точністю до найближчого відліку проєкту.\nЗбережіть проєкт, щоб залишити мітку.',
+    'Marker scene': 'Сцена мітки',
+    'Existing scene marker': 'Наявна мітка сцени',
+    'Marker name': 'Назва мітки',
+    'Position in scene, seconds': 'Позиція в сцені, секунди',
+    'Choose the scene and marker position.': 'Виберіть сцену й позицію мітки.',
+    'Scene marker editing status': 'Стан редагування мітки сцени',
+    'Choose an existing scene.': 'Виберіть наявну сцену.',
+    'Choose an existing marker from this scene.': 'Виберіть наявну мітку цієї сцени.',
+    'Enter marker seconds for the current project sample rate.': 'Введіть позицію мітки в секундах для поточної частоти дискретизації.',
+    'A marker label must fit on one line.': 'Назва мітки має бути в одному рядку.',
+    'Enter marker position as a finite number.': 'Введіть позицію мітки як скінченне число.',
+    'Marker position must be a finite number between 0 and 31536000.': 'Позиція мітки має бути скінченним числом від 0 до 31536000 секунд.',
+    'Marker label must be text of at most 256 characters.': 'Назва мітки має містити від 1 до 256 символів.',
+    'Marker label contains a control character.': 'Назва мітки містить керівний символ.',
+    '&Add scene marker': 'Додати мітку сцени (&A)',
+    '&Save marker settings': 'Зберегти параметри мітки (&S)',
+    '&Remove scene marker': 'Видалити мітку сцени (&R)',
+    'Close marker editor': 'Закрити редактор міток',
+    '{label} — {position:g} seconds': '{label} — {position:g} с',
+}
 
 
 def marker_values(position, label, *, sample_rate):
@@ -7,7 +32,11 @@ def marker_values(position, label, *, sample_rate):
     if (type(position) is not str or type(sample_rate) is not int
             or sample_rate not in SAMPLE_RATES):
         raise ValueError('Enter marker seconds for the current project sample rate.')
-    seconds = number(float(position.strip()), 0, MAX_CLIP_SECONDS, 'Marker position')
+    try:
+        seconds = float(position.strip())
+    except (ValueError, OverflowError) as exc:
+        raise ValueError('Enter marker position as a finite number.') from exc
+    seconds = number(seconds, 0, MAX_CLIP_SECONDS, 'Marker position')
     aligned = round(seconds * sample_rate) / sample_rate
     marker = Marker('form-marker', 'form-scene', aligned, label)
     return {'position': marker.position, 'label': marker.label}
@@ -19,20 +48,21 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
         raise ValueError('Scene markers require a current structured production plan.')
     current()
     import wx
-    dialog = wx.Dialog(parent, title='Scene markers', size=(680, 440),
+    tr = dialog_translator(parent, _UK)
+    dialog = wx.Dialog(parent, title=tr('Scene markers'), size=(680, 440),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     request = None
     try:
-        dialog.SetName('Scene markers')
+        dialog.SetName(tr('Scene markers'))
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(dialog, label=(
-            'Name a position relative to an existing scene. Enter seconds to the nearest project sample.\n'
+        layout.Add(wx.StaticText(dialog, label=tr('Name a position relative to an existing scene. Enter seconds to the nearest project sample.\n'
             'Save the project to keep the marker.')),
             0, wx.EXPAND | wx.ALL, 8)
         grid = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
         grid.AddGrowableCol(1)
 
         def field(label, control):
+            label = tr(label)
             grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
             control.SetName(label)
             grid.Add(control, 1, wx.EXPAND)
@@ -46,9 +76,9 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
         label.SetMaxLength(256)
         position = field('Position in scene, seconds', wx.TextCtrl(dialog, value='0'))
         layout.Add(grid, 1, wx.EXPAND | wx.ALL, 8)
-        status = wx.TextCtrl(dialog, value='Choose the scene and marker position.',
+        status = wx.TextCtrl(dialog, value=tr('Choose the scene and marker position.'),
                             style=wx.TE_READONLY | wx.TE_MULTILINE)
-        status.SetName('Scene marker editing status')
+        status.SetName(tr('Scene marker editing status'))
         layout.Add(status, 0, wx.EXPAND | wx.ALL, 8)
         visible, buttons = [], {}
         displayed_scene = None
@@ -83,7 +113,7 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
                 return
             displayed_scene = scene_id
             visible[:] = [item for item in plan.markers if item.scene_id == scene_id]
-            marker.SetItems([f'{item.label} — {item.position:g} seconds' for item in visible])
+            marker.SetItems([tr('{label} — {position:g} seconds', label=item.label, position=item.position) for item in visible])
             marker.SetSelection(next((i for i, item in enumerate(visible) if item.id == wanted), -1))
             selected()
 
@@ -103,19 +133,20 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
                 request = result
                 dialog.EndModal(wx.ID_OK)
             except (ValueError, TypeError, OverflowError, InterruptedError) as error:
-                status.ChangeValue(str(error))
+                status.ChangeValue(tr(str(error)))
                 status.SetFocus()
 
         row = wx.BoxSizer(wx.HORIZONTAL)
         for action, title in (('add', '&Add scene marker'), ('edit', '&Save marker settings'),
                               ('remove', '&Remove scene marker')):
+            title = tr(title)
             button = wx.Button(dialog, label=title)
-            button.SetName(title.replace('&', ''))
+            button.SetName(accessible_caption(title))
             button.Bind(wx.EVT_BUTTON, lambda event, chosen=action: accept(chosen))
             buttons[action] = button
             row.Add(button, 0, wx.ALL, 4)
-        close = wx.Button(dialog, wx.ID_CANCEL, 'Close marker editor')
-        close.SetName('Close marker editor')
+        close = wx.Button(dialog, wx.ID_CANCEL, tr('Close marker editor'))
+        close.SetName(tr('Close marker editor'))
         row.Add(close, 0, wx.ALL, 4)
         layout.Add(row, 0, wx.ALL, 4)
         dialog.SetSizer(layout)

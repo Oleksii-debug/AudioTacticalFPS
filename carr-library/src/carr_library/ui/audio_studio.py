@@ -19,6 +19,7 @@ from uuid import uuid4
 from ..reader.narration_text import NarrationDraft, decode_json, read_document, text_digest
 from ..research.export_file import ExportDestination, write_export, capture_export_destination, _destination, _filename
 from .export_destination import approve_export_destination
+from .studio_labels import studio_text
 from ..audio.jobs import checked_directory, publish_noreplace
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.managed import ManagedProjects
@@ -96,6 +97,10 @@ def plan_description(plan):
     if value.get('output_format') in ('opus', 'wma') and value.get('sample_rate') != 48000:
         lines.append(f"The {value['output_format'].upper()} encoded file uses 48,000 Hz. "
                      f"The WAV master and timeline retain {value['sample_rate']} Hz.")
+    if value.get('output_format') == 'mp3':
+        lines.append('MP3 is a compressed listening copy. Encoder delay, padding and decoder '
+                     'behavior can change the decoded frame count; sample rate may also change. '
+                     'Use master.wav and WAV stems for exact frame editing and synchronization.')
     return '\n'.join(lines)
 
 
@@ -151,7 +156,7 @@ class StudioController:
         return self
 
     @classmethod
-    def from_production_plan(cls, private_root, plan):
+    def from_production_plan(cls, private_root, plan, *, studio_defaults=None):
         """Open a detached editable copy when its source reconstructs the exact typed plan."""
         from ..audio.models import ProductionPlan
         if not isinstance(plan, ProductionPlan):
@@ -159,18 +164,38 @@ class StudioController:
         narrator = next((role for role in plan.roles if role.name == 'Narrator'), None)
         if narrator is None:
             raise ValueError('The plan needs an explicit script with the default Narrator role.')
+        if studio_defaults is None:
+            voice, language = narrator.voice, narrator.language
+        else:
+            if type(studio_defaults) is not dict or set(studio_defaults) != {'voice', 'language'}:
+                raise ValueError('Invalid Studio parser defaults.')
+            voice = _plain(studio_defaults['voice'], 'local voice', limit=2048)
+            language = _plain(studio_defaults['language'], 'language code', limit=80)
         controller = cls(private_root=private_root)
         controller.new(plan.original_script, title=plan.title, input_kind=plan.input_kind)
-        controller.configure(voice=narrator.voice, language=narrator.language)
+        controller.configure(voice=voice, language=language)
         defaults = controller.plan()
         settings = {key: getattr(plan, key) for key in
                     ('output_format', 'export_stems', 'sample_rate', 'disk_budget_bytes')
                     if getattr(plan, key) != getattr(defaults, key)}
         controller.configure(output_options=settings)
-        if controller.plan() != plan:
-            raise ValueError('The source script does not reconstruct all typed plan edits. '
-                             'Include the edits in the structured script before opening it in Studio.')
-        return controller
+        reconstructed = controller.plan()
+        if reconstructed == plan:
+            return controller
+        # Legacy structured results omit the original parser defaults. Infer at
+        # most one alternative from mismatched role fields, never from text or
+        # the live voice registry. Reparse and require complete typed equality.
+        actual = {role.name: role for role in reconstructed.roles}
+        if studio_defaults is None and set(actual) == {role.name for role in plan.roles}:
+            voices = {role.voice for role in plan.roles if role.voice != actual[role.name].voice}
+            languages = {role.language for role in plan.roles if role.language != actual[role.name].language}
+            if (voices or languages) and len(voices) <= 1 and len(languages) <= 1:
+                controller.configure(voice=next(iter(voices), controller.voice),
+                                     language=next(iter(languages), controller.language))
+                if controller.plan() == plan:
+                    return controller
+        raise ValueError('The source script does not reconstruct all typed plan edits. '
+                         'Include the edits in the structured script before opening it in Studio.')
 
     def _protect_original(self, selected):
         from ..reader.narration import READING_REFERENCE_KIND, protect_original_path
@@ -374,32 +399,43 @@ class StudioController:
             publish_noreplace(stage, target)
 
     def save(self, path=None, *, overwrite=False, cancelled=lambda: False, approval=None):
+        def check_stop():
+            if cancelled():
+                raise TimeoutError('Export cancelled; the destination was not changed.')
+
+        check_stop()
         selected = _local_path(path or self.project_path or '', 'project file')
         # Windows device names can appear to exist before any file is created.
         # Reject unsafe names before asking the filesystem about a destination.
         _filename(selected.name)
         self._protect_original(selected)
+        check_stop()
         same = self.project_path is not None and selected == self.project_path
         expected = None
         if selected.exists():
+            if not same and not overwrite:
+                raise FileExistsError('Choose a new project filename or confirm replacement.')
+            check_stop()
             expected = _path_digest(selected, budget=self.loading_budget)
+            check_stop()
             if same:
                 if self._file_hash != expected:
                     raise ValueError('The saved project changed outside Audio Studio. Use Save As to preserve both versions.')
-            elif not overwrite:
-                raise FileExistsError('Choose a new project filename or confirm replacement.')
         elif same and self._file_hash is not None:
             raise ValueError('The saved project was removed. Use Save As to choose a destination.')
+        check_stop()
         managed = ManagedProjects(self.private_root)
         selected_root = managed.locate(selected, self.project_id)
         if selected_root is not None and approval is not None:
             raise ValueError('Save As requires a destination outside the private library. Use Save project for the managed copy.')
+        check_stop()
         value_data = self.to_dict()
         detach_output = (selected_root is None and self.project_path is not None
                          and managed.locate(self.project_path, self.project_id) is not None)
         if detach_output:
             value_data['output_dir'] = None
         value = _json_text(value_data)
+        check_stop()
         if selected_root is not None:
             managed.write(self.project_id, selected, value,
                           expected_sha256=expected, cancelled=cancelled)
@@ -788,13 +824,18 @@ SCRIPT_HELP = (
 )
 
 
+def _studio_text(studio, message, **values):
+    language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
+    return studio_text(language, message, **values)
+
+
 class AudioStudioDialog:
     """Native notebook and readable job status, with one cancellable worker."""
 
     def __init__(self, parent, controller):
         import wx
         self.wx, self.parent, self.controller = wx, parent, controller
-        self.dialog = wx.Dialog(parent, title='Audio Studio — Local only', size=(940, 760),
+        self.dialog = wx.Dialog(parent, title=_studio_text(self, 'Audio Studio — Local only'), size=(940, 760),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='audio-studio')
         self.cancelled = threading.Event()
@@ -814,34 +855,34 @@ class AudioStudioDialog:
         self._loading = True
         outer = wx.BoxSizer(wx.VERTICAL)
         self.notebook = wx.Notebook(self.dialog)
-        self.notebook.SetName('Audio Studio pages: Script, Preparation, Production, Playback')
+        self.notebook.SetName(_studio_text(self, 'Audio Studio pages: Script, Preparation, Production, Playback'))
         script_page, preparation_page, production_page, playback_page = (wx.Panel(self.notebook) for _ in range(4))
         for page, title in ((script_page, 'Script'), (preparation_page, 'Preparation'),
                             (production_page, 'Production'), (playback_page, 'Playback')):
-            self.notebook.AddPage(page, title)
+            self.notebook.AddPage(page, _studio_text(self, title))
         outer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 8)
 
         script_layout = wx.BoxSizer(wx.VERTICAL)
         self.title = self._text(script_page, script_layout, 'Project title', controller.title)
-        script_layout.Add(wx.StaticText(script_page, label='Text interpretation'), 0, wx.ALL, 5)
-        self.input_kind = wx.Choice(script_page, choices=['Literal narration — read every line',
-                                                        'Structured production script — interpret directions'])
-        self.input_kind.SetName('Text interpretation: literal narration or structured production script')
+        script_layout.Add(wx.StaticText(script_page, label=_studio_text(self, 'Text interpretation')), 0, wx.ALL, 5)
+        self.input_kind = wx.Choice(script_page, choices=[_studio_text(self, 'Literal narration — read every line'),
+                                                        _studio_text(self, 'Structured production script — interpret directions')])
+        self.input_kind.SetName(_studio_text(self, 'Text interpretation: literal narration or structured production script'))
         self.input_kind.SetSelection(0 if controller.input_kind == 'narration' else 1)
         self.controls.append(self.input_kind)
         script_layout.Add(self.input_kind, 0, wx.EXPAND | wx.ALL, 5)
         voice_row = wx.BoxSizer(wx.HORIZONTAL)
-        voice_row.Add(wx.StaticText(script_page, label='Default local voice'), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        voice_row.Add(wx.StaticText(script_page, label=_studio_text(self, 'Default local voice')), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         self.voice = wx.Choice(script_page)
-        self.voice.SetName('Default local voice; includes voice identifier for script roles')
+        self.voice.SetName(_studio_text(self, 'Default local voice; includes voice identifier for script roles'))
         self.controls.append(self.voice)
         voice_row.Add(self.voice, 1, wx.RIGHT, 8)
         self._button(script_page, voice_row, 'Reload local voices', self.reload_voices)
         script_layout.Add(voice_row, 0, wx.EXPAND | wx.ALL, 5)
         self.language = self._text(script_page, script_layout, 'Language code, for example uk, sk or en', controller.language)
-        script_layout.Add(wx.StaticText(script_page, label='Editable narration or dialogue script'), 0, wx.ALL, 5)
+        script_layout.Add(wx.StaticText(script_page, label=_studio_text(self, 'Editable narration or dialogue script')), 0, wx.ALL, 5)
         self.script = wx.TextCtrl(script_page, value=controller.script, style=wx.TE_MULTILINE | wx.TE_RICH2)
-        self.script.SetName('Editable narration or dialogue script')
+        self.script.SetName(_studio_text(self, 'Editable narration or dialogue script'))
         self.controls.append(self.script)
         script_layout.Add(self.script, 1, wx.EXPAND | wx.ALL, 5)
         script_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -857,8 +898,8 @@ class AudioStudioDialog:
         prep_layout = wx.BoxSizer(wx.VERTICAL)
         self.find = self._text(preparation_page, prep_layout, 'Exact word or phrase to replace', '')
         self.replacement = self._text(preparation_page, prep_layout, 'Pronunciation or reading replacement', '')
-        self.replace_all = wx.CheckBox(preparation_page, label='Replace all matching occurrences')
-        self.replace_all.SetName('Replace all matching occurrences')
+        self.replace_all = wx.CheckBox(preparation_page, label=_studio_text(self, 'Replace all matching occurrences'))
+        self.replace_all.SetName(_studio_text(self, 'Replace all matching occurrences'))
         self.replace_all.SetValue(True)
         self.controls.append(self.replace_all)
         prep_layout.Add(self.replace_all, 0, wx.ALL, 5)
@@ -870,7 +911,7 @@ class AudioStudioDialog:
             self._button(preparation_page, prep_buttons, label, handler)
         prep_layout.Add(prep_buttons, 0, wx.EXPAND | wx.ALL, 5)
         self.differences = wx.TextCtrl(preparation_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.differences.SetName('Reading-copy changes; original source remains unchanged')
+        self.differences.SetName(_studio_text(self, 'Reading-copy changes; original source remains unchanged'))
         prep_layout.Add(self.differences, 1, wx.EXPAND | wx.ALL, 5)
         preparation_page.SetSizer(prep_layout)
 
@@ -882,10 +923,10 @@ class AudioStudioDialog:
         self._button(production_page, output_row, 'Output format and stems...', self.choose_audio_output)
         prod_layout.Add(output_row, 0, wx.ALL, 5)
         self.runtime = wx.StaticText(production_page, label=_runtime_description(controller.ffmpeg))
-        self.runtime.SetName('Local FFmpeg runtime path')
+        self.runtime.SetName(_studio_text(self, 'Local FFmpeg runtime path'))
         prod_layout.Add(self.runtime, 0, wx.ALL, 5)
         self.plan_text = wx.TextCtrl(production_page, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.plan_text.SetName('Production plan; exact roles, directions and local output')
+        self.plan_text.SetName(_studio_text(self, 'Production plan; exact roles, directions and local output'))
         prod_layout.Add(self.plan_text, 1, wx.EXPAND | wx.ALL, 5)
         production_buttons = wx.WrapSizer(wx.HORIZONTAL)
         self._button(production_page, production_buttons, 'Preview plan', self.preview)
@@ -929,9 +970,9 @@ class AudioStudioDialog:
         self._button(production_page, production_buttons, 'Stop playback', self.stop_playback, busy_safe=True)
         prod_layout.Add(production_buttons, 0, wx.ALL, 5)
         device_row = wx.BoxSizer(wx.HORIZONTAL)
-        device_row.Add(wx.StaticText(production_page, label='Playback output device'), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-        self.playback_device = wx.Choice(production_page, choices=['Windows default output'])
-        self.playback_device.SetName('Playback output device; changes apply on the next Play')
+        device_row.Add(wx.StaticText(production_page, label=_studio_text(self, 'Playback output device')), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+        self.playback_device = wx.Choice(production_page, choices=[_studio_text(self, 'Windows default output')])
+        self.playback_device.SetName(_studio_text(self, 'Playback output device; changes apply on the next Play'))
         self.playback_device.SetSelection(0)
         self.playback_device_ids = [None]
         self.controls.append(self.playback_device)
@@ -941,9 +982,9 @@ class AudioStudioDialog:
             'Reload playback devices', self.reload_playback_devices))
         prod_layout.Add(device_row, 0, wx.EXPAND | wx.ALL, 5)
         timeline = wx.WrapSizer(wx.HORIZONTAL)
-        timeline.Add(wx.StaticText(production_page, label='Seek to seconds'), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
+        timeline.Add(wx.StaticText(production_page, label=_studio_text(self, 'Seek to seconds')), 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 3)
         self.seek_seconds = wx.TextCtrl(production_page, value='0')
-        self.seek_seconds.SetName('Playback position in seconds')
+        self.seek_seconds.SetName(_studio_text(self, 'Playback position in seconds'))
         self.controls.append(self.seek_seconds)
         self.windows_playback_controls.append(self.seek_seconds)
         timeline.Add(self.seek_seconds, 0, wx.ALL, 3)
@@ -955,16 +996,16 @@ class AudioStudioDialog:
             if handler != self.read_playback_status:
                 self.windows_playback_controls.append(control)
         prod_layout.Add(timeline, 0, wx.EXPAND | wx.ALL, 5)
-        self.playback_status = wx.TextCtrl(production_page, value='Playback stopped.', style=wx.TE_READONLY)
-        self.playback_status.SetName('Playback state, current time, duration and output device')
+        self.playback_status = wx.TextCtrl(production_page, value=_studio_text(self, 'Playback stopped.'), style=wx.TE_READONLY)
+        self.playback_status.SetName(_studio_text(self, 'Playback state, current time, duration and output device'))
         prod_layout.Add(self.playback_status, 0, wx.EXPAND | wx.ALL, 5)
         self._last_playback_error = None
         production_page.SetSizer(prod_layout)
 
         playback_layout = wx.BoxSizer(wx.VERTICAL)
-        playback_layout.Add(wx.StaticText(playback_page, label='Local WAV playlist — up to 256 recordings'), 0, wx.ALL, 5)
+        playback_layout.Add(wx.StaticText(playback_page, label=_studio_text(self, 'Local WAV playlist — up to 256 recordings')), 0, wx.ALL, 5)
         self.playlist_choice = wx.Choice(playback_page)
-        self.playlist_choice.SetName('Local playback playlist')
+        self.playlist_choice.SetName(_studio_text(self, 'Local playback playlist'))
         self.controls.append(self.playlist_choice)
         playback_layout.Add(self.playlist_choice, 0, wx.EXPAND | wx.ALL, 5)
         queue_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -988,9 +1029,9 @@ class AudioStudioDialog:
         self._button(playback_page, sleep_buttons, 'Apply sleep timer', self.apply_sleep)
         self._button(playback_page, sleep_buttons, 'Read playback controls', self.read_playback_status, busy_safe=True)
         playback_layout.Add(sleep_buttons, 0, wx.ALL, 5)
-        playback_layout.Add(wx.StaticText(playback_page, label='Rendered chapters and scene markers'), 0, wx.ALL, 5)
+        playback_layout.Add(wx.StaticText(playback_page, label=_studio_text(self, 'Rendered chapters and scene markers')), 0, wx.ALL, 5)
         self.segment_choice = wx.Choice(playback_page)
-        self.segment_choice.SetName('Playback chapters and segments')
+        self.segment_choice.SetName(_studio_text(self, 'Playback chapters and segments'))
         self.controls.append(self.segment_choice)
         playback_layout.Add(self.segment_choice, 0, wx.EXPAND | wx.ALL, 5)
         segment_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -1000,9 +1041,9 @@ class AudioStudioDialog:
         playback_layout.Add(segment_buttons, 0, wx.ALL, 5)
         playback_page.SetSizer(playback_layout)
 
-        status_label = 'Audio Studio status and render progress'
+        status_label = _studio_text(self, 'Audio Studio status and render progress')
         outer.Add(wx.StaticText(self.dialog, label=status_label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        self.status = wx.TextCtrl(self.dialog, value='Local only. Enter or import a script and choose an output folder. Assign a voice to lines you want to synthesize.',
+        self.status = wx.TextCtrl(self.dialog, value=_studio_text(self, 'Local only. Enter or import a script and choose an output folder. Assign a voice to lines you want to synthesize.'),
                                   style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.status.SetName(status_label)
         self.status.SetMinSize((-1, 80))
@@ -1014,8 +1055,8 @@ class AudioStudioDialog:
                                ('Back up audio project', self.backup), ('Restore audio snapshot', self.restore)):
             self._button(self.dialog, file_buttons, label, handler)
         self._button(self.dialog, file_buttons, 'Save all open drafts', self.save_all, busy_safe=True)
-        close_button = wx.Button(self.dialog, wx.ID_CANCEL, 'Close Audio Studio')
-        close_button.SetName('Close Audio Studio')
+        close_button = wx.Button(self.dialog, wx.ID_CANCEL, _studio_text(self, 'Close Audio Studio'))
+        close_button.SetName(_studio_text(self, 'Close Audio Studio'))
         close_button.Bind(wx.EVT_BUTTON, self.close)
         file_buttons.Add(close_button, 0, wx.ALL, 3)
         outer.Add(file_buttons, 0, wx.ALL, 5)
@@ -1045,6 +1086,7 @@ class AudioStudioDialog:
 
     def _text(self, parent, layout, label, value):
         wx = self.wx
+        label = _studio_text(self, label)
         layout.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 5)
         control = wx.TextCtrl(parent, value=value)
         control.SetName(label)
@@ -1054,6 +1096,7 @@ class AudioStudioDialog:
 
     def _button(self, parent, layout, label, handler, *, busy_safe=False):
         wx = self.wx
+        label = _studio_text(self, label)
         button = wx.Button(parent, label=label)
         button.SetName(label)
         button.Bind(wx.EVT_BUTTON, handler)
@@ -1085,7 +1128,7 @@ class AudioStudioDialog:
             self.editing_dirty = True
             if event is not None and event.GetEventObject() is self.script:
                 self._script_dirty = True
-            self.dialog.SetTitle('Audio Studio — Local only — unsaved changes')
+            self.dialog.SetTitle(_studio_text(self, 'Audio Studio — Local only — unsaved changes'))
         if event is not None:
             event.Skip()
 
@@ -1133,7 +1176,8 @@ class AudioStudioDialog:
             self.voice.SetSelection(self.wx.NOT_FOUND)
         self.editing_dirty = self.controller.dirty
         self._script_dirty = False
-        self.dialog.SetTitle('Audio Studio — Local only' + (' — unsaved changes' if self.editing_dirty else ''))
+        self.dialog.SetTitle(_studio_text(self, 'Audio Studio — Local only — unsaved changes'
+            if self.editing_dirty else 'Audio Studio — Local only'))
         self._loading = False
         if getattr(self, 'queue_state', None) is not None:
             self.queue_state.bind()
@@ -2066,8 +2110,8 @@ class AudioStudioDialog:
                 report_progress(phase=str(status))
                 token = getattr(self, '_job_token', None)
                 def apply():
-                    if not self.closed and getattr(self, '_job_token', None) is token:
-                        self._message(str(status))
+                    from .studio_render_summary import apply_render_progress
+                    apply_render_progress(self, token, status)
                 self.wx.CallAfter(apply)
 
             pause = threading.Event()
@@ -2077,15 +2121,14 @@ class AudioStudioDialog:
                     return
                 self._active_render_pause = None
                 if self.dialog and not self.closed and not self.dialog.IsBeingDeleted():
-                    self.pause_render_button.SetLabel('Pause production')
-                    self.pause_render_button.SetName('Pause production')
+                    self.pause_render_button.SetLabel(_studio_text(self, 'Pause production'))
+                    self.pause_render_button.SetName(_studio_text(self, 'Pause production'))
                     self.pause_render_button.Disable()
 
             def finished(result):
                 clear_pause()
-                self._message('Audio render completed.\nMaster: ' + result['output'] +
-                              '\nDuration: ' + str(result.get('duration_seconds', 'see production report')) +
-                              ' seconds.\nChoose Play rendered master to listen.', focus=True)
+                from .studio_render_summary import show_render_completion
+                show_render_completion(self, result)
             if self._run('Rendering locally. Completed chunks can be reused after cancellation or restart.',
                          lambda: self.controller.render(cancelled=self.cancelled.is_set, on_status=progress,
                                                         pause_requested=pause.is_set),
@@ -2107,16 +2150,17 @@ class AudioStudioDialog:
             pause.set()
             label = 'Continue production'
             status = 'Pause requested. The current audio step will finish and save first.'
+        label = _studio_text(self, label)
         self.pause_render_button.SetLabel(label)
         self.pause_render_button.SetName(label)
-        self._message(status)
+        self._message(_studio_text(self, status))
 
     def cancel(self, event=None):
         self.cancelled.set()
         progress = getattr(self, 'operation_progress', None)
         if progress is not None:
             progress.request_cancel()
-        self._message('Cancellation requested. Waiting for the local worker to checkpoint and stop.', focus=True)
+        self._message(_studio_text(self, 'Cancellation requested. Waiting for the local worker to checkpoint and stop.'), focus=True)
 
     def _cancel_content_request(self):
         request = getattr(self, '_content_request', None)
@@ -2273,8 +2317,9 @@ class AudioStudioDialog:
         from ..audio.playback import playback_capabilities
         capabilities = playback_capabilities()
         self.playback_device_ids = [None] + [row['id'] for row in capabilities['devices']]
-        self.playback_device.SetItems(['Windows default output'] +
-            [f"Output {row['id'] + 1}: {row['name']}" for row in capabilities['devices']])
+        self.playback_device.SetItems([_studio_text(self, 'Windows default output')] +
+            [_studio_text(self, 'Output {number}: {name}', number=row['id'] + 1, name=row['name'])
+             for row in capabilities['devices']])
         self.playback_device.SetSelection(0)
         if event is not None:
             message = ('Playback devices refreshed. Select an output before Play.' if capabilities['available']
@@ -2383,7 +2428,8 @@ class AudioStudioDialog:
             self.playlist_choice.SetSelection(self.playback.playlist_index)
         elif self.playback.playlist:
             self.playlist_choice.SetSelection(0)
-        self.segment_choice.SetItems([f'{seconds:.2f} seconds — {title}' for seconds, title in self.playback.segments])
+        self.segment_choice.SetItems([_studio_text(self, '{seconds:.2f} seconds — {title}', seconds=seconds, title=title)
+                                      for seconds, title in self.playback.segments])
         if self.playback.segments:
             self.segment_choice.SetSelection(0)
 
@@ -2530,11 +2576,12 @@ class AudioStudioActions:
         except Exception as exc:
             frame.report('Audio Studio could not open: ' + str(exc))
 
-    def open_plan(self, plan):
+    def open_plan(self, plan, *, studio_defaults=None):
         frame = self.frame
         if getattr(frame, '_closing', False) or getattr(frame, 'working', False) or getattr(frame, 'busy', False):
             raise ValueError('Wait for the library operation before opening this plan in Audio Studio.')
-        controller = StudioController.from_production_plan(frame.library.root, plan)
+        controller = StudioController.from_production_plan(frame.library.root, plan,
+                                                           studio_defaults=studio_defaults)
         self.studio_factory(frame, controller).show()
 
     def from_selected_book(self, event=None):

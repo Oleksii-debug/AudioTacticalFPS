@@ -10,6 +10,7 @@ from hashlib import sha256
 import json
 from itertools import islice
 import math
+from numbers import Real
 import os
 from pathlib import Path
 import re
@@ -67,14 +68,28 @@ def content_identity(model, text, locator=None):
             or any(not isinstance(value, str) or not value or len(value) > 512
                    or '\x00' in value for value in locator)):
         raise ValueError('An exact semantic source locator is required.')
+    try:
+        text_bytes = text.encode('utf-8')
+        if locator is not None:
+            for value in locator:
+                value.encode('utf-8')
+    except UnicodeEncodeError as exc:
+        raise ValueError('Semantic cache text and locators must be valid UTF-8.') from exc
     payload = json.dumps([model, 'query' if locator is None else 'source', locator,
-                          sha256(text.encode('utf-8')).hexdigest()], ensure_ascii=True,
+                          sha256(text_bytes).hexdigest()], ensure_ascii=True,
                          separators=(',', ':')).encode('ascii')
     return sha256(payload).hexdigest()
 
 
 def _vector(value):
-    result = tuple(float(number) for number in islice(value, DIMENSIONS + 1))
+    try:
+        numbers = tuple(islice(value, DIMENSIONS + 1))
+        if any(isinstance(number, bool) or not isinstance(number, Real)
+               for number in numbers):
+            raise ValueError('A normalized finite MiniLM vector is required.')
+        result = tuple(float(number) for number in numbers)
+    except (TypeError, OverflowError) as exc:
+        raise ValueError('A normalized finite MiniLM vector is required.') from exc
     if (len(result) != DIMENSIONS or not all(map(math.isfinite, result))
             or not math.isclose(math.hypot(*result), 1.0, rel_tol=1e-10, abs_tol=1e-10)):
         raise ValueError('A normalized finite MiniLM vector is required.')
@@ -135,7 +150,7 @@ class EmbeddingCache:
     """
     def __init__(self, directory, model, *, budget=None):
         self.model = _digest(model)
-        self.budget = budget or CacheBudget()
+        self.budget = CacheBudget() if budget is None else budget
         if type(self.budget) is not CacheBudget:
             raise ValueError('An explicit validated embedding cache budget is required.')
         self.directory = guard_data_directory(directory, purpose='embedding cache')
