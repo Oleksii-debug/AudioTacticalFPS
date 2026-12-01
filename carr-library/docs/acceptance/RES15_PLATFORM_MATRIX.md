@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-01 UTC. Робочий HEAD: `72e6a5c066e3ed791d8d97134aefd65510379d12`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `48f90c7689ede735c2dc6f7fb7fcd1577fc1e41b`. Попередній source SHA: `b0baf29fd8761c315309dbe00262469baa17cdd1`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний складений source SHA: `c16c6541eb53ca969b466ea52b526d0f4d39b2f4`. Попередній source SHA: `48f90c7689ede735c2dc6f7fb7fcd1577fc1e41b`. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -10,7 +10,22 @@ PR чи історичний лог не переносить PASS на інши
 метадані та описи виконаних тестів, не повторне виконання їхніх команд.
 
 
-## Поточний цикл — PCM корпусу, медіа, PDF і відновлення
+## Поточний цикл — замикання залежностей ASR, імпорт, переклад і чернетки доказів
+
+Робочий HEAD `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній інтеграційний кандидат `4296d851687563ea0d155a4f1516da093b114d3d`; складений source SHA `c16c6541eb53ca969b466ea52b526d0f4d39b2f4`. Окрема гілка `resonance/res15-qualification-closure-4296d85`. Чотири великі одиниці — композиції точних Git blobs з повторним recursive tree readback. Порівняно path/blob SHA/mode/type, усі дерева нетрунковані. 1765 попередніх і 1798 кінцевих файлових записів; 45 змін (33 нові, 12 модифікованих), 0 видалень, 0 за межами carr-library, 0 невідповідностей.
+
+| PR | Frozen donor HEAD | Доказ цього циклу |
+|---|---|---|
+| #548 / RES-07 | `41df8f96d10d5d9edecdeedec0aebcbfd7a1a453` | 16/16 exact нових шляхів із #471/#485/#507/#522/#531; три відсутні раніше модулі score_observation.py, verify_pcm_observation.py, score_pcm_observation.py присутні. Збережені transcription_quality.py 69662004c3b1317425f46ca862a0cc619088d4f3 і transcription_timing.py 00f5cdbff23d131ae3f94c684a8fbbb693cbfe37. SOURCE CLOSURE; імпорти Python, 126 pytest та oracle 1008 сценаріїв повідомлено донором, не повторено тут. |
+| #546 / RES-10 | `4ca1895b11838241105f62792c01c54c33d2f10b` | 17/17 exact шляхів від попереднього #251; #490, OCR provenance, V5 receipts, #526/#536 worker, EPUB/office admission, catalog copy. 102 тести повідомлено донором, не повторено. |
+| #529 / RES-09 | `1796ece01d9727547e3f181b12e94a5269156232` | 10/10 missing exact шляхів локального перекладу та probe; 23 інші зміни донорського дерева вже ідентичні на #251, їх не переписано. Історичні 405 перевірок донора не є новим тестуванням. |
+| #553 / RES-12 | `7867ef73242c8fc1102fc90aba0588eb69de1cfa` | 2/2 exact шляхи evidence_drafts.py і regression test. Старий blob збігався з робочою базою. Донор повідомляє 13 PASS, включно з двома POSIX crash cases; повтор NOT_RUN. |
+
+#549: narration_text.py має різні blobs на робочій базі (1501a228ce0db770138d926a013b7c9f316cd80b) і попередньому #251 (c258def945039dd4a1d07199d2b98256dc432c95). Не замінювати цілий файл; потрібне локальне узгодження. Відкриті PR звірено до #553; #99 merged, #152/#173/#199–202 unmerged. PR #251 reported base_sha e7a9223e54692c118bb811062fa46fc4f7d37ae7, live ref 72e6a5c066e3ed791d8d97134aefd65510379d12.
+
+Власні докази: GitHub GET /git/trees/{ref}?recursive=1 для бази, кандидатів і донорів; перевірено exact SHA/mode/type та незмінність усіх інших шляхів. Direct git ls-remote exit 128 (DNS). Python 3.13.5 / pytest 9.0.2 available, але повний checkout і всі нові Python suite NOT_RUN. Власних нових pytest PASS: 0. Повне E2E обох маршрутів, реальний ASR/TTS/переклад/OCR, слухова оцінка, Windows/UIA/MSAA/NVDA, мови, rights/signatures/rollback NOT_RUN/OPEN. Фінальні ворота 0/18, жодної нової мовної кваліфікації. Не було фінальної збірки, інсталяції, платного API або canonical merge.
+
+## Історичний цикл — PCM корпусу, медіа, PDF і відновлення
 
 База `72e6a5c066e3ed791d8d97134aefd65510379d12`; попередній кандидат `5c5029cd2775dc5997ab0ef6f0cdf57a2c03baee`; source SHA `48f90c7689ede735c2dc6f7fb7fcd1577fc1e41b`. Гілка `resonance/res15-media-pcm-import-5c5029c` створена від свіжого HEAD; попередній кандидат ahead=128, behind=0. Compare: 1 source commit, 10 paths under carr-library (4 source, 6 tests), no deleted files. 4 source-composition units + 1 independent isolated test unit.
 
