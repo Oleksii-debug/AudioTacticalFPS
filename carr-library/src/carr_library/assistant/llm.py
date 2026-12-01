@@ -7,7 +7,8 @@ import json
 
 from .models import Plan, Scope, text
 from .service import AssistantService
-from ..providers import JobApproval, ProfileStore, ProviderError, ProviderGateway, ProviderProfile, ProviderRequest
+from ..providers import (MAX_LOCAL_LLM_RESPONSE, JobApproval, ProfileStore, ProviderError,
+                         ProviderGateway, ProviderProfile, ProviderRequest)
 
 
 SYSTEM = """Propose a plan for a local research library. Return one JSON object
@@ -40,6 +41,11 @@ USER INSTRUCTION JSON:
 """
 
 
+# A bounded proposal may contain non-BMP characters escaped twice by JSON.
+# Keep enough wire space for that text without decoding a generic media response.
+MAX_LOCAL_PROPOSAL_CHARS = 256 * 1024
+
+
 class PlanNeedsInput(ValueError):
     """The model proposed no executable steps and requested clarification."""
 
@@ -65,15 +71,27 @@ def _constant(value):
 
 def _proposal_text(output, *, expected_model=None):
     """Read exactly one completed, text-only local chat response."""
+    if isinstance(output, (str, bytes, bytearray)):
+        if len(output) > MAX_LOCAL_LLM_RESPONSE:
+            raise ValueError('The local model response exceeds its resource budget.')
+        if isinstance(output, str):
+            try:
+                wire_size = len(output.encode('utf-8'))
+            except UnicodeError:
+                raise ValueError('The local service did not return a supported text proposal.') from None
+            if wire_size > MAX_LOCAL_LLM_RESPONSE:
+                raise ValueError('The local model response exceeds its resource budget.')
     try:
         response = json.loads(output, object_pairs_hook=_object, parse_constant=_constant)
-        if type(response) is not dict or response.get('error') is not None:
+        if (type(response) is not dict or response.get('error') is not None
+                or response.get('object', 'chat.completion') != 'chat.completion'):
             raise ValueError
         choices = response.get('choices')
         if type(choices) is not list or len(choices) != 1:
             raise ValueError
         choice = choices[0]
-        if type(choice) is not dict:
+        if (type(choice) is not dict or choice.get('delta') is not None
+                or choice.get('text') is not None):
             raise ValueError
         if 'index' in choice and (type(choice['index']) is not int or choice['index'] != 0):
             raise ValueError
@@ -85,6 +103,8 @@ def _proposal_text(output, *, expected_model=None):
         calls = message.get('tool_calls')
         if (calls is not None and (type(calls) is not list or calls)
                 or message.get('function_call') is not None
+                or message.get('tool_call_id') is not None
+                or message.get('audio') is not None
                 or message.get('refusal') not in (None, '')
                 or not isinstance(message.get('content'), str)):
             raise ValueError
@@ -99,7 +119,7 @@ def _proposal_text(output, *, expected_model=None):
 def parse_local_proposal(value, scope):
     if not isinstance(scope, Scope):
         raise TypeError('A caller-selected assistant scope is required.')
-    text(value, 'local model proposal', maximum=256 * 1024)
+    text(value, 'local model proposal', maximum=MAX_LOCAL_PROPOSAL_CHARS)
     try:
         document = json.loads(value, object_pairs_hook=_object, parse_constant=_constant)
     except (ValueError, RecursionError):

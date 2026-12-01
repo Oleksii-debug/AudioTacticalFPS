@@ -22,6 +22,22 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE_TIMEOUT_SECONDS = 600
+# Explicitly reviewed synthetic TCP fixtures; do not authorize a directory or arbitrary host.
+LOOPBACK_SUITES = frozenset((
+    'tests/assistant/test_res06_durable_review_handoff.py',
+    'tests/assistant/test_res06_local_budget_review_handoff.py',
+    'tests/assistant/test_res06_local_wire_budget.py',
+    'tests/assistant/test_res06_music_profile_admission.py',
+    'tests/assistant/test_res06_proposal_authority.py',
+    'tests/assistant/test_res06_real_loopback_review.py',
+    'tests/assistant/test_res06_real_studio_production.py',
+    'tests/assistant/test_res06_review_voice_loopback.py',
+    'tests/assistant/test_res06_script_disk_budget.py',
+    'tests/assistant/test_res09_gateway_loopback.py',
+    'tests/assistant/test_res09_runtime_probe_wire.py',
+    'tests/loopback/test_local_planning.py',
+    'tests/loopback/test_translation_local_adapter.py',
+))
 # Sampled live-file caps; each suite can retain at most this admitted prefix
 # per stream. Overshoot between polls is refused, never accepted as a pass.
 PROCESS_LOG_LIMIT_BYTES = 16 * 1024 * 1024
@@ -308,17 +324,8 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
     if not path.is_relative_to(ROOT) or not path.exists():
         print(f'FAIL: missing or out-of-tree required suite: {suite}', flush=True)
         return False
-    if allow_loopback and suite not in (
-            'tests/loopback/test_local_planning.py',
-            'tests/loopback/test_translation_local_adapter.py',
-            'tests/assistant/test_res06_durable_review_handoff.py',
-            'tests/assistant/test_res06_proposal_authority.py',
-            'tests/assistant/test_res06_real_loopback_review.py',
-            'tests/assistant/test_res06_review_voice_loopback.py',
-            'tests/assistant/test_res06_music_profile_admission.py',
-            'tests/assistant/test_res06_real_studio_production.py',
-            'tests/assistant/test_res06_script_disk_budget.py'):
-        print('FAIL: numeric loopback is limited to the explicit local planning/translation HTTP fixtures.', flush=True)
+    if allow_loopback and suite not in LOOPBACK_SUITES:
+        print('FAIL: numeric loopback is limited to explicit synthetic local HTTP fixtures.', flush=True)
         return False
     env = dict(os.environ)
     for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
@@ -368,7 +375,7 @@ def main() -> int:
     parser.add_argument('--jobs', type=int, choices=range(1, 5), default=1,
                         help='Run up to four isolated required suites concurrently; default: one')
     parser.add_argument('--allow-loopback', action='store_true',
-                        help='Only the explicit synthetic planning/translation fixtures may use numeric loopback TCP')
+                        help='Only explicitly allowlisted synthetic fixtures may use numeric loopback TCP')
     parser.add_argument('--installed', action='store_true',
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
     parser.add_argument('suites', nargs='+', help='Explicit required test paths relative to carr-library')
