@@ -260,9 +260,10 @@ def test_restore_budget_counts_both_live_readers_and_exact_original_archive(tmp_
     assert not (tmp_path / 'rejected').exists()
 
 
-def test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps(tmp_path, monkeypatch):
+@pytest.mark.parametrize('family', ['common', 'legacy-v5'])
+def test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps(tmp_path, monkeypatch, family):
     from carr_library import library_backup
-    *_, folder, _, digest, _ = source_fixture(tmp_path)
+    *_, folder, _, digest, _ = source_fixture(tmp_path, family=family)
     source = folder / 'state/audio/engines.json'
     before, raw = source.stat(), source.read_bytes()
     replacement = raw.replace(b'never-run', b'other-run')
@@ -289,6 +290,27 @@ def test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamp
     with pytest.raises(ValueError, match='checksum mismatch|checksum changed|Legacy application state changed'):
         restore_backup(folder, tmp_path / 'rejected', digest)
     assert mutated == [True] and source.read_bytes() == replacement
+    assert not (tmp_path / 'rejected').exists()
+
+
+
+@pytest.mark.parametrize('family', ['common', 'legacy-v5'])
+def test_stop_at_historical_source_readmission_never_publishes(tmp_path, monkeypatch, family):
+    from carr_library import library_backup
+    *_, folder, _, digest, _ = source_fixture(tmp_path, family=family)
+    before = contents(folder)
+    observed = []
+    original = library_backup._verify_historical_source
+
+    def stop_after_retention(source, manifest, *, cancelled):
+        assert Path(source) == folder
+        observed.append(True)
+        return original(source, manifest, cancelled=lambda: True)
+
+    monkeypatch.setattr(library_backup, '_verify_historical_source', stop_after_retention)
+    with pytest.raises(InterruptedError, match='cancelled'):
+        restore_backup(folder, tmp_path / 'rejected', digest)
+    assert observed == [True] and contents(folder) == before
     assert not (tmp_path / 'rejected').exists()
 
 
