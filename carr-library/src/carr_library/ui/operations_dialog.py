@@ -423,6 +423,8 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.render()
 
         def selection(self):
+            if getattr(self, '_rows_dirty', False):
+                return None
             index = self.listing.GetSelection()
             rows = self._displayed_jobs
             return rows[index] if 0 <= index < len(rows) else None
@@ -437,7 +439,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
         def render_controls(self):
             idle = (not self.controller.busy and not self.controller.close_pending
                     and self.controller.current())
-            ready = self.controller.policy is not None and idle
+            policy = self.controller.policy
+            ready = (idle and policy is not None and self._shown_policy == policy.to_dict()
+                     and not getattr(self, '_rows_dirty', False))
             for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum):
                 control.Enable(ready)
             self.buttons['refresh'].Enable(idle)
@@ -450,22 +454,36 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             if self.controller.closed:
                 return
             current = self.selection()
-            selected = current.key if current else None
+            selected = (self._pending_selection if getattr(self, '_rows_dirty', False)
+                        else current.key if current else None)
             rows = tuple(self.controller.jobs)
             labels = [operation_row(self._language, row) for row in rows]
             before = [(row.key, operation_row(self._language, row)) for row in self._displayed_jobs]
-            if before != [(row.key, label) for row, label in zip(rows, labels)]:
+            if (getattr(self, '_rows_dirty', False)
+                    or before != [(row.key, label) for row, label in zip(rows, labels)]):
+                # Native mutation may fail after replacing some or all rows, or
+                # emit a synchronous selection event. Never dispatch an old
+                # index against either inventory while the mapping is uncertain.
+                self._rows_dirty = True
+                self._pending_selection = selected
+                self.render_controls()
                 self.listing.Set(labels)
-                self._displayed_jobs = rows
                 # A vanished selection does not grant control of its former neighbor.
                 self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
+                self._displayed_jobs = rows
+                self._rows_dirty = False
+                self._pending_selection = None
             else:
                 # Metadata may change without a different list label. Keep the
                 # native selection and refresh the underlying row identity.
                 self._displayed_jobs = rows
             policy = self.controller.policy
             if policy is not None and policy.to_dict() != self._shown_policy:
-                self._shown_policy = policy.to_dict()
+                # Do not publish a cache hit before every native control has
+                # accepted its value. A partial write must remain retryable and
+                # must not be submitted as an intentional user edit.
+                self._shown_policy = None
+                self.render_controls()
                 values = policy_fields(policy)
                 self.cpu.SetValue(values['cpu'])
                 self.memory.SetValue(values['memory_mib'])
@@ -473,6 +491,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.free.SetValue(values['free_mib'])
                 self.gpu.ChangeValue(values['gpu'])
                 self.maximum.SetValue(values['max_leases'])
+                self._shown_policy = policy.to_dict()
             reservations = resource_details(self._language, self.controller.snapshot)
             if self.reservations.GetValue() != reservations:
                 self.reservations.ChangeValue(reservations)
@@ -486,13 +505,30 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 wx.CallAfter(self.close)
 
         def control(self, action):
+            controller = self.controller
+            if (controller.busy or controller.close_pending or not controller.current()
+                    or getattr(self, '_rows_dirty', False)):
+                return
+            policy = controller.policy
+            if policy is None or self._shown_policy != policy.to_dict():
+                return
             current = self.selection()
-            if current:
-                self.controller.control(current.key, action)
+            if current is None or action not in current.controls:
+                return
+            # A queued native event must still refer to the displayed operation,
+            # not a replacement observation with the same abbreviated key.
+            matches = [row for row in controller.jobs if row.key == current.key]
+            if (len(matches) == 1 and matches[0].workspace == current.workspace
+                    and matches[0].checkpoint == current.checkpoint
+                    and action in matches[0].controls):
+                controller.control(current.key, action)
 
         def save(self, event=None):
-            policy = self.controller.policy
-            if policy is None:
+            controller = self.controller
+            policy = controller.policy
+            if (policy is None or self._shown_policy != policy.to_dict()
+                    or controller.busy or controller.close_pending or not controller.current()
+                    or getattr(self, '_rows_dirty', False)):
                 return
             try:
                 value = policy_from_fields(cpu=self.cpu.GetValue(), memory_mib=self.memory.GetValue(),
