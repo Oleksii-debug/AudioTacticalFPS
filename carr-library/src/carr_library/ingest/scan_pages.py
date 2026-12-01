@@ -23,6 +23,10 @@ MAX_CURSOR_BYTES = 256 * 1024
 MAX_METADATA_BYTES = 8 * 1024 * 1024
 
 
+class _AssetLookupError(ValueError):
+    """A failed authorized catalog lookup invalidates the entire scan page."""
+
+
 @dataclass(frozen=True)
 class ScanPage:
     rows: tuple
@@ -228,9 +232,14 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
             digest = manifest['sha256']
             found = digest in existing
             if not found and existing_contains is not None:
-                found = existing_contains(digest)
+                try:
+                    found = existing_contains(digest)
+                except (InterruptedError, TimeoutError):
+                    raise
+                except (ValueError, OSError):
+                    raise _AssetLookupError('The authorized existing-asset lookup failed; retry the unchanged scan page.') from None
                 if type(found) is not bool:
-                    raise ValueError('The authorized existing-asset lookup must return a boolean.')
+                    raise _AssetLookupError('The authorized existing-asset lookup must return a boolean.')
             check()
             if found:
                 row = base._row(path, root, 'duplicate',
@@ -242,7 +251,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                 digests[digest] = str(path)
                 row = base._row(path, root, 'queued', 'Ready to import.', manifest)
             append(row)
-        except (InterruptedError, TimeoutError):
+        except (InterruptedError, TimeoutError, _AssetLookupError):
             raise
         except (ValueError, OSError) as exc:
             reject(path, root, str(exc))
@@ -266,7 +275,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                     file(root, root, info)
                     index += 1
                     continue
-            except (InterruptedError, TimeoutError):
+            except (InterruptedError, TimeoutError, _AssetLookupError):
                 raise
             except (OSError, ValueError) as exc:
                 entries += 1
@@ -312,7 +321,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
                     continue
             else:
                 file(path, root, info)
-        except (InterruptedError, TimeoutError):
+        except (InterruptedError, TimeoutError, _AssetLookupError):
             raise
         except (OSError, ValueError) as exc:
             reject(path, root, str(exc))
@@ -377,7 +386,7 @@ def validate_batch_scan(value, *, batch_id, recursive):
                           ('rejected_entries', value['entry_budget'])):
         if type(value[name]) is not int or not 0 <= value[name] <= maximum:
             raise ValueError('Invalid saved import scan counters.')
-    if value['examined_files'] > value['scanned_entries']:
+    if max(value['examined_files'], value['rejected_entries']) > value['scanned_entries']:
         raise ValueError('Saved import scan counters disagree.')
     binding = selection_binding(roots, recursive)
     for name in ('input_cursor', 'next_cursor'):
