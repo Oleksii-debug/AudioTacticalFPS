@@ -263,7 +263,14 @@ def verify_ocr_bundle(root, *, remaining=lambda: None):
             _stat(ancestor, directory=True)
         remaining()
         _, manifest_hash, raw = _read(root / MANIFEST, MAX_MANIFEST, remaining, retain=True)
-        data = json.loads(raw, object_pairs_hook=_unique_object)
+        # Match the offline model-pack parser: non-standard JSON constants
+        # are not valid manifest metadata, and decoder nesting failures must
+        # remain an ordinary domain rejection rather than escape to the UI.
+        try:
+            data = json.loads(raw, object_pairs_hook=_unique_object,
+                              parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON.')))
+        except RecursionError:
+            raise OcrRuntimeError('Invalid portable OCR manifest JSON.') from None
         required = {'schema', 'executable', 'tessdata', 'files', 'target'}
         if (not isinstance(data, dict) or not required <= set(data)
                 or set(data) - required - {'version', 'provenance'}
