@@ -861,12 +861,21 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
     fades = fade_in_frames or fade_out_frames
-    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024
-    if shutil.disk_usage(target.parent).free < bytes_needed:
-        raise OSError('Insufficient free disk for music chunks and the final output.')
     work = local_path(target.with_name(target.stem + '.music-work'), must_exist=False)
-    work.mkdir(exist_ok=True)
     state_path = work / 'state.json'
+    # The final assembly needs a separate WAV, and transitions need a
+    # second stage. Existing chunks already occupy disk space; do not
+    # charge their entire size again when resuming an existing score.
+    assembly_bytes = frames * (4 if fades else 2) + 8 * 1024 * 1024
+
+    def require_space(extra=0):
+        if shutil.disk_usage(target.parent).free < assembly_bytes + extra:
+            raise OSError('Insufficient free disk for music chunks and the final output.')
+
+    # Keep the full conservative admission for a fresh score. On resume,
+    # validate each retained chunk before deciding whether it needs space.
+    require_space(0 if state_path.exists() else frames * 2)
+    work.mkdir(exist_ok=True)
     if state_path.exists():
         state = read_json(state_path, max_bytes=16 * 1024 * 1024)
         if (not isinstance(state, dict) or type(state.get('schema_version')) is not int
@@ -941,6 +950,9 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
             partial = work / f'part-{number:08d}.partial.wav'
             local_path(partial, must_exist=False)
             partial.unlink(missing_ok=True)
+            # This is a lower bound, not a reservation. Recheck before
+            # dispatch so a newly missing chunk cannot consume assembly space.
+            require_space(count * 2)
             try:
                 check_binary()
                 if engine == 'procedural':
@@ -1000,6 +1012,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     assembled = work / 'assembled.partial.wav'
     local_path(assembled, must_exist=False)
     assembled.unlink(missing_ok=True)
+    # Other local work may have consumed the space during generation.
+    require_space()
     try:
         check_binary()
         _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_rate, cancelled)
