@@ -547,20 +547,29 @@ def _write_text_new(path, value):
 
 
 def _verified_output(directory, run_key, cancelled):
+    check_cancelled(cancelled)
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
         result = _read_json(marker)
+        check_cancelled(cancelled)
         if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':
             return None
         names = set()
         for record in result['files']:
+            check_cancelled(cancelled)
             name = record['name']
             if not isinstance(name, str) or Path(name).name != name or name in ('.', '..'):
                 return None
             path = directory / name
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
+            size = regular_file(path).st_size
+            check_cancelled(cancelled)
+            if size != record['size']:
+                return None
+            checksum = sha256_file(path, cancelled=cancelled)
+            check_cancelled(cancelled)
+            if checksum != record['sha256']:
                 return None
             if name in names:
                 return None
@@ -571,8 +580,12 @@ def _verified_output(directory, run_key, cancelled):
             return None
         if 'subtitles.srt' not in names:
             return None
+        check_cancelled(cancelled)
         return result
+    except InterruptedError:
+        raise
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+        check_cancelled(cancelled)
         return None
 
 
@@ -778,7 +791,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+        check_cancelled(cancelled)
         quarantine = checked_directory(root / 'quarantine', create=True)
+        check_cancelled(cancelled)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
     atomic_json(root / ('plan-' + run_key + '.json'), plan.to_dict())
