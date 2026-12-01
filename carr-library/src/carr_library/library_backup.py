@@ -389,20 +389,26 @@ def _production_link_path(relative):
     return bool(_allowed('/'.join(parts[2:])))
 
 
-def _check_internal_links(root, inventory):
+def _check_internal_links(root, inventory, *, cancelled=lambda: False):
     """Canonical production links cache chunks into completed renders.
 
     Permit those links only when every name for that inode belongs to this
     bounded snapshot and the same project. Copies in the archive are independent.
     """
-    transcription_pairs = (_transcription_adapter().internal_link_pairs(root)
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
+    transcription_pairs = (_transcription_adapter().internal_link_pairs(root, cancelled=cancelled)
         if any(identity[3] > 1 and _transcription_path(name)
                for name, identity in inventory.items()) else set())
     groups = {}
     for name, identity in inventory.items():
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         if identity[3] > 1:
             groups.setdefault(identity[:2], []).append((name, identity))
     for group in groups.values():
+        if cancelled():
+            raise InterruptedError('Library backup or restore cancelled.')
         names = [name for name, _ in group]
         identities = {identity for _, identity in group}
         if (frozenset(names) in transcription_pairs and len(identities) == 1
@@ -412,6 +418,8 @@ def _check_internal_links(root, inventory):
                 or any(not _production_link_path(name) for name in names)
                 or len({PurePosixPath(name).parts[1] for name in names}) != 1):
             raise RestoreError('audio hard links extend outside the verified project inventory')
+    if cancelled():
+        raise InterruptedError('Library backup or restore cancelled.')
 
 
 def _sidecar_info(root, relative):
@@ -747,7 +755,7 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         provenance = project / 'restore-manifest.json'
         if optional_present(provenance):
             add(provenance)
-    _check_internal_links(root, files)
+    _check_internal_links(root, files, cancelled=cancelled)
     return dict(sorted(files.items()))
 
 
@@ -815,7 +823,7 @@ def _publish_sidecars(stage, destination, entries, output_directories=(), *, can
         _sync_directory(directory)
 
 
-def _verify_sidecar_tree(root, entries, max_files, ignored=()):
+def _verify_sidecar_tree(root, entries, max_files, ignored=(), *, cancelled=lambda: False):
     by_name = {entry['path']: entry for entry in entries}
     expected = set(by_name)
     directories = {parent.as_posix() for name in expected
@@ -842,7 +850,7 @@ def _verify_sidecar_tree(root, entries, max_files, ignored=()):
                 raise RestoreError('unexpected file or directory in sidecar backup')
     if seen != expected:
         raise RestoreError('missing file in sidecar backup')
-    _check_internal_links(root, identities)
+    _check_internal_links(root, identities, cancelled=cancelled)
 
 
 def _destination(value, source):
@@ -1344,7 +1352,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     if set(p.name for p in directory.iterdir()) != expected_names:
         raise RestoreError('incomplete backup or unexpected reading-state/sidecar files')
     _verify_sidecar_tree(directory / subdirectory, normalized, max_sidecar_files,
-                         ignored=() if subdirectory else {DATABASE, ORIGINALS, MANIFEST})
+                         ignored=() if subdirectory else {DATABASE, ORIGINALS, MANIFEST}, cancelled=cancelled)
     return manifest
 
 
