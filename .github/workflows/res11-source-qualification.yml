@@ -20,7 +20,7 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      PYTHONPATH: src
+      PYTHONPATH: 'src;.'
       HF_HUB_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
@@ -57,7 +57,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -B -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -B -c "import carr_library, pathlib; assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve()); print(carr_library.__file__)" | Tee-Object res11-source-results/source-path.txt
+          & $python -B -c "import carr_library, bootstrap, pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print(carr_library.__file__); print(bootstrap.__file__)" | Tee-Object res11-source-results/source-path.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -B -m pip list --format=json | Set-Content res11-source-results/dependencies.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
