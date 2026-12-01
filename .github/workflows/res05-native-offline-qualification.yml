@@ -35,6 +35,7 @@ jobs:
         working-directory: carr-library
         run: |
           set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           mkdir -p res05-native-results
           git rev-parse HEAD | tee res05-native-results/commit.txt
           git rev-parse HEAD:carr-library | tee res05-native-results/product-tree.txt
