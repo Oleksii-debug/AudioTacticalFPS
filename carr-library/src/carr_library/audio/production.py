@@ -1278,7 +1278,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
                     **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
-                        effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled),
+                        effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
+                        reserve=cache.reserve),
                     estimate=position * 4 + 80, dependencies=((assembled, assembled_info),))
                 publish_new(mastered, master, cancelled=cancelled)
                 if (mastered_info['frames'], mastered_info['sample_rate']) != (position, plan.sample_rate):
@@ -1295,6 +1296,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 audio.concatenate([p for p, _ in scene_audio], master, cancelled=cancelled, on_status=on_status)
             measurements = audio.measure_peak(master, cancelled=cancelled)
             measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+            if master_report is not None:
+                from .master_loudness import master_loudness_report
+                target_report = master_loudness_report(plan.master_effects, plan.master_mix, measurements)
+                if target_report is not None:
+                    master_report['loudness_target'] = target_report
             if measurements['clipped']:
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
             stem_names, stem_labels = [], {}

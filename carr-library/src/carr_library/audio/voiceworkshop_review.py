@@ -169,6 +169,24 @@ def _audio_fingerprint(path, before, *, cancelled=lambda: False):
     return jobs.sha256_file(path, cancelled=check, expected_identity=jobs.file_identity(before))
 
 
+def _review_pcm(path, before, label):
+    """Check the declared geometry and the actual final PCM frame of a corpus clip."""
+    try:
+        with jobs.verified_reader(path, expected_identity=jobs.file_identity(before)) as stream, wave.open(stream) as clip:
+            rate, frames = clip.getframerate(), clip.getnframes()
+            frame_bytes = clip.getnchannels() * clip.getsampwidth()
+            if (clip.getnchannels() not in (1, 2) or clip.getsampwidth() not in (1, 2, 3, 4)
+                    or not 8000 <= rate <= 192000 or not rate <= frames <= rate * 30
+                    or frames * frame_bytes > before.st_size):
+                raise ValueError(f'{label} must be a 1–30 second supported PCM WAV.')
+            clip.setpos(frames - 1)
+            if len(clip.readframes(1)) != frame_bytes:
+                raise ValueError(f'{label} contains incomplete PCM.')
+            return rate, frames
+    except (wave.Error, EOFError) as exc:
+        raise ValueError(f'{label} could not be read as PCM WAV.') from exc
+
+
 class VoiceWorkshopReview:
     """Edit a private copy of VoiceWorkshop's existing reviewed-candidate data."""
     def __init__(self, review, audio_root, *, continue_copy=False):
@@ -236,6 +254,7 @@ class VoiceWorkshopReview:
             before = jobs.regular_file(path)
             if before.st_size > _MAX_APPROVAL_WAV_BYTES:
                 raise ValueError('A candidate WAV for approval must be at most 64 MiB.')
+            _review_pcm(path, before, 'Candidate WAV')
             checksum = _audio_fingerprint(path, before)
             if row.get('approved_audio_sha256') not in (None, checksum):
                 raise ValueError('The approved WAV changed. Clear an approval, then review the current recording.')
@@ -407,15 +426,7 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         audio_bytes += before.st_size
         if audio_bytes > _MAX_AUDIO_BYTES:
             raise ValueError('The reviewed WAV files exceed the 8 GiB preflight read budget.')
-        try:
-            with jobs.verified_reader(path, expected_identity=jobs.file_identity(before)) as stream, wave.open(stream) as clip:
-                rate, frames = clip.getframerate(), clip.getnframes()
-                if (clip.getnchannels() not in (1, 2) or clip.getsampwidth() not in (1, 2, 3, 4)
-                        or not 8000 <= rate <= 192000 or not rate <= frames <= rate * 30
-                        or frames * clip.getnchannels() * clip.getsampwidth() > before.st_size):
-                    raise ValueError(f'Review row {index} must be a 1–30 second supported PCM WAV.')
-        except (wave.Error, EOFError) as exc:
-            raise ValueError(f'Review row {index} could not be read as PCM WAV.') from exc
+        rate, frames = _review_pcm(path, before, f'Review row {index}')
         checksum = _audio_fingerprint(path, before, cancelled=cancelled)
         approved = row.get('approved_audio_sha256')
         if approved is None:

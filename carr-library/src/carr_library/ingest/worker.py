@@ -608,7 +608,7 @@ def _published_after_stop(app, initial, attempt_id):
 def _run_request(root, workspace, source, metadata, config, *, cancelled,
                  timeout, request_id, new, broker=None, source_profile=None):
     if (not callable(cancelled) or type(timeout) not in (int, float)
-            or not math.isfinite(timeout) or not 0.1 <= timeout <= 7200):
+            or not 0.1 <= timeout <= 7200):
         raise ValueError('Import timeout must fit the selected finite source profile.')
     if new:
         record = _request_record(root, workspace, source, metadata, config, request_id,
@@ -873,7 +873,7 @@ def main():
         if not isinstance(message, dict) or set(message) not in (import_keys, render_keys, file_render_keys, conversion_keys, conversion_adapter_keys):
             raise ValueError('Invalid import worker request schema.')
         timeout = message['timeout']
-        if (type(timeout) not in (int, float) or not math.isfinite(timeout)
+        if (type(timeout) not in (int, float)
                 or not 0.1 <= timeout <= (7200 if set(message) == import_keys else 600)):
             raise ValueError('Invalid import worker timeout.')
         _resource_limits(timeout)
@@ -909,7 +909,11 @@ def main():
             info = source.lstat()
             if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 64 * 1024 * 1024:
                 raise ValueError('Invalid PDF review source.')
-            data = source.read_bytes()
+            from ..audio.jobs import file_identity, verified_reader
+            with verified_reader(source, expected_identity=file_identity(info)) as stream:
+                data = stream.read(info.st_size + 1)
+            if len(data) != info.st_size:
+                raise ValueError('PDF review source size changed.')
             if sha256(data).hexdigest() != message['sha256']:
                 raise ValueError('PDF review source digest changed.')
             from ..citations.pdf_review_attestation import render_fingerprint
