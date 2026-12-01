@@ -417,9 +417,13 @@ class PCMPlayer:
         return start, end
 
     def _command(self, operation, value=None):
+        with self._lock:
+            self._command_locked(operation, value)
+
+    def _command_locked(self, operation, value=None):
         if self._closed:
             raise PlaybackError("The audio player is closed.")
-        if self._thread is None or not self._thread.is_alive():
+        if self._cancel.is_set() or self._thread is None or not self._thread.is_alive():
             raise PlaybackError("Start playback before using this control.")
         try:
             self._commands.put_nowait((operation, value))
@@ -434,10 +438,13 @@ class PCMPlayer:
         self._command("resume")
 
     def seek(self, seconds):
-        status = self.status()
-        if not status.sample_rate:
-            raise PlaybackError("Load an audio file before seeking.")
-        self._command("seek", self._frame(seconds, status.sample_rate, self._range_end))
+        # Bind the rate, endpoint and command queue to one playback epoch.
+        # Otherwise a concurrent Play can enqueue an old frame in a new file.
+        with self._lock:
+            status = self._snapshot
+            if not status.sample_rate:
+                raise PlaybackError("Load an audio file before seeking.")
+            self._command_locked("seek", self._frame(seconds, status.sample_rate, self._range_end))
 
     def stop(self, *, timeout=3):
         self._stop(timeout=timeout, invalidate=True)
