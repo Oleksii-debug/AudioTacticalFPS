@@ -45,6 +45,9 @@ jobs:
           curl --fail --location --retry 2 --max-time 120 --max-filesize 8388608 \
             'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7999/pdfium-win-x64.tgz' \
             --output pdfium-win-x64.tgz
-          python verify_native_pdfium_notices.py pdfium-win-x64.tgz core-wheel-evidence.json | tee native-core.json
-          python verify_native_pdfium_notices.py pdfium-win-x64.tgz semantic-wheel-evidence.json | tee native-semantic.json
+          printf '%s\n' 'pypdfium2==5.13.0 --hash=sha256:47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb' > native-wheel.lock
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes -r native-wheel.lock -d .
+          wheel=pypdfium2-5.13.0-py3-none-win_amd64.whl
+          python verify_native_pdfium_notices.py pdfium-win-x64.tgz core-wheel-evidence.json --wheel "$wheel" | tee native-core.json
+          python verify_native_pdfium_notices.py pdfium-win-x64.tgz semantic-wheel-evidence.json --wheel "$wheel" | tee native-semantic.json
           cmp native-core.json native-semantic.json
