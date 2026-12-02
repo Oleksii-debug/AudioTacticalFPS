@@ -343,9 +343,13 @@ def replace_line_take(script, lineno, asset, *, voice='sapi5:default', language=
     event, directive_line, _, _ = sources[lineno]
     if asset is None and directive_line is None:
         raise ValueError('This line already uses voice synthesis.')
+    if asset == event.selected_take:
+        return script
     replace(event, selected_take=asset)
     directive = None if asset is None else '[take ' + shlex.quote(asset) + ']'
-    return _edit_line_directive(script, lineno, directive_line, directive)
+    result = _edit_line_directive(script, lineno, directive_line, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', language='en'):
@@ -356,8 +360,8 @@ def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', la
     parse_script(script, voice=voice, language=language, _line_sources=sources)
     if lineno not in sources:
         raise ValueError('Place the cursor in one spoken line.')
-    _, _, existing, _ = sources[lineno]
-    if delivery is None and existing is None:
+    event, _, existing, _ = sources[lineno]
+    if delivery == event.delivery:
         return script
     directive = None
     if delivery is not None:
@@ -367,7 +371,9 @@ def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', la
             if value is not None:
                 fields.append(f'{name}={value}')
         directive = '[delivery ' + ' '.join(fields) + ']'
-    return _edit_line_directive(script, lineno, existing, directive)
+    result = _edit_line_directive(script, lineno, existing, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def replace_line_language(script, lineno, selected_language, *, voice='sapi5:default', language='en'):
@@ -381,7 +387,9 @@ def replace_line_language(script, lineno, selected_language, *, voice='sapi5:def
         return script
     replace(event, language=selected_language)
     directive = None if selected_language is None else '[language ' + selected_language + ']'
-    return _edit_line_directive(script, lineno, existing, directive)
+    result = _edit_line_directive(script, lineno, existing, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def _edit_line_directive(script, lineno, existing, directive):
@@ -507,14 +515,17 @@ def _read_json(path, limit=16 * 1024 ** 2):
     return read_json(path, limit=limit)
 
 
+MAX_PLAN_JSON_BYTES = 16 * 1024 ** 2
+
+
 def save_plan(plan, path):
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
-    atomic_json(path, plan.to_dict())
+    atomic_json(path, plan.to_dict(), limit=MAX_PLAN_JSON_BYTES)
 
 
 def load_plan(path):
-    return ProductionPlan.from_dict(_read_json(path))
+    return ProductionPlan.from_dict(_read_json(path, limit=MAX_PLAN_JSON_BYTES))
 
 
 def _rounded_milliseconds(frames, rate):
@@ -617,9 +628,32 @@ def speech_segments(value, maximum=DEFAULT_SPEECH_SEGMENT_LIMIT):
                 end -= 1
             if end == start:
                 raise ValueError('A combined character exceeds the speech segment limit.')
+        # Treat CRLF as one physical line break. Moving the boundary left
+        # keeps exact source offsets and does not exceed the engine limit.
+        if end < len(value) and value[end - 1:end + 1] == '\r\n':
+            end -= 1
+            if end == start:
+                raise ValueError('A CRLF line break exceeds the speech segment limit.')
         pieces.append(value[start:end])
         start = end
     return tuple(pieces)
+
+
+def _speech_segment_revision(plan, segment_limits, *, cancelled):
+    """Version completed output only; speech chunks remain keyed by exact text."""
+    revision = None
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if (isinstance(event, Line) and event.selected_take is None
+                    and len(event.text) > segment_limits.get(event.role, DEFAULT_SPEECH_SEGMENT_LIMIT)):
+                if '\r\n' in event.text:
+                    revision = 2
+                elif revision is None:
+                    revision = 1
+    check_cancelled(cancelled)
+    return revision
 
 
 def _metadata_title(value):
@@ -1186,12 +1220,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     }
     if effective_limits:
         run_settings['speech_segment_limits'] = effective_limits
-    # Revisit long synthesized lines under the combining-mark-safe splitter.
+    # Revisit long synthesized lines under the current boundary-safe splitter.
     # Preserve short-line and selected-take completed identities.
-    if any(isinstance(event, Line) and event.selected_take is None
-           and len(event.text) > segment_limits.get(event.role, DEFAULT_SPEECH_SEGMENT_LIMIT)
-           for scene in plan.scenes for event in scene.events):
-        run_settings['speech_segment_revision'] = 1
+    segment_revision = _speech_segment_revision(plan, segment_limits, cancelled=cancelled)
+    if segment_revision is not None:
+        run_settings['speech_segment_revision'] = segment_revision
     # Old completed exports with collided labels are not reusable. Individual
     # audio chunks retain their existing content-addressed recipe identities.
     if plan.export_stems and (sound_stem, music_stem) != ('Sound effects', 'Music (dry)'):
