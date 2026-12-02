@@ -1,13 +1,29 @@
 name: RES-03 source-only chapter qualification
 
 on:
+  push:
+    branches:
+      - 'resonance/cloud-handoff'
+    paths:
+      - 'carr-library/src/carr_library/audio/**'
+      - 'carr-library/src/carr_library/ui/audio_studio*.py'
+      - 'carr-library/src/carr_library/reader/speech_normalization.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
+      - 'carr-library/tests/audio/test_res03_global_event_identity.py'
+      - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
+      - 'carr-library/pyproject.toml'
+      - '.github/workflows/res03-source-audio.yml'
   pull_request:
     branches:
       - 'resonance/cloud-handoff'
     paths:
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
+      - 'carr-library/tests/audio/test_res03_render_stop.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
+      - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
       - '.github/workflows/res03-source-audio.yml'
   workflow_dispatch:
 
@@ -16,7 +32,7 @@ permissions:
 
 jobs:
   source-audio:
-    if: github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (startsWith(github.head_ref, 'resonance/res03-event-identity-') || startsWith(github.head_ref, 'resonance/res03-reconcile-')) || startsWith(github.head_ref, 'resonance/res03-professional-pcm-all-')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -87,6 +103,11 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/ui/test_res03_dialogue_cursor_boundaries.py --junitxml=res03-source-results/cursor.xml 2>&1 | tee res03-source-results/cursor.txt
+      - name: Native render cancellation preserves accepted book exports
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_render_stop.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
       - name: Two-chapter selective render
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
