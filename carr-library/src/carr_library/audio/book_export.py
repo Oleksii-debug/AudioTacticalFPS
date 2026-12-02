@@ -34,7 +34,10 @@ def output_name(plan, index):
     safe = safe.strip(' .')[:110].rstrip(' .') or 'Book part'
     from .paths import filename_component
     suffix = '-' + plan.job_id(index)[:12]
-    encoded = safe.encode('utf-8')
+    try:
+        encoded = safe.encode('utf-8')
+    except UnicodeEncodeError as exc:
+        raise ValueError('Book title contains invalid Unicode.') from exc
 
     def bounded(prefix):
         budget = 255 - len((prefix + suffix).encode('utf-8'))

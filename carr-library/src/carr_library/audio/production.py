@@ -1012,6 +1012,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.output_format != 'wav':
         run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
         run_settings['encoded_peak_guard_revision'] = 1
+    run_settings.update(audio.mp3_gapless_cache_identity(plan.output_format, plan.sample_rate))
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key

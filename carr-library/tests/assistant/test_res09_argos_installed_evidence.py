@@ -1,10 +1,12 @@
 """Synthetic archives and actual filesystem receipts; no model inference."""
+from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 import zipfile
 
 import pytest
@@ -54,6 +56,34 @@ def test_exact_tree(tmp_path, direction, compression, pinned):
     assert audit.scan(root) == before
     assert {row['path']: row['sha256'] for row in report['member_evidence']} == {
         k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_exact_tree_with_windows_directory_entry_metadata(tmp_path, monkeypatch, direction):
+    archive, root, files = package(tmp_path, direction)
+    original_scandir = os.scandir
+
+    @contextmanager
+    def windows_scandir(folder):
+        with original_scandir(folder) as entries:
+            wrapped = []
+            for entry in entries:
+                actual = entry.stat(follow_symlinks=False)
+                fields = {name: getattr(actual, name) for name in dir(actual)
+                          if name.startswith('st_')}
+                # Windows DirEntry.stat omits these identities even though
+                # lstat/fstat expose them for the same unchanged files.
+                fields.update(st_dev=0, st_ino=0, st_nlink=0)
+                cached = SimpleNamespace(**fields)
+                wrapped.append(SimpleNamespace(path=entry.path,
+                    stat=lambda *, follow_symlinks=True, value=cached: value))
+            yield wrapped
+
+    monkeypatch.setattr(audit.os, 'scandir', windows_scandir)
+    report, (_, nodes) = audit.verify_tree(root, inspect_archive(archive, direction))
+    assert report['status'] == 'SELECTED_TREE_MATCH'
+    assert report['files'] == len(files)
+    assert nodes == {path: audit.identity(path.lstat()) for path in nodes}
 
 
 @pytest.mark.parametrize('direction', CANDIDATES)

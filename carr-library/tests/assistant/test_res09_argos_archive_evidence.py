@@ -28,6 +28,13 @@ def package(tmp_path, direction='en-uk', *, prefix='package/', overrides=None, e
             if name not in remove:
                 z.writestr(prefix + name, data)
         for name, data in extra:
+            if isinstance(name, str):
+                # Preserve unsafe raw names on Windows too, following the
+                # source-wheel fixture; ZipInfo otherwise normalizes '\\'.
+                info = zipfile.ZipInfo('fixture-placeholder')
+                info.filename = info.orig_filename = name
+                info.compress_type = zipfile.ZIP_DEFLATED
+                name = info
             z.writestr(name, data)
     return path
 
@@ -71,8 +78,11 @@ def test_pin_mismatch(tmp_path):
                                  'C:drive', 'Package/other', 'package/MODEL/other', 'other/file',
                                  'package/model/model.bin/child'])
 def test_refuse_unsafe_or_conflicting_archive_names(tmp_path, name):
+    path = package(tmp_path, extra=[(name, b'x')])
+    with zipfile.ZipFile(path) as z:
+        assert z.infolist()[-1].orig_filename == name
     with pytest.raises(ValueError):
-        inspect_archive(package(tmp_path, extra=[(name,b'x')]), 'en-uk')
+        inspect_archive(path, 'en-uk')
 
 
 def test_refuse_symlink(tmp_path):

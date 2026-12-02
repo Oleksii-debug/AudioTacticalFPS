@@ -16,6 +16,7 @@ from .capture_process import run_process, wait_for_cleanup
 from .capture_types import AudioBudget, AudioCleanupPending, AudioError
 from .ffmpeg import exact_resample_filters, short_voice_resample_frames, wav_info
 from .jobs import file_identity, verified_reader
+from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
                           MAX_SNAPSHOT_BYTES, output_name)
 from .runtime import resolve_ffmpeg
@@ -596,6 +597,9 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 *resample_options, *encoding_options(preset),
                 '-progress', 'pipe:1', '-nostats', target]
             _run(command, cancelled=cancelled, budget=budget, watch=(stage,), progress=progress)
+            if preset.format == 'mp3':
+                correct_ffmpeg_mp3_delay(target, expected_rate=preset.sample_rate,
+                    expected_channels=preset.channels, check=lambda: check(cancelled))
             # The result is closed and the complete owned family is gone before
             # another reader or validation process can inspect it.
             with target.open('r+b') as output:
