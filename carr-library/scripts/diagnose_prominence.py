@@ -18,7 +18,7 @@ FRESH_SHA256 = '79eb12eb5586b17f1f57169609e74a2a35685afbad578073ece15996b33cb400
 
 
 def run(calibration, comparison, model_dir, k, *, fresh=None):
-    check_split(calibration, comparison)
+    languages = check_split(calibration, comparison)
     if fresh is not None:
         if sha256(fresh).hexdigest() != FRESH_SHA256:
             raise ValueError('Unexpected frozen fresh fixture identity.')
@@ -41,6 +41,7 @@ def run(calibration, comparison, model_dir, k, *, fresh=None):
                 or evidence['status'] not in ('PASS', 'NOT_EXERCISED')
                 or (evidence['status'] == 'PASS') != (evidence['verified_hits'] > 0)):
             raise RuntimeError('Prominence evaluation identity or source verification mismatch.')
+        quality(r, languages=languages)
         identity = current
         return r
 

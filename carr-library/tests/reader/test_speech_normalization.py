@@ -441,3 +441,30 @@ def test_long_grouped_expression_respects_finite_operator_limit():
     source = '+'.join(['1\u202f234'] * 5000)
     p = grouped_preview(source, numbers=True, math=True)
     assert p.text == source and p.notices and not p.edits
+
+
+@pytest.mark.parametrize('locale', ['uk-UA', 'en-US'])
+@pytest.mark.parametrize('source', [
+    '1e2+3', '1e2 + 3', '1e-2-3', '−1e−3+4', '2+1e2', '2+1e−3+4',
+    '1e2+2e3', '1e2+2e−3+4', '2×1e2÷3', '1\u202f234e2 + 3',
+    '1\u202f234e−3+2', '−1\u202f234e−3+4', '2+1\u202f234e−3',
+    '1\u00a0234e2+2\u00a0345', '2+1\u202f234e2+4',
+])
+def test_scientific_expression_remains_atomic(source, locale):
+    p = prepare_speech(source, SpeechOptions(mode='speech', locale=locale, numbers=True, math=True))
+    assert p.source == source
+    assert p.text == source
+    assert not p.edits
+    assert validate_preview(p) is p
+
+@pytest.mark.parametrize('locale,source,expected', [
+    ('en-US','1+2','one plus two'), ('en-US','1\u202f234+2','one thousand two hundred thirty-four plus two'),
+    ('uk-UA','1+2','один плюс два'), ('uk-UA','1\u202f234+2','одна тисяча двісті тридцять чотири плюс два'),
+    ('en-US','1e2; 3','1e2; three'), ('uk-UA','1e2; 3','1e2; три'),
+    ('en-US','`1e2+3` 4','`1e2+3` four'), ('uk-UA','`1e2+3` 4','`1e2+3` чотири'),
+])
+def test_ordinary_math_and_independent_numbers(source, locale, expected):
+    p = prepare_speech(source, SpeechOptions(mode='speech', locale=locale, numbers=True, math=True))
+    assert p.source == source
+    assert p.text == expected
+    assert validate_preview(p) is p

@@ -105,10 +105,14 @@ jobs:
           root = ET.parse('res01-source-results/source.xml')
           cases = [case for case in root.iter('testcase')
                    if case.get('classname', '').endswith('test_res01_dry_stem')]
-          if len(cases) != 64 or any(case.find(tag) is not None
-                                    for case in cases for tag in ('skipped', 'failure', 'error')):
-              raise SystemExit('Required 64 physical dry-stem cases were not all executed successfully')
-          print('Required physical dry-stem matrix: 64 PASS')
+          for function, expected in (('test_actual_stem_reconstruction', 64),
+                                     ('test_actual_listening_copy', 15)):
+              selected = [case for case in cases if case.get('name', '').startswith(function + '[')]
+              if (len(selected) != expected or len({case.get('name') for case in selected}) != expected
+                      or any(case.find(tag) is not None
+                             for case in selected for tag in ('skipped', 'failure', 'error'))):
+                  raise SystemExit(f'Required {expected} physical {function} cases were not all executed successfully')
+              print(f'Required physical {function} matrix: {expected} PASS')
           PY
       - name: Preserve source-only evidence
         if: always()

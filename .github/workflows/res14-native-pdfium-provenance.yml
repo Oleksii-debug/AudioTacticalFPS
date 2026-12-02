@@ -1,0 +1,53 @@
+name: RES-14 native PDFium notice provenance
+
+on:
+  pull_request:
+    paths:
+      - 'carr-library/docs/acceptance/res14-pdfium-provenance-20261202/**'
+      - '.github/workflows/res14-native-pdfium-provenance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  native-notices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library/docs/acceptance/res14-pdfium-provenance-20261202
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch previously reviewed evidence (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/15575155224/zip" > evidence.zip
+          python - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          with ZipFile("evidence.zip") as archive:
+              for name in ("core-wheel-evidence.json", "semantic-wheel-evidence.json"):
+                  info = archive.getinfo(name)
+                  if not 0 < info.file_size <= 4 * 1024 * 1024:
+                      raise ValueError("unexpected evidence size")
+                  Path(name).write_bytes(archive.read(info))
+          PY
+      - name: Verify the exact public native archive without installing it
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 --max-filesize 8388608 \
+            'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7999/pdfium-win-x64.tgz' \
+            --output pdfium-win-x64.tgz
+          printf '%s\n' 'pypdfium2==5.13.0 --hash=sha256:47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb' > native-wheel.lock
+          python -m pip --isolated download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --platform win_amd64 --python-version 311 --implementation cp --abi cp311 --require-hashes -r native-wheel.lock -d .
+          wheel=pypdfium2-5.13.0-py3-none-win_amd64.whl
+          python verify_native_pdfium_notices.py pdfium-win-x64.tgz core-wheel-evidence.json --wheel "$wheel" | tee native-core.json
+          python verify_native_pdfium_notices.py pdfium-win-x64.tgz semantic-wheel-evidence.json --wheel "$wheel" | tee native-semantic.json
+          cmp native-core.json native-semantic.json
