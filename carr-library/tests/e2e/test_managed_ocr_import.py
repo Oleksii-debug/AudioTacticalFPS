@@ -264,3 +264,126 @@ def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_resto
         assert [tuple(row) for row in db.execute('SELECT * FROM import_publication')] == [receipt]
         assert db.execute('SELECT count(*) FROM source_page_review WHERE active=1').fetchone()[0] == 1
     assert not source.exists() and not app.root.exists() and not restored.root.exists()
+
+
+@pytest.mark.parametrize('angle', [0, 90, 180, 270])
+def test_real_managed_orientation_is_separate_from_source_evidence(
+        managed_import, tmp_path, monkeypatch, angle):
+    """Real PDFium -> managed OCR worker -> quarantined orientation evidence.
+
+    Compare the same physical raster with and without OSD in separate libraries.
+    Even a high-confidence corrected candidate is not a verified quotation.
+    """
+    import csv
+    from io import StringIO
+    from contextlib import closing
+    import pypdfium2 as pdfium
+
+    app, _, _, _, _, _, _ = managed_import
+    monkeypatch.setenv('OMP_THREAD_LIMIT', '1')
+    lines = (
+        'The railway crosses the broad river and enters a green valley.',
+        'Reading an old document requires patience and careful review.',
+        'The library keeps the original edition and the selected citation.',
+        'A reader can recover the same source after an interrupted import.',
+    )
+    upright = Image.new('RGB', (1800, 2200), 'white')
+    draw = ImageDraw.Draw(upright)
+    font = ImageFont.load_default(size=36)
+    for i in range(32):
+        draw.text((100, 100 + i * 61), lines[i % len(lines)], font=font, fill='black')
+    ground_truth = ' '.join(lines * 8)
+    scan = upright.rotate(angle, expand=True, fillcolor='white')
+    w, h = scan.size
+    source = tmp_path / f'Ґанок orientation {angle}.pdf'
+    canvas = Canvas(str(source), pagesize=(w * 72 / 300, h * 72 / 300))
+    canvas.drawImage(ImageReader(scan), 0, 0, w * 72 / 300, h * 72 / 300)
+    canvas.save()
+    original = source.read_bytes()
+    asset = sha256(original).hexdigest()
+    with closing(pdfium.PdfDocument(source)) as doc, closing(doc[0]) as page:
+        with closing(page.render(scale=300 / 72)) as bitmap:
+            independent_raster = bitmap.to_pil().convert('RGB')
+    baseline_payload = None
+    oriented_workspace = None
+    oriented_batch = None
+    oriented_job = None
+    oriented_records = None
+    for use_osd in (False, True):
+        workspace = app.create_workspace(f'Orientation {angle}, OSD={use_osd}')
+        config = Config(languages='eng', model_profile='fast', dpi=300,
+                        timeout=90, orientation=use_osd)
+        selected = OcrModelStore().select('fast', 'eng', orientation=use_osd)
+        batch = app.plan_import_batch(workspace, [source], config=config)
+        result = app.run_import_batch(workspace, batch['batch_id'], timeout=150)
+        assert result['counts']['quarantined'] == 1, result['rows'][0]['result']
+        assert result['counts']['complete'] == 0
+        row = result['rows'][0]
+        assert row['result']['isolated'] is True and not row['result']['verified']
+        job = row['result']['id']
+        records = checkpoint(app, job)
+        assert len(records) == 1
+        payload = json.loads(records[0][0])
+        assert payload['status'] == 'review_required'
+        assert payload['physical_index'] == 1
+        assert payload['printed_label'] is None and not payload['printed_label_verified']
+        assert payload['provenance']['asset_sha256'] == asset
+        assert payload['provenance']['ocr_runtime']['managed_models'] == selected.fingerprint()
+        assert tuple(payload['provenance']['render_size']) == independent_raster.size
+        assert payload['provenance']['ocr_coordinate_frame'] == 'source_render_pixels_top_left'
+        assert app.browse(workspace) == () and app.search(workspace, 'railway') == ()
+        assert source.read_bytes() == original
+        if not use_osd:
+            assert 'orientation' not in payload['provenance']
+            baseline_payload = payload
+            continue
+        assert baseline_payload is not None
+        assert payload['raw_text'] == baseline_payload['raw_text']
+        assert payload['blocks'] == baseline_payload['blocks']
+        for field in ('ocr_text', 'ocr_tsv', 'render_size'):
+            assert payload['provenance'][field] == baseline_payload['provenance'][field]
+        observation = payload['provenance']['orientation']
+        assert observation['algorithm'] == 'portable-native-osd-v1'
+        assert observation['source_rgb_sha256'] == sha256(independent_raster.tobytes()).hexdigest()
+        assert tuple(observation['source_size']) == independent_raster.size
+        assert observation['coordinate_frame'] == 'orientation_candidate_pixels_top_left'
+        if angle == 180 and observation['status'] == 'uncertain':
+            # The fixed confidence floor intentionally refuses uncertain OSD.
+            assert observation['confidence'] < observation['min_confidence']
+            assert 'raw_text' not in observation and 'transformed_rgb_sha256' not in observation
+        elif angle == 0:
+            assert observation['status'] == 'no_rotation_candidate', observation
+            assert observation['clockwise'] == 0 and 'raw_text' not in observation
+        else:
+            assert observation['status'] == 'ocr_candidate', observation
+            assert observation['clockwise'] == angle
+            assert observation['confidence'] >= observation['min_confidence']
+            expected = independent_raster.rotate(-angle, expand=True)
+            assert tuple(observation['transformed_size']) == expected.size
+            assert observation['transformed_rgb_sha256'] == sha256(expected.tobytes()).hexdigest()
+            assert ' '.join(observation['raw_text'].split()) == ground_truth
+            words = [row for row in csv.DictReader(StringIO(observation['raw_tsv']),
+                                                    delimiter='\t')
+                     if row.get('level') == '5' and row.get('text', '').strip()]
+            assert words
+            assert ' '.join(row['text'] for row in words) == ground_truth
+            for word in words:
+                x, y, width, height = (int(word[k]) for k in ('left', 'top', 'width', 'height'))
+                assert 0 <= x < x + width <= expected.width
+                assert 0 <= y < y + height <= expected.height
+        oriented_workspace, oriented_batch = workspace, batch
+        oriented_job, oriented_records = job, records
+
+    # Restart is not approval. Retain the candidate and original independently.
+    reopened = LibraryApp(app.root)
+    saved = reopened.import_batch(oriented_workspace, oriented_batch['batch_id'])
+    assert saved['counts']['quarantined'] == 1
+    assert reopened.run_import_batch(oriented_workspace, oriented_batch['batch_id'])['counts']['quarantined'] == 1
+    assert checkpoint(reopened, oriented_job) == oriented_records
+    assert reopened.browse(oriented_workspace) == ()
+    assert reopened.search(oriented_workspace, 'railway') == ()
+    assert reopened.assets.resolve(asset).read_bytes() == original == source.read_bytes()
+    with reopened.read(oriented_workspace) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 0
