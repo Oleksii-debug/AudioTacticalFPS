@@ -93,3 +93,28 @@ def test_stop_already_observed_is_not_polled_again():
 
     assert coordinator.save_all(summaries.append, cancelled=cancelled)
     assert len(calls) == 1 and summaries[0].cancelled and not summaries[0].complete
+
+
+def test_final_stop_after_saved_draft_registers_new_document(tmp_path):
+    coordinator = SaveCoordinator()
+    state = SimpleNamespace(reads=0, stop=False, dirty=True)
+    summaries, new_writes = [], []
+    destination = tmp_path / 'saved.txt'
+
+    def dirty():
+        state.reads += 1
+        if state.reads == 2:
+            coordinator.register('new', 'New draft', dirty=lambda: True, save=new_writes.append)
+            state.stop = True
+        return state.dirty
+
+    def save(done):
+        destination.write_text('saved', encoding='utf-8')
+        state.dirty = False
+        done(SaveResult(True))
+
+    coordinator.register('old', 'Old draft', dirty=dirty, save=save)
+    assert coordinator.save_all(summaries.append, cancelled=lambda: state.stop)
+    assert destination.read_text(encoding='utf-8') == 'saved'
+    assert summaries[0].saved == ('Old draft',) and summaries[0].cancelled
+    assert not summaries[0].complete and coordinator.has_unsaved() and not new_writes
