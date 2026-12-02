@@ -41,7 +41,7 @@ def test_primary_failure_survives_cleanup(tmp_path, monkeypatch, failure_point,
                 patch.setattr(files.os, 'fdopen', fail)
             else:
                 patch.setattr(files, 'stream_change_time', fail)
-            with pytest.raises(primary_type) as caught:
+            with pytest.raises(BaseException) as caught:
                 files.read_bibliography_file(path)
         assert caught.value is primary
         assert opened == closed and len(closed) == 1
