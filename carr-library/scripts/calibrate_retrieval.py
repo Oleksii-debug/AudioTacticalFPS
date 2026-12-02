@@ -63,6 +63,25 @@ def quality(result, *, languages=None):
     return metrics
 
 
+def verify_source_evidence(result, raw, metrics):
+    """Admit only feasible counts and source-consistent diagnostic metrics."""
+    try:
+        evidence = result['source_evidence']['semantic']
+        hits = evidence['verified_hits']
+        status = evidence['status']
+    except (KeyError, TypeError) as exc:
+        raise RuntimeError('Source verification receipt is missing or malformed.') from exc
+    # evaluate() requests at most 100 results per query, including repeated windows.
+    _, queries = load_gold(raw)
+    if (type(hits) is not int or not 0 <= hits <= 100 * len(queries)
+            or status != ('PASS' if hits else 'NOT_EXERCISED')):
+        raise RuntimeError('Source verification receipt has an impossible hit count or status.')
+    if not hits and any(row[name] != 0
+                        for row in (metrics['overall'], *metrics['by_language'].values())
+                        for name in ('recall', 'mrr', 'precision', 'negative_false_positive_rate')):
+        raise RuntimeError('Source verification receipt contradicts retrieval metrics.')
+
+
 def retains_quality(candidate, baseline):
     a, b = quality(candidate), quality(baseline)
     if set(a['by_language']) != set(b['by_language']):
@@ -90,15 +109,12 @@ def run(calibration, holdout, model_dir, k):
         nonlocal identity
         r = evaluate(raw, model_dir, k, minimum_similarity=threshold)
         current = (r['model_identity'], r['harness_sha256'], r['module_sha256'], r['versions'])
-        evidence = r['source_evidence']['semantic']
         if (r['fixture_sha256'] != sha256(raw).hexdigest() or r['k'] != k
                 or r['semantic_status'] != 'EXECUTED' or not current[0]
                 or r['runtime_profile']['minimum_similarity'] != threshold
-                or evidence['status'] not in ('PASS', 'NOT_EXERCISED')
-                or (evidence['status'] == 'PASS') != (evidence['verified_hits'] > 0)
                 or (identity is not None and current != identity)):
             raise RuntimeError('Evaluation identity or source verification mismatch.')
-        quality(r, languages=languages)
+        verify_source_evidence(r, raw, quality(r, languages=languages))
         identity = current
         return r
 

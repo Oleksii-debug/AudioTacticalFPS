@@ -109,3 +109,64 @@ def test_binary_wheel_digest():
     wheel = make_wheel([("pypdfium2_raw/pdfium.dll", b"x", 0o100000)])
     with pytest.raises(ValueError, match="wheel identity"):
         compare_native_binary(archive, wheel, digest(archive), "0" * 64)
+
+
+@pytest.mark.parametrize("data,size,expected,exact", [
+    (b"notice", 6, b"notice", True),
+    (b"changed", 7, b"notice", False),
+    (b"notice", 5, b"notice", False),
+])
+def test_wheel_notice_replay(data, size, expected, exact):
+    from verify_native_pdfium_notices import compare_wheel_notices
+    path = "pkg.dist-info/licenses/LICENSE"
+    wheel = make_wheel([(path, data, 0o100000)])
+    result = compare_wheel_notices(wheel, {path: (size, digest(expected))}, digest(wheel))
+    assert result[path]["exact"] is exact
+
+
+@pytest.mark.parametrize("entries,match", [
+    ([("other", b"x", 0o100000)], "missing wheel notice"),
+    ([("pkg.dist-info/licenses/license", b"x", 0o100000)], "invalid or duplicate"),
+    ([("pkg.dist-info/licenses/LICENSE.", b"x", 0o100000)], "invalid or duplicate"),
+    ([("pkg.dist-info\\licenses\\LICENSE", b"x", 0o100000)], "invalid or duplicate"),
+    ([("pkg.dist-info/licenses/LICENSE", b"x", 0o120000)], "invalid or duplicate"),
+    ([("pkg.dist-info/licenses/LICENSE", b"", 0o100000)], "invalid or duplicate"),
+    ([("pkg.dist-info/licenses/LICENSE", b"x" * (MAX_MEMBER + 1), 0o100000)], "invalid or duplicate"),
+    ([("pkg.dist-info/licenses/LICENSE", b"x", 0o100000),
+      ("pkg.dist-info/licenses/license", b"x", 0o100000)], "invalid or duplicate"),
+])
+def test_wheel_notice_rejection(entries, match):
+    from verify_native_pdfium_notices import compare_wheel_notices
+    wheel = make_wheel(entries)
+    with pytest.raises(ValueError, match=match):
+        compare_wheel_notices(wheel, {"pkg.dist-info/licenses/LICENSE": (1, digest(b"x"))}, digest(wheel))
+
+
+def test_wheel_notice_identity():
+    from verify_native_pdfium_notices import compare_wheel_notices
+    path = "pkg.dist-info/licenses/LICENSE"
+    wheel = make_wheel([(path, b"x", 0o100000)])
+    with pytest.raises(ValueError, match="wheel identity"):
+        compare_wheel_notices(wheel, {path: (1, digest(b"x"))}, "0" * 64)
+
+
+def test_complete_wheel_notice_inventory(monkeypatch):
+    import json
+    import verify_native_pdfium_notices as verifier
+    prefix = "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/"
+    paths = [prefix + f"{i}.txt" for i in range(16)] + [f"other/{i}" for i in range(3)]
+    records = [{"path": path, "bytes": 1, "sha256": digest(b"x")} for path in paths]
+    evidence = {"components": [{"name": "pypdfium2", "version": "5.13.0",
+                                "sha256": verifier.WHEEL_SHA256, "license_members": records}]}
+    raw = json.dumps(evidence).encode()
+    monkeypatch.setattr(verifier, "EVIDENCE_SHA256", {digest(raw)})
+    assert len(verifier.read_expected(raw)) == 16
+    assert len(verifier.read_wheel_inventory(raw)) == 19
+    wheel = make_wheel([(path, b"x", 0o100000) for path in paths])
+    assert all(row["exact"] for row in verifier.compare_wheel_notices(
+        wheel, verifier.read_wheel_inventory(raw), digest(wheel)).values())
+    records.pop()
+    raw = json.dumps(evidence).encode()
+    monkeypatch.setattr(verifier, "EVIDENCE_SHA256", {digest(raw)})
+    with pytest.raises(ValueError, match="complete wheel notice inventory"):
+        verifier.read_wheel_inventory(raw)
