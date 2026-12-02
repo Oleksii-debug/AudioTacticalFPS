@@ -556,3 +556,115 @@ def test_queued_completion_after_native_owner_destruction_cannot_touch_word_cont
     assert not dialog.alive and dialog.decision.closed and dialog.cancelled.is_set()
     assert dialog.locator_review_token is None and form.approved == []
     form.executor.shutdown.assert_not_called()
+
+
+# RES-13: the nested Word UI inherits the existing frame language.
+def _localized_word(form, language):
+    parent = N(GetParent=lambda: N(ui_language=language))
+    return ui.create_word_citation_dialog(parent, form.workbench, form.preview,
+                                         executor=form.executor, guard=form.guard)
+
+
+@pytest.mark.parametrize('language,operation,status,kinds', [
+    ('en', 'Word operation', 'Word citation operation status',
+     ['page', 'chapter', 'section', 'paragraph', 'volume']),
+    ('uk', 'Операція Word', 'Стан операції цитування Word',
+     ['сторінка', 'розділ книги', 'підрозділ', 'абзац', 'том']),
+])
+def test_res13_word_localized_controls_and_protocol_identities(form, language, operation, status, kinds):
+    dialog = _localized_word(form, language)
+    try:
+        assert dialog.action.GetName() == operation
+        assert dialog.status.GetName() == status
+        assert dialog.locator_label.choices == kinds
+        assert dialog.references.choices == form.dialog.references.choices
+        dialog.references.checked = [0]
+        dialog.locator.SetValue('12–14')
+        dialog.prefix.SetValue('пор. {джерело}')
+        dialog.suffix.SetValue('— дослівно')
+        dialog.verified.SetValue(True)
+        for index, key in enumerate(('page', 'chapter', 'section', 'paragraph', 'volume')):
+            dialog.locator_label.SetSelection(index)
+            intent = dialog.intent()
+            assert intent['action'] == 'insert_citation'
+            item, = intent['items']
+            assert item['reference_id'] == form.row.id
+            assert item['label'] == key
+            assert item['locator'] == '12–14'
+            assert item['prefix'] == 'пор. {джерело}'
+            assert item['suffix'] == '— дослівно'
+            assert item['locator_verified']
+        dialog.action.SetSelection(2)
+        assert dialog.intent() == {'action': 'regenerate_bibliography', 'citation_id': None, 'items': []}
+        assert not form.calls
+    finally:
+        dialog.on_close()
+
+
+def test_res13_uk_word_confirmation_is_default_no_and_preserves_document_identity(form):
+    dialog = _localized_word(form, 'uk')
+    try:
+        dialog.references.checked = [0]
+        dialog.on_preview()
+        form.until(lambda: dialog.view is not None)
+        dialog.on_apply()
+        args, kwargs = form.questions[-1]
+        assert 'Застосувати показану зміну' in args[1]
+        assert 'Synthetic.docx' in args[1]
+        assert args[2] == 'Застосувати перевірену зміну Word'
+        assert kwargs['style'] & form.wx.NO_DEFAULT
+        assert not form.approved
+        assert dialog.view is not None
+        dialog.on_stop()
+        form.until(lambda: dialog.pending is None)
+        assert not form.approved
+    finally:
+        dialog.cancelled.set()
+        if dialog.decision is not None:
+            dialog.decision.close()
+        if dialog.pending is not None:
+            form.until(lambda: dialog.pending is None)
+        dialog.on_close()
+
+
+def test_res13_uk_word_validation_and_source_diagnostics_are_separate(form):
+    dialog = _localized_word(form, 'uk')
+    try:
+        dialog.on_preview()
+        assert 'Зміну Word не поставлено в чергу' in dialog.status.value
+        assert 'Виберіть щонайменше одне' in dialog.status.value
+        assert not form.calls
+        dialog.on_inspect()
+        form.until(lambda: dialog.pending is None)
+        assert 'Документ: Synthetic.docx' in dialog.output.value
+        assert 'Керованих цитат:' in dialog.output.value
+        assert 'Synthetic read-only protocol inspection.' in dialog.status.value
+        assert dialog.references_output.value
+        dialog.on_copy_references()
+        assert 'пасивний CSL JSON' in dialog.status.value
+        assert form.wx.TheClipboard.SetData.call_args.args[0] == dialog.references_output.value
+    finally:
+        dialog.on_close()
+
+
+def test_res13_word_dictionary_preserves_format_fields_and_unique_modal_mnemonics():
+    from string import Formatter
+    from carr_library.ui.word_labels import WORD_UK
+    from carr_library.ui.studio_dialog_language import dialog_translator
+
+    def fields(text):
+        return sorted(field for _, field, _, _ in Formatter().parse(text) if field is not None)
+    for source, translation in WORD_UK.items():
+        assert translation and source != translation
+        assert fields(source) == fields(translation)
+    buttons = ('I&nspect active Word document', '&Recheck retained pinpoints', '&Preview Word change',
+               '&Apply reviewed change', '&Stop', 'Copy &document references as CSL JSON', '&Close')
+    nested = ('Con&tinue with checked pinpoints', '&Cancel')
+    for language in ('en', 'uk'):
+        tr = dialog_translator(N(ui_language=language), WORD_UK)
+        for group in (buttons, nested):
+            keys = [tr(label).split('&')[1][0].casefold() for label in group]
+            assert len(keys) == len(set(keys))
+    name = 'Книга {1} — O’Neil.docx'
+    template = next(key for key in WORD_UK if key.startswith('Apply the displayed change'))
+    assert name in dialog_translator(N(ui_language='uk'), WORD_UK)(template, document=name)
