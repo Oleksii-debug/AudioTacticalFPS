@@ -58,3 +58,54 @@ def test_unreviewed_evidence():
     from verify_native_pdfium_notices import read_expected
     with pytest.raises(ValueError, match="wheel evidence bytes"):
         read_expected(b'{}')
+
+
+def make_wheel(entries):
+    from zipfile import ZipFile, ZipInfo
+    out = BytesIO()
+    with ZipFile(out, "w") as wheel:
+        for path, data, kind in entries:
+            info = ZipInfo(path)
+            info.create_system = 3
+            info.external_attr = kind << 16
+            wheel.writestr(info, data)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("native_path,native_data,wheel_data,exact", [
+    ("bin/pdfium.dll", b"MZ-synthetic", b"MZ-synthetic", True),
+    ("./lib/pdfium.dll", b"MZ-synthetic", b"MZ-synthetic", True),
+    ("bin/pdfium.dll", b"MZ-a", b"MZ-b", False),
+    ("bin/pdfium.dll", b"MZ-a", b"MZ-aa", False),
+])
+def test_binary_identity(native_path, native_data, wheel_data, exact):
+    from verify_native_pdfium_notices import compare_native_binary
+    archive = make_archive([(native_path, native_data)])
+    wheel = make_wheel([("pypdfium2_raw/pdfium.dll", wheel_data, 0o100000)])
+    result = compare_native_binary(archive, wheel, digest(archive), digest(wheel))
+    assert result["exact"] is exact
+    assert result["native"]["sha256"] == digest(native_data)
+    assert result["wheel"]["sha256"] == digest(wheel_data)
+
+
+@pytest.mark.parametrize("entries,wheel_entries,match", [
+    ([("bin/pdfium.dll", None)], [("pypdfium2_raw/pdfium.dll", b"x", 0o100000)], "invalid or duplicate native"),
+    ([("bin/pdfium.dll", b"x"), ("lib/pdfium.dll", b"x")], [("pypdfium2_raw/pdfium.dll", b"x", 0o100000)], "invalid or duplicate native"),
+    ([("elsewhere/pdfium.dll", b"x")], [("pypdfium2_raw/pdfium.dll", b"x", 0o100000)], "missing native"),
+    ([("bin/pdfium.dll", b"x")], [("elsewhere/pdfium.dll", b"x", 0o100000)], "missing or duplicate wheel"),
+    ([("bin/pdfium.dll", b"x")], [("pypdfium2_raw/pdfium.dll", b"x", 0o120000)], "invalid wheel"),
+    ([("bin/pdfium.dll", b"x")], [("pypdfium2_raw/pdfium.dll", b"", 0o100000)], "invalid wheel"),
+])
+def test_binary_rejection(entries, wheel_entries, match):
+    from verify_native_pdfium_notices import compare_native_binary
+    archive, wheel = make_archive(entries), make_wheel(wheel_entries)
+    with pytest.raises(ValueError, match=match):
+        compare_native_binary(archive, wheel, digest(archive), digest(wheel))
+
+
+def test_binary_wheel_digest():
+    from verify_native_pdfium_notices import compare_native_binary
+    archive = make_archive([("bin/pdfium.dll", b"x")])
+    wheel = make_wheel([("pypdfium2_raw/pdfium.dll", b"x", 0o100000)])
+    with pytest.raises(ValueError, match="wheel identity"):
+        compare_native_binary(archive, wheel, digest(archive), "0" * 64)
