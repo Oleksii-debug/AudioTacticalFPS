@@ -369,6 +369,9 @@ class SearchCenter:
         except Exception as exc:
             self._report_error(exc)
 
+    def _action_caption(self, text, **values):
+        return search_caption(text, getattr(self.frame, 'ui_language', 'en')).format(**values)
+
     def copy(self, field):
         try:
             if field not in ('quote', 'citation'):
@@ -378,8 +381,9 @@ class SearchCenter:
 
             def done(text):
                 persisted = self.view.copy_text(text)
-                suffix = '' if persisted else ' Keep the application open while pasting.'
-                self.view.report(f'{field.capitalize()} copied from {hit.library_name}.' + suffix)
+                suffix = '' if persisted else self._action_caption(' Keep the application open while pasting.')
+                template = 'Quote copied from {library}.' if field == 'quote' else 'Citation copied from {library}.'
+                self.view.report(self._action_caption(template, library=hit.library_name) + suffix)
                 self.view.focus_results()
 
             self._job('Verifying selected ' + field, lambda: self.service.copy(
@@ -394,13 +398,14 @@ class SearchCenter:
 
             def choose(topics):
                 if not topics:
-                    self.view.report(f'No active topics in {hit.library_name}. '
-                                     'Create a topic in that library before saving.', focus=True)
+                    self.view.report(self._action_caption('No active topics in {library}. '
+                                     'Create a topic in that library before saving.', library=hit.library_name), focus=True)
                     return
-                index = self.dialogs.choose(self.view.parent, 'Save quotation to a topic',
-                    f'Choose a topic in the source library: {hit.library_name}', _topic_labels(topics, hit.workspace))
+                index = self.dialogs.choose(self.view.parent, self._action_caption('Save quotation to a topic'),
+                    self._action_caption('Choose a topic in the source library: {library}', library=hit.library_name),
+                    _topic_labels(topics, hit.workspace))
                 if index is None:
-                    self.view.report('Saving the quotation was cancelled.')
+                    self.view.report(self._action_caption('Saving the quotation was cancelled.'))
                     self.view.focus_results()
                     return
                 if not self._same_result(hit, epoch):
@@ -408,10 +413,11 @@ class SearchCenter:
                 if type(index) is not int or not 0 <= index < len(topics):
                     raise ValueError('Choose a topic from the source library')
                 topic = topics[index]
-                note = self.dialogs.text(self.view.parent, 'Quotation note',
-                    f'Optional research note for {hit.library_name} / {topic.name}', multiline=True)
+                note = self.dialogs.text(self.view.parent, self._action_caption('Quotation note'),
+                    self._action_caption('Optional research note for {library} / {topic}',
+                                         library=hit.library_name, topic=topic.name), multiline=True)
                 if note is None:
-                    self.view.report('Saving the quotation was cancelled.')
+                    self.view.report(self._action_caption('Saving the quotation was cancelled.'))
                     self.view.focus_results()
                     return
                 if not self._same_result(hit, epoch):
@@ -425,10 +431,11 @@ class SearchCenter:
                                                  cancelled=self._cancelled)
 
                 def saved(_):
-                    text = f'Quotation saved to {hit.library_name} / {topic.name}.'
+                    text = self._action_caption('Quotation saved to {library} / {topic}.',
+                                                library=hit.library_name, topic=topic.name)
                     if self.frame.cancel_event.is_set():
-                        text += ' Cancellation arrived after saving finished.'
-                    self.view.report(text + ' Open or refresh that topic to view it.')
+                        text += self._action_caption(' Cancellation arrived after saving finished.')
+                    self.view.report(text + self._action_caption(' Open or refresh that topic to view it.'))
                     self.view.focus_results()
 
                 self._job('Saving verified quotation', write, saved, epoch=epoch, hit=hit, saved=True)
