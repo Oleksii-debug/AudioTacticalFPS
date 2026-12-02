@@ -230,7 +230,7 @@ _FRACTIONS = (('десята', 'десятих'), ('сота', 'сотих'), ('
 
 def _number(token, options, *, feminine=False):
     sign = ''
-    if token[:1] in ('+', '-'):
+    if token[:1] in ('+', '-', '−'):
         sign, token = token[0], token[1:]
     marker = options.decimal_mark
     if marker == 'locale':
@@ -301,7 +301,7 @@ _UK_UNIT_ALIASES = dict(zip(
     ('m', 'cm', 'mm', 'km', 'kg', 'g', 'mg', 's', 'ms', 'min', 'h', 'Hz', 'kHz', 'MB', 'GB', 'l', 'ml', 'km/h', 'm/s', 'm²', 'm³')))
 _UNITS.update({alias: _UNITS[key] for alias, key in _UK_UNIT_ALIASES.items()})
 _UNIT_PATTERN = '|'.join(re.escape(key) for key in sorted(_UNITS, key=len, reverse=True))
-_NUM = r'[+-]?[0-9]+(?:[.,][0-9]+)?'
+_NUM = r'[+−-]?[0-9]+(?:[.,][0-9]+)?'
 _QUANTITY = re.compile(r'(' + _NUM + r')([ \t]*)(' + _UNIT_PATTERN + r')')
 _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et cetera', 'approx.': 'approximately'}
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
@@ -326,7 +326,7 @@ _SYMBOLS = {
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
 _TOKEN = re.compile(
     r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-    r'|(?<![\w])[+-]?[0-9]+(?:[.,][0-9]+)?[eE][+-]?[0-9]+(?!\w)'
+    r'|(?<![\w])[+−-]?[0-9]+(?:[.,][0-9]+)?[eE][+−-]?[0-9]+(?!\w)'
     r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'
@@ -471,7 +471,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 return token, kind
             spoken = checked if options.numbers else number
             if options.units:
-                unsigned = number.lstrip('+-')
+                unsigned = number.lstrip('+-−')
                 decimal = '.' in unsigned or ',' in unsigned
                 integer = int(re.split('[.,]', unsigned)[0])
                 noun = forms[5 if decimal else 2 + _plural(integer)] if uk else forms[0 if not decimal and integer == 1 else 1]
