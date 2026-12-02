@@ -20,9 +20,9 @@ def encoder():
     return Path(selected).absolute()
 
 
-def _source(path):
+def _source(path, *, repeats=1):
     pcm = b''.join(struct.pack('<h', 3000 if n % 120 < 60 else -3000)
-                   for n in range(4800))
+                   for n in range(4800)) * repeats
     with wave.open(str(path), 'wb') as stream:
         stream.setparams((1, 2, 48000, 0, 'NONE', 'not compressed'))
         stream.writeframes(pcm)
@@ -142,7 +142,7 @@ def test_actual_export_stops_live_encoder_before_releasing_stage(
         tmp_path, monkeypatch, encoder, format):
     import time
     source = tmp_path / 'вхід.wav'
-    expected_pcm = _source(source)
+    expected_pcm = _source(source, repeats=20)
     original = source.read_bytes()
     output = tmp_path / ('результат.' + format)
     start, encode = ffmpeg.start_owned_process, ffmpeg.run_ffmpeg
