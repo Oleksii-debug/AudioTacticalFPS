@@ -48,3 +48,53 @@ def test_help_describes_model_free_editable_route():
     assert "Підготуй озвучку:" in HELP
     assert "without rendering" in HELP
     assert "No language model is required" in HELP
+
+
+@pytest.mark.parametrize("command, source", [
+    ("Plan narration:", "A  quiet evening — no rain."),
+    ("Підготуй озвучку:", "Їжак і ґедзь. Єдність — це сила."),
+])
+def test_guided_preview_refusal_then_explicit_studio_handoff(tmp_path, monkeypatch, command, source):
+    from carr_library.application import LibraryApp
+    from carr_library.assistant import AssistantService
+    from carr_library.assistant.production import LocalProduction
+    from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+    from carr_library.audio.models import ProductionPlan
+    from carr_library.ui.audio_studio import StudioController
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("An editable plan may not initialize speech or render.")
+
+    monkeypatch.setattr(LocalProduction, "_registry", forbidden)
+    monkeypatch.setattr(StudioController, "_registry", forbidden)
+    monkeypatch.setattr(StudioController, "render", forbidden)
+    app = LibraryApp(tmp_path / "library")
+    output = tmp_path / "output"
+    output.mkdir()
+    original = tmp_path / "source.txt"
+    original.write_text(source, encoding="utf-8")
+    initial_bytes = original.read_bytes()
+    service = AssistantService(app, production=LocalProduction(app.root))
+    scope = Scope(output_root=output, max_bytes=256 * 1024**2)
+    # A rejected preview is not a job; a second review is explicit.
+    rejected = service.preview(command + " Not approved.", scope)
+    assert rejected.steps[0].tool == "audio.plan"
+    assert service.store.identities() == () and not list(output.iterdir())
+    accepted = service.preview(command + " " + source, scope)
+    assert accepted.steps[0].arguments["text"] == source
+    assert service.store.identities() == () and not list(output.iterdir())
+    job = service.submit(accepted)
+    result = service.run(job)
+    assert result.status == "complete", result.message
+    row = current_studio_result(service, studio_results(service.get(job)), 0)
+    assert row["rendered"] is False
+    plan = ProductionPlan.from_dict(row["production_plan"])
+    studio = StudioController.from_production_plan(
+        app.root, plan, studio_defaults=row.get("studio_defaults"))
+    assert studio.plan() == plan
+    assert studio.script == source
+    assert studio.edit_script(source + " Edited.")
+    saved = studio.save(tmp_path / "studio.json")
+    reopened = StudioController(private_root=app.root).open(saved)
+    assert reopened.plan() == studio.plan() and reopened.result is None
+    assert original.read_bytes() == initial_bytes and not list(output.iterdir())
