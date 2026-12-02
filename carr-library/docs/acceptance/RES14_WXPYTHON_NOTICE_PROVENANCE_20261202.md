@@ -54,3 +54,12 @@ print("2/2 notice identities PASS")
 ```
 
 Redistribution clearance: NOT_ESTABLISHED. SBOM and locks are unchanged by this evidence record.
+
+
+## Qualification follow-up — selected wheel notice expression
+
+The original evidence document above was recovered byte-for-byte from #1292 in commit 970d95edfae5fb572d4ca99c611011246054e810 (original blob 9cd56092460c827f6e74236cc756f59f4887a643). This follow-up resolves the notice-expression portion, not the native dependency inventory. The exact upstream wxWidgets licence.txt states GNU Library GPL v2 or later plus the wxWindows 3.1 exception. SIP's module LICENSE and the included PubSub notice each state the two-clause BSD conditions. The [SPDX wxWindows entry](https://spdx.org/licenses/wxWindows.html) is deprecated in favor of a base license plus [WxWindows-exception-3.1](https://spdx.org/licenses/WxWindows-exception-3.1.html). The exact reviewed notice expression is therefore:
+
+`LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause`
+
+This is the existing reviewed-embedded:LICENSE contract (notice-level scope). It does not assert that every linked native dependency is covered by this expression. The exact selected wheel hash is present in the wxPython 4.2.4 block of both current CP311 locks; both license inventory rows must match their exact paths and digests, readable nonblank flags, and the parser-returned legacy License field SHA-256 `89643cd33e971bdf98244c8ab7060c6e26d973919d5ac4e2d7c2489013688e65`. Both profile records from historical artifact 15575155224 matched the pinned JSON hashes above; 2 positive and 42 negative projected-contract tests passed using those historical records and synthetic mutations. Before the new table row, both positive cases were refused. This is not a new binary wheel download. New candidate repository tests, full CI, native inventory, external rights approval, final build/install/signing and actual rollback: NOT_RUN or NOT_ESTABLISHED. Both lock files unchanged; only the wxPython row in each SBOM was modified.
