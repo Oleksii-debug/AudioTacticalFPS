@@ -88,7 +88,7 @@ def test_preview_preserves_content_and_labels(locale, title):
     value = '  Рядок {title} & Ω\r\nNext line\n'
     AudioStudioDialog._show_text(h, title, value)
     assert wx.controls['dialog'].value == title
-    assert wx.controls['label'].value == title
+    assert wx.controls['label'].value == title.replace('&', '&&')
     assert wx.controls['reader'].value == value
     assert wx.controls['reader'].name == title
     assert wx.controls['reader'].kw['style'] == wx.TE_READONLY | wx.TE_MULTILINE
