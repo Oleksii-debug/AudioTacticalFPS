@@ -107,12 +107,33 @@ def _observed_json(raw):
                       parse_constant=reject_constant)
 
 
+def _wire_json(raw):
+    if type(raw) is not bytes or not 0 < len(raw) <= 1024 * 1024:
+        raise ValueError('Observed response exceeds its wire budget.')
+    return _observed_json(raw)
+
+
+def _wire_text(value, maximum, *, empty=False):
+    if (type(value) is not str or len(value) > maximum or '\x00' in value
+            or (not empty and not value.strip())):
+        raise ValueError('Invalid observed text.')
+    return value.encode('utf-8', errors='strict')
+
+
+def _wire_language(value):
+    if (type(value) is not str or value.casefold() == 'auto'
+            or not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}', value)):
+        raise ValueError('Invalid observed language declaration.')
+    return value
+
+
 def response_evidence(raw):
-    """Observe hashes without changing the gateway's response or error handling."""
+    """Observe hashes for the probe's explicit pair, never auto-detection."""
     try:
-        value = _observed_json(raw)
-        translated = value['translatedText']
-        text_hash = digest(translated.encode('utf-8')) if type(translated) is str else None
+        value = _wire_json(raw)
+        if type(value) is not dict or set(value) != {'translatedText'}:
+            raise ValueError('Invalid explicit-pair response shape.')
+        text_hash = digest(_wire_text(value['translatedText'], 200000))
     except (UnicodeError, ValueError, TypeError, KeyError, RecursionError):
         text_hash = None
     return digest(raw), text_hash
@@ -124,14 +145,30 @@ def catalog_digest(rows):
 
 
 def discovery_evidence(raw):
-    """Independently normalize the observed wire catalog, retaining hashes only."""
+    """Independently validate the bounded wire catalog, retaining hashes only."""
     try:
-        value = _observed_json(raw)
-        if type(value) is not list or any(type(row) is not dict or set(row) != {'code', 'name', 'targets'}
-                                           for row in value):
+        value = _wire_json(raw)
+        if type(value) is not list or not 1 <= len(value) <= 1000:
             raise ValueError('Invalid discovery shape.')
-        catalog_hash = catalog_digest([{'language': row['code'], 'name': row['name'], 'targets': row['targets']}
-                                       for row in value])
+        rows, codes, folded_codes, targets_seen = [], set(), set(), set()
+        for row in value:
+            if type(row) is not dict or set(row) != {'code', 'name', 'targets'}:
+                raise ValueError('Invalid discovery row.')
+            code = _wire_language(row['code'])
+            _wire_text(row['name'], 512, empty=True)
+            targets = row['targets']
+            if type(targets) is not list or len(targets) > 1000:
+                raise ValueError('Invalid target inventory.')
+            checked = [_wire_language(target) for target in targets]
+            if code.casefold() in folded_codes or len({target.casefold() for target in checked}) != len(checked):
+                raise ValueError('Duplicate language or target.')
+            codes.add(code)
+            folded_codes.add(code.casefold())
+            targets_seen.update(checked)
+            rows.append({'language': code, 'name': row['name'], 'targets': checked})
+        if not targets_seen <= codes:
+            raise ValueError('Undeclared target language.')
+        catalog_hash = catalog_digest(rows)
     except (UnicodeError, ValueError, TypeError, RecursionError):
         catalog_hash = None
     return digest(raw), catalog_hash
