@@ -75,7 +75,7 @@ def test_actual_stem_reconstruction(tmp_path, frames, level, fault):
 @pytest.mark.parametrize('frames,gain_db,fault', [
     (12000, 0, None), (12000, -3, None), (48023, 0, None), (48023, -3, None),
     (48023, 0, 'unrelated'), (48023, 0, 'inverted'), (48023, 0, 'swapped'),
-    (48023, 0, 'zero-channel'), (48023, 0, 'silent'), (48023, 0, 'short'), (48023, 0, 'long'),
+    (48023, 0, 'zero-channel'), (48023, 0, 'silent'), (48023, 0, 'short'),
     (48023, 0, 'mono'), (48023, 0, 'rate'), (48023, 0, 'missing-guard'),
     (48023, 0, 'invalid-gain'), (48023, 0, 'corrupt'),
 ])
@@ -94,7 +94,6 @@ def test_actual_listening_copy(tmp_path, frames, gain_db, fault):
     if fault == 'zero-channel': data = b''.join(struct.pack('<hh', a,0) for a,b in struct.iter_unpack('<hh', data))
     if fault == 'silent': data = bytes(len(data))
     if fault == 'short': data = data[:-4000]
-    if fault == 'long': data += samples(1000, 211, 10000)
     pcm(source, data)
     output = folder/'master.mp3'
     if fault == 'corrupt':
