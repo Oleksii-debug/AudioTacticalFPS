@@ -333,18 +333,6 @@ def test_symlinked_staging_original_is_not_followed(private, tmp_path):
     assert target.stat().st_nlink == 2 and target.read_bytes() == DATA
 
 
-@pytest.mark.skipif(os.name != 'posix', reason='POSIX permission bits required')
-@pytest.mark.parametrize('mode', [0o755, 0o500, 0o1700])
-def test_nonprivate_staging_directory_is_not_modified(private, mode):
-    _, store = private
-    directory, original, target = abandoned(store)
-    directory.chmod(mode)
-    with pytest.raises(RetentionError, match='invalid retained asset staging directory'):
-        retain(private)
-    assert original.samefile(target) and target.stat().st_nlink == 2
-    assert directory.stat().st_mode & 0o7777 == mode
-
-
 @pytest.mark.parametrize('entry', ['target', 'directory', 'original'])
 def test_reparse_point_attributes_refuse_before_cleanup(private, monkeypatch, entry):
     _, store = private

@@ -63,6 +63,8 @@ def text_dialog(parent, title, label, value='', *, multiline=False):
     dialog = wx.TextEntryDialog(parent, label, title, value,
         style=wx.OK | wx.CANCEL | (wx.TE_MULTILINE if multiline else 0))
     try:
+        from .research_actions import localize_dialog_buttons
+        localize_dialog_buttons(dialog, parent, wx)
         return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
     finally:
         dialog.Destroy()
@@ -75,9 +77,11 @@ def show_text(parent, title, text):
         reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-        back = wx.Button(dialog, wx.ID_CANCEL, '&Close')
+        from .research_actions import close_dialog_button
+        back = close_dialog_button(parent, dialog, wx)
         layout.Add(back, 0, wx.ALL, 8)
         dialog.SetSizer(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
         reader.SetInsertionPoint(0)
         reader.SetFocus()
         dialog.ShowModal()
@@ -85,32 +89,39 @@ def show_text(parent, title, text):
         dialog.Destroy()
 
 
-def format_topic_results(rows):
-    """Readable source slices and notes, without dataclass/debug representations."""
+def format_topic_results(rows, *, tr=None):
+    """Readable source slices and notes, without changing source text."""
+    if tr is None:
+        tr = lambda message, **values: message.format(**values) if values else message
     sections = []
     for number, hit in enumerate(rows,1):
         evidence = hit.evidence
-        parts = [f'Result {number}. Match in ' + ('research note.' if hit.matched_field == 'note' else 'quotation.')]
+        parts = [tr('Result {number}. Match in research note.' if hit.matched_field == 'note'
+                    else 'Result {number}. Match in quotation.', number=number)]
         for anchor in evidence.anchors:
-            parts.extend(['Source: ' + format_citation(anchor), 'Exact quotation:', anchor.quote])
-        parts.extend(['Research note:', evidence.note or '(No note)'])
+            parts.extend([tr('Source: {citation}', citation=format_citation(anchor)),
+                          tr('Exact quotation:'), anchor.quote])
+        parts.extend([tr('Research note:'), evidence.note or tr('(No note)')])
         sections.append('\n\n'.join(parts))
-    return '\n\n'.join(sections) if sections else 'No matching saved evidence.'
+    return '\n\n'.join(sections) if sections else tr('No matching saved evidence.')
 
 
 class DesktopSearchPanel(PagedSearchPanel):
     MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')
 
     def __init__(self, parent, frame, services):
+        from carr_library.ui.search_labels import search_accessible_name
+
         self.frame = frame
         self.bound_library = frame.library
         self.bound_workspace,self.bound_topic = services.workspace,services.topic
         self.results = {}
         super().__init__(parent, services.search, services.load_context,
                          verified_copy=services.verified_copy)
-        self.retrieval.SetItems(['Exact phrase', 'Whole word', 'All words on one page',
+        caption = self._caption
+        self.retrieval.SetItems([caption(label) for label in ['Exact phrase', 'Whole word', 'All words on one page',
                                  'Thematic (local keywords)', 'Semantic (local model)',
-                                 'Advanced (AND, OR, NOT, NEAR)'])
+                                 'Advanced (AND, OR, NOT, NEAR)']])
         self.retrieval.SetSelection(0)
         # Source presentation is independent from retrieval. These offsets also
         # identify the quotation used by copying, saved evidence and More.
@@ -118,20 +129,20 @@ class DesktopSearchPanel(PagedSearchPanel):
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=4)
         form.AddGrowableCol(1)
         self.collection_ids = [None]
-        self.collection = wx.Choice(self, choices=['All books in this library'])
+        self.collection = wx.Choice(self, choices=[caption('All books in this library')])
         for identity, name in frame.library.collections(services.workspace):
             self.collection_ids.append(identity)
-            self.collection.Append(f'Collection: {name}')
+            self.collection.Append(caption('Collection: {name}', name=name))
         self.collection.SetSelection(0)
-        self.collection.SetName('Search collection')
-        form.Add(wx.StaticText(self, label='Search collection'))
+        self.collection.SetName(caption('Search collection'))
+        form.Add(wx.StaticText(self, label=caption('Search collection')))
         form.Add(self.collection, 0, wx.EXPAND)
         for key, label in [('author', 'Author contains'), ('title', 'Title contains'),
                            ('language', 'Language code'), ('edition', 'Edition')]:
             control = wx.TextCtrl(self)
-            control.SetName(label)
+            control.SetName(caption(label))
             self.filters[key] = control
-            form.Add(wx.StaticText(self, label=label))
+            form.Add(wx.StaticText(self, label=caption(label)))
             form.Add(control, 0, wx.EXPAND)
         self.GetSizer().Insert(0, form, 0, wx.EXPAND | wx.ALL, 4)
         self.collection.MoveBeforeInTabOrder(self.query)
@@ -140,23 +151,27 @@ class DesktopSearchPanel(PagedSearchPanel):
             control.MoveAfterInTabOrder(previous)
             previous = control
         self.query.MoveAfterInTabOrder(previous)
-        self.advanced_builder = wx.Button(self, label='Build &advanced query')
+        self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
+        self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
         self.retrieval.MoveAfterInTabOrder(self.advanced_builder)
-        save = wx.Button(self, label='Save selected quotation to &topic')
+        save = wx.Button(self, label=caption('Save selected quotation to &topic'))
+        save.SetName(search_accessible_name(caption('Save selected quotation to &topic')))
         save.Bind(wx.EVT_BUTTON, self.save_selected)
         self.GetSizer().Add(save, 0, wx.ALL, 4)
-        review = wx.Button(self,label='Record independent review of selected PDF page')
+        review = wx.Button(self,label=caption('Record independent review of selected PDF page'))
+        review.SetName(caption('Record independent review of selected PDF page'))
         review.Bind(wx.EVT_BUTTON, self.review_selected)
         self.GetSizer().Add(review,0,wx.ALL,4)
-        original = wx.Button(self, label='Open &original source file')
+        original = wx.Button(self, label=caption('Open &original source file'))
+        original.SetName(search_accessible_name(caption('Open &original source file')))
         original.Bind(wx.EVT_BUTTON, self.open_original)
         self.GetSizer().Add(original, 0, wx.ALL, 4)
         pages = wx.BoxSizer(wx.HORIZONTAL)
-        self.previous_search_page = wx.Button(self, label='Previous search page')
-        self.next_search_page = wx.Button(self, label='Next search page')
+        self.previous_search_page = wx.Button(self, label=caption('Previous search page'))
+        self.next_search_page = wx.Button(self, label=caption('Next search page'))
         for control, direction in ((self.previous_search_page, 'previous'), (self.next_search_page, 'next')):
             control.SetName(control.GetLabel())
             control.Disable()
@@ -170,11 +185,11 @@ class DesktopSearchPanel(PagedSearchPanel):
 
     def on_build_query(self, event=None):
         if self.frame.working:
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
             return
         workspace = self.model.workspace
         if not workspace or workspace != self.bound_workspace:
-            self.status.ChangeValue('Open a library before building a search query.')
+            self.status.ChangeValue(self._caption('Open a library before building a search query.'))
             self.query.SetFocus()
             return
         from carr_library.ui.advanced_search import show_query_builder
@@ -183,12 +198,12 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.query.SetFocus()
             return
         if self.model.workspace != workspace or self.frame.library is not self.bound_library:
-            self.frame.report('The library changed. Open its Search section again.')
+            self.frame.report(self._caption('The library changed. Open its Search section again.'))
             return
         self.retrieval.SetSelection(self.MODES.index('advanced'))
         self.query.ChangeValue(query)
         self.on_options_changed()
-        self.status.ChangeValue('Advanced query ready. Press Enter in the query field to search the selected library.')
+        self.status.ChangeValue(self._caption('Advanced query ready. Press Enter in the query field to search the selected library.'))
         self.query.SetFocus()
 
     def on_options_changed(self, event=None):
@@ -200,7 +215,7 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.results.clear()
         self.grid.refresh()
         self.details.ChangeValue('')
-        self.status.ChangeValue('Search options changed. Choose Search to load matching source excerpts.')
+        self.status.ChangeValue(self._caption('Search options changed. Choose Search to load matching source excerpts.'))
         if event is not None:
             event.Skip()
 
@@ -211,16 +226,16 @@ class DesktopSearchPanel(PagedSearchPanel):
         selected = self.collection_ids[index] if 0 <= index < len(self.collection_ids) else None
         pairs = tuple(self.frame.library.collections(self.model.workspace))
         self.collection_ids = [None] + [identity for identity, name in pairs]
-        self.collection.SetItems(['All books in this library'] +
-                                 [f'Collection: {name}' for identity, name in pairs])
+        self.collection.SetItems([self._caption('All books in this library')] +
+                                 [self._caption('Collection: {name}', name=name) for identity, name in pairs])
         self.collection.SetSelection(self.collection_ids.index(selected) if selected in self.collection_ids else 0)
         self._context_epoch += 1
         self.model.clear()
         self.results.clear()
         self.grid.refresh()
         self.details.ChangeValue('')
-        self.status.ChangeValue('Collections refreshed. Search again using the current selection.' if selected in self.collection_ids else
-                                'The selected collection is no longer available. Choose a collection and search again.')
+        self.status.ChangeValue(self._caption('Collections refreshed. Search again using the current selection.' if selected in self.collection_ids else
+                                'The selected collection is no longer available. Choose a collection and search again.'))
 
     def _navigation(self):
         from carr_library.ui.search_paging import SearchNavigation
@@ -238,17 +253,17 @@ class DesktopSearchPanel(PagedSearchPanel):
 
     def on_search(self, event, *, direction='first'):
         if self.frame.working:
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
             return
         workspace = self.model.workspace
         query = self.query.GetValue().strip()
         if not workspace or workspace != self.bound_workspace or not query:
-            self.status.ChangeValue('Select a library and enter a query.')
+            self.status.ChangeValue(self._caption('Select a library and enter a query.'))
             self.query.SetFocus()
             return
         retrieval = self.retrieval.GetSelection()
         if not 0 <= retrieval < len(self.MODES):
-            self.status.ChangeValue('Choose a search mode first.')
+            self.status.ChangeValue(self._caption('Choose a search mode first.'))
             self.retrieval.SetFocus()
             return
         mode = self.MODES[retrieval]
@@ -257,20 +272,20 @@ class DesktopSearchPanel(PagedSearchPanel):
             try:
                 compile_query(query)
             except ValueError as exc:
-                self.status.ChangeValue(f'Invalid advanced query: {exc}')
+                self.status.ChangeValue(self._caption('Invalid advanced query: {error}', error=exc))
                 self.status.SetInsertionPoint(0)
                 self.status.SetFocus()
                 return
         presentation = self.result_mode.GetSelection()
         if not 0 <= presentation < 2:
-            self.status.ChangeValue('Choose Short quotations or Thematic excerpts first.')
+            self.status.ChangeValue(self._caption('Choose Short quotations or Thematic excerpts first.'))
             self.result_mode.SetFocus()
             return
         result_mode = ('short', 'thematic')[presentation]
         options = {key: control.GetValue().strip() or None for key, control in self.filters.items()}
         index = self.collection.GetSelection()
         if not 0 <= index < len(self.collection_ids):
-            self.status.ChangeValue('Choose a search collection first.')
+            self.status.ChangeValue(self._caption('Choose a search collection first.'))
             self.collection.SetFocus()
             return
         options['collection'] = self.collection_ids[index]
@@ -301,22 +316,23 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.model.replace(workspace, (Hit(r.workspace, r.ref, r.revision, r.title,
                 r.author, r.edition, r.page, r.quote, r.citation, r.verified, r.reason) for r in rows))
             self.grid.refresh()
-            info = (f'Search page {navigation.number}: {len(rows)} results. '
-                    f'Inspected {page.scanned_segments} source segments; '
-                    f'the catalog scope contains {page.scope_editions} editions. ')
-            info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None
+            info = self._caption('Search page {number}: {count} results. '
+                    'Inspected {segments} source segments; '
+                    'the catalog scope contains {editions} editions. ', number=navigation.number,
+                    count=len(rows), segments=page.scanned_segments, editions=page.scope_editions)
+            info += self._caption('More sources may remain; choose Next search page.' if page.next_cursor is not None
                      else 'The selected source search is complete.')
             if rows:
-                info += (' Short source quotations.' if result_mode == 'short' else
+                info += self._caption(' Short source quotations.' if result_mode == 'short' else
                          ' Expanded source excerpts from the matching page or text segment.')
                 info += ' ' + page.ordering
             if notes:
                 info += ' ' + ' '.join(dict.fromkeys(notes))
             if mode == 'advanced':
-                info += (' Conditions are checked on one page or text segment at a time. '
+                info += self._caption(' Conditions are checked on one page or text segment at a time. '
                          'A short excerpt may show only part of the matching text; More opens that source page.')
             if any(not r.verified for r in rows):
-                info += ' Some extracted texts need independent review before quotation or export.'
+                info += self._caption(' Some extracted texts need independent review before quotation or export.')
             self.status.ChangeValue(info)
             if rows:
                 self.grid.select_rows([0])
@@ -329,17 +345,17 @@ class DesktopSearchPanel(PagedSearchPanel):
             if (self._context_epoch == epoch and self.model.workspace == workspace
                     and self.frame.library is self.bound_library):
                 self._paging_controls()
-                self.status.ChangeValue(f'Search page failed: {exc}')
+                self.status.ChangeValue(self._caption('Search page failed: {error}', error=exc))
                 self.status.SetFocus()
 
-        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(
+        self.frame.run_job(self._caption('Searching the selected library'), lambda: self.bound_library.search_page(
             workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
             authorized_topic=self.bound_topic, on_status=notes.append, cursor=continuation, **options), done,
             failed=failed)
 
     def on_more(self, event):
         if self.frame.working:
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
             return
         try:
             selected = self.selected()
@@ -372,7 +388,7 @@ class DesktopSearchPanel(PagedSearchPanel):
                 if current_selection() != identity or self.frame.cancel_event.is_set():
                     return
                 if unverified:
-                    show_text(self,'Extracted source text — review required',value)
+                    show_text(self,self._caption('Extracted source text — review required'),value)
                 else:
                     show_page_context(self,identity,current_selection,self._load_context,
                                       initial_context=value,run_job=self.frame.run_job)
@@ -380,14 +396,14 @@ class DesktopSearchPanel(PagedSearchPanel):
                     self.grid.control.SetFocus()
                     self._refresh_details()
 
-            self.frame.run_job('Loading original source context',load,done)
+            self.frame.run_job(self._caption('Loading original source context'),load,done)
         except Exception as exc:
             self.status.ChangeValue(str(exc))
             self.status.SetFocus()
 
     def copy(self,field):
         if self.frame.working:
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
             return
         try:
             hit = self.selected()
@@ -407,7 +423,7 @@ class DesktopSearchPanel(PagedSearchPanel):
                 if self._context_epoch != epoch or self.model.workspace != hit.workspace:
                     return
                 if self.frame.cancel_event.is_set():
-                    self.status.ChangeValue('Copy cancelled. Nothing copied.')
+                    self.status.ChangeValue(self._caption('Copy cancelled. Nothing copied.'))
                     self.status.SetFocus()
                     return
                 try:
@@ -421,20 +437,20 @@ class DesktopSearchPanel(PagedSearchPanel):
                         persisted = wx.TheClipboard.Flush()
                     finally:
                         wx.TheClipboard.Close()
-                    self.status.ChangeValue('Copied ' + field if persisted else
-                        'Copied ' + field + '; paste before closing because availability after exit is not confirmed.')
+                    self.status.ChangeValue(self._caption('Copied ' + field if persisted else
+                        'Copied ' + field + '; paste before closing because availability after exit is not confirmed.'))
                 except Exception as exc:
-                    self.status.ChangeValue(f'Copy failed: {exc}')
+                    self.status.ChangeValue(self._caption('Copy failed: {error}', error=exc))
                 self.status.SetFocus()
 
-            self.frame.run_job('Verifying quotation for copy',verify,done)
+            self.frame.run_job(self._caption('Verifying quotation for copy'),verify,done)
         except Exception as exc:
-            self.status.ChangeValue(f'Nothing copied: {exc}')
+            self.status.ChangeValue(self._caption('Nothing copied: {error}', error=exc))
             self.status.SetFocus()
 
     def open_original(self, event):
         if self.frame.working:
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
             return
         try:
             hit = self.selected()
@@ -448,7 +464,7 @@ class DesktopSearchPanel(PagedSearchPanel):
             epoch = self._context_epoch
             cancelled = self.frame.cancel_event.is_set
         except Exception as exc:
-            self.status.ChangeValue(f'Original not opened: {exc}')
+            self.status.ChangeValue(self._caption('Original not opened: {error}', error=exc))
             self.status.SetFocus()
             return
 
@@ -496,23 +512,23 @@ class DesktopSearchPanel(PagedSearchPanel):
                     or self.frame.library is not library or self.bound_library is not library
                     or self.frame.active != active or self._context_epoch != epoch):
                 return
-            self.status.ChangeValue(f'Opened a viewing copy of {source.title}. '
-                f'Source location: {source.locator.display()}. '
+            self.status.ChangeValue(self._caption('Opened a viewing copy of {title}. '
+                'Source location: {location}. '
                 'Use the external viewer to navigate to this location. '
-                'The retained original is unchanged.')
+                'The retained original is unchanged.', title=source.title, location=source.locator.display()))
             self.status.SetFocus()
 
         def failed(error):
             if getattr(self.frame, '_closing', False):
                 return
-            self.status.ChangeValue(f'Original not opened: {error}')
+            self.status.ChangeValue(self._caption('Original not opened: {error}', error=error))
             self.status.SetFocus()
 
-        self.frame.run_job('Preparing and verifying original source file', prepare, ready, failed=failed)
+        self.frame.run_job(self._caption('Preparing and verifying original source file'), prepare, ready, failed=failed)
 
     def save_selected(self, event):
         if self.frame.working:
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
             return
         try:
             hit = self.selected()
@@ -520,20 +536,21 @@ class DesktopSearchPanel(PagedSearchPanel):
                 raise ValueError('Select one result in the active library.')
             topics = tuple(self.frame.library.topics(hit.workspace))
             if not topics:
-                self.status.ChangeValue('Create a research topic in Topics and Sections first.')
+                self.status.ChangeValue(self._caption('Create a research topic in Topics and Sections first.'))
                 self.status.SetFocus()
                 return
             selected_topic = self.frame.active[1] if self.frame.active else None
             if selected_topic is None:
-                labels = scope_labels((hit.workspace, t.id, t.name) for t in topics)
-                dialog = wx.SingleChoiceDialog(self, 'Choose the research topic for this quotation.',
-                                              'Save quotation', labels)
+                labels = scope_labels(((hit.workspace, t.id, t.name) for t in topics), translate=self._caption)
+                dialog = wx.SingleChoiceDialog(self, self._caption('Choose the research topic for this quotation.'),
+                                              self._caption('Save quotation'), labels)
                 try:
+                    dialog.SetName(self._caption('Save quotation'))
                     if dialog.ShowModal() != wx.ID_OK:
                         return
                     index = dialog.GetSelection()
                     if type(index) is not int or not 0 <= index < len(topics):
-                        raise ValueError('Choose a research topic for this quotation.')
+                        raise ValueError(self._caption('Choose the research topic for this quotation.'))
                     selected_topic = topics[index].id
                 finally:
                     dialog.Destroy()
@@ -550,12 +567,12 @@ class DesktopSearchPanel(PagedSearchPanel):
                     return
                 if self.frame.evidence is not None and not self.frame._dirty():
                     self.frame.evidence.refresh(evidence_id=evidence_id)
-                self.status.ChangeValue('Quotation saved. Open its topic to add research notes.')
+                self.status.ChangeValue(self._caption('Quotation saved. Open its topic to add research notes.'))
                 self.status.SetFocus()
 
-            self.frame.run_job('Saving verified quotation',save,done)
+            self.frame.run_job(self._caption('Saving verified quotation'),save,done)
         except Exception as exc:
-            self.status.ChangeValue(f'Quotation not saved: {exc}')
+            self.status.ChangeValue(self._caption('Quotation not saved: {error}', error=exc))
             self.status.SetFocus()
 
     def review_selected(self,event):
@@ -583,7 +600,6 @@ class DesktopFrame(WorkspaceFrame):
         from .productivity import install_productivity_actions
         keyboard = install_productivity_actions(self)
         from .menu_localization import capture_menu_labels
-        self._help_menu_index = self.menu_bar.FindMenu('Help')
         self._canonical_menu_labels = capture_menu_labels(self.menu_bar)
         self.set_interface_language(ui_language)
         if self.scopes:
@@ -599,9 +615,14 @@ class DesktopFrame(WorkspaceFrame):
             self.report(keyboard.load_notice)
 
     def set_interface_language(self, language):
-        from .menu_localization import apply_menu_language
-        apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
+        from .menu_localization import UI_LANGUAGES, apply_menu_language, refresh_menu_labels
+        if language not in UI_LANGUAGES:
+            raise ValueError('Choose English or Ukrainian for the desktop interface.')
+        labels = refresh_menu_labels(self.menu_bar, self._canonical_menu_labels)
+        apply_menu_language(self.menu_bar, self.keyboard_commands, labels, language)
+        self._canonical_menu_labels = labels
         self.ui_language = language
+        self.apply_workspace_language()
         self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
         label = 'Скасувати поточну операцію' if language == 'uk' else 'Cancel current operation'
         self.cancel_button.SetLabel(label)
@@ -609,15 +630,28 @@ class DesktopFrame(WorkspaceFrame):
 
     def choose_interface_language(self, event=None):
         from .menu_localization import UI_LANGUAGES
-        dialog = wx.SingleChoiceDialog(self, 'English or Ukrainian', 'Interface language / Мова інтерфейсу',
-                                       ('English', 'Українська'))
+        from .research_actions import localize_dialog_buttons
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'Choose English or Ukrainian.': 'Виберіть англійську або українську мову.',
+            'Interface language': 'Мова інтерфейсу',
+            'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+        })
+        dialog = wx.SingleChoiceDialog(self, tr('Choose English or Ukrainian.'),
+                                       tr('Interface language'), ('English', 'Українська'))
         try:
+            dialog.SetName(tr('Interface language'))
+            localize_dialog_buttons(dialog, self, wx)
             dialog.SetSelection(UI_LANGUAGES.index(self.ui_language))
-            if dialog.ShowModal() != wx.ID_OK or dialog.GetSelection() not in range(len(UI_LANGUAGES)):
+            if dialog.ShowModal() != wx.ID_OK:
                 return
-            self.set_interface_language(UI_LANGUAGES[dialog.GetSelection()])
+            selection = dialog.GetSelection()
         finally:
             dialog.Destroy()
+        if type(selection) is not int or not 0 <= selection < len(UI_LANGUAGES):
+            self.report(tr('Choose one item from the list.'))
+            return
+        self.set_interface_language(UI_LANGUAGES[selection])
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 
@@ -802,17 +836,42 @@ class DesktopFrame(WorkspaceFrame):
         self.status.SetFocus()
 
     def cancel_current_operation(self, event=None):
+        from .progress_labels import caption
+        if self._closing:
+            return
+        language = getattr(self, 'ui_language', 'en')
+        if not self.working:
+            self.report(caption(language, 'No operation is running.'))
+            return
         self.cancel_event.set()
+        message = caption(language,
+            'Cancellation requested. Waiting for the operation to stop or save its result.')
         progress = getattr(self, 'operation_progress', None)
         if progress is not None:
-            progress.request_cancel()
-        self.report('Cancellation requested. Waiting for the operation to stop or save its result.')
+            try:
+                progress.request_cancel()
+            except Exception:
+                # The progress presenter is an observer. Its failure must not
+                # hide the cancellation request already sent to the worker.
+                message += ' ' + caption(language, 'Progress reporting is unavailable.')
+        self.report(message)
 
     def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
+        from .progress_labels import caption, progress_text
+
+        def language():
+            return getattr(self, 'ui_language', 'en')
+
+        def message(template, **values):
+            return caption(language(), template).format(**values)
+
+        def display_title():
+            return caption(language(), title)
+
         if self._closing:
             return
         if self.working:
-            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            self.report(message('An operation is already running. Wait or choose Cancel current operation.'))
             return
         library = getattr(self, 'library', None)
         progress = getattr(self, 'operation_progress', None)
@@ -828,21 +887,15 @@ class DesktopFrame(WorkspaceFrame):
                 # classifier cannot cancel work or hide a committed result.
                 progress_error = exc
 
-        self.working = self.busy = True
-        self.cancel_event.clear()
-        self.cancel_button.Enable()
-        self.choice.Disable()
-        if self.book is not None:
-            self.book.Disable()
-        help_index = (self._help_menu_index if hasattr(self, '_help_menu_index')
-                      else self.menu_bar.FindMenu('Help'))
-        for i in range(self.menu_bar.GetMenuCount()):
-            # Read-only help and the explicit progress query stay available
-            # while write commands and scoped navigation are disabled.
-            keep_help = progress is not None and i == help_index
-            self.menu_bar.EnableTop(i, keep_help)
-        self.report(title + '…')
+        from .job_control_state import JobControlState
+        snapshot = None
         try:
+            snapshot = JobControlState(self)
+            self._job_control_state = snapshot
+            self.working = self.busy = True
+            self.cancel_event.clear()
+            snapshot.lock(self, keep_help=progress is not None)
+            self.report(display_title() + '…')
             if progress is not None:
                 token = observe(lambda: progress.start(
                     title, total=progress_total, unit=progress_unit).token)
@@ -863,10 +916,11 @@ class DesktopFrame(WorkspaceFrame):
                         observe(lambda: binding.__exit__(*error))
             future = self.executor.submit(observed_operation)
         except Exception as exc:
-            self._finish_job_controls()
+            if snapshot is not None:
+                self._finish_job_controls()
             if progress is not None and token is not None:
                 observe(lambda: progress.fail(exc, token=token))
-            self.report(f'{title}: could not start: {exc}')
+            self.report(message('{title}: could not start: {error}', title=display_title(), error=exc))
             if failed is not None:
                 failed(exc)
             return
@@ -875,7 +929,8 @@ class DesktopFrame(WorkspaceFrame):
             if self._closing:
                 return
             def apply():
-                if self._closing or getattr(self, 'library', None) is not library:
+                if (self._closing or getattr(self, 'library', None) is not library
+                        or getattr(self, '_job_control_state', None) is not snapshot):
                     return
                 self._finish_job_controls()
                 try:
@@ -886,22 +941,23 @@ class DesktopFrame(WorkspaceFrame):
                             observe(lambda: progress.cancel(str(exc), token=token))
                         else:
                             observe(lambda: progress.fail(exc, token=token))
-                    self.report(f'{title}: {exc}')
+                    self.report(f'{display_title()}: {exc}')
                     if failed is not None:
                         failed(exc)
                     return
-                summary = title + (': result returned.' if progress is not None else ': complete.')
+                summary = message('{title}: result returned.' if progress is not None else '{title}: complete.',
+                                  title=display_title())
                 if progress is not None and token is not None and progress_error is None:
                     outcome = observe(lambda: progress.finish_result(result,
                         cancelled=self.cancel_event.is_set(), token=token))
                     if outcome is not None:
-                        description = observe(lambda: outcome.text)
+                        description = observe(lambda: progress_text(outcome, language()))
                         if isinstance(description, str):
                             summary = description
                     if progress_error is None:
                         observe(progress.tick)
                 if progress_error is not None:
-                    summary += ' Progress reporting is unavailable.'
+                    summary += ' ' + message('Progress reporting is unavailable.')
                 try:
                     if done is not None and getattr(self, 'status', None) is not None:
                         # The result callback owns its panel/reader focus.
@@ -913,7 +969,8 @@ class DesktopFrame(WorkspaceFrame):
                 except Exception as exc:
                     # The service already returned; a display error cannot
                     # retroactively undo or misreport its durable result.
-                    self.report(f'{title}: result returned, but its display failed: {exc}')
+                    self.report(message('{title}: result returned, but its display failed: {error}',
+                                        title=display_title(), error=exc))
                     if failed is not None:
                         failed(exc)
             wx.CallAfter(apply)
@@ -921,13 +978,11 @@ class DesktopFrame(WorkspaceFrame):
         return future
 
     def _finish_job_controls(self):
+        snapshot = getattr(self, '_job_control_state', None)
+        self._job_control_state = None
         self.working = self.busy = False
-        self.cancel_button.Disable()
-        self.choice.Enable()
-        if self.book is not None:
-            self.book.Enable()
-        for i in range(self.menu_bar.GetMenuCount()):
-            self.menu_bar.EnableTop(i, True)
+        if snapshot is not None:
+            snapshot.restore(self)
 
     def _open_workspace(self, workspace, topic=None):
         self.refresh_scopes()
@@ -1329,42 +1384,76 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Export not completed: {exc}')
 
     def save_query(self, event):
+        from .query_manager import QueryActions
+        from .saved_search_labels import saved_search_translator
+        tr = saved_search_translator(self)
+        actions = QueryActions(self)
         try:
-            workspace, topic = self._topic()
-            name = text_dialog(self, 'Save topic search', 'Name for this saved search')
+            scope = actions._scope()
+            library, (workspace, topic) = scope
+            name = text_dialog(self, tr('Save topic search'), tr('Name for this saved search'))
             if name is None:
                 return
-            query = text_dialog(self, 'Save topic search', 'Words to search in saved quotations')
+            actions._same(scope)
+            query = text_dialog(self, tr('Save topic search'), tr('Words to search in saved quotations'))
             if query is not None:
-                self.library.save_query(workspace, topic, name, query)
-                self.report('Topic search saved.')
+                actions._same(scope)
+                library.save_query(workspace, topic, name, query)
+                self.report(tr('Topic search saved.'))
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr('Saved search command not completed: {error}', error=exc))
 
     def run_saved_query(self, event):
+        from .query_manager import QueryActions
+        from .research_actions import localize_dialog_buttons
+        from .saved_search_labels import saved_search_translator
+        tr = saved_search_translator(self)
+        actions = QueryActions(self)
         try:
-            workspace, topic = self._topic()
-            with self.library.evidence_transaction(workspace) as store:
-                rows = SavedTopicQueries(store).list_queries(topic)
+            scope = actions._scope()
+            library, (workspace, topic) = scope
+            with library.evidence_transaction(workspace) as store:
+                rows = tuple(SavedTopicQueries(store).list_queries(topic))
             if not rows:
-                self.report('No saved searches in this topic.')
+                self.report(tr('No saved searches in this topic.'))
                 return
-            dialog = wx.SingleChoiceDialog(self, 'Choose a saved search.', 'Topic searches', [r.name for r in rows])
+            dialog = wx.SingleChoiceDialog(self, tr('Choose a saved search.'), tr('Topic searches'), [r.name for r in rows])
             try:
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                query = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    raise ValueError(tr('Choose a saved search.'))
+                query = rows[index]
             finally:
                 dialog.Destroy()
+            actions._same(scope)
+            cancelled = self.cancel_event.is_set
+            settled = False
+
+            def current():
+                return (self.library is library and self.active == (workspace, topic)
+                        and not self.working and not getattr(self, 'busy', False)
+                        and not getattr(self, '_closing', False))
+
             def done(result):
-                if self.active != (workspace, topic):
+                nonlocal settled
+                if settled:
                     return
-                show_text(self, query.name, format_topic_results(result))
-                self.status.SetFocus()
-            self.run_job('Searching saved quotations', lambda: self.library.run_query(
-                workspace, topic, query.id, cancelled=self.cancel_event.is_set), done)
+                settled = True
+                if not current():
+                    return
+                if cancelled():
+                    self.report(tr('Saved search cancelled. No results were displayed.'))
+                    return
+                show_text(self, query.name, format_topic_results(result, tr=tr))
+                if current():
+                    self.status.SetFocus()
+            self.run_job(tr('Searching saved quotations'), lambda: library.run_query(
+                workspace, topic, query.id, cancelled=cancelled), done)
         except Exception as exc:
-            self.report(str(exc))
+            self.report(tr('Saved search command not completed: {error}', error=exc))
 
     def backup(self, event):
         from .backup_capacity import choose_backup_capacity
@@ -1445,10 +1534,17 @@ class DesktopFrame(WorkspaceFrame):
         add_selected_book_reference(self)
 
     def help(self, event):
+        from .keyboard_labels import dialog_text
+        language = getattr(self, 'ui_language', 'en')
+        title = dialog_text(language, 'Keyboard guide')
         if getattr(self, 'keyboard_commands', None) is not None:
-            show_text(self, 'Keyboard guide', self.keyboard_commands.help_text())
+            show_text(self, title, self.keyboard_commands.help_text())
             return
-        show_text(self, 'Keyboard guide',
+        if language == 'uk':
+            show_text(self, title, dialog_text(language,
+                'Keyboard command registry is not ready. Use Alt for the menus and Tab or Shift+Tab to move between controls. Reopen the guide after the registry is available.'))
+            return
+        show_text(self, title,
             'Use Alt+F for File, Alt+O for Options, Alt+L for Library, Alt+R for Research, Alt+A for Academic, Alt+U for Audio, Alt+B for Bibliography, '
             'Alt+S for Source, Alt+D for Reading, and Alt+H for Help.\n'
             'Ctrl+Alt+M compares saved sources in the active topic. Academic also exports filtered outlines, reviews RIS metadata and checks the catalog.\n'

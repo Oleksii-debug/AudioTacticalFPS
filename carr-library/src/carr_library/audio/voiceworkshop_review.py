@@ -1,4 +1,5 @@
 """Read-only preflight for a VoiceWorkshop corpus before local export and training."""
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
@@ -47,14 +48,17 @@ source, request, export, ffmpeg = map(Path, sys.argv[1:])
 data = json.loads(request.read_bytes())
 allowed = {row['audio_path'] for row in data}
 os.environ['IMAGEIO_FFMPEG_EXE'] = str(ffmpeg)
-permitted_child = False
+permitted_child = None
 run = subprocess.run
 
 def offline(event, args):
     if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
-                 'socket.sendto', 'urllib.Request', 'os.system', 'os.posix_spawn'):
+                 'socket.sendto', 'urllib.Request', 'os.system'):
         raise PermissionError('VoiceWorkshop corpus export uses local PCM only.')
-    if event == 'subprocess.Popen' and not permitted_child:
+    if event == 'subprocess.Popen' and permitted_child is None:
+        raise PermissionError('Only the selected local PCM decoder can run.')
+    if event == 'os.posix_spawn' and (permitted_child is None
+            or os.fsdecode(args[0]) != str(ffmpeg) or tuple(args[1]) != permitted_child):
         raise PermissionError('Only the selected local PCM decoder can run.')
 
 def local_decode(argv, **options):
@@ -65,11 +69,11 @@ def local_decode(argv, **options):
             or command[6:] != ['-vn', '-ar', '24000', '-ac', '1', '-f', 'f32le', 'pipe:1']):
         raise PermissionError('The approved VoiceWorkshop decoder invocation changed.')
     command[4:4] = ['-protocol_whitelist', 'file,pipe', '-threads', '1', '-f', 'wav']
-    permitted_child = True
+    permitted_child = tuple(command)
     try:
         return run(command, **options)
     finally:
-        permitted_child = False
+        permitted_child = None
 
 sys.addaudithook(offline)
 sys.path.insert(0, str(source))
@@ -169,6 +173,24 @@ def _audio_fingerprint(path, before, *, cancelled=lambda: False):
     return jobs.sha256_file(path, cancelled=check, expected_identity=jobs.file_identity(before))
 
 
+def _review_pcm(path, before, label):
+    """Check the declared geometry and the actual final PCM frame of a corpus clip."""
+    try:
+        with jobs.verified_reader(path, expected_identity=jobs.file_identity(before)) as stream, wave.open(stream) as clip:
+            rate, frames = clip.getframerate(), clip.getnframes()
+            frame_bytes = clip.getnchannels() * clip.getsampwidth()
+            if (clip.getnchannels() not in (1, 2) or clip.getsampwidth() not in (1, 2, 3, 4)
+                    or not 8000 <= rate <= 192000 or not rate <= frames <= rate * 30
+                    or frames * frame_bytes > before.st_size):
+                raise ValueError(f'{label} must be a 1–30 second supported PCM WAV.')
+            clip.setpos(frames - 1)
+            if len(clip.readframes(1)) != frame_bytes:
+                raise ValueError(f'{label} contains incomplete PCM.')
+            return rate, frames
+    except (wave.Error, EOFError) as exc:
+        raise ValueError(f'{label} could not be read as PCM WAV.') from exc
+
+
 class VoiceWorkshopReview:
     """Edit a private copy of VoiceWorkshop's existing reviewed-candidate data."""
     def __init__(self, review, audio_root, *, continue_copy=False):
@@ -231,11 +253,14 @@ class VoiceWorkshopReview:
                                      or language_id.strip().casefold() not in ('', 'und')):
                 raise ValueError('Enter the transcript language as a code such as uk, en or sk.')
             updated['language_id'] = language
+        if values[1] and _language_tag(updated.get('language_id', 'uk')) == 'und':
+            raise ValueError('Enter the transcript language as a code such as uk, en or sk.')
         if state == 'approved':
             path = self.audio_path(index)
             before = jobs.regular_file(path)
             if before.st_size > _MAX_APPROVAL_WAV_BYTES:
                 raise ValueError('A candidate WAV for approval must be at most 64 MiB.')
+            _review_pcm(path, before, 'Candidate WAV')
             checksum = _audio_fingerprint(path, before)
             if row.get('approved_audio_sha256') not in (None, checksum):
                 raise ValueError('The approved WAV changed. Clear an approval, then review the current recording.')
@@ -280,10 +305,36 @@ class VoiceWorkshopReview:
         return target
 
 
-def _audit_split(directory, root, clips, cancelled):
+def _verify_split_receipt(row, count, sessions, seconds):
+    message = 'VoiceWorkshop corpus export receipt differs from the verified split.'
+    if (type(row) is not dict or set(row) != {'clips', 'hours', 'sessions'}
+            or type(row['clips']) is not int or row['clips'] != count
+            or type(row['hours']) not in (int, float) or not 0 <= row['hours'] <= 200
+            or type(row['sessions']) is not list or len(row['sessions']) != len(sessions)):
+        raise ValueError(message)
+    try:
+        actual_sessions = {_identifier(value) for value in row['sessions']}
+    except ValueError as exc:
+        raise ValueError(message) from exc
+    # The worker measures decoded 24 kHz samples, not original WAV frames.
+    # Allow one millisecond per clip for local resampling length rounding.
+    if actual_sessions != sessions or not math.isclose(
+            row['hours'] * 3600, seconds, rel_tol=0, abs_tol=count * .001):
+        raise ValueError(message)
+
+
+def _audit_split(directory, root, clips, cancelled, *, require_receipt=False):
     directory = jobs.checked_directory(directory)
     used_ids, used_audio, train_sessions = set(), set(), set()
     report, prompts = {}, {}
+    receipt = None
+    if require_receipt:
+        if cancelled():
+            raise InterruptedError('Voice corpus split verification cancelled.')
+        receipt_raw = jobs.read_json_bytes(directory / 'audit.json', limit=_MAX_REVIEW_BYTES)
+        receipt = decode_json(receipt_raw)
+        if type(receipt) is not dict or set(receipt) != {'train', 'dev'}:
+            raise ValueError('Invalid VoiceWorkshop corpus export receipt.')
     for name in ('train', 'dev'):
         raw = jobs.read_json_bytes(directory / f'{name}.jsonl', limit=_MAX_REVIEW_BYTES)
         lines = raw.removesuffix(b'\n').split(b'\n') if raw else ()
@@ -324,11 +375,15 @@ def _audit_split(directory, root, clips, cancelled):
             words = re.findall(r"[^\W_]+(?:'[^\W_]+)*", normalized.replace('’', "'").replace('ʼ', "'"))
             if words:
                 prompt_keys.add((language, sha256(' '.join(words).encode('utf-8')).digest()))
+        if receipt is not None:
+            _verify_split_receipt(receipt[name], len(lines), sessions, seconds)
         if name == 'train':
             train_sessions = sessions
         report[name] = {'clips': len(lines), 'sessions': len(sessions), 'seconds': round(seconds, 3),
                         'languages': _language_summary(languages), 'manifest_sha256': checksum}
         prompts[name] = prompt_keys
+    if receipt is not None:
+        report['worker_receipt_sha256'] = sha256(receipt_raw).hexdigest()
     report['reviewed_unique_wavs_omitted'] = len({clip.audio_sha for clip in clips.values()} - used_audio)
     train_languages, held_out_languages = (report[name]['languages'].keys() for name in ('train', 'dev'))
     report['pilot'] = {
@@ -360,7 +415,8 @@ def _language_summary(values):
             for tag, row in sorted(values.items())}
 
 
-def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None, cancelled=lambda: False):
+def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None, cancelled=lambda: False,
+                               require_export_receipt=False):
     """Check one speaker, session/source separation and actual WAV lengths.
 
     VoiceWorkshop still prepares clips, exports training rows and runs adaptation.
@@ -407,15 +463,7 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         audio_bytes += before.st_size
         if audio_bytes > _MAX_AUDIO_BYTES:
             raise ValueError('The reviewed WAV files exceed the 8 GiB preflight read budget.')
-        try:
-            with jobs.verified_reader(path, expected_identity=jobs.file_identity(before)) as stream, wave.open(stream) as clip:
-                rate, frames = clip.getframerate(), clip.getnframes()
-                if (clip.getnchannels() not in (1, 2) or clip.getsampwidth() not in (1, 2, 3, 4)
-                        or not 8000 <= rate <= 192000 or not rate <= frames <= rate * 30
-                        or frames * clip.getnchannels() * clip.getsampwidth() > before.st_size):
-                    raise ValueError(f'Review row {index} must be a 1–30 second supported PCM WAV.')
-        except (wave.Error, EOFError) as exc:
-            raise ValueError(f'Review row {index} could not be read as PCM WAV.') from exc
+        rate, frames = _review_pcm(path, before, f'Review row {index}')
         checksum = _audio_fingerprint(path, before, cancelled=cancelled)
         approved = row.get('approved_audio_sha256')
         if approved is None:
@@ -425,16 +473,21 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         else:
             bound_approvals += 1
         language = row.get('language_id', 'uk')
+        if _language_tag(language) == 'und':
+            raise ValueError(f'Review row {index} has no usable language identifier.')
         if training_dir is not None:
-            if not isinstance(language, str) or not language.strip():
-                raise ValueError(f'Review row {index} has no usable language identifier.')
             clips[identifier] = _ReviewedClip(path, checksum, session, transcript, language, frames / rate)
         if checksum in seen_audio:
-            if seen_audio[checksum] != session:
+            prior_session, prior_transcript, prior_language = seen_audio[checksum]
+            if prior_session != session:
                 raise ValueError(f'Review row {index} duplicates a WAV file in a different session.')
+            # VoiceWorkshop retains the first exact WAV digest. Conflicting
+            # approved labels would otherwise make training depend on row order.
+            if prior_transcript != transcript or prior_language != language:
+                raise ValueError(f'Review row {index} duplicates a WAV with conflicting approved labels. Review both rows.')
             duplicates += 1
             continue
-        seen_audio[checksum] = session
+        seen_audio[checksum] = (session, transcript, language)
         counts = sessions.setdefault(session, [0, 0.0])
         counts[0] += 1
         counts[1] += frames / rate
@@ -458,7 +511,8 @@ def audit_voiceworkshop_review(review, audio_root, speaker, *, training_dir=None
         'training_or_listening_quality_verified': False,
     }
     if training_dir is not None:
-        result['exported_split'] = _audit_split(training_dir, root, clips, cancelled)
+        result['exported_split'] = _audit_split(
+            training_dir, root, clips, cancelled, require_receipt=require_export_receipt)
     return result
 
 
@@ -526,7 +580,11 @@ def export_voiceworkshop_corpus(review, audio_root, speaker, installation, desti
     eligible = []
     for row in rows:
         if all(row.get(flag) is True for flag in _REVIEW_FLAGS) and row.get('review_status') != 'excluded':
-            eligible.append({**row, 'audio_path': str(_clip_path(audio_root, row['audio_path']))})
+            # The audit compares NFC-normalized, trimmed session identities.
+            # The owner worker partitions raw strings, so pass the same identity
+            # on this private copy to keep all clips of a session together.
+            eligible.append({**row, 'session': _identifier(row['session']),
+                             'audio_path': str(_clip_path(audio_root, row['audio_path']))})
     assets = _workshop_assets(installation, ffmpeg)
     destination = _new_output(destination)
     inputs = _workshop_fingerprint(assets, _WORKSHOP_FILES, cancelled)
@@ -542,30 +600,57 @@ def export_voiceworkshop_corpus(review, audio_root, speaker, installation, desti
         if (set(item.name for item in jobs.checked_directory(exported).iterdir())
                 != {'train.jsonl', 'dev.jsonl', 'audit.json'}):
             raise ValueError('VoiceWorkshop did not produce its complete corpus export.')
-        audit = audit_voiceworkshop_review(review, audio_root, speaker, training_dir=exported, cancelled=cancelled)
+        audit = audit_voiceworkshop_review(review, audio_root, speaker, training_dir=exported,
+                                           cancelled=cancelled, require_export_receipt=True)
         if (audit['review_sha256'] != checksum
                 or _workshop_fingerprint(assets, _WORKSHOP_FILES, cancelled) != inputs):
             raise ValueError('The approved review or export tools changed. Review before trying again.')
-        jobs.read_json_bytes(exported / 'audit.json', limit=_MAX_REVIEW_BYTES)
+        split = audit['exported_split']
+        expected = {name + '.jsonl': split[name]['manifest_sha256'] for name in ('train', 'dev')}
+        expected['audit.json'] = split['worker_receipt_sha256']
+        if set(item.name for item in jobs.checked_directory(exported).iterdir()) != set(expected):
+            raise ValueError('The verified VoiceWorkshop export changed before publication.')
+        for name, checksum in expected.items():
+            if cancelled():
+                raise InterruptedError('Voice corpus export cancelled.')
+            raw = jobs.read_json_bytes(exported / name, limit=_MAX_REVIEW_BYTES)
+            if sha256(raw).hexdigest() != checksum:
+                raise ValueError('The verified VoiceWorkshop export changed before publication.')
         _publish_workshop_output(exported, destination, cancelled)
     return audit
 
 
 def _comparison_inputs(audio, transcript, cancelled):
+    if cancelled():
+        raise InterruptedError('VoiceWorkshop measurement cancelled.')
     audio = local_path(audio)
     if audio.suffix.casefold() != '.wav':
         raise ValueError('Choose a local PCM WAV for each voice sample.')
-    with jobs.verified_reader(audio) as stream, wave.open(stream) as header:
-        seconds = header.getnframes() / header.getframerate()
-        if not 1 <= seconds <= 120:
-            raise ValueError('Choose speech samples between one and 120 seconds.')
-    audio_sha = digest_file(audio, max_bytes=128 * 1024**2, cancelled=cancelled)
+    with jobs.verified_reader(audio) as stream:
+        if os.fstat(stream.fileno()).st_size > 128 * 1024**2:
+            raise ValueError('Voice samples exceed the selected verification budget.')
+        try:
+            with wave.open(stream) as header:
+                seconds = header.getnframes() / header.getframerate()
+                if not 1 <= seconds <= 120:
+                    raise ValueError('Choose speech samples between one and 120 seconds.')
+                header.setpos(header.getnframes() - 1)
+                if len(header.readframes(1)) != header.getnchannels() * header.getsampwidth():
+                    raise ValueError('The selected voice sample contains truncated PCM.')
+        except (wave.Error, EOFError) as exc:
+            raise ValueError('The selected voice samples must be supported PCM WAV files.') from exc
+        # Keep the header reader's identity fence active through digest admission.
+        audio_sha = digest_file(audio, max_bytes=128 * 1024**2, cancelled=cancelled)
+    if cancelled():
+        raise InterruptedError('VoiceWorkshop measurement cancelled.')
     if transcript is None:
         return audio, seconds, audio_sha, None, None
     transcript = local_path(transcript)
     if transcript.suffix.casefold() != '.json':
         raise ValueError('Choose an optional VoiceWorkshop timed transcript in JSON format.')
     text_sha = digest_file(transcript, max_bytes=2 * 1024**2, cancelled=cancelled)
+    if cancelled():
+        raise InterruptedError('VoiceWorkshop measurement cancelled.')
     return audio, seconds, audio_sha, transcript, text_sha
 
 
@@ -586,6 +671,15 @@ def _valid_transcript_comparison(value):
     return True
 
 
+def _valid_measurement_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value) and value >= 0
+    except OverflowError:
+        return False
+
+
 def compare_voiceworkshop_delivery(reference, candidate, installation, destination, *, ffmpeg,
                                    reference_transcript=None, candidate_transcript=None, cancelled=lambda: False):
     """Measure observed delivery and compare optional transcripts with local VoiceWorkshop."""
@@ -602,7 +696,17 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
     if inputs['reference'][2] == inputs['candidate'][2]:
         raise ValueError('Choose two different voice recordings for comparison.')
 
-    with tempfile.TemporaryDirectory(prefix='.voiceworkshop-measurement-', dir=destination.parent) as folder:
+    with tempfile.TemporaryDirectory(prefix='.voiceworkshop-measurement-', dir=destination.parent) as folder, ExitStack() as guard:
+        # Keep the existing immutable-payload readers active throughout the
+        # worker. Re-admit after acquiring them to close the initial hash gap.
+        for audio, seconds, checksum, transcript, text_sha in inputs.values():
+            if cancelled():
+                raise InterruptedError('VoiceWorkshop measurement cancelled.')
+            guard.enter_context(jobs.verified_reader(audio))
+            if transcript is not None:
+                guard.enter_context(jobs.verified_reader(transcript))
+            if _comparison_inputs(audio, transcript, cancelled) != (audio, seconds, checksum, transcript, text_sha):
+                raise ValueError('A VoiceWorkshop measurement differs from the selected source bytes.')
         root = Path(folder)
         request, exported = root / 'comparison-input.json', root / 'report'
         request.write_bytes(jobs._json_bytes([dict(label=label, audio_path=str(audio),
@@ -613,13 +717,15 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
 
         for label, (audio, seconds, checksum, transcript, text_sha) in inputs.items():
             profile = jobs.read_json(exported / label / 'profile.json', limit=16 * 1024**2)
-            observed = profile.get('quality', {}).get('duration_s') if isinstance(profile, dict) else None
-            if (type(observed) not in (int, float) or not math.isclose(seconds, observed, abs_tol=.01)
+            quality = profile.get('quality') if type(profile) is dict else None
+            observed = quality.get('duration_s') if type(quality) is dict else None
+            if (not _valid_measurement_number(observed) or not math.isclose(seconds, observed, abs_tol=.01)
                     or profile.get('sha256') != checksum
                     or _comparison_inputs(audio, transcript, cancelled) != (audio, seconds, checksum, transcript, text_sha)):
                 raise ValueError('A VoiceWorkshop measurement differs from the selected source bytes.')
         result = jobs.read_json(exported / 'comparison.json', limit=65536)
-        if (type(result) is not dict or result.get('schema_version') != 1
+        if (type(result) is not dict or type(result.get('schema_version')) is not int
+                or result['schema_version'] != 1
                 or result.get('reference') != 'reference/profile.json'
                 or result.get('candidate') != 'candidate/profile.json'
                 or 'transcript_comparison' not in result
@@ -627,10 +733,12 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
                 or (result['transcript_comparison'] is not None
                     and (reference_transcript is None or candidate_transcript is None))
                 or any(key not in result or result[key] is not None
-                       and (type(result[key]) not in (int, float) or not math.isfinite(result[key]) or result[key] < 0)
+                       and not _valid_measurement_number(result[key])
                        for key in ('observed_speed_ratio', 'median_pitch_ratio',
                                    'reference_pause_median_s', 'candidate_pause_median_s'))
                 or _workshop_fingerprint(assets, _WORKSHOP_MEASUREMENT_FILES, cancelled) != fingerprints):
             raise ValueError('The local VoiceWorkshop measurement receipt is invalid.')
+        # Exit the reader fences before the irreversible publication.
+        guard.close()
         _publish_workshop_output(exported, destination, cancelled)
     return result

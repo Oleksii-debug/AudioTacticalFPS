@@ -1,0 +1,180 @@
+name: RES-15 integrated source qualification
+
+on:
+  push:
+    branches:
+      - resonance/res15-res11-res13-909-6a400ab
+      - resonance/res15-957-939-vault-ebae42e
+      - resonance/res15-reconcile-50c9fc8
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res15-integrated-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows-source:
+    name: Windows / exact source / academic, translation, reader and production
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare source dependencies and record the exact input revision
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force res15-source-results | Out-Null
+          git rev-parse HEAD | Set-Content res15-source-results/tested-commit.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Reuse the canonical Windows source-test PDF fixture version.
+          # Test dependency only, not a product-profile dependency.
+          python -m pip install --only-binary=:all: reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res15-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res15-source-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res15-source-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res15-source-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Academic source and citation
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/e2e/test_academic_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_research_workflows.py tests/ingest/test_retained_assets_recovery.py tests/research/test_saved_evidence_read_bounds.py tests/search/test_res11_model_free_evaluation.py tests/search/test_res11_retrieval_metrics.py 2>&1 | Tee-Object res15-source-results/academic.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Translation and UI projection
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res15_translation_lifecycle.py tests/ui/test_translation_dialog.py tests/ui/test_translation_locale.py tests/ui/test_translation_advanced.py tests/ui/test_translation_structure.py tests/ui/test_search_model.py tests/ui/test_search_panel_accessibility.py tests/ui/test_federated_search.py 2>&1 | Tee-Object res15-source-results/translation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Production and restore
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py tests/audio/test_res04_neutral_timing.py 2>&1 | Tee-Object res15-source-results/production.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reader lifecycle
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py tests/reader/test_res02_inline_code_spans.py 2>&1 | Tee-Object res15-source-results/reader.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reconciled assistant authority, office stream and OCR execution
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_response_envelope.py tests/assistant/test_res06_unicode_scalar_boundary.py tests/assistant/test_res06_proposal_review_source.py tests/assistant/test_res06_final_model_review.py tests/assistant/test_res06_final_review_admission.py tests/catalog/test_office_intake.py tests/catalog/test_registration.py tests/catalog/test_res10_office_exact_stream.py tests/extract/test_ocr_execution_capture.py tests/extract/test_ocr_staging_execution_contract.py tests/extract/test_res10_ocr_staging_identity.py 2>&1 | Tee-Object res15-source-results/reconciliation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Current vault admission and native Windows credential round trip
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: |
+          python -B -m pytest --noconftest -q tests/security/test_res14_vault_blob_admission.py tests/security/test_windows_vault.py --junitxml=res15-source-results/vault.xml 2>&1 | Tee-Object res15-source-results/vault.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B -m pytest --noconftest -q tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res15-source-results/inventory.xml 2>&1 | Tee-Object res15-source-results/inventory.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-integrated-source-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res15-source-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  linux-retention:
+    name: Linux / exact retained source and POSIX permissions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record source identity and prepare only test dependencies
+        run: |
+          mkdir -p res15-linux-results
+          git rev-parse HEAD > res15-linux-results/tested-commit.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          python -m pip check
+          python -m pip list --format=json > res15-linux-results/dependencies.json
+          PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+      - name: Retained sources including all three POSIX permission modes
+        run: |
+          set -o pipefail
+          python -B scripts/ci_check.py tests/ingest/test_retained_assets_recovery.py tests/ingest/test_retained_assets_posix_permissions.py 2>&1 | tee res15-linux-results/retention.txt
+      - name: Current vault admission and inventory
+        run: |
+          set -o pipefail
+          PYTHONPATH="$PWD/src:$PWD" python -B -m pytest --noconftest -q tests/security/test_res14_vault_blob_admission.py tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests --junitxml=res15-linux-results/vault-inventory.xml 2>&1 | tee res15-linux-results/vault-inventory.txt
+      - name: Preserve POSIX evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res15-integrated-posix-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res15-linux-results/
+          if-no-files-found: warn
+          retention-days: 7

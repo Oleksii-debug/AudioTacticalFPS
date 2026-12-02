@@ -10,7 +10,7 @@ from concurrent.futures import Future
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import ANY, Mock
 
 import pytest
 
@@ -107,7 +107,7 @@ def preview_harness():
 @pytest.mark.parametrize('fault', ['none', 'projection', 'input', 'revision', 'cancel', 'library'])
 def test_final_projection_precedes_authority_and_rechecks_current_inputs(fault):
     result = preview_harness()(fault)
-    result.service.preview.assert_called_once_with(result.current_goal, result.scope)
+    result.service.preview.assert_called_once_with(result.current_goal, result.scope, cancelled=ANY)
     assert result.observed == [(None, None, True)]
     assert 'Original goal (unchanged):\nRead: Тихий ранок.' in result.reports[1]
     assert 'Text-fidelity warning:' in result.reports[1]

@@ -8,7 +8,8 @@ import math
 
 from .models import Plan, Scope, text
 from .service import AssistantService
-from ..providers import JobApproval, ProfileStore, ProviderGateway, ProviderProfile, ProviderRequest
+from ..providers import (MAX_LOCAL_LLM_RESPONSE, JobApproval, ProfileStore, ProviderError,
+                         ProviderGateway, ProviderProfile, ProviderRequest)
 
 
 SYSTEM = """Propose a plan for a local research library. Return one JSON object
@@ -78,8 +79,8 @@ USER INSTRUCTION JSON:
 """
 
 
-# Post-receipt bound only; transport admission remains the provider gateway's responsibility.
-MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
+# A bounded proposal may contain non-BMP characters escaped twice by JSON.
+# Keep enough wire space for that text without decoding a generic media response.
 MAX_LOCAL_PROPOSAL_CHARS = 256 * 1024
 
 
@@ -215,6 +216,16 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     if (not isinstance(approval, JobApproval) or approval.mode != 'LOCAL_ONLY'
             or not approval.allow_loopback or approval.budget_micros != 0 or approval.max_calls != 1):
         raise PermissionError('Authorize one exact local proposal with no remote spending.')
+
+    def before_transmission():
+        if cancelled():
+            raise ProviderError('Provider operation cancelled before transmission.')
+
+    def before_review():
+        if cancelled():
+            raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
+
+    before_transmission()
     # UI/CLI callers bind the existing saved provider record as well as the
     # exact one-call approval. Low-level explicit-profile callers remain valid.
     if profile_store is not None:
@@ -247,17 +258,21 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
                 raise PermissionError('The selected local model profile changed or was removed. Select it again.')
     else:
         current_profile = lambda: None
-    current_profile()
     request = local_plan_request(instruction)
+    before_transmission()
+    current_profile()
+    before_transmission()
     output = gateway.perform(profile, request, approval=approval,
         operation_id=operation_id, estimated_micros=0, cancelled=cancelled)
+    before_review()
     current_profile()
-    if cancelled():
-        raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
+    before_review()
     value = _proposal_text(output, expected_model=profile.model)
+    before_review()
     plan = parse_local_proposal(value, scope)
-    service.validate(plan)
+    before_review()
+    plan = service.review(plan, cancelled=cancelled)
+    before_review()
     current_profile()
-    if cancelled():
-        raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
+    before_review()
     return plan

@@ -124,7 +124,26 @@ def test_optional_preseal_builder_seals_exact_component_and_preserves_base_input
         output / 'install.lock').read_text(encoding='utf-8')
 
 
-@pytest.mark.parametrize('prefix,count', [('windows', 17), ('windows-semantic', 53)])
+RUNTIME_PROFILES = [('windows', 18), ('windows-semantic', 55)]
+RUNTIME_PROFILE_IDS = ['windows', 'windows-semantic']
+
+
+@pytest.mark.parametrize('prefix,count', RUNTIME_PROFILES, ids=RUNTIME_PROFILE_IDS)
+def test_source_runtime_profile_inventory_matches_lock(prefix, count):
+    """Check exact base source inventory without requiring the optional wheel."""
+    builder, _, _ = packaging_modules()
+    root = Path(__file__).parents[2] / 'packaging'
+    pins = builder.read_lock(root / (prefix + '-cp311.lock'))
+    bom = json.loads((root / (prefix + '-sbom.cdx.json')).read_bytes())
+    components = bom['components']
+    actual = {(builder.canonicalize_name(row['name']), row['version']) for row in components}
+    assert bom['bomFormat'] == 'CycloneDX' and bom['specVersion'] == '1.5'
+    assert len(pins) == len(components) == len(actual) == count
+    assert actual == {(name, version) for name, (version, _hashes) in pins.items()}
+    assert 'spylls' not in pins
+
+
+@pytest.mark.parametrize('prefix,count', RUNTIME_PROFILES, ids=RUNTIME_PROFILE_IDS)
 def test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended(
         prepared_code_wheel, prefix, count):
     builder, _, _ = packaging_modules()

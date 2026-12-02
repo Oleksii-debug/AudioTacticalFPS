@@ -1,0 +1,103 @@
+"""Presentation-only labels using the existing desktop interface language."""
+from math import ceil
+
+_UK = {
+    'An operation is already running. Wait or choose Cancel current operation.': 'Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».',
+    '{title}: could not start: {error}': '{title}: не вдалося розпочати: {error}',
+    '{title}: result returned.': '{title}: отримано результат.',
+    '{title}: complete.': '{title}: завершено.',
+    '{title}: result returned, but its display failed: {error}': '{title}: результат отримано, але не вдалося його показати: {error}',
+    'Searching the selected library': 'Пошук у вибраній бібліотеці',
+    'Loading original source context': 'Завантаження контексту оригінального джерела',
+    'Verifying quotation for copy': 'Перевірка цитати для копіювання',
+    'Preparing and verifying original source file': 'Підготовка й перевірка оригінального файла джерела',
+    'Saving verified quotation': 'Збереження перевіреної цитати',
+    'Checking library folder before opening': 'Перевірка папки бібліотеки перед відкриттям',
+    'Importing books': 'Імпортування книжок',
+    'Saving original text': 'Збереження оригінального тексту',
+    'Resuming import': 'Продовження імпорту',
+    'Saving page review and resuming import': 'Збереження перевірки сторінки та продовження імпорту',
+    'Preparing imported page for review': 'Підготовка імпортованої сторінки до перевірки',
+    'Saving evidence tags': 'Збереження міток джерельних свідчень',
+    'Exporting verified topic': 'Експортування перевіреної теми',
+    'Backing up all libraries': 'Створення резервних копій усіх бібліотек',
+    'Restoring backup': 'Відновлення резервної копії',
+    'Checking this installation': 'Перевірка встановленої програми',
+    'No operation is running.': 'Немає активної операції.',
+    'Cancellation requested. Waiting for the operation to stop or save its result.': 'Запит на скасування надіслано. Очікуємо зупинення операції або збереження її результату.',
+    'Progress reporting is unavailable.': 'Повідомлення про перебіг недоступні.',
+    'Current operation progress; measured work or total unknown': 'Перебіг поточної операції; виміряний або невідомий обсяг',
+    'Current operation status and measured work': 'Стан поточної операції та виміряний обсяг',
+    'Read current progress': 'Прочитати поточний перебіг',
+    'Read current operation progress': 'Прочитати перебіг поточної операції',
+    'Quiet now (this session)': 'Тиша зараз (цей сеанс)',
+    'Quiet progress feedback for this session': 'Вимкнути звукові повідомлення на цей сеанс',
+    'Progress feedback': 'Повідомлення про перебіг',
+    'Optional local progress audio': 'Необов’язкові локальні звукові повідомлення',
+    'Progress audio mode': 'Режим звукових повідомлень',
+    'Off': 'Вимкнено', 'Beep': 'Сигнал', 'Speech': 'Мовлення', 'Beep and speech': 'Сигнал і мовлення',
+    'Notification interval in seconds, 0.5 to 120': 'Інтервал повідомлень у секундах, від 0,5 до 120',
+    'Notification volume, 0 to 1': 'Гучність повідомлень, від 0 до 1',
+    'Mute all progress audio': 'Вимкнути всі звукові повідомлення',
+    'Quiet mode': 'Тихий режим',
+    'Allow progress audio while this application is in the background': 'Дозволити звукові повідомлення у фоновому режимі',
+    'Suppress progress audio during playback or recording': 'Приглушувати повідомлення під час відтворення або запису',
+    'Selected voice: ': 'Вибраний голос: ', 'none': 'немає',
+    'Explicitly selected local progress voice and language': 'Явно вибраний локальний голос і мова повідомлень',
+    'Choose local progress voice': 'Вибрати локальний голос повідомлень',
+    'No voice is selected automatically. Settings apply only to progress feedback.': 'Голос не вибирається автоматично. Налаштування стосуються лише повідомлень про перебіг.',
+    'Progress settings status': 'Стан налаштувань повідомлень',
+    'Discovering existing local voices; no downloads or provider requests.': 'Пошук наявних локальних голосів; без завантажень і запитів до постачальників.',
+    'No compatible local English, Ukrainian or Slovak voice is available.': 'Немає сумісного локального англійського, українського або словацького голосу.',
+    'Choose the exact local voice to use for short notices.': 'Виберіть конкретний локальний голос для коротких повідомлень.',
+    'Local progress voice': 'Локальний голос повідомлень',
+    'Explicit local progress voice': 'Явно вибраний локальний голос повідомлень',
+    'Choose the language of progress notices.': 'Виберіть мову повідомлень про перебіг.',
+    'Progress notice language': 'Мова повідомлень про перебіг',
+    'Checking the selected voice and local runtime identity.': 'Перевірка вибраного голосу та ідентичності локального рушія.',
+    'Voice checked. Choose OK to save; Cancel keeps the previous settings.': 'Голос перевірено. Натисніть «Гаразд» для збереження або «Скасувати», щоб залишити попередні налаштування.',
+    'The library changed while progress settings were open.': 'Бібліотека змінилася, поки налаштування повідомлень були відкриті.',
+    'Stopping; waiting for the service result or saved checkpoint.': 'Зупинення; очікування результату служби або збереженої контрольної точки.',
+    'The operation acknowledged cancellation.': 'Операція підтвердила скасування.',
+    'The operation saved its paused checkpoint.': 'Операція зберегла контрольну точку призупинення.',
+    'The service reported a revised measured work total.': 'Служба повідомила про уточнений виміряний обсяг роботи.',
+    'OK': 'Гаразд', 'Cancel': 'Скасувати',
+}
+_STATES = {'running': 'Робота триває', 'paused': 'Призупинено',
+           'complete': 'Завершено', 'failed': 'Помилка', 'cancelled': 'Скасовано'}
+_UNITS = {'items': 'од.', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
+          'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав'}
+
+
+def caption(language, value):
+    return _UK.get(value, value) if language == 'uk' else value
+
+
+def progress_text(event, language, error=''):
+    """Keep raw service diagnostics and measured values; never translate IDs."""
+    if event is None:
+        text = caption(language, 'No operation is running.')
+    elif language != 'uk':
+        text = event.text
+    else:
+        parts = [caption(language, event.title), _STATES.get(event.state, event.state)]
+        parts.append('Загальний обсяг невідомий' if event.percent is None else f'{event.percent}%')
+        unit = _UNITS.get(event.unit, event.unit)
+        if event.total is not None:
+            parts.append(f'{event.completed} з {event.total} {unit}')
+        elif event.completed:
+            parts.append(f'Виконано: {event.completed} {unit}')
+        if event.phase:
+            parts.append(caption(language, event.phase))
+        if event.message and event.message != event.phase:
+            parts.append(caption(language, event.message))
+        if event.total_changed_reason:
+            parts.append('Обсяг змінено: ' + caption(language, event.total_changed_reason))
+        if event.eta_seconds is not None:
+            parts.append(f'Орієнтовно залишилося {ceil(event.eta_seconds)} с за виміряним обсягом')
+        text = '; '.join(parts) + '.'
+    return text + (' ' + error if error else '')
+
+
+def elapsed_text(language, seconds):
+    return f' Минуло секунд: {seconds}.' if language == 'uk' else f' Elapsed {seconds} seconds.'

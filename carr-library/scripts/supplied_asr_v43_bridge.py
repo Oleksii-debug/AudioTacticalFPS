@@ -11,11 +11,11 @@ import math
 import os
 from pathlib import Path
 import re
-import runpy
 import stat
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import sleep
+from types import ModuleType
 
 
 PROTOCOL = 'supplied-whisper-v43-hardened-1'
@@ -153,43 +153,116 @@ def attach_local_boundary(job, stage):
     sys.addaudithook(audit)
 
 
-def verified_segments(meta, settings):
+def strict_worker_json(data):
+    """Admit only unambiguous UTF-8 JSON objects from the supplied worker."""
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate key in a supplied transcription record.')
+            result[key] = value
+        return result
+
+    value = json.loads(data.decode('utf-8'), object_pairs_hook=unique_pairs)
+    if not isinstance(value, dict):
+        raise ValueError('Expected a supplied transcription object.')
+    # Reject non-finite numbers and lone surrogates, including unused fields.
+    canonical(value)
+    return value
+
+
+def finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def verified_segments(meta, settings, *, check_active=None):
+    if check_active is not None:
+        check_active()
     detected, duration = meta.get('detected_language'), meta.get('duration')
     language = settings['language']
     if (not isinstance(detected, str) or not re.fullmatch('[a-z]{2,3}', detected)
             or (language != 'auto' and language != detected)
-            or type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0):
+            or not finite_number(duration) or duration < 0):
         raise ValueError('The supplied worker did not report a usable language and duration.')
-    segments = meta['segments']
+    segments = meta.get('segments')
+    if not isinstance(segments, list):
+        raise ValueError('Invalid supplied transcript segment list.')
     if len(segments) > 100000:
         raise ValueError('The supplied transcript has too many time segments.')
     last = 0
-    for segment in segments:
+    for index, segment in enumerate(segments):
+        if check_active is not None and index % 64 == 0:
+            check_active()
         if not isinstance(segment, dict):
             raise ValueError('Invalid supplied transcript segment.')
         start, end, text = segment.get('start'), segment.get('end'), segment.get('text')
-        if (any(type(value) not in (int, float) or not math.isfinite(value) for value in (start, end))
+        if (any(not finite_number(value) for value in (start, end))
                 or not last <= start <= end <= duration + 1 or not isinstance(text, str)):
             raise ValueError('Invalid supplied transcript timing.')
         last = start
+    if check_active is not None:
+        check_active()
     return segments
 
 
+def execute_verified_source(source, data):
+    # Match runpy.run_path's temporary module and argv context without reopening
+    # the script after its bytes have passed the manifest hash check.
+    name = 'resonance_private_v43'
+    module = ModuleType(name)
+    module.__file__ = str(source)
+    module.__package__ = ''
+    module.__cached__ = None
+    previous = sys.modules.get(name)
+    argv = sys.argv[:]
+    sys.modules[name] = module
+    try:
+        sys.argv[:] = [str(source), *argv[1:]]
+        exec(compile(data, str(source), 'exec', dont_inherit=True), module.__dict__)
+        return dict(module.__dict__)
+    finally:
+        sys.argv[:] = argv
+        if previous is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = previous
+
+
+def checked_output_bytes(path, expected_sha256):
+    data = bounded_bytes(path, MAX_RESULT_BYTES)
+    if sha256(data).hexdigest() != expected_sha256:
+        raise ValueError('A supplied transcript changed after format verification.')
+    return data
+
+
 def selected_outputs(worker, supplied, items, settings, groups, job):
-    selected, texts = {}, []
+    selected = {}
+    grouped = {name: _GroupedTextExpectation() for name in groups} if (
+        settings['output_txt'] and settings['output_mode'] == 'one_per_folder') else {}
+    whole = _GroupedTextExpectation() if (
+        settings['output_txt'] and settings['output_mode'] == 'one_whole_job') else None
     for index, item in enumerate(items):
         ensure_active(job)
         path = worker.meta_path(item)
-        meta = json.loads(bounded_bytes(path, MAX_RESULT_BYTES))
+        meta = strict_worker_json(bounded_bytes(path, MAX_RESULT_BYTES))
         if (meta.get('source') != item['path'] or meta.get('relative') != item['relative']
-                or meta.get('group') != item['group'] or meta.get('settings') != settings
+                or meta.get('group') != item['group'] or canonical(meta.get('settings')) != canonical(settings)
                 or meta.get('selected_language') != settings['language']
-                or meta.get('v43_attempt') != 'original' or meta.get('v43_attempt_no') != 1
+                or meta.get('v43_attempt') != 'original'
+                or type(meta.get('v43_attempt_no')) is not int or meta.get('v43_attempt_no') != 1
                 or not isinstance(meta.get('segments'), list) or not isinstance(meta.get('text'), str)):
             raise ValueError('The supplied transcript does not match its original input and selected settings.')
-        segments = verified_segments(meta, settings)
+        segments = verified_segments(meta, settings, check_active=lambda: ensure_active(job))
         text = supplied['normalize_text'](meta['text'])
-        texts.append(text)
+        if whole is not None:
+            whole.add(text, item, settings, whole=True)
+        elif grouped:
+            grouped[item['group']].add(text, item, settings, whole=False)
         base = worker.output_base(item)
         for format in FORMATS:
             if settings['output_' + format] and (format != 'txt' or settings['output_mode'] == 'separate'):
@@ -201,43 +274,77 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                         target.touch(exist_ok=False)
                     expected = text + ('\n' if text else '')
                 elif format == 'json':
-                    if json.loads(bounded_bytes(target, MAX_RESULT_BYTES)) != meta:
-                        raise ValueError('A supplied JSON export differs from its checked transcript.')
                     expected = None
                 else:
                     expected = supplied['segments_to_' + format](segments)
-                if expected is not None and read_text(target) != expected:
+                data = bounded_bytes(target, MAX_RESULT_BYTES)
+                if format == 'json' and canonical(strict_worker_json(data)) != canonical(meta):
+                    raise ValueError('A supplied JSON export differs from its checked transcript.')
+                if expected is not None and decode_text(data) != expected:
                     raise ValueError('A supplied transcript export differs from its checked segments.')
-                selected[target] = [index]
+                selected[target] = ([index], sha256(data).hexdigest())
     if settings['output_txt'] and settings['output_mode'] == 'one_per_folder':
         for name, indices in groups.items():
             target = worker.results_dir / (name + '.txt')
-            verify_group_text(target, indices, items, texts, settings, whole=False)
-            selected[target] = indices
+            checksum = grouped[name].verify(target, job)
+            selected[target] = (indices, checksum)
     if settings['output_txt'] and settings['output_mode'] == 'one_whole_job':
         target, indices = worker.results_dir / 'ALL_TRANSCRIPTS.txt', list(range(len(items)))
-        verify_group_text(target, indices, items, texts, settings, whole=True)
-        selected[target] = indices
+        checksum = whole.verify(target, job)
+        selected[target] = (indices, checksum)
     return selected
 
 
-def read_text(path):
-    return bounded_bytes(path, MAX_RESULT_BYTES).decode('utf-8').replace('\r\n', '\n')
+def decode_text(data):
+    return data.decode('utf-8').replace('\r\n', '\n')
 
 
-def verify_group_text(path, indices, items, texts, settings, *, whole):
-    parts = []
-    for index in indices:
-        text = texts[index]
+class _GroupedTextExpectation:
+    """Hash the old join/strip contract without retaining all source texts."""
+
+    def __init__(self):
+        self._running = sha256()
+        self._trimmed = self._running.copy()
+        self._size = self._trimmed_size = 0
+        self._has_parts = False
+
+    def add(self, text, item, settings, *, whole):
         if not text:
-            continue
-        item = items[index]
+            return
         if settings['include_headers']:
             title = (item['group'] + ' / ' if whole else '') + item['relative']
             text = '### ' + title + '\n' + text
-        parts.append(text)
-    if read_text(path) != '\n\n'.join(parts).strip() + ('\n' if parts else ''):
-        raise ValueError('The grouped transcript differs from its checked inputs.')
+        chunk = ('\n\n' if self._has_parts else '') + text
+        self._has_parts = True
+        if not self._trimmed_size:
+            chunk = chunk.lstrip()
+        head = chunk.rstrip()
+        if head:
+            data = head.encode('utf-8')
+            self._size += len(data)
+            if self._size + 1 > MAX_RESULT_BYTES:
+                raise ValueError('A grouped transcription exceeds its byte allowance.')
+            self._running.update(data)
+            self._trimmed = self._running.copy()
+            self._trimmed_size = self._size
+        # Preserve internal whitespace if another nonblank part follows, but
+        # exclude it from the final digest if it remains trailing whitespace.
+        tail = chunk[len(head):].encode('utf-8')
+        self._running.update(tail)
+        self._size += len(tail)
+
+    def verify(self, path, job):
+        ensure_active(job)
+        expected = self._trimmed.copy()
+        if self._has_parts:
+            expected.update(b'\n')
+        data = bounded_bytes(path, MAX_RESULT_BYTES)
+        actual = data.decode('utf-8').replace('\r\n', '\n').encode('utf-8')
+        if (len(actual) != self._trimmed_size + int(self._has_parts)
+                or sha256(actual).digest() != expected.digest()):
+            raise ValueError('The grouped transcript differs from its checked inputs.')
+        ensure_active(job)
+        return sha256(data).hexdigest()
 
 
 def run(job):
@@ -248,7 +355,8 @@ def run(job):
     if not re.fullmatch('[0-9a-f]{32}', run_id):
         raise ValueError('The transcription run ID is invalid.')
     source = Path(__file__).resolve().with_name('supplied_v43.py')
-    if sha256(bounded_bytes(source, 512 * 1024)).hexdigest() != PREPARED_SHA256:
+    source_bytes = bounded_bytes(source, 512 * 1024)
+    if sha256(source_bytes).hexdigest() != PREPARED_SHA256:
         raise ValueError('The private V4.3 source is not the exact reviewed preparation.')
     settings, inputs = config['settings'], config['inputs']
     if not 1 <= len(inputs) <= 1000:
@@ -274,7 +382,7 @@ def run(job):
     with TemporaryDirectory(prefix='resonance-v43-') as directory:
         stage = Path(directory).resolve()
         attach_local_boundary(job, stage)
-        supplied = runpy.run_path(str(source), run_name='resonance_private_v43')
+        supplied = execute_verified_source(source, source_bytes)
         publish_json(stage / 'job_config.json', dict(config, results_root=str(stage / 'results')))
         worker = supplied['Worker'](stage)
         worker.get_settings = lambda: dict(settings)
@@ -304,10 +412,10 @@ def run(job):
         published = result_root / run_id
         published.mkdir(mode=0o700)
         records = []
-        for path, indices in sorted(selected.items()):
+        for path, (indices, checksum) in sorted(selected.items()):
             ensure_active(job)
             relative = path.relative_to(worker.results_dir)
-            data = bounded_bytes(path, MAX_RESULT_BYTES)
+            data = checked_output_bytes(path, checksum)
             target = published / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             with target.open('xb') as stream:

@@ -4,6 +4,7 @@ Work and edition IDs are explicit, not derived from titles or bibliographic hint
 Asset manifests must originate from the bounded intake service (PR20); this
 service does not read or store source bytes or attest rights or printed pages.
 """
+from collections.abc import Mapping
 import re
 import sqlite3
 
@@ -21,6 +22,20 @@ def _metadata(value):
     if value is not None:
         value.encode('utf-8', errors='strict')
     return value
+
+
+def _asset_manifest(manifest):
+    """Validate the common manifest before catalog or retry SQL writes."""
+    if not isinstance(manifest, Mapping) or not {'sha256', 'mime', 'size'} <= manifest.keys():
+        raise ValueError('invalid asset manifest')
+    digest, mime, size = (manifest[k] for k in ('sha256', 'mime', 'size'))
+    if not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest):
+        raise ValueError('invalid asset manifest')
+    if (not isinstance(mime, str) or not mime or len(mime) > 200 or '\x00' in mime
+            or type(size) is not int or not 1 <= size <= 2**63 - 1):
+        raise ValueError('invalid asset manifest')
+    mime.encode('utf-8', errors='strict')
+    return digest, mime, size
 
 
 class Catalog:
@@ -66,11 +81,7 @@ class Catalog:
                                (self.workspace, work)).fetchone():
             raise ValueError('unknown work')
         language, edition, volume = map(_metadata, (language, edition, volume))
-        digest, mime, size = (manifest[k] for k in ('sha256', 'mime', 'size'))
-        if not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest):
-            raise ValueError('invalid asset manifest')
-        if not isinstance(mime, str) or not mime or len(mime) > 200 or '\x00' in mime or type(size) is not int or size <= 0:
-            raise ValueError('invalid asset manifest')
+        digest, mime, size = _asset_manifest(manifest)
         # Savepoint keeps the manifest + edition operation atomic even if the
         # caller catches a duplicate or conflict and commits the outer transaction.
         self.db.execute('SAVEPOINT catalog_register_edition')
