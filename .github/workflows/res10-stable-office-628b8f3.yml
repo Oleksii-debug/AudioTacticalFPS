@@ -62,6 +62,68 @@ jobs:
           $receipt = [pscustomobject]@{ source_sha = '628b8f33fa63f442ff07c958c5ee05c26d6876b5'; version = $version; installer_url = $url; installer_sha256 = $actual; signer = $signature.SignerCertificate.Subject; files = $inventory }
           $receipt | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath res10-office-runtime.json -Encoding utf8
           "CARR_SOFFICE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Isolate native CLI failure using synthetic XLS only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import json, os, runpy, subprocess, tempfile, time
+          from pathlib import Path
+          from hashlib import sha256
+          from carr_library.conversion.office import PROFILE
+          from carr_library.conversion import ConversionService
+          from carr_library.conversion import office as adapter
+          fixture = runpy.run_path('tests/conversion/test_office_native.py')
+          exe = Path(os.environ['CARR_SOFFICE'])
+          rows = []
+          with tempfile.TemporaryDirectory(prefix='res10-office-diagnostic-') as tmp:
+              root = Path(tmp)
+              original = fixture['legacy_office'](root, 'xls', 'RES10 synthetic diagnostic cell')
+              data = original.read_bytes()
+              for mode in ('full', 'restricted', 'restricted-system-folders', 'restricted-no-window', 'restricted-no-filter'):
+                  stage = root / mode
+                  stage.mkdir()
+                  profile = stage / 'libreoffice-profile'
+                  (profile / 'user').mkdir(parents=True)
+                  (profile / 'user/registrymodifications.xcu').write_bytes(PROFILE)
+                  output = stage / 'office-output'
+                  output.mkdir()
+                  source = stage / 'source.xls'
+                  source.write_bytes(data)
+                  env = dict(os.environ) if mode == 'full' else {k:v for k,v in os.environ.items() if k in ('SYSTEMROOT','WINDIR','LANG')}
+                  if mode == 'restricted-system-folders':
+                      env.update({k:v for k,v in os.environ.items() if k in ('USERPROFILE','APPDATA','LOCALAPPDATA','HOMEDRIVE','HOMEPATH','PROGRAMDATA','COMSPEC','SYSTEMDRIVE','PUBLIC','ALLUSERSPROFILE')})
+                  if mode != 'full':
+                      env['PATH'] = os.pathsep.join((str(exe.parent),str(Path(env.get('SYSTEMROOT','C:/Windows'))/'System32')))
+                  env.update(TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage), SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1')
+                  args = [str(exe),'-env:UserInstallation='+profile.as_uri(),'--headless','--nologo','--nodefault','--nofirststartwizard','--norestore']
+                  if mode != 'restricted-no-filter':
+                      args += ['--infilter=MS Excel 97']
+                  args += ['--convert-to','ods:calc8','--outdir',str(output),str(source)]
+                  row = dict(mode=mode)
+                  try:
+                      p = subprocess.run(args,cwd=stage,env=env,stdin=subprocess.DEVNULL,capture_output=True,timeout=30,creationflags=0 if mode=='restricted-no-window' else subprocess.CREATE_NO_WINDOW)
+                      row.update(returncode=p.returncode,stdout=p.stdout.decode('utf-8','replace')[:4000],stderr=p.stderr.decode('utf-8','replace')[:4000],outputs=sorted(x.name for x in output.iterdir()))
+                  except Exception as exc:
+                      row.update(error=repr(exc))
+                  row['original_unchanged'] = sha256(source.read_bytes()).digest()==sha256(data).digest()
+                  rows.append(row)
+                  print(json.dumps(row,ensure_ascii=True),flush=True)
+              stage = root/'service'
+              stage.mkdir()
+              source = stage/'source.xls'
+              source.write_bytes(data)
+              output = stage/'output'
+              output.mkdir()
+              try:
+                  result = ConversionService(output,input_roots=(source,),office=exe).extract(source,'reading.txt')
+                  rows.append(dict(mode='actual-service',success=True,text=result.path.read_text(encoding='utf-8')))
+              except Exception as exc:
+                  rows.append(dict(mode='actual-service',success=False,error=repr(exc)))
+              print(json.dumps(rows[-1],ensure_ascii=True),flush=True)
+              assert source.read_bytes()==data and original.read_bytes()==data
+          Path('res10-office-diagnostic.json').write_text(json.dumps(rows,ensure_ascii=True,indent=2),encoding='utf-8')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic failed' }
       - name: Native XLS and existing office conversion gates
         run: |
           $ErrorActionPreference = 'Stop'
@@ -74,6 +136,7 @@ jobs:
         with:
           name: res10-stable-office-native
           path: |
+            carr-library/res10-office-diagnostic.json
             carr-library/res10-office-native.xml
             carr-library/res10-office-runtime.json
             carr-library/res10-office-msi.log
