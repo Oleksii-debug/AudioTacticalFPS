@@ -74,12 +74,11 @@ def receipt_boundary(monkeypatch):
     monkeypatch.setattr(op, 'finish_result', lambda reporter, result, **kw: reporter.finish_result(result, **kw))
 
 
-@pytest.mark.parametrize('action', ACTIONS)
+@pytest.mark.parametrize('action,at', [(action, at) for action in ACTIONS
+                                       for at in ('identity', 'event')
+                                       if (action, at) != ('bind', 'event')])
 @pytest.mark.parametrize('change', ['operation', 'library', 'clear', 'close'])
-@pytest.mark.parametrize('at', ['identity', 'event'])
 def test_admitted_observer_never_mutates_replacement(action, change, at):
-    if at == 'event' and action == 'bind':
-        pytest.skip('bind does not read an event')
     p = presenter('paused' if action == 'resume' else 'running')
     old = p.reporter
     new = Reporter('new', old.state)
@@ -133,3 +132,15 @@ def test_cancel_request_does_not_target_new_reporter(change):
     p.request_cancel()
     assert not new.calls and len(old.calls) == 1
     assert old.calls[0][2]['phase'].startswith('Stopping;')
+
+
+@pytest.mark.parametrize('token', ['old', None])
+def test_bind_never_reads_progress_event(token):
+    p = presenter()
+    old = p.reporter
+    def forbidden():
+        pytest.fail('bind unexpectedly reads the progress event')
+    old.on_event = forbidden
+    assert invoke(p, 'bind', token) is old
+    assert old.calls == [('bind', (), {})]
+    assert old.on_event is forbidden
