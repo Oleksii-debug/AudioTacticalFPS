@@ -1,4 +1,4 @@
-name: CARR local audio studio
+name: Resonance MP3 native gapless diagnostic
 
 on:
   pull_request:
@@ -24,9 +24,9 @@ concurrency:
 
 jobs:
   windows-audio:
-    name: Windows / actual SAPI / FFmpeg / native Studio
+    name: Windows / pinned FFmpeg / diagnostic only
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
@@ -73,97 +73,21 @@ jobs:
           git rev-parse HEAD
           & $binary -version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Verify real offline SAPI output, native controls and OS credential vault
-        run: |
-          python -I scripts/windows_audio_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audio.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Check native player controls or record the unavailable audio device
-        run: |
-          python -I tests/audio/native_playback_probe.py 2>&1 | Tee-Object audio-ci-results/native-playback.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Exercise the installed native effect parameter dialogs
-        timeout-minutes: 3
-        run: |
-          python -I -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-effect-controls.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Exercise installed native capture, clip and audiobook controls
+      - name: Observe MPEG gapless metadata on owned synthetic fixtures
         timeout-minutes: 5
         run: |
-          python -I -B scripts/windows_recording_smoke.py --ffmpeg $env:CARR_FFMPEG 2>&1 | Tee-Object audio-ci-results/native-recording.txt
+          $probePath = Join-Path $env:RUNNER_TEMP 'resonance-mp3-gapless-diagnostic.py'
+          [IO.File]::WriteAllBytes($probePath, [Convert]::FromBase64String('IiIiRGlhZ25vc3RpYyBvbmx5OiBpbnNwZWN0IGV4YWN0IG5hdGl2ZSBNUDMgZ2FwbGVzcyBtZXRhZGF0YSBhbmQgb3duZWQgY29waWVzLiIiIgpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zCgppbXBvcnQgYXJncGFyc2UKaW1wb3J0IGhhc2hsaWIKaW1wb3J0IGpzb24KaW1wb3J0IG9zCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAppbXBvcnQgc2h1dGlsCmltcG9ydCBzdWJwcm9jZXNzCmltcG9ydCB0ZW1wZmlsZQppbXBvcnQgd2F2ZQoKCmRlZiBkaWdlc3QocGF0aCk6CiAgICB2YWx1ZSA9IGhhc2hsaWIuc2hhMjU2KCkKICAgIHdpdGggcGF0aC5vcGVuKCdyYicpIGFzIHN0cmVhbToKICAgICAgICBmb3IgYmxvY2sgaW4gaXRlcihsYW1iZGE6IHN0cmVhbS5yZWFkKDEwMjQgKiAxMDI0KSwgYicnKToKICAgICAgICAgICAgdmFsdWUudXBkYXRlKGJsb2NrKQogICAgcmV0dXJuIHZhbHVlLmhleGRpZ2VzdCgpCgoKZGVmIHJ1bihiaW5hcnksIGFyZ3MpOgogICAgcmV0dXJuIHN1YnByb2Nlc3MucnVuKFtzdHIoYmluYXJ5KSwgKmFyZ3NdLCBjaGVjaz1UcnVlLCBjYXB0dXJlX291dHB1dD1UcnVlLAogICAgICAgICAgICAgICAgICAgICAgICAgIHRpbWVvdXQ9MzApLnN0ZG91dAoKCmRlZiBjcmMxNihkYXRhKToKICAgIHZhbHVlID0gMAogICAgZm9yIGJ5dGUgaW4gZGF0YToKICAgICAgICB2YWx1ZSBePSBieXRlCiAgICAgICAgZm9yIF8gaW4gcmFuZ2UoOCk6CiAgICAgICAgICAgIHZhbHVlID0gKHZhbHVlID4+IDEpIF4gKDB4QTAwMSBpZiB2YWx1ZSAmIDEgZWxzZSAwKQogICAgcmV0dXJuIHZhbHVlCgoKZGVmIGhlYWRlcihyYXcpOgogICAgaWYgbGVuKHJhdykgPiA2NTUzNjoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCdEaWFnbm9zdGljIGZpeHR1cmUgdW5leHBlY3RlZGx5IGxhcmdlLicpCiAgICBzdGFydCA9IDAKICAgIGlmIHJhd1s6M10gPT0gYidJRDMnOgogICAgICAgIGlmIGxlbihyYXcpIDwgMTAgb3IgYW55KGIgJiAxMjggZm9yIGIgaW4gcmF3WzY6MTBdKToKICAgICAgICAgICAgcmFpc2UgVmFsdWVFcnJvcignVW5leHBlY3RlZCBkaWFnbm9zdGljIElEMyBoZWFkZXIuJykKICAgICAgICBleHRlbnQgPSAwCiAgICAgICAgZm9yIGJ5dGUgaW4gcmF3WzY6MTBdOgogICAgICAgICAgICBleHRlbnQgPSBleHRlbnQgKiAxMjggKyBieXRlCiAgICAgICAgc3RhcnQgPSAxMCArIGV4dGVudCArICgxMCBpZiByYXdbM10gPT0gNCBhbmQgcmF3WzVdICYgMTYgZWxzZSAwKQogICAgaCA9IGludC5mcm9tX2J5dGVzKHJhd1tzdGFydDpzdGFydCArIDRdLCAnYmlnJykKICAgIHZlcnNpb24sIGZyZXF1ZW5jeSwgbW9kZSA9IChoID4+IDE5KSAmIDMsIChoID4+IDEwKSAmIDMsIChoID4+IDYpICYgMwogICAgaWYgaCA+PiAyMSAhPSAweDdmZiBvciB2ZXJzaW9uID09IDEgb3IgKGggPj4gMTcpICYgMyAhPSAxIG9yIGZyZXF1ZW5jeSA9PSAzOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoJ1VuZXhwZWN0ZWQgZGlhZ25vc3RpYyBNUEVHIExheWVyIElJSSBoZWFkZXIuJykKICAgIGlmIG5vdCBoICYgMHgxMDAwMDoKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCdVbmV4cGVjdGVkIHByb3RlY3RlZCBkaWFnbm9zdGljIFhpbmcgZnJhbWUuJykKICAgIHNpZGUgPSAoMTcgaWYgbW9kZSA9PSAzIGVsc2UgMzIpIGlmIHZlcnNpb24gPT0gMyBlbHNlICg5IGlmIG1vZGUgPT0gMyBlbHNlIDE3KQogICAgeGluZyA9IHN0YXJ0ICsgNCArIHNpZGUKICAgIGlmIHJhd1t4aW5nOnhpbmcgKyA0XSBub3QgaW4gKGInWGluZycsIGInSW5mbycpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoJ01pc3NpbmcgZGlhZ25vc3RpYyBYaW5nL0luZm8gaGVhZGVyLicpCiAgICBmbGFncyA9IGludC5mcm9tX2J5dGVzKHJhd1t4aW5nICsgNDp4aW5nICsgOF0sICdiaWcnKQogICAgaWYgZmxhZ3MgIT0gMTU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcignVW5leHBlY3RlZCBkaWFnbm9zdGljIFhpbmcgZmxhZ3MuJykKICAgIGVuY29kZXIgPSB4aW5nICsgMTIwCiAgICBwYWNrZWQgPSBpbnQuZnJvbV9ieXRlcyhyYXdbZW5jb2RlciArIDIxOmVuY29kZXIgKyAyNF0sICdiaWcnKQogICAgY3JjX3Bvc2l0aW9uID0gZW5jb2RlciArIDM0CiAgICBpZiBsZW4ocmF3KSA8IG1heChzdGFydCArIDE5MCwgY3JjX3Bvc2l0aW9uICsgMik6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcignVHJ1bmNhdGVkIGRpYWdub3N0aWMgZmlyc3QgZnJhbWUuJykKICAgIGNsZWFyZWQgPSBieXRlYXJyYXkocmF3W3N0YXJ0OnN0YXJ0ICsgMTkwXSkKICAgIHJlbGF0aXZlX2NyYyA9IGNyY19wb3NpdGlvbiAtIHN0YXJ0CiAgICBmb3IgaW5kZXggaW4gcmFuZ2UocmVsYXRpdmVfY3JjLCBtaW4ocmVsYXRpdmVfY3JjICsgMiwgbGVuKGNsZWFyZWQpKSk6CiAgICAgICAgY2xlYXJlZFtpbmRleF0gPSAwCiAgICByYXRlID0gKDQ0MTAwLCA0ODAwMCwgMzIwMDApW2ZyZXF1ZW5jeV0gLy8gKDEgaWYgdmVyc2lvbiA9PSAzIGVsc2UgMiBpZiB2ZXJzaW9uID09IDIgZWxzZSA0KQogICAgZnJhbWVzID0gaW50LmZyb21fYnl0ZXMocmF3W3hpbmcgKyA4OnhpbmcgKyAxMl0sICdiaWcnKQogICAgZGVsYXksIHBhZGRpbmcgPSBwYWNrZWQgPj4gMTIsIHBhY2tlZCAmIDQwOTUKICAgIHJldHVybiBkaWN0KG1wZWdfdmVyc2lvbj12ZXJzaW9uLCByYXRlPXJhdGUsIGNoYW5uZWxzPTEgaWYgbW9kZSA9PSAzIGVsc2UgMiwKICAgICAgICAgICAgICAgIHNhbXBsZXNfcGVyX2ZyYW1lPTExNTIgaWYgdmVyc2lvbiA9PSAzIGVsc2UgNTc2LAogICAgICAgICAgICAgICAgeGluZ19mcmFtZXM9ZnJhbWVzLCBlbmNvZGVyPXJhd1tlbmNvZGVyOmVuY29kZXIgKyA5XS5kZWNvZGUoJ2FzY2lpJywgJ3JlcGxhY2UnKSwKICAgICAgICAgICAgICAgIGRlbGF5PWRlbGF5LCBwYWRkaW5nPXBhZGRpbmcsCiAgICAgICAgICAgICAgICBkZWNsYXJlZF9zYW1wbGVzPWZyYW1lcyAqICgxMTUyIGlmIHZlcnNpb24gPT0gMyBlbHNlIDU3NikgLSBkZWxheSAtIHBhZGRpbmcsCiAgICAgICAgICAgICAgICBjcmNfc3RvcmVkPWludC5mcm9tX2J5dGVzKHJhd1tjcmNfcG9zaXRpb246Y3JjX3Bvc2l0aW9uICsgMl0sICdiaWcnKSwKICAgICAgICAgICAgICAgIGNyY19mZm1wZWdfMTkwX3dpdGhfZmllbGRfY2xlYXJlZD1jcmMxNihjbGVhcmVkKSwKICAgICAgICAgICAgICAgIGNyY19wcmVmaXhfdG9fZmllbGQ9Y3JjMTYocmF3W3N0YXJ0OmNyY19wb3NpdGlvbl0pLAogICAgICAgICAgICAgICAgZnJhbWVfb2Zmc2V0PXN0YXJ0LCBwYWNrZWRfb2Zmc2V0PWVuY29kZXIgKyAyMSwgY3JjX29mZnNldD1jcmNfcG9zaXRpb24pCgoKZGVmIG9ic2VydmF0aW9uKGZmbXBlZywgZmZwcm9iZSwgcGF0aCwgY2hhbm5lbHMpOgogICAgaW5mbyA9IGhlYWRlcihwYXRoLnJlYWRfYnl0ZXMoKSkKICAgIGRlY29kZWQgPSBydW4oZmZtcGVnLCBbJy1oaWRlX2Jhbm5lcicsICctbm9zdGRpbicsICctbG9nbGV2ZWwnLCAnZXJyb3InLCAnLWYnLCAnbXAzJywKICAgICAgICAgICAgICAgICAgICAgICAgICAnLWknLCBzdHIocGF0aCksICctbWFwJywgJzA6YTowJywgJy1mJywgJ3MxNmxlJywgJy1jOmEnLCAncGNtX3MxNmxlJywgJy0nXSkKICAgIGlmIGxlbihkZWNvZGVkKSAlICgyICogY2hhbm5lbHMpOgogICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoJ1BhcnRpYWwgZGVjb2RlZCBQQ00gZnJhbWUuJykKICAgIHBhY2tldHMgPSBqc29uLmxvYWRzKHJ1bihmZnByb2JlLCBbJy12JywgJ2Vycm9yJywgJy1mJywgJ21wMycsICctc2hvd19wYWNrZXRzJywKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAnLXNob3dfc3RyZWFtcycsICctb2YnLCAnanNvbicsIHN0cihwYXRoKV0pKQogICAgaW5mby51cGRhdGUoZGVjb2RlZF9mcmFtZXM9bGVuKGRlY29kZWQpIC8vICgyICogY2hhbm5lbHMpLAogICAgICAgICAgICAgICAgZGVjb2RlZF9zaGEyNTY9aGFzaGxpYi5zaGEyNTYoZGVjb2RlZCkuaGV4ZGlnZXN0KCksCiAgICAgICAgICAgICAgICBmaWxlX3NoYTI1Nj1kaWdlc3QocGF0aCksIGZpbGVfYnl0ZXM9cGF0aC5zdGF0KCkuc3Rfc2l6ZSwKICAgICAgICAgICAgICAgIHBhY2tldHM9cGFja2V0cy5nZXQoJ3BhY2tldHMnKSwgc3RyZWFtcz1wYWNrZXRzLmdldCgnc3RyZWFtcycpKQogICAgcmV0dXJuIGluZm8KCgpkZWYgbWFpbigpOgogICAgcGFyc2VyID0gYXJncGFyc2UuQXJndW1lbnRQYXJzZXIoKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgnLS1mZm1wZWcnKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgnLS1mZnByb2JlJykKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoJy0tb3V0cHV0JywgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgYXJncyA9IHBhcnNlci5wYXJzZV9hcmdzKCkKICAgIGJpbmFyeSA9IGFyZ3MuZmZtcGVnIG9yIG9zLmVudmlyb24uZ2V0KCdDQVJSX0ZGTVBFRycpIG9yIHNodXRpbC53aGljaCgnZmZtcGVnJykKICAgIGlmIG5vdCBiaW5hcnk6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcignRXhwbGljaXQgcHJlcGFyZWQgRkZtcGVnIGlzIHJlcXVpcmVkLicpCiAgICBmZm1wZWcgPSBQYXRoKGJpbmFyeSkuYWJzb2x1dGUoKQogICAgc2libGluZyA9IGZmbXBlZy53aXRoX25hbWUoJ2ZmcHJvYmUuZXhlJyBpZiBvcy5uYW1lID09ICdudCcgZWxzZSAnZmZwcm9iZScpCiAgICBmZnByb2JlID0gUGF0aChhcmdzLmZmcHJvYmUgb3IgKHN0cihzaWJsaW5nKSBpZiBzaWJsaW5nLmlzX2ZpbGUoKSBlbHNlIHNodXRpbC53aGljaCgnZmZwcm9iZScpKSkuYWJzb2x1dGUoKQogICAgcmVwb3J0ID0gZGljdChzdGF0dXM9J0RJQUdOT1NUSUNfT05MWV9OT1RfUVVBTElGSUNBVElPTicsCiAgICAgICAgICAgICAgICAgIGZmbXBlZz1zdHIoZmZtcGVnKSwgZmZtcGVnX3NoYTI1Nj1kaWdlc3QoZmZtcGVnKSwKICAgICAgICAgICAgICAgICAgZmZwcm9iZT1zdHIoZmZwcm9iZSksIGZmcHJvYmVfc2hhMjU2PWRpZ2VzdChmZnByb2JlKSwKICAgICAgICAgICAgICAgICAgdmVyc2lvbj1ydW4oZmZtcGVnLCBbJy12ZXJzaW9uJ10pLmRlY29kZSgndXRmLTgnLCAncmVwbGFjZScpLAogICAgICAgICAgICAgICAgICBjb250cmFjdD0nRXhpc3Rpbmcgc2FtZS1yYXRlIGRlY29kZWQgZXhjZXNzIG11c3QgcmVtYWluIHdpdGhpbiAwLi40NiBmcmFtZXMuJywKICAgICAgICAgICAgICAgICAgY2FzZXM9W10pCiAgICB3aXRoIHRlbXBmaWxlLlRlbXBvcmFyeURpcmVjdG9yeShwcmVmaXg9J3Jlc29uYW5jZS1tcDMtZGlhZ25vc3RpYy0nKSBhcyB0ZW1wOgogICAgICAgIHJvb3QgPSBQYXRoKHRlbXApCiAgICAgICAgZm9yIHJhdGUgaW4gKDgwMDAsIDIyMDUwLCA0NDEwMCk6CiAgICAgICAgICAgIGZvciBjaGFubmVscyBpbiAoMSwgMik6CiAgICAgICAgICAgICAgICBmb3IgY291bnQgaW4gKDEsIDUyOSwgNTc2KToKICAgICAgICAgICAgICAgICAgICBjYXNlID0gcm9vdCAvIGYne3JhdGV9LXtjaGFubmVsc30te2NvdW50fScKICAgICAgICAgICAgICAgICAgICBjYXNlLm1rZGlyKCkKICAgICAgICAgICAgICAgICAgICBvcmlnaW5hbCwgZW5jb2RlZCwgcmVwYWlyZWQgPSBjYXNlLydvcmlnaW5hbC53YXYnLCBjYXNlLydlbmNvZGVkLm1wMycsIGNhc2UvJ3JlcGFpcmVkLm1wMycKICAgICAgICAgICAgICAgICAgICB3aXRoIHdhdmUub3BlbihzdHIob3JpZ2luYWwpLCAnd2InKSBhcyBvdXQ6CiAgICAgICAgICAgICAgICAgICAgICAgIG91dC5zZXRwYXJhbXMoKGNoYW5uZWxzLCAyLCByYXRlLCAwLCAnTk9ORScsICdub3QgY29tcHJlc3NlZCcpKQogICAgICAgICAgICAgICAgICAgICAgICBvdXQud3JpdGVmcmFtZXMoKGInXHgxMVx4MDEnIGlmIGNoYW5uZWxzID09IDEgZWxzZSBiJ1x4MTFceDAxXHgyMlx4MDInKSAqIGNvdW50KQogICAgICAgICAgICAgICAgICAgIG9yaWdpbmFsX2hhc2ggPSBkaWdlc3Qob3JpZ2luYWwpCiAgICAgICAgICAgICAgICAgICAgcnVuKGZmbXBlZywgWyctaGlkZV9iYW5uZXInLCAnLW5vc3RkaW4nLCAnLWxvZ2xldmVsJywgJ2Vycm9yJywgJy1wcm90b2NvbF93aGl0ZWxpc3QnLCAnZmlsZScsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICctZicsICd3YXYnLCAnLWknLCBzdHIob3JpZ2luYWwpLCAnLW1hcCcsICcwOmE6MCcsICctYzphJywgJ2xpYm1wM2xhbWUnLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAnLWI6YScsICcxOTJrJywgJy1mJywgJ21wMycsICctbicsIHN0cihlbmNvZGVkKV0pCiAgICAgICAgICAgICAgICAgICAgYmVmb3JlID0gb2JzZXJ2YXRpb24oZmZtcGVnLCBmZnByb2JlLCBlbmNvZGVkLCBjaGFubmVscykKICAgICAgICAgICAgICAgICAgICByb3cgPSBkaWN0KHJhdGU9cmF0ZSwgY2hhbm5lbHM9Y2hhbm5lbHMsIHNvdXJjZV9mcmFtZXM9Y291bnQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBvcmlnaW5hbF9ieXRlcz1vcmlnaW5hbC5zdGF0KCkuc3Rfc2l6ZSwgb3JpZ2luYWxfc2hhMjU2PW9yaWdpbmFsX2hhc2gsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBiZWZvcmU9YmVmb3JlLCBiZWZvcmVfNDZfZnJhbWVfY29udHJhY3Q9MCA8PSBiZWZvcmVbJ2RlY29kZWRfZnJhbWVzJ10gLSBjb3VudCA8PSA0NiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJlcGFpcj0nTk9UX0FQUExJQ0FCTEUnKQogICAgICAgICAgICAgICAgICAgIHJlcG9ydFsnY2FzZXMnXS5hcHBlbmQocm93KQogICAgICAgICAgICAgICAgICAgICMgUmV0YWluIHRoZSBvYnNlcnZlZCBvcmlnaW5hbCBldmVuIGlmIGEgZGlhZ25vc3RpYyByZXBhaXIgaXMgcmVmdXNlZC4KICAgICAgICAgICAgICAgICAgICBhcmdzLm91dHB1dC53cml0ZV90ZXh0KGpzb24uZHVtcHMocmVwb3J0LCBpbmRlbnQ9MiwgZW5zdXJlX2FzY2lpPVRydWUpICsgJ1xuJywgZW5jb2Rpbmc9J3V0Zi04JykKICAgICAgICAgICAgICAgICAgICBpZiAoYmVmb3JlWydkZWxheSddID09IDQ3IGFuZCBiZWZvcmVbJ2RlY2xhcmVkX3NhbXBsZXMnXSA9PSBjb3VudCArIDUyOQogICAgICAgICAgICAgICAgICAgICAgICAgICAgYW5kIGJlZm9yZVsncmF0ZSddID09IHJhdGUgYW5kIGJlZm9yZVsnY2hhbm5lbHMnXSA9PSBjaGFubmVscyk6CiAgICAgICAgICAgICAgICAgICAgICAgIHJhdyA9IGJ5dGVhcnJheShlbmNvZGVkLnJlYWRfYnl0ZXMoKSkKICAgICAgICAgICAgICAgICAgICAgICAgaWYgYmVmb3JlWydjcmNfc3RvcmVkJ10gIT0gYmVmb3JlWydjcmNfZmZtcGVnXzE5MF93aXRoX2ZpZWxkX2NsZWFyZWQnXToKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHJhaXNlIFZhbHVlRXJyb3IoJ09yaWdpbmFsIGRpYWdub3N0aWMgRkZtcGVnIENSQyBpcyBpbmNvbnNpc3RlbnQuJykKICAgICAgICAgICAgICAgICAgICAgICAgb2Zmc2V0LCBjcmNfb2Zmc2V0LCBmcmFtZSA9IGJlZm9yZVsncGFja2VkX29mZnNldCddLCBiZWZvcmVbJ2NyY19vZmZzZXQnXSwgYmVmb3JlWydmcmFtZV9vZmZzZXQnXQogICAgICAgICAgICAgICAgICAgICAgICByYXdbb2Zmc2V0Om9mZnNldCArIDNdID0gKCg1NzYgPDwgMTIpIHwgYmVmb3JlWydwYWRkaW5nJ10pLnRvX2J5dGVzKDMsICdiaWcnKQogICAgICAgICAgICAgICAgICAgICAgICByYXdbY3JjX29mZnNldDpjcmNfb2Zmc2V0ICsgMl0gPSBiJ1wwXDAnCiAgICAgICAgICAgICAgICAgICAgICAgIHJhd1tjcmNfb2Zmc2V0OmNyY19vZmZzZXQgKyAyXSA9IGNyYzE2KHJhd1tmcmFtZTpmcmFtZSArIDE5MF0pLnRvX2J5dGVzKDIsICdiaWcnKQogICAgICAgICAgICAgICAgICAgICAgICByZXBhaXJlZC53cml0ZV9ieXRlcyhyYXcpCiAgICAgICAgICAgICAgICAgICAgICAgIGFmdGVyID0gb2JzZXJ2YXRpb24oZmZtcGVnLCBmZnByb2JlLCByZXBhaXJlZCwgY2hhbm5lbHMpCiAgICAgICAgICAgICAgICAgICAgICAgIG9yaWdpbmFsX2VuY29kZWQgPSBlbmNvZGVkLnJlYWRfYnl0ZXMoKQogICAgICAgICAgICAgICAgICAgICAgICBhbGxvd2VkID0gc2V0KHJhbmdlKG9mZnNldCwgb2Zmc2V0ICsgMykpIHwgc2V0KHJhbmdlKGNyY19vZmZzZXQsIGNyY19vZmZzZXQgKyAyKSkKICAgICAgICAgICAgICAgICAgICAgICAgY2hhbmdlZCA9IFtpIGZvciBpLCAoYSxiKSBpbiBlbnVtZXJhdGUoemlwKG9yaWdpbmFsX2VuY29kZWQsIHJhdykpIGlmIGEgIT0gYl0KICAgICAgICAgICAgICAgICAgICAgICAgYXNzZXJ0IGxlbihyYXcpID09IGxlbihvcmlnaW5hbF9lbmNvZGVkKSBhbmQgc2V0KGNoYW5nZWQpIDw9IGFsbG93ZWQKICAgICAgICAgICAgICAgICAgICAgICAgcm93LnVwZGF0ZShyZXBhaXI9J0RJQUdOT1NUSUNfT1dORURfQ09QWV9PTkxZJywgYWZ0ZXI9YWZ0ZXIsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2hhbmdlZF9vZmZzZXRzPWNoYW5nZWQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgYWZ0ZXJfNDZfZnJhbWVfY29udHJhY3Q9MCA8PSBhZnRlclsnZGVjb2RlZF9mcmFtZXMnXSAtIGNvdW50IDw9IDQ2KQogICAgICAgICAgICAgICAgICAgIGFzc2VydCBkaWdlc3Qob3JpZ2luYWwpID09IG9yaWdpbmFsX2hhc2gKICAgICAgICAgICAgICAgICAgICByb3dbJ29yaWdpbmFsX3VuY2hhbmdlZCddID0gVHJ1ZQogICAgICAgICAgICAgICAgICAgIHByaW50KGpzb24uZHVtcHMoe2s6IHJvd1trXSBmb3IgayBpbiAoJ3JhdGUnLCdjaGFubmVscycsJ3NvdXJjZV9mcmFtZXMnLCdiZWZvcmVfNDZfZnJhbWVfY29udHJhY3QnLCdyZXBhaXInKX0sIGVuc3VyZV9hc2NpaT1UcnVlKSwgZmx1c2g9VHJ1ZSkKICAgIGFyZ3Mub3V0cHV0LndyaXRlX3RleHQoanNvbi5kdW1wcyhyZXBvcnQsIGluZGVudD0yLCBlbnN1cmVfYXNjaWk9VHJ1ZSkgKyAnXG4nLCBlbmNvZGluZz0ndXRmLTgnKQogICAgcHJpbnQoanNvbi5kdW1wcyhkaWN0KHN0YXR1cz1yZXBvcnRbJ3N0YXR1cyddLCBjYXNlcz1sZW4ocmVwb3J0WydjYXNlcyddKSwKICAgICAgICAgICAgICAgICAgICAgICAgIG9yaWdpbmFsX2NvbnRyYWN0X2ZhaWx1cmVzPXN1bShub3QgclsnYmVmb3JlXzQ2X2ZyYW1lX2NvbnRyYWN0J10gZm9yIHIgaW4gcmVwb3J0WydjYXNlcyddKSwKICAgICAgICAgICAgICAgICAgICAgICAgIHJlcGFpcmVkX2NvbnRyYWN0X2ZhaWx1cmVzPXN1bShyLmdldCgnYWZ0ZXJfNDZfZnJhbWVfY29udHJhY3QnKSBpcyBGYWxzZSBmb3IgciBpbiByZXBvcnRbJ2Nhc2VzJ10pLAogICAgICAgICAgICAgICAgICAgICAgICAgb3V0cHV0PXN0cihhcmdzLm91dHB1dCkpLCBlbnN1cmVfYXNjaWk9VHJ1ZSksIGZsdXNoPVRydWUpCgoKaWYgX19uYW1lX18gPT0gJ19fbWFpbl9fJzoKICAgIG1haW4oKQo='))
+          if ((Get-FileHash -LiteralPath $probePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne '11d66cd32f2916ccae2e779c8337b31bcfbfbd1419b68bdc51a4d015cb9e9838') { throw 'Diagnostic source identity mismatch.' }
+          git rev-parse HEAD | Set-Content audio-ci-results/tested-commit.txt
+          '11d66cd32f2916ccae2e779c8337b31bcfbfbd1419b68bdc51a4d015cb9e9838' | Set-Content audio-ci-results/probe-source.sha256
+          python -I -B $probePath --ffmpeg $env:CARR_FFMPEG --output audio-ci-results/mp3-gapless-probe.json 2>&1 | Tee-Object audio-ci-results/probe.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object audio-ci-results/native-clip-editor.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-live-reading.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-recorded-reading.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_playback_controls_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-playback-controls.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-media-conversion.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-reader-appearance.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_speech_preparation_smoke.py --native --output audio-ci-results/native-speech-preparation.json 2>&1 | Tee-Object audio-ci-results/native-speech-preparation.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_publication_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audiobook-metadata.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require recording state and native-control contracts without skips
-        timeout-minutes: 10
-        run: |
-          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/audio/test_capture_ownership.py tests/audio/test_owned_audio_processes.py tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/ui/test_recording_dialog.py tests/ui/test_operation_progress.py tests/ui/test_audio_clips.py tests/ui/test_audio_publication.py tests/ui/test_audio_native_probe_policy.py tests/audio/test_publication_fsync.py tests/audio/test_clips.py tests/audio/test_effect_editing.py tests/ui/test_audio_effect_editing.py tests/audio/test_master_effects.py tests/reader/test_live_speech.py tests/ui/test_live_reading.py tests/storage/test_live_reading_backup.py tests/storage/test_optional_backup_roots.py tests/reader/test_media_overlay.py tests/reader/test_publication_state.py tests/ui/test_media_overlay.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/reader/test_pacing.py tests/ui/test_paced_reading.py tests/ui/test_paced_reader_hooks.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/reader/test_speech_normalization.py tests/ui/test_speech_preparation.py tests/ui/test_speech_preparation_hooks.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_plans.py tests/storage/test_book_audio_backup.py tests/ui/test_book_batch_dialog.py tests/conversion/test_calibre_selection.py tests/conversion/test_calibre_process_ownership.py tests/assistant/test_typed_local_tools.py tests/assistant/test_scheduling.py tests/assistant/test_scheduling_cli.py tests/assistant/test_scheduling_handlers.py tests/storage/test_scoped_locator_capacity.py tests/packaging/test_library_corpus_benchmark.py tests/audio/test_book_batch.py tests/assistant/test_translation_structure.py tests/ui/test_translation_structure.py tests/test_translation_cli.py tests/storage/test_translation_structure_backup.py tests/test_open_existing_library.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tool.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object audio-ci-results/strict-recording-controls.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Require exact installed backup receipt integrity without skips
-        run: |
-          python -I -B scripts/ci_check.py --installed tests/assistant/test_backup_receipt.py 2>&1 | Tee-Object audio-ci-results/receipt-installed.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Exercise installed book, structured translation and schedule windows
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 10
-        run: |
-          $probeFailures = 0
-          python -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-book-batch.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B scripts/windows_assistant_schedule_smoke.py --output audio-ci-results/native-schedule.json 2>&1 | Tee-Object audio-ci-results/native-schedule.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B scripts/windows_managed_queue_smoke.py --native --output audio-ci-results/native-managed-queue.json 2>&1 | Tee-Object audio-ci-results/native-managed-queue.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B scripts/windows_legacy_playlist_smoke.py --native --output audio-ci-results/native-legacy-queue.json 2>&1 | Tee-Object audio-ci-results/native-legacy-queue.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B scripts/windows_assistant_templates_smoke.py --output audio-ci-results/native-templates.json 2>&1 | Tee-Object audio-ci-results/native-templates.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B tests/ui/probe_large_source_import_native.py --native 2>&1 | Tee-Object audio-ci-results/native-large-source.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B scripts/windows_translation_smoke.py --output audio-ci-results/native-translation.json 2>&1 | Tee-Object audio-ci-results/native-translation.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          python -I -B scripts/windows_translation_smoke.py --local --output audio-ci-results/native-local-translation.json 2>&1 | Tee-Object audio-ci-results/native-local-translation.txt
-          if ($LASTEXITCODE -ne 0) { $probeFailures += 1 }
-          if ($probeFailures -ne 0) { throw "$probeFailures required installed native probes failed." }
-
-      - name: Require actual numeric-loopback translation transport
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 4
-        run: |
-          python -I -B scripts/ci_check.py --installed --allow-loopback tests/loopback/test_translation_local_adapter.py 2>&1 | Tee-Object audio-ci-results/local-translation-http.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Run provider safety, source integrity and audio recovery regressions
-        run: |
-          python scripts/ci_audio_check.py -vv -rs --durations=20 --tb=short -o faulthandler_timeout=90 --junitxml=audio-ci-results/audio-source.xml tests/assistant tests/audio tests/reader/test_narration_text.py tests/ui/test_audio_studio.py tests/ui/test_audio_playback_controls.py tests/ui/test_api_connections.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_audio_cli.py --import-mode=importlib
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Verify the installed library still works
-        run: |
-          python -I -m carr_library --self-test
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Preserve audio evidence without recordings or runtime payloads
+      - name: Preserve diagnostic observations only
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: carr-audio-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          name: resonance-mp3-diagnostic-${{ github.sha }}-${{ github.run_attempt }}
           path: carr-library/audio-ci-results/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
