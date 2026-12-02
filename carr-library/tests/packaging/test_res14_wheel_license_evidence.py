@@ -479,11 +479,18 @@ _MMH3_LEGACY_HEADER = "MIT License\r\n        \r\n        Copyright (c) 2011-202
 def _embedded_metadata(name, header=None):
     from email.parser import BytesParser
     if header is None:
-        header = "License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3" else ""
+        header = ("License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3"
+                  else "License: PSFL\r\n" if name == "defusedxml" else "")
     return BytesParser().parsebytes((header + "\r\n").encode("utf-8"))
 
 
 _EMBEDDED_CASES = [
+    ("defusedxml", "0.7.1", "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", "PSF-2.0", (
+        ("defusedxml-0.7.1.dist-info/LICENSE", "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8"),
+    )),
+    ("quickjs-ng", "0.18.0.2", "b8d7376657094402ea6c214c9017633fb015568d0242ed1cb41c19620388864d", "MIT", (
+        ("quickjs_ng-0.18.0.2.dist-info/licenses/LICENSE", "eac6e04a1feb150e577c140f4897b23be9e95384292482b4da74f493358c6f4d"),
+    )),
     ("mmh3", "5.3.1", "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817", "MIT", (
         ("mmh3-5.3.1.dist-info/licenses/LICENSE", "3bb6a905a54b7e1fbcaf21f60c35cbec5d19355e0ad428666e8e24017c2e52cd"),
     )),
@@ -599,9 +606,10 @@ def test_reviewed_embedded_declarations_match_semantic_lock_and_sbom():
             digest, = [h["content"] for h in component["hashes"] if h["alg"] == "SHA-256"]
             actual[(component["name"], component["version"], digest)] = component["licenses"]
             assert digest in pins[component["name"]][1]
-        expected = {} if prefix == "windows" else {
+        expected = {
             (name, version, digest): [{"expression": expression}]
             for name, version, digest, expression, _ in _EMBEDDED_CASES
+            if prefix != "windows" or name in {"defusedxml", "quickjs-ng"}
         }
         assert actual == expected
 
@@ -754,3 +762,19 @@ def test_historical_metadata_declarations_are_explicit_and_version_bound(
         {"name": "carr:license-source", "value": "wheel-metadata:" + field}]
     metadata = BytesParser().parsebytes(f"{field}: {expression}\n\n".encode())
     audit._validate_wheel_license_declaration(component, metadata, digest)
+
+@pytest.mark.parametrize("header", ["", "License: PSFL\r\nLicense: PSFL\r\n",
+                                    "License: PSF-2.0\r\n",
+                                    "License: PSFL\r\nLicense-Expression: PSF-2.0\r\n"])
+def test_defusedxml_legacy_field_must_match_exact_reviewed_bytes(header):
+    name, version, digest, expression, members = next(
+        case for case in _EMBEDDED_CASES if case[0] == "defusedxml")
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": expression}]}
+    files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
+             for path, checksum in members]
+    with pytest.raises(ValueError):
+        audit._validate_wheel_license_declaration(
+            component, _embedded_metadata(name, header), digest, [], files, [])
