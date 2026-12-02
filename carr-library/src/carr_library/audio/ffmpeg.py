@@ -254,6 +254,15 @@ def _extended_effect(effect, sample_rate):
     raise ValueError('Unsupported audio effect.')
 
 
+def neutral_timing_effect(effect):
+    """An enabled identity tempo/pitch must not enter FFmpeg's atempo DSP."""
+    if not isinstance(effect, Effect) or not effect.enabled:
+        return False
+    parameters = dict(effect.parameters)
+    return ((effect.kind == 'tempo' and parameters.get('factor', 1) == 1)
+            or (effect.kind == 'pitch' and parameters.get('semitones', 0) == 0))
+
+
 def effect_filters(effects, *, sample_rate=48000):
     if type(sample_rate) is not int or not 8000 <= sample_rate <= 192000:
         raise ValueError('Unsupported effect input sample rate.')
@@ -261,7 +270,7 @@ def effect_filters(effects, *, sample_rate=48000):
     for effect in effects:
         if not isinstance(effect, Effect):
             raise ValueError('Expected a typed audio effect.')
-        if not effect.enabled:
+        if not effect.enabled or neutral_timing_effect(effect):
             continue
         p = dict(effect.parameters)
         if effect.kind in ('highpass', 'lowpass'):
