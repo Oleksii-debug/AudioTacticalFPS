@@ -5,6 +5,7 @@ directory move; the receipt records saved inference, never a new model run.
 """
 from contextlib import ExitStack
 from pathlib import Path
+import os
 import shutil
 import tempfile
 from uuid import uuid4
@@ -14,7 +15,7 @@ from .audio.model_manifest import digest_file, local_path
 from .audio.paths import filename_component
 from .backup_files import optional_present
 from .operations import ResourceBroker, ResourceRequest
-from .transcription_state import DIRECTORY, check_cancelled, relative_path, regular
+from .transcription_state import DIRECTORY, MAX_JSON_BYTES, check_cancelled, relative_path, regular
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 SCHEMA = 'carr-transcription-export/1'
@@ -33,12 +34,54 @@ def _directory_identity(path):
     return info.st_dev, info.st_ino
 
 
+def _verify_stage_inventory(stage, rows, identities, stopping):
+    """Admit only the exact receipt and declared transcript tree, without following links."""
+    expected = {(): {'files': True, 'transcription-export.json': False}, ('files',): {}}
+    for row in rows:
+        stopping()
+        parts = ('files', *relative_path(row['path']).parts)
+        for i, name in enumerate(parts):
+            children = expected.setdefault(parts[:i], {})
+            is_directory = i < len(parts) - 1
+            if name in children and children[name] != is_directory:
+                raise ValueError('The declared transcript export tree is ambiguous.')
+            children[name] = is_directory
+    for parts, children in expected.items():
+        stopping()
+        directory = jobs.checked_directory(stage.joinpath(*parts))
+        remaining = set(children)
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                stopping()
+                if entry.name not in remaining:
+                    raise ValueError('The staged transcription export contains an unexpected entry.')
+                remaining.remove(entry.name)
+                path = directory / entry.name
+                if children[entry.name]:
+                    jobs.checked_directory(path)
+                else:
+                    if jobs.file_identity(regular(path)) != identities[(*parts, entry.name)]:
+                        raise ValueError('A staged transcription file changed before publication.')
+        if remaining:
+            raise ValueError('The staged transcription export is missing a declared entry.')
+    stopping()
+
+
 def export_results(service, identity, destination, *, formats=None, cancelled=lambda: False):
     """Copy exact accepted formats under current job/worker guards, in bounded blocks."""
-    chosen = None if formats is None else tuple(formats)
-    if chosen is not None and (not chosen or any(type(value) is not str or value not in FORMATS for value in chosen)
-            or len(set(chosen)) != len(chosen)):
-        raise ValueError('Choose distinct saved TXT, SRT, VTT or JSON formats.')
+    check_cancelled(cancelled)
+    chosen = None
+    if formats is not None:
+        selected = []
+        for value in formats:
+            check_cancelled(cancelled)
+            if type(value) is not str or value not in FORMATS or value in selected:
+                raise ValueError('Choose distinct saved TXT, SRT, VTT or JSON formats.')
+            selected.append(value)
+        check_cancelled(cancelled)
+        if not selected:
+            raise ValueError('Choose distinct saved TXT, SRT, VTT or JSON formats.')
+        chosen = tuple(selected)
     destination = local_path(destination, must_exist=False)
     filename_component(destination.name)
     parent = jobs.checked_directory(destination.parent)
@@ -83,6 +126,7 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                 stage = Path(tempfile.mkdtemp(prefix='.transcription-export-', dir=parent))
                 stage_identity = _directory_identity(stage)
                 try:
+                    staged_identities = {}
                     originals = jobs.checked_directory(summary['results_root'])
                     for row in rows:
                         stopping()
@@ -92,26 +136,51 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                         target = stage.joinpath('files', *parts)
                         jobs.checked_directory(target.parent, create=True)
                         jobs.publish_new(source, target, expected_identity=captured, cancelled=stopping)
-                        if (regular(target).st_size != row['bytes']
-                                or digest_file(target, max_bytes=row['bytes'], cancelled=stopping) != row['sha256']):
+                        copied = jobs.file_identity(regular(target))
+                        if (copied[2] != row['bytes']
+                                or digest_file(target, max_bytes=row['bytes'], cancelled=stopping) != row['sha256']
+                                or jobs.file_identity(regular(target)) != copied):
                             raise ValueError('A transcript changed after its completion was checked.')
+                        staged_identities[('files', *parts)] = copied
                     receipt = dict(schema=SCHEMA, job_id=identity, protocol=summary['protocol'],
                         run_id=summary['run_id'], completion_sha256=summary['completion_sha256'],
                         job_config_sha256=summary['job_config_sha256'],
                         runtime_manifest_sha256=summary['runtime_manifest_sha256'],
                         model_sha256=summary['model_sha256'], historical=True,
                         runtime_current_verified=False, outputs=rows)
-                    jobs.atomic_json(stage / 'transcription-export.json', receipt)
+                    receipt_path = stage / 'transcription-export.json'
+                    jobs.atomic_json(receipt_path, receipt)
+                    staged_identities[('transcription-export.json',)] = jobs.file_identity(regular(receipt_path))
                     # Recheck source receipt/owned bytes while holding the same native guards.
                     after = service.completed(identity, cancelled=stopping)
                     if any(after.get(key) != summary.get(key) for key in
-                           ('run_id', 'completion_sha256', 'job_config_sha256', 'outputs')):
+                           ('run_id', 'completion_sha256', 'job_config_sha256', 'protocol',
+                            'runtime_manifest_sha256', 'model_sha256', 'results_root', 'outputs')):
                         raise ValueError('The accepted transcription changed during export.')
+                    # A source recheck may be long. Revalidate the actual stage,
+                    # not just the retained originals, before committing it.
+                    for row in rows:
+                        stopping()
+                        target = stage.joinpath('files', *relative_path(row['path']).parts)
+                        jobs.checked_directory(target.parent)
+                        if (regular(target).st_size != row['bytes']
+                                or digest_file(target, max_bytes=row['bytes'], cancelled=stopping) != row['sha256']):
+                            raise ValueError('A staged transcript changed before publication.')
+                    stopping()
+                    if jobs.read_json(stage / 'transcription-export.json', limit=MAX_JSON_BYTES) != receipt:
+                        raise ValueError('The staged transcription receipt changed before publication.')
                     if _directory_identity(parent) != parent_identity:
                         raise ValueError('The selected export directory changed during copying.')
                     stopping()
+                    # The shared publisher calls this again after its final sync.
+                    # Do not publish unlisted files or directories with the receipt.
+                    def publish_stopping():
+                        stopping()
+                        _verify_stage_inventory(stage, rows, staged_identities, stopping)
+                        return stopping()
+
                     try:
-                        jobs.publish_noreplace(stage, destination, cancelled=stopping)
+                        jobs.publish_noreplace(stage, destination, cancelled=publish_stopping)
                     except BaseException as error:
                         # The shared publisher documents a possible post-move fsync failure.
                         # A retained directory is reported explicitly, never deleted or called cancelled.
