@@ -1,0 +1,56 @@
+name: RES10 preview and scoped preflight qualification r22
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-preview-matrix-r22.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 76f8da4607a882e05957fd1541957e0a49493c82
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Confirm exact source and provision dependencies only
+        id: deps
+        run: |
+          test "$(git rev-parse HEAD)" = 76f8da4607a882e05957fd1541957e0a49493c82
+          git rev-parse HEAD
+          git diff --stat bae1e1711ab0934c54eba606c00785efe27535c0 HEAD
+          test "$(git diff --name-only bae1e1711ab0934c54eba606c00785efe27535c0 HEAD)" = carr-library/tests/ingest/test_res10_extended_preflight_matrix.py
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+      - name: Full production format adapters and new admission regressions
+        run: |
+          python -B -m pytest -p no:cacheprovider -ra -q tests/extract/test_document_formats_xml.py tests/extract/test_document_formats_text.py tests/extract/test_res10_direct_parser_deadline.py tests/extract/test_res10_preview_boundaries.py --junitxml=res10-preview.xml
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-preview.xml').findall('.//skipped')"
+      - name: Historical scoped preflight matrix with damaged input and replay
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python -B -m pytest -p no:cacheprovider -ra -q -s tests/ingest/test_res10_extended_preflight_matrix.py --junitxml=res10-preflight.xml
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-preflight.xml').findall('.//skipped')"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-preview-${{ matrix.os }}
+          path: |
+            carr-library/res10-preview.xml
+            carr-library/res10-preflight.xml
+          if-no-files-found: warn
