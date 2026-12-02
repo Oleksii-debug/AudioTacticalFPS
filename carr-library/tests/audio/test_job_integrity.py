@@ -110,14 +110,30 @@ def test_cancelled_copy_retains_source_and_no_output(tmp_path):
     assert not list(tmp_path.glob('.publish-*'))
 
 
-def test_checksum_rejects_same_size_mutation_during_read(tmp_path):
+def test_checksum_rejects_same_size_mutation_during_read(tmp_path, monkeypatch):
     source = tmp_path / 'input'
     source.write_bytes(b'old input')
     changed = False
+    held = False
+    original = jobs.verified_reader
+
+    @contextmanager
+    def held_reader(*args, **kwargs):
+        nonlocal held
+        with original(*args, **kwargs) as stream:
+            held = True
+            try:
+                yield stream
+            finally:
+                held = False
+
+    monkeypatch.setattr(jobs, 'verified_reader', held_reader)
 
     def mutate():
         nonlocal changed
-        if not changed:
+        # Cancellation is also checked before opening. Inject this mutation
+        # only while the real payload handle owns the selected input.
+        if held and not changed:
             changed = True
             source.write_bytes(b'new input')
         return False
@@ -135,6 +151,7 @@ def test_checksum_rejects_same_size_mutation_during_read(tmp_path):
     else:
         with pytest.raises(RuntimeError, match='changed'):
             jobs.sha256_file(source, cancelled=mutate)
+    assert changed and not held
 
 
 def test_audio_payload_reader_keeps_content_available_to_other_readers(tmp_path):
@@ -290,9 +307,11 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
             yield Reader()
 
     monkeypatch.setattr(jobs, '_open_json_file', growing_reader)
-    with pytest.raises(ValueError, match='too large'):
+    with pytest.raises(ValueError, match='changed in place'):
         jobs.read_json(path, limit=128)
-    assert observed == [129]
+    # The retained snapshot is two bytes. Growth is rejected after a bounded
+    # three-byte read, without allocating the larger operation limit.
+    assert observed == [3]
 
 
 def test_stable_file_with_different_creation_and_write_times_is_readable(tmp_path):

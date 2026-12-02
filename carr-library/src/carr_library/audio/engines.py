@@ -95,6 +95,16 @@ def _invoke(method, *args, cancelled):
     return result
 
 
+def speech_segment_limit(provider, voice, *, cancelled):
+    """Resolve the current bound voice's optional per-request text limit."""
+    _cancelled(cancelled)
+    resolve = getattr(provider, 'segment_limit', None)
+    limit = _invoke(resolve, voice, cancelled=cancelled) if callable(resolve) else None
+    if limit is not None and (type(limit) is not int or not 1 <= limit <= MAX_TEXT):
+        raise ValueError('The selected voice reported an invalid speech segment limit.')
+    return limit
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -1028,8 +1038,12 @@ class VoiceRegistry:
             raise EngineUnavailable(f'The local {key} engine is not installed or configured. No substitute was used.')
         return self.engines[key]
 
-    def segment_limit(self, voice):
-        return getattr(self._engine(voice), 'max_segment_chars', None)
+    def segment_limit(self, voice, *, cancelled=lambda: False):
+        _cancelled(cancelled)
+        engine = self._engine(voice)
+        if callable(getattr(engine, 'segment_limit', None)):
+            return speech_segment_limit(engine, voice, cancelled=cancelled)
+        return getattr(engine, 'max_segment_chars', None)
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
@@ -1048,11 +1062,19 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
         root = Path(os.environ.get('SystemRoot', r'C:\Windows'))
         for identity, directory in (('sapi5', 'System32'), ('sapi5-32', 'SysWOW64')):
             binary = root / directory / 'WindowsPowerShell/v1.0/powershell.exe'
-            if binary.is_file():
+            try:
+                if not binary.is_file():
+                    notices.append({'engine': identity, 'available': False,
+                                    'reason': 'The local SAPI 5 Windows PowerShell route is missing.'})
+                    continue
                 engines.append(SAPI5Engine(binary, engine_id=identity,
                                            native_fallback=identity == 'sapi5' and struct.calcsize('P') == 8))
+            except (OSError, ValueError, EngineUnavailable):
+                notices.append({'engine': identity, 'available': False,
+                                'reason': 'The local SAPI 5 Windows PowerShell route could not be admitted.'})
     else:
-        notices.append({'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'})
+        for identity in ('sapi5', 'sapi5-32'):
+            notices.append({'engine': identity, 'available': False, 'reason': 'SAPI 5 requires Windows.'})
     espeak = shutil.which('espeak-ng')
     if espeak:
         engines.append(ESpeakEngine(Path(espeak).resolve()))

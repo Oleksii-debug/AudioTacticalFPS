@@ -1,0 +1,469 @@
+name: RES-02 offline portable Windows qualification
+
+on:
+  push:
+    branches: [resonance/res02-product-convergence-20261202]
+    paths:
+      - carr-library/src/**
+      - carr-library/bootstrap/**
+      - carr-library/packaging/**
+      - carr-library/scripts/**
+      - carr-library/tests/**
+      - carr-library/pyproject.toml
+      - .github/workflows/res02-portable-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-portable-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  portable-installed:
+    name: Windows x64 / offline installed portable package
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONHASHSEED: '0'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source and deterministic wheel epoch
+        id: source
+        run: |
+          New-Item -ItemType Directory -Force 'res02-portable-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'res02-portable-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD:carr-library | Set-Content 'res02-portable-results/product-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $epoch = (git show -s --format=%ct HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $epoch -notmatch '^[0-9]+$') { throw 'A valid exact-commit epoch is required.' }
+          "SOURCE_DATE_EPOCH=$epoch" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          @{ source_commit=$env:GITHUB_SHA; application_source_date_epoch=$epoch; native_launcher_epoch=0; native_launcher_policy='Existing pinned builder'; nvda='NOT_RUN' } | ConvertTo-Json | Set-Content 'res02-portable-results/build-epoch.json'
+          python -m compileall -q src bootstrap scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install the actual desktop package in a fresh environment
+        id: environment
+        run: |
+          $environment = Join-Path $env:RUNNER_TEMP 'carr-windows-python'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force 'res02-portable-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'res02-portable-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --no-deps --no-build-isolation .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content 'res02-portable-results/installed-packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'res02-portable-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the separate exact code-only spelling component
+        id: spelling
+        timeout-minutes: 3
+        run: |
+          $spellingRoot = Join-Path $env:RUNNER_TEMP 'carr-reviewed-spelling'
+          $spellingInputs = Join-Path $spellingRoot 'upstream'
+          $spellingOptional = Join-Path $spellingRoot 'optional'
+          New-Item -ItemType Directory -Force $spellingInputs, $spellingOptional | Out-Null
+          $spellingUpstream = Join-Path $spellingInputs 'spylls-0.1.7-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object 'res02-portable-results/spelling-component-repack.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip install --no-index --no-deps --require-hashes --find-links $spellingOptional -r packaging/spellcheck.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SPELLCHECK_WHEEL=$spellingWheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          & $env:CARR_PYTHON -I -B -c "import json; from carr_library.reader.spellcheck import _backend; b=_backend(lambda:False); print(json.dumps(dict(component=b['version'],verified_source_files=len(b['files']))))" | Tee-Object 'res02-portable-results/installed-spelling-component.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install and verify the complete production dependency pins
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'res02-portable-results/full-lock-source-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the verified OCR engine and corresponding source
+        id: ocr
+        timeout-minutes: 10
+        run: |
+          $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
+          New-Item -ItemType Directory -Force $bundleWork | Out-Null
+          & $env:CARR_PYTHON -m pip install --only-binary=:all: zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $bundleWork 'ocr'
+          $ocrSource = Join-Path $bundleWork 'ocr-corresponding-source.tar'
+          & $env:CARR_PYTHON packaging/prepare_windows_ocr.py --cache (Join-Path $bundleWork 'ocr-cache') --output $ocr --source-archive $ocrSource --download | Tee-Object 'res02-portable-results/ocr-preparation.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the separate verified optional FFmpeg runtime
+        id: audio
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & $env:CARR_PYTHON -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & $env:CARR_PYTHON packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'res02-portable-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the pinned local model through the existing upstream verifier
+        id: model
+        timeout-minutes: 10
+        run: |
+          $model = Join-Path $env:RUNNER_TEMP 'carr-model-ci/minilm'
+          $modelManifest = Join-Path $env:RUNNER_TEMP 'carr-model-ci/model-manifest.json'
+          $acquire = @'
+          import importlib.util, json, pathlib, shutil, sys
+          from huggingface_hub import hf_hub_download
+          spec = importlib.util.spec_from_file_location('model_build', pathlib.Path('packaging/model_bundle.py').resolve())
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          target, manifest = map(pathlib.Path, sys.argv[1:])
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper.FILES):
+              source = hf_hub_download(helper.REPO, name, revision=helper.REVISION, cache_dir=target.parent / 'cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper.seal(target)
+          helper._publish_manifest(manifest, proof)
+          print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(proof['hashes'])}))
+          '@
+          # Only this explicit build-time child may fetch the pinned public model.
+          # Importing the application before acquisition would enforce offline mode.
+          $env:HF_HUB_OFFLINE = '0'
+          try {
+            $acquire | & $env:CARR_PYTHON -I -B - $model $modelManifest | Tee-Object 'res02-portable-results/model-acquisition.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $env:HF_HUB_OFFLINE = '1'
+          }
+          & $env:CARR_PYTHON -I -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $modelManifest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CI_MODEL_MANIFEST=$modelManifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build and execute the native launcher privately
+        id: launcher
+        shell: pwsh
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $launcherTools = Join-Path $env:RUNNER_TEMP 'carr-launcher-tools'
+          $launcherOutput = Join-Path $env:RUNNER_TEMP 'carr-launcher-private'
+          $launcherArchive = Join-Path $env:RUNNER_TEMP 'zig-x86_64-windows-0.14.1.zip'
+          Invoke-WebRequest 'https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip' -OutFile $launcherArchive
+          if ((Get-FileHash $launcherArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c') { throw 'Zig archive checksum mismatch' }
+          if ((Get-Item $launcherArchive).Length -ne 82229343) { throw 'Zig archive size mismatch' }
+          Expand-Archive $launcherArchive -DestinationPath $launcherTools
+          $launcherCompiler = Join-Path $launcherTools 'zig-x86_64-windows-0.14.1/zig.exe'
+          python packaging/native-launcher/build_launcher.py --zig $launcherCompiler --toolchain-archive $launcherArchive --output-dir $launcherOutput --build-probe
+          if ($LASTEXITCODE -ne 0) { throw 'Native build failed' }
+          python packaging/native-launcher/probe_windows.py --launcher (Join-Path $launcherOutput 'ResearchLibrary.exe') --child (Join-Path $launcherOutput 'windows_child_probe.exe') --report (Join-Path $launcherOutput 'windows-probe.json')
+          if ($LASTEXITCODE -ne 0) { throw 'Native process probe failed' }
+          "CARR_CI_LAUNCHER=$launcherOutput" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Copy-Item (Join-Path $launcherOutput 'build-evidence.json') 'res02-portable-results/native-launcher-build.json'
+          Copy-Item (Join-Path $launcherOutput 'windows-probe.json') 'res02-portable-results/native-launcher-probe.json'
+          $launcherBinary = Get-Item -LiteralPath (Join-Path $launcherOutput 'ResearchLibrary.exe')
+          @{ status='PASS'; source_commit=$env:GITHUB_SHA; name=$launcherBinary.Name; size=$launcherBinary.Length; sha256=(Get-FileHash -LiteralPath $launcherBinary.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); build_receipt_sha256=(Get-FileHash -LiteralPath (Join-Path $launcherOutput 'build-evidence.json') -Algorithm SHA256).Hash.ToLowerInvariant(); private_delivery_equivalence='REQUIRES_BYTE_COMPARISON' } | ConvertTo-Json | Set-Content 'res02-portable-results/native-launcher-identity.json'
+          # Retain textual receipts only; the launcher stays on the disposable runner.
+          Get-Content (Join-Path $launcherOutput 'build-evidence.json')
+          Get-Content (Join-Path $launcherOutput 'windows-probe.json')
+      - name: Build, install and exercise the complete bundle with runtime egress blocked
+        id: bundle
+        timeout-minutes: 35
+        run: |
+          $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
+          $wheelhouse = Join-Path $bundleWork 'wheelhouse'
+          $applicationWheels = Join-Path $bundleWork 'application'
+          $baseBundle = Join-Path $bundleWork 'base bundle'
+          $bundle = Join-Path $bundleWork 'complete bundle'
+          New-Item -ItemType Directory -Force $wheelhouse, $applicationWheels | Out-Null
+          & $env:CARR_PYTHON -m pip download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-semantic-cp311.lock --dest $wheelhouse
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip wheel --no-build-isolation --no-deps --wheel-dir $applicationWheels .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem -LiteralPath $applicationWheels -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Expected exactly one application wheel.' }
+          $applicationWheel = $wheels[0].FullName
+          $wheelHash = (Get-FileHash -LiteralPath $applicationWheel -Algorithm SHA256).Hash.ToLowerInvariant()
+          $repeatWheels = Join-Path $bundleWork 'application-repeat'
+          New-Item -ItemType Directory -Force $repeatWheels | Out-Null
+          & $env:CARR_PYTHON -m pip wheel --no-build-isolation --no-deps --wheel-dir $repeatWheels .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $repeat = @(Get-ChildItem -LiteralPath $repeatWheels -Filter '*.whl')
+          if ($repeat.Count -ne 1 -or (Get-FileHash -LiteralPath $repeat[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant() -ne $wheelHash) { throw 'Repeated exact-source wheel build differs.' }
+          @{ status='PASS'; source_commit=$env:GITHUB_SHA; source_date_epoch=$env:SOURCE_DATE_EPOCH; wheel=$wheels[0].Name; sha256=$wheelHash; repeat_sha256=$wheelHash; setuptools='84.2.1'; wheel_builder='0.48.0'; artifact_payload_uploaded=$false } | ConvertTo-Json | Set-Content 'res02-portable-results/reproducible-source-wheel.json'
+          $runtime = Get-Content packaging/windows-python.json -Raw | ConvertFrom-Json
+          $pythonArchive = Join-Path $bundleWork 'windows-python.tar.gz'
+          Invoke-WebRequest -Uri $runtime.download.url -OutFile $pythonArchive
+          $archiveHash = (Get-FileHash -LiteralPath $pythonArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($archiveHash -ne $runtime.download.sha256) { throw 'Pinned Python archive checksum mismatch.' }
+          $ocr = Join-Path $bundleWork 'ocr'
+          $ocrSource = Join-Path $bundleWork 'ocr-corresponding-source.tar'
+          if (!(Test-Path -LiteralPath $ocrSource -PathType Leaf) -or $ocr -ne $env:CARR_CI_OCR_DIR) { throw 'Verified source-test OCR runtime is missing.' }
+          $nativeLock = Get-Content packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
+          $nativePackage = Join-Path $bundleWork 'native-runtime.conda'
+          Invoke-WebRequest -Uri $nativeLock.package.url -OutFile $nativePackage
+          if ((Get-Item -LiteralPath $nativePackage).Length -ne $nativeLock.package.size) { throw 'Pinned native package size mismatch.' }
+          if ((Get-FileHash -LiteralPath $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nativeLock.package.sha256) { throw 'Pinned native package checksum mismatch.' }
+          $nativeRuntime = Join-Path $bundleWork 'native-runtime'
+          & $env:CARR_PYTHON packaging/prepare_native_runtime.py --package $nativePackage --output $nativeRuntime | Tee-Object 'res02-portable-results/native-runtime-preparation.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $sourceCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON packaging/build_windows_bundle.py --wheel $applicationWheel --wheelhouse $wheelhouse --lock packaging/windows-semantic-cp311.lock --sbom packaging/windows-semantic-sbom.cdx.json --python-archive $pythonArchive --model-dir $env:CARR_CI_MODEL_DIR --model-manifest $env:CARR_CI_MODEL_MANIFEST --ocr-dir $ocr --ocr-source-archive $ocrSource --launcher-dir $env:CARR_CI_LAUNCHER --spellcheck-wheel $env:CARR_SPELLCHECK_WHEEL --source-commit $sourceCommit --output $baseBundle | Tee-Object 'res02-portable-results/full-bundle-build.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON packaging/add_native_runtime.py --bundle $baseBundle --native-runtime $nativeRuntime --output $bundle | Tee-Object 'res02-portable-results/full-bundle-native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $manifest = Join-Path $bundle 'bundle-manifest.json'
+          & $env:CARR_PYTHON -I -B -c "import importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); manifest=json.loads((root/'bundle-manifest.json').read_text()); spec=importlib.util.spec_from_file_location('delivery_policy',pathlib.Path('packaging/create_delivery.py').resolve()); policy=importlib.util.module_from_spec(spec); spec.loader.exec_module(policy); policy._require_transferable_audio_inventory(manifest); assert not manifest.get('bundled_audio_runtime',False) and not (root/'audio-runtime').exists(); print(json.dumps(dict(status='PASS',bundled_audio_runtime=False,audio_payload='ABSENT',transfer_audio_policy='PASS',optional_audio='EXPLICIT_SEPARATE_RUNTIME_ONLY')))" $bundle | Tee-Object 'res02-portable-results/transfer-profile.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The selected spelling wheel extends the unchanged 54-pin source SBOM.
+          $baseSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath 'packaging/windows-semantic-sbom.cdx.json').Hash.ToLowerInvariant()
+          $deriveSbom = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          project = pathlib.Path.cwd()
+          spec = importlib.util.spec_from_file_location('bundle_sbom_source', project / 'packaging/build_windows_bundle.py')
+          builder = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(builder)
+          base = json.loads((project / 'packaging/windows-semantic-sbom.cdx.json').read_bytes())
+          pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
+          actual = {(builder.canonicalize_name(row['name']), row['version']) for row in base['components']}
+          assert base['bomFormat'] == 'CycloneDX' and base['specVersion'] == '1.5'
+          assert len(pins) == len(base['components']) == len(actual) == 54
+          assert actual == {(name, version) for name, (version, _hashes) in pins.items()}
+          spelling = builder.spellcheck_snapshot(pathlib.Path(sys.argv[1]))
+          expected = builder.spellcheck_sbom_bytes(base, spelling)
+          print(hashlib.sha256(expected).hexdigest())
+          '@
+          $expectedSbom = $deriveSbom | & $env:CARR_PYTHON -I -B - $env:CARR_SPELLCHECK_WHEEL
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($expectedSbom -isnot [string] -or $expectedSbom -notmatch '^[0-9a-f]{64}$') { throw 'Invalid derived SBOM checksum.' }
+          $sealedSbom = Join-Path $bundle 'runtime-sbom.cdx.json'
+          if (!(Test-Path -LiteralPath $sealedSbom -PathType Leaf)) { throw 'Missing sealed SBOM' }
+          $actualSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath $sealedSbom).Hash.ToLowerInvariant()
+          $sbomManifest = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
+          if ($actualSbom -ne $expectedSbom -or $sbomManifest.files.'runtime-sbom.cdx.json' -ne $expectedSbom) { throw 'SBOM seal mismatch' }
+          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=54; optional_component='spylls==0.1.7+carr.1'; sealed_components=55 } | ConvertTo-Json | Set-Content 'res02-portable-results/sealed-sbom.json'
+          $manifestBefore = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
+          $bundledPython = Join-Path $bundle 'runtime/python.exe'
+          $installedPython = Join-Path $bundle '.venv/Scripts/python.exe'
+          # Finish test-only acquisition before the offline execution boundary.
+          $testWheels = Join-Path $env:RUNNER_TEMP 'carr-test-wheels'
+          New-Item -ItemType Directory -Force $testWheels | Out-Null
+          & $env:CARR_PYTHON -m pip download --only-binary=:all: --dest $testWheels pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $programs = @((Join-Path $bundle 'ResearchLibrary.exe'), $bundledPython, (Join-Path $bundle 'runtime/pythonw.exe'), $installedPython, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'), (Join-Path $env:CARR_CI_AUDIO_DIR 'ffmpeg.exe'), (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'), (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')) | ForEach-Object { [System.IO.Path]::GetFullPath($_) }
+          $rulePrefix = 'CARR-offline-' + [guid]::NewGuid().ToString('N')
+          $ruleNames = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          $pathBefore = $env:PATH
+          try {
+          # Temporary rules on this disposable CI VM. Fail before execution if
+          # Windows Firewall cannot enforce every runtime program's outbound block.
+          Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+          foreach ($program in $programs) {
+            $ruleName = $rulePrefix + '-' + $ruleNames.Count
+            $ruleNames += $ruleName
+            New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+          }
+          $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+          if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline checks require enabled Windows Firewall profiles.' }
+          $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $ruleNames -ErrorAction Stop)
+          if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Offline execution rules are not active.' }
+          $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+          if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Offline execution rules do not cover the intended programs.' }
+          @{ status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; phase='offline installation, installed launchers, reader, actual MiniLM inference and bundled OCR' } | ConvertTo-Json -Depth 4 | Set-Content 'res02-portable-results/full-bundle-firewall.json'
+          Remove-Item Env:CARR_FFMPEG -ErrorAction SilentlyContinue
+          $env:PATH = @((Join-Path $env:SystemRoot 'System32'), $env:SystemRoot, (Join-Path $bundle 'runtime')) -join [System.IO.Path]::PathSeparator
+          $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
+          $env:TESSDATA_PREFIX = Join-Path $bundle 'ocr/tessdata'
+          $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
+          & $bundledPython -I -B (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object 'res02-portable-results/core-bundle-install.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import json; from carr_library.audio.runtime import resolve_ffmpeg; assert resolve_ffmpeg() is None; print(json.dumps(dict(status='PASS',bundled_audio_runtime=False,implicit_external_audio='ABSENT',core_path='bounded Windows system and bundled Python directories')))" | Tee-Object 'res02-portable-results/core-audio-absence.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -m carr_library --self-test | Tee-Object 'res02-portable-results/core-bundle-self-test.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Run the exact sealed source helper with installed-package isolation
+          # and the existing outbound firewall block. Plan mode must not acquire
+          # or prepare audio and must not create its proposed external folder.
+          $localAudioPlan = Join-Path $bundleWork 'local-audio-plan-only'
+          if (Test-Path -LiteralPath $localAudioPlan) { throw 'The local audio plan target must start absent.' }
+          & $installedPython -I -B -X utf8 (Join-Path $bundle 'tools/audio-setup/setup_local_audio.py') --output $localAudioPlan 2>&1 | Tee-Object 'res02-portable-results/full-bundle-local-audio-plan.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath $localAudioPlan) { throw 'Plan-only local audio setup created an output directory.' }
+          & $installedPython -I -B scripts/ocr_catalog_smoke.py --model-directory (Join-Path $bundle 'ocr/tessdata') | Tee-Object 'res02-portable-results/offline-bundle-ocr-catalogue.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object 'res02-portable-results/installed-launchers.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report res02-portable-results/installed-native-launcher.json 2>&1 | Tee-Object 'res02-portable-results/installed-native-launcher.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -m pip check | Tee-Object 'res02-portable-results/installed-pip-check.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins and m.version('spylls')=='0.1.7+carr.1'; print(json.dumps(dict(status='PASS',base_components=54,optional_spelling=m.version('spylls'),versions=actual),sort_keys=True))" | Tee-Object 'res02-portable-results/installed-production-inventory.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Core offline installation and both launcher forms passed without selecting an external engine.
+          $env:PATH = $pathBefore
+          $env:CARR_FFMPEG = Join-Path $env:CARR_CI_AUDIO_DIR 'ffmpeg.exe'
+          & $installedPython -I -B -c "import json,os,pathlib,sys; from carr_library.audio.runtime import resolve_ffmpeg; expected=pathlib.Path(os.environ['CARR_FFMPEG']); assert resolve_ffmpeg().samefile(expected) and not (pathlib.Path(sys.prefix).parent/'audio-runtime').exists(); print(json.dumps(dict(status='PASS',audio_runtime='explicit separate optional runtime',bundled_audio_runtime=False)))" | Tee-Object 'res02-portable-results/optional-audio-origin.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; runpy.run_path(sys.argv[1],run_name='__main__')" (Resolve-Path tests/ui/probe_source_open_native.py).Path 2>&1 | Tee-Object 'res02-portable-results/installed-native-source-opening.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path scripts/windows_live_reading_smoke.py).Path --native 2>&1 | Tee-Object 'res02-portable-results/installed-native-live-reading.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path scripts/windows_book_batch_smoke.py).Path --native 2>&1 | Tee-Object 'res02-portable-results/installed-native-book-batch.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $installedPython -I -B -c "import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" (Resolve-Path scripts/windows_ocr_languages_smoke.py).Path --require-bundled 2>&1 | Tee-Object 'res02-portable-results/installed-native-ocr-languages.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Test tools enter the installed environment only after production and launcher checks.
+          & $installedPython -I -B -m pip install --no-index --find-links $testWheels pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $modelChecks = @'
+          import importlib, importlib.util, json, os, pathlib, sys
+          import xml.etree.ElementTree as ET
+          import carr_library
+          from carr_library.native_runtime import activate_bundled_runtime
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          project = pathlib.Path.cwd()
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / '.venv')
+          runtime_handle = activate_bundled_runtime(bundle_root=root)
+          assert runtime_handle is not None
+          spec = importlib.util.spec_from_file_location('required_identity', project / 'scripts/ci_check.py')
+          runner = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(runner)
+          scope = {}
+          exec(runner.INSTALLED_IDENTITY, scope)
+          packages = {name: pathlib.Path(importlib.import_module(name).__file__).resolve().parent
+                      for name in ('carr_library', 'bootstrap')}
+          checked = scope['verify_packaged_python'](project, packages)
+          assert pathlib.Path(os.environ['CARR_TEST_MODEL_DIR']).samefile(root / 'models/minilm')
+          os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+          import pytest
+          nodes = [
+              'tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage',
+              'tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes',
+          ]
+          class ExactCases:
+              collected = None
+              rejected = False
+              def pytest_collection_finish(self, session):
+                  self.collected = [item.nodeid for item in session.items]
+                  if self.collected != nodes:
+                      raise pytest.UsageError('The portable model gate must collect exactly its two required cases.')
+              def pytest_runtest_logreport(self, report):
+                  if report.skipped or hasattr(report, 'wasxfail'):
+                      self.rejected = True
+          policy = ExactCases()
+          report = root.parent / 'portable-model-junit.xml'
+          status = pytest.main(['-o', 'addopts=', '-o', 'pythonpath=', '-o', 'xfail_strict=true',
+                               '--import-mode=importlib', '--junitxml=' + str(report), *nodes], plugins=[policy])
+          cases = list(ET.parse(report).iter('testcase'))
+          failed = sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases)
+          skipped = sum(c.find('skipped') is not None for c in cases)
+          assert status == 0 and policy.collected == nodes and not policy.rejected
+          assert len(cases) == 2 and failed == skipped == 0
+          receipt = dict(status='PASS', source_commit=os.environ['GITHUB_SHA'], passed=2,
+                         failed=failed, skipped=skipped, installed_python_files=checked,
+                         semantic_inference='PASS', original_quotes='PASS', nvda='NOT_RUN')
+          (project / 'res02-portable-results/installed-model-checks.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt))
+          '@
+          $modelChecks | & $installedPython -I -B - $bundle 2>&1 | Tee-Object 'res02-portable-results/installed-model-checks.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ne $manifestBefore) { throw 'Bundle manifest changed during offline qualification.' }
+          & $bundledPython -I -B -c "import hashlib,importlib.util,json,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); manifest=json.loads((root/'bundle-manifest.json').read_text()); assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime']; assert not manifest.get('bundled_audio_runtime',False) and not (root/'audio-runtime').exists() and not any(name.startswith('audio-runtime/') for name in manifest['files']); assert hashlib.sha256((root/'runtime-sbom.cdx.json').read_bytes()).hexdigest()==manifest['files']['runtime-sbom.cdx.json']==sys.argv[2]; print(json.dumps(dict(status='PASS',sealed_files_verified=True,manifest_unchanged=True,model='INCLUDED',ocr='INCLUDED',private_native_runtime='INCLUDED',bundled_audio_runtime=False,optional_audio='EXPLICIT_SEPARATE_RUNTIME_ONLY',nvda='NOT_RUN')))" $bundle $expectedSbom | Tee-Object 'res02-portable-results/offline-bundle-verified.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheelKey = 'wheelhouse/' + $wheels[0].Name
+          $sealedWheel = Join-Path $bundle $wheelKey
+          $verifyWheel = @'
+          import importlib.util, json, pathlib, subprocess, sys
+          project = pathlib.Path.cwd()
+          spec = importlib.util.spec_from_file_location('source_wheel', project / 'packaging/source_wheel.py')
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          proof = module.verify_application_wheel(sys.argv[1], project.parent, sys.argv[2])
+          tree = subprocess.run(['git','rev-parse',sys.argv[2]+'^{tree}'],cwd=project.parent,
+                                check=True,capture_output=True,text=True).stdout.strip()
+          assert proof['source_tree'] == tree
+          print(json.dumps(dict(status='PASS',**proof)))
+          '@
+          $verifyWheel | & $env:CARR_PYTHON -I -B - $sealedWheel $sourceCommit | Tee-Object 'res02-portable-results/source-wheel-proof.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheelProof = Get-Content -LiteralPath 'res02-portable-results/source-wheel-proof.json' -Raw | ConvertFrom-Json
+          $sealedWheelHash = $sbomManifest.files.PSObject.Properties[$wheelKey].Value
+          if (!$sealedWheelHash -or $wheelProof.wheel_sha256 -ne $sealedWheelHash -or $sealedWheelHash -ne $wheelHash) { throw 'Verified source wheel differs from the installed bundle seal.' }
+          $manifestHash = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant()
+          Copy-Item -LiteralPath $manifest -Destination 'res02-portable-results/verified-bundle-manifest.json'
+          Copy-Item -LiteralPath $sealedSbom -Destination 'res02-portable-results/verified-runtime-sbom.json'
+          @{ status='PASS'; source_commit=$sourceCommit; source_tree=$wheelProof.source_tree; source_date_epoch=$env:SOURCE_DATE_EPOCH; wheel_sha256=$wheelProof.wheel_sha256; bundle_manifest_sha256=$manifestHash; installed_bundle='PASS'; artifact_payload_uploaded=$false; final_delivery_byte_identity='NOT_RUN'; nvda='NOT_RUN'; physical_playback='NOT_RUN'; authenticode='NOT_RUN' } | ConvertTo-Json | Set-Content 'res02-portable-results/portable-package-proof.json'
+          } finally {
+            $env:PATH = $pathBefore
+            foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+      - name: Record portable qualification and remaining acceptance
+        if: always()
+        env:
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          ENVIRONMENT_OUTCOME: ${{ steps.environment.outcome }}
+          SPELLING_OUTCOME: ${{ steps.spelling.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          OCR_OUTCOME: ${{ steps.ocr.outcome }}
+          AUDIO_OUTCOME: ${{ steps.audio.outcome }}
+          MODEL_OUTCOME: ${{ steps.model.outcome }}
+          LAUNCHER_OUTCOME: ${{ steps.launcher.outcome }}
+          BUNDLE_OUTCOME: ${{ steps.bundle.outcome }}
+        run: |
+          New-Item -ItemType Directory -Force 'res02-portable-results' | Out-Null
+          $outcomes = [ordered]@{ source=$env:SOURCE_OUTCOME; environment=$env:ENVIRONMENT_OUTCOME; spelling=$env:SPELLING_OUTCOME; dependencies=$env:DEPENDENCIES_OUTCOME; ocr=$env:OCR_OUTCOME; audio=$env:AUDIO_OUTCOME; model=$env:MODEL_OUTCOME; launcher=$env:LAUNCHER_OUTCOME; bundle=$env:BUNDLE_OUTCOME }
+          $passed = @($outcomes.Values | Where-Object { $_ -ne 'success' }).Count -eq 0
+          @{ status=$(if ($passed) { 'PASS' } else { 'FAIL' }); scope='Exact-source private portable build and actual offline installed Windows acceptance'; source_commit=$env:GITHUB_SHA; run_id=$env:GITHUB_RUN_ID; run_attempt=$env:GITHUB_RUN_ATTEMPT; outcomes=$outcomes; final_delivery_byte_identity='NOT_RUN'; final_signed_installer='NOT_RUN'; full_platform='NOT_RUN'; physical_keyboard='NOT_RUN'; physical_playback='NOT_RUN'; nvda='NOT_RUN'; voice_quality='NOT_RUN'; distribution_clearance='NOT_RUN' } | ConvertTo-Json -Depth 5 | Set-Content 'res02-portable-results/qualification.json'
+
+      - name: Preserve exact-source textual receipts only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res02-portable-windows-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res02-portable-results/*.json
+            carr-library/res02-portable-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7

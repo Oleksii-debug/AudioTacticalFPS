@@ -47,7 +47,7 @@ def _identity(value):
     try:
         value.encode("utf-8", errors="strict")
     except UnicodeError as exc:
-        raise ValueError("invalid identity Unicode") from exc
+        raise ValueError("invalid evidence identity Unicode") from exc
     return value
 
 

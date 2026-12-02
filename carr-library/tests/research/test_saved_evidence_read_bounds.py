@@ -31,8 +31,10 @@ def db():
     (b'valid', 'a' * 64, ''),
     ('valid', b'a' * 64, ''),
     ('valid', 'a' * 64, b'note'),
-], ids=['payload-ascii-over-budget', 'payload-utf8-over-budget', 'note-over-budget',
-        'checksum-nul', 'payload-blob', 'checksum-blob', 'note-blob'])
+], ids=[
+    'oversized_ascii_payload', 'oversized_utf8_payload', 'oversized_note',
+    'nul_checksum', 'blob_payload', 'blob_checksum', 'blob_note',
+])
 def test_both_read_paths_reject_invalid_rows_before_restoration(db, monkeypatch, payload, checksum, note):
     db.execute('INSERT INTO research_evidence VALUES(?,?,?,?,?,?)',
                ('w','t','bad',payload,checksum,note))

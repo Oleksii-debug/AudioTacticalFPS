@@ -6,6 +6,7 @@ import threading
 from ..audio.book_audio import BookAudioService, BookReview
 from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
 from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
+from ..audio.jobs import checked_directory
 from ..audio.models import Role
 
 
@@ -81,7 +82,9 @@ class BookWorkspace:
         self.invalidate(selection_changed=True)
 
     def output(self, path, identity=None):
-        output = Path(path)
+        # Match the service's canonical parent, including Windows short names,
+        # only after the raw selection passes link/reparse/local-path checks.
+        output = checked_directory(path)
         if identity is None:
             for row in self.rows:
                 row['output'] = output

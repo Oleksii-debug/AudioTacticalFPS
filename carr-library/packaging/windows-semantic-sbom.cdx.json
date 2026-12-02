@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "version": 4,
+  "version": 5,
   "serialNumber": "urn:uuid:088bfc82-2a87-4b12-9b37-57ca494d21b7",
   "metadata": {
     "timestamp": "2026-11-27T00:30:52.722541Z",
@@ -32,6 +32,10 @@
       {
         "name": "carr:sync-additions",
         "value": "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12; Windows CPython 3.11 graph exported offline by uv 0.13.9; SHA256 and license expressions verified from the admitted wheels; prior inventory retained"
+      },
+      {
+        "name": "carr:com-root-binding",
+        "value": "Bind the existing reviewed comtypes 1.5.0 component to the desktop root; component inventory and lock hashes unchanged; no resolver rerun"
       }
     ]
   },
@@ -1069,6 +1073,7 @@
     {
       "ref": "universal-research-library-runtime-1@0.2.0.dev3",
       "dependsOn": [
+        "comtypes@1.5.0",
         "annotated-doc-2@0.0.7",
         "annotated-types-3@0.8.0",
         "anyio-4@4.16.0",

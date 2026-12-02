@@ -46,8 +46,8 @@ def test_invalid_stored_identity(db, bad_id):
     ('position', 2**31, 'invalid topic order'),
     ('position', 1.5, 'invalid topic order'),
     ('position', 'broken', 'invalid topic order'),
-    ('archived', 2, 'invalid stored topic'),
-    ('archived', 'broken', 'invalid stored topic'),
+    ('archived', 2, 'invalid topic archive state'),
+    ('archived', 'broken', 'invalid topic archive state'),
 ])
 def test_corrupt_numeric_metadata_not_coerced(db, field, value, message):
     tree = TopicTree(db, 'a')
@@ -109,10 +109,7 @@ def test_parent_malformed_even_in_archive_inventory(db, bad_parent):
         sizes.append(len(raw))
         return raw.decode('utf-8')
     db.text_factory = decode
-    # The shared bounded projection rejects malformed non-NULL parents through
-    # its archive sentinel before the Python identity validator. Both paths
-    # preserve the same rejection and bounded-transfer contract.
-    with pytest.raises(ValueError, match='invalid (topic or workspace identity|stored topic)'):
+    with pytest.raises(ValueError, match='invalid topic or workspace identity'):
         tree.list_topics(include_archived=True)
     assert all(size <= 1024 for size in sizes)
 

@@ -17,6 +17,7 @@ import uuid
 from . import ffmpeg as audio
 from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches
 from .peak_guard import encode_peak_guard, peak_guard_matches
+from .engines import speech_segment_limit
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
@@ -27,6 +28,7 @@ from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_
 
 # Version 1 could seal a step before detecting a changed external input.
 PIPELINE_VERSION = 2
+DEFAULT_SPEECH_SEGMENT_LIMIT = 7000
 
 
 SCRIPT_HELP = '''Local audio script format
@@ -551,7 +553,7 @@ def _subtitle_run_revision(plan, *, cancelled=lambda: False):
     return None
 
 
-def speech_segments(value, maximum=7000):
+def speech_segments(value, maximum=DEFAULT_SPEECH_SEGMENT_LIMIT):
     """Bound requests at sentence/word boundaries without dropping a character.
 
     Splitting is an execution detail. The source and line-level subtitle retain
@@ -868,20 +870,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cancelled = guarded_cancelled
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
-    segment_limit = getattr(engine, 'segment_limit', None)
     used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
     role_names = [r.name for r in plan.roles if r.name in used_roles]
     sound_stem, music_stem = _auxiliary_stem_labels(role_names)
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
-        check_cancelled(cancelled)
-        if callable(segment_limit):
-            maximum = segment_limit(role.voice)
-            if maximum is not None:
-                if type(maximum) is not int or maximum < 1:
-                    raise ValueError('Invalid speech segment limit.')
-                segment_limits[role.name] = min(maximum, 7000)
+        limit = speech_segment_limit(engine, role.voice, cancelled=cancelled)
+        if limit is not None and limit < DEFAULT_SPEECH_SEGMENT_LIMIT:
+            segment_limits[role.name] = limit
         identify = getattr(engine, 'cache_identity', None)
         # Unknown engines cannot reuse prior speech across process invocations.
         check_cancelled(cancelled)
@@ -908,13 +905,19 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
     run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
     # A changed segment boundary changes the produced speech, even when the
-    # engine's own identity is unchanged. Keep old keys for default geometry.
-    if any(limit != 7000 for limit in segment_limits.values()):
-        run_settings['speech_segment_limits'] = segment_limits
+    # engine's own identity is unchanged. Keep old keys for unsplit lines.
+    effective_limits = {
+        event.role: segment_limits[event.role]
+        for scene in plan.scenes for event in scene.events
+        if isinstance(event, Line) and event.selected_take is None and event.role in segment_limits
+        and len(event.text) > segment_limits[event.role]
+    }
+    if effective_limits:
+        run_settings['speech_segment_limits'] = effective_limits
     # Revisit long synthesized lines under the combining-mark-safe splitter.
     # Preserve short-line and selected-take completed identities.
     if any(isinstance(event, Line) and event.selected_take is None
-           and len(event.text) > segment_limits.get(event.role, 7000)
+           and len(event.text) > segment_limits.get(event.role, DEFAULT_SPEECH_SEGMENT_LIMIT)
            for scene in plan.scenes for event in scene.events):
         run_settings['speech_segment_revision'] = 1
     # Old completed exports with collided labels are not reusable. Individual
@@ -1067,7 +1070,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             pause_after = round(pause_after * plan.sample_rate)
                         spoken_parts = []
                         if event.selected_take is None:
-                            pieces = speech_segments(event.text, segment_limits.get(role.name, 7000)) or ('',)
+                            limit = segment_limits.get(role.name, DEFAULT_SPEECH_SEGMENT_LIMIT)
+                            pieces = speech_segments(event.text, limit) or ('',)
                         else:
                             pieces = ()
                             name = event.selected_take

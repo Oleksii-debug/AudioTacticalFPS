@@ -77,6 +77,19 @@ def run_native():
         check('shared Audio command registration is idempotent',
               book_batch_dialog.install_book_batch_actions(frame) is actions)
         view = book_batch_dialog.BookBatchDialog(frame, service=books)
+        review_context = {'selected_output': str(output)[:1024]}
+        accept_review = view.state.accept_review
+        def observed_review(snapshot, reviewed):
+            try:
+                review_context['rows'] = [
+                    {'expected_plan': plan.fingerprint, 'returned_plan': book.plan_sha256,
+                     'expected_output': str(parent)[:1024], 'returned_output': book.output_parent[:1024]}
+                    for plan, parent, book in zip(snapshot[2], snapshot[3], reviewed.books)][:2]
+                print(json.dumps({'status': 'INFO', 'book_review': review_context}), flush=True)
+            except BaseException as error:
+                review_context['diagnostic_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            return accept_review(snapshot, reviewed)
+        view.state.accept_review = observed_review
         for plan in plans:
             view.state.add(plan)
         view.state.output(output)
@@ -111,6 +124,26 @@ def run_native():
 
         def ready():
             return not view.busy and not frame.working
+
+        def report_failure():
+            details = {'status': 'FAIL', 'phase': state['phase'],
+                'busy': view.busy, 'frame_working': frame.working,
+                'closing': view.closing, 'measured': view.measured is not None,
+                'engine_calls': len(engine.calls), 'book_review': review_context}
+            try:
+                details['report'] = view.report_box.GetValue()[-4000:]
+            except BaseException as error:
+                details['report_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            try:
+                details['exports'] = len(list(output.glob('*/complete.json')))
+            except BaseException as error:
+                details['exports_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            try:
+                print(json.dumps(details), flush=True)
+            except BaseException:
+                # Diagnostics cannot replace the original native failure,
+                # including when a window or the output stream has closed.
+                pass
 
         def poll(event=None):
             if not state['active']:
@@ -210,6 +243,7 @@ def run_native():
                     gui.ExitMainLoop()
             except BaseException:
                 errors.append(traceback.format_exc()[-2000:])
+                report_failure()
                 hold_release.set()
                 state['active'] = False
                 timer.Stop()

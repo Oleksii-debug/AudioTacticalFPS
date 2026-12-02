@@ -1,0 +1,336 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Required reader and book suites against the installed Linux package",
+  "source_commit": "36b10e452c5244b79c100c09054ba709c650a63a",
+  "source_tree": "596979ac244aa8ba76f4515ba633620bfa950d3e",
+  "source_product_commit": "b8166f693d17d1312a0f6e320ceb0fd2cc7b15c9",
+  "runtime": {
+    "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "sqlite": "3.46.1",
+    "packages": {
+      "universal-research-library": "0.2.0.dev3",
+      "pytest": "9.0.2",
+      "spylls": "0.1.7+carr.1",
+      "cryptography": "50.0.2",
+      "filelock": "3.29.0"
+    }
+  },
+  "required_suites": 36,
+  "passed_suites": 36,
+  "junit_passed": 1425,
+  "junit_failed": 0,
+  "junit_skipped": 0,
+  "installed_python_files_per_identity_check": 434,
+  "successful_installed_identity_checks": 36,
+  "wheel": {
+    "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+    "sha256": "e8f24a4f10d267181e833d8b4487a9a7fb0786c52b23dc7b6e44ffef5c76c0e4",
+    "bytes": 2403431
+  },
+  "spelling_wheel_sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66",
+  "log_sha256": "4b9d07f49721041696560681a9793ce412b226aec1a6594a0cc7576e15d7df97",
+  "elapsed_seconds": 61.3,
+  "command": "CARR_FFMPEG=/usr/bin/ffmpeg CARR_SPELLCHECK_WHEEL=<exact reviewed code-only wheel> python -I -B scripts/ci_check.py --installed --jobs 3 <all suites listed below>",
+  "suites": [
+    {
+      "path": "tests/reader/test_live_speech.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.81
+    },
+    {
+      "path": "tests/reader/test_live_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.38
+    },
+    {
+      "path": "tests/reader/test_reader_boundaries.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.74
+    },
+    {
+      "path": "tests/reader/test_pacing.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.89
+    },
+    {
+      "path": "tests/reader/test_reading_state.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.01
+    },
+    {
+      "path": "tests/reader/test_reading_desk.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.15
+    },
+    {
+      "path": "tests/reader/test_media_overlay.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.22
+    },
+    {
+      "path": "tests/reader/test_publication_state.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.54
+    },
+    {
+      "path": "tests/reader/test_res02_reading_state_cancel.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.75
+    },
+    {
+      "path": "tests/reader/test_res02_state_encode_cancel.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.76
+    },
+    {
+      "path": "tests/reader/test_res02_pacing_matrix.py",
+      "passed": 204,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.21
+    },
+    {
+      "path": "tests/reader/test_res02_live_transport.py",
+      "passed": 205,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.07
+    },
+    {
+      "path": "tests/reader/test_res02_navigation_admission.py",
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.09
+    },
+    {
+      "path": "tests/reader/test_res02_source_view_cancel.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.91
+    },
+    {
+      "path": "tests/reader/test_res02_archive_cancel.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.94
+    },
+    {
+      "path": "tests/reader/test_res02_fragment_admission.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.71
+    },
+    {
+      "path": "tests/reader/test_res02_overlay_navigation.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.82
+    },
+    {
+      "path": "tests/reader/test_res02_publication_commit_guard.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.93
+    },
+    {
+      "path": "tests/reader/test_res02_dictionary_admission.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.79
+    },
+    {
+      "path": "tests/reader/test_res02_unicode_units.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.04
+    },
+    {
+      "path": "tests/ui/test_live_reading.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.39
+    },
+    {
+      "path": "tests/ui/test_paced_reading.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.75
+    },
+    {
+      "path": "tests/ui/test_res02_paced_authority.py",
+      "passed": 295,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.36
+    },
+    {
+      "path": "tests/ui/test_res02_voice_status.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.21
+    },
+    {
+      "path": "tests/ui/test_book_batch_dialog.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.8
+    },
+    {
+      "path": "tests/ui/test_res02_batch_dialog_authority.py",
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.08
+    },
+    {
+      "path": "tests/ui/test_measured_book_dialog.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.51
+    },
+    {
+      "path": "tests/ui/test_reader_playback_controls.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.03
+    },
+    {
+      "path": "tests/audio/test_book_batch.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 47.06
+    },
+    {
+      "path": "tests/audio/test_measured_book_audio.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 21.47
+    },
+    {
+      "path": "tests/storage/test_live_reading_backup.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.99
+    },
+    {
+      "path": "tests/spelling/test_component.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.05
+    },
+    {
+      "path": "tests/spelling/test_spellcheck.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.56
+    },
+    {
+      "path": "tests/spelling/test_session.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.31
+    },
+    {
+      "path": "tests/spelling/test_handlers.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.19
+    },
+    {
+      "path": "tests/spelling/test_reader_hook.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.86
+    }
+  ],
+  "prior_observation": {
+    "status": "FAIL",
+    "passed_suites": 35,
+    "failed_suites": 1,
+    "reason": "CARR_SPELLCHECK_WHEEL was absent; seven fixture errors in tests/spelling/test_component.py. The explicit reviewed-wheel environment restored all thirteen component tests, followed by this full 36-suite rerun."
+  },
+  "native_gui": "NOT_RUN",
+  "windows_acceptance": "SEPARATE",
+  "nvda": "NOT_RUN",
+  "release_installer": "NOT_RUN"
+}

@@ -82,9 +82,9 @@ def test_cancelled_noop_does_not_report_success(tmp_path, monkeypatch, action):
     stopped = False
     real_read = state._read
 
-    def read_then_cancel():
+    def read_then_cancel(*, cancelled=lambda: False):
         nonlocal stopped
-        result = real_read()
+        result = real_read(cancelled=cancelled)
         stopped = True
         return result
 

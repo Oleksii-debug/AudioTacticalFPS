@@ -47,20 +47,23 @@ def _bounded_text(column, maximum):
     return f'CASE WHEN {_text_predicate(column, maximum)} THEN {column} END'
 
 
-# The parent is nullable. A separate bounded archive sentinel prevents a
-# malformed non-NULL parent from being mistaken for a legitimate root.
+# NULL is reserved for a genuine root parent. A bounded integer sentinel keeps
+# malformed non-NULL parents distinct and preserves the identity error contract.
 _STORED_TOPIC_FIELDS = ','.join((
-    _bounded_text('id', 256), _bounded_text('parent', 256),
+    _bounded_text('id', 256),
+    'CASE WHEN parent IS NULL THEN NULL WHEN ' + _text_predicate('parent', 256) +
+    ' THEN parent ELSE 0 END',
     _bounded_text('name', 512),
     "CASE WHEN typeof(position)='integer' AND position BETWEEN 0 AND 2147483647 THEN position END",
-    "CASE WHEN (parent IS NULL OR " + _text_predicate('parent', 256) + ") "
-    "AND typeof(archived)='integer' AND archived IN (0,1) THEN archived END",
+    "CASE WHEN typeof(archived)='integer' AND archived IN (0,1) THEN archived END",
 ))
 
 
 def _stored_topic(row):
-    if row is None or type(row[4]) is not int or row[4] not in (0, 1):
+    if row is None:
         raise ValueError('unknown or invalid stored topic')
+    if type(row[4]) is not int or row[4] not in (0, 1):
+        raise ValueError('invalid topic archive state')
     return Topic(_id(row[0]), _id(row[1]) if row[1] is not None else None,
                  _name(row[2]), _position(row[3]), bool(row[4]))
 

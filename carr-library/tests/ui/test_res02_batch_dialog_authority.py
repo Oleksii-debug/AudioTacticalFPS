@@ -57,6 +57,7 @@ def make_state(monkeypatch, tmp_path):
         for i in range(count):
             state.add(Plan('book-'+str(i), 'digest-'+str(i), tuple(range(parts))))
             output = tmp_path / ('output-'+str(i))
+            output.mkdir(exist_ok=True)
             state.output(output, 'book-'+str(i))
         snapshot = state.snapshot()
         _, batch, plans, outputs = snapshot
@@ -130,6 +131,7 @@ def test_move_requires_exact_integer_direction(make_state, offset):
 
 def test_all_outputs_convert_once_before_mutation(make_state, tmp_path):
     state, _, _ = make_state(3)
+    (tmp_path/'new-parent').mkdir()
     class PathOnce:
         calls = 0
         def __fspath__(self):
