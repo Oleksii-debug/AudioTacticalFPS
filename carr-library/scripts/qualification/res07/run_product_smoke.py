@@ -108,8 +108,6 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
                   listening='NOT_RUN', native_windows='NOT_RUN', nvda='NOT_RUN')
     report_path = destination / 'report.json'
     started = time.monotonic()
-    service = TranscriptionService(library)
-
     def save():
         report['elapsed_seconds'] = round(time.monotonic() - started, 3)
         atomic_json(report_path, report)
@@ -123,6 +121,7 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
 
     try:
         save()
+        service = TranscriptionService(library)
         print('Preparing exact retained inputs and reviewed runtime.', flush=True)
         identity = service.prepare([corpus / name for name in selected], runtime_manifest,
                                    settings, title='Synthetic ASR smoke: ' + mode,
@@ -145,14 +144,22 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
             raise ValueError('Saved completion differs from the accepted execution.')
         exported = export_results(service, identity, destination / 'exports',
                                   formats=('txt', 'srt', 'vtt', 'json'))
-        if exported['files'] != 4 * len(selected):
+        if (exported.get('status') != 'complete' or exported.get('job_id') != identity
+                or exported.get('completion_sha256') != completed['completion_sha256']
+                or exported.get('historical') is not True
+                or exported.get('runtime_current_verified') is not False):
+            raise ValueError('Published export differs from the accepted execution.')
+        if exported.get('files') != 4 * len(selected):
             raise ValueError('The real batch did not export all four formats for every input.')
+        if exported.get('cleanup_warning'):
+            report['export_cleanup_warning'] = exported['cleanup_warning']
         rows = []
         for output in completed['outputs']:
             if output['format'] != 'json':
                 continue
-            data = (Path(completed['results_root']) / output['path']).read_bytes()
-            if hashlib.sha256(data).hexdigest() != output['sha256']:
+            digest, data = read_bound(destination / 'exports' / 'files' / output['path'],
+                                      MAX_ANNOTATION, lambda: False, retain=True)
+            if digest != output['sha256'] or len(data) != output['bytes']:
                 raise ValueError('An accepted JSON output changed.')
             value = json.loads(data)
             name = selected[output['source_indexes'][0]]
@@ -173,7 +180,8 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
                       runtime_manifest_sha256=completed['runtime_manifest_sha256'],
                       model_sha256=completed['model_sha256'],
                       completion_sha256=completed['completion_sha256'],
-                      exported_files=exported['files'], outputs=rows)
+                      exported_files=exported['files'],
+                      export_completion_sha256=exported['completion_sha256'], outputs=rows)
         save()
         return report
     except BaseException as error:

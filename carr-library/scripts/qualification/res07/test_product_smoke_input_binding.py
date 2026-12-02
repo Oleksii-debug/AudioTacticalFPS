@@ -253,3 +253,95 @@ def test_cli_propagates_reviewed_pins(monkeypatch):
         return dict(status='PASS', exported_files=4, elapsed_seconds=0)
     monkeypatch.setattr(smoke, 'run', run)
     smoke.main()
+
+
+@pytest.mark.parametrize('bad', [
+    None, 'completion_sha256', 'job_id', 'status', 'historical',
+    'runtime_current_verified', 'files', 'missing', 'changed-json', 'oversize-json',
+])
+def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
+    corpus, _ = make_corpus(tmp_path)
+    destination = tmp_path / 'result'
+    fixture_pin = sha((corpus / 'manifest.json').read_bytes())
+    raw = json.dumps(dict(text='', segments=[], duration=1,
+                          selected_language='auto', detected_language='en')).encode()
+    calls = []
+
+    class Service:
+        def __init__(self, library):
+            self.library = library
+
+        def prepare(self, sources, runtime, settings, **kw):
+            self.retained = dict(inputs=[dict(relative=source.name, sha256=sha(source.read_bytes()))
+                                         for source in sources], settings=dict(settings),
+                                 runtime_manifest_sha256=RUNTIME_PIN)
+            return 'test-job'
+
+        def definition(self, identity):
+            return self.retained
+
+        def run(self, identity, runtime, **kw):
+            return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN,
+                        run_id='test-run', model_sha256='d'*64,
+                        results_root=str(tmp_path / 'not-an-export'),
+                        outputs=[dict(format='json', path='result.json', source_indexes=[0],
+                                      sha256=sha(raw), bytes=len(raw))])
+
+        def completed(self, identity):
+            return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN)
+
+    def export(service, identity, path, *, formats):
+        calls.append('export')
+        assert formats == ('txt', 'srt', 'vtt', 'json')
+        (path / 'files').mkdir(parents=True)
+        (path / 'files' / 'result.json').write_bytes(raw + b' ' if bad == 'changed-json' else raw)
+        result = dict(status='complete', job_id=identity, completion_sha256='c'*64,
+                      files=4, historical=True, runtime_current_verified=False,
+                      cleanup_warning='preserve warning')
+        if bad in ('completion_sha256', 'job_id', 'status'):
+            result[bad] = 'different'
+        elif bad in ('historical', 'runtime_current_verified'):
+            result[bad] = not result[bad]
+        elif bad == 'files':
+            result[bad] = 3
+        elif bad == 'missing':
+            del result['completion_sha256']
+        elif bad == 'oversize-json':
+            monkeypatch.setattr(smoke, 'MAX_ANNOTATION', len(raw) - 1)
+        return result
+
+    monkeypatch.setattr(smoke, 'TranscriptionService', Service)
+    monkeypatch.setattr(smoke, 'export_results', export)
+    def run():
+        return smoke.run(tmp_path / 'runtime.json', corpus, destination, 'multilingual',
+                         expected_runtime_sha256=RUNTIME_PIN,
+                         expected_fixture_manifest_sha256=fixture_pin)
+    if bad is None:
+        report = run()
+        assert report['status'] == 'PASS'
+        assert report['export_completion_sha256'] == report['completion_sha256']
+        assert report['export_cleanup_warning'] == 'preserve warning'
+        assert report['outputs'][0]['output_sha256'] == sha(raw)
+        assert report['acoustic_quality'] == 'NOT_QUALIFIED'
+    else:
+        with pytest.raises(ValueError):
+            run()
+        report = json.loads((destination / 'report.json').read_text(encoding='utf-8'))
+        assert report['status'] == 'FAIL'
+    assert calls == ['export']
+
+
+def test_service_initialization_failure_retains_report(tmp_path, monkeypatch):
+    corpus, _ = make_corpus(tmp_path)
+    destination = tmp_path / 'result'
+    def fail(_):
+        raise RuntimeError('controlled initialization failure')
+    monkeypatch.setattr(smoke, 'TranscriptionService', fail)
+    with pytest.raises(RuntimeError, match='controlled initialization failure'):
+        smoke.run(tmp_path / 'runtime.json', corpus, destination, 'multilingual',
+                  expected_runtime_sha256=RUNTIME_PIN,
+                  expected_fixture_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
+    report = json.loads((destination / 'report.json').read_text(encoding='utf-8'))
+    assert report['status'] == 'FAIL'
+    assert report['error_type'] == 'RuntimeError'
+    assert 'job_id' not in report

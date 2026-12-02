@@ -635,10 +635,21 @@ def storage_bytes(root, *, cancelled=lambda: False):
             raise ValueError('Audio storage directory identity is unavailable.')
         return info.st_dev, info.st_ino
 
-    def admit(directory, expected=None):
+    def admit(directory, expected=None, *, parents=None):
         before = directory.lstat()
         try:
-            checked_directory(directory)
+            if parents is None:
+                checked_directory(directory)
+            else:
+                # The absolute POSIX path has already passed checked_directory.
+                # Recheck every ancestor after callbacks without repeated path
+                # parsing, resolve() or follow-symlink stat calls. Windows and
+                # relative paths retain the full admission route.
+                for parent in parents:
+                    info = parent.lstat()
+                    if (not stat.S_ISDIR(info.st_mode)
+                            or getattr(info, 'st_file_attributes', 0) & 0x400):
+                        raise ValueError('Audio storage directory changed during accounting.')
         except ValueError:
             # Retain tolerance for a private stage that disappears during
             # admission, not for an existing link or substituted directory.
@@ -655,15 +666,18 @@ def storage_bytes(root, *, cancelled=lambda: False):
     root = Path(root)
     pending, total = [(root, None)], 0
     root_identity = None
+    root_parents = None
     while pending:
         check_cancelled(cancelled)
         directory, expected = pending.pop()
         try:
             identity = admit(directory, expected)
+            parents = (tuple(reversed(directory.parents))
+                       if os.name == 'posix' and directory.is_absolute() else None)
             if directory == root:
-                root_identity = identity
+                root_identity, root_parents = identity, parents
             check_cancelled(cancelled)
-            admit(directory, identity)
+            admit(directory, identity, parents=parents)
             entries = os.scandir(directory)
         except FileNotFoundError:
             continue  # A subprocess may have just removed its private stage.
@@ -671,7 +685,7 @@ def storage_bytes(root, *, cancelled=lambda: False):
             for entry in entries:
                 check_cancelled(cancelled)
                 try:
-                    admit(directory, identity)
+                    admit(directory, identity, parents=parents)
                 except FileNotFoundError:
                     break  # A disappearing stage contributes no further entries.
                 try:
@@ -691,13 +705,13 @@ def storage_bytes(root, *, cancelled=lambda: False):
                 else:
                     total += info.st_size
         try:
-            admit(directory, identity)
+            admit(directory, identity, parents=parents)
         except FileNotFoundError:
             pass
     check_cancelled(cancelled)
     if root_identity is not None:
         try:
-            admit(root, root_identity)
+            admit(root, root_identity, parents=root_parents)
         except FileNotFoundError:
             pass
     return total
