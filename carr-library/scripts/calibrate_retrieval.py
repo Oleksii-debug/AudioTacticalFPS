@@ -30,15 +30,37 @@ def check_split(calibration, holdout):
                or not any(l == lang and not rel for l, _, rel in queries)
                for lang in langs):
             raise ValueError('Every language needs positive and negative queries.')
-        return {canonical(t) for t in docs.values()} | {canonical(q) for _, q, _ in queries}, langs
+        query_texts = [canonical(q) for _, q, _ in queries]
+        if len(set(query_texts)) != len(query_texts):
+            raise ValueError('Duplicate normalized query within a diagnostic split.')
+        return {canonical(t) for t in docs.values()} | set(query_texts), langs
     a, la = texts(calibration)
     b, lb = texts(holdout)
     if a & b or la != lb:
         raise ValueError('Splits overlap in normalized text or have different languages.')
+    return la
 
 
-def quality(result):
-    return result['modes']['semantic']
+def quality(result, *, languages=None):
+    # Invalid metrics must not pass a quality-loss check through NaN comparisons
+    # or win a threshold selection with negative or out-of-range values.
+    try:
+        metrics = result['modes']['semantic']
+        overall, by_language = metrics['overall'], metrics['by_language']
+    except (KeyError, TypeError) as exc:
+        raise ValueError('Invalid diagnostic metric structure.') from exc
+    if (type(by_language) is not dict or not by_language
+            or any(type(lang) is not str or not lang for lang in by_language)
+            or (languages is not None and set(by_language) != languages)):
+        raise ValueError('Language metrics do not match the diagnostic scope.')
+    for row in (overall, *by_language.values()):
+        if type(row) is not dict:
+            raise ValueError('Invalid diagnostic metric structure.')
+        for name in ('recall', 'mrr', 'precision', 'negative_false_positive_rate'):
+            value = row.get(name)
+            if type(value) not in (int, float) or not 0 <= value <= 1:
+                raise ValueError('Invalid diagnostic metric: ' + name)
+    return metrics
 
 
 def retains_quality(candidate, baseline):
@@ -61,7 +83,7 @@ def select(results, baseline_threshold=BASELINE):
 
 
 def run(calibration, holdout, model_dir, k):
-    check_split(calibration, holdout)
+    languages = check_split(calibration, holdout)
     identity = None
 
     def measure(raw, threshold):
@@ -76,6 +98,7 @@ def run(calibration, holdout, model_dir, k):
                 or (evidence['status'] == 'PASS') != (evidence['verified_hits'] > 0)
                 or (identity is not None and current != identity)):
             raise RuntimeError('Evaluation identity or source verification mismatch.')
+        quality(r, languages=languages)
         identity = current
         return r
 
