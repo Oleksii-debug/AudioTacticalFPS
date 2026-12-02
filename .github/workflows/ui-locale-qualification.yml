@@ -73,7 +73,7 @@ jobs:
         $python = Join-Path $venv 'Scripts/python.exe'
         & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object -FilePath ui-locale-results/dependency-install.txt
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-        & $python -B -m pip install --only-binary=:all: pytest==9.0.2 2>&1 | Tee-Object -FilePath ui-locale-results/dependency-install.txt -Append
+        & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 2>&1 | Tee-Object -FilePath ui-locale-results/dependency-install.txt -Append
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & $python -B -m pip check 2>&1 | Tee-Object -FilePath ui-locale-results/dependency-install.txt -Append
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
