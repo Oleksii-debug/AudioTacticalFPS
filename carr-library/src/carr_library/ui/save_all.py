@@ -134,7 +134,8 @@ class SaveCoordinator:
             # A final dirty predicate may pump UI events and receive Stop.
             # Preserve a confirmed complete write, but do not report an
             # unconfirmed/no-write or incomplete transaction as uncancelled.
-            if not stopped and (not saved or failures):
+            if not stopped and (not saved or failures
+                                or snapshot != tuple(self.participants.items())):
                 stop_requested()
             if snapshot != tuple(self.participants.items()):
                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
