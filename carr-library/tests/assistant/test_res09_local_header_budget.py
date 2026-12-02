@@ -28,7 +28,10 @@ class SimulatedHTTP:
         owner = self
         class Connection:
             def __init__(self):
-                self.sock, self.peer = socket.socketpair()
+                # A real but unconnected socket satisfies the transport type check.
+                # Windows implements socketpair with TCP bind/connect, which the
+                # strict offline source runner correctly forbids.
+                self.sock = socket.socket()
                 self.sock.settimeout(timeout)
             def connect(self):
                 pass
@@ -58,7 +61,6 @@ class SimulatedHTTP:
             def close(self):
                 owner.closed += 1
                 self.sock.close()
-                self.peer.close()
         return Connection()
 
 
