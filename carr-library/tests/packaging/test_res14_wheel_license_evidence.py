@@ -480,7 +480,7 @@ def _embedded_metadata(name, header=None):
     from email.parser import BytesParser
     if header is None and name == "numpy":
         text = (Path(__file__).parent / "fixtures" / "numpy-2.3.5-license.txt").read_text(encoding="utf-8")
-        header = "License: " + text.rstrip().replace("\n", "\n         ") + "\n"
+        header = "License: " + text.replace("\n", "\n         ") + "\n"
     if header is None:
         header = ("License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3"
                   else "License: PSFL\r\n" if name == "defusedxml"
