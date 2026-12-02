@@ -80,7 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/res03-rf64-boundary"
-          python docs/reference/kx47/studio-fixture/verify_rf64_boundary.py "$root" "$(readlink -f "$(command -v ffprobe)")" "$EXPECTED_SOURCE_SHA" 2>&1 | tee res03-source-results/scale.txt
+          python docs/reference/kx47/studio-fixture/verify_rf64_boundary.py "$root" "$(readlink -f "$(command -v ffprobe)")" "$EXPECTED_SOURCE_SHA" "$CARR_FFMPEG" 2>&1 | tee res03-source-results/scale.txt
           cp "$root/rf64-receipt.json" res03-source-results/
       - name: Upload source-only evidence
         if: always()
