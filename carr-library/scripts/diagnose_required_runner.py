@@ -16,7 +16,8 @@ def main():
     parser.add_argument('--installed', action='store_true')
     parser.add_argument('--suite', choices=(
         'tests/reader/test_reader_boundaries.py',
-        'tests/reader/test_live_playback_controls.py'),
+        'tests/reader/test_live_playback_controls.py',
+        'tests/reader/test_res02_navigation_admission.py'),
         default='tests/reader/test_reader_boundaries.py')
     parser.add_argument('--output', type=Path,
                         default=Path('res02-runner-results/runner-phases.txt'))
