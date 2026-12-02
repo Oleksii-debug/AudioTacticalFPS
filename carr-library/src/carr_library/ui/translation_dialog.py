@@ -445,9 +445,13 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             chooser = wx.SingleChoiceDialog(dialog, t('Choose a saved translation with its original binding and budget.'),
                 t('Translation jobs'), [f"{j['title']}; {t(j['status'])}; {j['completed']}/{j['total']}; {j['target']}" for j in rows])
             try:
-                if chooser.ShowModal() != wx.ID_OK or not 0 <= chooser.GetSelection() < len(rows):
+                decision = chooser.ShowModal()
+                if busy or not alive or decision != wx.ID_OK:
                     return
-                result = rows[chooser.GetSelection()]
+                selection = chooser.GetSelection()
+                if not 0 <= selection < len(rows):
+                    return
+                result = rows[selection]
                 if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
                     raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
                 job = service.jobs.load(result['id'])
