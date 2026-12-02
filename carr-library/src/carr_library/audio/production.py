@@ -731,6 +731,17 @@ def _stem_inventory_matches(plan, result, cancelled):
     return True
 
 
+def _fluid_midi_publication_names(plan, cancelled):
+    """FluidSynth produces a deterministic original SMF alongside its PCM."""
+    names = set()
+    for index, scene in enumerate(plan.scenes, 1):
+        check_cancelled(cancelled)
+        cue = getattr(scene, 'music', None)
+        if cue is not None and cue.engine == 'fluidsynth':
+            names.update((f'music-{index:06d}.mid', f'music-{index:06d}.music.json'))
+    return names
+
+
 def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     marker = directory / 'complete.json'
     if not marker.exists():
@@ -765,6 +776,7 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         for index in range(1, len(plan.scenes) + 1):
             check_cancelled(cancelled)
             required.add(f'chapter-{index:06d}.wav')
+        required.update(_fluid_midi_publication_names(plan, cancelled))
         names = set()
         for record in records:
             check_cancelled(cancelled)
@@ -1142,6 +1154,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    # Old FluidSynth completions omitted the generated original MIDI companion.
+    # Keep historical exports and unrelated engine identities intact.
+    if _fluid_midi_publication_names(plan, cancelled):
+        run_settings['fluidsynth_midi_publication_revision'] = 1
     # Old renders may have lost samples through nominally neutral atempo.
     # Only plans actually using such role effects need a new completion key.
     if any(audio.neutral_timing_effect(effect)
@@ -1284,6 +1300,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
                 ready = cache.get(key)
                 if ready is not None:
+                    if companions and {item['name'] for item in ready[1].get('companions', ())} != {
+                            key + suffix for suffix in companions}:
+                        raise ValueError('The cached music companion inventory differs from the requested recipe.')
                     return ready
                 # A generated stage and its independent sealed copy can coexist.
                 cache.reserve(estimate * 2 + 65536)
@@ -1504,8 +1523,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     settings = {'kind': 'music', 'cue': cue_value, 'rate': plan.sample_rate,
                         'frames': scene_frames, 'processor': processor, 'composer': composer_identity,
                         'model': music_identities.get(cue.model_manifest)}
+                    if cue.engine == 'fluidsynth':
+                        # Revisit the old incomplete cache without overwriting its payload.
+                        settings['fluidsynth_midi_publication_revision'] = 1
                     music_key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
-                    companions = ('.mid', '.music.json') if cue.engine == 'procedural' else ('.music.json',)
+                    companions = (('.mid', '.music.json') if cue.engine in ('procedural', 'fluidsynth')
+                                  else ('.music.json',))
 
                     def create_music(path):
                         # Persist the engine's own accepted chunks independently of
@@ -1745,6 +1768,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if frame < end:
                         playback_markers.append({'frame': frame, 'label': marker.label})
                 result['playback_markers'] = playback_markers
+            if not _fluid_midi_publication_names(plan, cancelled).issubset({item['name'] for item in files}):
+                raise RuntimeError('The completed FluidSynth score is missing its original MIDI or provenance.')
             # New receipts must obey the same independent typed-plan and
             # measured master/stem contracts as retained receipts.
             if not _stem_inventory_matches(plan, result, cancelled):
