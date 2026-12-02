@@ -146,12 +146,30 @@ def _vlq(value):
     return bytes(result)
 
 
+def _midi_wire_timing_revision(tempo):
+    """Keep the old clock only when the SMF tempo is exactly representable."""
+    from fractions import Fraction
+    return 1 if Fraction(str(tempo)) * round(60_000_000 / tempo) != 60_000_000 else None
+
+
 def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                 first_bar=0, start_frame=0, direction=None):
     """Write SMF type 0 incrementally; no full-project event list in RAM."""
     ticks = 480
     micros = round(60_000_000 / tempo)
     end_frame = start_frame + frames
+    # SMF playback uses the integer tempo field. Map absolute PCM endpoints
+    # onto that clock, then subtract the rounded origin for each MIDI window.
+    # This avoids accumulated drift and independently rounded chunk offsets.
+    if _midi_wire_timing_revision(tempo) is not None:
+        from fractions import Fraction
+        tick_rate = Fraction(ticks * 1_000_000, micros * sample_rate)
+        origin_tick = round(start_frame * tick_rate)
+        def tick_at(frame):
+            return round(frame * tick_rate) - origin_tick
+    else:
+        def tick_at(frame):
+            return round((frame - start_frame) / sample_rate * tempo / 60 * ticks)
     direction_options = _direction_options(direction)
     bar_count = math.ceil(end_frame / _bar_frame_span(sample_rate, tempo, direction))
     last_tick = 0
@@ -184,8 +202,8 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                 # MIDI treats velocity-zero Note On as Note Off; omit the silent pair.
                 if note.velocity == 0:
                     continue
-                begin = max(0, round((note.start - start_frame) / sample_rate * tempo / 60 * ticks))
-                end = max(begin + 1, round((note.end - start_frame) / sample_rate * tempo / 60 * ticks))
+                begin = max(0, tick_at(note.start))
+                end = max(begin + 1, tick_at(note.end))
                 events.extend(((begin, 1, bytes((0x90 + note.channel, note.pitch, note.velocity))),
                                (end, 0, bytes((0x80 + note.channel, note.pitch, 0)))))
             for tick, _, message in sorted(events):
@@ -193,7 +211,7 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                 last_tick = tick
         if cancelled():
             raise InterruptedError('Music generation cancelled.')
-        end_tick = max(last_tick, round(frames / sample_rate * tempo / 60 * ticks))
+        end_tick = max(last_tick, tick_at(end_frame))
         stream.write(_vlq(end_tick - last_tick) + b'\xff\x2f\x00')
         size = stream.tell() - 22
         if size > 0xffffffff:
@@ -1000,6 +1018,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 'ffmpeg_sha256': binary_digest,
                 'build_sha256': hashlib.sha256(build).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    if engine in ('procedural', 'fluidsynth') and _midi_wire_timing_revision(tempo) is not None:
+        settings['midi_wire_timing_revision'] = 1
     # A legacy CLI checkpoint may contain audio affected by an ambient config.
     # Keep it intact, but never mix it with explicitly isolated new chunks.
     if engine == 'fluidsynth' and model.settings.get('backend', 'cli') == 'cli':
