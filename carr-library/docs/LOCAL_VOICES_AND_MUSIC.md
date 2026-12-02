@@ -203,3 +203,19 @@ Ukrainian/Slovak neural pronunciation and NVDA acceptance remain separate gates.
 - [Pinned AudioCraft MusicGen interface](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/models/musicgen.py)
 - [Pinned AudioCraft local model loading](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/audiocraft/models/loaders.py)
 - [Pinned AudioCraft weight license](https://github.com/facebookresearch/audiocraft/blob/896ec7c47f5e5d1e5aa1e4b260c4405328bf009d/LICENSE_weights)
+
+### Explicit local Piper multi-speaker profiles
+
+For an already reviewed multi-speaker ONNX/config pair, set manifest
+`settings.speaker_ids` to an ordered array of distinct numeric IDs, e.g.
+`[0, 1, 2]`. The existing registry enumerates each selected voice separately,
+using the hash-pinned configuration's speaker names where available, and binds
+the chosen numeric ID to both the local CLI's `--speaker` flag and cache identity.
+The reviewed Ukrainian TTS medium configuration at revision
+`0f820d155f56c1eff931a0089e248431b2194181` maps 0 to lada, 1 to mykyta,
+and 2 to tetiana. Existing manifests without this optional field retain their
+original single-voice identifier and command. Enabling the field changes the
+manifest identity; explicitly reselect the desired voice in saved reading or
+narration settings. Invalid IDs/configuration are rejected, with no silent
+speaker substitution. Actual acoustic separation, model license and installed
+runtime qualification remain separate from this source contract.
