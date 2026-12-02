@@ -1693,16 +1693,16 @@ class AudioStudioDialog:
         try:
             self._capture()
             if is_book_part(self.controller.source_reference):
-                raise ValueError('Review a new book plan to change output for this saved book part.')
+                raise ValueError(_studio_text(self, 'Review a new book plan to change output for this saved book part.'))
         except ValueError as exc:
             self._error(exc)
             return
 
         wx = self.wx
         previous = self.controller.output_settings
-        dialog = wx.Dialog(self.dialog, title='Output format and stems')
+        dialog = wx.Dialog(self.dialog, title=_studio_text(self, 'Output format and stems'))
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(dialog, label='The WAV master is always kept.'), 0, wx.ALL, 8)
+        layout.Add(wx.StaticText(dialog, label=_studio_text(self, 'The WAV master is always kept.')), 0, wx.ALL, 8)
         fields = (
             ('output_format', 'Audio output format', (None, *FORMATS),
              ('From script or project default', *(value.upper() for value in FORMATS))),
@@ -1711,8 +1711,9 @@ class AudioStudioDialog:
         )
         controls = []
         for key, label, values, labels in fields:
+            label = _studio_text(self, label)
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            choice = wx.Choice(dialog, choices=list(labels))
+            choice = wx.Choice(dialog, choices=[_studio_text(self, item) for item in labels])
             choice.SetName(label)
             choice.SetSelection(values.index(previous.get(key)))
             layout.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
@@ -1734,7 +1735,7 @@ class AudioStudioDialog:
             self.controller.configure(output_options=options)
             self.plan_text.ChangeValue('')
             self._changed()
-            self._message('Output settings changed. Preview the plan to review them or press Ctrl+S to save.', focus=True)
+            self._message(_studio_text(self, 'Output settings changed. Preview the plan to review them or press Ctrl+S to save.'), focus=True)
 
     def help(self, event=None):
         from .audio_effects import effect_reference
