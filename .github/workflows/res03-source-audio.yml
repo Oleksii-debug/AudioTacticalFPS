@@ -12,6 +12,9 @@ on:
       - 'carr-library/docs/reference/kx47/studio-fixture/test_delivery_contract.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
+      - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
+      - 'carr-library/tests/audio/test_res03_stem_inventory.py'
+      - 'carr-library/tests/audio/test_res03_stem_geometry.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
       - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'
@@ -30,6 +33,9 @@ on:
       - 'resonance/cloud-handoff'
     paths:
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
+      - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
+      - 'carr-library/tests/audio/test_res03_stem_inventory.py'
+      - 'carr-library/tests/audio/test_res03_stem_geometry.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
       - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'
@@ -159,6 +165,17 @@ jobs:
           import xml.etree.ElementTree as ET
           suites = list(ET.parse('res03-source-results/plan-boundaries.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) >= 200
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites)
+          PY
+      - name: Role effects and stem inventory and measured geometry
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_role_effect_boundaries.py tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py --junitxml=res03-source-results/role-stems.xml 2>&1 | tee res03-source-results/role-stems.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/role-stems.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) >= 35, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites)
           PY
       - name: Two-chapter selective render
