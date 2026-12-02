@@ -271,3 +271,24 @@ def test_success_retains_selection(ui, monkeypatch):
     assert events[1] == ('refresh', {'selection': ('a', 'b', 42)})
     assert panel.status.focuses == 1
     assert panel.status.value.startswith('Метадані книжки збережено.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_metadata_status_has_native_preceding_label(ui, language, monkeypatch):
+    module, wx, _ = ui
+    created = []
+    def factory(kind):
+        def create(*args, **kwargs):
+            control = Control(*args, **kwargs)
+            created.append((kind, control))
+            return control
+        return create
+    monkeypatch.setattr(wx, 'StaticText', factory('label'))
+    monkeypatch.setattr(wx, 'TextCtrl', factory('edit'))
+    d, _ = dialog(ui, language)
+    for target in (*d.fields.values(), d.status):
+        index = created.index(('edit', target))
+        assert index > 0
+        kind, preceding = created[index - 1]
+        assert kind == 'label' and preceding.parent is target.parent
+        assert preceding.label == target.name
