@@ -524,6 +524,12 @@ class ProductionPlan:
             raise ValueError('Selected takes, line languages and dialogue delivery require production project version three.')
         if len({clip.id for scene in self.scenes for clip in scene.clips}) != sum(len(scene.clips) for scene in self.scenes):
             raise ValueError('Clip identities must be unique across the project.')
+        seen_events = set()
+        for scene in self.scenes:
+            for event in scene.events:
+                if event.id in seen_events:
+                    raise ValueError('Event identities must be unique across the project.')
+                seen_events.add(event.id)
         roles = {r.name for r in self.roles}
         if any(e.role not in roles for s in self.scenes for e in s.events if isinstance(e, Line)):
             raise ValueError('Every spoken line needs a declared role.')
