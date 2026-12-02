@@ -39,10 +39,19 @@ def test_equal_metadata_content_change_cannot_publish_a_complete_backup(tmp_path
         return False
 
     destination = tmp_path / 'backup'
-    with pytest.raises(ValueError, match='content changed|backup input changed'):
-        library_backup.create_backup(app, destination, cancelled=interleaved_writer)
-    assert modified and source.read_bytes() == replacement
+    if os.name == 'nt':
+        with pytest.raises(PermissionError) as denied:
+            library_backup.create_backup(app, destination, cancelled=interleaved_writer)
+        assert modified and denied.value.filename == str(source)
+        assert source.read_bytes() == original
+        with source.open('r+b') as stream:
+            assert stream.read() == original
+    else:
+        with pytest.raises(ValueError, match='content changed|backup input changed'):
+            library_backup.create_backup(app, destination, cancelled=interleaved_writer)
+        assert modified and source.read_bytes() == replacement
     assert not destination.exists()
+    assert not list(tmp_path.glob('.carr-library-backup-*'))
 
 
 def test_final_byte_verification_obeys_cancellation_before_publication(tmp_path, monkeypatch):
