@@ -1,0 +1,58 @@
+name: RES10 exact ZIP directory and V5 rejection qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-archive-directory-r24.yml']
+permissions:
+  contents: read
+jobs:
+  archive-and-v5:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src'
+      OMP_THREAD_LIMIT: '1'
+      RES10_MIXED_PER_FORMAT: '8'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f3b3a944d95f201e3848bc4e9f11d82328281dd3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Confirm exact source and provision dependencies only
+        id: deps
+        run: |
+          test "$(git rev-parse HEAD)" = f3b3a944d95f201e3848bc4e9f11d82328281dd3
+          test "$(git hash-object src/carr_library/catalog/office_archive.py)" = 2aa9fd0ac577085cd697bcc734cd5efc3b6e7e51
+          test "$(git hash-object tests/catalog/test_res10_archive_streaming_matrix.py)" = 9b8963eeceef12d571a35c065d704057d9f8435c
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+      - name: Directory matrix and existing archive budgets
+        run: |
+          python -B -m pytest -p no:cacheprovider -ra -q tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_res10_catalog_admission.py -k 'not test_identity_changes and not test_unrepresentable_folder_entry_has_explicit_boundary' --junitxml=res10-archive.xml
+          python -c "import xml.etree.ElementTree as E; r=E.parse('res10-archive.xml'); assert r.findall('.//testcase') and not r.findall('.//skipped')"
+      - name: V5 direct failures, retry, scoped import, receipt integrity
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          python -B -m pytest -p no:cacheprovider -ra -q -s tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_res10_mixed_corpus.py tests/ingest/test_res10_v5_receipts.py tests/ingest/test_res10_extended_preflight_matrix.py --junitxml=res10-v5.xml
+          python -c "import xml.etree.ElementTree as E; r=E.parse('res10-v5.xml'); assert r.findall('.//testcase') and not r.findall('.//skipped')"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-archive-v5-${{ matrix.os }}
+          path: |
+            carr-library/res10-archive.xml
+            carr-library/res10-v5.xml
+          if-no-files-found: warn
