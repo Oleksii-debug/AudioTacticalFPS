@@ -1,0 +1,89 @@
+name: RES-02 required runner diagnostic only
+
+on:
+  push:
+    branches: [resonance/res02-runner-diagnostic-20261202]
+
+permissions:
+  contents: read
+
+jobs:
+  required-runner:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact diagnostic commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Record source identity
+        run: |
+          New-Item -ItemType Directory -Force 'res02-runner-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'res02-runner-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD:carr-library | Set-Content 'res02-runner-results/product-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install locked desktop dependencies and the exact checkout wheel
+        timeout-minutes: 2
+        run: |
+          $environment = Join-Path $env:RUNNER_TEMP 'res02-diagnostic-python'
+          $wheelDirectory = Join-Path $env:RUNNER_TEMP 'res02-diagnostic-wheel'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force $wheelDirectory | Out-Null
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $wheelDirectory .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem -LiteralPath $wheelDirectory -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Expected exactly one wheel built from this checkout.' }
+          $wheel = $wheels[0]
+          & $python -m pip install --no-index --no-deps $wheel.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{ name=$wheel.Name; size=$wheel.Length; sha256=(Get-FileHash -LiteralPath $wheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); source_commit=$env:GITHUB_SHA } | ConvertTo-Json | Set-Content 'res02-runner-results/installed-wheel.json'
+
+      - name: Diagnose one suite then three concurrent copies
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/diagnose_required_runner.py --installed --output res02-runner-results/runner-phases.txt 2>&1 | Tee-Object 'res02-runner-results/runner-output.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve diagnostic text even after failure or step timeout
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res02-runner-diagnostic-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res02-runner-results/*.txt
+            carr-library/res02-runner-results/*.json
+          if-no-files-found: warn
+          retention-days: 7
