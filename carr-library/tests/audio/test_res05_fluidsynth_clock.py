@@ -41,13 +41,13 @@ def test_preroll_keeps_bar_and_output_span(tmp_path, monkeypatch, rate, tempo, b
         assert actual % 64 == 0
         assert actual * 1000 % rate == 0
         assert 0 <= original - actual < 32 * rate
-        phase = Fraction(str(tempo)) * 8 * actual / rate
+        phase = Fraction(480_000_000, round(60_000_000 / tempo)) * actual / rate
         error = abs(phase - round(phase))
         step = 64
         # Independent oracle: every integer millisecond / block aligned origin.
         for other in range(original - original % step, max(-1, original - 32 * rate), -step):
             if other * 1000 % rate == 0:
-                tick = Fraction(str(tempo)) * 8 * other / rate
+                tick = Fraction(480_000_000, round(60_000_000 / tempo)) * other / rate
                 other_error = abs(tick - round(tick))
                 assert (error, -actual) <= (other_error, -other)
     else:
@@ -112,7 +112,7 @@ def test_checkpoint_revision_is_scoped(tmp_path, monkeypatch, engine, backend, r
     assert ('fluidsynth_preroll_revision' in state['settings']) is changed
     if changed:
         fallback = (rate, tempo) in ((44100, 123.51), (24000, 123.456789))
-        expected = 3 if fallback else (2 if rate == 44100 or tempo == 123.51 else 1)
+        expected = 4 if fallback else (2 if rate == 44100 or tempo == 123.51 else 1)
         assert state['settings'].pop('fluidsynth_preroll_revision') == expected
     state['settings_sha256'] = hashlib.sha256(json.dumps(
         state['settings'], sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()

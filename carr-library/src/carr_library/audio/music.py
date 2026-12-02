@@ -652,12 +652,12 @@ def _fluidsynth_preroll_start(score_start, sample_rate, tempo, backend):
         return score_start
     # Preserve both the 64-frame synth block and the integer millisecond
     # player clock. Within the bounded prefix choose the origin closest to a
-    # nominal MIDI tick, preferring less preroll on ties. This is a phase
+    # MIDI tick encoded by the integer microseconds-per-quarter-note field, preferring less preroll on ties. This is a phase
     # approximation, not a guarantee of identical synthesizer state.
     step = math.lcm(64, sample_rate // math.gcd(sample_rate, 1000))
     end = score_start // step
     start = max(0, (score_start - 32 * sample_rate) // step + 1)
-    ratio = Fraction(str(tempo)) * 8 * step / sample_rate
+    ratio = Fraction(480_000_000, round(60_000_000 / tempo)) * step / sample_rate
     n,d=ratio.numerator,ratio.denominator
     def phase(i):
         t = i*n % d
@@ -671,8 +671,8 @@ def _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction, backend)
         return None
     # Preserve the earlier one-second checkpoint contract; extended periods
     # change only previously unaligned multi-chunk library compositions.
-    # Revision 3 covers the bounded approximate-phase fallback.
-    return 3 if period is None else (1 if period == 1 else 2)
+    # Revision 4 uses the encoded MIDI tempo for the bounded fallback.
+    return 4 if period is None else (1 if period == 1 else 2)
 
 
 def _validate_fluidsynth_cli_version(report, expected):
