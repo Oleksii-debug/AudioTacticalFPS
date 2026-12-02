@@ -2,6 +2,12 @@
 from math import ceil
 
 _UK = {
+    "Applying the scene marker edit": "Застосування змін мітки сцени",
+    "Reading current scene markers": "Читання поточних міток сцен",
+    "Preparing selected clip preview": "Підготовка прослуховування вибраного кліпу",
+    "Retaining and checking the clip edit": "Збереження й перевірка змін кліпу",
+    "Reading chapter clip settings": "Читання параметрів кліпів глави",
+    "Verifying and publishing the completed audiobook": "Перевірка й публікація завершеної аудіокнижки",
     "Reading earlier transcription projects": "Читання попередніх проєктів транскрипції",
     "Verifying the saved historical transcript": "Перевірка збереженої історичної транскрипції",
     "Preparing selected historical originals as a new job": "Підготовка вибраних історичних оригіналів як нового завдання",

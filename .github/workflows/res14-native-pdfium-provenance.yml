@@ -90,9 +90,61 @@ jobs:
               json.dumps(corpus, indent=2) + "\n", encoding="utf-8")
           print("Exact public notices retained:", len(rows))
           PY
+      - name: Retain the exact selected native build configuration
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          from io import BytesIO
+          import json
+          from pathlib import Path
+          import tarfile
+          from verify_native_pdfium_notices import ARCHIVE_SHA256, MAX_ARCHIVE, MAX_MEMBERS
+
+          with Path("pdfium-win-x64.tgz").open("rb") as stream:
+              raw = stream.read(MAX_ARCHIVE + 1)
+          if len(raw) > MAX_ARCHIVE or sha256(raw).hexdigest() != ARCHIVE_SHA256:
+              raise ValueError("native archive identity differs")
+          found = None
+          with tarfile.open(fileobj=BytesIO(raw), mode="r:gz") as archive:
+              for index, member in enumerate(archive):
+                  if index >= MAX_MEMBERS:
+                      raise ValueError("too many native archive members")
+                  if member.name.removeprefix("./") != "args.gn":
+                      continue
+                  if found is not None or not member.isfile() or not 0 < member.size <= 16384:
+                      raise ValueError("invalid or duplicate native build configuration")
+                  with archive.extractfile(member) as stream:
+                      found = stream.read(16385)
+                  if len(found) != member.size:
+                      raise ValueError("incomplete native build configuration")
+          if found is None:
+              raise ValueError("missing native build configuration")
+          text = found.decode("utf-8", errors="strict")
+          # The pinned upstream generator emits one assignment per line.
+          # Check only the relevant expected values, never execute GN text.
+          expected = {"target_os": '"win"', "target_cpu": '"x64"',
+                      "pdf_enable_v8": "false", "pdf_enable_xfa": "false",
+                      "is_component_build": "false", "is_debug": "false"}
+          for key, value in expected.items():
+              rows = [line.split("=", 1)[1].strip()
+                      for line in text.splitlines()
+                      if "=" in line and line.split("=", 1)[0].strip() == key]
+              if rows != [value]:
+                  raise ValueError("unexpected build configuration: " + key)
+          report = {"archive_sha256": ARCHIVE_SHA256,
+                    "args_sha256": sha256(found).hexdigest(),
+                    "args_bytes": len(found), "args": text, "checked": expected,
+                    "redistribution_clearance": "NOT_ESTABLISHED"}
+          Path("pdfium-build-args.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: res14-pdfium-public-notices
-          path: carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
+          path: |
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
+            carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-build-args.json
           if-no-files-found: error
           retention-days: 7
