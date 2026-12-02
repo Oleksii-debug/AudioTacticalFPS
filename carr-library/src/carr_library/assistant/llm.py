@@ -7,7 +7,7 @@ import json
 
 from .models import Plan, Scope, text
 from .service import AssistantService
-from ..providers import JobApproval, ProfileStore, ProviderGateway, ProviderProfile, ProviderRequest
+from ..providers import JobApproval, ProfileStore, ProviderError, ProviderGateway, ProviderProfile, ProviderRequest
 
 
 SYSTEM = """Propose a plan for a local research library. Return one JSON object
@@ -90,6 +90,16 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     if (not isinstance(approval, JobApproval) or approval.mode != 'LOCAL_ONLY'
             or not approval.allow_loopback or approval.budget_micros != 0 or approval.max_calls != 1):
         raise PermissionError('Authorize one exact local proposal with no remote spending.')
+
+    def before_transmission():
+        if cancelled():
+            raise ProviderError('Provider operation cancelled before transmission.')
+
+    def before_review():
+        if cancelled():
+            raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
+
+    before_transmission()
     # UI/CLI callers bind the existing saved provider record as well as the
     # exact one-call approval. Low-level explicit-profile callers remain valid.
     if profile_store is not None:
@@ -122,24 +132,33 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
                 raise PermissionError('The selected local model profile changed or was removed. Select it again.')
     else:
         current_profile = lambda: None
-    current_profile()
     request = local_plan_request(instruction)
+    before_transmission()
+    current_profile()
+    before_transmission()
     output = gateway.perform(profile, request, approval=approval,
         operation_id=operation_id, estimated_micros=0, cancelled=cancelled)
+    before_review()
     current_profile()
-    if cancelled():
-        raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
+    before_review()
     try:
         response = json.loads(output, object_pairs_hook=_object, parse_constant=_constant)
+        if type(response) is not dict:
+            raise ValueError
         message = response['choices'][0]['message']
         if message.get('tool_calls') or not isinstance(message['content'], str):
             raise ValueError
         value = message['content']
     except (ValueError, TypeError, KeyError, IndexError, RecursionError):
         raise ValueError('The local service did not return a supported text proposal.') from None
+    # A reported label is not proof of model weights. Some compatible servers omit it.
+    if 'model' in response and response['model'] != profile.model:
+        raise ValueError('The local service reported a different model; select the exact model again.')
+    before_review()
     plan = parse_local_proposal(value, scope)
+    before_review()
     service.validate(plan)
+    before_review()
     current_profile()
-    if cancelled():
-        raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
+    before_review()
     return plan
