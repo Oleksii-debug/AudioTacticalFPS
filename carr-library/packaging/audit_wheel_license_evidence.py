@@ -15,6 +15,8 @@ import os
 import re
 from zipfile import ZipFile
 
+from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
+
 import build_windows_bundle as bundle
 
 MAX_LICENSE_BYTES = 4 * 1024 * 1024
@@ -182,6 +184,31 @@ def _license_members(path, metadata):
     return declared, missing, evidence
 
 
+def _validate_wheel_license_declaration(component, metadata, digest):
+    """Check only explicit selected-wheel declarations, not reviewed legal conclusions."""
+    properties = component.get("properties", [])
+    if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
+        raise ValueError("invalid SBOM component properties")
+    markers = [row for row in properties if row.get("name") == "carr:license-source"]
+    if not markers:
+        return
+    if len(markers) != 1 or markers[0].get("value") != "wheel-metadata:License-Expression":
+        raise ValueError("ambiguous SBOM wheel license source")
+    fields = metadata.get_all("License-Expression", [])
+    if len(fields) != 1:
+        raise ValueError("missing or ambiguous wheel License-Expression")
+    try:
+        expression = canonicalize_license_expression(fields[0])
+    except InvalidLicenseExpression as exc:
+        raise ValueError("invalid wheel License-Expression") from exc
+    if expression != fields[0] or component.get("licenses") != [{"expression": expression}]:
+        raise ValueError("SBOM wheel license expression differs from admitted metadata")
+    digests = {row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"}
+    if digests != {digest}:
+        raise ValueError("SBOM wheel license source is not bound to the exact selected digest")
+
+
 def audit(lock, sbom, wheelhouse, notices=None):
     lock, sbom, wheelhouse = map(Path, (lock, sbom, wheelhouse))
     lock_raw = _bounded_bytes(lock, 1024 * 1024)
@@ -227,6 +254,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
     records = []
     for name, (path, version, metadata) in sorted(selected.items()):
         size, declared, missing, files = license_details[name]
+        _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name])
         old_license = metadata.get("License")
         legacy = None if old_license is None else str(old_license)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
