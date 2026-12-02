@@ -1,0 +1,161 @@
+name: RES-13 exact metadata source and catalog native requalification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-metadata-ci-23efd60.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    if: github.head_ref == 'resonance/res13-metadata-ci-23efd60'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    env:
+      TESTED_SHA: 23efd608ddc9b42f8c3f5be6dfe2b50753c8c6c4
+      BASE_SHA: 6d3616b3dfb8fff28b8a12e569ad4b5745bb5b97
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 23efd608ddc9b42f8c3f5be6dfe2b50753c8c6c4
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and exact checkout
+        run: |
+          New-Item -ItemType Directory -Force res13-metadata-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-metadata-results/source-sha.txt -Encoding utf8
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Reproduce baseline and restore exact candidate
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $files = @('src/carr_library/ui/catalog_metadata_dialog.py')
+          git restore --source=$env:BASE_SHA --worktree -- $files
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          try {
+            python -B -m pytest -q -p no:cacheprovider tests/ui/test_res13_metadata_selection.py --junitxml=res13-metadata-results/baseline.xml 2>&1 | Tee-Object res13-metadata-results/baseline.txt
+            if ($LASTEXITCODE -ne 1) { throw 'Baseline did not reproduce expected failures' }
+            @'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res13-metadata-results/baseline.xml').getroot()
+          suite = root if root.tag == 'testsuite' else root.find('testsuite')
+          assert (int(suite.get('tests')), int(suite.get('failures')), int(suite.get('errors')), int(suite.get('skipped'))) == (40, 28, 0, 0)
+          '@ | python -B -
+            if ($LASTEXITCODE -ne 0) { throw 'Unexpected baseline counts' }
+          } finally {
+            git restore --source=$env:TESTED_SHA --worktree -- $files
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+          }
+          git diff --exit-code -- $files
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate bytes differ' }
+      - name: Strict new regressions and existing catalog and metadata routes
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_metadata_selection.py tests/ui/test_res13_catalog_locale.py tests/ui/probe_catalog_panel.py tests/ui/probe_workspace_shell.py tests/ui/test_res13_metadata_dialog.py tests/ui/test_res13_rename_scope_locale.py tests/ui/test_res13_import_tags_locale.py 2>&1 | Tee-Object res13-metadata-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Real native wx catalog controls and programmed events
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          @'
+          import json, os, platform, runpy, subprocess, sys
+          from pathlib import Path
+          import wx
+          from carr_library.ui import catalog_panel
+          root = Path.cwd()
+          sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert sha == os.environ['TESTED_SHA']
+          assert Path(catalog_panel.__file__).resolve() == root / 'src/carr_library/ui/catalog_panel.py'
+          service = runpy.run_path('tests/ui/test_res13_catalog_locale.py')['Service']()
+          catalog_panel.browse_editions = lambda service, *, collection, after, limit: service.browse(collection, after, limit)
+          catalog_panel.CatalogPanel.PAGE_SIZE = 2
+          checks = []
+          def check(name, value):
+              checks.append({'name': name, 'pass': bool(value)})
+              assert value, name
+          def command(control):
+              assert control.IsEnabled()
+              event = wx.CommandEvent(wx.EVT_BUTTON.typeId, control.GetId())
+              event.SetEventObject(control)
+              control.GetEventHandler().ProcessEvent(event)
+              app.Yield()
+          app = wx.App(False)
+          frame = wx.Frame(None, title='Synthetic catalog qualification', size=(900, 700))
+          frame.ui_language = 'en'
+          notebook = wx.Notebook(frame)
+          p = catalog_panel.CatalogPanel(notebook, 'w', service.transaction, lambda s: s.groups.items())
+          notebook.AddPage(p, 'Books and Collections')
+          sizer = wx.BoxSizer(wx.VERTICAL)
+          sizer.Add(notebook, 1, wx.EXPAND)
+          frame.SetSizer(sizer)
+          frame.Show()
+          frame.Raise()
+          app.Yield()
+          try:
+              check('en.native_list', isinstance(p.books, wx.ListBox))
+              check('en.native_filter', isinstance(p.filter, wx.Choice))
+              check('en.native_status', isinstance(p.status, wx.TextCtrl))
+              check('en.names', (p.filter.GetName(), p.books.GetName(), p.target.GetName(), p.name.GetName(), p.status.GetName()) == ('Browse collection', 'Books and editions', 'Membership destination', 'New collection name', 'Catalog operation status'))
+              check('en.page_buttons', p.next_books.IsEnabled() and not p.previous_books.IsEnabled())
+              check('en.first_row', p.books.GetString(0) == '1. Книга {raw} &; author Åsa; Іван; language uk; edition unknown; volume unknown')
+              p.target.SetSelection(1)
+              p.name.SetValue('Draft {raw} &')
+              command(p.next_books)
+              check('en.next_event', p.book_ids == ['e3'] and p.books.GetSelection() == 0 and p.previous_books.IsEnabled() and not p.next_books.IsEnabled())
+              p.books.SetFocus()
+              app.Yield()
+              check('en.focus', wx.Window.FindFocus() is p.books)
+              before = (p._selection(), p._after, tuple(p._history), service.reads)
+              frame.ui_language = 'uk'
+              p.apply_catalog_language()
+              app.Yield()
+              check('uk.names', (p.filter.GetName(), p.books.GetName(), p.target.GetName(), p.name.GetName(), p.status.GetName()) == ('Перегляд колекції', 'Книжки й видання', 'Колекція призначення', 'Назва нової колекції', 'Стан операції каталогу'))
+              check('uk.action_names', [button.GetName() for button, _ in p._catalog_buttons] == ['Попередні книжки', 'Наступні книжки', 'Створити колекцію', 'Додати вибране видання до колекції', 'Вилучити вибране видання з колекції', 'Архівувати вибрану колекцію', 'Оновити каталог'])
+              check('uk.action_labels', all(button.GetName() == button.GetLabel() for button, _ in p._catalog_buttons))
+              check('uk.identity_and_cursor', (p._selection(), p._after, tuple(p._history), service.reads) == before)
+              check('uk.focus_unchanged', wx.Window.FindFocus() is p.books)
+              check('uk.draft', p.name.GetValue() == 'Draft {raw} &')
+              check('uk.collection_row', p.filter.GetString(1) == 'Колекція: Колекція {raw} & café')
+              check('uk.raw_target', p.target.GetString(1) == 'unknown')
+              check('uk.raw_book', p.books.GetString(0).startswith('1. Untitled; автори unknown;'))
+              check('uk.page_status', p.status.GetValue() == 'Сторінка 2. Показано видань: 1. Остання сторінка.')
+              command(p.previous_books)
+              check('uk.previous_event', p.book_ids == ['e1', 'e2'] and p.books.GetSelection() == 0)
+              check('uk.missing_metadata', p.books.GetString(1).startswith('2. Без назви; автори невідомо;'))
+              check('uk.literal_source', p.books.GetString(0) == '1. Книга {raw} &; автори Åsa; Іван; мова uk; видання unknown; том невідомо')
+              check('uk.focus_after_previous', wx.Window.FindFocus() is p.books)
+              p.status.SetValue('External source {raw} &')
+              frame.ui_language = 'en'
+              p.apply_catalog_language()
+              app.Yield()
+              check('en.external_status', p.status.GetValue() == 'External source {raw} &')
+              check('en.roundtrip_names', p.books.GetName() == 'Books and editions' and p.next_books.GetLabel() == 'Next books')
+              check('en.no_mutation', not service.writes and p.name.GetValue() == 'Draft {raw} &')
+          finally:
+              frame.Destroy()
+              app.Yield()
+              Path('res13-metadata-results/native.json').write_text(json.dumps({'sha': sha, 'python': sys.version, 'platform': platform.platform(), 'wx': wx.version(), 'checks': checks, 'physical_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN', 'UIA_MSAA': 'NOT_RUN'}, ensure_ascii=False, indent=2), encoding='utf-8')
+          print('Native wx checks:', len(checks), 'PASS')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { throw 'Native catalog qualification failed' }
+      - name: Preserve exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-metadata-23efd60
+          path: carr-library/res13-metadata-results/
+          if-no-files-found: warn
