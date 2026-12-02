@@ -10,6 +10,8 @@ import threading
 from ..research.academic_library import AcademicLibrary
 from ..research.export_file import capture_export_destination, write_export, export_completion
 from .export_destination import approve_export_destination
+from .studio_dialog_language import dialog_translator
+from .academic_labels import UK
 
 
 PAGE_SIZE = 200
@@ -256,10 +258,14 @@ def _native_types():
             dialog.Destroy()
 
     class ReferenceEditor(wx.Dialog):
+        def _t(self, message, **values):
+            return dialog_translator(self, UK)(message, **values)
+
         def __init__(self, parent, *, save, books=(), reference=None, initial=None,
                      executor=None, confirm_discard=None):
-            super().__init__(parent, title='Edit academic reference' if reference else 'New academic reference',
+            super().__init__(parent, title=dialog_translator(parent, UK)('Edit academic reference') if reference else dialog_translator(parent, UK)('New academic reference'),
                              size=(780, 740), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            t = self._t
             self._window_alive = True
             self.save, self.executor = save, executor
             self.confirm_discard = confirm_discard
@@ -267,15 +273,15 @@ def _native_types():
             self.controls, self.choice_values = {}, {}
             values = initial_fields(reference, initial)
             layout = wx.BoxSizer(wx.VERTICAL)
-            explanation = wx.StaticText(self, label='Bibliography and personal reading notes are separate from source quotations. '
-                                        'Use Ctrl+Tab to move between Bibliography and Reading and Notes.')
+            explanation = wx.StaticText(self, label=t('Bibliography and personal reading notes are separate from source quotations. '
+                                        'Use Ctrl+Tab to move between Bibliography and Reading and Notes.'))
             explanation.Wrap(720)
             layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
             self.book = wx.Notebook(self)
-            self.book.SetName('Reference editing sections')
+            self.book.SetName(t('Reference editing sections'))
             bibliography = wx.ScrolledWindow(self.book, style=wx.VSCROLL)
             reading = wx.ScrolledWindow(self.book, style=wx.VSCROLL)
-            for page, title in ((bibliography, 'Bibliography'), (reading, 'Reading and Notes')):
+            for page, title in ((bibliography, self._t('Bibliography')), (reading, self._t('Reading and Notes'))):
                 page.SetScrollRate(0, 16)
                 page.SetSizer(wx.BoxSizer(wx.VERTICAL))
                 self.book.AddPage(page, title)
@@ -294,42 +300,42 @@ def _native_types():
             def choice(page, key, caption, options):
                 self.choice_values[key] = [code for code, _ in options]
                 control = label_control(page, page.GetSizer(), caption,
-                    lambda: wx.Choice(page, choices=[title for _, title in options]))
+                    lambda: wx.Choice(page, choices=[self._t(title) if key != 'edition_id' else title for _, title in options]))
                 current = values[key]
                 control.SetSelection(self.choice_values[key].index(current))
                 self.controls[key] = control
 
-            text(bibliography, 'title', 'Title')
-            text(bibliography, 'authors', 'Authors, one per line, in publication order', multiline=True)
-            choice(bibliography, 'item_type', 'Publication type', ITEM_TYPES)
-            for key, caption in (('year', 'Publication year as printed; leave empty if unknown'),
-                                 ('container_title', 'Journal, proceedings or container title'),
-                                 ('publisher', 'Publisher'), ('volume', 'Publication volume'),
-                                 ('issue', 'Publication issue'), ('pages', 'Publication page range'),
-                                 ('doi', 'DOI'), ('isbn', 'ISBN'), ('url', 'Web address')):
+            text(bibliography, 'title', self._t('Title'))
+            text(bibliography, 'authors', self._t('Authors, one per line, in publication order'), multiline=True)
+            choice(bibliography, 'item_type', self._t('Publication type'), ITEM_TYPES)
+            for key, caption in (('year', self._t('Publication year as printed; leave empty if unknown')),
+                                 ('container_title', self._t('Journal, proceedings or container title')),
+                                 ('publisher', self._t('Publisher')), ('volume', self._t('Publication volume')),
+                                 ('issue', self._t('Publication issue')), ('pages', self._t('Publication page range')),
+                                 ('doi', 'DOI'), ('isbn', 'ISBN'), ('url', self._t('Web address'))):
                 text(bibliography, key, caption)
-            linked = [(None, 'No linked local book')]
+            linked = [(None, self._t('No linked local book'))]
             for row, label in zip(books, book_link_labels(books)):
                 linked.append((row.edition_id, label))
             if values['edition_id'] is not None and values['edition_id'] not in {key for key, _ in linked}:
-                linked.append((values['edition_id'], 'Keep existing local book link'))
-            choice(bibliography, 'edition_id', 'Linked imported book; optional', linked)
-            text(bibliography, 'abstract', 'Publication abstract', multiline=True)
-            choice(reading, 'reading_status', 'Reading status', READING_STATUSES)
-            choice(reading, 'priority', 'Reading priority', PRIORITIES)
-            choice(reading, 'rating', 'Personal rating', tuple((i, 'Not rated' if i == 0 else f'{i} of 5') for i in range(6)))
-            text(reading, 'progress', 'Reading progress, from 0 to 100 percent')
-            text(reading, 'tags', 'Reference tags, one per line', multiline=True)
-            text(reading, 'notes', 'Personal research notes; excluded from exports unless selected', multiline=True)
+                linked.append((values['edition_id'], self._t('Keep existing local book link')))
+            choice(bibliography, 'edition_id', self._t('Linked imported book; optional'), linked)
+            text(bibliography, 'abstract', self._t('Publication abstract'), multiline=True)
+            choice(reading, 'reading_status', self._t('Reading status'), READING_STATUSES)
+            choice(reading, 'priority', self._t('Reading priority'), PRIORITIES)
+            choice(reading, 'rating', self._t('Personal rating'), tuple((i, self._t('Not rated') if i == 0 else self._t('{rating} of 5', rating=i)) for i in range(6)))
+            text(reading, 'progress', self._t('Reading progress, from 0 to 100 percent'))
+            text(reading, 'tags', self._t('Reference tags, one per line'), multiline=True)
+            text(reading, 'notes', self._t('Personal research notes; excluded from exports unless selected'), multiline=True)
             layout.Add(self.book, 1, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.StaticText(self, label='Reference save status'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(self, label=t('Reference save status')), 0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.status.SetName('Reference save status')
+            self.status.SetName(t('Reference save status'))
             self.status.SetMinSize((-1, 56))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.save_button = wx.Button(self, wx.ID_SAVE, '&Save reference')
-            self.cancel_button = wx.Button(self, wx.ID_CANCEL, '&Cancel')
+            self.save_button = wx.Button(self, wx.ID_SAVE, self._t('&Save reference'))
+            self.cancel_button = wx.Button(self, wx.ID_CANCEL, self._t('&Cancel'))
             self.save_button.SetDefault()
             self.save_button.Bind(wx.EVT_BUTTON, self.on_save)
             self.cancel_button.Bind(wx.EVT_BUTTON, self.on_cancel)
@@ -375,7 +381,7 @@ def _native_types():
                 return
             self._enabled(True)
             if error is not None:
-                report(self.status, f'Reference not saved: {error}\nYour edits remain in this form.')
+                report(self.status, self._t('Reference not saved: {error}\nYour edits remain in this form.', error=error))
                 return
             if self.IsModal():
                 self.EndModal(wx.ID_OK)
@@ -393,7 +399,7 @@ def _native_types():
                 return
             self.pending = True
             self._enabled(False)
-            report(self.status, 'Saving reference. Please wait.')
+            report(self.status, self._t('Saving reference. Please wait.'))
             if self.executor is None:
                 try:
                     result = self.save(values)
@@ -419,7 +425,7 @@ def _native_types():
 
         def _can_discard(self):
             if self.pending:
-                report(self.status, 'The reference is being saved. Wait for the result before closing.')
+                report(self.status, self._t('The reference is being saved. Wait for the result before closing.'))
                 return False
             try:
                 dirty = self.raw_values() != self._initial
@@ -428,10 +434,10 @@ def _native_types():
             if not dirty:
                 return True
             answer = (self.confirm_discard() if self.confirm_discard is not None else
-                      wx.MessageBox('Discard the unsaved changes in this reference?', 'Unsaved reference',
+                      wx.MessageBox(self._t('Discard the unsaved changes in this reference?'), self._t('Unsaved reference'),
                                     wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) == wx.YES)
             if not answer:
-                report(self.status, 'Changes retained. Continue editing or save this reference.')
+                report(self.status, self._t('Changes retained. Continue editing or save this reference.'))
             return bool(answer)
 
         def on_cancel(self, event=None):
@@ -457,55 +463,59 @@ def _native_types():
                 event.Skip()
 
     class ImportPreviewDialog(wx.Dialog):
+        def _t(self, message, **values):
+            return dialog_translator(self, UK)(message, **values)
+
         def __init__(self, parent, controller, preview):
-            super().__init__(parent, title='Review bibliographic import', size=(820, 700),
+            super().__init__(parent, title=dialog_translator(parent, UK)('Review bibliographic import'), size=(820, 700),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            t = self._t
             self.controller, self.preview = controller, preview
             self.result = None
             layout = wx.BoxSizer(wx.VERTICAL)
-            text = wx.StaticText(self, label='Select the references to save. Space toggles a selected entry. '
-                                 'Nothing is imported until you choose Import selected. Original documents are not downloaded.')
+            text = wx.StaticText(self, label=t('Select the references to save. Space toggles a selected entry. '
+                                 'Nothing is imported until you choose Import selected. Original documents are not downloaded.'))
             text.Wrap(760)
             layout.Add(text, 0, wx.EXPAND | wx.ALL, 8)
             labels = []
             for number, entry in enumerate(preview.entries, 1):
-                duplicate = ' — possible duplicate' if entry.duplicate_ids or entry.duplicate_indices else ''
-                warning = ' — review warning' if entry.warnings else ''
-                labels.append(f'{number}. {entry.title} — {"; ".join(entry.authors) or "Unknown author"}{duplicate}{warning}')
-            layout.Add(wx.StaticText(self, label='References to import; Space selects or clears an entry'), 0, wx.LEFT | wx.RIGHT, 8)
+                duplicate = self._t(' — possible duplicate') if entry.duplicate_ids or entry.duplicate_indices else ''
+                warning = self._t(' — review warning') if entry.warnings else ''
+                labels.append(f'{number}. {entry.title} — {"; ".join(entry.authors) or self._t("Unknown author")}{duplicate}{warning}')
+            layout.Add(wx.StaticText(self, label=t('References to import; Space selects or clears an entry')), 0, wx.LEFT | wx.RIGHT, 8)
             self.entries = wx.CheckListBox(self, choices=labels)
-            self.entries.SetName('References to import; Space selects or clears an entry')
+            self.entries.SetName(t('References to import; Space selects or clears an entry'))
             self.entries.Bind(wx.EVT_LISTBOX, self.on_selected)
             layout.Add(self.entries, 1, wx.EXPAND | wx.ALL, 8)
             selection_buttons = wx.BoxSizer(wx.HORIZONTAL)
-            for caption, checked in (('Select &all', True), ('&Clear all', False)):
+            for caption, checked in ((self._t('Select &all'), True), (self._t('&Clear all'), False)):
                 button = wx.Button(self, label=caption)
                 button.Bind(wx.EVT_BUTTON, lambda event, value=checked: self.select_all(value))
                 selection_buttons.Add(button, 0, wx.ALL, 4)
             layout.Add(selection_buttons, 0, wx.ALL, 4)
-            layout.Add(wx.StaticText(self, label='Import preview details and warnings'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(self, label=t('Import preview details and warnings')), 0, wx.LEFT | wx.RIGHT, 8)
             self.details = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.details.SetName('Import preview details and warnings')
+            self.details.SetName(t('Import preview details and warnings'))
             self.details.SetMinSize((-1, 180))
             layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 8)
-            self.skip_duplicates = wx.CheckBox(self, label='Skip possible duplicates, including matching titles, authors and year')
+            self.skip_duplicates = wx.CheckBox(self, label=self._t('Skip possible duplicates, including matching titles, authors and year'))
             self.skip_duplicates.SetValue(False)
             layout.Add(self.skip_duplicates, 0, wx.ALL, 8)
-            layout.Add(wx.StaticText(self, label='Bibliography import status'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(self, label=t('Bibliography import status')), 0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.status.SetName('Bibliography import status')
+            self.status.SetName(t('Bibliography import status'))
             self.status.SetMinSize((-1, 56))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.import_button = wx.Button(self, label='&Import selected')
+            self.import_button = wx.Button(self, label=self._t('&Import selected'))
             self.import_button.Bind(wx.EVT_BUTTON, self.on_import)
             buttons.Add(self.import_button, 0, wx.ALL, 8)
-            buttons.Add(wx.Button(self, wx.ID_CANCEL, '&Cancel'), 0, wx.ALL, 8)
+            buttons.Add(wx.Button(self, wx.ID_CANCEL, self._t('&Cancel')), 0, wx.ALL, 8)
             layout.Add(buttons, 0, wx.ALIGN_RIGHT)
             self.SetSizer(layout)
             self.SetMinSize((640, 520))
             self.SetEscapeId(wx.ID_CANCEL)
-            report(self.status, '\n'.join(preview.warnings) or f'{len(preview.entries)} references available. Select entries to import.', focus=False)
+            report(self.status, '\n'.join(preview.warnings) or self._t('{count} references available. Select entries to import.', count=len(preview.entries)), focus=False)
             if preview.entries:
                 self.entries.SetSelection(0)
                 self.on_selected()
@@ -520,7 +530,7 @@ def _native_types():
             try:
                 entry = selected_row(self.preview.entries, self.entries.GetSelection())
             except ValueError:
-                self.details.SetValue('Choose an entry to read its metadata and warnings.')
+                self.details.SetValue(self._t('Choose an entry to read its metadata and warnings.'))
                 return
             lines = []
             for key, value in entry.fields.items():
@@ -538,13 +548,13 @@ def _native_types():
         def on_import(self, event=None):
             indices = tuple(index for index in range(len(self.preview.entries)) if self.entries.IsChecked(index))
             if not indices:
-                report(self.status, 'Select at least one reference. Space selects the current entry.')
+                report(self.status, self._t('Select at least one reference. Space selects the current entry.'))
                 return
             try:
                 self.result = self.controller.import_selected(self.preview, indices,
                     skip_duplicates=self.skip_duplicates.GetValue())
             except Exception as exc:
-                report(self.status, f'Import not completed: {exc}\nYour selection is retained. No partial import is saved.')
+                report(self.status, self._t('Import not completed: {error}\nYour selection is retained. No partial import is saved.', error=exc))
                 return
             if self.IsModal():
                 self.EndModal(wx.ID_OK)
@@ -559,9 +569,13 @@ def create_academic_dialog(parent, controller, *, executor=None):
     wx, ReferenceEditor, ImportPreviewDialog, readable, report, label_control = _native_types()
 
     class AcademicDialog(wx.Dialog):
+        def _t(self, message, **values):
+            return dialog_translator(self, UK)(message, **values)
+
         def __init__(self):
-            super().__init__(parent, title='Academic library', size=(960, 820),
+            super().__init__(parent, title=dialog_translator(parent, UK)('Academic library'), size=(960, 820),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            t = self._t
             self._window_alive = True
             self.controller, self.executor = controller, executor
             self.rows, self.offset, self.has_more = (), 0, False
@@ -577,74 +591,74 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 filter_grid.Add(control, 1, wx.EXPAND)
                 return control
 
-            self.query = filter_control('Search references',
+            self.query = filter_control(self._t('Search references'),
                 lambda: wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
-            self.reading_status = filter_control('Reading status filter',
-                lambda: wx.Choice(self, choices=['All reading statuses'] + [label for _, label in READING_STATUSES]))
+            self.reading_status = filter_control(self._t('Reading status filter'),
+                lambda: wx.Choice(self, choices=[self._t('All reading statuses')] + [self._t(label) for _, label in READING_STATUSES]))
             self.reading_status.SetSelection(0)
-            self.tag = filter_control('Reference tag filter; exact tag',
+            self.tag = filter_control(self._t('Reference tag filter; exact tag'),
                 lambda: wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
-            self.sort = filter_control('Sort references',
-                lambda: wx.Choice(self, choices=[label for _, label in SORTS]))
+            self.sort = filter_control(self._t('Sort references'),
+                lambda: wx.Choice(self, choices=[self._t(label) for _, label in SORTS]))
             self.sort.SetSelection(0)
             layout.Add(filter_grid, 0, wx.EXPAND | wx.ALL, 8)
             filter_buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.include_archived = wx.CheckBox(self, label='Include archived references')
+            self.include_archived = wx.CheckBox(self, label=self._t('Include archived references'))
             self.include_archived.SetValue(False)
             filter_buttons.Add(self.include_archived, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 4)
-            apply_button = wx.Button(self, label='&Apply filters')
+            apply_button = wx.Button(self, label=self._t('&Apply filters'))
             apply_button.Bind(wx.EVT_BUTTON, self.on_filter)
             self.query.Bind(wx.EVT_TEXT_ENTER, self.on_filter)
             self.tag.Bind(wx.EVT_TEXT_ENTER, self.on_filter)
             filter_buttons.Add(apply_button, 0, wx.ALL, 4)
-            clear_button = wx.Button(self, label='Clear &filters')
+            clear_button = wx.Button(self, label=self._t('Clear &filters'))
             clear_button.Bind(wx.EVT_BUTTON, self.on_clear_filters)
             filter_buttons.Add(clear_button, 0, wx.ALL, 4)
             layout.Add(filter_buttons, 0, wx.LEFT | wx.RIGHT, 4)
-            layout.Add(wx.StaticText(self, label='Academic references'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(self, label=t('Academic references')), 0, wx.LEFT | wx.RIGHT, 8)
             self.references = wx.ListBox(self)
-            self.references.SetName('Academic references')
+            self.references.SetName(t('Academic references'))
             self.references.SetMinSize((-1, 160))
             self.references.Bind(wx.EVT_LISTBOX, self.on_selected)
             self.references.Bind(wx.EVT_LISTBOX_DCLICK, self.on_edit)
             layout.Add(self.references, 1, wx.EXPAND | wx.ALL, 8)
             page_buttons = wx.BoxSizer(wx.HORIZONTAL)
-            self.previous = wx.Button(self, label='&Previous page')
-            self.next = wx.Button(self, label='&Next page')
+            self.previous = wx.Button(self, label=self._t('&Previous page'))
+            self.next = wx.Button(self, label=self._t('&Next page'))
             self.previous.Bind(wx.EVT_BUTTON, self.on_previous)
             self.next.Bind(wx.EVT_BUTTON, self.on_next)
             page_buttons.Add(self.previous, 0, wx.ALL, 4)
             page_buttons.Add(self.next, 0, wx.ALL, 4)
             layout.Add(page_buttons, 0, wx.LEFT | wx.RIGHT, 4)
-            layout.Add(wx.StaticText(self, label='Selected reference details'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(self, label=t('Selected reference details')), 0, wx.LEFT | wx.RIGHT, 8)
             self.details = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.details.SetName('Selected reference details')
+            self.details.SetName(t('Selected reference details'))
             self.details.SetMinSize((-1, 150))
             layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 8)
             buttons = wx.GridSizer(rows=0, cols=3, vgap=4, hgap=4)
             self.actions = {}
             for name, caption, handler in (
-                ('add', 'New &reference', self.on_add), ('edit', '&Edit reference', self.on_edit),
-                ('archive', 'Archi&ve reference', self.on_archive),
-                ('import', '&Import bibliography', self.on_import),
-                ('export', 'E&xport bibliography', self.on_export),
-                ('copy', '&Copy bibliography', self.on_copy),
-                ('duplicates', 'Find &duplicates', self.on_duplicates),
-                ('statistics', 'Reading &overview', self.on_statistics),
-                ('document', 'Open linked &document', self.on_document),
-                ('styles', 'Citation &styles', self.on_styles),
+                ('add', self._t('New &reference'), self.on_add), ('edit', self._t('&Edit reference'), self.on_edit),
+                ('archive', self._t('Archi&ve reference'), self.on_archive),
+                ('import', self._t('&Import bibliography'), self.on_import),
+                ('export', self._t('E&xport bibliography'), self.on_export),
+                ('copy', self._t('&Copy bibliography'), self.on_copy),
+                ('duplicates', self._t('Find &duplicates'), self.on_duplicates),
+                ('statistics', self._t('Reading &overview'), self.on_statistics),
+                ('document', self._t('Open linked &document'), self.on_document),
+                ('styles', self._t('Citation &styles'), self.on_styles),
             ):
                 button = wx.Button(self, label=caption)
                 button.Bind(wx.EVT_BUTTON, handler)
                 self.actions[name] = button
                 buttons.Add(button, 0, wx.EXPAND)
             layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.StaticText(self, label='Academic library status'), 0, wx.LEFT | wx.RIGHT, 8)
+            layout.Add(wx.StaticText(self, label=t('Academic library status')), 0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            self.status.SetName('Academic library status')
+            self.status.SetName(t('Academic library status'))
             self.status.SetMinSize((-1, 56))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-            self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
+            self.close_button = wx.Button(self, wx.ID_CANCEL, self._t('&Close'))
             self.close_button.Bind(wx.EVT_BUTTON, self.on_cancel)
             layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
             self.job_controls = (self.query, self.reading_status, self.tag, self.sort,
@@ -667,7 +681,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
         def filters(self):
             status_index = self.reading_status.GetSelection()
             if not 0 <= status_index <= len(READING_STATUSES):
-                raise ValueError('Choose a reading status filter.')
+                raise ValueError(self._t('Choose a reading status filter.'))
             sort_index = self.sort.GetSelection()
             sort = selected_row(SORTS, sort_index)[0]
             return dict(query=self.query.GetValue(),
@@ -687,7 +701,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 self.actions[name].Enable(row is not None)
             if row is not None:
                 self.actions['edit'].Enable(not row.archived)
-            self.actions['archive'].SetLabel('&Restore reference' if row and row.archived else 'Archi&ve reference')
+            self.actions['archive'].SetLabel(self._t('&Restore reference') if row and row.archived else self._t('Archi&ve reference'))
             self.previous.Enable(self.offset > 0)
             self.next.Enable(self.has_more)
 
@@ -695,14 +709,14 @@ def create_academic_dialog(parent, controller, *, executor=None):
             if not self._window_alive:
                 return
             if self.pending:
-                report(self.status, 'An academic library operation is running. Use Cancel operation to stop it.')
+                report(self.status, self._t('An academic library operation is running. Use Cancel operation to stop it.'))
                 return
             self.pending = True
             self.cancel_event.clear()
             for control in self.job_controls:
                 control.Disable()
-            self.close_button.SetLabel('&Cancel operation')
-            report(self.status, title + '. Please wait.')
+            self.close_button.SetLabel(self._t('&Cancel operation'))
+            report(self.status, self._t('{title}. Please wait.', title=title))
 
             def complete(result=None, error=None):
                 self.pending = False
@@ -710,17 +724,17 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     return
                 for control in self.job_controls:
                     control.Enable()
-                self.close_button.SetLabel('&Close')
+                self.close_button.SetLabel(self._t('&Close'))
                 self._buttons()
                 if error is not None:
-                    report(self.status, f'{title} not completed: {error}')
+                    report(self.status, self._t('{title} not completed: {error}', title=title, error=error))
                     return
                 try:
                     if self.cancel_event.is_set():
-                        raise TimeoutError('Operation cancelled.')
+                        raise TimeoutError(self._t('Operation cancelled.'))
                     done(result)
                 except Exception as exc:
-                    report(self.status, f'{title} not completed: {exc}')
+                    report(self.status, self._t('{title} not completed: {error}', title=title, error=exc))
 
             if self.executor is None:
                 try:
@@ -750,7 +764,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 return
             if self.pending:
                 self.cancel_event.set()
-                report(self.status, 'Cancellation requested. Wait for the current operation to stop.')
+                report(self.status, self._t('Cancellation requested. Wait for the current operation to stop.'))
             elif self.IsModal():
                 self.EndModal(wx.ID_CANCEL)
             else:
@@ -784,17 +798,17 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     self.references.SetSelection(ids.index(selected_id) if selected_id in ids else 0)
                 self.on_selected()
                 count = len(self.rows)
-                text = (f'Showing references {self.offset + 1} to {self.offset + count}.' if count else
-                        'No references match these filters. Add a reference, import a bibliography, or change the filters.')
+                text = (self._t('Showing references {first} to {last}.', first=self.offset + 1, last=self.offset + count) if count else
+                        self._t('No references match these filters. Add a reference, import a bibliography, or change the filters.'))
                 if self.has_more:
-                    text += ' More results are available with Next page.'
+                    text += self._t(' More results are available with Next page.')
                 report(self.status, text, focus=False)
             except Exception as exc:
                 self.rows, self.has_more = (), False
                 self.references.Clear()
                 self.details.Clear()
                 self._buttons()
-                report(self.status, f'Academic library unavailable: {exc}')
+                report(self.status, self._t('Academic library unavailable: {error}', error=exc))
 
         def on_filter(self, event=None):
             self.offset = 0
@@ -827,7 +841,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             try:
                 text = reference_details(self.selected())
             except ValueError:
-                text = 'Select a reference to read its bibliography and personal reading notes.'
+                text = self._t('Select a reference to read its bibliography and personal reading notes.')
             report(self.details, text, focus=False)
             self._buttons()
 
@@ -838,7 +852,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             try:
                 if dialog.ShowModal() == wx.ID_OK:
                     self.refresh(selected_id=dialog.saved.id)
-                    report(self.status, 'Reference saved. The current filters are retained.')
+                    report(self.status, self._t('Reference saved. The current filters are retained.'))
                 else:
                     self.references.SetFocus()
             finally:
@@ -854,7 +868,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             try:
                 row = self.selected()
                 if row.archived:
-                    raise ValueError('Restore this archived reference before editing it.')
+                    raise ValueError(self._t('Restore this archived reference before editing it.'))
                 self._edit(row)
             except Exception as exc:
                 report(self.status, f'Reference could not be edited: {exc}')
@@ -871,23 +885,23 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     return
                 saved = self.controller.archive(row, archived=not row.archived)
                 self.refresh(selected_id=saved.id)
-                report(self.status, 'Reference restored.' if row.archived else
-                       'Reference archived. Select Include archived references and Apply filters to restore it.')
+                report(self.status, self._t('Reference restored.') if row.archived else
+                       self._t('Reference archived. Select Include archived references and Apply filters to restore it.'))
             except Exception as exc:
                 report(self.status, f'Reference state not changed: {exc}')
 
         def on_statistics(self, event=None):
             try:
-                readable(self, 'Academic reading overview', statistics_text(self.controller.statistics()))
+                readable(self, self._t('Academic reading overview'), statistics_text(self.controller.statistics()))
                 self.references.SetFocus()
             except Exception as exc:
                 report(self.status, f'Reading overview unavailable: {exc}')
 
         def on_duplicates(self, event=None):
             def done(text):
-                readable(self, 'Possible duplicate references', text)
+                readable(self, self._t('Possible duplicate references'), text)
                 self.references.SetFocus()
-            self._run('Finding duplicate references', self.controller.duplicate_report, done)
+            self._run(self._t('Finding duplicate references'), self.controller.duplicate_report, done)
 
         def on_document(self, event=None):
             try:
@@ -901,9 +915,9 @@ def create_academic_dialog(parent, controller, *, executor=None):
                         raise ValueError('The selected reference changed. Refresh it and try again.')
                     launch_source_file(self.controller.library, source, wx.LaunchDefaultApplication,
                                        cancelled=self.cancel_event.is_set)
-                    report(self.status, 'Opened a viewing copy of the linked document. The retained original is unchanged.')
+                    report(self.status, self._t('Opened a viewing copy of the linked document. The retained original is unchanged.'))
 
-                self._run('Opening linked document',
+                self._run(self._t('Opening linked document'),
                     lambda: self.controller.prepare_document(reference, cancelled=self.cancel_event.is_set), ready)
             except Exception as exc:
                 report(self.status, f'Linked document not opened: {exc}')
@@ -913,18 +927,18 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 row = self.selected()
                 content = self.controller.export(identity=row.id, format='text', include_notes=False)
                 if not wx.TheClipboard.Open():
-                    raise ValueError('The clipboard is busy. Try again.')
+                    raise ValueError(self._t('The clipboard is busy. Try again.'))
                 try:
                     if not wx.TheClipboard.SetData(wx.TextDataObject(content)):
-                        raise ValueError('The bibliography could not be copied.')
+                        raise ValueError(self._t('The bibliography could not be copied.'))
                 finally:
                     wx.TheClipboard.Close()
-                report(self.status, 'Bibliography copied. Personal notes were not included.')
+                report(self.status, self._t('Bibliography copied. Personal notes were not included.'))
             except Exception as exc:
                 report(self.status, f'Bibliography not copied: {exc}')
 
         def on_import(self, event=None):
-            chooser = wx.FileDialog(self, 'Choose a RIS, BibTeX or CSL JSON bibliography',
+            chooser = wx.FileDialog(self, self._t('Choose a RIS, BibTeX or CSL JSON bibliography'),
                                    wildcard='Bibliography (*.ris;*.bib;*.json)|*.ris;*.bib;*.json|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSL JSON (*.json)|*.json',
                                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
             try:
@@ -936,7 +950,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             try:
                 format = {'.ris': 'ris', '.bib': 'bibtex', '.json': 'csl-json'}.get(path.suffix.lower())
                 if format is None:
-                    raise ValueError('Choose a .ris, .bib or .json bibliography file.')
+                    raise ValueError(self._t('Choose a .ris, .bib or .json bibliography file.'))
                 from ..research.bibliography_file import read_bibliography_file
                 data = read_bibliography_file(path)
                 preview = self.controller.preview(data, format)
@@ -973,16 +987,16 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     dialog.Destroy()
 
         def _export_options(self):
-            dialog = wx.Dialog(self, title='Export bibliography', size=(560, 320))
+            dialog = wx.Dialog(self, title=self._t('Export bibliography'), size=(560, 320))
             try:
                 layout = wx.BoxSizer(wx.VERTICAL)
-                format_choice = label_control(dialog, layout, 'Export format',
-                    lambda: wx.Choice(dialog, choices=[label for _, label, _ in FORMATS]))
+                format_choice = label_control(dialog, layout, self._t('Export format'),
+                    lambda: wx.Choice(dialog, choices=[self._t(label) for _, label, _ in FORMATS]))
                 format_choice.SetSelection(0)
-                scope = label_control(dialog, layout, 'Export scope; independent of the current list filters',
-                    lambda: wx.Choice(dialog, choices=['All active references in this library', 'Selected reference only']))
+                scope = label_control(dialog, layout, self._t('Export scope; independent of the current list filters'),
+                    lambda: wx.Choice(dialog, choices=[self._t('All active references in this library'), self._t('Selected reference only')]))
                 scope.SetSelection(0)
-                notes = wx.CheckBox(dialog, label='Include personal research notes')
+                notes = wx.CheckBox(dialog, label=self._t('Include personal research notes'))
                 notes.SetValue(False)
                 layout.Add(notes, 0, wx.ALL, 8)
                 layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
@@ -994,7 +1008,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 format = selected_row(FORMATS, format_choice.GetSelection())
                 index = scope.GetSelection()
                 if index not in (0, 1):
-                    raise ValueError('Choose the export scope.')
+                    raise ValueError(self._t('Choose the export scope.'))
                 identity = self.selected().id if index == 1 else None
                 return format, identity, notes.GetValue()
             finally:
@@ -1004,7 +1018,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             content, receipt = self.controller.export_result(path, identity=identity, format=format,
                 include_notes=include_notes, approval=approval)
             message = (f'Bibliography exported to {path}. '
-                       + ('Personal notes were included.' if include_notes else 'Personal notes were not included.'))
+                       + (self._t('Personal notes were included.') if include_notes else self._t('Personal notes were not included.')))
             report(self.status, export_completion(message, receipt))
             return content
 
@@ -1014,7 +1028,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 if options is None:
                     return
                 (format, label, extension), identity, include_notes = options
-                dialog = wx.FileDialog(self, 'Save academic bibliography',
+                dialog = wx.FileDialog(self, self._t('Save academic bibliography'),
                                        defaultFile='academic-bibliography.' + extension,
                                        wildcard=f'{label} (*.{extension})|*.{extension}',
                                        style=wx.FD_SAVE)
