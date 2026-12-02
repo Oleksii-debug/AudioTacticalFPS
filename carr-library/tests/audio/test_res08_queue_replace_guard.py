@@ -1,0 +1,208 @@
+"""Exercise the durable queue replacement at the actual shared publisher boundary."""
+from dataclasses import replace
+from hashlib import sha256
+from threading import Event
+import wave
+
+import pytest
+from carr_library.audio import playlist as p, jobs
+
+PROJECT = 'a' * 32
+
+
+@pytest.fixture
+def queue(tmp_path, monkeypatch):
+    audio = tmp_path / 'Аудіо'
+    assets = audio / 'assets'
+    assets.mkdir(parents=True)
+    source = assets / 'test.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 100, 'NONE', 'PCM'))
+        stream.writeframes(b'\x11\x00' * 100)
+    original = source.read_bytes()
+    digest = sha256(original).hexdigest()
+    asset = assets / (digest + '.wav')
+    source.rename(asset)
+    item = p.QueueItem(asset.name, 'Розділ', digest, len(original), 100, 8000, 1)
+    store = object.__new__(p.PlaylistStore)
+    store.project_id, store.audio = PROJECT, audio
+    store.path = audio / p.NAME
+    # The managed writer/root lease is outside this focused _write test.
+    monkeypatch.setattr(store, '_bound', lambda: None)
+    old = p.QueueState(PROJECT, (item,), 0, 10, 'driver_reported')
+    empty = p.QueueReview(store, p.QueueState(PROJECT), None, ())
+    saved = store._write(empty, old, lambda: False)
+    next_state = replace(old, frame=20)
+    return store, saved, next_state, asset, original
+
+
+def assert_previous(store, saved):
+    value, digest = p._read(store.path)
+    assert digest == saved.digest
+    assert p.parse_queue(value, PROJECT) == saved.state
+    assert not list(store.audio.glob('.queue-*'))
+
+
+@pytest.mark.parametrize('phase', ['entry', 'target_identity', 'final_target_identity'])
+def test_stop_during_shared_replacement_admission(queue, monkeypatch, phase):
+    store, saved, state, asset, original = queue
+    stop = Event()
+    real_replace = p.replace_json_file
+    real_target = jobs._json_target_identity
+    inside, count = False, 0
+
+    def target_identity(path):
+        nonlocal count
+        result = real_target(path)
+        if inside and path == store.path:
+            count += 1
+            if (phase == 'target_identity' and count == 1 or
+                    phase == 'final_target_identity' and count == 2):
+                stop.set()
+        return result
+
+    def publisher(source, destination, **kwargs):
+        nonlocal inside
+        inside = True
+        if phase == 'entry':
+            stop.set()
+        return real_replace(source, destination, **kwargs)
+
+    monkeypatch.setattr(jobs, '_json_target_identity', target_identity)
+    monkeypatch.setattr(p, 'replace_json_file', publisher)
+    with pytest.raises(jobs.RenderCancelled):
+        store._write(saved, state, stop.is_set)
+    assert stop.is_set()
+    assert_previous(store, saved)
+    assert asset.read_bytes() == original
+
+
+@pytest.mark.parametrize('phase', ['entry', 'target_identity', 'final_target_identity'])
+def test_changed_retained_asset_during_shared_replacement_admission(queue, monkeypatch, phase):
+    store, saved, state, asset, original = queue
+    real_replace = p.replace_json_file
+    real_target = jobs._json_target_identity
+    inside, count, changed = False, 0, False
+
+    def rewrite():
+        nonlocal changed
+        if not changed:
+            # Keep WAV geometry and size, but change the original PCM receipt.
+            asset.write_bytes(original[:-2] + b'\x22\x00')
+            changed = True
+
+    def target_identity(path):
+        nonlocal count
+        result = real_target(path)
+        if inside and path == store.path:
+            count += 1
+            if (phase == 'target_identity' and count == 1 or
+                    phase == 'final_target_identity' and count == 2):
+                rewrite()
+        return result
+
+    def publisher(source, destination, **kwargs):
+        nonlocal inside
+        inside = True
+        if phase == 'entry':
+            rewrite()
+        return real_replace(source, destination, **kwargs)
+
+    monkeypatch.setattr(jobs, '_json_target_identity', target_identity)
+    monkeypatch.setattr(p, 'replace_json_file', publisher)
+    with pytest.raises(ValueError, match='reviewed playlist recording changed'):
+        store._write(saved, state, lambda: False)
+    assert changed
+    assert_previous(store, saved)
+    assert asset.read_bytes() == original[:-2] + b'\x22\x00'
+
+
+def test_stop_after_actual_replace_is_not_reclassified_as_precommit(queue, monkeypatch):
+    store, saved, state, asset, original = queue
+    stop = Event()
+    real_replace = p.replace_json_file
+
+    def publisher(source, destination, **kwargs):
+        real_replace(source, destination, **kwargs)
+        stop.set()
+
+    monkeypatch.setattr(p, 'replace_json_file', publisher)
+    committed = store._write(saved, state, stop.is_set)
+    assert stop.is_set()
+    assert committed.state == state
+    assert_previous(store, committed)
+    assert asset.read_bytes() == original
+
+
+def test_normal_checkpoint_preserves_pcm_and_pins(queue):
+    store, saved, state, asset, original = queue
+    committed = store._write(saved, state, lambda: False)
+    assert committed.state == state and committed.pins == saved.pins
+    assert_previous(store, committed)
+    assert asset.read_bytes() == original
+
+
+def test_replacement_guard_uses_shared_json_stage_reader(queue, monkeypatch):
+    store, saved, state, asset, original = queue
+    real_replace = p.replace_json_file
+    real_stamp = p._stamp
+    inside = False
+    checked = []
+
+    def stamp(path):
+        if inside and path.name.startswith('.queue-'):
+            raise AssertionError('Strict payload reader conflicts with native DELETE handle.')
+        return real_stamp(path)
+
+    def publisher(source, destination, **kwargs):
+        nonlocal inside
+        inside = True
+        try:
+            assert callable(kwargs.get('guard'))
+            checked.append(source)
+            return real_replace(source, destination, **kwargs)
+        finally:
+            inside = False
+
+    monkeypatch.setattr(p, '_stamp', stamp)
+    monkeypatch.setattr(p, 'replace_json_file', publisher)
+    committed = store._write(saved, state, lambda: False)
+    assert checked and committed.state == state
+    assert_previous(store, committed)
+
+
+@pytest.mark.parametrize('phase', ['entry', 'final_target_identity'])
+def test_replacement_guard_rejects_changed_stage_bytes(queue, monkeypatch, phase):
+    store, saved, state, asset, original = queue
+    real_replace = p.replace_json_file
+    real_target = jobs._json_target_identity
+    source_path = None
+    count = 0
+
+    def rewrite():
+        data = source_path.read_bytes()
+        assert b'"frame":20' in data
+        source_path.write_bytes(data.replace(b'"frame":20', b'"frame":30'))
+
+    def target_identity(path):
+        nonlocal count
+        result = real_target(path)
+        if source_path is not None and path == store.path:
+            count += 1
+            if phase == 'final_target_identity' and count == 2:
+                rewrite()
+        return result
+
+    def publisher(source, destination, **kwargs):
+        nonlocal source_path
+        source_path = source
+        if phase == 'entry':
+            rewrite()
+        return real_replace(source, destination, **kwargs)
+
+    monkeypatch.setattr(jobs, '_json_target_identity', target_identity)
+    monkeypatch.setattr(p, 'replace_json_file', publisher)
+    with pytest.raises(ValueError):
+        store._write(saved, state, lambda: False)
+    assert_previous(store, saved)
+    assert asset.read_bytes() == original

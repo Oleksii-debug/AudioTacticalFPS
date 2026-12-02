@@ -231,3 +231,37 @@ def test_shared_model_keeps_two_live_libraries_caches_separate(tmp_path):
     assert first.search(workspace, 'transport', mode='semantic')[0].quote == hits[0].quote
     assert ranker.engine.calls == []
 
+
+
+# Reconciled from existing donor PR #208; the current cache control flow is
+# retained. The foreign cache must not read or write, even if its data is valid.
+@pytest.mark.parametrize('explicit', [True, False])
+@pytest.mark.parametrize('namespace', ['runtime', 'contract'])
+def test_ranker_ignores_cache_from_other_model_namespace(tmp_path, candidates, explicit, namespace):
+    ranker = fixture_ranker(tmp_path)
+    query = 'Industrial transport'
+    expected = ranker.rank(query, candidates)
+    original_approved = ranker.cache.path.read_bytes()
+    approved = ranker.cache
+    ranker.engine.calls.clear()
+    options = ({'runtime': 'another-runtime'} if namespace == 'runtime'
+               else {'contract': 'another-normalization'})
+    foreign = EmbeddingCache(tmp_path / 'foreign', model_identity(APPROVED_MANIFEST, **options))
+    texts = [(None, query), *candidates]
+    assert foreign.put_many({
+        content_identity(foreign.model, text, key): (1.0,) + (0.0,) * 383
+        for key, text in texts
+    })
+    original = foreign.path.read_bytes()
+    if not explicit:
+        ranker.cache = foreign
+    options = {'cache': foreign} if explicit else {}
+    with patch.object(foreign, 'get_many', side_effect=AssertionError('foreign cache read')), \
+            patch.object(foreign, 'put_many', side_effect=AssertionError('foreign cache write')):
+        assert ranker.rank(query, candidates, **options) == expected
+    assert ranker.engine.calls == [tuple(text for _, text in texts)]
+    assert ranker.cache_statistics == {
+        'hits': 0, 'misses': 3, 'embedded_texts': 3, 'available': False}
+    assert foreign.path.read_bytes() == original
+    assert approved.path.read_bytes() == original_approved
+    assert foreign.available

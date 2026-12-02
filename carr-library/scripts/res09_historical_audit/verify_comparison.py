@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -68,8 +69,10 @@ def madlad_manifest(raw):
 
 def audit(path, pin):
     require(pin in PINS.values(), 'unsupported archive pin')
-    require(digest(Path(path).read_bytes()) == pin, 'archive pin mismatch')
-    with zipfile.ZipFile(path) as z:
+    # Audit the exact immutable bytes whose pin was checked, not a reopened path.
+    raw_archive = Path(path).read_bytes()
+    require(digest(raw_archive) == pin, 'archive pin mismatch')
+    with zipfile.ZipFile(BytesIO(raw_archive)) as z:
         require(len(set(z.namelist())) == len(z.namelist()) and z.testzip() is None, 'ZIP integrity')
         if pin == PINS['madlad']:
             before, after = 'model-before.sha256', 'model-after.sha256'

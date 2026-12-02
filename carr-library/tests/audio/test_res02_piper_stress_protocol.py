@@ -175,3 +175,56 @@ worker.main()
         assert len(seen[2:]) == expected.count('[[')
     else:
         assert seen == ['telemetry-disabled']
+
+
+# Exact 49-symbol inventory of the reviewed Ukrainian TTS medium model,
+# without its weights. These are preparation/omission contracts, not audio.
+_INVENTORY = "_^$ !',-.:;?абвгґдеєжзиіїйклмнопрстуфхцчшщьюя\u0301\u0306\u0308—"
+
+
+def _text_inventory():
+    return {'phoneme_type': 'text', 'phoneme_id_map': {
+        char: [index] for index, char in enumerate(_INVENTORY)}}
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('За́мок', 'за́мок'), ('Олена', 'олена'), ('П’ять', "п'ять"),
+    ('ПʼЯ́ТЬ', "п'я́ть"), ('ЇЙ', 'їй'), ('І\u0308и\u0306', 'їй'),
+    ('замо́к', 'замо́к'), ("п'ять", "п'ять"), ('слово\r\nдва', 'слово  два'),
+    ('слово\tдва', 'слово два'), ('слово\u00a0два', 'слово два'),
+    ('слово — два!', 'слово — два!'), ('сорок два', 'сорок два'),
+])
+def test_text_inventory_prevents_silent_omission(source, expected):
+    import unicodedata
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_text_inventory
+    config = _text_inventory()
+    result = prepare_ukrainian_text_inventory(source, config)
+    assert result == expected
+    assert all(char in config['phoneme_id_map'] for char in unicodedata.normalize('NFD', result))
+    assert prepare_ukrainian_text_inventory(result, config) == result
+
+
+@pytest.mark.parametrize('source', ['42', 'hello україна', 'Олена 42', '📖', 'а\x00',
+                                    'а\x1b', 'а\ud800', '«слово»', '[[a]]', 'з́амок', 'за́мо́к'])
+def test_text_inventory_rejects_unrepresentable_input(source):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_text_inventory
+    with pytest.raises(ValueError):
+        prepare_ukrainian_text_inventory(source, _text_inventory())
+
+
+@pytest.mark.parametrize('ids', [None, [], [True], [-1], '2', [1.0]])
+def test_text_inventory_rejects_invalid_token_ids(ids):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_text_inventory
+    config = _text_inventory()
+    config['phoneme_id_map']['а'] = ids
+    with pytest.raises(ValueError):
+        prepare_ukrainian_text_inventory('а', config)
+
+
+def test_text_inventory_does_not_change_other_phoneme_types_or_supported_case():
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_text_inventory
+    source = 'За́мок 42 José'
+    assert prepare_ukrainian_text_inventory(source, {}) == source
+    config = _text_inventory()
+    config['phoneme_id_map']['О'] = [80]
+    assert prepare_ukrainian_text_inventory('Олена', config) == 'Олена'
