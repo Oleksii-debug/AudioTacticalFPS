@@ -362,8 +362,10 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
             or markers[0].get("value") != required_source):
         raise ValueError("SBOM reviewed wheel license source missing or substituted")
     if not markers:
-        # Legacy SBOM entries remain unverified inventory, but malformed
-        # metadata must not become acceptable by dropping a source marker.
+        # Unresolved entries may remain inventory-only. A populated license
+        # claim must not bypass exact source validation by dropping its marker.
+        if component.get("licenses", []) != []:
+            raise ValueError("SBOM license declaration requires an explicit source")
         modern = metadata.get_all("License-Expression", [])
         legacy = metadata.get_all("License", [])
         if modern and legacy:
