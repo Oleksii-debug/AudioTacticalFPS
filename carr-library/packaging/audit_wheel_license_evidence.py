@@ -122,10 +122,24 @@ def _license_members(path, metadata):
         raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
         by_name = {}
+        root = prefix + "licenses/"
+        root_key = tuple(root.rstrip("/").casefold().split("/"))
         for info in archive.infolist():
+            name = info.filename
+            # A notice can have an arbitrary leaf name inside the PEP 639 root.
+            # Do not silently omit a noncanonical alias of that root on Windows.
+            under_root = any(key[:len(root_key)] == root_key
+                             for key in bundle._archive_path_keys(name))
+            if under_root:
+                spelling = name[:-1] if info.is_dir() else name
+                if (not name.startswith(root) or not _safe_notice_path(spelling)
+                        or info.orig_filename != name):
+                    raise ValueError("unsafe license archive member")
+                if (info.is_dir() and info.create_system == 3
+                        and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFDIR)):
+                    raise ValueError("expected an ordinary license directory")
             if info.is_dir():
                 continue
-            name = info.filename
             leaf = PurePosixPath(name.replace("\\", "/")).name.split(":", 1)[0].rstrip(" .").lower()
             # Some binary distributions keep licenses in their import package,
             # e.g. onnxruntime/LICENSE and ThirdPartyNotices.txt. Include actual

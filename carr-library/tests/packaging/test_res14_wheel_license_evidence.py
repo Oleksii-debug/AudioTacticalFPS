@@ -900,3 +900,64 @@ def test_numpy_235_full_legacy_field_is_required(mutation):
              for path, checksum in members]
     with pytest.raises(ValueError, match="legacy declaration"):
         audit._validate_wheel_license_declaration(component, metadata, digest, [], files, [])
+
+
+# PEP 639 permits arbitrary notice leaf names. The exact license root, not
+# filename heuristics alone, controls admission of every such member.
+_NOTICE_ROOT_PREFIX = "example_fixture-1.0.dist-info/"
+
+
+@pytest.mark.parametrize("name", [
+    _NOTICE_ROOT_PREFIX + "LICENSES/hidden.txt",
+    _NOTICE_ROOT_PREFIX.upper() + "licenses/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses./hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses /hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses\\hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses//hidden.txt",
+    _NOTICE_ROOT_PREFIX + "./licenses/hidden.txt",
+    "other/../" + _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    "/" + _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    "C:/" + _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses:alias/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "LICENSES/",
+    _NOTICE_ROOT_PREFIX + "licenses/subdir./",
+    _NOTICE_ROOT_PREFIX + "licenses/CON/",
+    _NOTICE_ROOT_PREFIX + "licenses",
+])
+def test_noncanonical_notice_root_refused(tmp_path, name):
+    from email.parser import BytesParser
+    wheel = tmp_path / "example_fixture-1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        info = ZipInfo(name)
+        info.filename = name
+        archive.writestr(info, b"" if name.endswith("/") else b"notice")
+    with pytest.raises(ValueError, match="unsafe license archive member"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.mark.parametrize("mode", [0o120000, 0o100000, 0o010000])
+def test_nonordinary_notice_directory_refused(tmp_path, mode):
+    from email.parser import BytesParser
+    wheel = tmp_path / "example_fixture-1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        info = ZipInfo(_NOTICE_ROOT_PREFIX + "licenses/subdir/")
+        info.create_system = 3
+        info.external_attr = (mode | 0o700) << 16
+        archive.writestr(info, b"")
+    with pytest.raises(ValueError, match="ordinary license directory"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.mark.parametrize("name", [
+    _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses/nested/third-party.dat",
+])
+def test_canonical_notice_root_admitted(tmp_path, name):
+    from email.parser import BytesParser
+    wheel = tmp_path / "example_fixture-1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr(_NOTICE_ROOT_PREFIX + "licenses/", b"")
+        archive.writestr(name, b"notice")
+        archive.writestr("other/LICENSES/hidden.txt", b"unrelated")
+    _, missing, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+    assert missing == [] and [row["path"] for row in rows] == [name]
