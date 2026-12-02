@@ -167,3 +167,37 @@ def test_normal_routes_keep_completion_and_settings(monkeypatch, sound, engine):
         assert settings['cue'] == generation.SOUND_CUES[0]
     else:
         assert settings['engine'] == generation.ENGINES[engine] and settings['tempo'] == 90
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('sound,engine,has_midi', [
+    (True, 0, False), (False, 0, True), (False, 1, True),
+    (False, 2, False), (False, 3, False),
+])
+def test_completion_announces_actual_midi_companion(monkeypatch, sound, engine, has_midi, language):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    h.studio.parent = SimpleNamespace(ui_language=language)
+    # The existing synthetic harness dispatches on the English title; reverse
+    # only these known captions, leaving all file paths and result text intact.
+    captions = ('Generate local audio', 'Local music engine', 'Music mood',
+                'Procedural sound cue', 'Music composition directions',
+                'Choose an already reviewed local music asset manifest',
+                'Save generated audio to a new WAV')
+    reverse = {generation.studio_text(language, title): title for title in captions}
+    choose, fields, file_dialog = h.choose, h.fields, h.file_dialog
+    h.choose = lambda parent, title, label, choices: choose(parent, reverse.get(title, title), label, choices)
+    h.fields = lambda parent, title, specs: fields(parent, reverse.get(title, title), specs)
+    h.studio.wx.FileDialog = lambda parent, title, **kwargs: file_dialog(parent, reverse.get(title, title), **kwargs)
+    generation.show_generation(h.studio)
+    work, finished = h.jobs[0]
+    result = work()
+    midi = Path('партитура #1.mid')
+    if not sound:
+        result['midi'] = midi if has_midi else None
+    finished(result)
+    assert len(h.messages) == 1 and not h.errors
+    message = h.messages[0][0]
+    assert str(result['path']) in message and str(result['manifest']) in message
+    label = 'Оригінальна партитура MIDI: ' if language == 'uk' else 'Original MIDI score: '
+    assert (label + str(midi) in message) is has_midi
+    assert (('Відкрийте WAV' if language == 'uk' else 'Open the WAV in Playback') in message)
