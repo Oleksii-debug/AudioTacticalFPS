@@ -11,7 +11,7 @@ from carr_library.assistant.llm import local_plan_request, propose_local_plan
 from carr_library.assistant.models import Scope
 from carr_library.assistant.validation import validate_arguments
 from carr_library.providers import BudgetLedger, JobApproval, ProviderGateway, ProviderProfile
-from test_res06_review_voice_binding import setup, voice, VOICE, ReviewService
+from tests.assistant.test_res06_review_voice_binding import setup, voice, VOICE, ReviewService
 
 
 @pytest.mark.parametrize('case', ['bind-language', 'unknown-voice', 'missing-asset', 'editable-asset'])

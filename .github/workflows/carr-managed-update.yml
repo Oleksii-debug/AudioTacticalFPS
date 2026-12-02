@@ -167,7 +167,7 @@ jobs:
               $base = Join-Path $build 'core-base'
               $bundle = Join-Path $build 'core-bundle'
               # No model, OCR or audio acquisition: this lane proves the standard
-              # core installer transaction. Existing full 54-wheel/OCR/audio
+              # core installer transaction. Existing full 55-wheel/OCR/audio
               # acceptance lanes remain independently required and unchanged.
               & $python packaging/build_windows_bundle.py --wheel $wheel[0].FullName --wheelhouse $wheelhouse --lock packaging/windows-cp311.lock --sbom packaging/windows-sbom.cdx.json --python-archive (Join-Path $private 'original-windows-python.tar.gz') --launcher-dir $launcher --source-commit $expected --output $base | Tee-Object (Join-Path $report ('core-build-' + $label + '.json'))
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
