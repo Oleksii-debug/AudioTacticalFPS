@@ -11,6 +11,17 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 2 грудня 2026 — цілісна source-інтеграція та Windows-приймання
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрями 13 і 15. UK/EN backup UI, typed selection і modal/stale admission; збережені доменні recovery/capacity contracts | [Перевірений source d023](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d023ac447c58496088404b4a4f791eadbdd774e4) | [Приймання](acceptance/GLOBAL_SOURCE_INTEGRATION_20261202_UK.md): повні backup source-модулі входять до 2 244; окремо 46 actual Windows перевірок repository/snapshot/verify/export/restore/quotes/cancel/cleanup. Фізичні носії, power-loss і NVDA відкриті. |
+| `DONE` | Напрями 11 і 13. Контекст джерела UK/EN зі збереженими PageSession, оригіналом і citation authority | [Source d023 / reuse #369](acceptance/GLOBAL_SOURCE_INTEGRATION_20261202_UK.md) | 20 source-випадків входять до 2 244; 156 native context-пунктів — до 542. Початковий текст і цитата лишаються дослівними; ручне NVDA не прийнято. |
+| `DONE` | Напрями 11 і 13. Desktop/Paged search captions/status/topic consent; зведення з новішими платформними guards | [Source d023](acceptance/GLOBAL_SOURCE_INTEGRATION_20261202_UK.md) | 100 actual native пунктів входять до 542; повні caller-модулі виконано. Усунуто конкретний NameError у відмові invalid-topic, 10 нових EN/UK регресій увійшли до 2 244. Domain payloads, IDs, raw sources і focus збережено. |
+| `DONE` | Напрям 16. Автоматичне Windows-приймання цілісного source d023 із платформою #922, pinned bridge #939 і прийнятими #898/#921/#940 | [Run 46799049061](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46799049061), [повний запис](acceptance/GLOBAL_SOURCE_INTEGRATION_20261202_UK.md) | **41 повний файл / 2 244 різні PASS, 0 FAIL/SKIP; окремо 542 UI і 46 backup native PASS.** Source-only; final app build/install не виконано. Linux resource FAIL/NOT_COMPLETED збережено. Це не приймання всього installed #922 або пізнішого #939 head a6. |
+
+Повний продукт залишається `IN_PROGRESS`. Наступний опублікований source `09c3196765d5e614a4b9a124d72137eb7ce9c362` має окреме Windows-приймання `PENDING`; PASS d023 на нього не переноситься. Постійне збереження оригінальних 27 artifact-файлів відмічено окремою незавершеною дією; у Git збережено повний job log, logged receipt і exact workflow.
+
 ## 2 грудня 2026 — OCR, імпорт і бібліотеки
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |

@@ -8,6 +8,34 @@ import re
 MAX_BACKTICK_RUNS = 20_000
 
 
+def backtick_run_links(value, *, check, run_limit, single_line=False):
+    """Index the next equal-width run with bounded, cooperative linear scans.
+
+    Matching policy belongs to the caller. Single-line callers reject a
+    closing run separated by CR/LF; paragraph callers retain their policy.
+    """
+    runs = []
+    for match in re.finditer(r'`+', value):
+        check()
+        if len(runs) >= run_limit:
+            raise ValueError('Choose a smaller Markdown paragraph within the inline-code allowance.')
+        runs.append((match.start(), match.end()))
+    following = [None] * len(runs)
+    next_by_width = {}
+    next_start = len(value)
+    for index in range(len(runs) - 1, -1, -1):
+        check()
+        start, end = runs[index]
+        if single_line:
+            between = value[end:next_start]
+            if '\r' in between or '\n' in between:
+                next_by_width.clear()
+        width = end - start
+        following[index] = next_by_width.get(width)
+        next_by_width[width] = index
+        next_start = start
+    return runs, following
+
 def inline_parts(value, *, cancelled=lambda: False):
     """Return ordered (literal, text) slices, retaining all original characters.
 
@@ -17,24 +45,13 @@ def inline_parts(value, *, cancelled=lambda: False):
     """
     if '`' not in value:
         return ((False, value),)
-    runs = []
-    for match in re.finditer(r'`+', value):
+
+    def check():
         if cancelled():
             raise InterruptedError('Translation literal capture cancelled.')
-        if len(runs) >= MAX_BACKTICK_RUNS:
-            raise ValueError('Choose a smaller Markdown paragraph within the inline-code allowance.')
-        runs.append((match.start(), match.end()))
-    # Precompute the next equal-width run, so an input with many unmatched
-    # delimiters cannot force quadratic searches.
-    following = [None] * len(runs)
-    next_by_width = {}
-    for index in range(len(runs) - 1, -1, -1):
-        if cancelled():
-            raise InterruptedError('Translation literal capture cancelled.')
-        start, end = runs[index]
-        width = end - start
-        following[index] = next_by_width.get(width)
-        next_by_width[width] = index
+
+    runs, following = backtick_run_links(
+        value, check=check, run_limit=MAX_BACKTICK_RUNS)
     ranges = []
     index = 0
     while index < len(runs):

@@ -1,5 +1,7 @@
 """Synthetic native boundary tests are not device or listening acceptance."""
 import ctypes
+import errno
+import os
 from dataclasses import dataclass
 import hashlib
 from pathlib import Path
@@ -167,16 +169,36 @@ def test_natural_completion_releases_buffers_and_reports_exact_position(tmp_path
 
 def test_mutated_source_stops_and_cleans_up_without_rewriting_it(tmp_path):
     path = source(tmp_path / "changed.wav")
+    original = path.read_bytes()
+    # The real playback lease, not fixture permissions, must block a Windows writer.
+    with path.open("r+b") as stream:
+        assert stream.read() == original
     player, devices = player_fixture()
     try:
         player.play(path)
         wait(player, lambda status: status.state == "playing")
-        with path.open("r+b") as stream:
-            stream.truncate(64)
-        result = wait(player, lambda status: status.state == "error")
-        assert "changed" in result.error
-        assert devices[0].closed
-        assert path.stat().st_size == 64
+        if os.name == "nt":
+            with pytest.raises(PermissionError) as error:
+                with path.open("r+b") as stream:
+                    stream.truncate(64)
+            assert error.value.errno == errno.EACCES
+            assert getattr(error.value, "winerror", None) in (None, 32)
+            assert Path(error.value.filename) == path
+            assert path.read_bytes() == original
+            assert player.status().state == "playing"
+            player.stop()
+            assert player.status().state == "stopped"
+            assert devices[0].closed and not devices[0].active
+            # Stop must release the exact read lease after refusing the writer.
+            with path.open("r+b") as stream:
+                assert stream.read() == original
+        else:
+            with path.open("r+b") as stream:
+                stream.truncate(64)
+            result = wait(player, lambda status: status.state == "error")
+            assert "changed" in result.error
+            assert devices[0].closed
+            assert path.stat().st_size == 64
     finally:
         player.close()
 
