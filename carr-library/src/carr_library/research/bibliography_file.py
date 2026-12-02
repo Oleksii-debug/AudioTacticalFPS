@@ -98,7 +98,16 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message):
             after = requested.lstat()
             if _linked(after) or _state(after) != _state(before):
                 raise ValueError(f'The {label} file changed while reading. Choose it again.')
-    finally:
+    except BaseException as error:
+        # Do not let a secondary descriptor-close failure replace the read or
+        # cancellation failure. Never retry close: the descriptor may already
+        # have been released and reused by another thread.
+        try:
+            os.close(descriptor)
+        except BaseException:
+            error.add_note('Local metadata descriptor cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         os.close(descriptor)
     return data
 
