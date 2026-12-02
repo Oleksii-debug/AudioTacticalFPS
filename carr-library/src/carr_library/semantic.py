@@ -16,7 +16,7 @@ import sqlite3
 import stat
 from time import monotonic
 
-from .search.semantic_windows import TOKEN_LIMIT, search_windowed
+from .search.semantic_windows import TOKEN_LIMIT, SemanticCapacityExceeded, search_windowed
 from .search.thematic import Passage, search_active, _source_id
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
@@ -155,7 +155,7 @@ class OfflineSemanticRanker:
         for candidate in candidates:
             check()
             if len(bounded) >= 500:
-                raise ValueError('Semantic candidate budget exceeded.')
+                raise SemanticCapacityExceeded('Semantic candidate budget exceeded.')
             bounded.append(candidate)
         candidates = tuple(bounded)
         check()
@@ -176,8 +176,10 @@ class OfflineSemanticRanker:
             if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
                 raise ValueError('Untruncated semantic coverage tokenizer required.')
             complete_ids = complete.ids
-            if len(complete_ids) > TOKEN_LIMIT or complete.overflowing:
+            if complete.overflowing:
                 raise ValueError('Semantic text exceeds complete token budget.')
+            if len(complete_ids) > TOKEN_LIMIT:
+                raise SemanticCapacityExceeded('Semantic text exceeds complete token budget.')
             if not complete_ids or any(type(token) is not int or token < 0 for token in complete_ids):
                 raise ValueError('Invalid semantic coverage token IDs.')
             actual = runtime_tokenizer.encode(text, add_special_tokens=True)
@@ -362,10 +364,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                                semantic_ranker=rank, limit=limit, timeout=remaining(),
                                cancelled=stopped)
-    except ValueError as exc:
-        if 'budget' in str(exc).lower() or 'semantic window' in str(exc).lower():
-            return fallback(str(exc))
-        raise
+    except SemanticCapacityExceeded as exc:
+        return fallback(str(exc))
     except sqlite3.OperationalError as exc:
         if stopped():
             raise TimeoutError('Semantic search cancelled or timed out.') from exc
