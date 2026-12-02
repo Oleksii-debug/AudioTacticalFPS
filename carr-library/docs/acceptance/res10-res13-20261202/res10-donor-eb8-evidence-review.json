@@ -1,0 +1,355 @@
+{
+  "artifacts": {
+    "ocr": {
+      "bytes": 35358,
+      "id": 15560038472,
+      "sha256": "1a11cc3b414e1354037c979092ed7435bae918042202d3579f17e85f07d6b406",
+      "zip": "res10-ocr-eb8fe4c4.zip"
+    },
+    "private_package": {
+      "bytes": 2646119,
+      "id": 15559702250,
+      "sha256": "3129b3012d4b0c06917453c0b960a2f9b459656a88a107396f23254594db1033",
+      "zip": "res10-package-eb8fe4c4.zip"
+    }
+  },
+  "base_reviewed": "6a400ab3c7742ca0dba66327ba36ed8be16e1172",
+  "bundle_manifest_sha256": "564ad2c9379f652158259909c7d05ea9cee4decb24be227dee4ff3cdbd061253",
+  "dependency_change": {
+    "added": {
+      "py3langid": "0.4.0"
+    },
+    "all_existing_pins_unchanged": true,
+    "core_lock_unchanged": true,
+    "new_count": 55,
+    "numpy_full_unchanged": "2.3.5",
+    "old_count": 54
+  },
+  "donor_pr": 894,
+  "historical_failure": {
+    "failed": 5,
+    "fix_and_regression_already_in_cloud_source": true,
+    "job": 140214873105,
+    "log": "historical-windows-ocr-45909710159.log",
+    "log_sha256": "379b87f26f485280d137905ee6a9531fbcb9a323854b540d5a177c117d0ac7d0",
+    "managed_extractor_missing_from_new_donor_selection": true,
+    "passed": 296,
+    "run": 45909710159,
+    "source_suites": [
+      "tests/extract/test_managed_ocr.py",
+      "tests/e2e/test_managed_ocr_import.py"
+    ]
+  },
+  "installed": {
+    "failed": 0,
+    "passed": 476,
+    "skipped": 0,
+    "suite_count": 12,
+    "suites": [
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 222,
+        "skipped": 0,
+        "suite": "tests/test_res10_ocr_empty_candidates.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_language_regions.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_runtime_identity.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 104,
+        "skipped": 0,
+        "suite": "tests/extract/test_res10_runtime_control_signals.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 9,
+        "skipped": 0,
+        "suite": "tests/extract/test_automatic_ocr_native.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 15,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_evidence_fidelity.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "suite": "tests/e2e/test_managed_ocr_import.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_batches_ocr.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/storage/test_pending_backup_ocr.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 32,
+        "skipped": 0,
+        "suite": "tests/ingest/test_automatic_ocr_persistence.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 27,
+        "skipped": 0,
+        "suite": "tests/storage/test_res12_catalog_publication_digest.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 34,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_worker_publication.py"
+      }
+    ]
+  },
+  "limitations": [
+    "Counts across source, installed, private package and native runs overlap and must not be summed.",
+    "Downloaded artifacts do not include complete external runtime payload; reviewed actual gate logs and source/wheel proofs, not a fresh install.",
+    "test_managed_ocr.py must explicitly join next source/installed qualification to cover all historical five failures.",
+    "Current cloud-handoff composition, actual NVDA, manual OCR accuracy and full signed platform distribution remain unqualified by these donor receipts."
+  ],
+  "local_tests_or_install_during_review": false,
+  "native_installed_checks": 26,
+  "native_source_checks": 28,
+  "private_desktop_checks": 8,
+  "private_desktop_source_modules_verified": 258,
+  "private_native_checks": 26,
+  "private_profile_installed": {
+    "failed": 0,
+    "passed": 336,
+    "skipped": 0,
+    "suite_count": 10,
+    "suites": [
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 222,
+        "skipped": 0,
+        "suite": "tests/test_res10_ocr_empty_candidates.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_runtime_identity.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 15,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_evidence_fidelity.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 9,
+        "skipped": 0,
+        "suite": "tests/extract/test_automatic_ocr_native.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "suite": "tests/e2e/test_managed_ocr_import.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_batches_ocr.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/storage/test_pending_backup_ocr.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 32,
+        "skipped": 0,
+        "suite": "tests/ingest/test_automatic_ocr_persistence.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 5,
+        "skipped": 0,
+        "suite": "tests/packaging/test_ocr_language_detector_inventory.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 34,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_worker_publication.py"
+      }
+    ]
+  },
+  "runs": {
+    "ocr": 46786528711,
+    "private_package": 46786528844
+  },
+  "schema": "resonance-res10-donor-evidence-review/1",
+  "source": {
+    "failed": 0,
+    "passed": 1380,
+    "skipped": 0,
+    "suite_count": 16,
+    "suites": [
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 222,
+        "skipped": 0,
+        "suite": "tests/test_res10_ocr_empty_candidates.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 877,
+        "skipped": 0,
+        "suite": "tests/extract/test_res10_region_inventory.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_runtime_identity.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 14,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_language_regions.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 104,
+        "skipped": 0,
+        "suite": "tests/extract/test_res10_runtime_control_signals.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 9,
+        "skipped": 0,
+        "suite": "tests/extract/test_automatic_ocr_native.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 15,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_evidence_fidelity.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "suite": "tests/e2e/test_managed_ocr_import.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_batches_ocr.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/storage/test_pending_backup_ocr.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 32,
+        "skipped": 0,
+        "suite": "tests/ingest/test_automatic_ocr_persistence.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 27,
+        "skipped": 0,
+        "suite": "tests/storage/test_res12_catalog_publication_digest.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 1,
+        "skipped": 0,
+        "suite": "tests/packaging/test_ocr_packaged_resources.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 5,
+        "skipped": 0,
+        "suite": "tests/packaging/test_ocr_language_detector_inventory.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 21,
+        "skipped": 0,
+        "suite": "tests/packaging/test_windows_bundle.py"
+      },
+      {
+        "exit": 0,
+        "failed": 0,
+        "passed": 34,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_worker_publication.py"
+      }
+    ]
+  },
+  "source_commit": "eb8fe4c4e7467ef4abbc2c5fc1a7228edac001e9",
+  "source_tree": "073e62b86919a467595e48178f68ecf3e4dee8c9",
+  "verdict": "ACCEPT_EXACT_DONOR_EVIDENCE_NOT_CLOUD_HANDOFF_QUALIFICATION",
+  "wheel_python_files_verified": 437,
+  "wheel_sha256": "cd925ead05047da1bda517212d45df02720079c54f919e5236ed2efaf9dbda79"
+}

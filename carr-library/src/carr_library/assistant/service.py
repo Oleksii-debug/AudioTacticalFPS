@@ -280,13 +280,28 @@ class AssistantService:
                     if record['workspace']:
                         with self.app.read(record['workspace']):
                             pass
-                    if checkpoint['status'] == 'complete':
+                    if checkpoint['status'] == 'complete' or (checkpoint['status'] == 'failed'
+                            and checkpoint['result'] is not None):
+                        # Older versions marked a completed step failed when receipt
+                        # verification stopped. Such retained results are verification-
+                        # only: never dispatch them again, even after repeated Resume.
                         try:
                             self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
-                        except Exception:
-                            checkpoint['status'] = 'failed'
+                        except InterruptedError:
                             raise
+                        except Exception as exc:
+                            if stopped():
+                                raise InterruptedError('Completed verification stopped; its receipt is retained.') from exc
+                            raise PermissionError('A previously completed step could not be verified; '
+                                'its receipt is retained. Restore the original output before resuming. '
+                                + str(exc)) from exc
+                        if checkpoint['status'] != 'complete':
+                            checkpoint['status'] = 'complete'
+                            checkpoint['message'] = ''
+                            persist()
                         continue
+                    if checkpoint['result'] is not None:
+                        raise PermissionError('An unfinished step already has a result. Review the saved job.')
                     checkpoint['status'] = 'running'
                     checkpoint['message'] = ''
                     persist()
@@ -314,7 +329,7 @@ class AssistantService:
                 # No credentials enter local tools or exceptions; remote adapters redact separately.
                 record['message'] = str(exc)[:2000]
                 for checkpoint in record['steps']:
-                    if checkpoint['status'] == 'running':
+                    if checkpoint['status'] == 'running' and checkpoint['result'] is None:
                         checkpoint['status'] = 'failed'
                         checkpoint['message'] = record['message']
             settle_run(record, _schedule_ticket)
