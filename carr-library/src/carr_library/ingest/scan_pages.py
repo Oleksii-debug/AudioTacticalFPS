@@ -420,9 +420,11 @@ def validate_scan_successor(parent, child):
     return child
 
 
-def validate_scan_relations(batches):
+def validate_scan_relations(batches, *, check=lambda: None):
     """A complete backup carries every linked page; archived cursors stay data."""
+    check()
     for batch in batches.values():
+        check()
         if batch.get('version') != 2:
             continue
         scan = validate_batch_scan(batch['scan'], batch_id=batch['batch_id'], recursive=batch['recursive'])
@@ -438,3 +440,4 @@ def validate_scan_relations(batches):
             if child is None:
                 raise ValueError('Saved import scan successor is missing.')
             validate_scan_successor(batch, child)
+    check()
