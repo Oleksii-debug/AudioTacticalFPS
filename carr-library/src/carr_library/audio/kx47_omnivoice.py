@@ -8,7 +8,6 @@ import re
 from tempfile import TemporaryDirectory
 
 from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _number, _output, _request, _run, _wave_info
-from .ffmpeg import measure_peak
 from .jobs import atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
 from .kx47_voice_profile import _copy_input
 from .model_manifest import ModelManifestError, digest_file, local_path, offline_environment
@@ -116,16 +115,12 @@ def _languages(values, available=None):
     return languages
 
 
-def _reference(path, *, cancelled=lambda: False):
+def _reference(path):
     if regular_file(path).st_size > _REF_BYTES:
         raise ValueError('The OmniVoice reference exceeds its WAV byte budget.')
-    info = _wave_info(path, cancelled=cancelled)
+    info = _wave_info(path)
     if info['sample_rate'] != 24000 or info['channels'] != 1 or not 72000 <= info['frames'] <= 720000:
         raise ValueError('Choose a 3–30 second mono PCM16 reference at 24 kHz.')
-    # The managed-reference workflow already treats digital silence as invalid.
-    # Reuse its bounded peak measurement and strict RIFF validation here too.
-    if measure_peak(path, cancelled=cancelled)['peak'] == 0:
-        raise ValueError('A silent recording cannot be accepted as an OmniVoice reference.')
 
 
 @contextmanager
@@ -151,7 +146,7 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
         yield root, python, python_sha, _catalog(streams[_CATALOG])
 
 
-def profile_parameters(manifest, *, cancelled=lambda: False):
+def profile_parameters(manifest):
     cfg = manifest.settings
     portable = (set(cfg) == _PROFILE_FIELDS | {'profile_format'}
                 and type(cfg['profile_format']) is int and cfg['profile_format'] == 2)
@@ -163,7 +158,7 @@ def profile_parameters(manifest, *, cancelled=lambda: False):
             or type(cfg['interpreter_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', cfg['interpreter_sha256'])
             or cfg['runtime'] != digest(_ASSETS) or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
         raise ModelManifestError('Choose an authorized profile for the reviewed personal OmniVoice GGUF package.')
-    _reference(manifest.asset(_WAV), cancelled=cancelled)
+    _reference(manifest.asset(_WAV))
     with verified_reader(manifest.asset(_TRANSCRIPT)) as transcript:
         raw = transcript.read(16001)
     if len(raw) > 16000:
@@ -199,7 +194,7 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
         stage = Path(temp) / 'profile'
         stage.mkdir()
         _, wav_sha = _copy_input(local_path(recording), stage / _WAV, maximum=_REF_BYTES, cancelled=cancelled)
-        _reference(stage / _WAV, cancelled=cancelled)
+        _reference(stage / _WAV)
         raw = transcript.encode('utf-8')
         (stage / _TRANSCRIPT).write_bytes(raw)
         files = {_WAV: wav_sha, _TRANSCRIPT: sha256(raw).hexdigest()}
@@ -223,7 +218,7 @@ class OmniVoiceEngine:
         if voice != self.voice_id:
             raise ValueError('Choose the named voice in this registered OmniVoice profile.')
         manifest = self.store.admit(self.profile_id, engine=ENGINE, cancelled=cancelled).manifest
-        return manifest, profile_parameters(manifest, cancelled=cancelled)
+        return manifest, profile_parameters(manifest)
 
     def voices(self, *, cancelled=lambda: False):
         manifest, languages = self._selected(self.voice_id, cancelled)
@@ -269,9 +264,7 @@ class OmniVoiceEngine:
                 _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
                       root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
                      data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
-            info = _wave_info(ready, cancelled=cancelled)
-            if info['sample_rate'] != 24000 or info['channels'] != 1 or info['frames'] > 120 * 24000:
-                raise ValueError('OmniVoice returned audio outside its 24 kHz mono PCM16 segment contract.')
+            _wave_info(ready, cancelled=cancelled)
             if volume < 1:
                 adjusted = stage / 'gain.wav'
                 _apply_pcm16_gain(ready, adjusted, volume, cancelled)
