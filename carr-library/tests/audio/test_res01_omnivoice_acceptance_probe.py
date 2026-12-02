@@ -308,7 +308,7 @@ def test_exact_subtitle_receipt_accepts_windows_newlines(tmp_path, languages):
 @pytest.mark.parametrize('languages', [('uk','en'), ('ja','pl')])
 @pytest.mark.parametrize('fault', ['missing-stem', 'wrong-label', 'extra-stem', 'stem-rate',
     'stem-length', 'stem-silent-first', 'stem-silent-second', 'missing-chapter', 'chapter-length',
-    'chapter-silence', 'partition-gap', 'chapter-mismatch', 'missing-ffmeta'])
+    'chapter-silence', 'chapter-content', 'partition-gap', 'chapter-mismatch', 'missing-ffmeta'])
 def test_rehashed_export_receipt(tmp_path, languages, fault):
     folder = tmp_path / 'render'
     texts = [probe.CASES[l][0] for l in languages]
@@ -325,6 +325,10 @@ def test_rehashed_export_receipt(tmp_path, languages, fault):
     elif fault == 'stem-silent-second': write_wave(stem, silent_line=1)
     elif fault == 'missing-chapter': chapter.unlink()
     elif fault == 'chapter-length': write_wave(chapter, frames=39)
+    elif fault == 'chapter-content':
+        with wave.open(str(chapter), 'wb') as audio:
+            audio.setparams((2, 2, 24000, 40, 'NONE', 'not compressed'))
+            audio.writeframes(b'\x22' * 160)
     elif fault == 'chapter-silence':
         with wave.open(str(chapter), 'wb') as audio:
             audio.setparams((2, 2, 24000, 40, 'NONE', 'not compressed'))
@@ -340,3 +344,45 @@ def test_rehashed_export_receipt(tmp_path, languages, fault):
     refresh(folder)
     with pytest.raises(ValueError, match='stem|chapter|Chapter|Chapters'):
         probe.verify_render(result, texts)
+
+
+@pytest.mark.parametrize('frames', [2, 80, 16385])
+@pytest.mark.parametrize('fault', [
+    None, 'first-sample', 'last-sample', 'second-chapter', 'swapped-channels', 'swapped-chapters',
+])
+def test_exact_chapter_master_pcm(tmp_path, frames, fault):
+    import struct
+
+    def pcm(path, data):
+        with wave.open(str(path), 'wb') as audio:
+            audio.setparams((2, 2, 24000, 0, 'NONE', 'not compressed'))
+            audio.writeframes(data)
+
+    a = struct.pack('<hh', 101, -202) * frames
+    b = struct.pack('<hh', 301, -402) * frames
+    pcm(tmp_path/'master.wav', a+b)
+    if fault == 'first-sample':
+        a = struct.pack('<h', 102) + a[2:]
+    if fault == 'last-sample':
+        a = a[:-2] + struct.pack('<h', -203)
+    if fault == 'second-chapter':
+        b = b[:-2] + struct.pack('<h', -403)
+    if fault == 'swapped-channels':
+        a = struct.pack('<hh', -202, 101) * frames
+    if fault == 'swapped-chapters':
+        a, b = b, a
+    pcm(tmp_path/'chapter-000001.wav', a)
+    pcm(tmp_path/'chapter-000002.wav', b)
+
+    def verify():
+        with wave.open(str(tmp_path/'master.wav'), 'rb') as master:
+            for index in (1, 2):
+                probe._verify_export_pcm(tmp_path/f'chapter-{index:06d}.wav', frames,
+                                         [(0, frames)], master=master)
+            assert master.tell() == frames * 2
+
+    if fault is None:
+        verify()
+    else:
+        with pytest.raises(ValueError, match='Chapter PCM differs'):
+            verify()

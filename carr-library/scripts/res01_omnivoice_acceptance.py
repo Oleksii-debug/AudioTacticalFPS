@@ -58,7 +58,7 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def _verify_export_pcm(path, frames, intervals):
+def _verify_export_pcm(path, frames, intervals, *, master=None):
     with wave.open(str(path), 'rb') as audio:
         require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
                 == (24000, 2, 2, frames), 'Invalid stem or chapter geometry.')
@@ -70,6 +70,9 @@ def _verify_export_pcm(path, frames, intervals):
                 count = min(remaining, 16384)
                 raw = audio.readframes(count)
                 require(len(raw) == count * 4, 'Incomplete stem or chapter PCM.')
+                if master is not None:
+                    require(raw == master.readframes(count),
+                            'Chapter PCM differs from its master partition.')
                 audible = audible or any(raw)
                 remaining -= count
             require(audible, 'A stem or chapter interval is digitally silent.')
@@ -142,13 +145,15 @@ def verify_render(result, expected):
     require(isinstance(chapters, list) and len(chapters) == 2
             and chapters == manifest.get('chapters'), 'Incorrect chapter receipt.')
     position = 0
-    for chapter, name in zip(chapters, chapter_names):
-        start, end = chapter.get('start_frame'), chapter.get('end_frame')
-        require(type(start) is int and type(end) is int and start == position
-                and start < end <= result['frames'] and chapter.get('sample_rate') == 24000,
-                'Invalid chapter partition.')
-        _verify_export_pcm(folder / name, end - start, [(0, end - start)])
-        position = end
+    # Reuse the exact chapter/master PCM check from the qualified #681 probe.
+    with wave.open(str(folder / 'master.wav'), 'rb') as master:
+        for chapter, name in zip(chapters, chapter_names):
+            start, end = chapter.get('start_frame'), chapter.get('end_frame')
+            require(type(start) is int and type(end) is int and start == position
+                    and start < end <= result['frames'] and chapter.get('sample_rate') == 24000,
+                    'Invalid chapter partition.')
+            _verify_export_pcm(folder / name, end - start, [(0, end - start)], master=master)
+            position = end
     require(position == result['frames'], 'Chapters do not cover the master.')
     require(lines[0]['end_frame'] <= chapters[0]['end_frame'] <= lines[1]['start_frame'],
             'Chapter boundary does not separate the two scripted scenes.')
