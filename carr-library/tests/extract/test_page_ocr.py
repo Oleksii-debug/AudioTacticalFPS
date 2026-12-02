@@ -98,7 +98,8 @@ def _layout_words(words):
 @pytest.mark.parametrize('raw,words', [
     ('Railway bridge', ['Railway', 'bridge']),
     ('Міст\nчерез річку\f', ['Міст', 'через', 'річку']),
-    ('日本語', ['日本', '語']),
+    ('日本語', ['日本語']),
+    ('日本 語', ['日本', '語']),
     ('A—B, C!', ['A—B,', 'C!']),
     ('', []),
     ('a\u00a0b', ['a', 'b']),
@@ -116,6 +117,7 @@ def test_layout_text_consistency(raw, words):
     ('Railway bridge', ['bridge', 'Railway']),
     ('A—B', ['A-B']),
     ('é', ['e\u0301']),
+    ('日本語', ['日本', '語']),
     ('A', []),
     ('', ['A']),
     ('A\x00', ['A']),

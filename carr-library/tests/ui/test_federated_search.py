@@ -689,7 +689,8 @@ def test_same_title_and_library_results_identify_editions_and_save_exact_source(
     assert frame.unsaved_note == 'An unsaved notebook draft — retain exactly.'
 
 
-def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_result_ordinals_distinguish_repeated_page_and_unknown_edition(language):
     def hit(edition, verified):
         return SimpleNamespace(workspace='w', library_name='Library', result=SimpleNamespace(
             title='Same title', author='Same author', page='p. 5', edition=edition, verified=verified))
@@ -697,6 +698,7 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     session = SimpleNamespace(workspaces=('w',), hits=hits,
                               groups=(SimpleNamespace(workspace='w', library_name='Library', hits=hits),))
     controller = SimpleNamespace(view=View(), epoch=0, _ready=Mock(), _clear_rows=Mock(),
+        frame=SimpleNamespace(ui_language=language),
         selection_changed=Mock(), _report_error=Mock(), _cancelled=lambda: False,
         service=SimpleNamespace(search=Mock(return_value=session)))
     controller._job = lambda title, operation, done, **kwargs: done(operation())
@@ -704,9 +706,27 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     controller._report_error.assert_not_called()
     assert controller.rows is hits
     assert len(set(map(label_key, controller.view.labels))) == 4
-    assert 'Unknown edition' in controller.view.labels[2]
-    assert 'Unverified extraction' in controller.view.labels[2]
+    assert ('Невідоме видання' if language == 'uk' else 'Unknown edition') in controller.view.labels[2]
+    assert ('Неперевірене вилучення' if language == 'uk' else 'Unverified extraction') in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.messages[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+@pytest.mark.parametrize('verified', [True, False])
+@pytest.mark.parametrize('edition', ['Original {edition} & Видання', ''])
+def test_result_row_localizes_only_status_and_missing_edition(language, verified, edition):
+    row = SimpleNamespace(title='Verified source', author='Unverified extraction',
+        edition=edition, page='p. {5} & 6', verified=verified,
+        workspace='Невідоме видання', ref='raw:{source}', revision='revision:{1}')
+    hit = SimpleNamespace(library_name='Title & {Library}', result=row)
+    before = vars(row).copy()
+    translated = language == 'uk'
+    expected_edition = edition or ('Невідоме видання' if translated else 'Unknown edition')
+    expected_status = (('Перевірене джерело' if verified else 'Неперевірене вилучення')
+                       if translated else ('Verified source' if verified else 'Unverified extraction'))
+    assert result_label(hit, language=language).split(' | ') == [
+        hit.library_name, row.title, row.author, expected_edition, row.page, expected_status]
+    assert vars(row) == before
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])

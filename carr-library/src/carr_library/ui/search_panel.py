@@ -11,6 +11,8 @@ class SearchPanel(wx.Panel):
     No indexing, citation formatting, or workspace data access in this widget.
     """
     def __init__(self, parent, search, more, *, verified_copy):
+        from carr_library.ui.search_labels import search_accessible_name
+
         super().__init__(parent)
         self.search_service, self.more_service = search, more
         if not callable(verified_copy):
@@ -20,28 +22,32 @@ class SearchPanel(wx.Panel):
         layout = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(layout)
         self.field_labels = {}
+        caption = self._caption
 
         def add(label, ctrl):
-            self.field_labels[label] = wx.StaticText(self,label=label)
+            # English keys remain stable for host layout and workspace handlers.
+            self.field_labels[label] = wx.StaticText(self,label=caption(label))
             layout.Add(self.field_labels[label], 0, wx.ALL, 3)
-            ctrl.SetName(label)
+            ctrl.SetName(caption(label))
             layout.Add(ctrl, 0, wx.EXPAND | wx.ALL, 3)
             return ctrl
 
         self.query = add('Search words or phrase', wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
-        self.retrieval = add('Search mode', wx.Choice(self, choices=['Literal', 'Thematic']))
+        self.retrieval = add('Search mode', wx.Choice(self, choices=[caption('Literal'), caption('Thematic')]))
         self.retrieval.SetSelection(0)
-        self.result_mode = add('Result mode', wx.Choice(self, choices=['Short quotations', 'Thematic excerpts']))
+        self.result_mode = add('Result mode', wx.Choice(self, choices=[caption('Short quotations'), caption('Thematic excerpts')]))
         self.result_mode.SetSelection(0)
-        self.go = wx.Button(self, label='S&earch')
+        self.go = wx.Button(self, label=caption('S&earch'))
+        self.go.SetName(search_accessible_name(caption('S&earch')))
         layout.Add(self.go, 0, wx.ALL, 3)
-        self.grid = AccessibleGrid(self, self.model, label='Search results')
+        self.grid = AccessibleGrid(self, self.model, label=caption('Search results'))
         layout.Add(self.grid.control, 1, wx.EXPAND | wx.ALL, 3)
         self.details = add('Selected result details', wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY))
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         for label, handler in [('&More', self.on_more), ('Copy &quote', self.on_quote),
                                ('Copy &citation', self.on_citation)]:
-            button = wx.Button(self, label=label)
+            button = wx.Button(self, label=caption(label))
+            button.SetName(search_accessible_name(caption(label)))
             button.Bind(wx.EVT_BUTTON, handler)
             buttons.Add(button, 0, wx.ALL, 3)
         layout.Add(buttons, 0, wx.EXPAND)
@@ -55,11 +61,17 @@ class SearchPanel(wx.Panel):
         self.grid.control.Bind(dv.EVT_DATAVIEW_ITEM_ACTIVATED, self.on_more)
         self.set_workspace(None)
 
+    def _caption(self, text, **values):
+        from carr_library.ui.search_labels import search_caption
+
+        label = search_caption(text, getattr(getattr(self, 'frame', None), 'ui_language', 'en'))
+        return label.format(**values) if values else label
+
     def set_workspace(self, workspace):
         self.model.set_workspace(workspace)
         self.grid.refresh()
         self.details.ChangeValue('')
-        self.status.ChangeValue('Ready to search' if workspace else 'Select a library first')
+        self.status.ChangeValue(self._caption('Ready to search' if workspace else 'Select a library first'))
         self.go.Enable(bool(workspace))
 
     def selected(self):
@@ -103,7 +115,7 @@ class SearchPanel(wx.Panel):
         self.details.ChangeValue('')
         query = self.query.GetValue().strip()
         if not scope or not query:
-            self.status.ChangeValue('Select a library and enter a query')
+            self.status.ChangeValue(self._caption('Select a library and enter a query'))
             self.query.SetFocus()
             return
         try:
@@ -115,11 +127,12 @@ class SearchPanel(wx.Panel):
         except Exception:
             self.model.clear()
             self.grid.refresh()
-            self.status.ChangeValue('Search failed. No results retained.')
+            self.status.ChangeValue(self._caption('Search failed. No results retained.'))
             self.status.SetFocus()
             return
         count = self.model.row_count()
-        self.status.ChangeValue(f'{count} results' if count else 'No results. Import books or change the query.')
+        self.status.ChangeValue(self._caption('{count} results', count=count) if count else
+                                self._caption('No results. Import books or change the query.'))
         if count:
             self.grid.select_rows([0])
             self.grid.focus_row(0)
@@ -135,17 +148,19 @@ class SearchPanel(wx.Panel):
             if not isinstance(context, str) or not context:
                 raise ValueError('Missing source context')
         except Exception:
-            self.status.ChangeValue('Context unavailable or selection invalid')
+            self.status.ChangeValue(self._caption('Context unavailable or selection invalid'))
             self.status.SetFocus()
             return
-        dialog = wx.Dialog(self, title='Original source context', size=(760, 550))
+        dialog = wx.Dialog(self, title=self._caption('Original source context'), size=(760, 550))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
             reader = wx.TextCtrl(dialog, value=hit.citation + '\n\n' + context,
                                  style=wx.TE_READONLY | wx.TE_MULTILINE)
-            reader.SetName('Original source context')
+            reader.SetName(self._caption('Original source context'))
             layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-            back = wx.Button(dialog, wx.ID_CANCEL, '&Back')
+            from carr_library.ui.search_labels import search_accessible_name
+            back = wx.Button(dialog, wx.ID_CANCEL, self._caption('&Back'))
+            back.SetName(search_accessible_name(self._caption('&Back')))
             layout.Add(back, 0, wx.ALL, 8)
             dialog.SetSizer(layout)
             reader.SetInsertionPoint(0)
@@ -167,7 +182,7 @@ class SearchPanel(wx.Panel):
                     hit.workspace != self.model.workspace or self.selected() != hit):
                 raise ValueError('Verified source or selection changed')
         except Exception:
-            self.status.ChangeValue('Source verification failed. Search again or reopen the source. Nothing copied.')
+            self.status.ChangeValue(self._caption('Source verification failed. Search again or reopen the source. Nothing copied.'))
             self.status.SetFocus()
             return
         try:
@@ -179,10 +194,11 @@ class SearchPanel(wx.Panel):
                 persisted = wx.TheClipboard.Flush()
             finally:
                 wx.TheClipboard.Close()
-            self.status.ChangeValue('Copied ' + field if persisted else
-                                    'Copied ' + field + '; availability after exit not confirmed. Paste before closing.')
+            message = 'Copied ' + field if persisted else (
+                'Copied ' + field + '; availability after exit not confirmed. Paste before closing.')
+            self.status.ChangeValue(self._caption(message))
         except Exception:
-            self.status.ChangeValue('Copy failed. Select one result and retry.')
+            self.status.ChangeValue(self._caption('Copy failed. Select one result and retry.'))
         self.status.SetFocus()
 
     def on_quote(self, event):

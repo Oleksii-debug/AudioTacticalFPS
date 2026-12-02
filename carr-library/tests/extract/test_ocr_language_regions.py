@@ -201,3 +201,36 @@ def test_conflicting_alternative_layout_cannot_replace_baseline_or_expose_word_b
         assert accepted['crop_coordinate_frame'].startswith('crop_pixels_top_left;')
         assert ''.join(accepted['raw_text'].split()) == ''.join(
             part for word in accepted['blocks'] for part in word['text'].split())
+
+
+@pytest.mark.parametrize('paragraphs', [((2, 1), (1, 1)), ((1, 2), (1, 1))],
+                         ids=['separate-columns', 'same-block-table-cells'])
+def test_interleaved_mixed_language_inventory_keeps_source_order_and_coordinates(paragraphs):
+    # Real TSV admission and the pinned language detector exercise the composed
+    # adapter. The OCR callback alone is synthetic; this is not recognition or
+    # universal table-segmentation accuracy evidence.
+    rows = ['\t'.join(_TSV_FIELDS)]
+    texts = []
+    for line, top in enumerate((20, 110), 1):
+        for column, ((block, paragraph), text) in enumerate(zip(paragraphs, (EN, UK))):
+            rows.append('\t'.join(map(str, [5, 1, block, paragraph, line, 1,
+                20 + column * 500, top, 450, 55, 95, text])))
+            texts.append(text)
+    raw, tsv = '\n'.join(texts), '\n'.join(rows) + '\n'
+    calls = []
+    with Image.new('RGB', (1000, 200), 'white') as image:
+        before = sha256(image.tobytes()).hexdigest()
+        observations, candidate = regions.language_candidates(image, raw, tsv,
+            Config(languages='eng+ukr', automatic_languages=True), lambda: 30,
+            fixture_recognize(calls))
+        assert sha256(image.tobytes()).hexdigest() == before
+
+    assert candidate is None
+    assert observations['status'] == 'mixed_or_partial_region_candidates'
+    assert observations['region_inventory_truncated'] is False
+    assert [row['source_paragraph'] for row in observations['regions']] == [list(p) for p in paragraphs]
+    assert [row['first_pass_text'] for row in observations['regions']] == [EN + ' ' + EN, UK + ' ' + UK]
+    assert [row['bbox'] for row in observations['regions']] == [[20, 20, 450, 145], [520, 20, 450, 145]]
+    assert [row['crop_bbox'] for row in observations['regions']] == [[16, 16, 458, 153], [516, 16, 458, 153]]
+    assert [call['languages'] for call in calls] == ['eng', 'ukr']
+    assert all(call['name'].startswith('language-region-') and call['psm'] == 6 for call in calls)
