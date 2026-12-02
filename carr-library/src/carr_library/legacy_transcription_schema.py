@@ -147,6 +147,7 @@ def _profile(value, identity):
         'worker_path', 'worker_identity', 'model_directory', 'model_name', 'model_files', 'model_bytes',
         'model_content_fingerprint', 'fingerprint', 'id', 'name', 'trusted', 'qualification',
         'registered', 'restored'}, {'python_support'})
+    digest(value['fingerprint'])
     if (value['schema'] != 'resonance-transcription-runtime/1' or value['protocol'] != 'local-file-job/1'
             or value['id'] != identity or identity != value['fingerprint'][:32]
             or value['qualification'] != 'unqualified'
@@ -208,6 +209,7 @@ def _job(value, identity):
         text(source['name'], 32768)
         digest(source['sha256'])
         number(source['size'], 1, MAX_SOURCE_BYTES, integer=True)
+        text(source['retained_path'], 1024)
         name = PREFIX + 'jobs/' + identity + '/' + source['retained_path']
         match = INPUT.fullmatch(name)
         if not is_input(name) or match[2] != source['id'] or source['id'] in seen:
@@ -220,15 +222,18 @@ def _job(value, identity):
     completed = set()
     for result in value['results']:
         fields(result, {'source_id', 'receipt', 'sha256', 'formats', 'language', 'duration', 'segments'})
+        _id(result['source_id'])
         if result['source_id'] not in seen or result['source_id'] in completed:
             raise ValueError('Invalid accepted-result source.')
         completed.add(result['source_id'])
+        text(result['receipt'], 1024)
         match = ARTIFACT.fullmatch(PREFIX + 'jobs/' + identity + '/' + result['receipt'])
         if not match or match[2] != result['source_id'] or match[4] != 'receipt.json':
             raise ValueError('Invalid accepted receipt path.')
         digest(result['sha256'])
-        if (type(result['formats']) is not list or not result['formats']
-                or len(set(result['formats'])) != len(result['formats']) or set(result['formats']) - set(FORMATS)):
+        if (type(result['formats']) is not list or not 1 <= len(result['formats']) <= len(FORMATS)
+                or any(type(item) is not str or item not in FORMATS for item in result['formats'])
+                or len(set(result['formats'])) != len(result['formats'])):
             raise ValueError('Invalid accepted export formats.')
         if type(result['language']) is not str or not re.fullmatch('[a-z]{2,3}', result['language']):
             raise ValueError('Invalid accepted language.')
