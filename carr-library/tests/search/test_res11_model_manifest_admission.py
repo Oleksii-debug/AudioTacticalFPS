@@ -72,24 +72,49 @@ def test_linked_manifest_rejected(model, alias, tmp_path):
         semantic.verify_model_bundle(root, linked)
 
 
-@pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='requires POSIX FIFO')
-def test_fifo_rejected_before_blocking_read(model, tmp_path, monkeypatch):
+def test_nonregular_manifest_rejected_before_blocking_read(model, tmp_path, monkeypatch):
     root, _, _ = model
-    path = tmp_path / 'pipe.json'
-    os.mkfifo(path)
+    if os.name == 'nt':
+        # Windows named pipes are device-namespace objects, not POSIX FIFOs.
+        # Admission must reject the namespace before any native handle open.
+        path = Path(r'\\.\pipe\res11-model-manifest')
+    else:
+        path = tmp_path / 'pipe.json'
+        os.mkfifo(path)
     real_read = Path.read_text
     real_open = Path.open
+    real_json_open = jobs._open_json_file
 
-    def no_fifo_read(self, *args, **kwargs):
+    def no_special_read(self, *args, **kwargs):
         assert self != path, 'nonregular manifest must not reach read_text'
         return real_read(self, *args, **kwargs)
 
-    def no_fifo_open(self, *args, **kwargs):
+    def no_special_open(self, *args, **kwargs):
         assert self != path, 'nonregular manifest must not reach open'
         return real_open(self, *args, **kwargs)
 
-    monkeypatch.setattr(Path, 'read_text', no_fifo_read)
-    monkeypatch.setattr(Path, 'open', no_fifo_open)
+    def no_special_json_open(selected):
+        assert selected != path, 'nonregular manifest must not reach native open'
+        return real_json_open(selected)
+
+    monkeypatch.setattr(Path, 'read_text', no_special_read)
+    monkeypatch.setattr(Path, 'open', no_special_open)
+    monkeypatch.setattr(jobs, '_open_json_file', no_special_json_open)
+    with pytest.raises(ValueError):
+        semantic.verify_model_bundle(root, path)
+
+
+def test_directory_manifest_rejected_before_native_open(model, tmp_path, monkeypatch):
+    root, _, _ = model
+    path = tmp_path / 'directory.json'
+    path.mkdir()
+    original = jobs._open_json_file
+
+    def no_directory_open(selected):
+        assert selected != path, 'directory manifest must not reach native open'
+        return original(selected)
+
+    monkeypatch.setattr(jobs, '_open_json_file', no_directory_open)
     with pytest.raises(ValueError):
         semantic.verify_model_bundle(root, path)
 
