@@ -49,6 +49,42 @@ def accelerator_tuple(shortcut, identifier):
     return entry.GetFlags(), entry.GetKeyCode(), int(identifier)
 
 
+def native_menu_item_available(frame, wanted_item):
+    """Use live menu identity and availability for both native and managed events."""
+    if frame is None or getattr(frame, '_closing', False):
+        return False
+    try:
+        if not frame.IsEnabled() or not wanted_item.IsEnabled():
+            return False
+        bar = frame.GetMenuBar()
+        if bar is None:
+            return False
+        wanted = wanted_item.GetId()
+
+        def paths(menu, enabled):
+            for item in menu.GetMenuItems():
+                if item.IsSeparator():
+                    continue
+                submenu = item.GetSubMenu()
+                active = enabled and item.IsEnabled()
+                if submenu is not None:
+                    yield from paths(submenu, active)
+                elif item.GetId() == wanted:
+                    yield active and item == wanted_item
+
+        snapshot = getattr(frame, '_job_control_state', None)
+        matches = []
+        for index in range(bar.GetMenuCount()):
+            menu = bar.GetMenu(index)
+            enabled = bar.IsEnabledTop(index)
+            if snapshot is not None:
+                enabled = enabled and snapshot.permits_menu(bar, menu)
+            matches.extend(paths(menu, enabled))
+        return matches == [True]
+    except RuntimeError:
+        return False
+
+
 class KeyboardManager:
     def __init__(self, frame=None, *, store=None, registry=None):
         self.frame = frame
@@ -138,6 +174,9 @@ class KeyboardManager:
             self.bindings = {}
             self._unmanaged = {}
             return
+        snapshot = getattr(self.frame, '_job_control_state', None)
+        if snapshot is not None:
+            snapshot.reconcile_menus(self.frame)
         known = {(plain_caption(menu), plain_caption(label)): identity
                  for identity, menu, label, _ in MAIN_COMMANDS}
         current = {}
@@ -251,34 +290,7 @@ class KeyboardManager:
 
     def available(self, command_id):
         binding = self.bindings.get(command_id)
-        if binding is None or self.frame is None or getattr(self.frame, '_closing', False):
-            return False
-        try:
-            if not self.frame.IsEnabled() or not binding.item.IsEnabled():
-                return False
-            bar = self.frame.GetMenuBar()
-            if bar is None:
-                return False
-            wanted = binding.item.GetId()
-
-            def paths(menu, enabled):
-                for item in menu.GetMenuItems():
-                    if item.IsSeparator():
-                        continue
-                    submenu = item.GetSubMenu()
-                    active = enabled and item.IsEnabled()
-                    if submenu is not None:
-                        yield from paths(submenu, active)
-                    elif item.GetId() == wanted:
-                        yield active and item == binding.item
-
-            # A cached top index is not authoritative after native menu edits.
-            # Reject detached commands, disabled ancestors and ambiguous IDs.
-            matches = [active for index in range(bar.GetMenuCount())
-                       for active in paths(bar.GetMenu(index), bar.IsEnabledTop(index))]
-            return matches == [True]
-        except RuntimeError:
-            return False
+        return binding is not None and native_menu_item_available(self.frame, binding.item)
 
     def invoke(self, command_id):
         if not self.available(command_id):
