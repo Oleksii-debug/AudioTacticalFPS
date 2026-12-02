@@ -57,7 +57,14 @@ model with a declared combining acute token receives the original marked
 Ukrainian spelling instead of IPA. A missing stress token, unsupported front
 end or ambiguous marked vowel fails preparation rather than silently dropping
 the mark. These are input contracts, not acoustic stress qualification.
-The project retains the source spelling separately from the performance copy.
+Standalone eSpeak Piper has no qualified explicit-stress transformation: the
+engine rejects marked Ukrainian words before launching that process, and offers
+the reviewed Python-module route. A text model with the declared stress token
+remains admissible with either interface. Invalid or unsupported marked input
+fails before a child process or a WAV publication. The standalone Ukrainian
+cache adapter revision is advanced so earlier unqualified stress output is not
+reused. The project retains the source spelling separately from the performance
+copy.
 
 Example upstream configurations: [Ukrainian TTS medium (text, acute token
 45)](https://huggingface.co/rhasspy/piper-voices/blob/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json)

@@ -342,14 +342,14 @@ def test_res02_piper_speaker_selection_is_exact_and_cache_distinct(tmp_path, mon
     def local_cli(command, *, data, output, **kwargs):
         assert command.count('--speaker') == 1
         rendered.append(int(command[command.index('--speaker') + 1]))
-        assert data.decode('utf-8') == 'За́мок.'
+        assert data.decode('utf-8') == 'Замок.'
         wav(output)
         return b''
     monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
     for i, voice in enumerate(voices):
         described, identity = engine.review_voice(voice.id)
         assert described == voice and identity['speaker_id'] == [2, 0, 1][i]
-        registry.synthesize('За́мок.', tmp_path / f'{i}.wav', voice=voice.id, language='uk')
+        registry.synthesize('Замок.', tmp_path / f'{i}.wav', voice=voice.id, language='uk')
     assert rendered == [2, 0, 1]
     for wrong in (voices[0].id.rsplit(':speaker:', 1)[0], voices[0].id.rsplit(':', 1)[0] + ':3'):
         with pytest.raises(EngineUnavailable):
@@ -425,4 +425,42 @@ def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, mon
     assert not list(tmp_path.glob('.speech-*'))
     assert sent == ["за́мок, п'ять."]
     if cli == 'standalone':
-        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-2'
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-3'
+
+
+@pytest.mark.parametrize('cli,kind,source,error', [
+    ('standalone', 'espeak', 'за́мок', 'Python-module Piper'),
+    ('standalone', 'espeak', 'замо́к', 'Python-module Piper'),
+    ('standalone', 'espeak', 'з́амок', 'stress mark'),
+    ('python-module', 'espeak', 'за́мо́к', 'stress mark'),
+    ('standalone', 'pinyin', 'за́мок', 'phoneme type'),
+    ('python-module', 'pinyin', 'за́мок', 'phoneme type'),
+])
+def test_res02_marked_piper_request_rejected_without_child_or_output(tmp_path, monkeypatch, cli, kind, source, error):
+    engine = _piper_speaker_fixture(tmp_path, [0],
+        {'num_speakers': 3, 'phoneme_type': kind}, cli)
+    monkeypatch.setattr('carr_library.audio.engines._run',
+                        lambda *args, **kwargs: pytest.fail('unexpected synthesis'))
+    target = tmp_path / 'rejected.wav'
+    with pytest.raises(EngineUnavailable, match=error):
+        engine.synthesize(source, target, voice=engine.voice_id, language='uk-UA')
+    assert not target.exists()
+    assert not list(tmp_path.glob('.speech-*'))
+    if cli == 'standalone':
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-3'
+
+
+def test_res02_marked_piper_espeak_keeps_python_worker_route(tmp_path, monkeypatch):
+    engine = _piper_speaker_fixture(tmp_path, [0],
+        {'num_speakers': 3, 'phoneme_type': 'espeak'}, 'python-module')
+    seen = []
+    def local_cli(command, *, data, output, **kwargs):
+        assert Path(command[6]).name == 'piper_module_worker.py'
+        assert command[7] == 'uk-UA'
+        seen.append(data.decode('utf-8'))
+        wav(output)
+        return b''
+    monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
+    target = tmp_path / 'result.wav'
+    engine.synthesize('за́мок, замо́к', target, voice=engine.voice_id, language='uk-UA')
+    assert seen == ['за́мок, замо́к'] and target.is_file()
