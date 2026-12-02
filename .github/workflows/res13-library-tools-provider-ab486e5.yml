@@ -1,0 +1,71 @@
+name: RES-13 library tools providers
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-library-tools-provider-ab486e5.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  provider-observation:
+    if: github.head_ref == 'resonance/res13-library-tools-provider-ci-ab486e5'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: ab486e565105e4824dda233ca2778f0f694a627d
+      BASE_SHA: d7b436efba560b0f0e95c3454231a80452052964
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-tools-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          $actual = git rev-parse HEAD:carr-library/src
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library/src"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product source differs' }
+          @($env:BASE_SHA,$env:TESTED_SHA,$actual) | Set-Content res13-tools-results/source-identity.txt
+      - name: Compare original and corrected native names
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $candidate = $env:TESTED_SHA
+          $file = 'src/carr_library/ui/catalog_tools_dialog.py'
+          git restore --source=$env:BASE_SHA -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          $env:TESTED_SHA = $env:BASE_SHA
+          try {
+            python -B tests/ui/probe_library_tools_providers.py --output res13-tools-results/before.json 2>&1 | Tee-Object res13-tools-results/before.log
+            $before = $LASTEXITCODE
+          } finally {
+            git restore --source=$candidate -- $file
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+            $env:TESTED_SHA = $candidate
+          }
+          python -B tests/ui/probe_library_tools_providers.py --output res13-tools-results/after.json 2>&1 | Tee-Object res13-tools-results/after.log
+          $after = $LASTEXITCODE
+          @("before=$before","after=$after") | Set-Content res13-tools-results/exit-codes.txt
+          if ($after -ne 0) { throw 'Candidate provider observation failed' }
+          if ($before -ne 1) { throw 'Baseline did not reproduce expected provider defect' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-library-tools-provider-ab486e5
+          path: carr-library/res13-tools-results/
+          if-no-files-found: warn
