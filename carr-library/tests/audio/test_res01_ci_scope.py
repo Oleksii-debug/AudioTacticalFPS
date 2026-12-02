@@ -22,7 +22,7 @@ EXTRA = {
         PRODUCT + "src/carr_library/audio/production.py",
         PRODUCT + "src/carr_library/ui/audio_studio.py",
     },
-    "openvoice-pcm": set(),
+    "openvoice-pcm": {PRODUCT + "src/carr_library/ui/kx47_named_voice_dialog.py"},
 }
 
 

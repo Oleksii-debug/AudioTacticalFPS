@@ -157,6 +157,51 @@ def verify_render(result, expected):
     return [event['sha256'] for event in events]
 
 
+def verify_requested_timeline(result, plan):
+    """Bind every rendered line and its frame span to the dry probe plan."""
+    path = Path(result['output']).parent / 'timeline.json'
+    require(path.is_file() and path.resolve(strict=True) == path,
+            'Redirected or missing timeline receipt.')
+    timeline = read_json(path)
+    scenes, lines, chapters = (timeline.get(k) for k in ('scenes', 'lines', 'chapters'))
+    require(isinstance(scenes, list) and isinstance(lines, list) and isinstance(chapters, list)
+            and len(scenes) == len(chapters) == len(plan.scenes) == 2,
+            'Unexpected probe timeline structure.')
+    index = 0
+    cursor = 0
+    for planned_scene, scene, chapter in zip(plan.scenes, scenes, chapters):
+        start, end = chapter.get('start_frame'), chapter.get('end_frame')
+        require(scene.get('scene_id') == chapter.get('id') == planned_scene.id
+                and type(start) is int and type(end) is int and start == cursor < end,
+                'Timeline chapter differs from requested plan.')
+        events = scene.get('events')
+        require(isinstance(events, list) and len(events) == len(planned_scene.events)
+                and not scene.get('clips'), 'Unexpected timeline events or clips.')
+        for planned, event in zip(planned_scene.events, events):
+            require(index < len(lines), 'Missing requested dialogue line.')
+            line = lines[index]
+            require(event.get('kind') == 'line' and event.get('event_id') == planned.id == line.get('event_id')
+                    and line.get('role') == planned.role and line.get('text') == planned.text
+                    and event.get('language') == planned.language
+                    and line.get('literal_narration') is planned.literal
+                    and {'source_start', 'source_end'} <= line.keys()
+                    and line.get('source_start') == planned.source_start
+                    and line.get('source_end') == planned.source_end
+                    and not {'selected_take', 'delivery', 'pause_after_frames'} & event.keys(),
+                    'Rendered dialogue identity or provenance differs from requested line.')
+            offset, length = event.get('start_frame'), event.get('frames')
+            require(type(offset) is int and type(length) is int and length > 0
+                    and offset == cursor - start and type(line.get('start_frame')) is int
+                    and type(line.get('end_frame')) is int and line['start_frame'] == cursor
+                    and line['end_frame'] == cursor + length <= end,
+                    'Unexpected gap, overlap or frame geometry in dry dialogue.')
+            cursor += length
+            index += 1
+        require(cursor == end, 'Unexpected unassigned chapter audio.')
+    require(index == len(lines) and cursor == result['frames'],
+            'Unexpected unassigned programme audio or dialogue.')
+
+
 def prepared_manifest_sha(path, *, engine, files, settings):
     """Bind the prepared private profile to the exact preflight inputs.
 
@@ -319,6 +364,7 @@ def run(args):
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
     old = verify_render(first, expected)
+    verify_requested_timeline(first, studio.plan())
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
                    check=True, timeout=300, capture_output=True)
     pieces = [expected[1]]
@@ -333,6 +379,7 @@ def run(args):
     expected[1] = CASES[languages[1]][1]
     second = render()
     new = verify_render(second, expected)
+    verify_requested_timeline(second, studio.plan())
     subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(second['output']), '-f', 'null', '-'],
                    check=True, timeout=300, capture_output=True)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
@@ -340,6 +387,8 @@ def run(args):
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
             'Selective PCM reuse failed.')
     replay = render()
+    verify_requested_timeline(replay, studio.plan())
+    require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
     require(studio.draft.source_text == script and sha(reference) == reference_sha

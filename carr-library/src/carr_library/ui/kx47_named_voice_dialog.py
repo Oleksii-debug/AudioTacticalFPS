@@ -74,10 +74,11 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
                       if recordings is not None else ResourceRequest(cpu_slots=1))
             with broker.reserve(budget, operation_id='register-kx47:' + uuid4().hex,
                                 cancelled=stopped) as lease:
-                manifest = prepare_named_voice(embedding, toolkit, destination, name=fields['name'],
+                manifest, manifest_sha = prepare_named_voice(embedding, toolkit, destination, name=fields['name'],
                     carriers=carriers, registry=registry, authorized=True, recordings=recordings,
-                    cancelled=lease.cancelled, progress=lambda phase: report_progress(phase=phase))
-                return store.register(manifest, cancelled=lease.cancelled)
+                    cancelled=lease.cancelled, progress=lambda phase: report_progress(phase=phase),
+                    return_manifest_sha=True)
+                return store.register(manifest, expected_sha256=manifest_sha, cancelled=lease.cancelled)
 
         def finished(profile):
             studio._message('OpenVoice voice registered. Reload the local voice list to choose '
