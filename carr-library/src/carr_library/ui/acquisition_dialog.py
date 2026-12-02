@@ -11,6 +11,8 @@ from uuid import uuid4
 import wx
 
 from .catalog_tools_dialog import _collection_choices, _workspace
+from .acquisition_labels import UK
+from .studio_dialog_language import dialog_translator
 
 
 MAX_PREVIEW_CHARACTERS = 2_000_000
@@ -96,7 +98,8 @@ def _set_complete(control, text):
 class AcquisitionDialog(wx.Dialog):
     def __init__(self, frame, workspace, collections=(), *, collection=None,
                  selected_metadata=None, selected_panel=None, selected_selection=None):
-        super().__init__(frame, title='Find a source by DOI', size=(820, 720))
+        t = self._t = dialog_translator(frame, UK)
+        super().__init__(frame, title=t('Find a source by DOI'), size=(820, 720))
         self.frame, self.library, self.workspace = frame, frame.library, workspace
         self.host_scope = getattr(frame, 'active', None)
         self.selected_metadata, self.selected_panel = selected_metadata, selected_panel
@@ -114,23 +117,23 @@ class AcquisitionDialog(wx.Dialog):
             raise ValueError('The selected collection changed. Open DOI lookup again.')
 
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self, label=(
+        explanation = wx.StaticText(self, label=t(
             'Look up a DOI, review provider metadata, then choose whether to save a reference,\n'
             'update the selected book, or download a source you have permission to use.'))
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label='DOI or DOI resolver link'), 0,
+        layout.Add(wx.StaticText(self, label=t('DOI or DOI resolver link')), 0,
                    wx.LEFT | wx.RIGHT, 8)
         self.doi = wx.TextCtrl(self)
-        self.doi.SetName('DOI or DOI resolver link')
+        self.doi.SetName(t('DOI or DOI resolver link'))
         self.doi.SetMaxLength(2100)
         self.doi.Bind(wx.EVT_TEXT, self.on_request_changed)
         layout.Add(self.doi, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.online = wx.CheckBox(self, label='Allow online DOI lookup and source download for this dialog')
-        self.online.SetName('Allow online DOI lookup and source download for this dialog')
+        self.online = wx.CheckBox(self, label=t('Allow online DOI lookup and source download for this dialog'))
+        self.online.SetName(t('Allow online DOI lookup and source download for this dialog'))
         self.online.SetValue(False)
         self.online.Bind(wx.EVT_CHECKBOX, self.on_online_changed)
         layout.Add(self.online, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label=(
+        layout.Add(wx.StaticText(self, label=t(
             'Only the entered DOI and, for Unpaywall, your email are sent to the selected providers.\n'
             'Private documents, notes and saved quotations are never uploaded.')), 0,
             wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
@@ -138,91 +141,91 @@ class AcquisitionDialog(wx.Dialog):
         self.providers = {}
         for identity, label in PROVIDERS:
             control = wx.CheckBox(self, label=label)
-            control.SetName('Query ' + label)
+            control.SetName(t('Query {provider}', provider=label))
             control.SetValue(identity == 'crossref')
             control.Bind(wx.EVT_CHECKBOX, self.on_request_changed)
             self.providers[identity] = control
             provider_row.Add(control, 0, wx.ALL, 4)
         layout.Add(provider_row, 0, wx.LEFT | wx.RIGHT, 4)
-        layout.Add(wx.StaticText(self, label='Email is used only when Unpaywall is selected.'), 0,
+        layout.Add(wx.StaticText(self, label=t('Email is used only when Unpaywall is selected.')), 0,
                    wx.LEFT | wx.RIGHT, 8)
-        layout.Add(wx.StaticText(self, label='Your email for Unpaywall'), 0,
+        layout.Add(wx.StaticText(self, label=t('Your email for Unpaywall')), 0,
                    wx.LEFT | wx.RIGHT, 8)
         self.email = wx.TextCtrl(self)
-        self.email.SetName('Your email for Unpaywall')
+        self.email.SetName(t('Your email for Unpaywall'))
         self.email.SetMaxLength(320)
         self.email.Bind(wx.EVT_TEXT, self.on_request_changed)
         layout.Add(self.email, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
-        self.lookup_button = wx.Button(self, label='&Look up DOI')
+        self.lookup_button = wx.Button(self, label=t('&Look up DOI'))
         self.lookup_button.Bind(wx.EVT_BUTTON, self.lookup)
         layout.Add(self.lookup_button, 0, wx.EXPAND | wx.ALL, 8)
 
         self.tabs = wx.Notebook(self)
         metadata_page, source_page = wx.Panel(self.tabs), wx.Panel(self.tabs)
-        self.tabs.AddPage(metadata_page, 'Metadata preview')
-        self.tabs.AddPage(source_page, 'Download source')
+        self.tabs.AddPage(metadata_page, t('Metadata preview'))
+        self.tabs.AddPage(source_page, t('Download source'))
         metadata_layout = wx.BoxSizer(wx.VERTICAL)
-        metadata_layout.Add(wx.StaticText(metadata_page, label='Complete DOI metadata and provider provenance preview'), 0, wx.LEFT | wx.RIGHT, 6)
+        metadata_layout.Add(wx.StaticText(metadata_page, label=t('Complete DOI metadata and provider provenance preview')), 0, wx.LEFT | wx.RIGHT, 6)
         self.metadata_preview = wx.TextCtrl(metadata_page, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.metadata_preview.SetName('Complete DOI metadata and provider provenance preview')
+        self.metadata_preview.SetName(t('Complete DOI metadata and provider provenance preview'))
         self.metadata_preview.SetMaxLength(MAX_PREVIEW_CHARACTERS)
         metadata_layout.Add(self.metadata_preview, 1, wx.EXPAND | wx.ALL, 6)
-        self.save_button = wx.Button(metadata_page, label='&Save bibliographic reference')
+        self.save_button = wx.Button(metadata_page, label=t('&Save bibliographic reference'))
         self.save_button.Bind(wx.EVT_BUTTON, self.save_reference)
         metadata_layout.Add(self.save_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        selected_label = (selected_metadata.title or 'Untitled book') if selected_metadata else 'No book selected'
-        metadata_layout.Add(wx.StaticText(metadata_page, label='Metadata update target'), 0, wx.LEFT | wx.RIGHT, 6)
-        selected = wx.TextCtrl(metadata_page, value='Metadata update target: ' + selected_label,
+        selected_label = (selected_metadata.title or t('Untitled book')) if selected_metadata else t('No book selected')
+        metadata_layout.Add(wx.StaticText(metadata_page, label=t('Metadata update target')), 0, wx.LEFT | wx.RIGHT, 6)
+        selected = wx.TextCtrl(metadata_page, value=t('Metadata update target: ') + selected_label,
                                style=wx.TE_READONLY)
-        selected.SetName('Metadata update target')
+        selected.SetName(t('Metadata update target'))
         metadata_layout.Add(selected, 0, wx.EXPAND | wx.ALL, 6)
-        self.apply_button = wx.Button(metadata_page, label='&Apply metadata to selected book…')
+        self.apply_button = wx.Button(metadata_page, label=t('&Apply metadata to selected book…'))
         self.apply_button.Bind(wx.EVT_BUTTON, self.apply_metadata)
         metadata_layout.Add(self.apply_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         metadata_page.SetSizer(metadata_layout)
 
         source_layout = wx.BoxSizer(wx.VERTICAL)
-        source_layout.Add(wx.StaticText(source_page, label='Provider-reported source location'), 0,
+        source_layout.Add(wx.StaticText(source_page, label=t('Provider-reported source location')), 0,
                           wx.LEFT | wx.RIGHT | wx.TOP, 6)
         self.sources = wx.Choice(source_page, choices=[])
-        self.sources.SetName('Provider-reported source location')
+        self.sources.SetName(t('Provider-reported source location'))
         self.sources.Bind(wx.EVT_CHOICE, self.on_source_changed)
         source_layout.Add(self.sources, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        source_layout.Add(wx.StaticText(source_page, label='Source URL, version, license and access claims'), 0, wx.LEFT | wx.RIGHT, 6)
+        source_layout.Add(wx.StaticText(source_page, label=t('Source URL, version, license and access claims')), 0, wx.LEFT | wx.RIGHT, 6)
         self.source_preview = wx.TextCtrl(source_page, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.source_preview.SetName('Source URL, version, license and access claims')
+        self.source_preview.SetName(t('Source URL, version, license and access claims'))
         self.source_preview.SetMaxLength(MAX_PREVIEW_CHARACTERS)
         source_layout.Add(self.source_preview, 1, wx.EXPAND | wx.ALL, 6)
-        source_layout.Add(wx.StaticText(source_page, label='Collection for the imported source'), 0,
+        source_layout.Add(wx.StaticText(source_page, label=t('Collection for the imported source')), 0,
                           wx.LEFT | wx.RIGHT, 6)
         self.collection = wx.Choice(source_page, choices=[
-            'Current library; no collection', *(name for _, name in rows)])
-        self.collection.SetName('Collection for the imported source')
+            t('Current library; no collection'), *(name for _, name in rows)])
+        self.collection.SetName(t('Collection for the imported source'))
         self.collection.SetSelection(self.collection_ids.index(collection))
         self.collection.Bind(wx.EVT_CHOICE, self.on_destination_scope_changed)
         source_layout.Add(self.collection, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        self.rights = wx.CheckBox(source_page, label='I have permission to download this selected source')
-        self.rights.SetName('I have permission to download this selected source')
+        self.rights = wx.CheckBox(source_page, label=t('I have permission to download this selected source'))
+        self.rights.SetName(t('I have permission to download this selected source'))
         self.rights.SetValue(False)
         self.rights.Bind(wx.EVT_CHECKBOX, self.on_rights_changed)
         source_layout.Add(self.rights, 0, wx.EXPAND | wx.ALL, 6)
-        self.download_button = wx.Button(source_page, label='&Download selected PDF and import…')
+        self.download_button = wx.Button(source_page, label=t('&Download selected PDF and import…'))
         self.download_button.Bind(wx.EVT_BUTTON, self.download_source)
         source_layout.Add(self.download_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
         source_page.SetSizer(source_layout)
         layout.Add(self.tabs, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
-        layout.Add(wx.StaticText(self, label='DOI acquisition status'), 0, wx.LEFT | wx.RIGHT, 6)
+        layout.Add(wx.StaticText(self, label=t('DOI acquisition status')), 0, wx.LEFT | wx.RIGHT, 6)
         self.status = wx.TextCtrl(self, value=(
-            'Offline. Enter a DOI and explicitly enable online access to look it up.'),
+            t('Offline. Enter a DOI and explicitly enable online access to look it up.')),
             style=wx.TE_READONLY | wx.TE_MULTILINE)
-        self.status.SetName('DOI acquisition status')
+        self.status.SetName(t('DOI acquisition status'))
         self.status.SetMinSize((-1, 64))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
         footer = wx.BoxSizer(wx.HORIZONTAL)
-        self.cancel_button = wx.Button(self, label='Cancel &operation')
+        self.cancel_button = wx.Button(self, label=t('Cancel &operation'))
         self.cancel_button.Bind(wx.EVT_BUTTON, self.cancel_operation)
-        self.close_button = wx.Button(self, wx.ID_CANCEL, '&Close')
+        self.close_button = wx.Button(self, wx.ID_CANCEL, t('&Close'))
         self.close_button.Bind(wx.EVT_BUTTON, self.close)
         footer.Add(self.cancel_button, 0, wx.ALL, 6)
         footer.Add(self.close_button, 0, wx.ALL, 6)
@@ -273,7 +276,7 @@ class AcquisitionDialog(wx.Dialog):
         self.close_button.Enable(not self._closed)
 
     def _message(self, message):
-        self.status.SetValue(message)
+        self.status.SetValue(self._t(message))
         self.status.SetFocus()
 
     def _clear_preview(self):
@@ -295,7 +298,7 @@ class AcquisitionDialog(wx.Dialog):
         if not self._online_allowed and self.pending and self._network_job:
             self.cancel_operation()
         elif not self._online_allowed:
-            self.status.SetValue('Offline. Existing metadata may be saved locally; online lookup and downloads are disabled.')
+            self.status.SetValue(self._t('Offline. Existing metadata may be saved locally; online lookup and downloads are disabled.'))
         self._enabled()
 
     def on_destination_scope_changed(self, event=None):
@@ -353,7 +356,7 @@ class AcquisitionDialog(wx.Dialog):
         request, generation = self._request, self._generation
         self.pending, self._network_job = True, network
         self._enabled()
-        self._message(title + '…')
+        self._message(self._t(title) + '…')
 
         def cancelled():
             return (self._closed or self.frame.cancel_event.is_set() or not self._same_host()
@@ -380,12 +383,12 @@ class AcquisitionDialog(wx.Dialog):
                 self._clear_preview()
                 self._message('The library, topic or DOI request changed. Open DOI lookup again before another action.')
             elif error is not None:
-                self._message(f'{title} was not completed: {error}')
+                self._message(self._t('{title} was not completed: {error}', title=self._t(title), error=self._t(str(error))))
             else:
                 try:
                     complete(result)
                 except Exception as exc:
-                    self._message(f'{title} could not be displayed: {exc}')
+                    self._message(self._t('{title} could not be displayed: {error}', title=self._t(title), error=self._t(str(exc))))
             self._enabled()
             if self._close_when_idle:
                 self._closed = True
@@ -434,9 +437,9 @@ class AcquisitionDialog(wx.Dialog):
                 self.sources.SetSelection(0)
                 self.on_source_changed()
             else:
-                self.source_preview.SetValue('No source locations were reported by the selected providers.')
+                self.source_preview.SetValue(self._t('No source locations were reported by the selected providers.'))
             self.tabs.SetSelection(0)
-            self.status.SetValue('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.')
+            self.status.SetValue(self._t('Complete DOI proposal loaded. Review it before saving metadata or downloading a source.'))
             self.metadata_preview.SetFocus()
 
         return self._start('Looking up DOI', lambda cancelled: self.library.lookup_doi(
@@ -453,8 +456,9 @@ class AcquisitionDialog(wx.Dialog):
             return False
 
         def saved(reference):
-            self._message(f'Bibliographic reference saved or reused for DOI {preview.doi}.\n'
-                          f'Reference ID: {reference.id}\nNo document was downloaded.')
+            self._message(self._t('Bibliographic reference saved or reused for DOI {doi}.\n'
+                                  'Reference ID: {identity}\nNo document was downloaded.',
+                                  doi=preview.doi, identity=reference.id))
 
         return self._start('Saving bibliographic reference', lambda cancelled:
             self.library.save_doi_reference(self.workspace, preview, cancelled=cancelled),
@@ -481,14 +485,14 @@ class AcquisitionDialog(wx.Dialog):
                        'The current edition label is preserved.\n\n'
                        'Title and authors are shared by editions of the same work.\n'
                        'Original source bytes and previously saved quotations are preserved.')
-            dialog = wx.MessageDialog(self, message, 'Apply DOI metadata',
+            dialog = wx.MessageDialog(self, message, self._t('Apply DOI metadata'),
                                       style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
                 approved = dialog.ShowModal() == wx.ID_YES
             finally:
                 dialog.Destroy()
             if not approved:
-                self.status.SetValue('Metadata update cancelled. The book was not changed.')
+                self.status.SetValue(self._t('Metadata update cancelled. The book was not changed.'))
                 self.apply_button.SetFocus()
                 return False
             if not self._same_host() or not self._same_selected_book() or self.preview is not preview:
@@ -508,7 +512,7 @@ class AcquisitionDialog(wx.Dialog):
             applied, mutation=True)
 
     def _choose_destination(self):
-        folder = wx.DirDialog(self, 'Choose the parent folder for a new source download folder',
+        folder = wx.DirDialog(self, self._t('Choose the parent folder for a new source download folder'),
                               style=wx.DD_DIR_MUST_EXIST)
         try:
             if folder.ShowModal() != wx.ID_OK:
@@ -517,8 +521,8 @@ class AcquisitionDialog(wx.Dialog):
         finally:
             folder.Destroy()
         name_dialog = wx.TextEntryDialog(self,
-            'Name of a new folder inside the selected parent. Existing folders are never overwritten.',
-            'New source download folder', value='doi-source-' + uuid4().hex[:8])
+            self._t('Name of a new folder inside the selected parent. Existing folders are never overwritten.'),
+            self._t('New source download folder'), value='doi-source-' + uuid4().hex[:8])
         try:
             if name_dialog.ShowModal() != wx.ID_OK:
                 return None
@@ -552,7 +556,7 @@ class AcquisitionDialog(wx.Dialog):
             collection = self.collection_ids[selection]
             destination = self._choose_destination()
             if destination is None:
-                self.status.SetValue('Download cancelled. No source was requested or imported.')
+                self.status.SetValue(self._t('Download cancelled. No source was requested or imported.'))
                 self.download_button.SetFocus()
                 return False
             if (not self._same_host() or self.preview is not preview or
@@ -631,7 +635,8 @@ def show_acquisition_dialog(frame):
             if catalog.workspace == workspace:
                 catalog.refresh(selection=selection)
     except Exception as exc:
-        frame.report(f'DOI lookup could not be completed: {exc}')
+        t = dialog_translator(frame, UK)
+        frame.report(t('DOI lookup could not be completed: {error}', error=t(str(exc))))
     finally:
         if dialog is not None:
             dialog.dispose()

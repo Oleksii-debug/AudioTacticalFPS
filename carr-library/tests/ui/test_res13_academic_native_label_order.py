@@ -16,6 +16,12 @@ def statements(path):
                 yield value
 
 
+def label_literal(value):
+    if isinstance(value, ast.Call) and ast.unparse(value.func) == 't' and len(value.args) == 1:
+        value = value.args[0]
+    return value.value if isinstance(value, ast.Constant) else None
+
+
 @pytest.mark.parametrize('path,caption,target', [
     ('academic_library_dialog.py', 'Reference save status', 'self.status'),
     ('academic_library_dialog.py', 'References to import; Space selects or clears an entry', 'self.entries'),
@@ -41,8 +47,8 @@ def test_native_label_precedes_creation(path, caption, target):
             if not isinstance(control.value, ast.Call) or not ast.unparse(control.value.func).startswith('wx.'):
                 continue
             if any(isinstance(n, ast.Call) and ast.unparse(n.func) == 'wx.StaticText'
-                   and any(k.arg == 'label' and isinstance(k.value, ast.Constant)
-                           and k.value.value == caption for k in n.keywords)
+                   and any(k.arg == 'label' and label_literal(k.value) == caption
+                           for k in n.keywords)
                    for n in ast.walk(label)):
                 return
     pytest.fail(f'{path}: {caption} must precede {target} in native creation order')
