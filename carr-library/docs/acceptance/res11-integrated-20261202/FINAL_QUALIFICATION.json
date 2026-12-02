@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-02T01:12:48.256356+00:00",
+  "source_status": "DONE",
+  "final_product_release_status": "NOT_READY",
+  "qualified_source_commit": "2808908bf8d0a35d723df219068baa4cb21a6b65",
+  "qualified_source_tree": "f5c6d8a504c3da6f398c7552cb48d481f2c52eef",
+  "qualified_product_tree": "77748a8e4154435991382312767aaa9b1a5b9f34",
+  "assembled_branch": "resonance/res15-assembled-214-245-355d8f8",
+  "integrated_prs": [
+    {
+      "number": 900,
+      "merge_commit": "7b375bd61a8b8bbec896a1ed2bbba7ac8005b152",
+      "merged_at": "2026-12-02T00:56:45Z"
+    },
+    {
+      "number": 919,
+      "merge_commit": "2808908bf8d0a35d723df219068baa4cb21a6b65",
+      "merged_at": "2026-12-02T01:09:53Z"
+    }
+  ],
+  "qualification": {
+    "baseline": {
+      "commit": "7b375bd61a8b8bbec896a1ed2bbba7ac8005b152",
+      "run_id": 46780942655,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46780942655",
+      "suites": 150,
+      "passed": 5408,
+      "failed": 0,
+      "skipped": 0,
+      "native_academic_checks": 61,
+      "native_bibliography_checks": 108,
+      "windows_file_admission_passed": 18,
+      "posix_file_admission_passed": 23
+    },
+    "followup": {
+      "commit": "2808908bf8d0a35d723df219068baa4cb21a6b65",
+      "run_id": 46784524695,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46784524695",
+      "suites": 15,
+      "passed": 619,
+      "failed": 0,
+      "skipped": 0,
+      "native_checks_by_language": {
+        "en": 140,
+        "uk": 140
+      },
+      "changed_production_paths": [
+        "carr-library/src/carr_library/catalog/metadata_preview.py",
+        "carr-library/src/carr_library/research/notebook_search.py",
+        "carr-library/src/carr_library/ui/academic_tools.py",
+        "carr-library/src/carr_library/ui/bibliography_import.py",
+        "carr-library/src/carr_library/ui/catalog_quality.py",
+        "carr-library/src/carr_library/ui/literature_matrix.py",
+        "carr-library/src/carr_library/ui/notebook_search.py"
+      ],
+      "module_hashes_match_committed_source": true
+    },
+    "counting_rule": "Baseline and follow-up suites overlap; counts describe separate executions and are not added as unique tests."
+  },
+  "closed_donor_prs": [
+    637,
+    655,
+    656,
+    661,
+    693,
+    737,
+    744,
+    767,
+    783,
+    808,
+    821,
+    856,
+    888
+  ],
+  "donor_closure_observation": "Closed with DONE records by concurrent integration898; independently confirmed in this run, not closed a second time.",
+  "concurrent_integration": {
+    "pr": 898,
+    "merge_commit": "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c",
+    "retained_additional_paths": [
+      "carr-library/src/carr_library/catalog/metadata_preview.py",
+      "carr-library/src/carr_library/research/notebook_search.py"
+    ],
+    "scoped_local_regression_cases": 322
+  },
+  "open_release_gates": [
+    {
+      "gate": "Independent relevance-quality acceptance",
+      "status": "NOT_QUALIFIED",
+      "observed_limitation": "Frozen scope corpus: topic results returned for10of12 genuinely off-topic queries. No threshold tuned in this run."
+    },
+    {
+      "gate": "Manual keyboard and actual NVDA speech",
+      "status": "NOT_RUN"
+    },
+    {
+      "gate": "Native Word/Zotero interoperability",
+      "status": "NOT_RUN"
+    },
+    {
+      "gate": "Final installed application and platform-wide acceptance",
+      "status": "NOT_RUN"
+    }
+  ],
+  "metadata_only_completion_record": true
+}

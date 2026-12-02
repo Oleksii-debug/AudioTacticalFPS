@@ -53,8 +53,10 @@ assertions are independent of the interface suite count.
 The Windows gate requires those 11 suites, four adjacent cancellation/admission
 suites, and the actual native Windows comparison/import/catalog, saved research
 search and outline dialogs.
-The native probe runs separately in English and Ukrainian. At this source
-checkpoint, those final Windows results are **PENDING**.
+The native probe runs separately in English and Ukrainian. Final Windows qualification at `2808908bf8d0a35d723df219068baa4cb21a6b65`
+completed successfully in run `46784524695`: **619 cases across 15 suites,
+zero failures/skips, and 140 actual native checks in each language**.
+Both PRs #900 and #919 are merged into the assembled branch.
 
 ## Acceptance boundary
 

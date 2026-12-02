@@ -70,9 +70,9 @@
       "path": "carr-library/src/carr_library/research/notebook_search.py",
       "source": "b00c887078a873dfb7d374ba09c1be5071dbfe1b",
       "base": "d1949c9d9a46b9685c3991c0f008d9ca2872db95",
-      "decision": "exact donor",
+      "decision": "Retain #655 admission and bounded projection; compose #898 original SQLite progress-callback exception preservation",
       "lane": "637/655/656",
-      "integrated_blob": "4252ab9ab00b8ffb34631be4b5b6235e4e30d375"
+      "integrated_blob": "65cfb661be704b50e507267451d482bb8fb78375"
     },
     {
       "path": "carr-library/src/carr_library/research/outline_export.py",
@@ -275,7 +275,7 @@
   "excluded_diagnostics": [
     668
   ],
-  "qualification_status": "PENDING exact committed Windows/source qualification; no release readiness claim",
+  "qualification_status": "DONE:source implementation and scoped automated qualification integrated; final product release gates remain open",
   "manifest_audit": {
     "unique_paths": 31,
     "all_current_blobs_match": true,
@@ -286,10 +286,10 @@
       "word_records_blob": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
       "test_blob": "845600f259d95d517971d9c98ab365fd0fcc499d",
       "preserved_with_additional_guards": 430
-    }
+    },
+    "qualified_commit": "2808908bf8d0a35d723df219068baa4cb21a6b65",
+    "donor_states": "All13scoped donors reobserved CLOSED with unchanged heads; concurrent#898 closed them withDONE records"
   },
-  "production_source_commit": "091bfcc712706544f7b6b11d172150c3fa11f77a",
-  "qualification_commit_binding": "Exact workflow GITHUB_SHA and product tree recorded by res11-integrated-acceptance.yml; final result pending.",
   "previous_candidate_ci": {
     "run_id": 46776669041,
     "conclusion": "FAILURE",
@@ -297,5 +297,15 @@
     "source_suites_failed": 4,
     "native_academic": "FAILURE",
     "native_bibliography": "PASS"
+  },
+  "qualified_candidate_commit": "2808908bf8d0a35d723df219068baa4cb21a6b65",
+  "concurrent_reconciliation": {
+    "pr": 898,
+    "merge_commit": "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c",
+    "retained_additional_paths": [
+      "carr-library/src/carr_library/catalog/metadata_preview.py",
+      "carr-library/src/carr_library/research/notebook_search.py"
+    ],
+    "scoped_local_regression_cases": 322
   }
 }

@@ -1,35 +1,88 @@
-# RES-11 integrated source qualification — 2026-12-02
+# RES-11 — завершена реалізація й автоматизоване приймання
 
-## Purpose
+**DONE: зміни інтегровано в зібрану гілку продукту.** Загальний фінальний випуск
+платформи залишається **NOT_READY** з причин, наведених нижче.
 
-Bring the completed RES-11 admission, retrieval receipt and source integrity fixes into one application source tree based on assembled commit `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb`. Previously these changes existed on separate review branches. The target is `resonance/res15-assembled-214-245-355d8f8`; unrelated product lanes are preserved.
+Перевірений програмний коміт: `2808908bf8d0a35d723df219068baa4cb21a6b65`.
+Гілка: `resonance/res15-assembled-214-245-355d8f8`.
+[PR #900](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/900) і
+[PR #919](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/919) злиті точним
+швидким переміщенням гілки на перевірені коміти. Цей підсумковий запис змінює лише
+документацію; програмні файли відповідають наведеному перевіреному коміту.
 
-`donor-manifest.json` records all twelve donor heads, selected file sources, integrated blobs and the three explicit intersections. It is the integration inventory, not a claim that the donors have already been merged or that all product acceptance gates have passed.
+## Що завершено — DONE
 
-## Implementation
+- Зведено розрізнені виправлення допуску й меж даних для пошуку, записника,
+  дерева тем, планів, літературної матриці, каталогу, BibTeX і експорту доказів.
+  Сильніші перевірки зібраної версії збережено на перетинах змін.
+- Виправлено звичайне збереження переглянутих метаданих, спільну ініціалізацію
+  стану форми й обробку завершення після закриття. Перевірено справжній
+  асинхронний запис, повторне відкриття та скасування у Windows.
+- Завершено українські підписи результатів пошуку та п’ять дослідницьких
+  діалогів: пошук записника, порівняння джерел, експорт плану, перевірка каталогу
+  й імпорт RIS. Назви для засобів доступності відповідають вибраній мові.
+  Усунено конфлікти клавіатурних команд порівняння й каталогу.
+- Збережено точні цитати, посилання, примітки, порядок авторів, теги, ідентичність
+  джерела та вихідні файли. Мова інтерфейсу не перекладає ці дані. Експорт плану
+  з англійського й українського інтерфейсів дає однакові байти документа.
+- Узгоджено дві паралельні правки #898: попередній перегляд метаданих пропускає
+  скасування/тайм-аут; SQLite-пошук записника зберігає первісний виняток функції
+  прогресу замість підміни його скасуванням. Їхні 322 локальні регресії пройшли.
+- Запущено справжній локальний MiniLM на синтетичних англійських, українських і
+  словацьких матеріалах. Перевірки виконувалися з обмеженням мережі, точними
+  файлами моделі, перевіркою джерел і незалежною звіркою рангових результатів.
+- Виправлено перевірки Windows: обмежені назви великих тестових випадків,
+  справжнє керування тестовими процесами, перевірений OCR, повні тестові
+  метадані, коректна передача подій і UTF-8 журналів. Попередні невдалі прогони
+  збережені як невдалі; успіх отримано новими виконаннями.
+- Перевірено стан всіх 13 донорських PR: #637, #655, #656, #661, #693, #737,
+  #744, #767, #783, #808, #821, #856, #888 — CLOSED із записами DONE.
+  Паралельна інтеграція #898 закрила їх для `resonance/cloud-handoff`;
+  #900 незалежно інтегрував і перевірив їх у зібраній гілці. Повторного
+  закриття та окремого злиття кожного донора не заявляємо. Діагностику #668
+  до виробничого алгоритму не включено.
 
-- Validate semantic source identities, model adapter outputs, tokens and exact source offsets before presentation or index use.
-- Preserve raw source provenance through normalized, sparse presentation and independently verify retrieval rank receipts.
-- Reject malformed or excessive notebook, outline, topic tree, literature matrix and evidence export inputs before transfer.
-- Bound catalog report and topic discovery work; retain cancellation and Unicode display controls.
-- Validate BibTeX cached dependency depth without making unrelated records fail.
-- Retain stronger assembled typed export validation while integrating later scope identity checks.
+## Фактичні автоматизовані результати
 
-The scope-centering experiment from #668 is not promoted. This integration does not tune model thresholds or claim that a retrieved passage establishes an answer's factual correctness.
+| Перевірка | Коміт | Результат |
+|---|---|---|
+| Повний вибраний набір RES-11 | `7b375bd` | 150 наборів; 5 408 PASS, 0 FAIL, 0 SKIP |
+| Перевірки змінених маршрутів і скасування | `2808908` | 15 наборів; 619 PASS, 0 FAIL, 0 SKIP |
+| Нативні академічні вікна | `7b375bd` | 61 PASS |
+| Нативна бібліографія, буфер обміну й експорт | `7b375bd` | 108 PASS |
+| Нативні дослідницькі маршрути англійською | `2808908` | 140 PASS |
+| Нативні дослідницькі маршрути українською | `2808908` | 140 PASS |
+| Допуск файлів Windows / POSIX | `7b375bd` | 18 / 23 PASS; п’ять POSIX-випадків виконано окремо |
 
-## Ordinary workflow fixes found during integrated qualification
+[Базовий прогін](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46780942655)
+та [фінальний прогін](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46784524695)
+мають підсумок SUCCESS. Фінальний прогін перевірив успішний точний базовий коміт,
+рівно сім дозволених змінених програмних файлів і незмінність решти коду.
+Хеші всіх 489 записаних програмних/перевірочних файлів та дев’яти фактично
+завантажених модулів звірено з Git. Набори двох прогонів перетинаються;
+їхні кількості не додаються як унікальні тести. Повтор усіх 150 наборів на
+фінальному коміті не заявляється.
 
-- Reference metadata review had bypassed the base editor's newer save/close initialization. Three existing save-path tests reproduced an `AttributeError`. Both editors now share initialization; forced close and queued candidate/completion events cannot touch closed controls. Existing save/retry tests and four close lifecycle cases pass. The native academic probe now exercises candidate selection, actual asynchronous catalog save, reopen/cancel and preservation of original bytes and historical evidence.
-- Ukrainian Search Center results now use Ukrainian interface headings, verification status and unknown-edition labels. Original source metadata, quotes, locators, citations and supplied ranking explanations remain unchanged. Actual search/select/copy regressions pass in both interface languages.
-- The existing installed bibliography workflow now invokes `ci_check --installed` under isolated Python. Its action-handler fixture follows the active imported package instead of reopening the checkout's source files.
-- The initial broad local run exposed oversized automatically generated test names and stale wrappers that omitted the retained-asset cancellation keyword. Compact case IDs retain every boundary input and assertion; forwarding wrappers now preserve the actual call contract. The two corrected suites pass all 19 cases. The native-wx-only export suite is explicitly required on Windows rather than treating its Linux skip as a pass.
+`FINAL_QUALIFICATION.json` містить машинний підсумок. `donor-manifest.json`
+містить походження донорських змін і точні інтегровані Git blobs.
+`RESEARCH_UI_COMPLETION.md` описує мовні маршрути та межі перевірки.
 
-## Qualification
+## Що ще заважає оголосити готовим увесь продукт
 
-Status at the source checkpoint: **IN PROGRESS**. The production integration has received independent source review. Exact integrated local regressions and the new Windows workflow must complete before source integration is marked DONE.
+1. **Якість відсіву нерелевантних результатів.** На раніше зафіксованому
+   scope-наборі модель повертала результати для 10 із 12 справді нетематичних
+   запитів. Відтворюваність і точність джерел перевірено; незалежне приймання
+   якості пошуку не завершено. Пороги під ці відомі приклади не підганялися.
+2. **Ручна клавіатурна робота та фактичне озвучення NVDA.** Автоматизовані
+   справжні wx-вікна мають PASS. Людське приймання та NVDA — NOT_RUN.
+3. **Справжні Word і Zotero.** Перевірено формати й маршрути експорту,
+   включно з DOCX/CSL/RIS. Приймання у встановлених Word/Zotero — NOT_RUN.
+4. **Фінальний встановлений продукт і платформа загалом.** Ці вихідні
+   перевірки не будували й не встановлювали програму та не закривають усі
+   платформні умови приймання. Чисте встановлення, остаточна поставка та
+   відповідні наскрізні сценарії залишаються відкритими.
 
-The workflow `.github/workflows/res11-integrated-acceptance.yml` binds every run to its commit, product tree, dependency versions and approved MiniLM bytes. It runs strict source suites, real model evaluations, independent receipt checks, real wx controls from source, and independent Windows/POSIX file admission cases. Neither native helper installs the application in `--source` mode. Default installed-mode checks remain unchanged.
-
-Installed application qualification, manual keyboard interaction, actual NVDA speech, native Word/Zotero acceptance and held-out relevance acceptance remain separate gates. Passing the source workflow cannot mark them DONE.
-
-Final results and disposition of the donor PRs will be recorded here after qualification.
+Це завершена інтеграція описаного програмного обсягу RES-11, а не запис про
+готовність усього фінального випуску. Вимоги: `docs/acceptance.md` (G3–G5,
+G7, V3-G/H/O), `docs/cloud-tasks/11-research.txt` і
+`docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md`.
