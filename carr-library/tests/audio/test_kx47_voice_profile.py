@@ -311,3 +311,51 @@ def test_worker_rejects_unverified_or_oversized_script(input_data, oversized):
     assert result.returncode != 0
     assert 'reviewed KX-47 script changed' in result.stderr
     assert not profile.exists()
+
+
+def _silent_pcm(path, width, channels):
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((channels, width, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes((b'\x80' if width == 1 else b'\x00' * width) * channels * 16000)
+
+
+@pytest.mark.parametrize('action', ['enroll', 'transfer'])
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_silent_recording_cannot_reach_model_copy(input_data, monkeypatch, action, width, channels):
+    root, recording, profile = input_data
+    python = _reviewed_python()
+    if action == 'transfer':
+        module.create_voice_profile(root, [recording], profile, python=python)
+    _silent_pcm(recording, width, channels)
+    original = recording.read_bytes()
+    output = profile.with_name('rejected.npz' if action == 'enroll' else 'rejected.wav')
+    monkeypatch.setattr(module, '_capture_models', lambda *a, **k: pytest.fail('Silent reference reached model copy'))
+    with pytest.raises(ValueError, match='silent'):
+        if action == 'enroll':
+            module.create_voice_profile(root, [recording], output, python=python)
+        else:
+            module.transfer_voice_profile(root, recording, profile, output, python=python,
+                expected_profile_sha256=sha256(profile.read_bytes()).hexdigest())
+    assert recording.read_bytes() == original
+    assert not output.exists() and not list(recording.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('width', [1, 2, 3, 4])
+@pytest.mark.parametrize('channels', [1, 2])
+def test_silent_staged_transfer_output_is_not_published(input_data, monkeypatch, width, channels):
+    root, recording, profile = input_data
+    python = _reviewed_python()
+    module.create_voice_profile(root, [recording], profile, python=python)
+    source_before, profile_before = recording.read_bytes(), profile.read_bytes()
+    output = profile.with_suffix('.wav')
+
+    def silent_worker(*args, output, **kwargs):
+        _silent_pcm(output, width, channels)
+
+    monkeypatch.setattr(module, 'run_engine', silent_worker)
+    with pytest.raises(ValueError, match='silent'):
+        module.transfer_voice_profile(root, recording, profile, output, python=python,
+            expected_profile_sha256=sha256(profile_before).hexdigest())
+    assert recording.read_bytes() == source_before and profile.read_bytes() == profile_before
+    assert not output.exists() and not list(recording.parent.glob('.kx47-*'))

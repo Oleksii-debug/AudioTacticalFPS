@@ -221,7 +221,7 @@ def validate_translation_job(value, *, identity=None):
                 raise ValueError('The local receipt must match the explicitly selected detection mode.')
             if local and row['detected_source'] is not None and (
                     row['detected_source'].casefold() == 'auto'
-                    or row['detected_source'] == value['target_language']):
+                    or row['detected_source'].casefold() == value['target_language'].casefold()):
                 raise ValueError('The local receipt does not identify a distinct detected source language.')
             if advanced and (row['reported_model'] != google_v3_parent(profile.endpoint) + '/models/' + profile.model
                              or row['glossary'] != glossary):
