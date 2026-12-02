@@ -312,3 +312,99 @@ def test_late_navigation_callback_cannot_clear_or_focus_a_new_evidence_selection
     frame.report.assert_not_called()
     assert panel.note.value == 'new draft' and not panel.note.focused
 
+
+
+def test_uk_result_counts_and_source_are_separate(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    row = hit('Тема {1} & джерело', note='Нотатка {x} — без змін')
+    dialog.show_results(result(row, total=60, truncated=True))
+    assert 'Показано 1 із 60' in dialog.status.value
+    assert '75 збережених записів у 3 темах' in dialog.status.value
+    assert 'Досягнуто ліміту' in dialog.status.value
+    assert 'Тема {1} & джерело' in dialog.items.items[0]
+    assert 'Збіг: цитата і нотатка' in dialog.items.items[0]
+    assert dialog.note.value == row.evidence.note
+    assert dialog.quote.value == row.evidence.anchors[0].quote
+    assert dialog.citation.value == ui[0].format_citation(row.evidence.anchors[0])
+    assert dialog.parts.items[0].startswith('Частина джерела 1 з 2;')
+    assert dialog.status.focused
+
+
+def test_uk_empty_query_and_worker_diagnostic(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    dialog.query.value = ''
+    dialog.on_search()
+    assert dialog.status.value == 'Введіть слова пошуку або точну мітку.'
+    assert dialog.status.focused
+    dialog.library.search_notebook.assert_not_called()
+    dialog.query.value = 'дані'
+    dialog.library.search_notebook.side_effect = ValueError('raw diagnostic {path} & Ω')
+    dialog.on_search()
+    finish(dialog, ui)
+    assert dialog.status.value == 'Збережені дослідження недоступні: raw diagnostic {path} & Ω'
+    assert not dialog._busy and dialog.status.focused
+
+
+def test_uk_cancel_and_busy_states(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    dialog.on_search()
+    assert dialog._busy and dialog.cancel.enabled and not dialog.search.enabled
+    assert 'Скасування поточної операції' in dialog.status.value
+    dialog.on_cancel()
+    assert dialog.status.value.startswith('Запитано скасування.')
+    finish(dialog, ui)
+    assert dialog.status.value.startswith('Операцію скасовано.')
+    assert dialog.status.focused and dialog.search.enabled and not dialog.cancel.enabled
+    assert not dialog.items.items
+
+
+def test_uk_archived_open_stays_read_only(dialog, ui):
+    dialog.frame.ui_language = 'uk'
+    dialog.archived.value = True
+    row = hit(archived=True)
+    dialog.show_results(result(row))
+    assert 'Архівна тема, лише читання' in dialog.items.items[0]
+    assert dialog.copy.enabled and not dialog.open.enabled
+    dialog.verify_selected('open')
+    assert dialog.status.value.startswith('Ця архівна тема доступна лише для читання.')
+    dialog.library.get_notebook_hit.assert_not_called()
+
+
+@pytest.mark.parametrize('persisted', [True, False])
+def test_uk_copy_keeps_canonical_payload_and_reports_persistence(dialog, ui, persisted):
+    module, _, clipboard = ui
+    dialog.frame.ui_language = 'uk'
+    row = hit(note='Моя приватна нотатка {1}')
+    dialog.library.get_notebook_hit.return_value = row
+    clipboard.Flush.return_value = persisted
+    dialog.show_results(result(row))
+    dialog.verify_selected('copy')
+    finish(dialog, ui)
+    clipboard.SetData.assert_called_once_with(module.quotation_payload(row))
+    assert row.evidence.note not in module.quotation_payload(row)
+    assert dialog.status.value.startswith('Перевірені цитати й посилання скопійовано.')
+    assert ('доступність після виходу не підтверджено' in dialog.status.value) is (not persisted)
+    assert dialog.status.focused
+
+
+def test_notebook_template_parameters_match(ui):
+    from string import Formatter
+    module = ui[0]
+    def fields(text):
+        return sorted(field for _, field, _, _ in Formatter().parse(text) if field is not None)
+    for english, ukrainian in module._NOTEBOOK_LABELS.items():
+        assert fields(english) == fields(ukrainian), english
+
+
+
+@pytest.mark.parametrize('language, search, close', [
+    ('en', 'Search saved research', 'Close'),
+    ('uk', 'Шукати збережені дослідження (S)', 'Закрити (C)'),
+])
+def test_notebook_native_button_name_retains_visible_mnemonic_suffix(ui, language, search, close):
+    module = ui[0]
+    tr = module.dialog_translator(SimpleNamespace(ui_language=language), module._NOTEBOOK_LABELS)
+    assert module._native_button_name(tr('&Search saved research')) == search
+    assert module._native_button_name(tr('&Close')) == close
+    assert tr('&Search saved research').count('&') == 1
+    assert tr('&Close').count('&') == 1
