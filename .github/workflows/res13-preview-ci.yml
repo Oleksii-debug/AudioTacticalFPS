@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: b334c3e2b1c9123ceda72ca7df52b87599db9e1a
+      TESTED_SHA: c09fd3a81de4e397340246450e06c5a81339e28b
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -113,6 +113,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-preview-b334c3e
+          name: res13-preview-c09fd3a
           path: carr-library/res13-preview-results/
           if-no-files-found: warn
