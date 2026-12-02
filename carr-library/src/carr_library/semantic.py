@@ -203,6 +203,12 @@ class OfflineSemanticRanker:
         identities = []
         cached = {}
         if cache is not None:
+            from .semantic_cache import model_identity
+            # Reuse donor #208: the selected cache cannot authorize a different
+            # model/runtime/preprocessing namespace. Do not touch foreign data.
+            if cache.model != model_identity(APPROVED_MANIFEST):
+                cache = None
+        if cache is not None:
             from .semantic_cache import content_identity
             identities = [content_identity(cache.model, query)]
             identities.extend(content_identity(cache.model, text, key) for key, text in candidates)
