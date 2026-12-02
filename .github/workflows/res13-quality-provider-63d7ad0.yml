@@ -1,0 +1,54 @@
+name: RES-13 cross-process Windows accessibility providers
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-quality-provider-63d7ad0.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  provider-observation:
+    if: github.head_ref == 'resonance/res13-quality-provider-ci-63d7ad0'
+    runs-on: windows-2022
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: 63d7ad02d161baa437efedcf08f0d4b4a5b52938
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and product identity
+        run: |
+          New-Item -ItemType Directory -Force res13-provider-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          git rev-parse HEAD | Set-Content res13-provider-results/probe-sha.txt
+          git rev-parse HEAD:carr-library/src | Set-Content res13-provider-results/source-tree.txt
+          git rev-parse "$($env:TESTED_SHA):carr-library/src" | Set-Content res13-provider-results/expected-source-tree.txt
+          if ((Get-Content res13-provider-results/source-tree.txt) -ne (Get-Content res13-provider-results/expected-source-tree.txt)) { throw 'Product source differs' }
+      - name: Observe actual Windows UIA and MSAA through independent process
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          python -B tests/ui/probe_catalog_quality_providers.py --output res13-provider-results/providers.json 2>&1 | Tee-Object res13-provider-results/provider-log.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Provider observation identified missing names or errors; inspect retained evidence' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-provider-63d7ad0
+          path: carr-library/res13-provider-results/
+          if-no-files-found: warn
