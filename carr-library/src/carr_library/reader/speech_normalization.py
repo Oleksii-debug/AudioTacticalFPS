@@ -322,6 +322,14 @@ _UNIT_SPACE = r'[ \t\u00a0\u202f]*'
 _GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
                    r'(?:[\u00a0\u202f]+[0-9]\w*(?:[.,]\w+)*)+')
 _NUMBER_END = r'(?![\w]|[.,][0-9]|[\u00a0\u202f]+[0-9])'
+# Scientific notation is outside the finite spoken-math profile. Consume
+# the complete numeric expression before ordinary token handling can edit
+# only one side of it. Atomic operands prevent repartitioning digit runs.
+_SCIENTIFIC_NUM = _NUM + r'[eE][+−-]?' + _DIGIT_RUN
+_MATH_JOIN = r'[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*'
+_SCIENTIFIC_EXPRESSION = (r'(?<![\w.,])' + r'(?:(?>' + _NUM + r')' + _MATH_JOIN + r')*'
+                          + _SCIENTIFIC_NUM + r'(?:' + _MATH_JOIN + r'(?>'
+                          + _SCIENTIFIC_NUM + r'|' + _NUM + r'))*' + _NUMBER_END)
 _QUANTITY = re.compile(r'(' + _NUM + r')(' + _UNIT_SPACE + r')(' + _UNIT_PATTERN + r')')
 _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et cetera', 'approx.': 'approximately'}
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
@@ -346,7 +354,8 @@ _SYMBOLS = {
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
 _TOKEN = re.compile(
     r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-    r'|(?<![\w])' + _NUM + r'[eE][+−-]?' + _DIGIT_RUN + r'(?!\w)'
+    r'|' + _SCIENTIFIC_EXPRESSION
+    + r'|(?<![\w])' + _SCIENTIFIC_NUM + r'(?!\w)'
     r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'

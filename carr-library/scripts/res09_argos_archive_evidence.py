@@ -7,6 +7,7 @@ This does not attest which weights a running LibreTranslate server has loaded.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -28,6 +29,13 @@ BLOCK = 1024**2
 WINDOWS_DEVICES = frozenset({'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'} |
                             {prefix + digit for prefix in ('COM', 'LPT')
                              for digit in '123456789¹²³'})
+
+# Reuse the standalone native metadata utility used by installed evidence.
+_metadata_spec = importlib.util.spec_from_file_location(
+    '_res09_native_file_metadata',
+    Path(__file__).resolve().parents[1] / 'src/carr_library/native_file_metadata.py')
+_native_metadata = importlib.util.module_from_spec(_metadata_spec)
+_metadata_spec.loader.exec_module(_native_metadata)
 
 
 def unique(items):
@@ -206,7 +214,7 @@ def selected_stat(path):
 
 def identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_size,
-            info.st_mtime_ns, info.st_ctime_ns)
+            info.st_mtime_ns, _native_metadata.identity_timestamp_ns(info))
 
 
 def inspect_archive(path, direction, expected_sha256=None):
@@ -319,6 +327,41 @@ def inspect_archive(path, direction, expected_sha256=None):
                 server_loaded_weights='NOT_ATTESTED', distribution='NOT_CLEARED')
 
 
+def archive_snapshot(path):
+    """Bind native write freshness to the same selected regular descriptor."""
+    before = identity(selected_stat(path))
+    flags = getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as stream:
+        if identity(os.fstat(stream.fileno())) != before:
+            raise ValueError('Selected archive changed before its snapshot.')
+        changed = _native_metadata.stream_change_time(stream)
+        if (identity(os.fstat(stream.fileno())) != before or
+                identity(selected_stat(path)) != before or
+                _native_metadata.stream_change_time(stream) != changed):
+            raise ValueError('Selected archive changed during its snapshot.')
+    return before, changed
+
+
+def archive_pair_snapshot(paths):
+    """Select both local files before inspecting either one; no atomic OS snapshot."""
+    selected = []
+    for value in paths:
+        if os.fspath(value).startswith(('\\\\', '//')) or '..' in Path(value).parts:
+            raise ValueError('Choose an explicit local archive path without parent aliases.')
+        selected.append(Path(value).absolute())
+    if len(selected) != 2:
+        raise ValueError('Choose two distinct model archives.')
+    identities = [archive_snapshot(path) for path in selected]
+    if identities[0][0][:2] == identities[1][0][:2]:
+        raise ValueError('Choose two distinct model archives.')
+    return selected, identities
+
+
+def require_archive_pair(paths, identities):
+    if [archive_snapshot(path) for path in paths] != identities:
+        raise ValueError('A selected archive changed before the combined report.')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--en-uk', required=True, type=Path)
@@ -327,12 +370,18 @@ def main(argv=None):
     parser.add_argument('--uk-en-sha256')
     args = parser.parse_args(argv)
     try:
-        rows = [inspect_archive(args.en_uk, 'en-uk', args.en_uk_sha256),
-                inspect_archive(args.uk_en, 'uk-en', args.uk_en_sha256)]
+        paths, identities = archive_pair_snapshot((args.en_uk, args.uk_en))
+        rows = []
+        for path, direction, pin in zip(paths, CANDIDATES, (args.en_uk_sha256, args.uk_en_sha256)):
+            require_archive_pair(paths, identities)
+            rows.append(inspect_archive(path, direction, pin))
+            require_archive_pair(paths, identities)
+        payload = json.dumps({'schema': 'res09-argos-archive-evidence/1', 'packages': rows},
+                             ensure_ascii=False, indent=2, allow_nan=False)
+        require_archive_pair(paths, identities)
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, RuntimeError) as exc:
         parser.exit(2, f'Archive qualification failed: {exc}\n')
-    print(json.dumps({'schema': 'res09-argos-archive-evidence/1', 'packages': rows},
-                     ensure_ascii=False, indent=2, allow_nan=False))
+    print(payload)
     return 0
 
 
