@@ -90,6 +90,7 @@ jobs:
           assert metadata.version('pytest') == '9.0.2'
           modules = {}
           for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
+                       'carr_library.audio.playback',
                        'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
                        'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
                        'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
@@ -171,6 +172,8 @@ jobs:
             'tests/reader/test_res02_dictionary_admission.py',
             'tests/audio/test_res02_voice_inventory.py',
             'tests/audio/test_engines.py',
+            'tests/audio/test_pcm_windows_source.py',
+            'tests/audio/test_pcm_read_cancellation.py',
             'tests/storage/test_live_reading_backup.py',
             'tests/e2e/test_epub_reading_desk.py',
             'tests/reader/test_historical_reader_integration.py',
