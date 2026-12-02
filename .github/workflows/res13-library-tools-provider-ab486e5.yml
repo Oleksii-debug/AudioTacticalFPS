@@ -62,6 +62,36 @@ jobs:
           @("before=$before","after=$after") | Set-Content res13-tools-results/exit-codes.txt
           if ($after -ne 0) { throw 'Candidate provider observation failed' }
           if ($before -ne 1) { throw 'Baseline did not reproduce expected provider defect' }
+      - name: Reproduce source label regression and run existing lifecycle contracts
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $file = 'src/carr_library/ui/catalog_tools_dialog.py'
+          git restore --source=$env:BASE_SHA --worktree -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline restore failed' }
+          try {
+            python -B -m pytest -q -p no:cacheprovider tests/ui/test_res13_catalog_tools_locale.py --junitxml=res13-tools-results/baseline-source.xml 2>&1 | Tee-Object res13-tools-results/baseline-source.txt
+            if ($LASTEXITCODE -ne 1) { throw 'Baseline did not reproduce expected failures' }
+            @'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res13-tools-results/baseline-source.xml').getroot()
+          suite = root if root.tag == 'testsuite' else root.find('testsuite')
+          failed = [case.get('name') for case in suite.findall('testcase') if case.find('failure') is not None]
+          assert (int(suite.get('tests')), int(suite.get('failures')), int(suite.get('errors')), int(suite.get('skipped'))) == (18, 4, 0, 0)
+          assert set(failed) == {f'test_native_name_has_preceding_static_sibling[{key}-{lang}]' for key in ('report','status') for lang in ('en','uk')}, failed
+          '@ | python -B -
+            if ($LASTEXITCODE -ne 0) { throw 'Unexpected baseline failures' }
+          } finally {
+            git restore --source=$env:TESTED_SHA --worktree -- $file
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate restore failed' }
+          }
+          git diff --exit-code -- $file
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate bytes differ' }
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_catalog_tools_locale.py tests/ui/test_res13_catalog_tools_lifecycle.py tests/ui/test_res13_main_menu_caption_coverage.py 2>&1 | Tee-Object res13-tools-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
       - name: Retain evidence including failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
