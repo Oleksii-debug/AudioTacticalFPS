@@ -1,5 +1,8 @@
 """Short fixed-timeline effects must not lose frames at the final rate conversion."""
 from hashlib import sha256
+import struct
+import subprocess
+import wave
 import pytest
 
 from carr_library.audio import ffmpeg as audio, production
@@ -27,6 +30,18 @@ FIXED = (
      Effect('lowpass', (('frequency', 3000),)), Effect('compressor')),
 )
 
+def reference_one_sample(binary, same):
+    # Independently resample the already restored PCM, with a much longer
+    # zero flush than the production minimum. The intermediate PCM16 can
+    # differ from the unquantized filter graph by at most one output LSB.
+    raw = subprocess.run(
+        [str(binary), '-hide_banner', '-v', 'error', '-i', str(same),
+         '-af', 'apad=whole_len=2048,aresample=8000,atrim=end_sample=1',
+         '-ar', '8000', '-ac', '2', '-f', 's16le', '-'],
+        check=True, capture_output=True, timeout=30).stdout
+    assert len(raw) == 4
+    return struct.unpack('<2h', raw)
+
 
 @pytest.mark.parametrize('effects', FIXED)
 @pytest.mark.parametrize('source_rate,target_rate', ((8000, 48000), (48000, 8000)))
@@ -44,10 +59,38 @@ def test_short_fixed_effect_chain_has_exact_nonempty_timeline(tmp_path, binary, 
     expected = max(1, round(frames * target_rate / source_rate))
     info = audio.wav_info(converted)
     assert (info.frames, info.rate, info.channels) == (expected, target_rate, 2)
-    assert len(read(converted)) == 2 * expected and any(read(converted))
+    samples = read(converted)
+    assert len(samples) == 2 * expected
+    if (frames, source_rate, target_rate) == (1, 48000, 8000) and effects[0].kind in ('declick', 'declip'):
+        # Restoration can attenuate an isolated impulse below a PCM16 LSB
+        # on downsampling. Do not equate quantized silence with zero frames.
+        reference = reference_one_sample(binary, same)
+        assert max(abs(x-y) for x,y in zip(samples, reference)) <= 1
+    else:
+        assert any(samples)
     assert audio.extended_short_voice_resample_chain(effects)
     assert audio.short_voice_resample_cache_identity(source_rate, frames, target_rate, effects) == {
         'short_voice_resample_revision': 1}
+    assert sha256(source.read_bytes()).digest() == original
+
+@pytest.mark.parametrize('kind', ('declick', 'declip'))
+@pytest.mark.parametrize('amplitude', (1000, 4000, 8000, 10000, 16000, 24000, 30000))
+def test_one_sample_restoration_quantization_matches_reference(tmp_path, binary, kind, amplitude):
+    source, same, converted = (tmp_path/(name+'.wav') for name in ('source', 'same', 'converted'))
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 48000, 1, 'NONE', 'not compressed'))
+        stream.writeframes(struct.pack('<h', amplitude))
+    original = sha256(source.read_bytes()).digest()
+    effects = (Effect(kind),)
+    audio.process_voice(source, same, ffmpeg=binary, sample_rate=48000, effects=effects)
+    audio.process_voice(source, converted, ffmpeg=binary, sample_rate=8000, effects=effects)
+    info = audio.wav_info(converted)
+    assert (info.frames, info.rate, info.channels) == (1, 8000, 2)
+    samples = read(converted)
+    reference = reference_one_sample(binary, same)
+    assert max(abs(x-y) for x,y in zip(samples, reference)) <= 1
+    if any(abs(x) >= 2 for x in reference):
+        assert any(samples)
     assert sha256(source.read_bytes()).digest() == original
 
 
