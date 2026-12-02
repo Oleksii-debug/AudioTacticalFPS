@@ -276,9 +276,9 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                     index = picker.GetSelection()
                     if not 0 <= index < len(candidates):
                         raise ValueError('Choose a built-in voice preset.')
-                    preview_preset(candidates[index])
                 finally:
                     picker.Destroy()
+                preview_preset(candidates[index])
                 return
             preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None
             picker = wx.FileDialog(dialog,
