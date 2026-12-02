@@ -2,6 +2,10 @@
 from math import ceil
 
 _UK = {
+    "Reading earlier transcription projects": "Читання попередніх проєктів транскрипції",
+    "Verifying the saved historical transcript": "Перевірка збереженої історичної транскрипції",
+    "Preparing selected historical originals as a new job": "Підготовка вибраних історичних оригіналів як нового завдання",
+    "Exporting the accepted historical output": "Експорт прийнятого історичного результату",
     'Review spelling': 'Перевірка правопису',
     "Enumerating configured local voices": "Перелік налаштованих локальних голосів",
     "Reading local language execution evidence": "Читання локальних доказів виконання для мов",
