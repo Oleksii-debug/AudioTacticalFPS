@@ -91,6 +91,12 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require structural media extent and truncated-source contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_declared_extent.py tests/audio/test_res08_mp3_extent.py tests/audio/test_res08_ogg_extent.py 2>&1 | Tee-Object res08-source-results/strict-container-extent.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise actual native player controls and focus without an output device
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5
