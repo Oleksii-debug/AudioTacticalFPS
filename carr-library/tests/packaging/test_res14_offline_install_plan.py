@@ -4,7 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 import os
 import subprocess
 import sys
@@ -77,7 +77,7 @@ def test_actual_pip_admission_is_local_exact_and_configuration_free(bundle):
     links = [line.removeprefix('--find-links ') for line in lines if line.startswith('--find-links ')]
     assert len(links) == 2
     assert all(urlsplit(link).scheme == 'file' and not urlsplit(link).netloc for link in links)
-    assert {unquote(urlsplit(link).path) for link in links} == {str(s.root / name) for name in (s.wheel, s.dependency)}
+    assert set(links) == {(s.root / name).as_uri() for name in (s.wheel, s.dependency)}
     assert plan.endswith(s.lock)
     assert any('check' in call[0] and 'pip' in call[0] for call in s.calls)
     assert (s.root / '.venv/.installation-complete').is_file()
