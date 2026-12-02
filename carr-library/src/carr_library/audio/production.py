@@ -946,7 +946,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
                        budget_root=root)
     cache.reserve(0)
-    cancelled = _guard_render_budget(cache, cancelled)
+    # Paused jobs poll the caller directly without rescanning the inventory.
+    requested_cancelled = cancelled
+    cancelled = _guard_render_budget(cache, requested_cancelled)
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
     used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
