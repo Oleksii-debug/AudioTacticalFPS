@@ -556,7 +556,13 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
                 if stat.S_ISDIR(info.st_mode):
                     directories.append(path)
                 elif stat.S_ISREG(info.st_mode):
-                    total += regular_file(path).st_size
+                    current = regular_file(path)
+                    # A generated file must be owned by this private staging
+                    # directory, not an alias of a model or another user file.
+                    if (info.st_nlink != 1 or current.st_nlink != 1
+                            or not os.path.samestat(info, current)):
+                        raise ValueError('The music worker generated a linked or replaced file.')
+                    total += current.st_size
                 else:
                     raise ValueError('The music worker generated a nonregular filesystem entry.')
                 if total > maximum:
