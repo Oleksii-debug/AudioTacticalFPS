@@ -115,11 +115,15 @@ class PlaybackWorkspace:
         self.player.play(path, start_seconds=self.selection.prepared.source_to_audio(source_seconds),
                          device_id=self.device_id)
 
-    def pause_resume(self):
-        self.ready()
+    def pause_resume(self, *, expected_state=None):
+        path = self.ready()
         if self.player.native is None:
             raise ValueError('Pause and resume require the current native Windows player.')
         state = self.player.status().state
+        if expected_state is not None and state != expected_state:
+            return False
+        if self.player.path != path:
+            raise ValueError('Start the prepared recording before pausing or resuming.')
         if state == 'paused':
             return self.player.resume()
         if state in ('playing', 'starting'):
@@ -489,7 +493,7 @@ class PlaybackControlsDialog:
     def pause_resume(self, event=None):
         try:
             if self.workspace.player.status().state == 'paused':
-                self._media(self.workspace.pause_resume)
+                self._media(lambda: self.workspace.pause_resume(expected_state='paused'))
             else:
                 self.workspace.pause_resume()
         except Exception as exc:

@@ -204,7 +204,7 @@ def test_reviewed_windows_wheel_license_declarations_are_bound_to_lock(prefix, c
             files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
                      for path, checksum in expected[4]]
             audit._validate_wheel_license_declaration(
-                item, BytesParser().parsebytes(b"\n"), digest, [], files, [])
+                item, _embedded_metadata(item["name"]), digest, [], files, [])
             continue
         field = {"wheel-metadata:License-Expression": "License-Expression",
                  "wheel-metadata:License": "License",
@@ -472,7 +472,24 @@ def test_full_audit_reviewed_upstream_source(fixture, monkeypatch, mutation):
 
 
 # Independently recorded actual selected-wheel members, run 46818948946.
+# Exact selected mmh3 wheel header; MIT notice retained verbatim.
+_MMH3_LEGACY_HEADER = "MIT License\r\n        \r\n        Copyright (c) 2011-2026 Hajime Senuma\r\n        \r\n        Permission is hereby granted, free of charge, to any person obtaining a copy\r\n        of this software and associated documentation files (the \"Software\"), to deal\r\n        in the Software without restriction, including without limitation the rights\r\n        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\r\n        copies of the Software, and to permit persons to whom the Software is\r\n        furnished to do so, subject to the following conditions:\r\n        \r\n        The above copyright notice and this permission notice shall be included in all\r\n        copies or substantial portions of the Software.\r\n        \r\n        THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\r\n        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\r\n        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\r\n        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\r\n        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\r\n        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\r\n        SOFTWARE."
+
+
+def _embedded_metadata(name, header=None):
+    from email.parser import BytesParser
+    if header is None:
+        header = "License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3" else ""
+    return BytesParser().parsebytes((header + "\r\n").encode("utf-8"))
+
+
 _EMBEDDED_CASES = [
+    ("mmh3", "5.3.1", "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817", "MIT", (
+        ("mmh3-5.3.1.dist-info/licenses/LICENSE", "3bb6a905a54b7e1fbcaf21f60c35cbec5d19355e0ad428666e8e24017c2e52cd"),
+    )),
+    ("py-rust-stemmers", "0.1.8", "13b25ce65509ff7e37725bd38c62704f32ae0604ac0899f43c8cce41d5543212", "MIT", (
+        ("py_rust_stemmers-0.1.8.dist-info/licenses/LICENSE", "9449057776c984e88e29ea1ee135caeba2347756d0c74480f7afc4f16f636f68"),
+    )),
     ("colorama", "0.4.6", "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", "BSD-3-Clause", (
         ("colorama-0.4.6.dist-info/licenses/LICENSE.txt", "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"),
     )),
@@ -498,7 +515,7 @@ def test_reviewed_embedded_license_exact_inventory(name, version, digest, expres
                  "licenses": [{"expression": expression}]}
     files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
              for path, checksum in members]
-    header, notices, missing = "", [], []
+    header, notices, missing = None, [], []
     if mutation == "name": component["name"] = "other"
     elif mutation == "version": component["version"] = "9.9"
     elif mutation == "digest":
@@ -519,7 +536,7 @@ def test_reviewed_embedded_license_exact_inventory(name, version, digest, expres
     elif mutation == "modern": header = "License-Expression: " + expression + "\n"
     elif mutation == "legacy": header = "License: " + expression + "\n"
     elif mutation == "duplicate-marker": component["properties"] *= 2
-    metadata = BytesParser().parsebytes((header + "\n").encode())
+    metadata = _embedded_metadata(name, header)
     if mutation == "valid":
         audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, missing)
     else:
@@ -587,3 +604,22 @@ def test_reviewed_embedded_declarations_match_semantic_lock_and_sbom():
             for name, version, digest, expression, _ in _EMBEDDED_CASES
         }
         assert actual == expected
+
+
+@pytest.mark.parametrize("mutation", ["absent", "duplicate", "modern", "line-ending", "changed"])
+def test_mmh3_legacy_header_cannot_be_substituted(mutation):
+    name, version, digest, expression, members = next(case for case in _EMBEDDED_CASES if case[0] == "mmh3")
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": expression}]}
+    files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
+             for path, checksum in members]
+    header = "License: " + _MMH3_LEGACY_HEADER + "\r\n"
+    if mutation == "absent": header = ""
+    elif mutation == "duplicate": header += "License: MIT\r\n"
+    elif mutation == "modern": header += "License-Expression: MIT\r\n"
+    elif mutation == "line-ending": header = header.replace("\r\n", "\n")
+    elif mutation == "changed": header = header.replace("2011-2026", "2011-2025")
+    with pytest.raises(ValueError):
+        audit._validate_wheel_license_declaration(component, _embedded_metadata(name, header), digest, [], files, [])

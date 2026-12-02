@@ -34,6 +34,19 @@ def fixture_run(tmp_path, monkeypatch, bad=None):
                       exported_files=4 * len(matrix.smoke.SELECTIONS[mode]),
                       export_receipt_sha256='c'*64,
                       outputs=[dict(file=name) for name in matrix.smoke.SELECTIONS[mode]])
+        files = destination / 'exports' / 'files'
+        files.mkdir(parents=True)
+        published = []
+        for index, name in enumerate(matrix.smoke.SELECTIONS[mode]):
+            for fmt in ('txt', 'srt', 'vtt', 'json'):
+                relative = f'{index}.{fmt}'
+                data = f'{name}:{fmt}'.encode()
+                (files / relative).write_bytes(data)
+                published.append(dict(path=relative, format=fmt, source_indexes=[index],
+                                      bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+        receipt = json.dumps({'outputs': published}).encode()
+        (files.parent / 'transcription-export.json').write_bytes(receipt)
+        report.update(published_outputs=published, export_receipt_sha256=hashlib.sha256(receipt).hexdigest())
         if mode == 'uk':
             if bad in ('schema', 'status', 'mode', 'runtime_manifest_sha256',
                        'expected_runtime_manifest_sha256', 'fixture_manifest_sha256',
@@ -58,6 +71,16 @@ def fixture_run(tmp_path, monkeypatch, bad=None):
             (destination / 'report.json').write_bytes(raw)
         if mode == 'multilingual' and bad == 'earlier-edit':
             (root / 'en' / 'report.json').write_bytes(b'{}')
+        if mode == 'multilingual':
+            earlier = root / 'en' / 'exports'
+            if bad == 'earlier-receipt-edit':
+                (earlier / 'transcription-export.json').write_bytes(b'{}')
+            elif bad == 'earlier-receipt-delete':
+                (earlier / 'transcription-export.json').unlink()
+            elif bad == 'earlier-output-edit':
+                (earlier / 'files' / '0.txt').write_bytes(b'changed')
+            elif bad == 'earlier-output-delete':
+                (earlier / 'files' / '0.srt').unlink()
         return report
 
     monkeypatch.setattr(matrix.smoke, 'run', run)
@@ -130,3 +153,13 @@ def test_invalid_pins_create_no_destination(tmp_path, monkeypatch, which):
                           expected_runtime_sha256='bad' if which == 'runtime' else RUNTIME,
                           expected_fixture_manifest_sha256='bad' if which == 'fixture' else FIXTURE)
     assert not calls and not root.exists()
+
+
+@pytest.mark.parametrize('bad', ['earlier-receipt-edit', 'earlier-receipt-delete',
+                                'earlier-output-edit', 'earlier-output-delete'])
+def test_earlier_publication_changed_during_later_case(tmp_path, monkeypatch, bad):
+    root, calls = fixture_run(tmp_path, monkeypatch, bad)
+    summary = invoke(root)
+    assert calls == list(matrix.MODES)
+    assert summary['status'] == 'FAIL' and summary['cases']['en']['status'] == 'FAIL'
+    assert all(summary['cases'][mode]['status'] == 'PASS' for mode in ('uk', 'auto', 'multilingual'))

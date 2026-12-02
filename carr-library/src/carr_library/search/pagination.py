@@ -119,6 +119,16 @@ def decode_cursor(value):
         raise ValueError('Invalid source-search continuation.') from exc
 
 
+def _close_rows(rows, primary):
+    """Report a standalone close failure without replacing a primary failure."""
+    try:
+        rows.close()
+    except BaseException:
+        if primary is None:
+            raise
+        primary.add_note('Additional source-search cursor cleanup failure.')
+
+
 def _scope_snapshot(db, selected, params, check):
     """Stream catalog/immutable revision identities; memory is independent of N."""
     digest = sha256()
@@ -131,6 +141,7 @@ def _scope_snapshot(db, selected, params, check):
         'LEFT JOIN revision r ON r.id=h.revision '
         'LEFT JOIN sealed se ON se.revision=h.revision '
         'ORDER BY s.id COLLATE BINARY,a.position', params)
+    primary = None
     try:
         for row in rows:
             check()
@@ -143,8 +154,11 @@ def _scope_snapshot(db, selected, params, check):
             payload = _canonical(tuple(row))
             digest.update(len(payload).to_bytes(8, 'big'))
             digest.update(payload)
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        rows.close()
+        _close_rows(rows, primary)
     check()
     return digest.hexdigest(), count
 
@@ -163,7 +177,8 @@ def _metadata_rows(db, selected, params, position, maximum):
         params.update(last_edition=edition, last_ordinal=ordinal, last_page=page)
     return db.execute('WITH selected AS (' + selected + ') '
         'SELECT p.id,p.workspace,p.edition,p.revision,p.asset,p.ordinal,p.physical,'
-        'p.printed,p.verified,length(p.raw),p.digest,s.work '
+        "p.printed,p.verified,CASE WHEN typeof(p.raw)='text' "
+        "AND instr(p.raw,char(0))=0 THEN length(p.raw) END,p.digest,s.work "
         'FROM selected s JOIN active_page p ON p.workspace=s.workspace '
         'AND p.edition=s.id AND p.asset=s.asset WHERE 1=1' + tail +
         ' ORDER BY s.id COLLATE BINARY,p.ordinal,p.id LIMIT :rows', params)
@@ -179,10 +194,17 @@ def _read_source(db, row, workspace, check):
             or (physical is None and (printed is not None or verified))
             or not isinstance(asset, str) or not _HASH.fullmatch(asset)
             or not isinstance(digest, str) or not _HASH.fullmatch(digest)
-            or type(length) is not int or length < 0):
+            or type(length) is not int or not 0 <= length <= MAX_PAGE_CHARACTERS):
         raise ValueError('Invalid active source identity in search page.')
     check()
-    raw = db.execute('SELECT raw FROM page WHERE id=? AND revision=?', (page, revision)).fetchone()
+    # SQLite length(text) stops at the first NUL. Independently bound the
+    # actual byte payload and recheck its complete text identity in SQL,
+    # before a damaged or changed value is materialized in Python.
+    raw = db.execute(
+        "SELECT CASE WHEN typeof(raw)='text' "
+        "AND length(CAST(raw AS BLOB)) <= ? AND instr(raw,char(0))=0 "
+        "AND length(raw)=? THEN raw END FROM page WHERE id=? AND revision=?",
+        (4 * length, length, page, revision)).fetchone()
     if raw is None or not isinstance(raw[0], str) or len(raw[0]) != length or '\x00' in raw[0]:
         raise ValueError('Invalid source text in search page.')
     raw = raw[0]
@@ -255,6 +277,7 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
     hits, passages, metadata = [], [], {}
     scanned = characters = 0
     more, last = False, position
+    primary = None
     try:
         for row in rows:
             budget.check()
@@ -294,8 +317,11 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
                 if len(hits) == limit:
                     break
             last = current
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        rows.close()
+        _close_rows(rows, primary)
     if ranked:
         hits = _rank(workspace, passages, metadata, query, mode, limit,
                      budget, ranker, cache, on_status)

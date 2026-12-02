@@ -35,6 +35,33 @@ def _bind_report(path, report, mode, runtime_pin, fixture_pin, model):
     return digest
 
 
+def _recheck_publication(case, report):
+    """Re-read accepted export bytes after all independent cases have run."""
+    exports = case / 'exports'
+    digest, _ = smoke.read_bound(exports / 'transcription-export.json',
+                                 smoke.MAX_ANNOTATION, lambda: False)
+    if digest != report['export_receipt_sha256']:
+        raise ValueError('Smoke export receipt changed during matrix execution.')
+    outputs = report['published_outputs']
+    if type(outputs) is not list or len(outputs) != report['exported_files']:
+        raise ValueError('Smoke export inventory is incomplete.')
+    files = (exports / 'files').resolve(strict=True)
+    seen = set()
+    for output in outputs:
+        relative = output['path']
+        if (type(relative) is not str or '\\' in relative or ':' in relative
+                or any(part in ('', '.', '..') for part in relative.split('/'))):
+            raise ValueError('Invalid smoke export path.')
+        path = files / relative
+        resolved = path.resolve(strict=True)
+        if not resolved.is_relative_to(files) or resolved in seen:
+            raise ValueError('Unexpected or duplicate smoke export path.')
+        seen.add(resolved)
+        digest, raw = smoke.read_bound(path, smoke.MAX_ANNOTATION, lambda: False, retain=True)
+        if digest != output['sha256'] or len(raw) != output['bytes']:
+            raise ValueError('Smoke export changed during matrix execution.')
+
+
 def run_matrix(runtime_manifest, corpus, destination, *, expected_runtime_sha256,
                expected_fixture_manifest_sha256, model='tiny'):
     runtime_pin = smoke._reviewed_digest(expected_runtime_sha256, 'runtime manifest')
@@ -78,10 +105,12 @@ def run_matrix(runtime_manifest, corpus, destination, *, expected_runtime_sha256
     for mode, row in cases.items():
         if row['status'] == 'PASS':
             try:
-                observed, _ = smoke.read_bound(destination / mode / 'report.json',
-                                               smoke.MAX_ANNOTATION, lambda: False)
+                observed, raw = smoke.read_bound(destination / mode / 'report.json',
+                                                 smoke.MAX_ANNOTATION, lambda: False, retain=True)
                 if observed != row['report_sha256']:
                     raise ValueError('Smoke report changed during matrix execution.')
+                report = json.loads(raw.decode('utf-8'), object_pairs_hook=smoke._unique_manifest_keys)
+                _recheck_publication(destination / mode, report)
             except Exception as error:
                 row.update(status='FAIL', error_type=type(error).__name__, error=str(error))
     summary['status'] = 'PASS' if all(row['status'] == 'PASS' for row in cases.values()) else 'FAIL'
