@@ -319,7 +319,7 @@ _NUM = r'[+−-]?' + _UNSIGNED_NUM
 _UNIT_SPACE = r'[ \t\u00a0\u202f]*'
 # Preserve numeric-looking identifiers or malformed punctuation across a
 # nonbreaking group boundary instead of converting just their first digits.
-_GROUPED_LEXEME = (r'[+−-]?(?:\w+[.,])*\w*[0-9]'
+_GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
                    r'(?:[\u00a0\u202f]+[0-9]\w*(?:[.,]\w+)*)+')
 _NUMBER_END = r'(?![\w]|[.,][0-9]|[\u00a0\u202f]+[0-9])'
 _QUANTITY = re.compile(r'(' + _NUM + r')(' + _UNIT_SPACE + r')(' + _UNIT_PATTERN + r')')
@@ -354,9 +354,9 @@ _TOKEN = re.compile(
     r'|(?P<grouped_literal>(?<![\w.,])(?!' + _NUM + _NUMBER_END + r')' + _GROUPED_LEXEME + r')'
     r'|(?P<identifier>(?<![\w.-])(?=[\w.-]*[0-9])(?:[^\W\d_][\w.-]*|[0-9][\w.-]*[^\W\d_][\w.-]*)(?!\w)'
     r'|(?<!\w)[0-9]+(?:,[0-9]+){2,}(?!\w))'
-    r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*' + _NUM + r')+(?![\w]|[.,][0-9]))'
+    r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*(?>' + _GROUPED_LEXEME + r'|' + _NUM + r'))+' + _NUMBER_END + r')'
     r'|(?P<abbreviation>(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w))'
-    r'|(?P<number>(?<![\w.,])' + _NUM + r'(?![\w]|[.,][0-9]))'
+    r'|(?P<number>(?<![\w.,])' + _NUM + _NUMBER_END + r')'
     r'|(?P<symbol>[' + re.escape(''.join(_SYMBOLS)) + r'])'
 )
 _EN_MONTHS = 'January February March April May June July August September October November December'.split()
