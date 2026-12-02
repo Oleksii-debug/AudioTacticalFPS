@@ -1,6 +1,20 @@
 """Research Search Center captions; no translation of source material or IDs."""
 
 _UK = {
+    'Library': 'Бібліотека',
+    'Library identifier': 'Ідентифікатор бібліотеки',
+    'Title': 'Назва',
+    'Author': 'Автор',
+    'Edition': 'Видання',
+    'Page': 'Сторінка',
+    'Source location': 'Розташування у джерелі',
+    'Source excerpt': 'Уривок із джерела',
+    'Citation': 'Бібліографічне посилання',
+    'Quotation': 'Цитата',
+    'Retrieval information': 'Відомості про пошук',
+    'Source match': 'Збіг у джерелі',
+    'Verified source': 'Перевірене джерело',
+    'Unverified extraction': 'Неперевірене вилучення',
     'Research Search Center': 'Центр наукового пошуку',
     'Check the libraries to search. Space checks or unchecks a focused library. '
     'Results retain their source library; quotations can be saved only to its topics.':
