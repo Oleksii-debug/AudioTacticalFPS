@@ -30,14 +30,15 @@ def output_parent(value, private_root):
 
 def output_name(plan, index):
     title = plan.project(index).title
+    try:
+        title.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError('Book export titles must contain valid Unicode characters.') from exc
     safe = ''.join('_' if c in '/\\:*?"<>|' or ord(c) < 32 or 127 <= ord(c) < 160 else c for c in title)
     safe = safe.strip(' .')[:110].rstrip(' .') or 'Book part'
     from .paths import filename_component
     suffix = '-' + plan.job_id(index)[:12]
-    try:
-        encoded = safe.encode('utf-8')
-    except UnicodeEncodeError as exc:
-        raise ValueError('Book title contains invalid Unicode.') from exc
+    encoded = safe.encode('utf-8')
 
     def bounded(prefix):
         budget = 255 - len((prefix + suffix).encode('utf-8'))
