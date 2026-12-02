@@ -142,7 +142,7 @@ def _publish_private(candidate, destination):
     staged = Path(name)
     owner = None
     try:
-        with os.fdopen(descriptor, "w+b") as stream:
+        with os.fdopen(descriptor, "w+b", buffering=0) as stream:
             owner = os.fstat(stream.fileno())
             if stream.write(candidate) != len(candidate):
                 raise OSError("Incomplete private worker write")
@@ -157,6 +157,17 @@ def _publish_private(candidate, destination):
                     or ready.st_mtime_ns != before_read.st_mtime_ns
                     or ready.st_ctime_ns != before_read.st_ctime_ns):
                 raise ValueError("Prepared worker changed during read-back")
+            # Metadata may be stale while a writer is open (notably on Windows).
+            # Re-read bytes after the first post-read metadata observation.
+            stream.seek(0)
+            if stream.read(len(candidate) + 1) != candidate:
+                raise ValueError("Prepared worker bytes changed before publication")
+            final = os.fstat(stream.fileno())
+            if (not owned(final) or final.st_size != ready.st_size
+                    or final.st_mtime_ns != ready.st_mtime_ns
+                    or final.st_ctime_ns != ready.st_ctime_ns):
+                raise ValueError("Prepared worker changed during final read-back")
+            ready = final
         if not parent_is_owned():
             raise ValueError("Private worker destination directory changed")
         try:

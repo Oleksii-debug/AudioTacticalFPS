@@ -1,0 +1,91 @@
+name: RES-07 composed source-only rerun (CI only)
+
+on:
+  push:
+    branches: ['resonance/res07-composed-ci-de0d5a7']
+
+permissions:
+  contents: read
+
+jobs:
+  production-contracts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES07_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record and verify exact source
+        run: |
+          mkdir -p ci-results/res07
+          git rev-parse HEAD | tee ci-results/res07/source-sha.txt
+          git rev-parse HEAD:carr-library | tee ci-results/res07/product-tree-sha.txt
+          test "$(git rev-parse HEAD)" = "$RES07_SOURCE_SHA"
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_supplied_asr.py)" = "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4"
+          test "$(git rev-parse HEAD:carr-library/tests/test_res07_preparer_publication.py)" = "cc6618d4c991d71e813387c1ae61fb8c1d06a0ae"
+          python --version | tee ci-results/res07/python-version.txt
+      - name: Install declared production dependencies and test tooling
+        run: |
+          python -c 'import subprocess,sys,tomllib; p=tomllib.load(open("pyproject.toml","rb"))["project"]; subprocess.check_call([sys.executable,"-m","pip","install",*p["dependencies"],"pytest==9.0.2"])'
+          python -m pip check
+          python -m pip freeze --all > ci-results/res07/dependencies.txt
+      # Full production imports, real filesystem/process boundaries and synthetic
+      # protocol workers; no supplied private runtime, model weights or audio.
+      # Pytest UI suites exercise controllers before the Windows native smoke.
+      # Existing platform skips cover POSIX-only file semantics or unavailable
+      # links/case-conflict fixtures; -ra and JUnit retain their exact reasons.
+      - name: Test production ASR, CLI, UI controllers, storage and assistant
+        run: |
+          python -m pytest -q -ra --junitxml=ci-results/res07/production.xml \
+            tests/test_transcription*.py \
+            tests/test_supplied_asr*.py \
+            tests/test_res07_*.py \
+            tests/storage/test_transcription_backup.py \
+            tests/storage/test_legacy_transcription_recovery.py \
+            tests/storage/test_res12_transcription_admission.py \
+            tests/storage/test_res12_transcription_crash_links.py \
+            tests/ui/test_transcription_dialog.py \
+            tests/ui/test_legacy_transcription_recovery.py \
+            tests/ui/test_res07_session_guards.py \
+            tests/assistant/test_transcription_tool.py \
+            tests/assistant/test_res07_assistant_checkpoint.py \
+            tests/operations/test_transcription_admission.py
+      - name: Install declared Windows desktop dependencies
+        if: runner.os == 'Windows'
+        run: |
+          python -c 'import subprocess,sys,tomllib; p=tomllib.load(open("pyproject.toml","rb"))["project"]; subprocess.check_call([sys.executable,"-m","pip","install",*p["optional-dependencies"]["desktop"]])'
+          python -m pip check
+          python -m pip freeze --all > ci-results/res07/native-dependencies.txt
+      - name: Test exact native Windows transcription controls from source
+        if: runner.os == 'Windows'
+        run: |
+          set -o pipefail
+          python -B -c "import sys,runpy; sys.path[:0]=['src','.']; sys.argv=['scripts/windows_transcription_smoke.py','--native','--source','--output','ci-results/res07/native-transcription.json']; runpy.run_path(sys.argv[0],run_name='__main__')" 2>&1 | tee ci-results/res07/native-transcription.txt
+      - name: Upload production contract evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res07-production-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-results/res07/
+          if-no-files-found: warn
+          retention-days: 14

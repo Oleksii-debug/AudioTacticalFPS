@@ -18,7 +18,8 @@ def stage(root):
 
 
 @pytest.mark.parametrize("name", ["worker.py", "підготовлений голос.py", "worker space.py"])
-@pytest.mark.parametrize("payload", [b"", PAYLOAD, bytes(range(256)) * 150])
+@pytest.mark.parametrize("payload", [b"", PAYLOAD, bytes(range(256)) * 150],
+                         ids=["empty", "small", "38400-bytes"])
 def test_exact_exclusive_publication(tmp_path, name, payload):
     destination = tmp_path / name
     PREPARER._publish_private(payload, destination)
@@ -149,16 +150,25 @@ def test_sync_failure_preserves_destination_and_cleans_owned_stage(tmp_path, mon
     assert not list(tmp_path.glob(".asr-prepared-*.part"))
 
 
-def test_mutation_after_readback_before_final_snapshot_is_rejected(tmp_path, monkeypatch):
+@pytest.mark.parametrize("stale_metadata", [False, True], ids=["native-stat", "stale-stat"])
+def test_mutation_after_readback_before_final_snapshot_is_rejected(tmp_path, monkeypatch, stale_metadata):
     real_fstat = os.fstat
     calls = 0
+    before = None
     def corrupt_after_read(fd):
-        nonlocal calls
+        nonlocal calls, before
         calls += 1
         # First fstat records identity, second observes pre-read metadata. The
         # third invocation occurs immediately after the descriptor read-back.
+        if calls == 2:
+            before = real_fstat(fd)
         if calls == 3:
-            stage(tmp_path).write_bytes(b"!" * len(PAYLOAD))
+            target = stage(tmp_path)
+            target.write_bytes(b"!" * len(PAYLOAD))
+            if stale_metadata:
+                # Simulate an unchanged timestamp observation while bytes change.
+                os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns))
+                return before
         return real_fstat(fd)
     monkeypatch.setattr(PREPARER.os, "fstat", corrupt_after_read)
     dest = tmp_path / "worker.py"
