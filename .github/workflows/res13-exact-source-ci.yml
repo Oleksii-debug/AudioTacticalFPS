@@ -1,0 +1,115 @@
+name: RES-13 exact source qualification (CI only)
+on:
+  push:
+    branches: [resonance/res13-source-ci-cf5071b]
+permissions:
+  contents: read
+concurrency:
+  group: res13-exact-source-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      TESTED_SHA: cf5071b649e1d58c8c3006eeb5cd6033429540a3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cf5071b649e1d58c8c3006eeb5cd6033429540a3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare pinned source dependencies and attest checkout
+        id: deps
+        run: |
+          New-Item -ItemType Directory -Force res13-source-results | Out-Null
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-source-results/tested-commit.txt
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res13-source-results/dependencies.json
+      - name: Require progress, voice selection, rename and retained search source tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_operation_progress.py tests/ui/test_shared_progress.py tests/ui/test_progress_labels.py tests/ui/test_progress_presenter.py tests/ui/test_res13_progress_choice.py tests/ui/test_res13_progress_query_validation.py tests/ui/test_res13_progress_voice_task.py tests/ui/test_res13_rename_scope_locale.py tests/ui/test_research_actions.py tests/ui/test_res13_search_action_locale.py 2>&1 | Tee-Object res13-source-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require reporter identity matrix with only four inapplicable combinations
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B -m pytest -q -rs tests/ui/test_res13_progress_reporter_identity.py --junitxml=res13-source-results/reporter.xml 2>&1 | Tee-Object res13-source-results/reporter.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res13-source-results/reporter.xml')
+          cases = root.findall('.//testcase')
+          skipped = [(c.get('name'), c.find('skipped').get('message')) for c in cases if c.find('skipped') is not None]
+          assert len(cases) == 115 and len(skipped) == 4, (len(cases), skipped)
+          assert all('bind' in n and 'event' in n and 'bind does not read an event' in m for n, m in skipped), skipped
+          assert not any(c.find('failure') is not None or c.find('error') is not None for c in cases)
+          print('111 passed; four explicitly inapplicable bind/event combinations.')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reuse native bilingual wx modal probe (not NVDA)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B scripts/windows_dialog_locale_smoke.py --expected-source-root (Join-Path $PWD 'src') --expected-source-commit $env:TESTED_SHA --output res13-source-results/native-dialogs.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reuse the native progress dispatch probe with source-only identity admission
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          @'
+          import difflib, hashlib, os, pathlib
+          original = pathlib.Path('scripts/windows_progress_smoke.py')
+          before = original.read_text(encoding='utf-8')
+          target = "check('installed exact source: ' + module.__name__, not installed.is_relative_to(checkout)"
+          replacement = "check('checkout exact source: ' + module.__name__, installed == expected.resolve()"
+          assert before.count(target) == 1
+          after = before.replace(target, replacement)
+          result = pathlib.Path('res13-source-results')
+          (result / 'progress-probe-source-adaptation.diff').write_text(''.join(difflib.unified_diff(before.splitlines(True), after.splitlines(True), fromfile=str(original), tofile='source-only-probe')), encoding='utf-8')
+          (result / 'progress-probe-origin.txt').write_text(hashlib.sha256(original.read_bytes()).hexdigest() + '\n' + os.environ['TESTED_SHA'], encoding='utf-8')
+          destination = original.with_name('_res13_source_progress_ci.py')
+          with destination.open('x', encoding='utf-8', newline='\n') as stream:
+              stream.write(after)
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/_res13_source_progress_ci.py --native 2>&1 | Tee-Object res13-source-results/native-progress.txt
+          $result = $LASTEXITCODE
+          Remove-Item -LiteralPath scripts/_res13_source_progress_ci.py
+          if ($result -ne 0) { exit $result }
+      - name: Preserve exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-source-${{ env.TESTED_SHA }}
+          path: carr-library/res13-source-results
+          if-no-files-found: warn
