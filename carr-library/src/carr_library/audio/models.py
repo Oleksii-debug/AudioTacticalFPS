@@ -528,21 +528,32 @@ class ProductionPlan:
         if any(e.role not in roles for s in self.scenes for e in s.events if isinstance(e, Line)):
             raise ValueError('Every spoken line needs a declared role.')
         if self.input_kind == 'narration':
+            source = self.original_script
+            if len(self.scenes) != source.count('\f') + 1:
+                raise ValueError('Literal narration must retain every source segment as one scene.')
             cursor = 0
             for scene in self.scenes:
                 if scene.music is not None or scene.clips or scene.minimum_duration:
                     raise ValueError('Literal narration cannot contain parsed music, duration or clip directives.')
+                segment_end = source.find('\f', cursor)
+                if segment_end < 0:
+                    segment_end = len(source)
+                empty_segment = segment_end == cursor
+                if empty_segment and len(scene.events) != 1:
+                    raise ValueError('An empty source segment requires exactly one silent narration line.')
                 for event in scene.events:
                     if not isinstance(event, Line) or not event.literal:
                         raise ValueError('Literal narration contains only source-bound text lines.')
                     start, end = event.source_start, event.source_end
-                    if (start < cursor or end > len(self.original_script)
-                            or any(c != '\f' for c in self.original_script[cursor:start])
-                            or self.original_script[start:end] != event.text):
-                        raise ValueError('Literal narration changed or omitted source text.')
+                    if (start != cursor or end > segment_end
+                            or (start == end and not empty_segment)
+                            or source[start:end] != event.text):
+                        raise ValueError('Literal narration changed or omitted source text or segment boundaries.')
                     cursor = end
-            if any(c != '\f' for c in self.original_script[cursor:]):
-                raise ValueError('Literal narration omitted source text at the end.')
+                if cursor != segment_end:
+                    raise ValueError('Literal narration changed or omitted source text or segment boundaries.')
+                if cursor < len(source):
+                    cursor += 1
         elif any(event.literal for scene in self.scenes for event in scene.events if isinstance(event, Line)):
             raise ValueError('Literal narration lines require narration input mode.')
         if self.output_format not in FORMATS or type(self.sample_rate) is not int or self.sample_rate not in SAMPLE_RATES:
