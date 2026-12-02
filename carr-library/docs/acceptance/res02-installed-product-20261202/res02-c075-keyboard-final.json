@@ -1,0 +1,907 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "git_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+  "runtime_source_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+  "run_id": 46805378031,
+  "job_id": 143201965338,
+  "job_conclusion": "success",
+  "artifact_id": 15568157407,
+  "artifact": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/res02-c075-keyboard-evidence.zip",
+    "bytes": 22786,
+    "sha256": "6f42eeb5e3a37cf53cc546c6b122900240531bdeabb88c4f4a1afdda4b5c75a7",
+    "members": [
+      {
+        "path": "native-academic-comparison.txt",
+        "bytes": 8136
+      },
+      {
+        "path": "native-document-formats.txt",
+        "bytes": 2283
+      },
+      {
+        "path": "native-evidence-drafts.txt",
+        "bytes": 1236
+      },
+      {
+        "path": "native-import-center.txt",
+        "bytes": 1918
+      },
+      {
+        "path": "native-keyboard-settings.txt",
+        "bytes": 3051
+      },
+      {
+        "path": "native-legacy-transcription.json",
+        "bytes": 2217,
+        "json_keys": [
+          "status",
+          "checks",
+          "inference",
+          "nvda",
+          "scope"
+        ],
+        "status": "PASS"
+      },
+      {
+        "path": "native-legacy-transcription.txt",
+        "bytes": 3898
+      },
+      {
+        "path": "native-operations.txt",
+        "bytes": 245
+      },
+      {
+        "path": "native-progress.txt",
+        "bytes": 3500
+      },
+      {
+        "path": "native-reader-keymap.txt",
+        "bytes": 2179
+      },
+      {
+        "path": "native-reading-history.txt",
+        "bytes": 1332
+      },
+      {
+        "path": "native-save-all.txt",
+        "bytes": 1636
+      },
+      {
+        "path": "native-transcription.json",
+        "bytes": 1587,
+        "json_keys": [
+          "status",
+          "checks",
+          "inference",
+          "nvda",
+          "scope"
+        ],
+        "status": "PASS"
+      },
+      {
+        "path": "native-transcription.txt",
+        "bytes": 2819
+      },
+      {
+        "path": "native-translation-v3.json",
+        "bytes": 1022,
+        "json_keys": [
+          "schema",
+          "status",
+          "installed_module",
+          "native_controls",
+          "synthetic_provider_requests",
+          "exact_reviewed_pair",
+          "source_immutable",
+          "quotation_authority",
+          "derivative_hashes",
+          "approval_and_folder_picker",
+          "actual_google_api",
+          "actual_credential_vault",
+          "explicit_advanced_model",
+          "glossary_verified",
+          "directional_languages",
+          "nvda"
+        ],
+        "status": "PASS"
+      },
+      {
+        "path": "native-translation-v3.txt",
+        "bytes": 1167
+      },
+      {
+        "path": "native-v3-reading.txt",
+        "bytes": 7057
+      },
+      {
+        "path": "source-regressions.txt",
+        "bytes": 51008
+      },
+      {
+        "path": "tested-commit.txt",
+        "bytes": 42
+      }
+    ]
+  },
+  "log": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/res02-c075-keyboard-job-143201965338.log",
+    "bytes": 172680,
+    "sha256": "d5d97cc14cae588b88307eb18bfeb528ce444029371ded16c3c0369fd2578384"
+  },
+  "artifact_content_verification": {
+    "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+    "strict_modules": 10,
+    "junit_passed": 302,
+    "failed": 0,
+    "skipped": 0,
+    "strict_rows": [
+      [
+        "tests/ui/test_command_registry.py",
+        "110",
+        "0",
+        "0"
+      ],
+      [
+        "tests/storage/test_keyboard_preferences.py",
+        "32",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_keyboard_manager.py",
+        "44",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_save_all.py",
+        "33",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_save_all_current_drafts.py",
+        "3",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_desktop_evidence_jobs.py",
+        "20",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_reader_command_dispatch.py",
+        "17",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_reader_keymap_context.py",
+        "11",
+        "0",
+        "0"
+      ],
+      [
+        "tests/storage/test_evidence_drafts.py",
+        "19",
+        "0",
+        "0"
+      ],
+      [
+        "tests/ui/test_evidence_draft_recovery.py",
+        "13",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "strict_source_modules": [
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_command_registry.py",
+      "passed": 110,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 0.69
+    },
+    {
+      "status": "PASS",
+      "module": "tests/storage/test_keyboard_preferences.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 0.88
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_keyboard_manager.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 1.38
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_save_all.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 0.52
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_save_all_current_drafts.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 0.77
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_desktop_evidence_jobs.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 7.5
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_reader_command_dispatch.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 5.5
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_reader_keymap_context.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 0.61
+    },
+    {
+      "status": "PASS",
+      "module": "tests/storage/test_evidence_drafts.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 6.89
+    },
+    {
+      "status": "PASS",
+      "module": "tests/ui/test_evidence_draft_recovery.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": "0",
+      "seconds": 5.26
+    }
+  ],
+  "strict_source_totals": {
+    "modules": 10,
+    "passed": 302,
+    "failed": 0,
+    "skipped": 0
+  },
+  "native_probes": [
+    {
+      "name": "source_import_center",
+      "scope": "source",
+      "observed_count": null,
+      "start_line": 334,
+      "report": {
+        "status": "PASS",
+        "native_controls": "PASS",
+        "planned_import_search_reopen": "PASS",
+        "native_tab_scroll_after_resize": "PASS",
+        "saved_batch_focus_visible_on_reopen": "PASS",
+        "fixed_status_cancel_close": "PASS",
+        "geometry": [
+          {
+            "phase": "initial layout",
+            "dialog": [
+              88,
+              0,
+              920,
+              760
+            ],
+            "client": [
+              96,
+              31,
+              904,
+              721
+            ],
+            "minimum": [
+              210,
+              284
+            ],
+            "body": [
+              96,
+              31,
+              887,
+              637
+            ],
+            "virtual": [
+              887,
+              900
+            ],
+            "scroll": [
+              0,
+              0
+            ]
+          },
+          {
+            "phase": "resized to existing minimum",
+            "dialog": [
+              88,
+              0,
+              800,
+              650
+            ],
+            "client": [
+              96,
+              31,
+              784,
+              611
+            ],
+            "minimum": [
+              210,
+              284
+            ],
+            "body": [
+              96,
+              31,
+              767,
+              527
+            ],
+            "virtual": [
+              767,
+              900
+            ],
+            "scroll": [
+              0,
+              0
+            ]
+          },
+          {
+            "phase": "lower action reached by native Tab after resize",
+            "dialog": [
+              88,
+              0,
+              800,
+              650
+            ],
+            "client": [
+              96,
+              31,
+              784,
+              611
+            ],
+            "minimum": [
+              210,
+              284
+            ],
+            "body": [
+              96,
+              31,
+              767,
+              527
+            ],
+            "virtual": [
+              767,
+              900
+            ],
+            "scroll": [
+              0,
+              31
+            ]
+          },
+          {
+            "phase": "saved batch focused after reopening",
+            "dialog": [
+              88,
+              0,
+              920,
+              760
+            ],
+            "client": [
+              96,
+              31,
+              904,
+              721
+            ],
+            "minimum": [
+              210,
+              284
+            ],
+            "body": [
+              96,
+              31,
+              887,
+              637
+            ],
+            "virtual": [
+              887,
+              900
+            ],
+            "scroll": [
+              0,
+              0
+            ]
+          }
+        ],
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "source_reading_copies_keyboard",
+      "scope": "source",
+      "observed_count": 26,
+      "start_line": 381,
+      "report": {
+        "status": "PASS",
+        "checks": [
+          "productivity and editor load from the explicit source checkout",
+          "real Windows wx runtime",
+          "File is the first Alt menu",
+          "Options and Reading remain accessible",
+          "native academic, search, reader and save menus compose",
+          "complete native command inventory has unique shortcuts",
+          "main Save exposes Ctrl+S",
+          "native File Save dispatches",
+          "File Save commits the selected evidence note",
+          "shortcut change updates native menu",
+          "shortcut persists after reopening preferences",
+          "conflicting key leaves native menu unchanged",
+          "original text is a native read-only multiline control",
+          "editor permits Tab navigation",
+          "provenance distinguishes a reading copy from quotation evidence",
+          "native button event: &Save project (Ctrl+S)",
+          "native Save persists edits but retains exact original",
+          "native timer publishes a recoverable draft",
+          "autosave does not silently replace saved version",
+          "native button event: &Save project (Ctrl+S)",
+          "native button event: C&lose",
+          "reading copy survives closing and reopening the store",
+          "source bytes and authenticated citation remain unchanged",
+          "complete backup restores saved reading-copy revisions",
+          "complete backup restores page resume and bookmark",
+          "complete backup restores keyboard preferences"
+        ],
+        "count": 26,
+        "package_mode": "source",
+        "origins": {
+          "carr_library.ui.productivity": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\productivity.py",
+          "carr_library.ui.narration_editor": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\narration_editor.py",
+          "carr_library.ui.keyboard_settings": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\keyboard_settings.py",
+          "carr_library.application": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\application.py",
+          "carr_library.keyboard_preferences": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\keyboard_preferences.py"
+        },
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "name": "document_formats",
+      "scope": "installed",
+      "observed_count": 27,
+      "start_line": 427,
+      "report": {
+        "checks": 27,
+        "input_selection": "synthetic paths supplied to actual Import Center",
+        "native_file_picker_operation": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "origins": {
+          "carr_library.extract.document_formats": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\extract\\document_formats.py",
+          "carr_library.ui.desktop_app": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "carr_library.ui.import_center": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\import_center.py"
+        },
+        "platform": "Windows",
+        "source_override": null,
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    {
+      "name": "academic_comparison",
+      "scope": "installed",
+      "observed_count": 63,
+      "start_line": 509,
+      "report": {
+        "check_count": 63,
+        "checks": [
+          "actual TXT import completed: edition-first",
+          "actual TXT import completed: edition-revised",
+          "main window shortcuts have no conflicting actions",
+          "main menu access keys are distinct",
+          "Academic menu contains all four integrated actions",
+          "native button enabled: Open selected scope",
+          "academic menu is available for Compare sources in active topic",
+          "native Academic menu exists",
+          "native menu item exists: Compare sources in active topic",
+          "native menu event handled: Compare sources in active topic",
+          "comparison uses actual native source and evidence lists",
+          "comparison names its keyboard controls",
+          "root and descendant source versions both appear",
+          "native tag filter selects only descendant evidence",
+          "native descendant checkbox removes out-of-scope evidence",
+          "root-only native filter keeps root evidence",
+          "native descendant checkbox restores both versions",
+          "comparison separates exact quotation from research note",
+          "native button enabled: Open selected evidence and notes",
+          "comparison selects the existing native evidence notebook page",
+          "comparison opens the exact evidence identity and source quotation",
+          "actual keyboard focus reaches the saved evidence list",
+          "academic menu is available for Compare sources in active topic",
+          "native Academic menu exists",
+          "native menu item exists: Compare sources in active topic",
+          "native menu event handled: Compare sources in active topic",
+          "comparison uses actual native source and evidence lists",
+          "comparison names its keyboard controls",
+          "comparison separates exact quotation from research note",
+          "native button enabled: Open selected evidence and notes",
+          "comparison drill-down preserves an unsaved note",
+          "draft preservation returns actual keyboard focus to note",
+          "opening comparison did not publish the draft",
+          "native button enabled: Save note",
+          "academic menu is available for Check catalog quality",
+          "native Academic menu exists",
+          "native menu item exists: Check catalog quality",
+          "native menu event handled: Check catalog quality",
+          "catalog quality displays scoped summary on a native text control",
+          "tentative metadata filter retains both different editions",
+          "repeated titles remain distinguishable by edition IDs and labels",
+          "empty native quality filter disables metadata editing",
+          "native button enabled: Edit selected edition metadata",
+          "quality action opens the existing metadata editor for the exact edition",
+          "native button enabled: Save metadata",
+          "quality metadata callback updates only the chosen edition language",
+          "quality metadata update preserves historical saved research",
+          "RIS review uses actual native confirmation checkboxes",
+          "all RIS import checkboxes start unchecked",
+          "native button enabled: Apply selected fields",
+          "unchecked RIS apply stays open and reports explicit selection requirement",
+          "changing native RIS target resets every confirmation",
+          "changing native RIS record resets every confirmation",
+          "missing RIS edition and volume cannot overwrite metadata",
+          "RIS native review labels identifiers and unsupported attachments unverified",
+          "native button enabled: Apply selected fields",
+          "native RIS confirmation returned a reviewed selection",
+          "RIS native selection carries exact edition and only checked fields",
+          "confirmed RIS title and ordered authors are published to the chosen work",
+          "unchecked RIS fields and the other edition remain unchanged",
+          "RIS metadata preserves exact historical quotations, citations and notes",
+          "academic workflows preserve every retained original byte",
+          "academic worker restores scope controls and menus"
+        ],
+        "errors": [],
+        "isolated_imports": true,
+        "module_sha256": {
+          "carr_library.ui.academic_tools": "e8de21a8ec80bcf74ab9aea9e8b54ce85a2dfdf715938b1af32f651ab56dc0ec",
+          "carr_library.ui.bibliography_import": "26f7c6a47310f61517869361245728918527aab7b023fc9e8b76a572ab7b059c",
+          "carr_library.ui.catalog_quality": "67d975dc06aa1234a8bed491b6772ed40eb61b643f5aa33ba5d4073adbd6548c",
+          "carr_library.ui.literature_matrix": "7846ed848b55a8e32e0e9bdccf4a332b5d7153c02028123a3ffddff5969fcdfd"
+        },
+        "nvda": "NOT_RUN",
+        "os_file_picker": "NOT_EXERCISED",
+        "platform": "Windows",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "status": "PASS",
+        "user_corpus": "NOT_USED",
+        "windows_native": "PASS",
+        "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    {
+      "name": "keyboard_settings",
+      "scope": "installed",
+      "observed_count": 35,
+      "start_line": 1064,
+      "report": {
+        "checks": 35,
+        "native_key_backend": "wx.UIActionSimulator",
+        "nvda": "NOT_RUN",
+        "origins": {
+          "carr_library.application": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\application.py",
+          "carr_library.keyboard_preferences": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\keyboard_preferences.py",
+          "carr_library.ui.desktop_app": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "carr_library.ui.keyboard_settings": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\keyboard_settings.py"
+        },
+        "platform": "Windows",
+        "settings_controls": "native; command filter and shortcut text supplied by probe",
+        "source_override": null,
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    {
+      "name": "reader_keymap",
+      "scope": "installed",
+      "observed_count": 23,
+      "start_line": 1106,
+      "report": {
+        "checks": 23,
+        "native_key_backend": "wx.UIActionSimulator",
+        "nvda": "NOT_RUN",
+        "origins": {
+          "carr_library.reader.reading_desk": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\reader\\reading_desk.py",
+          "carr_library.reader.reading_state": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\reader\\reading_state.py",
+          "carr_library.ui.reading_desk": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\reading_desk.py",
+          "carr_library.ui.reading_shortcuts": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\reading_shortcuts.py"
+        },
+        "platform": "Windows",
+        "source_override": null,
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    {
+      "name": "evidence_drafts",
+      "scope": "installed",
+      "observed_count": 14,
+      "start_line": 1139,
+      "report": {
+        "checks": 14,
+        "nvda": "NOT_RUN",
+        "origins": {
+          "carr_library.evidence_drafts": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\evidence_drafts.py",
+          "carr_library.ui.desktop_evidence_panel": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\ui\\desktop_evidence_panel.py"
+        },
+        "platform": "Windows",
+        "source_override": null,
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    {
+      "name": "save_all_close",
+      "scope": "installed",
+      "observed_count": 27,
+      "start_line": 1185,
+      "report": {
+        "checks": 27,
+        "deferred_close": "PASS",
+        "durable_stores": "PASS",
+        "native_events": "PASS",
+        "nvda": "NOT_RUN",
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    {
+      "name": "measured_progress",
+      "scope": "installed",
+      "observed_count": 35,
+      "start_line": 1239,
+      "report": {
+        "status": "PASS",
+        "checks": [
+          "installed exact source: carr_library.ui.operation_progress",
+          "installed exact source: carr_library.ui.desktop_app",
+          "canonical desktop opens",
+          "named native gauge with bounded range",
+          "progress label has an accessible name",
+          "notification defaults to Off",
+          "actual worker reports zero of four",
+          "native focus reaches Cancel current operation",
+          "measured 1 of four displays 25 percent",
+          "automatic update 1 preserves focus",
+          "native focus reaches Cancel current operation",
+          "measured 2 of four displays 50 percent",
+          "automatic update 2 preserves focus",
+          "OS injects current-progress shortcut",
+          "real busy-time query dispatch",
+          "native focus reaches Cancel current operation",
+          "measured 3 of four displays 75 percent",
+          "automatic update 3 preserves focus",
+          "native focus reaches Cancel current operation",
+          "measured 4 of four displays 99 percent",
+          "automatic update 4 preserves focus",
+          "100 follows the service verified publication",
+          "completion callback sees durable output",
+          "verified operation reaches 100 after callback",
+          "indeterminate worker starts",
+          "stale worker cannot mutate current operation",
+          "native focus reaches Cancel current operation",
+          "OS injects cancel button Space",
+          "actual cancellation is distinct from success",
+          "actual output commits before cancellation request",
+          "native focus reaches Cancel current operation",
+          "OS injects late cancellation request",
+          "late cancellation request arrives",
+          "committed success remains success after late request",
+          "durable output survives late request"
+        ],
+        "actual_native_keys": true,
+        "nvda": "NOT_RUN",
+        "audio_listening": "NOT_RUN",
+        "voice_synthesis": "NOT_RUN"
+      }
+    },
+    {
+      "name": "historical_reading_import",
+      "scope": "installed",
+      "observed_count": 28,
+      "start_line": 1329,
+      "report": {
+        "checks": 28,
+        "historical_revision": "PASS",
+        "native_controls": "PASS",
+        "nvda": "NOT_RUN",
+        "status": "PASS",
+        "unicode": "PASS"
+      }
+    },
+    {
+      "name": "operations_resources",
+      "scope": "installed",
+      "observed_count": null,
+      "start_line": 1348,
+      "report": {
+        "status": "PASS",
+        "host_executor_initialization": "PASS",
+        "native_close_during_initialization": "PASS",
+        "named_controls_and_policy_save": "PASS",
+        "native_destruction": "PASS",
+        "manual_nvda": "NOT_RUN",
+        "measured_hardware_capacity": "NOT_RUN"
+      }
+    },
+    {
+      "name": "transcription_controls",
+      "scope": "installed",
+      "observed_count": 23,
+      "start_line": 1392,
+      "report": {
+        "status": "PASS",
+        "checks": [
+          "actual Windows wx controls",
+          "transcription UI loaded from installed package",
+          "owned native transcription modal",
+          "native transcription action mnemonics are distinct",
+          "all seventeen native settings have unique accessible names",
+          "native choices, numeric spins and booleans remain typed",
+          "saved synthetic job retains its exact Unicode title",
+          "enabled named native transcription button: load",
+          "native transcription button dispatch: load",
+          "fixture review uses immutable definition without running an engine",
+          "reviewed synthetic job settings are frozen",
+          "review preserves Ukrainian title and retained source name",
+          "enabled named native transcription button: new",
+          "native transcription button dispatch: new",
+          "New job re-enables typed settings without starting a worker",
+          "native request values preserve explicit English translation and Ukrainian source",
+          "enabled named native transcription button: refresh",
+          "native transcription button dispatch: refresh",
+          "the public UI fixture operation is active before closing",
+          "enabled named native transcription button: close",
+          "native transcription button dispatch: close",
+          "close requests stop and keeps native controls alive until settlement",
+          "native close completed after the synthetic operation acknowledged cancellation"
+        ],
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual Windows controls and lifecycle with a public synthetic presentation fixture."
+      }
+    },
+    {
+      "name": "legacy_transcription_recovery",
+      "scope": "installed",
+      "observed_count": 53,
+      "start_line": 1446,
+      "report": {
+        "status": "PASS",
+        "checks": [
+          "actual Windows controls",
+          "installed current recovery module",
+          "native button enabled and visible",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "one actual native choice list",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "dialog-scoped native action",
+          "native button enabled and visible",
+          "native button event handled",
+          "native button event handled",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "one actual native choice list",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "dialog-scoped native action",
+          "native button enabled and visible",
+          "native button event handled",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "one actual native choice list",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "dialog-scoped native action",
+          "native button enabled and visible",
+          "native button event handled",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "one actual native choice list",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "dialog-scoped native action",
+          "native button enabled and visible",
+          "native button event handled",
+          "current immutable definition was prepared",
+          "old source bytes retained independently",
+          "preparation does not start or complete inference",
+          "current settings are frozen and Start stays separate",
+          "native button enabled and visible",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "one owned recovery modal",
+          "exact native recovery step",
+          "dialog-scoped native action",
+          "native button enabled and visible",
+          "native button event handled",
+          "native button event handled",
+          "native Cancel preserved the prepared job",
+          "native button enabled and visible",
+          "native button event handled",
+          "all native recovery steps acknowledged"
+        ],
+        "inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual Windows recovery controls and current preparation over public synthetic data."
+      }
+    },
+    {
+      "name": "translation_v3",
+      "scope": "installed",
+      "observed_count": null,
+      "start_line": 1472,
+      "report": {
+        "schema": "carr-native-translation-v3-smoke/1",
+        "status": "PASS",
+        "installed_module": "D:\\a\\_temp\\carr-keyboard-python\\Lib\\site-packages\\carr_library\\providers.py",
+        "native_controls": true,
+        "synthetic_provider_requests": 2,
+        "exact_reviewed_pair": "en->uk",
+        "source_immutable": true,
+        "quotation_authority": false,
+        "derivative_hashes": {
+          "bilingual.txt": "09efa672e7712ea19ea58eaf538d836d047c0ec339c0e5eac6925bf6ef708d3d",
+          "original.txt": "b44b2e3d845324b0316d94bb43e1d968c00f63f1971106211e012cebecab7bf1",
+          "translated.txt": "117baa0a361e452b5ecd7f0324c3747038b202ca53f07111c43d84c851eb2af2",
+          "translation.narration.json": "57d2239b23a1947401b14fec3ad9b7bc84aefc51f18c880994bb52d915f709b0"
+        },
+        "approval_and_folder_picker": "injected explicit synthetic decisions",
+        "actual_google_api": "NOT_RUN",
+        "actual_credential_vault": "PASS",
+        "explicit_advanced_model": true,
+        "glossary_verified": true,
+        "directional_languages": true,
+        "nvda": "NOT_RUN"
+      }
+    }
+  ],
+  "manual_limits": {
+    "nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "speech_synthesis": "NOT_RUN",
+    "transcription_inference": "NOT_RUN",
+    "actual_google_api": "NOT_RUN"
+  },
+  "note": "Native checks and strict source tests are separate, potentially overlapping scopes; they are not summed into one total."
+}
