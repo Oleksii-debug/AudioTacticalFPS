@@ -411,10 +411,18 @@ def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, mon
     assert sent == ["за́мок, п'ять."]
     assert source == 'За́мок, П’ять.'
     saved = target.read_bytes()
-    for unsupported in ('42', 'hello україна'):
+    for i, unsupported in enumerate(('42', 'hello україна')):
+        rejected = tmp_path / f'rejected-{i}.wav'
         with pytest.raises(EngineUnavailable, match='compatible voice or language'):
-            engine.synthesize(unsupported, target, voice=engine.voice_id, language='uk')
+            engine.synthesize(unsupported, rejected, voice=engine.voice_id, language='uk')
+        assert not rejected.exists()
         assert target.read_bytes() == saved
+    # The independent create-only contract must reject existing output even
+    # for valid text, and never invoke either CLI a second time.
+    with pytest.raises(FileExistsError):
+        engine.synthesize(source, target, voice=engine.voice_id, language='uk')
+    assert target.read_bytes() == saved
+    assert not list(tmp_path.glob('.speech-*'))
     assert sent == ["за́мок, п'ять."]
     if cli == 'standalone':
         assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-2'
