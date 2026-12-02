@@ -100,6 +100,7 @@ class NarrationDraft:
     def __init__(self, source_text, *, source_id='independent-script'):
         if not isinstance(source_id, str) or not source_id.strip() or len(source_id) > 8192:
             raise ValueError('A nonempty source identity is required.')
+        text_digest(source_id)  # Metadata must also survive UTF-8 persistence.
         self._source = source_text
         self._source_hash = text_digest(source_text)
         self._source_id = source_id
@@ -193,6 +194,7 @@ class NarrationDraft:
         text_digest(replacement)
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 256:
             raise ValueError('Describe the reading edit in at most 256 characters.')
+        text_digest(reason)
         current = self.text
         before = current[start:end]
         if before == replacement:
@@ -256,6 +258,7 @@ class NarrationDraft:
         self.assert_source()
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 256:
             raise ValueError('Describe the reading edit in at most 256 characters.')
+        text_digest(reason)
         current = self.text
         offsets, total = [], 0
         for piece in self._pieces:
@@ -378,12 +381,18 @@ class NarrationDraft:
         return draft
 
     def save(self, path, *, private_root, source_text=None, overwrite=False, cancelled=lambda: False):
+        if type(overwrite) is not bool:
+            raise ValueError('The draft replacement policy must be boolean.')
+        if not callable(cancelled):
+            raise ValueError('An export cancellation callback is required.')
+        if cancelled():
+            raise TimeoutError('Export cancelled; the destination was not changed.')
         self.assert_source(source_text)
         selected = Path(path)
         if selected.exists() and not overwrite:
             raise FileExistsError('Choose a new draft filename or explicitly allow replacement.')
         write_export(selected, json.dumps(self.to_dict(), ensure_ascii=False, indent=2) + '\n',
-                     private_root=private_root, cancelled=cancelled)
+                     private_root=private_root, cancelled=cancelled, require_absent=not overwrite)
 
     @classmethod
     def load(cls, path, *, source_text, source_id=None, byte_budget=64 * 1024 * 1024):
