@@ -27,7 +27,7 @@ def _current_line(studio):
     position = 0
     for lineno, line in enumerate(script.splitlines(keepends=True), 1):
         position += len(line)
-        if start < position or (start == position == len(script) and not line.endswith(('\r', '\n'))):
+        if start < position or (start == position == len(script) and line.splitlines() == [line]):
             break
     else:
         raise ValueError('Place the cursor in one spoken line.')
