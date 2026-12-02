@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 from struct import pack
+import os
 import sys
 import wave
 from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
@@ -212,8 +213,14 @@ def test_exact_receipt_refuses_valid_but_substituted_profile(toolkit, tmp_path, 
             return result
         monkeypatch.setattr(adapter, 'digest_file', substitute)
         call = lambda: adapter.create_voice_profile(root, [recording], output, python=python)
-    with pytest.raises(ValueError, match='changed before admission'):
-        call()
+    if action == 'enroll' and os.name == 'nt':
+        # The enclosing verified reader denies the injected write on Windows.
+        with pytest.raises(PermissionError) as denied:
+            call()
+        assert Path(denied.value.filename).name == 'result.npz'
+    else:
+        with pytest.raises(ValueError, match='changed before admission'):
+            call()
     assert recording.read_bytes() == original and sha256(source.read_bytes()).hexdigest() == checksum
     assert not output.exists() and not list(tmp_path.glob('.kx47-*'))
 
