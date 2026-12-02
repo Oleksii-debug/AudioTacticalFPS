@@ -74,7 +74,8 @@ class ReferenceMetadataDialog(MetadataDialog):
         self.reference_controls = []
         self.current = current
         wx.Dialog.__init__(self, parent, title='Review reference metadata', size=(760, 700))
-        self.save, self.executor, self.pending, self.fields = save, executor, False, {}
+        self._initialize_save_state(parent, save=save, executor=executor)
+        self.fields = {}
         outer = wx.BoxSizer(wx.VERTICAL)
         form = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
         form.SetScrollRate(0, 12)
@@ -110,8 +111,10 @@ class ReferenceMetadataDialog(MetadataDialog):
                 button.SetName(f'Use reference {key}')
 
                 def apply(event, *, candidate=choice, candidates=values, field=target):
+                    if self.pending or self._closing:
+                        return
                     index = candidate.GetSelection()
-                    if self.pending or not 0 <= index < len(candidates):
+                    if not 0 <= index < len(candidates):
                         return
                     field.SetValue(candidates[index])
                     field.SetFocus()
@@ -150,7 +153,7 @@ class ReferenceMetadataDialog(MetadataDialog):
             control.Enable(enabled)
 
     def on_save(self, event=None):
-        if self.pending:
+        if self.pending or self._closing:
             return
         before = dict(title=self.current.title, authors=self.current.authors,
                       language=self.current.language, edition=self.current.edition,

@@ -696,7 +696,7 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     hits = (hit('First', True), hit('Second', True), hit(None, False), hit('First', True))
     session = SimpleNamespace(workspaces=('w',), hits=hits,
                               groups=(SimpleNamespace(workspace='w', library_name='Library', hits=hits),))
-    controller = SimpleNamespace(view=View(), epoch=0, _ready=Mock(), _clear_rows=Mock(),
+    controller = SimpleNamespace(view=View(), frame=SimpleNamespace(), epoch=0, _ready=Mock(), _clear_rows=Mock(),
         selection_changed=Mock(), _report_error=Mock(), _cancelled=lambda: False,
         service=SimpleNamespace(search=Mock(return_value=session)))
     controller._job = lambda title, operation, done, **kwargs: done(operation())
@@ -724,7 +724,47 @@ def test_federated_details_distinguish_source_and_claim(language, verified):
     assert details.index(factual_support_notice(language)) < details.index(row.quote)
     assert row.quote in details and row.citation in details and row.reason in details
     unknown = 'Невідоме видання' if language == 'uk' else 'Unknown edition'
-    assert 'Edition: ' + unknown in details and row.page in details
+    headings = ('Бібліотека', 'Ідентифікатор бібліотеки', 'Назва', 'Автор', 'Видання',
+                'Розташування в джерелі', 'Уривок джерела', 'Бібліографічне посилання',
+                'Відомості про пошук') if language == 'uk' else (
+                'Library', 'Library identifier', 'Title', 'Author', 'Edition',
+                'Source location', 'Source excerpt', 'Citation', 'Retrieval information')
+    assert all(heading + ':' in details for heading in headings)
+    assert headings[4] + ': ' + unknown in details and row.page in details
+
+
+@pytest.mark.parametrize('verified', [True, False])
+def test_ukrainian_result_label_keeps_original_metadata_and_verification_state(verified):
+    row = SimpleNamespace(verified=verified, title='Title: Original', author='Author: Original',
+                          edition=None, page='Original locator')
+    hit = SimpleNamespace(library_name='Library: Original', result=row)
+    label = result_label(hit, language='uk')
+    assert label == ' | '.join((hit.library_name, row.title, row.author, 'Невідоме видання',
+        row.page, 'Перевірене джерело' if verified else 'Неперевірений витяг'))
+    assert row.edition is None
+
+
+@pytest.mark.parametrize('language,unknown,heading,status', [
+    ('en', 'Unknown edition', 'Source excerpt', 'Verified source'),
+    ('uk', 'Невідоме видання', 'Уривок джерела', 'Перевірене джерело'),
+])
+def test_search_center_result_language_preserves_actual_source_copy(center, language, unknown, heading, status):
+    center.frame.ui_language = language
+    title, author = 'Title: Original', 'Author: Original'
+    original = 'Source excerpt:\nНезмінна цитата needlelocalization.\nCitation: Source match.'
+    center.app.add_text(center.one, title, original, authors=(author,))
+    center.controller.search(SearchOptions((center.one,), 'needlelocalization', mode='word'))
+    hit, = center.controller.rows
+    label, = center.view.labels
+    assert unknown in label and status in label
+    assert title in label and author in label
+    assert heading + ':\n' + hit.result.quote in center.view.details
+    assert hit.result.quote in original and hit.result.citation in center.view.details
+    assert hit.result.page in center.view.details
+    center.controller.copy('quote')
+    center.controller.copy('citation')
+    assert center.view.copied == [hit.result.quote, hit.result.citation]
+    assert center.frame.unsaved_note == 'An unsaved notebook draft — retain exactly.'
 
 
 @pytest.mark.parametrize('edition', ['', '  ', None])

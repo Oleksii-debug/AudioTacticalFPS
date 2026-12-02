@@ -16,6 +16,7 @@ import pytest
 from carr_library.catalog.read_views import EditionView
 from carr_library.catalog.reference_exchange import preview_references
 from carr_library.research import export_file
+from carr_library import ui as ui_package
 
 
 class Control:
@@ -82,7 +83,9 @@ def module(monkeypatch):
     wx.CallAfter = wx.callbacks.append
     wx.FileDialog = Mock(side_effect=AssertionError('Unexpected file dialog'))
     wx.SingleChoiceDialog = Mock(side_effect=AssertionError('Unexpected choice dialog'))
-    root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+    # Follow the same package origin as the services. Installed acceptance must
+    # not load these handlers from the checkout after validating the wheel.
+    root = Path(ui_package.__file__).resolve().parent
 
     def load(name, path):
         spec = importlib.util.spec_from_file_location(name, path)
@@ -196,6 +199,62 @@ def test_save_conflict_preserves_applied_draft_and_reenables_reference_controls(
     assert values(form) == before and form.modal_result is None and not form.pending
     assert 'Book metadata changed' in form.status.value and 'edits remain' in form.status.value
     assert all(control.enabled for control in (*form.reference_controls, *form.fields.values()))
+
+
+def test_reference_review_vetoes_close_until_atomic_save_finishes(module, edition, hint):
+    executor = Executor()
+    form = module.ReferenceMetadataDialog(None, edition, hint, save=Mock(), executor=executor)
+    click(module, field_button(module, form, 'title'))
+    form.on_save()
+    event = SimpleNamespace(CanVeto=lambda: True, Veto=Mock(), Skip=Mock())
+    form.on_close(event)
+    event.Veto.assert_called_once_with()
+    event.Skip.assert_not_called()
+    assert form.pending and not form._closing
+    assert 'Wait for the result' in form.status.value
+    executor.run()
+    drain(module)
+    assert form.modal_result == module.wx.ID_OK
+
+
+@pytest.mark.parametrize('completion_queued', [False, True])
+def test_reference_review_forced_close_ignores_late_completion(
+        module, edition, hint, completion_queued):
+    executor = Executor()
+    save = Mock()
+    form = module.ReferenceMetadataDialog(None, edition, hint, save=save, executor=executor)
+    click(module, field_button(module, form, 'title'))
+    form.on_save()
+    if completion_queued:
+        executor.run()
+    event = SimpleNamespace(CanVeto=lambda: False, Veto=Mock(), Skip=Mock())
+    form.on_close(event)
+    event.Skip.assert_called_once_with()
+    event.Veto.assert_not_called()
+    form.status.SetValue = Mock(side_effect=AssertionError('Closed dialog was updated'))
+    form.EndModal = Mock(side_effect=AssertionError('Closed dialog was settled again'))
+    for control in (*form.fields.values(), *form.reference_controls):
+        control.Enable = Mock(side_effect=AssertionError('Closed control was updated'))
+    if not completion_queued:
+        executor.run()
+    drain(module)
+    form.on_save()
+    assert len(executor.calls) == 1
+    save.assert_called_once()
+    assert form._closing and form._save_token is None
+
+
+def test_closed_reference_review_cannot_apply_or_save_another_candidate(module, edition, hint):
+    executor = Executor()
+    form = module.ReferenceMetadataDialog(None, edition, hint, save=Mock(), executor=executor)
+    before = values(form)
+    form.on_close(SimpleNamespace(Skip=Mock()))
+    field_choice(form, 'title').GetSelection = Mock(
+        side_effect=AssertionError('Closed candidate control was accessed'))
+    click(module, field_button(module, form, 'title'))
+    form.on_save()
+    assert values(form) == before
+    assert executor.calls == []
 
 
 def host(tmp_path, edition):
