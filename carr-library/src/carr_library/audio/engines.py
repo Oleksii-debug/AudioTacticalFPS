@@ -1062,11 +1062,19 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
         root = Path(os.environ.get('SystemRoot', r'C:\Windows'))
         for identity, directory in (('sapi5', 'System32'), ('sapi5-32', 'SysWOW64')):
             binary = root / directory / 'WindowsPowerShell/v1.0/powershell.exe'
-            if binary.is_file():
+            try:
+                if not binary.is_file():
+                    notices.append({'engine': identity, 'available': False,
+                                    'reason': 'The local SAPI 5 Windows PowerShell route is missing.'})
+                    continue
                 engines.append(SAPI5Engine(binary, engine_id=identity,
                                            native_fallback=identity == 'sapi5' and struct.calcsize('P') == 8))
+            except (OSError, ValueError, EngineUnavailable):
+                notices.append({'engine': identity, 'available': False,
+                                'reason': 'The local SAPI 5 Windows PowerShell route could not be admitted.'})
     else:
-        notices.append({'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'})
+        for identity in ('sapi5', 'sapi5-32'):
+            notices.append({'engine': identity, 'available': False, 'reason': 'SAPI 5 requires Windows.'})
     espeak = shutil.which('espeak-ng')
     if espeak:
         engines.append(ESpeakEngine(Path(espeak).resolve()))

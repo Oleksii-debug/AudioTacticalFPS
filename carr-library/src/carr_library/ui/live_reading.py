@@ -312,12 +312,16 @@ class LiveReadingDialog:
         self.guard()
         return self.cancelled.is_set() or self.closed
 
-    def _source_guard(self):
+    def _source_guard(self, *, allow_stopped=False):
         self.guard()
         if self.source_loader is not None:
-            page = self.source_loader(self.ordinal, self._stopped)
+            def stopped():
+                self.guard()
+                return self.closed or (self.cancelled.is_set() and not allow_stopped)
+            page = self.source_loader(self.ordinal, stopped)
             if page.location != self.location or page.raw_text != self.source:
                 raise ValueError('The source changed during live reading. Reopen it explicitly.')
+        self.guard()
 
     def _enable(self):
         if self.closed:
@@ -383,8 +387,21 @@ class LiveReadingDialog:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
+            usable = tuple(voice for voice in voices if voice.available)
+            available_engines = {voice.engine for voice in usable}
+            notes = {}
+            for row in getattr(self.registry, 'notices', ()):
+                identity = row['engine']
+                if row.get('available') is False and identity not in available_engines:
+                    notes.setdefault(identity, row['reason'])
+            for identity in getattr(self.registry, 'engines', {}):
+                if identity not in available_engines:
+                    notes.setdefault(identity, 'No usable installed voices were enumerated.')
+            for voice in voices:
+                if not voice.available:
+                    notes.setdefault(voice.id, voice.reason or 'Voice unavailable.')
             devices = output_devices() if self.player.native is not None else ()
-            return voices, devices
+            return usable, devices, tuple(notes.items())
         def discovered(result):
             if (self.closed or self.close_pending or self.cleanup_pending
                     or self.cancelled.is_set()):
@@ -396,8 +413,16 @@ class LiveReadingDialog:
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems(['System default output'] + [device.name for device in result[1]])
             self.device.SetSelection(0)
-            self._say(f'{len(self.voice_rows)} local voices found. Choose one explicitly. '
-                      'Voice controls are independent of playback speed and pitch.')
+            if self.voice_rows:
+                message = (f'{len(self.voice_rows)} usable local voices found. Choose one explicitly. '
+                           'Voice controls are independent of playback speed and pitch.')
+            else:
+                message = ('No usable local voices found. Install or configure a local voice, then refresh. '
+                           'No substitute was used.')
+            if result[2]:
+                message += '\nUnavailable local routes:\n' + '\n'.join(
+                    f'{identity}: {reason}' for identity, reason in result[2])
+            self._say(message)
         self._work(discover, discovered)
 
     def _settings(self):
@@ -491,6 +516,7 @@ class LiveReadingDialog:
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
+                                     checkpoint_source=lambda: self._source_guard(allow_stopped=True),
                                      playback_controls=controls, playback_budget=budget,
                                      language_voices=language_voices)
         self.auto_advance = play
@@ -669,16 +695,22 @@ class LiveReadingDialog:
             if status.state == 'completed':
                 self.player.stop()
                 self.playing = False
-                self.session.release(completed=True)
                 session = self.session
+                def complete():
+                    # Source validation may read retained files and SQLite.
+                    # Keep completion and its checkpoint on the existing worker
+                    # so Stop/Close remain responsive during that validation.
+                    session.release(completed=True)
+                    return session.checkpoint()
                 def remembered(_):
-                    if self.cleanup_pending:
+                    if (self.session is not session or self.cleanup_pending
+                            or self.close_pending or self.cancelled.is_set()):
                         return
                     if self.auto_advance:
                         self._prepare(True)
                     else:
                         self.stop()
-                self._work(session.checkpoint, remembered)
+                self._work(complete, remembered)
             elif status.state in ('error', 'unavailable'):
                 self.player.stop()
                 self.playing = False
