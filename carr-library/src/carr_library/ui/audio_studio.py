@@ -167,10 +167,23 @@ class StudioController:
                     ('output_format', 'export_stems', 'sample_rate', 'disk_budget_bytes')
                     if getattr(plan, key) != getattr(defaults, key)}
         controller.configure(output_options=settings)
-        if controller.plan() != plan:
-            raise ValueError('The source script does not reconstruct all typed plan edits. '
-                             'Include the edits in the structured script before opening it in Studio.')
-        return controller
+        reconstructed = controller.plan()
+        if reconstructed == plan:
+            return controller
+        # Legacy structured results omit the original parser defaults. Infer at
+        # most one alternative from mismatched role fields, never from text or
+        # the live voice registry. Reparse and require complete typed equality.
+        actual = {role.name: role for role in reconstructed.roles}
+        if set(actual) == {role.name for role in plan.roles}:
+            voices = {role.voice for role in plan.roles if role.voice != actual[role.name].voice}
+            languages = {role.language for role in plan.roles if role.language != actual[role.name].language}
+            if (voices or languages) and len(voices) <= 1 and len(languages) <= 1:
+                controller.configure(voice=next(iter(voices), controller.voice),
+                                     language=next(iter(languages), controller.language))
+                if controller.plan() == plan:
+                    return controller
+        raise ValueError('The source script does not reconstruct all typed plan edits. '
+                         'Include the edits in the structured script before opening it in Studio.')
 
     def _protect_original(self, selected):
         from ..reader.narration import READING_REFERENCE_KIND, protect_original_path
