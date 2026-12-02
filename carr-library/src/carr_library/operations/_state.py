@@ -118,12 +118,16 @@ def atomic_json(path, value, *, replace=False):
     stage = Path(name)
     owner = None
     try:
-        with os.fdopen(descriptor, 'wb') as stream:
-            info = os.fstat(stream.fileno())
+        # Retain descriptor ownership even if constructing the stream fails.
+        try:
+            info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            stream.write(raw)
-            stream.flush()
-            os.fsync(stream.fileno())
+            with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(descriptor)
         admitted = jobs._admit_json_stage(stage, owner, raw)
         if replace:
             _replace_state(stage, path, expected_stage_identity=admitted,

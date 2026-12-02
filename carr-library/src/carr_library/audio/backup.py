@@ -499,65 +499,69 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         native_stamps = {}
         owner = None
         try:
-            with os.fdopen(fd, 'w+b') as staged_stream:
-                info = os.fstat(staged_stream.fileno())
+            # Keep ownership of the ZIP descriptor if wrapping the stream fails.
+            try:
+                info = os.fstat(fd)
                 owner = (info.st_dev, info.st_ino)
-                with zipfile.ZipFile(staged_stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
-                    for number, (name, path) in enumerate(sorted(paths.items()), 1):
-                        check_cancelled(cancelled)
-                        checksum, size = hashlib.sha256(), 0
-                        with verified_reader(path, expected_identity=before[name]) as original, \
-                                archive.open(name, 'w', force_zip64=True) as output:
-                            if file_identity(os.fstat(original.fileno())) != before[name]:
-                                raise ValueError('A source file changed before the snapshot was read.')
-                            native_before = stream_change_time(original)
-                            while block := original.read(BLOCK):
-                                check_cancelled(cancelled)
-                                size += len(block)
-                                if size > before[name][2]:
-                                    raise ValueError('A source file grew while the snapshot was being made.')
-                                checksum.update(block)
-                                output.write(block)
-                            if (stream_change_time(original) != native_before
-                                    or file_identity(os.fstat(original.fileno())) != before[name]):
+                with os.fdopen(fd, 'w+b', closefd=False) as staged_stream:
+                    with zipfile.ZipFile(staged_stream, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+                        for number, (name, path) in enumerate(sorted(paths.items()), 1):
+                            check_cancelled(cancelled)
+                            checksum, size = hashlib.sha256(), 0
+                            with verified_reader(path, expected_identity=before[name]) as original, \
+                                    archive.open(name, 'w', force_zip64=True) as output:
+                                if file_identity(os.fstat(original.fileno())) != before[name]:
+                                    raise ValueError('A source file changed before the snapshot was read.')
+                                native_before = stream_change_time(original)
+                                while block := original.read(BLOCK):
+                                    check_cancelled(cancelled)
+                                    size += len(block)
+                                    if size > before[name][2]:
+                                        raise ValueError('A source file grew while the snapshot was being made.')
+                                    checksum.update(block)
+                                    output.write(block)
+                                if (stream_change_time(original) != native_before
+                                        or file_identity(os.fstat(original.fileno())) != before[name]):
+                                    raise ValueError('A source file changed while the snapshot was being made.')
+                            if size != before[name][2] or file_identity(_safe(path)) != before[name]:
                                 raise ValueError('A source file changed while the snapshot was being made.')
-                        if size != before[name][2] or file_identity(_safe(path)) != before[name]:
-                            raise ValueError('A source file changed while the snapshot was being made.')
-                        digest = checksum.hexdigest()
-                        if name in admitted and digest != admitted[name][1]:
-                            raise ValueError('Snapshot metadata bytes changed after admission.')
-                        # Ordinary Windows stat uses creation time. Retain the native
-                        # change stamp from the verified copy for non-metadata members.
-                        if native_before is not None and name not in admitted:
-                            native_stamps[name] = native_before
-                        records.append({'path': name, 'size': size, 'sha256': digest})
-                        on_status(f'Snapshot: saved {number} of {len(paths)} files.')
-                    current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
-                                         file_budget=file_budget, cancelled=cancelled, documents=documents)
-                    if set(current) != set(paths):
-                        raise ValueError('The project changed during its snapshot. Try again while it is idle.')
-                    for name in paths:
-                        check_cancelled(cancelled)
-                        if file_identity(_safe(current[name])) != before[name]:
+                            digest = checksum.hexdigest()
+                            if name in admitted and digest != admitted[name][1]:
+                                raise ValueError('Snapshot metadata bytes changed after admission.')
+                            # Ordinary Windows stat uses creation time. Retain the native
+                            # change stamp from the verified copy for non-metadata members.
+                            if native_before is not None and name not in admitted:
+                                native_stamps[name] = native_before
+                            records.append({'path': name, 'size': size, 'sha256': digest})
+                            on_status(f'Snapshot: saved {number} of {len(paths)} files.')
+                        current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
+                                             file_budget=file_budget, cancelled=cancelled, documents=documents)
+                        if set(current) != set(paths):
                             raise ValueError('The project changed during its snapshot. Try again while it is idle.')
-                        if name in native_stamps:
-                            with verified_reader(current[name], expected_identity=before[name]) as original:
-                                if stream_change_time(original) != native_stamps[name]:
-                                    raise ValueError('A source file changed after it was read for the snapshot.')
-                    for name, (identity, digest) in admitted.items():
-                        if sha256_file(current[name], expected_identity=identity, cancelled=cancelled) != digest:
-                            raise ValueError('Snapshot metadata bytes changed during the copy.')
-                    check_cancelled(cancelled)
-                    manifest = {'kind': 'audio-studio-snapshot', 'version': 1, 'project_id': project['project_id'],
-                                'files': records, 'total_bytes': total, 'include_cache': include_cache,
-                                'include_audio': include_audio,
-                                'limitations': ['Audio Studio project only; not a full research-library backup.',
-                                    'API profiles, credentials, executable helpers and installed voice/music models are excluded.',
-                                    'Only completed/cache files are copied. Interrupted working scratch files are excluded.']}
-                    raw_manifest = _json(manifest)
-                    if len(raw_manifest) > MANIFEST_BUDGET:
-                        raise ValueError('Snapshot manifest exceeds its metadata budget.')
-                    archive.writestr('manifest.json', raw_manifest)
+                        for name in paths:
+                            check_cancelled(cancelled)
+                            if file_identity(_safe(current[name])) != before[name]:
+                                raise ValueError('The project changed during its snapshot. Try again while it is idle.')
+                            if name in native_stamps:
+                                with verified_reader(current[name], expected_identity=before[name]) as original:
+                                    if stream_change_time(original) != native_stamps[name]:
+                                        raise ValueError('A source file changed after it was read for the snapshot.')
+                        for name, (identity, digest) in admitted.items():
+                            if sha256_file(current[name], expected_identity=identity, cancelled=cancelled) != digest:
+                                raise ValueError('Snapshot metadata bytes changed during the copy.')
+                        check_cancelled(cancelled)
+                        manifest = {'kind': 'audio-studio-snapshot', 'version': 1, 'project_id': project['project_id'],
+                                    'files': records, 'total_bytes': total, 'include_cache': include_cache,
+                                    'include_audio': include_audio,
+                                    'limitations': ['Audio Studio project only; not a full research-library backup.',
+                                        'API profiles, credentials, executable helpers and installed voice/music models are excluded.',
+                                        'Only completed/cache files are copied. Interrupted working scratch files are excluded.']}
+                        raw_manifest = _json(manifest)
+                        if len(raw_manifest) > MANIFEST_BUDGET:
+                            raise ValueError('Snapshot manifest exceeds its metadata budget.')
+                        archive.writestr('manifest.json', raw_manifest)
+            finally:
+                os.close(fd)
             identity = _verify_written_snapshot(stage, owner, records, raw_manifest, cancelled=cancelled)
             check_cancelled(cancelled)
             if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
