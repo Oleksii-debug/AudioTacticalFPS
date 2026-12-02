@@ -1,4 +1,5 @@
 """Review/row identity and worker-settlement policies; native controls have a separate gate."""
+from pathlib import Path
 from types import SimpleNamespace
 from threading import Event, Thread
 
@@ -49,6 +50,59 @@ def test_prepared_review_is_invalidated_by_order_or_destination(library, tmp_pat
     with pytest.raises(ValueError, match='changed'):
         state.accept_review(captured, review)
     assert str(output) in review_text(batch, plans, review)
+
+
+def test_selected_output_uses_the_same_checked_parent_as_the_real_review(library, tmp_path, monkeypatch):
+    state = workspace(library)
+    state.add(make_plan(library))
+    output = tmp_path / 'output'
+    output.mkdir()
+    monkeypatch.chdir(tmp_path)
+    state.output(Path('output'))
+    snapshot = state.snapshot()
+    _, batch, plans, outputs = snapshot
+    reviewed = state.service.review(batch, outputs, plans=plans)
+    state.accept_review(snapshot, reviewed)
+    assert state.reviewed is reviewed
+    assert outputs == (output.resolve(),)
+    assert Path(reviewed.books[0].output_parent) == outputs[0]
+    assert all(Path(name).parent == outputs[0] for name in reviewed.books[0].destinations)
+
+
+@pytest.mark.parametrize('kind', ['symlink', 'reparse'])
+def test_output_admission_rejects_links_before_resolution_without_losing_review(
+        library, tmp_path, monkeypatch, kind):
+    state = workspace(library)
+    state.add(make_plan(library))
+    output = tmp_path / 'output'
+    output.mkdir()
+    state.output(output)
+    snapshot = state.snapshot()
+    _, batch, plans, outputs = snapshot
+    reviewed = state.service.review(batch, outputs, plans=plans)
+    state.accept_review(snapshot, reviewed)
+    candidate = tmp_path / 'linked-output'
+    candidate.mkdir()
+    if kind == 'symlink':
+        original = Path.is_symlink
+        monkeypatch.setattr(Path, 'is_symlink',
+                            lambda path: path == candidate or original(path))
+    else:
+        original = Path.lstat
+        def reparse_metadata(path, *args, **kwargs):
+            info = original(path, *args, **kwargs)
+            if path == candidate:
+                return SimpleNamespace(st_mode=info.st_mode, st_file_attributes=0x400)
+            return info
+        monkeypatch.setattr(Path, 'lstat', reparse_metadata)
+    original_resolve = Path.resolve
+    def resolve(path, *args, **kwargs):
+        assert path != candidate, 'Reject the untrusted path before following its target.'
+        return original_resolve(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'resolve', resolve)
+    with pytest.raises(ValueError, match='symbolic links|reparse points'):
+        state.output(candidate)
+    assert state.snapshot() == snapshot and state.reviewed is reviewed
 
 
 def test_saved_batch_does_not_restore_prior_output_permission(library, tmp_path):
