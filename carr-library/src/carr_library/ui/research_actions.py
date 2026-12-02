@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from ..citations.anchors import format_citation
 from .scope_bindings import scope_labels
+from .studio_dialog_language import dialog_translator
 
 
 _LIBRARY_EDIT_UK = {
@@ -33,6 +34,59 @@ _LIBRARY_EDIT_UK = {
     '{original} (choice {number})': '{original} (варіант {number})',
 }
 
+
+_RESEARCH_ACTION_UK = {
+    "There are no interrupted imports in this library.": "У цій бібліотеці немає перерваних імпортів.",
+    "Resume interrupted import": "Продовжити перерваний імпорт",
+    "Choose an interrupted or failed import to retry. Use Cancel current operation to stop it.": "Виберіть перерваний або невдалий імпорт для повторної спроби. Щоб зупинити його, виберіть «Скасувати поточну операцію».",
+    "Import resume cancelled.": "Продовження імпорту скасовано.",
+    "Choose one interrupted import.": "Виберіть один перерваний імпорт.",
+    "This import is no longer pending. Reopen the import list.": "Цей імпорт більше не очікує виконання. Відкрийте список імпортів знову.",
+    "Import of {file}: {state}.": "Імпорт {file}: {state}.",
+    "Choose Library, Review pending imported page to check this page.": "Для перевірки сторінки виберіть «Бібліотека», «Перевірити імпортовану сторінку».",
+    "The selected library changed before the import could resume.": "Вибрана бібліотека змінилася до продовження імпорту.",
+    "Import resume not completed": "Продовження імпорту не завершено",
+    "Edit tags for selected evidence": "Редагувати мітки вибраного джерельного свідчення",
+    "Tags — one per line; leave empty to remove all tags": "Мітки — по одній у рядку; залиште поле порожнім, щоб видалити всі мітки",
+    "Evidence tag edit cancelled.": "Редагування міток джерельного свідчення скасовано.",
+    "The selected quotation or its tags changed. Review it and try again.": "Вибране джерельне свідчення або його мітки змінилися. Перевірте дані й повторіть спробу.",
+    "{count} tags saved for the selected quotation.": "Міток збережено для вибраного джерельного свідчення: {count}.",
+    "Evidence tag edit not completed": "Редагування міток джерельного свідчення не завершено",
+    "Tags for selected evidence": "Переглянути мітки вибраного джерельного свідчення",
+    "This quotation has no tags.": "Це джерельне свідчення не має міток.",
+    "Evidence tags unavailable": "Мітки джерельного свідчення недоступні",
+    "Find evidence by tag": "Знайти джерельні свідчення за міткою",
+    "Tag name (exact spelling)": "Назва мітки (точне написання)",
+    "Evidence tag search cancelled.": "Пошук джерельних свідчень за міткою скасовано.",
+    "Evidence tagged {tag}": "Джерельні свідчення з міткою {tag}",
+    "Evidence tag search not completed": "Пошук джерельних свідчень за міткою не завершено",
+    "Result {number}.": "Результат {number}.",
+    "Source: {citation}": "Джерело: {citation}",
+    "Exact quotation:": "Дослівна цитата:",
+    "Saved research note:": "Збережена дослідницька нотатка:",
+    "(No saved note)": "(Немає збереженої нотатки)",
+    "No saved evidence has this tag in the selected topic.": "У вибраній темі немає збережених джерельних свідчень із цією міткою.",
+    "Enter one tag per line.": "Введіть по одній мітці в рядку.",
+    "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».",
+    "The library is closing.": "Бібліотека закривається.",
+    "Open a library first.": "Спочатку відкрийте бібліотеку.",
+    "Open a research topic first.": "Спочатку відкрийте дослідницьку тему.",
+    "The selected library or topic changed. Open the command again.": "Вибрана бібліотека або тема змінилася. Відкрийте команду знову.",
+    "Open Evidence and Notes in the selected topic first.": "Спочатку відкрийте «Джерельні свідчення й нотатки» у вибраній темі.",
+    "Select one saved quotation in Evidence and Notes.": "Виберіть одне збережене джерельне свідчення в розділі «Джерельні свідчення й нотатки».",
+    "The selected saved quotation changed. Review the evidence and try again.": "Вибрана збережена цитата змінилася. Перевірте цитату й повторіть спробу.",
+}
+
+_IMPORT_STATE_UK = {
+    "queued": "у черзі",
+    "running": "виконується",
+    "pending": "очікує",
+    "failed": "помилка",
+    "cancelled": "скасовано",
+    "quarantined": "очікує перевірки",
+    "complete": "завершено",
+    "superseded": "замінено",
+}
 
 _DIALOG_UK = {
     '&OK': 'Гаразд (&O)',
@@ -148,16 +202,18 @@ def _tag_lines(value):
     return tuple(dict.fromkeys(line.strip() for line in value.splitlines() if line.strip()))
 
 
-def _evidence_text(rows):
+def _evidence_text(rows, parent=None):
+    tr = dialog_translator(parent, _RESEARCH_ACTION_UK)
     sections = []
     for number, row in enumerate(rows, 1):
         anchors = row.anchors or (row.anchor,)
-        parts = [f'Result {number}.']
+        parts = [tr('Result {number}.', number=number)]
         for anchor in anchors:
-            parts.extend(('Source: ' + format_citation(anchor), 'Exact quotation:', anchor.quote))
-        parts.extend(('Saved research note:', row.note or '(No saved note)'))
+            parts.extend((tr('Source: {citation}', citation=format_citation(anchor)),
+                          tr('Exact quotation:'), anchor.quote))
+        parts.extend((tr('Saved research note:'), row.note or tr('(No saved note)')))
         sections.append('\n\n'.join(parts))
-    return '\n\n'.join(sections) if sections else 'No saved evidence has this tag in the selected topic.'
+    return '\n\n'.join(sections) if sections else tr('No saved evidence has this tag in the selected topic.')
 
 
 @dataclass(frozen=True)
@@ -323,19 +379,22 @@ class ResearchActions:
             self.frame.report(f'{prefix}: {exc}')
 
     def resume_import(self, event=None):
+        tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
         try:
             scope = self._scope()
             rows = tuple(row for row in scope.library.import_requests(scope.workspace)
                          if row['state'] not in ('complete', 'superseded'))
             if not rows:
-                self.frame.report('There are no interrupted imports in this library.')
+                self.frame.report(tr('There are no interrupted imports in this library.'))
                 return
-            labels = [f'{number}. {row["file"]} — {row["state"]}'
+            state_text = dialog_translator(self.frame, _IMPORT_STATE_UK)
+            labels = [f'{number}. {row["file"]} — {state_text(row["state"])}'
                       for number, row in enumerate(rows, 1)]
-            index = self.dialogs.choose(self.frame, 'Resume interrupted import',
-                'Choose an interrupted or failed import to retry. Use Cancel current operation to stop it.', labels)
+            index = self.dialogs.choose(self.frame, tr('Resume interrupted import'),
+                tr('Choose an interrupted or failed import to retry. Use Cancel current operation to stop it.'), labels)
+            tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
             if index is None:
-                self._cancelled('Import resume cancelled.', self.frame.choice, scope)
+                self._cancelled(tr('Import resume cancelled.'), self.frame.choice, scope)
                 return
             if type(index) is not int or not 0 <= index < len(rows):
                 raise ValueError('Choose one interrupted import.')
@@ -353,12 +412,15 @@ class ResearchActions:
                 if state == 'complete' and self.frame.book is not None:
                     self.frame.book.GetPage(1).refresh()
                     self.frame.book.GetPage(0).refresh_collections()
-                message = f'Import of {selected["file"]}: {state}.'
+                current_text = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
+                current_state = dialog_translator(self.frame, _IMPORT_STATE_UK)
+                message = current_text('Import of {file}: {state}.',
+                    file=selected['file'], state=current_state(str(state)))
                 detail = result.get('message') or result.get('error')
                 if detail:
                     message += ' ' + str(detail)
                 if state == 'quarantined':
-                    message += ' Choose Library, Review pending imported page to check this page.'
+                    message += ' ' + current_text('Choose Library, Review pending imported page to check this page.')
                 self.frame.report(message)
 
             def resume():
@@ -367,9 +429,10 @@ class ResearchActions:
                 return scope.library.resume_import(scope.workspace, selected['request_id'],
                     cancelled=self.frame.cancel_event.is_set)
 
+            # The shared progress controller localizes this stable English key at display time.
             self.frame.run_job('Resuming import', resume, done)
         except Exception as exc:
-            self.frame.report(f'Import resume not completed: {exc}')
+            self.frame.report(f"{tr('Import resume not completed')}: {tr(str(exc))}")
 
     def _selected_evidence(self, scope):
         self._same_scope(scope)
@@ -390,14 +453,16 @@ class ResearchActions:
         return panel.note if panel._dirty() else panel.items
 
     def edit_evidence_tags(self, event=None):
+        tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
         try:
             scope = self._scope(topic=True)
             panel, row = self._selected_evidence(scope)
             tags = scope.library.evidence_tags(*scope.ids, row.evidence_id)
-            value = self.dialogs.text(self.frame, 'Edit tags for selected evidence',
-                'Tags — one per line; leave empty to remove all tags', '\n'.join(tags), multiline=True)
+            value = self.dialogs.text(self.frame, tr('Edit tags for selected evidence'),
+                tr('Tags — one per line; leave empty to remove all tags'), '\n'.join(tags), multiline=True)
+            tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
             if value is None:
-                self._cancelled('Evidence tag edit cancelled.', self._evidence_focus(panel), scope)
+                self._cancelled(tr('Evidence tag edit cancelled.'), self._evidence_focus(panel), scope)
                 return
             current_panel, current = self._selected_evidence(scope)
             if (current_panel is not panel or current.evidence_id != row.evidence_id
@@ -406,38 +471,42 @@ class ResearchActions:
             names = _tag_lines(value)
             scope.library.set_evidence_tags(*scope.ids, row.evidence_id, names)
             # Do not refresh the evidence panel: its note may be an unsaved draft.
-            self.frame.report(f'{len(names)} tags saved for the selected quotation.')
+            self.frame.report(tr('{count} tags saved for the selected quotation.', count=len(names)))
             self._focus(self._evidence_focus(panel), scope)
         except Exception as exc:
-            self.frame.report(f'Evidence tag edit not completed: {exc}')
+            self.frame.report(f"{tr('Evidence tag edit not completed')}: {tr(str(exc))}")
 
     def view_evidence_tags(self, event=None):
+        tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
         try:
             scope = self._scope(topic=True)
             panel, row = self._selected_evidence(scope)
             tags = scope.library.evidence_tags(*scope.ids, row.evidence_id)
             value = '\n'.join(f'{number}. {name}' for number, name in enumerate(tags, 1))
-            self.dialogs.show(self.frame, 'Tags for selected evidence', value or 'This quotation has no tags.')
+            self.dialogs.show(self.frame, tr('Tags for selected evidence'), value or tr('This quotation has no tags.'))
             self._focus(self._evidence_focus(panel), scope)
         except Exception as exc:
-            self.frame.report(f'Evidence tags unavailable: {exc}')
+            self.frame.report(f"{tr('Evidence tags unavailable')}: {tr(str(exc))}")
 
     def find_evidence_by_tag(self, event=None):
+        tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
         try:
             scope = self._scope(topic=True)
             panel = self.frame.evidence
-            value = self.dialogs.text(self.frame, 'Find evidence by tag', 'Tag name (exact spelling)')
+            value = self.dialogs.text(self.frame, tr('Find evidence by tag'), tr('Tag name (exact spelling)'))
+            tr = dialog_translator(self.frame, _RESEARCH_ACTION_UK)
             if value is None:
                 target = self._evidence_focus(panel) if panel is not None else self.frame.choice
-                self._cancelled('Evidence tag search cancelled.', target, scope)
+                self._cancelled(tr('Evidence tag search cancelled.'), target, scope)
                 return
             self._same_scope(scope)
             rows = scope.library.evidence_with_tag(*scope.ids, value.strip())
-            self.dialogs.show(self.frame, 'Evidence tagged ' + value.strip(), _evidence_text(rows))
+            self.dialogs.show(self.frame, tr('Evidence tagged {tag}', tag=value.strip()),
+                              _evidence_text(rows, self.frame))
             if panel is not None:
                 self._focus(self._evidence_focus(panel), scope)
         except Exception as exc:
-            self.frame.report(f'Evidence tag search not completed: {exc}')
+            self.frame.report(f"{tr('Evidence tag search not completed')}: {tr(str(exc))}")
 
 
 def install_research_actions(frame):

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import jobs
-from .ffmpeg import wav_info
+from .ffmpeg import measure_peak, wav_info
 from .kx47_voice_profile import _copy_input, _stopped
 from .models import number
 from .voiceworkshop_review import (
@@ -83,19 +83,35 @@ def render_dialogue_contour(source, installation, destination, semitones, *, ffm
         _, staged_sha = _copy_input(audio, staged, maximum=128 * 1024**2, cancelled=cancelled)
         if staged_sha != checksum:
             raise ValueError('The selected take changed before private contour staging.')
-        request.write_bytes(jobs._json_bytes([{'audio_path': str(staged), 'semitones': values}]))
+        payload = jobs._json_bytes([{'audio_path': str(staged), 'semitones': values}])
+        request.write_bytes(payload)
         report_progress(phase='Adjusting the voiced pitch contour with Praat')
         _stopped(cancelled)
-        if _comparison_inputs(staged, None, cancelled)[1:3] != (seconds, checksum):
-            raise ValueError('The staged dialogue take differs from the verified source.')
-        _stopped(cancelled)
-        _run_workshop(_CONTOUR_WORKER, assets, request, output, cancelled=cancelled, timeout=160)
-        info = wav_info(output)
-        if (info.rate != 24000 or info.channels != 1 or abs(info.frames - round(seconds * info.rate)) > 1
-                or _comparison_inputs(staged, None, cancelled)[1:3] != (seconds, checksum)
-                or _comparison_inputs(audio, None, cancelled)[1:3] != (seconds, checksum)
-                or _workshop_fingerprint(assets, _CONTOUR_SOURCES, cancelled) != tool_identity):
-            raise ValueError('The shaped WAV or its source differs from the verified line timing and identity.')
-        _stopped(cancelled)
+        # Protect the exact staged audio and requested contour while the
+        # optional child reads them. Re-admit after acquiring the readers.
+        with jobs.verified_reader(staged), jobs.verified_reader(request) as request_reader:
+            if _comparison_inputs(staged, None, cancelled)[1:3] != (seconds, checksum):
+                raise ValueError('The staged dialogue take differs from the verified source.')
+            if request_reader.read(len(payload) + 1) != payload:
+                raise ValueError('The staged dialogue contour request changed before use.')
+            _stopped(cancelled)
+            _run_workshop(_CONTOUR_WORKER, assets, request, output, cancelled=cancelled, timeout=160)
+            if _comparison_inputs(staged, None, cancelled)[1:3] != (seconds, checksum):
+                raise ValueError('The shaped WAV or its source differs from the verified line timing and identity.')
+        # A successful worker exit and valid WAV geometry do not prove that
+        # the staged take has a signal or is unchanged during final review.
+        with jobs.verified_reader(output):
+            info = wav_info(output)
+            if (info.rate != 24000 or info.channels != 1 or abs(info.frames - round(seconds * info.rate)) > 1
+                    or _comparison_inputs(audio, None, cancelled)[1:3] != (seconds, checksum)
+                    or _workshop_fingerprint(assets, _CONTOUR_SOURCES, cancelled) != tool_identity):
+                raise ValueError('The shaped WAV or its source differs from the verified line timing and identity.')
+            try:
+                peak = measure_peak(output, cancelled=cancelled)['peak']
+            except jobs.RenderCancelled as exc:
+                raise InterruptedError('Speech operation cancelled.') from exc
+            if peak == 0:
+                raise ValueError('The shaped WAV is silent.')
+            _stopped(cancelled)
         _publish_workshop_output(output, destination, cancelled)
     return info

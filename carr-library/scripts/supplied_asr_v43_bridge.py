@@ -233,7 +233,8 @@ def attach_local_boundary(job, stage):
 
     def audit(event, args):
         if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
-                     'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
+                     'socket.sendto', 'socket.gethostbyname', 'socket.gethostbyaddr',
+                     'socket.getnameinfo', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
             raise PermissionError('Local transcription denies network and child commands.')
         if event == 'open' and args and isinstance(args[0], (str, bytes)):
             mode, flags = args[1:3]

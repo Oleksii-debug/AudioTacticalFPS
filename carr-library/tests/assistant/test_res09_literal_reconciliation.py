@@ -81,3 +81,25 @@ def test_generated_mixed_paragraphs_preserve_exact_source():
     for _ in range(500):
         value = ''.join(rng.choices(fragments, k=rng.randrange(1, 50)))
         assert ''.join(part for _, part in literals.inline_parts(value)) == value
+
+
+@pytest.mark.parametrize('separator', [
+    '\n', '\r', '\r\n', '\v', '\f', '\x1c', '\x1d', '\x1e', '\x85', '\u2028', '\u2029',
+])
+@pytest.mark.parametrize('single_line', [True, False])
+def test_all_splitlines_boundaries(separator, single_line):
+    value = '`first' + separator + '`second`'
+    assert len(value.splitlines()) == 2
+    runs, following = literals.backtick_run_links(
+        value, check=lambda: None, run_limit=3, single_line=single_line)
+    assert len(runs) == 3
+    assert following == ([None, 2, None] if single_line else [1, 2, None])
+
+
+@pytest.mark.parametrize('separator', [' ', '\t', '\u00a0', '\u200b'])
+def test_non_line_break_keeps_same_line_links(separator):
+    value = '`first' + separator + '`'
+    assert len(value.splitlines()) == 1
+    _, following = literals.backtick_run_links(
+        value, check=lambda: None, run_limit=2, single_line=True)
+    assert following == [1, None]

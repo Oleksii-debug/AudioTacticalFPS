@@ -7,6 +7,8 @@ It does not recognize arbitrary identifiers or terminology.
 import re
 
 MAX_BACKTICK_RUNS = 20_000
+# Match Python str.splitlines(), including Unicode line and paragraph separators.
+LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
 # Reuse the narrow identifier contract from PR #934; do not capture
 # general hyphenated words, paths or filenames.
@@ -20,7 +22,7 @@ def backtick_run_links(value, *, check, run_limit, single_line=False):
     """Index the next equal-width run with bounded, cooperative linear scans.
 
     Matching policy belongs to the caller. Single-line callers reject a
-    closing run separated by CR/LF; paragraph callers retain their policy.
+    closing run separated by any splitlines() boundary; paragraph callers retain their policy.
     """
     runs = []
     for match in re.finditer(r'`+', value):
@@ -36,7 +38,7 @@ def backtick_run_links(value, *, check, run_limit, single_line=False):
         start, end = runs[index]
         if single_line:
             between = value[end:next_start]
-            if '\r' in between or '\n' in between:
+            if any(character in between for character in LINE_BREAK_CHARACTERS):
                 next_by_width.clear()
         width = end - start
         following[index] = next_by_width.get(width)

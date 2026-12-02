@@ -10,14 +10,23 @@ network sandbox.
 ## Generate and validate
 
 Use an already installed eSpeak or compatible eSpeak NG CLI, FFmpeg and ffprobe,
-plus Python and pytest. From this folder:
+plus Python and pytest. From the product root (`carr-library`), with `src` on
+`PYTHONPATH` (PowerShell: `$env:PYTHONPATH = 'src'`; Bash: `export PYTHONPATH=src`):
 
-    python make_asr_fixture_corpus.py new-fixtures
-    python -m pytest -q test_fixture_corpus.py
+    python scripts/qualification/res07/make_asr_fixture_corpus.py new-fixtures
+    python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_corpus.py
 
 To request Ukrainian, explicitly select a verified installed Ukrainian voice:
 
-    python make_asr_fixture_corpus.py new-bilingual --engine espeak-ng --uk-voice uk
+    python scripts/qualification/res07/make_asr_fixture_corpus.py new-bilingual --engine espeak-ng --en-a en-us --en-b en-gb --uk-voice uk
+    python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_multilingual.py
+
+The multilingual source CI retains the exact generated corpus tested by pytest
+under an explicitly new `RES07_FIXTURE_DESTINATION`. Its artifact contains only
+synthetic input media, the manifest, exact source SHA, voice inventory and test
+log. Do not set this variable to a personal or existing directory. The generator
+refuses replacement. Media admission is not recognition quality or a qualified
+speaker reference.
 
 The optional voice is not silently replaced by the generator. An unavailable
 voice causes generation failure, not a synthetic pass. Verify the voice's actual
@@ -76,9 +85,15 @@ isolation NOT_RUN. These results qualify the test inputs only, not the product.
 
 ## Python audit boundary probe
 
-From this folder, run:
+From the product root, run:
 
-    python -m pytest -q test_python_boundary.py
+    python -m pytest -q scripts/qualification/res07/test_python_boundary.py
+
+The suite includes ordinary and reverse DNS calls (`gethostbyname`,
+`gethostbyname_ex`, `gethostbyaddr`, `getnameinfo`), using only localhost or
+loopback. These Python audit checks do not prove native library network isolation.
+
+Historical evidence:
 
 Fifteen isolated Python processes probe the existing bridge's local boundary:
 six loopback/localhost socket and URL operations, two child-command routes,

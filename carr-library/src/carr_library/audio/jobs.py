@@ -626,25 +626,44 @@ def storage_bytes(root, *, cancelled=lambda: False):
 
     Links are counted themselves, never followed outside the selected root.
     Counting each hardlink is conservative for projects from older versions.
-    A selected or queued directory that becomes a link is rejected rather
-    than traversed; ordinary link entries are still counted without following.
+    Bind queued directories to their identities and re-admit them after Stop
+    callbacks before opening or inspecting entries. This is not a filesystem
+    snapshot: ordinary concurrent creation/removal of files is still possible.
     """
-    pending, total = [Path(root)], 0
+    def stamp(info):
+        if not info.st_ino:
+            raise ValueError('Audio storage directory identity is unavailable.')
+        return info.st_dev, info.st_ino
+
+    def admit(directory, expected=None):
+        before = directory.lstat()
+        try:
+            checked_directory(directory)
+        except ValueError:
+            # Retain tolerance for a private stage that disappears during
+            # admission, not for an existing link or substituted directory.
+            directory.lstat()
+            raise
+        current = directory.lstat()
+        if (not stat.S_ISDIR(current.st_mode)
+                or getattr(current, 'st_file_attributes', 0) & 0x400
+                or stamp(before) != stamp(current)
+                or (expected is not None and stamp(current) != expected)):
+            raise ValueError('Audio storage directory changed during accounting.')
+        return stamp(current)
+
+    root = Path(root)
+    pending, total = [(root, None)], 0
+    root_identity = None
     while pending:
         check_cancelled(cancelled)
-        directory = pending.pop()
+        directory, expected = pending.pop()
         try:
-            directory.lstat()
-            # Reuse the local-path guard at traversal time, not only when the
-            # cache was opened or the entry was first discovered.
-            try:
-                checked_directory(directory)
-            except ValueError:
-                # Preserve the existing tolerance for a disappearing stage,
-                # but never suppress a guard failure for a retained entry.
-                directory.lstat()
-                raise
+            identity = admit(directory, expected)
+            if directory == root:
+                root_identity = identity
             check_cancelled(cancelled)
+            admit(directory, identity)
             entries = os.scandir(directory)
         except FileNotFoundError:
             continue  # A subprocess may have just removed its private stage.
@@ -652,14 +671,35 @@ def storage_bytes(root, *, cancelled=lambda: False):
             for entry in entries:
                 check_cancelled(cancelled)
                 try:
+                    admit(directory, identity)
+                except FileNotFoundError:
+                    break  # A disappearing stage contributes no further entries.
+                try:
                     info = entry.stat(follow_symlinks=False)
                 except FileNotFoundError:
                     continue
                 if stat.S_ISDIR(info.st_mode) and not getattr(info, 'st_file_attributes', 0) & 0x400:
-                    pending.append(Path(entry.path))
+                    child = Path(entry.path)
+                    # On Windows DirEntry.stat() may report zero for st_dev
+                    # and st_ino. Bind the queued directory using a real path
+                    # lstat via admit(), not the incomplete enumeration stat.
+                    try:
+                        child_identity = stamp(info) if info.st_ino else admit(child)
+                    except FileNotFoundError:
+                        continue
+                    pending.append((child, child_identity))
                 else:
                     total += info.st_size
+        try:
+            admit(directory, identity)
+        except FileNotFoundError:
+            pass
     check_cancelled(cancelled)
+    if root_identity is not None:
+        try:
+            admit(root, root_identity)
+        except FileNotFoundError:
+            pass
     return total
 
 

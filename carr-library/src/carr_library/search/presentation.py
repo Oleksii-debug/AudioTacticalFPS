@@ -99,9 +99,11 @@ def _lexical_focus(raw, start, end, query, budget, check):
 
     def progress():
         nonlocal interrupted
+        if interrupted is not None:
+            return 1
         try:
             check()
-        except Exception as exc:
+        except BaseException as exc:
             interrupted = exc
             return 1
         return 0

@@ -173,6 +173,17 @@ def _audio_fingerprint(path, before, *, cancelled=lambda: False):
     return jobs.sha256_file(path, cancelled=check, expected_identity=jobs.file_identity(before))
 
 
+def _verify_pcm_view(path, stream, header):
+    """Bind VoiceWorkshop's wave view to the same complete RIFF as its decoder."""
+    from .ffmpeg import wav_info
+    info = wav_info(path, expected_identity=jobs.file_identity(os.fstat(stream.fileno())),
+                    allowed_sample_widths=(1, 2, 3, 4))
+    if (info.rate, info.channels, info.frames, info.data_size) != (
+            header.getframerate(), header.getnchannels(), header.getnframes(),
+            header.getnframes() * header.getnchannels() * header.getsampwidth()):
+        raise ValueError('The selected voice sample has inconsistent PCM geometry.')
+
+
 def _review_pcm(path, before, label):
     """Check the declared geometry and the actual final PCM frame of a corpus clip."""
     try:
@@ -186,6 +197,7 @@ def _review_pcm(path, before, label):
             clip.setpos(frames - 1)
             if len(clip.readframes(1)) != frame_bytes:
                 raise ValueError(f'{label} contains incomplete PCM.')
+            _verify_pcm_view(path, stream, clip)
             return rate, frames
     except (wave.Error, EOFError) as exc:
         raise ValueError(f'{label} could not be read as PCM WAV.') from exc
@@ -631,12 +643,17 @@ def _comparison_inputs(audio, transcript, cancelled):
             raise ValueError('Voice samples exceed the selected verification budget.')
         try:
             with wave.open(stream) as header:
-                seconds = header.getnframes() / header.getframerate()
+                rate, frames = header.getframerate(), header.getnframes()
+                if (header.getnchannels() not in (1, 2) or header.getsampwidth() not in (1, 2, 3, 4)
+                        or not 8000 <= rate <= 192000):
+                    raise ValueError('The selected voice samples must be supported PCM WAV files.')
+                seconds = frames / rate
                 if not 1 <= seconds <= 120:
                     raise ValueError('Choose speech samples between one and 120 seconds.')
                 header.setpos(header.getnframes() - 1)
                 if len(header.readframes(1)) != header.getnchannels() * header.getsampwidth():
                     raise ValueError('The selected voice sample contains truncated PCM.')
+                _verify_pcm_view(audio, stream, header)
         except (wave.Error, EOFError) as exc:
             raise ValueError('The selected voice samples must be supported PCM WAV files.') from exc
         # Keep the header reader's identity fence active through digest admission.
