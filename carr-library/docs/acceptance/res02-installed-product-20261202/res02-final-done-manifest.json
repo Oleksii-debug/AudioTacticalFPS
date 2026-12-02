@@ -1,0 +1,663 @@
+{
+  "schema": "res02-final-registry-copies/6",
+  "status": "FINAL_REVIEW_COPIES_COMPLETED_SCOPES_AND_CODE_MERGED",
+  "base_document_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+  "base_document_tree": "bfa7d23e77d39517098ca8a57457350febc4beb2",
+  "previous_manifest_sha256": "6776f6444461a9a3fb0c75e545c3215db33be0a4fc6421712cd8d5221c98ffda",
+  "current_candidate": {
+    "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+    "tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+    "product_tree": "e5cbede2a9638358328db1e2dc920e5332cfdf26",
+    "src_tree": "c699668540e3f3e1a60c62c86cece437e71c066d"
+  },
+  "historical_product_evidence_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "historical_helper_evidence_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+  "historical_product_src_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+  "repository_documents_modified": false,
+  "source_working_bytes_before_equal_after": true,
+  "existing_done_rows_preserved_exactly": 36,
+  "existing_blocked_rows_preserved_exactly": 1,
+  "historical_work_status_prefix_preserved_exactly": true,
+  "historical_5k_and_xls_failure_preserved": true,
+  "cloud_rows_preserved_exactly": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    12,
+    14,
+    18
+  ],
+  "historical_new_completed_scope_rows": 9,
+  "additional_helper_gate_row": {
+    "status": "DONE_SCOPED_NATIVE_FINAL_ARTIFACT_AND_JUNIT",
+    "commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+    "run_id": 46810682727,
+    "job_id": 143219811756,
+    "assistant": {
+      "modules": 99,
+      "collected": 4236,
+      "selected": 4181,
+      "passed": 4181,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "reviewed_deselections": 55,
+      "all99source_hashes_match_exact_git_blobs": true,
+      "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57"
+    },
+    "policy_tests": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "former15fails_have_actual_pass_lines": 15,
+    "final_receipt": "res02-final-native-assistant-proof.json",
+    "final_receipt_sha256": "7447f6136ff67745a5bb48fde80c7f9e58984fc9610dadd22744e67dcf55c157",
+    "former15fails_final_junit_independently_matched": true,
+    "former15fails_final_match_receipt": "res02-argos-15-final-native-match.json",
+    "former15fails_final_match_sha256": "9f6d61c51240b6554012593e5a647f4d2232ac032fbd152ccc8a5caae0eb0322"
+  },
+  "additional_publication_row": {
+    "status": "DONE_SCOPED_IMPLEMENTATION_AND_LOCAL_TESTS",
+    "local_commit": "262bd2907bec204595bcb5a596df73283341a699",
+    "candidate_source_and_test_blobs_verified": true,
+    "local_modules": 7,
+    "local_passed": 224,
+    "new_regressions": 11,
+    "review_corrections": [
+      "Parent identities revalidated before final child lookup",
+      "Post-rename source detection compares admitted dev/ino; unrelated recreated source stays untouched"
+    ],
+    "external_late_same_inode_source_removing_race_claimed_solved": false,
+    "native_after_receipt": "res02-a4c-audio-final.json",
+    "native_after_receipt_sha256": "959c9e17afa16f316906425dff619bd7ce82234c8c1d35accd1b1114a6835fec",
+    "installed_modules": 5,
+    "installed_passed": 88
+  },
+  "current_native_guards": {
+    "run_id": 46816627537,
+    "private_job_id": 143239755133,
+    "audio_job_id": 143239755424,
+    "both_exact_source_guards": "PASS",
+    "provenance": "Parent actual native update; no new API polling for this documentation task",
+    "remainder_qualification": "COMPLETE_PASS_WITH_RECORDED_LIMITS",
+    "private_job_conclusion": "SUCCESS",
+    "audio_job_conclusion": "SUCCESS"
+  },
+  "historical_c075_audio": {
+    "run_id": 46805378053,
+    "job_id": 143201965505,
+    "conclusion": "FAILURE",
+    "unique_testcases": 14025,
+    "outcomes": {
+      "junit_pass_shape": 13455,
+      "FAIL": 17,
+      "ERROR": 0,
+      "SKIP": 553,
+      "XFAIL": 0,
+      "XPASS": null,
+      "exact_plain_PASS": null
+    },
+    "skip_categories": {
+      "platform_or_filesystem_applicability": 538,
+      "explicit_native_qualification_not_executed": 3,
+      "reviewed_fluidsynth_soundfont_fixture_unavailable": 2,
+      "audio_output_hardware_unavailable": 1,
+      "missing_optional_test_parser_mido": 9
+    },
+    "strict_groups_not_summed": [
+      {
+        "artifact_member": "local-translation-http.txt",
+        "modules": 1,
+        "passed": 40
+      },
+      {
+        "artifact_member": "native-mp3-boundaries.txt",
+        "modules": 3,
+        "passed": 720
+      },
+      {
+        "artifact_member": "receipt-installed.txt",
+        "modules": 1,
+        "passed": 30
+      },
+      {
+        "artifact_member": "strict-recording-controls.txt",
+        "modules": 81,
+        "passed": 1664
+      }
+    ]
+  },
+  "future_files_are_plain_names_not_hrefs": [],
+  "pending_tokens": [],
+  "no_all_18_or_aggregate_pass_claim": true,
+  "final_pr": 991,
+  "previous_pr": {
+    "number": 922,
+    "state": "closed",
+    "merged": true,
+    "head": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+    "closed_as": "incorporated into PR991",
+    "incorporated_head_is_ancestor": true,
+    "separate_merge_operation_performed": false
+  },
+  "planned_proof_directory": "acceptance/res02-installed-product-20261202/",
+  "planned_acceptance_document": "acceptance/RES02_INSTALLED_PRODUCT_20261202_UK.md",
+  "tests_rerun": false,
+  "ci_polls": false,
+  "remote_writes": false,
+  "files": [
+    {
+      "name": "WORK_STATUS_UK.md",
+      "intended_repository_path": "carr-library/docs/WORK_STATUS_UK.md",
+      "base_blob_sha1": "fa417a5011ab822cdd18415352dbd6879527ed1c",
+      "base_sha256": "fd4be4fd8f063420364d1b5c37b5024c23dc0932d72e49d072099780510202ea",
+      "base_bytes": 35373,
+      "previous_copy_sha256": "c1488a1c8a206b937a76bacb4f85798ebca44a8a75ad87794c81a424d0abb962",
+      "previous_copy_bytes": 72617,
+      "copy_sha256": "92de497e89d23cbd88e0fd26447ac9b42c45847dfab2ca7c5b6fc551a0c2fbc8",
+      "copy_bytes": 75634,
+      "working_source_sha256_before_and_after": "fd4be4fd8f063420364d1b5c37b5024c23dc0932d72e49d072099780510202ea",
+      "diff_file": "WORK_STATUS_UK.md.diff",
+      "diff_sha256": "d8415d025a1375b4736ea15f57fc739a680ccec1424c1d55fd88d186acb57125",
+      "incremental_diff_file": "WORK_STATUS_UK.md.merge-final-update.diff",
+      "incremental_diff_sha256": "80c80890e92e5fd06c7dcd9a402c62e98eb23a2309df65fde2cb23be2d125dd7"
+    },
+    {
+      "name": "CLOUD_HANDOFF_UK.md",
+      "intended_repository_path": "carr-library/docs/CLOUD_HANDOFF_UK.md",
+      "base_blob_sha1": "b5e6b88944e6998e65fb1bf55ea01182b1b57276",
+      "base_sha256": "992eac11eb31494785f53b23086d7e9ac625b41f76f07f683c81997908749399",
+      "base_bytes": 17370,
+      "previous_copy_sha256": "c53c084489ac0041eb3a33dc960f15619363cac56ba90b1fb149b281b44d86b2",
+      "previous_copy_bytes": 34607,
+      "copy_sha256": "b4a7cfcdf4e7774a0fd47119fd60c4886eec217f80760f6c64c74dac6a8488b2",
+      "copy_bytes": 36543,
+      "working_source_sha256_before_and_after": "992eac11eb31494785f53b23086d7e9ac625b41f76f07f683c81997908749399",
+      "diff_file": "CLOUD_HANDOFF_UK.md.diff",
+      "diff_sha256": "842881438c98f254afdf0df39a55a35f209c57ae38c8afc4764a72b74e4d90f9",
+      "incremental_diff_file": "CLOUD_HANDOFF_UK.md.merge-final-update.diff",
+      "incremental_diff_sha256": "bf53ee64ac89d54769caa82feccb3dbb2bdc33ee4352ccf722d96a8cc87f6f93"
+    }
+  ],
+  "referenced_proof_files": [
+    {
+      "name": "acceptance-c0759-portable-proof.json",
+      "sha256": "4fbdbb1a9bc718444f59074f98953614a6f401d3c721444878dc553bc2feff12",
+      "bytes": 59642,
+      "target": "acceptance/res02-installed-product-20261202/acceptance-c0759-portable-proof.json"
+    },
+    {
+      "name": "acceptance-c0759-v3-linux-proof.json",
+      "sha256": "531e3693dbf79bbf6c30efafafc2a99266def1d027d91ef35de8197593b51ad0",
+      "bytes": 14844,
+      "target": "acceptance/res02-installed-product-20261202/acceptance-c0759-v3-linux-proof.json"
+    },
+    {
+      "name": "acceptance-c0759-v3-windows-proof.json",
+      "sha256": "3480cb52f9c1e1aa8017aba066e9bcbed36c71188e1ce4cf04295f0652ff42e9",
+      "bytes": 15680,
+      "target": "acceptance/res02-installed-product-20261202/acceptance-c0759-v3-windows-proof.json"
+    },
+    {
+      "name": "capacity-a4c-source-reuse-proof.json",
+      "sha256": "5cac65796d5214b93ef214c6770f71eb2bbc48e17b6da140ae31f3a3ebe70a81",
+      "bytes": 8329,
+      "target": "acceptance/res02-installed-product-20261202/capacity-a4c-source-reuse-proof.json"
+    },
+    {
+      "name": "capacity-c075-source-reuse-proof.json",
+      "sha256": "729176d66ca57ef3d579abe73de815bab6faed879beba2c1a9fafdc4394033aa",
+      "bytes": 8241,
+      "target": "acceptance/res02-installed-product-20261202/capacity-c075-source-reuse-proof.json"
+    },
+    {
+      "name": "pr991-merge-api-receipt.json",
+      "sha256": "6841e609eeef585c8272596cbda482c355577d56f84d3a8e2cea5a52c4796c89",
+      "bytes": 410,
+      "target": "acceptance/res02-installed-product-20261202/pr991-merge-api-receipt.json"
+    },
+    {
+      "name": "publication-alias-final-independent-review.json",
+      "sha256": "6e2d7e80b7ca68cb3710193f66f4300ae52e59d20e84f112b432d5b6bb197964",
+      "bytes": 5490,
+      "target": "acceptance/res02-installed-product-20261202/publication-alias-final-independent-review.json"
+    },
+    {
+      "name": "publication-alias-final.xml",
+      "sha256": "ba553b6edf9e08338cbb6b9edffda82b0aedbc09fdef3a9933e26ef47f252b13",
+      "bytes": 30972,
+      "target": "acceptance/res02-installed-product-20261202/publication-alias-final.xml"
+    },
+    {
+      "name": "res02-a4c-audio-final.json",
+      "sha256": "959c9e17afa16f316906425dff619bd7ce82234c8c1d35accd1b1114a6835fec",
+      "bytes": 404858,
+      "target": "acceptance/res02-installed-product-20261202/res02-a4c-audio-final.json"
+    },
+    {
+      "name": "res02-a4c-audio-independent-review.json",
+      "sha256": "3ec019c9017dc4bb036a6c56332f854588693d7f459693276a9ae321fb43c3f6",
+      "bytes": 8576,
+      "target": "acceptance/res02-installed-product-20261202/res02-a4c-audio-independent-review.json"
+    },
+    {
+      "name": "res02-a4c-audio-warning-evidence.json",
+      "sha256": "1fa8aa483718ea560cc34c0e37c14de51e9e7368c6c6f482ca53fbd0c2708981",
+      "bytes": 1402,
+      "target": "acceptance/res02-installed-product-20261202/res02-a4c-audio-warning-evidence.json"
+    },
+    {
+      "name": "res02-a4c-guide-accessibility-review.json",
+      "sha256": "6990213810c4b1333bc0d1b0813870635c5a7522b5972496fe1bd7ea2fa5974d",
+      "bytes": 3084,
+      "target": "acceptance/res02-installed-product-20261202/res02-a4c-guide-accessibility-review.json"
+    },
+    {
+      "name": "res02-argos-15-final-native-match.json",
+      "sha256": "9f6d61c51240b6554012593e5a647f4d2232ac032fbd152ccc8a5caae0eb0322",
+      "bytes": 5842,
+      "target": "acceptance/res02-installed-product-20261202/res02-argos-15-final-native-match.json"
+    },
+    {
+      "name": "res02-c075-audio-final.json",
+      "sha256": "2e9d80698b0452577b5319e07eb5fb95db77e850d704ac93bee2306b5f70d952",
+      "bytes": 341992,
+      "target": "acceptance/res02-installed-product-20261202/res02-c075-audio-final.json"
+    },
+    {
+      "name": "res02-c075-desktop-assistant-failure.json",
+      "sha256": "9cf807025ae7ad228db2d1f906e25b478f3f4b53ef45f6bf5f631f73f64ee12c",
+      "bytes": 64956,
+      "target": "acceptance/res02-installed-product-20261202/res02-c075-desktop-assistant-failure.json"
+    },
+    {
+      "name": "res02-c075-keyboard-final.json",
+      "sha256": "a23f522d1111d7eb33e1fa707487f35a00be8fb8c226237f09dc8639da66abb5",
+      "bytes": 30821,
+      "target": "acceptance/res02-installed-product-20261202/res02-c075-keyboard-final.json"
+    },
+    {
+      "name": "res02-c075-sync-final.json",
+      "sha256": "001ddff44b18472639bf8fa193f4f8566719a467bd41c7d5c79dc622446506dc",
+      "bytes": 22419,
+      "target": "acceptance/res02-installed-product-20261202/res02-c075-sync-final.json"
+    },
+    {
+      "name": "res02-final-code-integration.json",
+      "sha256": "6d32e43a5e2b90218236bb2825eaca6117a55cfa3b257864d9cd78ddbbb810bf",
+      "bytes": 1280,
+      "target": "acceptance/res02-installed-product-20261202/res02-final-code-integration.json"
+    },
+    {
+      "name": "res02-final-delivery-guard-correction-independent-review.json",
+      "sha256": "6d7126bab250a44e5a9f47341aa05b5f25e52d22a3508bd3cac872803c559f37",
+      "bytes": 3698,
+      "target": "acceptance/res02-installed-product-20261202/res02-final-delivery-guard-correction-independent-review.json"
+    },
+    {
+      "name": "res02-final-native-assistant-proof.json",
+      "sha256": "7447f6136ff67745a5bb48fde80c7f9e58984fc9610dadd22744e67dcf55c157",
+      "bytes": 88249,
+      "target": "acceptance/res02-installed-product-20261202/res02-final-native-assistant-proof.json"
+    },
+    {
+      "name": "res02-final-native-published-source-identity.json",
+      "sha256": "cac2aa82e082b86b0e89fb51ec8c7b550e93b83fdc70cf4cb408bf20588bef76",
+      "bytes": 1701,
+      "target": "acceptance/res02-installed-product-20261202/res02-final-native-published-source-identity.json"
+    },
+    {
+      "name": "res02-final-native-tail-proof.json",
+      "sha256": "169f3ccc61e66821b7665f5402b7826ce241679e70c7c04f52341013c426ebfb",
+      "bytes": 172704,
+      "target": "acceptance/res02-installed-product-20261202/res02-final-native-tail-proof.json"
+    },
+    {
+      "name": "res02-pr991-final-native-evidence-index.json",
+      "sha256": "c36092de9c8fdba5ad986741cf680b97c2b06086953a1996c2b515d4e1192269",
+      "bytes": 106727,
+      "target": "acceptance/res02-installed-product-20261202/res02-pr991-final-native-evidence-index.json"
+    },
+    {
+      "name": "res02-product-a4c26768-private.json",
+      "sha256": "daba2eee4760568585625dd991e661ef3908b969308507b0ff2e3eb3895f8172",
+      "bytes": 24310,
+      "target": "acceptance/res02-installed-product-20261202/res02-product-a4c26768-private.json"
+    },
+    {
+      "name": "res02-product-c0759e30-managed-private.json",
+      "sha256": "195f234b53a16f02462abe40cbbddb355438d4b01d5199aa8a1036b803c40b2e",
+      "bytes": 18470,
+      "target": "acceptance/res02-installed-product-20261202/res02-product-c0759e30-managed-private.json"
+    },
+    {
+      "name": "res02-product-c0759e30-private.json",
+      "sha256": "bfc32bfd86478acbda52a36e99a377da6c90bc7cc40386cbd8cdc4545856c77f",
+      "bytes": 17713,
+      "target": "acceptance/res02-installed-product-20261202/res02-product-c0759e30-private.json"
+    },
+    {
+      "name": "root-002-capacity-proof.json",
+      "sha256": "5e854c8dead4e07519a0b910396afc86976a58bf96cb092ff62a12b205c816e2",
+      "bytes": 40216,
+      "target": "acceptance/res02-installed-product-20261202/root-002-capacity-proof.json"
+    },
+    {
+      "name": "root-4b2-native-tail-independent-review.json",
+      "sha256": "a05d70bab6aad9d0d947089b09447a93c499859daac88e8430632f6d0e39c328",
+      "bytes": 3488,
+      "target": "acceptance/res02-installed-product-20261202/root-4b2-native-tail-independent-review.json"
+    },
+    {
+      "name": "root-a4c-current-source-workflows.json",
+      "sha256": "ccac51018acb3cb9b9c6e06c1e98c1cbe312f25af5d585fc4d10e0c2332088b6",
+      "bytes": 135028,
+      "target": "acceptance/res02-installed-product-20261202/root-a4c-current-source-workflows.json"
+    },
+    {
+      "name": "root-a4c-delivery-verification.json",
+      "sha256": "9b3d6c8d35c55b88b16e14d502bb6e1406f5ec86df32a38669d88b3a80e0c24a",
+      "bytes": 3123,
+      "target": "acceptance/res02-installed-product-20261202/root-a4c-delivery-verification.json"
+    },
+    {
+      "name": "root-c075-artifacts-independent-review.json",
+      "sha256": "0ac127e4b4a3cf9060db62af6ddee3cfec17525a522258d492fb45019e2205da",
+      "bytes": 47718,
+      "target": "acceptance/res02-installed-product-20261202/root-c075-artifacts-independent-review.json"
+    },
+    {
+      "name": "root-c075-delivery-verification.json",
+      "sha256": "66bf12ae7ff046503081c9a8c25f6aecdacd08c7186bfdd0c4eae1e699ea44f4",
+      "bytes": 2950,
+      "target": "acceptance/res02-installed-product-20261202/root-c075-delivery-verification.json"
+    },
+    {
+      "name": "root-c075-inner-identity.json",
+      "sha256": "97278a914dc3d7dd7069bac6a64cc3ed7c53e37ea71c74efd9c6d13c1fef26d6",
+      "bytes": 93954,
+      "target": "acceptance/res02-installed-product-20261202/root-c075-inner-identity.json"
+    }
+  ],
+  "previous_manifest_file": "manifest.before-merge-final.json",
+  "new_current_completed_scope_rows": 3,
+  "total_done_rows": 53,
+  "current_private_scope": {
+    "receipt": "res02-product-a4c26768-private.json",
+    "receipt_sha256": "daba2eee4760568585625dd991e661ef3908b969308507b0ff2e3eb3895f8172",
+    "run_id": 46816627537,
+    "job_id": 143239755133,
+    "artifact_id": 15573862307,
+    "seven_native_gates": "PASS",
+    "installed_modules": 10,
+    "installed_junit_passed": 336,
+    "installed_python_identities": 438,
+    "desktop_checks": 8,
+    "ocr_checks": 26,
+    "cmd_checks": 4,
+    "archive": {
+      "bytes": 451450914,
+      "sha256": "fd16dfb5e8e2103de3a284cfaf5233901b575f04099da8569b1eaec89d92621e",
+      "entries": 4322,
+      "payload_bytes": 529370102
+    },
+    "archive_filename": "Universal-Research-Library-Windows-a4c267684387.zip",
+    "guide_filename": "Resonance-START-HERE-UK-a4c26768.txt",
+    "guide_sha256": "518e2cf79ae7332f1568d4d957b3de2c3ec9ae51aa555ec94416cc473a1de290",
+    "repack_native_execution": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "managed_update_on_a4c": "NOT_RUN"
+  },
+  "current_six_source_jobs": {
+    "proof": "root-a4c-current-source-workflows.json",
+    "sha256": "ccac51018acb3cb9b9c6e06c1e98c1cbe312f25af5d585fc4d10e0c2332088b6",
+    "status": "PASS_SCOPED_ACTUAL_SOURCE_AND_NATIVE_EVIDENCE",
+    "scopes": [
+      [
+        "reader",
+        null,
+        "Windows",
+        40,
+        1496
+      ],
+      [
+        "studio",
+        null,
+        "Windows",
+        21,
+        1725
+      ],
+      [
+        "source-runtime",
+        "translation",
+        "Linux",
+        24,
+        641
+      ],
+      [
+        "source-runtime",
+        "acquisition-sync",
+        "Windows",
+        14,
+        433
+      ],
+      [
+        "source-runtime",
+        "acquisition-sync",
+        "Linux",
+        14,
+        433
+      ],
+      [
+        "source-runtime",
+        "translation",
+        "Windows",
+        24,
+        641
+      ]
+    ],
+    "source_only": true,
+    "observed_import_hash_checks": 40,
+    "studio_per_import_manifest": "NOT_PRESENT_NOT_CLAIMED"
+  },
+  "current_capacity_reuse": {
+    "proof": "capacity-a4c-source-reuse-proof.json",
+    "sha256": "5cac65796d5214b93ef214c6770f71eb2bbc48e17b6da140ae31f3a3ebe70a81",
+    "status": "PASS_SCOPED_SOURCE_IDENTITY",
+    "executed_head": "002bc631b79bc6218c578ad1724609769687de49",
+    "candidate_execution": "NOT_RUN",
+    "measured_modules": 10,
+    "harness_identical": true,
+    "whole_package_or_transitive_equality_claimed": false
+  },
+  "additional_completed_4b2_continuation_row": {
+    "status": "DONE_SCOPED_ACTUAL_WINDOWS_CONTINUATION",
+    "source_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+    "run_id": 46810682727,
+    "job_id": 143219811756,
+    "job_conclusion": "SUCCESS",
+    "artifact_id": 15575672619,
+    "artifact_sha256": "c2dd3d66076d734c317cc0a08a75964c1a3e044e3b0141dacbe0330427fffc74",
+    "receipt": "res02-final-native-tail-proof.json",
+    "receipt_sha256": "169f3ccc61e66821b7665f5402b7826ce241679e70c7c04f52341013c426ebfb",
+    "evidence_index": "res02-pr991-final-native-evidence-index.json",
+    "evidence_index_sha256": "c36092de9c8fdba5ad986741cf680b97c2b06086953a1996c2b515d4e1192269",
+    "integrated_source": {
+      "required_selection_count": 238,
+      "python_file_selections": 237,
+      "directory_selections": [
+        "tests/language_qualification"
+      ],
+      "passed": 5886,
+      "failed": 0,
+      "skipped": 0,
+      "log_sha256": "7d1a8acefd23e75b50a59374d9401204fc4cb097d31059688b27036888a93389"
+    },
+    "installed_unique_passed": 5056,
+    "installed_failed_error_skipped": [
+      0,
+      0,
+      0
+    ],
+    "xml_aggregate_tests_not_used_as_unique_count": 5081,
+    "separate_embedded_passed": 5,
+    "separate_loopback_passed": 40,
+    "separate_installed_sync_passed": 383,
+    "explicit_sync_deselections": 15,
+    "runtime_native_reports": {
+      "total": 37,
+      "passed": 36,
+      "physical_output_unavailable": 1
+    },
+    "standard_setup_bytes": 898549636,
+    "standard_setup_sha256": "08c72f40de9a9cc1aa32c4a63b73133112346cf19e9429182cfa177cc84c7f05",
+    "actual_inno_install_repair_uninstall": "PASS",
+    "setup_executable_downloaded": false,
+    "profile": "Full model/audio private CI profile at 4b2; distinct from delivered a4c OCR/documents ZIP",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "authenticode_claimed": false,
+    "unprivileged_account": "NOT_RUN",
+    "native_network_trace": "NOT_RUN",
+    "overlapping_results_summed": false
+  },
+  "additional_completed_a4c_audio_row": {
+    "status": "COMPLETE_PASS_WITH_RECORDED_LIMITS",
+    "source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+    "run_id": 46816627537,
+    "job_id": 143239755424,
+    "receipt": "res02-a4c-audio-final.json",
+    "receipt_sha256": "959c9e17afa16f316906425dff619bd7ce82234c8c1d35accd1b1114a6835fec",
+    "artifact": {
+      "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "run_id": 46816627537,
+      "job_id": 143239755424,
+      "artifact_id": 15577915807,
+      "artifact_name": "carr-audio-a4c26768438776d0bd01ed75efa249454dece504-1",
+      "bytes": 252463,
+      "sha256": "f7c2e5b9a2bacf9dfea5fd3a347f12fd192e6e038d14ad289bbbefe73c079cc1",
+      "job_conclusion": "success",
+      "job_started_at": "2026-12-02T05:22:27Z",
+      "job_completed_at": "2026-12-02T06:29:45Z",
+      "artifact_created_at": "2026-12-02T06:29:42Z",
+      "artifact_expires_at": "2026-12-09T06:29:41Z"
+    },
+    "collection": {
+      "collected": 14052,
+      "limit_utf16_units": 32767,
+      "max_assignment_utf16_units_with_nul": 8614,
+      "max_value_utf16_units_with_nul": 8594,
+      "oversized_count": 0,
+      "oversized_labels": []
+    },
+    "outcomes": {
+      "PASS": 13499,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 553,
+      "XFAIL": 0,
+      "XPASS": 0,
+      "DESELECTED": 0
+    },
+    "passing_subtests_separate": 34,
+    "terminal": "= 13499 passed, 553 skipped, 4 warnings, 34 subtests passed in 3149.36s (0:52:29) =",
+    "exit_code": 0,
+    "completion_markers": {
+      "last_start": "CASE_START 14052 tests/e2e/test_audio_cli.py::test_actual_cli_plan_render_resume_preserves_source_and_exact_duration",
+      "last_end": "CASE_END 14052 2.875s"
+    },
+    "installed_self_test_step_17": "SUCCESS",
+    "runtime_git_sha_matches": 438,
+    "original_17_failures_actual_pass": 17,
+    "strict_groups_separate": [
+      {
+        "artifact_member": "publication-alias-installed.txt",
+        "modules": 5,
+        "passed": 88,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "native-mp3-boundaries.txt",
+        "modules": 3,
+        "passed": 720,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "strict-recording-controls.txt",
+        "modules": 81,
+        "passed": 1664,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "receipt-installed.txt",
+        "modules": 1,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "local-translation-http.txt",
+        "modules": 1,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "skip_categories": {
+      "os_filesystem_applicability": 538,
+      "separate_native_qualification_not_run": 3,
+      "missing_exact_fluidsynth_soundfont_fixture": 2,
+      "physical_output_unavailable": 1,
+      "missing_optional_test_mido": 9
+    },
+    "physical_playback": "UNAVAILABLE",
+    "physical_microphone": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "model_quality": "NOT_RUN",
+    "overlapping_results_summed": false,
+    "native_json_txt_duplicates_counted_separately": false,
+    "independent_review": {
+      "path": "res02-a4c-audio-independent-review.json",
+      "sha256": "3ec019c9017dc4bb036a6c56332f854588693d7f459693276a9ae321fb43c3f6",
+      "status": "APPROVED_WITH_RECORDED_LIMITS"
+    }
+  },
+  "final_code_integration": {
+    "receipt": "res02-final-code-integration.json",
+    "receipt_sha256": "6d32e43a5e2b90218236bb2825eaca6117a55cfa3b257864d9cd78ddbbb810bf",
+    "api_receipt": "pr991-merge-api-receipt.json",
+    "api_receipt_sha256": "6841e609eeef585c8272596cbda482c355577d56f84d3a8e2cea5a52c4796c89",
+    "status": "PASS_MERGED_EXACT_QUALIFIED_TREE",
+    "pr": 991,
+    "merge_commit": "da32023018261ef741fce65bbca4ad2a6b8fe393",
+    "qualified_source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+    "target_branch": "resonance/res15-topic-projection-36f7022",
+    "parents": [
+      "66fa78aa12c65e67ceb5a05e48e3b949c6b0915d",
+      "a4c26768438776d0bd01ed75efa249454dece504"
+    ],
+    "qualified_full_tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+    "tree_identical_to_qualified_commit": true,
+    "changed_paths_from_qualified_commit": [],
+    "new_test_execution_on_merge_commit_claimed": false
+  },
+  "audio_warning_evidence": {
+    "receipt": "res02-a4c-audio-warning-evidence.json",
+    "receipt_sha256": "1fa8aa483718ea560cc34c0e37c14de51e9e7368c6c6f482ca53fbd0c2708981",
+    "reported_warning_count": 4,
+    "warning_categories": "NOT_RETAINED",
+    "warning_texts": "NOT_RETAINED",
+    "unhandled_thread_or_unraisable_absence": "NOT_VERIFIED",
+    "severity_classification": "NOT_INFERRED"
+  }
+}
