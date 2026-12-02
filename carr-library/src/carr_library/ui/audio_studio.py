@@ -104,6 +104,22 @@ def plan_description(plan):
     return '\n'.join(lines)
 
 
+def _validate_script_stress_selection(source, start, end):
+    """Use the production parser's splitlines boundaries, not only CR/LF."""
+    if 0 <= start < end <= len(source):
+        offset = 0
+        for line in source.splitlines(keepends=True):
+            body = line.splitlines()[0]
+            if offset <= start < offset + len(line):
+                prefix = body[:start - offset].lstrip()
+                if (end <= offset + len(body) and source[start:end].strip()
+                        and ':' in prefix and not prefix.startswith(('[', '#'))):
+                    return
+                break
+            offset += len(line)
+    raise ValueError('In a structured script select spoken words of one role after its colon.')
+
+
 class StudioController:
     """Project lifecycle, explicit reading changes and cancellable local renders."""
 
@@ -252,7 +268,9 @@ class StudioController:
                 raise ValueError('The selected FFmpeg executable does not exist.')
             values['ffmpeg'] = candidate
         for key, value in values.items():
-            if getattr(self, key) != value and key in ('voice', 'language', 'input_kind', 'output_settings'):
+            # Every changed setting affects the current result's plan,
+            # destination or runtime. Retain the completed files on disk.
+            if getattr(self, key) != value:
                 self.result = None
             if key == 'ffmpeg' and self.ffmpeg != value and self._owns_registry:
                 # Installed Flite capabilities belong to the selected runtime.
@@ -414,6 +432,7 @@ class StudioController:
             self._write_checked(selected, value, expected, cancelled=cancelled, approval=approval)
         if detach_output:
             self.output_dir = None
+            self.result = None
         self.project_path = selected
         self._file_hash = hashlib.sha256(value.encode('utf-8')).hexdigest()
         self._saved_value = value
@@ -430,10 +449,13 @@ class StudioController:
         previous = self.output_dir
         self.output_dir = output
         try:
-            return self.save(path, cancelled=cancelled)
+            saved = self.save(path, cancelled=cancelled)
         except BaseException:
             self.output_dir = previous
             raise
+        if previous != output:
+            self.result = None
+        return saved
 
     def _rebind_managed_output(self, path, values):
         root = ManagedProjects(self.private_root).locate(path, values['project_id'])
@@ -1127,6 +1149,7 @@ class AudioStudioDialog:
                                   output_dir=output if output else None)
         if not output:
             self.controller.output_dir = None
+            self.controller.result = None
         # Native multiline controls normalize displayed line endings. Merely
         # saving a source must not turn that display normalization into an edit.
         if self._script_dirty:
@@ -1577,34 +1600,36 @@ class AudioStudioDialog:
 
         try:
             self._capture()
-            original, mode = self.controller.script, self.controller.input_kind
+            controller, draft = self.controller, self.controller.draft
+            original, mode = controller.script, controller.input_kind
             start, end = selected_source_offsets(self.script, original)
             if mode == 'script':
-                opening = max(original.rfind('\n', 0, start), original.rfind('\r', 0, start)) + 1
-                line_prefix = original[opening:start].lstrip()
-                selection = original[start:end]
-                if (not selection.strip() or '\n' in selection or '\r' in selection or ':' not in line_prefix
-                        or line_prefix.startswith(('[', '#'))):
-                    raise ValueError('In a structured script select spoken words of one role after its colon.')
+                _validate_script_stress_selection(original, start, end)
             elif start == end:
                 start, end = 0, len(original)
             root = choose_kx47_installation(self.dialog, self.wx)
             if root is None:
                 return
 
+            def ensure_current():
+                if self.cancelled.is_set():
+                    raise InterruptedError('Ukrainian stress review cancelled.')
+                if (self.closed or self.controller is not controller or controller.draft is not draft
+                        or controller.script != original or controller.input_kind != mode or self._script_dirty):
+                    raise ValueError('The Studio text or project changed. Preview stress again.')
+
             def finished(proposal):
-                if self.controller.script != original or self.controller.input_kind != mode or self._script_dirty:
-                    raise ValueError('The Studio text changed. Preview stress again.')
+                ensure_current()
                 if not proposal.changed:
                     self._message('The dictionary has no additional unambiguous stress suggestions here.', focus=True)
                     return
                 self._show_text('Reviewed Ukrainian stress proposal', proposal.text)
+                ensure_current()
                 if NativeDialogs().choose(self.dialog, 'Apply Ukrainian stress',
                         'Apply these accents to the current reading text?', ('Apply', 'Cancel')) != 0:
                     return
-                if self.controller.script != original or self.controller.input_kind != mode or self._script_dirty:
-                    raise ValueError('The Studio text changed. Preview stress again.')
-                self.controller.edit_script(original[:start] + proposal.text + original[end:])
+                ensure_current()
+                controller.edit_script(original[:start] + proposal.text + original[end:])
                 self._refresh_text()
                 self._message('Reviewed accents applied. Ctrl+S saves the Studio project. Undo is available.', focus=True)
 
@@ -1617,7 +1642,8 @@ class AudioStudioDialog:
         try:
             self._capture()
             changed = self.controller.draft.undo()
-            self.controller.result = None
+            if changed:
+                self.controller.result = None
             self._refresh_text()
             self._message('Reading edit undone.' if changed else 'No reading edit to undo.', focus=True)
         except Exception as exc:
@@ -1627,7 +1653,8 @@ class AudioStudioDialog:
         try:
             self._capture()
             changed = self.controller.draft.redo()
-            self.controller.result = None
+            if changed:
+                self.controller.result = None
             self._refresh_text()
             self._message('Reading edit restored.' if changed else 'No reading edit to redo.', focus=True)
         except Exception as exc:
@@ -2171,21 +2198,26 @@ class AudioStudioDialog:
             result_file = Path(self.controller.result['output'])
             selected = self.playback_device.GetSelection()
             device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
-            self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
-                               device_id=device)
+            labels = {}
             chapters = self.controller.result.get('chapters', ())
             if chapters:
-                from ..audio.ffmpeg import wav_info
-                rate = wav_info(self.playback.path).rate
-                labels = {row['start_frame']: [row['title']] for row in chapters}
+                for row in chapters:
+                    frame, title = row['start_frame'], row['title']
+                    if (type(frame) is not int or not isinstance(title, str)
+                            or not title.strip() or '\x00' in title):
+                        raise ValueError('Invalid chapter navigation metadata.')
+                    labels.setdefault(frame, []).append(title)
                 for marker in self.controller.result.get('playback_markers', ()):
-                    labels.setdefault(marker['frame'], []).append('Marker: ' + marker['label'])
-                self.playback.set_segments([
-                    (frame / rate, ' — '.join(names)[:500])
-                    for frame, names in sorted(labels.items())
-                ])
-            else:
-                self.playback.set_segments([])
+                    frame, title = marker['frame'], marker['label']
+                    if (type(frame) is not int or not isinstance(title, str)
+                            or not title.strip() or '\x00' in title):
+                        raise ValueError('Invalid marker navigation metadata.')
+                    labels.setdefault(frame, []).append('Marker: ' + title)
+            self.playback.play(result_file.parent / 'master.wav' if result_file.suffix.lower() != '.wav' else result_file,
+                               device_id=device, segment_frames=[
+                                   (frame, ' — '.join(names)[:500])
+                                   for frame, names in sorted(labels.items())
+                               ])
             self._refresh_playback_choices()
             self._last_playback_error = None
             self.refresh_playback()

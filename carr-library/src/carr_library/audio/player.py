@@ -112,18 +112,21 @@ class WavePlayer:
     def position_is_approximate(self):
         return self.native is None
 
-    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
+    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None, segment_frames=()):
+        """Start a recording and its preflighted PCM-frame navigation as one operation."""
         item = _queue_item(path)
-        self._start(item.path, start_seconds=start_seconds, end_seconds=end_seconds, device_id=device_id)
+        checked = self._start(item.path, start_seconds=start_seconds, end_seconds=end_seconds,
+                              device_id=device_id, segment_frames=segment_frames)
         self._queue, self.playlist_index = (item,), 0
-        self._ab, self.segments, self._auto_advance = None, (), end_seconds is None
+        self._ab, self.segments, self._auto_advance = None, checked, end_seconds is None
 
-    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET):
+    def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET, segment_frames=()):
         from .playback import PCMPlayer
         selected = local_path(path)
         # Validate all bounds before interrupting an existing valid recording.
         info = wav_info(selected)
         start, end = PCMPlayer._bounds(start_seconds, end_seconds, info.rate, info.frames)
+        checked_segments = self._checked_frame_segments(segment_frames, info)
         selected_device = self._device_id if device_id is _DEVICE_UNSET else device_id
         if self.native is not None:
             self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
@@ -146,6 +149,7 @@ class WavePlayer:
                 device_name='System output through local ffplay', position_accuracy='external_player')
         self._path, self._duration, self._device_id = selected, info.seconds, selected_device
         self._end_seconds, self._ended, self._selection_cleared = end / info.rate, False, False
+        return checked_segments
 
     def status(self):
         if self.native is not None:
@@ -434,6 +438,18 @@ class WavePlayer:
             checked.append((frame / info.rate, title))
             previous = frame
         return tuple(checked)
+
+    @classmethod
+    def _checked_frame_segments(cls, segments, info):
+        if not isinstance(segments, (list, tuple)) or len(segments) > cls.MAX_SEGMENTS:
+            raise ValueError('Supply a bounded segment list.')
+        seconds = []
+        for row in segments:
+            if (not isinstance(row, (list, tuple)) or len(row) != 2
+                    or type(row[0]) is not int or not 0 <= row[0] < info.frames):
+                raise ValueError('Segments need in-range integer PCM frames and readable titles.')
+            seconds.append((row[0] / info.rate, row[1]))
+        return cls._checked_segments(seconds, info)
 
     def set_segments(self, segments):
         if self.path is None:

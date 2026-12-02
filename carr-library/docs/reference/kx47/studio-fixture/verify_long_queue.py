@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import wave
 
-from verify_selective_render import SyntheticVoice, tone, require, sha, read_json, line_events, verify_output, RATE
+from verify_selective_render import SyntheticVoice, tone, require, sha, read_json, line_events, verify_output, verify_synthesis_requests, RATE
 from carr_library.audio.jobs import RenderCancelled
 from carr_library.audio.models import digest
 from carr_library.audio.production import render_project, replace_line_take
@@ -46,6 +46,8 @@ def main():
     tone(assets / 'take-a.wav', 710)
     tone(assets / 'take-b.wav', 930)
     script, expected = fixture()
+    profiles = tuple(PROFILES[i % len(PROFILES)] for i in range(CHAPTERS * 2))
+    language_overrides = (None,) * (CHAPTERS * 2)
     original = root / 'original.txt'
     original.write_bytes(script.encode('utf-8'))
     original_hash = sha(original)
@@ -80,9 +82,13 @@ def main():
     studio = StudioController(private_root=private, ffmpeg=ffmpeg)
     studio.open(saved)
     first = render()
-    before = verify_output(first, expected, ffmpeg, chapter_count=CHAPTERS)
+    before = verify_output(first, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, language_overrides=language_overrides)
     require(len(engine.calls) == CHAPTERS*2, 'Resume did not reuse the completed six chapters')
     require(len(set(engine.calls)) == len(engine.calls), 'Repeated synthesis request')
+    verify_synthesis_requests(engine.calls, [
+        ('fixture:guide', 'en', text) if i % 2 == 0 else
+        ('fixture:guest', 'uk', text) for i, text in enumerate(expected)])
     resumed_count = len(engine.calls) - cancelled_count
 
     edited_index = 13
@@ -101,8 +107,9 @@ def main():
     studio.open(saved)
     expected[edited_index] = edited
     second = render()
-    after = verify_output(second, expected, ffmpeg, chapter_count=CHAPTERS)
-    require(len(engine.calls) == CHAPTERS*2 + 1 and engine.calls[-1][2] == edited,
+    after = verify_output(second, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, language_overrides=language_overrides)
+    require(len(engine.calls) == CHAPTERS*2 + 1 and engine.calls[-1] == ('fixture:guest', 'uk', edited),
             'Text edit did not make exactly one synthesis request')
     old, new = line_events(before), line_events(after)
     require(old[edited_index]['sha256'] != new[edited_index]['sha256'], 'Text change did not change PCM')
@@ -118,9 +125,11 @@ def main():
         return render()
 
     third = take('take-a.wav')
-    selected = verify_output(third, expected, ffmpeg, chapter_count=CHAPTERS)
+    selected = verify_output(third, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, language_overrides=language_overrides)
     fourth = take('take-b.wav')
-    replaced = verify_output(fourth, expected, ffmpeg, chapter_count=CHAPTERS)
+    replaced = verify_output(fourth, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, language_overrides=language_overrides)
     a, b = line_events(selected), line_events(replaced)
     require(len(engine.calls) == CHAPTERS*2+1, 'Selected take triggered synthesis')
     require(a[edited_index]['sha256'] != b[edited_index]['sha256'], 'Changed take kept old PCM')
