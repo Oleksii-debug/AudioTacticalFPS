@@ -46,7 +46,7 @@ jobs:
           else
             # Reconstruct the historical storage-2 selection from the exact previous tested SHA.
             # Current candidate has additional files; do not silently shift the historical shard.
-            mapfile -t all < <(git ls-tree -r --name-only 3510c6bcb0d07c84e67862e0410017d1426aafdc -- . | sed 's@^carr-library/@@' | grep -E '^tests/storage/test_res12_.*\.py$' | LC_ALL=C sort)
+            mapfile -t all < <(git ls-tree -r --full-tree --name-only d0287838c7dc7a7ece9bd55ded593134125582b1 -- carr-library/tests/storage | sed 's@^carr-library/@@' | grep -E '^tests/storage/test_res12_.*\.py$' | LC_ALL=C sort)
             all+=(tests/storage/test_crash_backup.py tests/storage/test_transcription_backup.py)
             case "${{ matrix.group }}" in storage-2a) part=0;; storage-2b) part=1;; storage-2c) part=2;; *) exit 2;; esac
             args=()
