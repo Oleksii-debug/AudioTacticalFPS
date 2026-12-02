@@ -1,0 +1,67 @@
+name: RES10 managed rotated PDF source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-managed-osd-91f2033.yml']
+permissions:
+  contents: read
+jobs:
+  managed-rotation:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e6ab6417d1b13dcd546a7ab28d42a32edd68123b
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Verify source and provision dependencies only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne 'e6ab6417d1b13dcd546a7ab28d42a32edd68123b') { throw 'Unexpected source SHA' }
+          git rev-parse HEAD
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['ocr-language-detection']])"
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency provisioning failed' }
+          "PYTHONPATH=$((Resolve-Path src).Path)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare and verify reviewed Windows OCR runtime only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'res10-managed-osd'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          $ocr = Join-Path $work 'ocr'
+          python packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive (Join-Path $work 'corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { throw 'OCR preparation failed' }
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          python -B -c "import json,pathlib,sys; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(sys.argv[1])); runtime.require_languages('eng',orientation=True); runtime.assert_unchanged(); print(json.dumps(runtime.fingerprint(),sort_keys=True))" $ocr | Tee-Object 'res10-ocr-runtime.json'
+          if ($LASTEXITCODE -ne 0) { throw 'OCR runtime verification failed' }
+      - name: OSD boundary and native managed import gates
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -ra -q -s tests/extract/test_res10_orientation_boundary.py tests/e2e/test_managed_ocr_import.py --junitxml=res10-managed-osd.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Managed OCR source gate failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-managed-osd.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Managed OCR gate skipped' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-managed-osd
+          path: |
+            carr-library/res10-managed-osd.xml
+            carr-library/res10-ocr-runtime.json
+          if-no-files-found: warn
