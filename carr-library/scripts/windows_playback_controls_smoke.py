@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sys
 import sysconfig
 import tempfile
 from time import monotonic
@@ -19,10 +20,18 @@ import wave
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
-    parser.parse_args()
+    parser.add_argument('--source', type=Path,
+                        help='Explicit checkout override; the default tests the installed package.')
+    args = parser.parse_args()
     if os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Native Windows required.'}))
         return 77
+    source = None
+    if args.source is not None:
+        source = (args.source.resolve() / 'src').resolve()
+        if not (source / 'carr_library' / 'audio' / 'playback_processing.py').is_file():
+            parser.error('--source must name the carr-library checkout.')
+        sys.path.insert(0, str(source))
     import wx
     from carr_library.audio import playback_processing
     from carr_library.audio.ffmpeg import wav_info
@@ -70,8 +79,9 @@ def main():
         ffmpeg = resolve_ffmpeg()
         check('the prepared reviewed local FFmpeg runtime is available', ffmpeg is not None)
         installed = Path(sysconfig.get_paths()['purelib']).resolve()
-        check('the actual installed playback core is used',
-              installed in Path(playback_processing.__file__).resolve().parents)
+        expected = installed if source is None else source
+        check('the selected installed or checkout playback core is used',
+              Path(playback_processing.__file__).resolve().is_relative_to(expected))
         workspace = PlaybackWorkspace(player, original, library_root=library, ffmpeg=ffmpeg)
 
         def drive():

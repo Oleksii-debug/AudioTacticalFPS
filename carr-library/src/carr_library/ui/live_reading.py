@@ -383,8 +383,21 @@ class LiveReadingDialog:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
+            usable = tuple(voice for voice in voices if voice.available)
+            available_engines = {voice.engine for voice in usable}
+            notes = {}
+            for row in getattr(self.registry, 'notices', ()):
+                identity = row['engine']
+                if row.get('available') is False and identity not in available_engines:
+                    notes.setdefault(identity, row['reason'])
+            for identity in getattr(self.registry, 'engines', {}):
+                if identity not in available_engines:
+                    notes.setdefault(identity, 'No usable installed voices were enumerated.')
+            for voice in voices:
+                if not voice.available:
+                    notes.setdefault(voice.id, voice.reason or 'Voice unavailable.')
             devices = output_devices() if self.player.native is not None else ()
-            return voices, devices
+            return usable, devices, tuple(notes.items())
         def discovered(result):
             if (self.closed or self.close_pending or self.cleanup_pending
                     or self.cancelled.is_set()):
@@ -396,8 +409,16 @@ class LiveReadingDialog:
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems(['System default output'] + [device.name for device in result[1]])
             self.device.SetSelection(0)
-            self._say(f'{len(self.voice_rows)} local voices found. Choose one explicitly. '
-                      'Voice controls are independent of playback speed and pitch.')
+            if self.voice_rows:
+                message = (f'{len(self.voice_rows)} usable local voices found. Choose one explicitly. '
+                           'Voice controls are independent of playback speed and pitch.')
+            else:
+                message = ('No usable local voices found. Install or configure a local voice, then refresh. '
+                           'No substitute was used.')
+            if result[2]:
+                message += '\nUnavailable local routes:\n' + '\n'.join(
+                    f'{identity}: {reason}' for identity, reason in result[2])
+            self._say(message)
         self._work(discover, discovered)
 
     def _settings(self):
@@ -420,7 +441,9 @@ class LiveReadingDialog:
             return
         wx = self.wx
         dialog = wx.MultiChoiceDialog(self.dialog,
-            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading.',
+            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. '
+            'A clearly detected unassigned language stops reading. '
+            'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.',
             'Automatic language voices', [label for _, _, label in rows])
         dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
                               if (voice, locale) in self.language_voices])
@@ -444,6 +467,22 @@ class LiveReadingDialog:
         budget = AudioBudget(max_output_bytes=int(self.playback_mib.GetValue()) * 1024**2,
             timeout=float(self.playback_timeout.GetValue()))
         return controls, budget
+
+    def _automatic_settings(self, settings):
+        primary = language_base(settings.language)
+        voices = {(voice.id, locale): voice for voice in self.voice_rows if voice.available
+                  for locale in voice.languages}
+        routes = []
+        for voice_id, locale in self.language_voices:
+            if language_base(locale) == primary:
+                continue
+            voice = voices.get((voice_id, locale))
+            if voice is None:
+                raise ValueError('Refresh and choose the automatic voice again for ' + locale + '.')
+            defaults = {control: value for control, value in (('rate', 0), ('pitch', 0), ('volume', 1))
+                        if control not in voice.controls}
+            routes.append(replace(settings, voice=voice_id, language=locale, **defaults))
+        return tuple(routes)
 
     def read(self, event=None, *, play=True):
         if self.future is not None or self.session is not None or self.close_pending:
@@ -470,10 +509,7 @@ class LiveReadingDialog:
 
     def _new_session(self, settings, selected, play):
         controls, budget = self._playback_settings()
-        default_language = language_base(settings.language)
-        language_voices = tuple(replace(settings, voice=voice, language=locale)
-                                for voice, locale in self.language_voices
-                                if language_base(locale) != default_language)
+        language_voices = self._automatic_settings(settings)
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,

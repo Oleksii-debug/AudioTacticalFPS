@@ -336,13 +336,17 @@ def _replace_json_windows(source, destination, source_identity, directory_identi
         os.close(directory_fd)
 
 
-def replace_json_file(source, destination):
+def replace_json_file(source, destination, *, guard=None):
     """Atomically publish a flushed JSON staging file in the same local directory.
 
     Callers retain their existing state writer lock and fsync the staged bytes.
     This function does not grant overwrite authority or remove a destination
     before publication. Read-only, linked and replaced inputs remain errors.
     """
+    if guard is not None:
+        if not callable(guard):
+            raise ValueError('A JSON publication guard must be callable.')
+        guard()
     source, destination = Path(source).absolute(), Path(destination).absolute()
     parent = checked_directory(destination.parent)
     if source == destination or source.parent != parent or destination.parent != parent:
@@ -372,6 +376,8 @@ def replace_json_file(source, destination):
                 or _replacement_identity(regular_file(source)) != source_identity
                 or target_identity() != before_target):
             raise ValueError('JSON publication paths changed before replacement.')
+        if guard is not None:
+            guard()
 
     unchanged()
     if os.name == 'nt':
@@ -386,19 +392,31 @@ def replace_json_file(source, destination):
         raise ValueError('JSON publication identity changed during replacement.')
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, guard=None):
+    """Publish JSON; an optional guard raises on revoked pre-commit authority."""
+    if guard is not None:
+        if not callable(guard):
+            raise ValueError('A JSON publication guard must be callable.')
+        guard()
     path = Path(path)
     parent = checked_directory(path.parent)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     encoded = _json_bytes(value)
+    if guard is not None:
+        guard()
     descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
     try:
         with os.fdopen(descriptor, 'wb') as stream:
+            if guard is not None:
+                guard()
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        replace_json_file(name, path)
+        if guard is None:
+            replace_json_file(name, path)
+        else:
+            replace_json_file(name, path, guard=guard)
         _sync_directory(parent)
     finally:
         if os.path.exists(name):

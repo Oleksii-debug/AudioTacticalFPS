@@ -1,0 +1,272 @@
+name: RES-02 installed Windows reader qualification
+
+on:
+  push:
+    branches: [resonance/res02-product-convergence-20261202]
+    paths:
+      - carr-library/src/**
+      - carr-library/tests/**
+      - carr-library/scripts/**
+      - carr-library/packaging/**
+      - carr-library/bootstrap/**
+      - carr-library/pyproject.toml
+      - .github/workflows/res02-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res02-windows-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-reader:
+    name: Windows x64 / installed reader and book batch
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Record source identity and compile entrypoints
+        id: source
+        run: |
+          New-Item -ItemType Directory -Force 'res02-ci-results' | Out-Null
+          git rev-parse HEAD | Set-Content 'res02-ci-results/tested-commit.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD:carr-library | Set-Content 'res02-ci-results/product-tree.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m compileall -q src tests scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build and install the exact desktop wheel
+        id: install
+        timeout-minutes: 8
+        run: |
+          $environment = Join-Path $env:RUNNER_TEMP 'res02-installed-python'
+          $wheelDirectory = Join-Path $env:RUNNER_TEMP 'res02-source-wheel'
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force $wheelDirectory | Out-Null
+          & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $wheelDirectory .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem -LiteralPath $wheelDirectory -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Expected exactly one wheel built from this checkout.' }
+          $wheel = $wheels[0]
+          & $python -m pip install --no-index --no-deps $wheel.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{ name=$wheel.Name; size=$wheel.Length; sha256=(Get-FileHash -LiteralPath $wheel.FullName -Algorithm SHA256).Hash.ToLowerInvariant(); source_commit=(Get-Content 'res02-ci-results/tested-commit.txt').Trim() } | ConvertTo-Json | Set-Content 'res02-ci-results/installed-wheel.json'
+          & $python -m pip list --format=json | Set-Content 'res02-ci-results/installed-packages.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'res02-ci-results/native-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the reviewed code-only spelling component
+        id: spelling
+        timeout-minutes: 3
+        run: |
+          $spellingRoot = Join-Path $env:RUNNER_TEMP 'res02-reviewed-spelling'
+          $spellingInputs = Join-Path $spellingRoot 'upstream'
+          $spellingOptional = Join-Path $spellingRoot 'optional'
+          New-Item -ItemType Directory -Force $spellingInputs, $spellingOptional | Out-Null
+          $spellingUpstream = Join-Path $spellingInputs 'spylls-0.1.7-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+          & $env:CARR_PYTHON -I -B scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object 'res02-ci-results/spelling-component-repack.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -m pip install --no-index --no-deps --require-hashes --find-links $spellingOptional -r packaging/spellcheck.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON -I -B -c "import json; from carr_library.reader.spellcheck import _backend; b=_backend(lambda:False); print(json.dumps(dict(component=b['version'],verified_source_files=len(b['files']))))" | Tee-Object 'res02-ci-results/installed-spelling-component.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the pinned native FFmpeg runtime
+        id: audio
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res02-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & $env:CARR_PYTHON -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & $env:CARR_PYTHON -I -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'res02-ci-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Run the installed application self-test
+        id: selftest
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B -m carr_library --self-test 2>&1 | Tee-Object 'res02-ci-results/installed-self-test.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise actual SAPI PCM and native reader controls
+        id: live
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.audio.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object 'res02-ci-results/native-live-reading.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed appearance and paced reading controls
+        id: appearance
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object 'res02-ci-results/native-reader-appearance.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed speech preparation without changing originals
+        id: preparation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_speech_preparation_smoke.py --native --output res02-ci-results/native-speech-preparation.json 2>&1 | Tee-Object 'res02-ci-results/native-speech-preparation.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise actual book order, preparation, reuse and close settlement
+        id: batch
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.audio.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object 'res02-ci-results/native-book-batch.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed recorded reading controls
+        id: overlay
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.audio.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'res02-ci-results/native-recorded-reading.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require reader and book regressions against installed package bytes
+        id: regressions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.audio.outcome == 'success' && steps.spelling.outcome == 'success' }}
+        timeout-minutes: 18
+        run: |
+          $suites = @(
+            'tests/reader/test_live_speech.py',
+            'tests/reader/test_live_playback_controls.py',
+            'tests/reader/test_reader_boundaries.py',
+            'tests/reader/test_pacing.py',
+            'tests/reader/test_reading_state.py',
+            'tests/reader/test_reading_desk.py',
+            'tests/reader/test_media_overlay.py',
+            'tests/reader/test_publication_state.py',
+            'tests/reader/test_res02_reading_state_cancel.py',
+            'tests/reader/test_res02_state_encode_cancel.py',
+            'tests/reader/test_res02_pacing_matrix.py',
+            'tests/reader/test_res02_live_transport.py',
+            'tests/reader/test_res02_navigation_admission.py',
+            'tests/reader/test_res02_source_view_cancel.py',
+            'tests/reader/test_res02_archive_cancel.py',
+            'tests/reader/test_res02_fragment_admission.py',
+            'tests/reader/test_res02_overlay_navigation.py',
+            'tests/reader/test_res02_publication_commit_guard.py',
+            'tests/reader/test_res02_dictionary_admission.py',
+            'tests/reader/test_res02_unicode_units.py',
+            'tests/ui/test_live_reading.py',
+            'tests/ui/test_paced_reading.py',
+            'tests/ui/test_res02_paced_authority.py',
+            'tests/ui/test_res02_voice_status.py',
+            'tests/ui/test_book_batch_dialog.py',
+            'tests/ui/test_res02_batch_dialog_authority.py',
+            'tests/ui/test_measured_book_dialog.py',
+            'tests/ui/test_reader_playback_controls.py',
+            'tests/audio/test_book_batch.py',
+            'tests/audio/test_measured_book_audio.py',
+            'tests/storage/test_live_reading_backup.py',
+            'tests/spelling/test_component.py',
+            'tests/spelling/test_spellcheck.py',
+            'tests/spelling/test_session.py',
+            'tests/spelling/test_handlers.py',
+            'tests/spelling/test_reader_hook.py'
+          )
+          & $env:CARR_PYTHON -I -B scripts/ci_check.py --installed --jobs 3 @suites 2>&1 | Tee-Object 'res02-ci-results/installed-regressions.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record exact qualification scope and remaining manual checks
+        if: always()
+        env:
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          SPELLING_OUTCOME: ${{ steps.spelling.outcome }}
+          AUDIO_OUTCOME: ${{ steps.audio.outcome }}
+          SELFTEST_OUTCOME: ${{ steps.selftest.outcome }}
+          LIVE_OUTCOME: ${{ steps.live.outcome }}
+          APPEARANCE_OUTCOME: ${{ steps.appearance.outcome }}
+          PREPARATION_OUTCOME: ${{ steps.preparation.outcome }}
+          BATCH_OUTCOME: ${{ steps.batch.outcome }}
+          OVERLAY_OUTCOME: ${{ steps.overlay.outcome }}
+          REGRESSIONS_OUTCOME: ${{ steps.regressions.outcome }}
+        run: |
+          New-Item -ItemType Directory -Force 'res02-ci-results' | Out-Null
+          $outcomes = [ordered]@{
+            source=$env:SOURCE_OUTCOME; install=$env:INSTALL_OUTCOME;
+            spelling=$env:SPELLING_OUTCOME; audio=$env:AUDIO_OUTCOME;
+            selftest=$env:SELFTEST_OUTCOME; live=$env:LIVE_OUTCOME;
+            appearance=$env:APPEARANCE_OUTCOME; preparation=$env:PREPARATION_OUTCOME;
+            batch=$env:BATCH_OUTCOME; overlay=$env:OVERLAY_OUTCOME;
+            regressions=$env:REGRESSIONS_OUTCOME
+          }
+          $allPassed = @($outcomes.Values | Where-Object { $_ -ne 'success' }).Count -eq 0
+          $summary = [ordered]@{
+            status=$(if ($allPassed) { 'PASS' } else { 'FAIL' });
+            scope='Installed desktop wheel: automated reader and audiobook qualification';
+            source_commit=$env:GITHUB_SHA; run_id=$env:GITHUB_RUN_ID;
+            run_attempt=$env:GITHUB_RUN_ATTEMPT; outcomes=$outcomes;
+            final_installer='NOT_RUN'; full_platform='NOT_RUN';
+            physical_keyboard='NOT_RUN'; physical_playback='NOT_RUN'; nvda='NOT_RUN';
+            voice_quality='NOT_RUN'; owner_voice_models='NOT_RUN'; distribution_clearance='NOT_RUN'
+          }
+          $summary | ConvertTo-Json -Depth 6 | Tee-Object 'res02-ci-results/qualification.json'
+
+      - name: Preserve textual evidence for this exact source
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res02-installed-windows-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res02-ci-results/*.json
+            carr-library/res02-ci-results/*.txt
+          if-no-files-found: warn
+          retention-days: 7

@@ -416,6 +416,48 @@ class ProductionRenderTests(unittest.TestCase):
         self.assertEqual(''.join(speech_segments(content)), content)
         self.assertIn(content, Path(result['subtitles']).read_text('utf-8'))
 
+    def test_long_managed_voice_line_preserves_subtitle_and_reuses_all_other_language_chunks(self):
+        from carr_library.audio.engines import EngineUnavailable
+        from tests.audio.voice_profile_fixtures import bound, prepared
+
+        store, _, saved = prepared(self.root)
+        installed, _, registry, voice = bound(store, saved)
+        installed.max_segment_chars = 400
+        self.engine = registry
+        content = ' '.join(f'довгий_фрагмент_{i}' for i in range(50))
+        script = (f'[output sample_rate=8000 stems=false]\n[role Guest voice="{voice}" language=uk]\n'
+                  f'Guest: {content}\n[language en]\nGuest: Initial line.')
+        result = self.run_plan(parse_script(script))
+        expected = [(part, 'uk') for part in speech_segments(content, 400)] + [('Initial line.', 'en')]
+        self.assertGreater(len(expected), 2)
+        self.assertEqual([(piece, language) for piece, _, language, _ in installed.calls], expected)
+        self.assertIn(content, Path(result['subtitles']).read_text('utf-8'))
+
+        edited = parse_script(script.replace('Initial line.', 'Revised line.'))
+        self.run_plan(edited)
+        self.run_plan(edited)
+        self.assertEqual([(piece, language) for piece, _, language, _ in installed.calls],
+                         expected + [('Revised line.', 'en')])
+        store.revoke(saved['profile']['id'], expected_revision=saved['revision'], reason='Fixture consent withdrawn.')
+        with self.assertRaisesRegex(EngineUnavailable, 'revoked'):
+            self.run_plan(edited)
+
+    def test_completed_output_uses_effective_segment_limit_and_retains_short_cached_lines(self):
+        content = ' '.join(f'word{index}' for index in range(18))
+        script = f'[output sample_rate=8000 stems=false]\nAlice: {content}\nAlice: Unchanged.'
+        plan = parse_script(script)
+        self.engine.segment_limit = lambda voice: 50
+        first = self.run_plan(plan)
+        self.engine.segment_limit = lambda voice: 35
+        second = self.run_plan(plan)
+        self.assertNotEqual(first['run_key'], second['run_key'])
+        self.assertEqual(self.engine.calls.count('Unchanged.'), 1)
+        self.assertTrue(all(piece in self.engine.calls for piece in speech_segments(content, 35)))
+        self.assertIn(content, Path(second['subtitles']).read_text('utf-8'))
+        calls = self.engine.calls.copy()
+        self.assertEqual(self.run_plan(plan)['run_key'], second['run_key'])
+        self.assertEqual(self.engine.calls, calls)
+
     def test_generated_music_companions_survive_complete_render(self):
         plan = parse_script('[output sample_rate=8000 stems=true]\n[music mood=calm tempo=90 seed=7]\nNarrator: Music fixture.\n[pause 0.3]')
         result = self.run_plan(plan)

@@ -1,5 +1,7 @@
 from hashlib import sha256
+import json
 from pathlib import Path
+from shutil import copytree
 import sys
 import wave
 
@@ -31,7 +33,7 @@ def enrolled(tmp_path, monkeypatch):
         path.write_bytes(payload)
         hashes[name] = sha256(payload).hexdigest()
     monkeypatch.setattr(omni, '_ASSETS', hashes)
-    monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable))
+    monkeypatch.setattr(omni, '_interpreter', lambda root: Path(sys.executable).resolve())
     wav = tmp_path / 'reference.wav'
     write_wave(wav)
     manifest = omni.prepare_profile(wav, 'Private exact transcript.', toolkit, tmp_path / 'profile',
@@ -90,3 +92,48 @@ def test_omnivoice_rejects_runtime_mutation_and_does_not_publish_a_cancelled_tak
     with pytest.raises(ModelManifestError, match='file changed'):
         registry.cache_identity(voice)
     assert original['engine'] == 'kx47-omnivoice'
+
+
+def test_omnivoice_retains_scene_voice_across_runtime_and_device_move(enrolled, tmp_path):
+    registry, voice, toolkit = enrolled
+    before = registry.cache_identity(voice)
+    moved = copytree(toolkit, tmp_path / 'moved-toolkit')
+    destination = tmp_path / 'moved-profile'
+    manifest = omni.prepare_profile(tmp_path / 'reference.wav', 'Private exact transcript.', moved, destination,
+        name='Private profile name', languages=('pl', 'ja'), device='Vulkan0', authorized=True)
+
+    replacement = EngineProfileStore(tmp_path / 'library').register(manifest)
+    assert replacement.id == before['local_profile_id']
+    assert replacement.manifest_path == str(manifest)
+    restored_root = tmp_path / 'restored-library'
+    restored_root.mkdir()
+    restored = EngineProfileStore(restored_root).register(manifest)
+    assert restored.id == replacement.id
+    moved_registry = configured_voice_registry(restored_root)
+    assert next(item.languages for item in moved_registry.voices() if item.id == voice) == ('pl', 'ja')
+    after = moved_registry.cache_identity(voice)
+    assert after['local_profile_id'] == before['local_profile_id']
+    assert after['manifest_sha256'] != before['manifest_sha256']
+    assert after['revision'] != before['revision']
+
+    changed = omni.prepare_profile(tmp_path / 'reference.wav', 'A different transcript.', moved,
+        tmp_path / 'changed', name='Private profile name', languages=('ja', 'pl'), device='Vulkan0', authorized=True)
+    separate = tmp_path / 'another-library'
+    separate.mkdir()
+    assert EngineProfileStore(separate).register(changed).id != restored.id
+
+
+def test_omnivoice_reads_previous_manifest_and_preserves_its_voice_id(enrolled, tmp_path):
+    path = tmp_path / 'profile' / 'manifest.json'
+    value = json.loads(path.read_text(encoding='utf-8'))
+    value['settings'].pop('profile_format')
+    value['revision'] = omni.digest({'files': value['files'], 'settings': value['settings']})
+    path.write_text(json.dumps(value), encoding='utf-8')
+    old_root = tmp_path / 'legacy-library'
+    old_root.mkdir()
+    store = EngineProfileStore(old_root)
+    registered = store.register(path)
+    signature = sha256(path.read_bytes()).hexdigest()
+    expected = sha256(('kx47-omnivoice-profile:' + signature).encode('ascii')).hexdigest()[:32]
+    assert registered.id == expected
+    assert configured_voice_registry(old_root).cache_identity('local-' + expected + ':voice')['revision'] == value['revision']
