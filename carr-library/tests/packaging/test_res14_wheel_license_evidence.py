@@ -193,6 +193,11 @@ def test_reviewed_windows_wheel_license_declarations_are_bound_to_lock(prefix, c
         assert digest in permitted
         expression = item["licenses"][0]["expression"]
         source, = [p["value"] for p in item["properties"] if p["name"] == "carr:license-source"]
+        if source == "reviewed-upstream:LICENSE":
+            record = json.loads((root / "wheel-notices/SOURCES.json").read_text(encoding="utf-8"))
+            notices = [row for row in record if row["component"] == item["name"] and row["version"] == version]
+            audit._validate_wheel_license_declaration(item, BytesParser().parsebytes(b"\n"), digest, notices)
+            continue
         field = {"wheel-metadata:License-Expression": "License-Expression",
                  "wheel-metadata:License": "License",
                  "wheel-metadata:License-reviewed-alias": "License"}[source]
@@ -367,3 +372,46 @@ def test_reviewed_alias_real_audit_keeps_clearance_separate(fixture, monkeypatch
     assert result["components"][0]["legacy_license"] == "MIT License"
     assert result["components"][0]["license_expression"] is None
     assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+
+
+@pytest.mark.parametrize("name,version,digest,expression", [
+    ("loguru","0.7.3","31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c","MIT"),
+    ("tokenizers","0.23.3","1f0823bb00c5fdc98e487354d54dd55a03848d61a1a0bf29a68c77f24f3b26c3","Apache-2.0"),
+])
+@pytest.mark.parametrize("mutation", ["valid", "name", "version", "digest", "sbom-hash",
+    "expression", "missing", "duplicate", "commit", "source", "file", "notice-hash",
+    "notice-version", "notice-component", "modern", "legacy", "duplicate-marker"])
+def test_reviewed_upstream_license_requires_exact_notice(name, version, digest, expression, mutation):
+    from email.parser import BytesParser
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    records = json.loads((root / "wheel-notices/SOURCES.json").read_text(encoding="utf-8"))
+    notices = [row for row in records if row["component"] == name]
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "reviewed-upstream:LICENSE"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": expression}]}
+    header = ""
+    if mutation == "name": component["name"] = "other"
+    elif mutation == "version": component["version"] = "9.9"
+    elif mutation == "digest":
+        digest = "0" * 64
+        component["hashes"][0]["content"] = digest
+    elif mutation == "sbom-hash": component["hashes"][0]["content"] = "0" * 64
+    elif mutation == "expression": component["licenses"] = [{"expression": "GPL-3.0-only"}]
+    elif mutation == "missing": notices = []
+    elif mutation == "duplicate": notices *= 2
+    elif mutation in ("commit", "source", "file"): notices[0][mutation] = "changed"
+    elif mutation == "notice-hash": notices[0]["sha256"] = "0" * 64
+    elif mutation == "notice-version": notices[0]["version"] = "9.9"
+    elif mutation == "notice-component": notices[0]["component"] = "other"
+    elif mutation == "modern": header = "License-Expression: " + expression + "\n"
+    elif mutation == "legacy": header = "License: " + expression + "\n"
+    elif mutation == "duplicate-marker": component["properties"] *= 2
+    metadata = BytesParser().parsebytes((header + "\n").encode())
+    if mutation == "valid":
+        audit._validate_wheel_license_declaration(component, metadata, digest, notices)
+        from hashlib import sha256
+        assert sha256((root / "wheel-notices" / notices[0]["file"]).read_bytes()).hexdigest() == notices[0]["sha256"]
+    else:
+        with pytest.raises(ValueError):
+            audit._validate_wheel_license_declaration(component, metadata, digest, notices)

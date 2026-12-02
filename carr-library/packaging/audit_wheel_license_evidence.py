@@ -201,8 +201,55 @@ _REVIEWED_LEGACY_LICENSE_ALIASES = {
 }
 
 
-def _validate_wheel_license_declaration(component, metadata, digest):
-    """Check only explicit selected-wheel declarations, not reviewed legal conclusions."""
+# Exact upstream release LICENSE evidence for wheels without a declaration.
+# Source tags and document blobs verified against the retained notice records.
+# This records the upstream project license, not a native/dependency clearance.
+_REVIEWED_UPSTREAM_LICENSES = {
+    ("loguru", "0.7.3",
+     "31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c"): (
+        "MIT",
+        {
+            "component": "loguru",
+            "version": "0.7.3",
+            "commit": "ae3bfd1b85b6b4a3db535f69b975687c79498be4",
+            "source": "https://github.com/Delgan/loguru/blob/ae3bfd1b85b6b4a3db535f69b975687c79498be4/LICENSE",
+            "file": "loguru-LICENSE.txt",
+            "sha256": "b35d026cc7aca9d5859a02eb87ddf7a386a24c986838651bd1f283f94e003327"
+        }),
+    ("tokenizers", "0.23.3",
+     "1f0823bb00c5fdc98e487354d54dd55a03848d61a1a0bf29a68c77f24f3b26c3"): (
+        "Apache-2.0",
+        {
+            "component": "tokenizers",
+            "version": "0.23.3",
+            "commit": "301277072263fb3830eb66eec7e47adadf76f1dc",
+            "source": "https://github.com/huggingface/tokenizers/blob/301277072263fb3830eb66eec7e47adadf76f1dc/LICENSE",
+            "file": "tokenizers-LICENSE.txt",
+            "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }),
+}
+
+
+def _validate_reviewed_upstream_license(component, metadata, digest, notices):
+    identity = (component.get("name"), component.get("version"), digest)
+    reviewed = _REVIEWED_UPSTREAM_LICENSES.get(identity)
+    if reviewed is None:
+        raise ValueError("unreviewed upstream license identity")
+    expression, record = reviewed
+    if metadata.get_all("License", []) or metadata.get_all("License-Expression", []):
+        raise ValueError("upstream license source conflicts with wheel declaration")
+    if notices != [record]:
+        raise ValueError("upstream license notice differs from exact reviewed provenance")
+    if component.get("licenses") != [{"expression": expression}]:
+        raise ValueError("SBOM upstream license expression differs from reviewed source")
+    digests = {row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"}
+    if digests != {digest}:
+        raise ValueError("SBOM upstream license source is not bound to exact selected digest")
+
+
+def _validate_wheel_license_declaration(component, metadata, digest, notices=None):
+    """Check selected-wheel declarations or exact reviewed source notices; not clearance."""
     properties = component.get("properties", [])
     if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
         raise ValueError("invalid SBOM component properties")
@@ -212,6 +259,8 @@ def _validate_wheel_license_declaration(component, metadata, digest):
     if len(markers) != 1:
         raise ValueError("ambiguous SBOM wheel license source")
     source = markers[0].get("value")
+    if source == "reviewed-upstream:LICENSE":
+        return _validate_reviewed_upstream_license(component, metadata, digest, notices)
     if source == "wheel-metadata:License-Expression":
         field = "License-Expression"
     elif source in ("wheel-metadata:License", "wheel-metadata:License-reviewed-alias"):
@@ -292,7 +341,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
     records = []
     for name, (path, version, metadata) in sorted(selected.items()):
         size, declared, missing, files = license_details[name]
-        _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name])
+        _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name],
+                                            extra_notices.get(name, []))
         old_license = metadata.get("License")
         legacy = None if old_license is None else str(old_license)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
