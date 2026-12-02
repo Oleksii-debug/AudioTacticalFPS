@@ -264,10 +264,13 @@ def selected_records(source, data, suffix, config, budget, deadline, selection):
             raise ConversionUnavailable('This book requires the explicitly selected Calibre core identity.')
         return calibre_records(source, data, suffix, budget, deadline, selection['runtime'])
     if suffix in OFFICE_SUFFIXES:
-        if (type(selection) is not dict or set(selection) != {'kind', 'runtime'}
-                or selection['kind'] != 'libreoffice'):
+        if (type(selection) is not dict or set(selection) not in (
+                {'kind', 'runtime'}, {'kind', 'runtime', 'profile'})
+                or selection['kind'] != 'libreoffice'
+                or 'profile' in selection and type(selection['profile']) is not dict):
             raise ConversionUnavailable('Legacy conversion requires the explicitly selected LibreOffice identity.')
-        return office_records(source, data, suffix, budget, deadline, selection['runtime'])
+        options = {'profile_receipt': selection['profile']} if 'profile' in selection else {}
+        return office_records(source, data, suffix, budget, deadline, selection['runtime'], **options)
     if suffix == '.rtf':
         if (not isinstance(selection, dict) or set(selection) != {'kind', 'executable'}
                 or selection['kind'] != 'pandoc-rtf'):
