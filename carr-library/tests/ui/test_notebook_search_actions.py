@@ -394,5 +394,17 @@ def test_notebook_template_parameters_match(ui):
         return sorted(field for _, field, _, _ in Formatter().parse(text) if field is not None)
     for english, ukrainian in module._NOTEBOOK_LABELS.items():
         assert fields(english) == fields(ukrainian), english
-    assert module.accessible_caption(module._NOTEBOOK_LABELS['&Search saved research']) == 'Шукати збережені дослідження'
-    assert module.accessible_caption(module._NOTEBOOK_LABELS['&Close']) == 'Закрити'
+
+
+
+@pytest.mark.parametrize('language, search, close', [
+    ('en', 'Search saved research', 'Close'),
+    ('uk', 'Шукати збережені дослідження (S)', 'Закрити (C)'),
+])
+def test_notebook_native_button_name_retains_visible_mnemonic_suffix(ui, language, search, close):
+    module = ui[0]
+    tr = module.dialog_translator(SimpleNamespace(ui_language=language), module._NOTEBOOK_LABELS)
+    assert module._native_button_name(tr('&Search saved research')) == search
+    assert module._native_button_name(tr('&Close')) == close
+    assert tr('&Search saved research').count('&') == 1
+    assert tr('&Close').count('&') == 1

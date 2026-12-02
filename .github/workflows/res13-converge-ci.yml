@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: 41f8cb6f214299c73f1c88b8fe9e6e712aa43aef
+      TESTED_SHA: 83041144e60b3d019c93b0e36ca4786813bba913
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -112,12 +112,17 @@ jobs:
       - name: Native wx notebook locale and focus
         run: |
           $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
-          python -B -c "import wx; from carr_library.ui.notebook_search import NotebookSearchDialog; app=wx.App(False); frame=wx.Frame(None); frame.library=object(); frame.active=('workspace',None); frame.Show(); frame.ui_language='uk'; dialog=NotebookSearchDialog(frame,'workspace'); assert dialog.GetTitle()=='Пошук збережених досліджень'; assert dialog.query.GetName()=='Слова пошуку'; assert dialog.field.GetString(0)=='Цитати й нотатки'; assert dialog.status.GetName()=='Стан пошуку збережених досліджень'; assert dialog.search.GetName()=='Шукати збережені дослідження'; assert dialog.close.GetName()=='Закрити'; assert not dialog.cancel.IsEnabled(); assert dialog.close.IsEnabled(); assert not dialog.open.IsEnabled(); dialog.shutdown(); dialog.Destroy(); frame.ui_language='en'; dialog=NotebookSearchDialog(frame,'workspace'); assert dialog.GetTitle()=='Search saved research'; assert dialog.query.GetName()=='Search words'; assert dialog.field.GetString(0)=='Quotations and notes'; assert dialog.status.GetName()=='Saved research search status'; assert dialog.search.GetName()=='Search saved research'; assert dialog.close.GetName()=='Close'; assert not dialog.cancel.IsEnabled(); assert dialog.close.IsEnabled(); assert not dialog.open.IsEnabled(); dialog.shutdown(); dialog.Destroy(); frame.Destroy(); print('18 native wx property checks PASS; UIA/MSAA/NVDA NOT_RUN')" 2>&1 | Tee-Object res13-preview-results/native-notebook-wx.txt
+          python -B -c "import wx; from carr_library.ui.notebook_search import NotebookSearchDialog; app=wx.App(False); frame=wx.Frame(None); frame.library=object(); frame.active=('workspace',None); frame.Show(); frame.ui_language='uk'; dialog=NotebookSearchDialog(frame,'workspace'); assert dialog.GetTitle()=='Пошук збережених досліджень'; assert dialog.query.GetName()=='Слова пошуку'; assert dialog.field.GetString(0)=='Цитати й нотатки'; assert dialog.status.GetName()=='Стан пошуку збережених досліджень'; assert dialog.search.GetName()=='Шукати збережені дослідження (S)'; assert dialog.close.GetName()=='Закрити (C)'; assert not dialog.cancel.IsEnabled(); assert dialog.close.IsEnabled(); assert not dialog.open.IsEnabled(); dialog.shutdown(); dialog.Destroy(); frame.ui_language='en'; dialog=NotebookSearchDialog(frame,'workspace'); assert dialog.GetTitle()=='Search saved research'; assert dialog.query.GetName()=='Search words'; assert dialog.field.GetString(0)=='Quotations and notes'; assert dialog.status.GetName()=='Saved research search status'; assert dialog.search.GetName()=='Search saved research'; assert dialog.close.GetName()=='Close'; assert not dialog.cancel.IsEnabled(); assert dialog.close.IsEnabled(); assert not dialog.open.IsEnabled(); dialog.shutdown(); dialog.Destroy(); frame.Destroy(); print('18 native wx property checks PASS; UIA/MSAA/NVDA NOT_RUN')" 2>&1 | Tee-Object res13-preview-results/native-notebook-wx.txt
           if ($LASTEXITCODE -ne 0) { throw 'Native wx property checks failed' }
+      - name: Independent UIA and MSAA provider gate
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
+          python -B ../.github/scripts/res13_converge_providers.py --output res13-preview-results/provider-observations.json 2>&1 | Tee-Object res13-preview-results/provider-log.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Independent native provider gate failed' }
       - name: Retain evidence including failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-converge-41f8cb6
+          name: res13-converge-8304114
           path: carr-library/res13-preview-results/
           if-no-files-found: warn

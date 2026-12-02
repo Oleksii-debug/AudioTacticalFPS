@@ -10,7 +10,7 @@ from time import monotonic
 import wx
 
 from ..citations.anchors import format_citation
-from .studio_dialog_language import accessible_caption, dialog_translator
+from .studio_dialog_language import dialog_translator
 
 
 _NOTEBOOK_LABELS = {
@@ -84,6 +84,12 @@ _NOTEBOOK_LABELS = {
 
 FIELDS = ('both', 'quote', 'note')
 
+
+def _native_button_name(label):
+    # Windows UIA/MSAA remove the mnemonic marker but retain the visible
+    # Ukrainian shortcut suffix, e.g. (S). Match the native name without
+    # changing either the displayed label or the existing Alt command.
+    return label.replace('&', '')
 
 def evidence_key(hit):
     return hit.evidence.topic_id, hit.evidence.evidence_id
@@ -163,9 +169,9 @@ class NotebookSearchDialog(wx.Dialog):
         layout.Add(self.archived, 0, wx.ALL, 8)
         commands = wx.BoxSizer(wx.HORIZONTAL)
         self.search = wx.Button(self, label=tr('&Search saved research'))
-        self.search.SetName(accessible_caption(tr('&Search saved research')))
+        self.search.SetName(_native_button_name(tr('&Search saved research')))
         self.cancel = wx.Button(self, label=tr('Cancel current operation'))
-        self.cancel.SetName(accessible_caption(tr('Cancel current operation')))
+        self.cancel.SetName(_native_button_name(tr('Cancel current operation')))
         commands.Add(self.search, 0, wx.RIGHT, 8)
         commands.Add(self.cancel)
         layout.Add(commands, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -191,11 +197,11 @@ class NotebookSearchDialog(wx.Dialog):
         self.status.SetMinSize((-1, 55))
         actions = wx.BoxSizer(wx.HORIZONTAL)
         self.copy = wx.Button(self, label=tr('Copy quotations and citations'))
-        self.copy.SetName(accessible_caption(tr('Copy quotations and citations')))
+        self.copy.SetName(_native_button_name(tr('Copy quotations and citations')))
         self.open = wx.Button(self, label=tr('Open topic and evidence'))
-        self.open.SetName(accessible_caption(tr('Open topic and evidence')))
+        self.open.SetName(_native_button_name(tr('Open topic and evidence')))
         self.close = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
-        self.close.SetName(accessible_caption(tr('&Close')))
+        self.close.SetName(_native_button_name(tr('&Close')))
         for control in (self.copy, self.open, self.close):
             actions.Add(control, 0, wx.RIGHT, 8)
         layout.Add(actions, 0, wx.ALL, 8)
