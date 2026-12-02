@@ -58,7 +58,7 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def _verify_export_pcm(path, frames, intervals):
+def _verify_export_pcm(path, frames, intervals, *, master=None):
     with wave.open(str(path), 'rb') as audio:
         require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
                 == (24000, 2, 2, frames), 'Invalid stem or chapter geometry.')
@@ -70,6 +70,9 @@ def _verify_export_pcm(path, frames, intervals):
                 count = min(remaining, 16384)
                 raw = audio.readframes(count)
                 require(len(raw) == count * 4, 'Incomplete stem or chapter PCM.')
+                if master is not None:
+                    require(raw == master.readframes(count),
+                            'Chapter PCM differs from its master partition.')
                 audible = audible or any(raw)
                 remaining -= count
             require(audible, 'A stem or chapter interval is digitally silent.')
@@ -142,19 +145,250 @@ def verify_render(result, expected):
     require(isinstance(chapters, list) and len(chapters) == 2
             and chapters == manifest.get('chapters'), 'Incorrect chapter receipt.')
     position = 0
-    for chapter, name in zip(chapters, chapter_names):
-        start, end = chapter.get('start_frame'), chapter.get('end_frame')
-        require(type(start) is int and type(end) is int and start == position
-                and start < end <= result['frames'] and chapter.get('sample_rate') == 24000,
-                'Invalid chapter partition.')
-        _verify_export_pcm(folder / name, end - start, [(0, end - start)])
-        position = end
+    # Reuse the exact chapter/master PCM check from the qualified #681 probe.
+    with wave.open(str(folder / 'master.wav'), 'rb') as master:
+        for chapter, name in zip(chapters, chapter_names):
+            start, end = chapter.get('start_frame'), chapter.get('end_frame')
+            require(type(start) is int and type(end) is int and start == position
+                    and start < end <= result['frames'] and chapter.get('sample_rate') == 24000,
+                    'Invalid chapter partition.')
+            _verify_export_pcm(folder / name, end - start, [(0, end - start)], master=master)
+            position = end
     require(position == result['frames'], 'Chapters do not cover the master.')
     require(lines[0]['end_frame'] <= chapters[0]['end_frame'] <= lines[1]['start_frame'],
             'Chapter boundary does not separate the two scripted scenes.')
     _verify_export_pcm(folder / stem, result['frames'],
                        [(line['start_frame'], line['end_frame']) for line in lines])
     return [event['sha256'] for event in events]
+
+
+def verify_requested_timeline(result, plan):
+    """Bind every rendered line and its frame span to the dry probe plan."""
+    path = Path(result['output']).parent / 'timeline.json'
+    require(path.is_file() and path.resolve(strict=True) == path,
+            'Redirected or missing timeline receipt.')
+    timeline = read_json(path)
+    scenes, lines, chapters = (timeline.get(k) for k in ('scenes', 'lines', 'chapters'))
+    require(isinstance(scenes, list) and isinstance(lines, list) and isinstance(chapters, list)
+            and len(scenes) == len(chapters) == len(plan.scenes) == 2,
+            'Unexpected probe timeline structure.')
+    index = 0
+    cursor = 0
+    for planned_scene, scene, chapter in zip(plan.scenes, scenes, chapters):
+        start, end = chapter.get('start_frame'), chapter.get('end_frame')
+        require(scene.get('scene_id') == chapter.get('id') == planned_scene.id
+                and type(start) is int and type(end) is int and start == cursor < end,
+                'Timeline chapter differs from requested plan.')
+        events = scene.get('events')
+        require(isinstance(events, list) and len(events) == len(planned_scene.events)
+                and not scene.get('clips'), 'Unexpected timeline events or clips.')
+        for planned, event in zip(planned_scene.events, events):
+            require(index < len(lines), 'Missing requested dialogue line.')
+            line = lines[index]
+            require(event.get('kind') == 'line' and event.get('event_id') == planned.id == line.get('event_id')
+                    and line.get('role') == planned.role and line.get('text') == planned.text
+                    and event.get('language') == planned.language
+                    and line.get('literal_narration') is planned.literal
+                    and {'source_start', 'source_end'} <= line.keys()
+                    and line.get('source_start') == planned.source_start
+                    and line.get('source_end') == planned.source_end
+                    and not {'selected_take', 'delivery', 'pause_after_frames'} & event.keys(),
+                    'Rendered dialogue identity or provenance differs from requested line.')
+            offset, length = event.get('start_frame'), event.get('frames')
+            require(type(offset) is int and type(length) is int and length > 0
+                    and offset == cursor - start and type(line.get('start_frame')) is int
+                    and type(line.get('end_frame')) is int and line['start_frame'] == cursor
+                    and line['end_frame'] == cursor + length <= end,
+                    'Unexpected gap, overlap or frame geometry in dry dialogue.')
+            cursor += length
+            index += 1
+        require(cursor == end, 'Unexpected unassigned chapter audio.')
+    require(index == len(lines) and cursor == result['frames'],
+            'Unexpected unassigned programme audio or dialogue.')
+
+
+def verify_chapter_metadata(result, plan):
+    """Independently verify the fixed probe's chapter navigation receipt (#699)."""
+    folder = Path(result['output']).parent
+    path = folder / 'chapters.ffmeta'
+    require(path.is_file() and path.resolve(strict=True) == path,
+            'Redirected or missing chapter metadata.')
+    chapters = read_json(folder / 'timeline.json').get('chapters')
+    require(isinstance(chapters, list) and len(chapters) == len(plan.scenes) == 2,
+            'Unexpected planned chapter count.')
+    require(plan.title == 'Local OmniVoice acceptance', 'Unexpected probe programme title.')
+    metadata = [';FFMETADATA1', 'title=Local OmniVoice acceptance']
+    for chapter, scene, title in zip(chapters, plan.scenes, ('First chapter', 'Second chapter')):
+        require(chapter.get('id') == scene.id and chapter.get('title') == scene.title == title
+                and chapter.get('sample_rate') == 24000,
+                'Chapter identity differs from requested plan.')
+        metadata.extend(['[CHAPTER]', 'TIMEBASE=1/24000', f"START={chapter['start_frame']}",
+                         f"END={chapter['end_frame']}", 'title=' + title])
+    require(path.read_bytes() == ('\n'.join(metadata) + '\n').encode('utf-8'),
+            'FFmetadata does not describe the requested chapters.')
+
+
+def verify_embedded_chapters(result, ffmpeg):
+    """Verify native MP3 chapter navigation, not just its sidecar receipt."""
+    folder = Path(result['output']).parent
+    chapters = read_json(folder / 'timeline.json').get('chapters')
+    require(isinstance(chapters, list) and len(chapters) == 2,
+            'Unexpected probe chapter count.')
+    expected = []
+    cursor = 0
+    for chapter, title in zip(chapters, ('First chapter', 'Second chapter')):
+        start, end = chapter.get('start_frame'), chapter.get('end_frame')
+        require(chapter.get('title') == title and chapter.get('sample_rate') == 24000
+                and type(start) is int and type(end) is int and start == cursor < end,
+                'Unexpected probe chapter geometry.')
+        # MP3 CHAP timestamps have integer millisecond resolution. FFmpeg rounds
+        # nonnegative frame times to nearest, with half milliseconds rounded up.
+        start_ms, end_ms = ((frame * 1000 + 12000) // 24000 for frame in (start, end))
+        require(start_ms < end_ms, 'A chapter collapses at MP3 timestamp resolution.')
+        expected.append(f'\nTIMEBASE=1/1000\nSTART={start_ms}\nEND={end_ms}\ntitle={title}')
+        cursor = end
+    require(cursor == result['frames'], 'Chapters do not cover the master.')
+    # Without -copyts, FFmpeg shifts CHAP times by the MP3 encoder delay.
+    raw = subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-copyts',
+                          '-protocol_whitelist', 'file', '-f', 'mp3', '-i', str(result['output']),
+                          '-map_metadata', '0', '-map_chapters', '0', '-f', 'ffmetadata', '-'],
+                         check=True, timeout=30, capture_output=True).stdout
+    parts = raw.decode('utf-8').replace('\r\n', '\n').rstrip('\n').split('[CHAPTER]')
+    header = parts[0].splitlines()
+    require(header[:1] == [';FFMETADATA1']
+            and [line for line in header[1:] if line.startswith('title=')]
+            == ['title=Local OmniVoice acceptance'], 'MP3 programme title differs from request.')
+    require([part.rstrip('\n') for part in parts[1:]] == expected,
+            'Embedded MP3 chapters differ from the requested timeline.')
+
+
+def verify_pcm_correspondence(master, decoded, frames, gain_db):
+    """Coarse, gain-aware waveform check; not a perceptual quality metric."""
+    from array import array
+    import math
+    import sys
+
+    require(type(frames) is int and frames > 0, 'Invalid PCM correspondence frame count.')
+    require(type(gain_db) in (int, float) and -6 <= gain_db <= 0,
+            'Invalid listening-copy attenuation.')
+    gain = 10 ** (gain_db / 20)
+    with wave.open(str(master), 'rb') as original, wave.open(str(decoded), 'rb') as copy:
+        for audio in (original, copy):
+            require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                    == (24000, 2, 2, frames), 'Invalid PCM correspondence geometry.')
+        remaining = frames
+        while remaining:
+            # Avoid judging a tiny codec-edge tail as an independent block.
+            count = 24000 if remaining > 26400 else remaining
+            samples = []
+            for audio in (original, copy):
+                raw = audio.readframes(count)
+                require(len(raw) == count * 4, 'Incomplete PCM correspondence block.')
+                pcm = array('h')
+                pcm.frombytes(raw)
+                if sys.byteorder != 'little':
+                    pcm.byteswap()
+                samples.append(pcm)
+            a, b = samples
+            for channel in (0, 1):
+                energy = math.fsum((x * gain) ** 2 for x in a[channel::2])
+                error = math.fsum((x * gain - y) ** 2
+                                  for x, y in zip(a[channel::2], b[channel::2]))
+                # Allow lossy coding error and quiet codec noise, but reject a
+                # different, inverted, displaced, or missing substantial signal.
+                require(error <= 0.75 * energy + count * 32 ** 2,
+                        'Listening-copy waveform differs substantially from PCM master.')
+            remaining -= count
+
+
+def verify_dry_stem(result, ffmpeg, project):
+    """Reconstruct the dry fixture's chapter mix from its actual narrator stem."""
+    from tempfile import TemporaryDirectory
+
+    folder = Path(result['output']).parent
+    require(result.get('stem_labels') == {'stem-001.wav': 'Narrator'},
+            'The dry probe must not claim pre-master processing.')
+    def geometry(audio, frames):
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (24000, 2, 2, frames), 'Unexpected dry-stem reconstruction geometry.')
+
+    with TemporaryDirectory(prefix='.res01-stem-', dir=project) as temp:
+        source = Path(temp) / 'stem-chapter.wav'
+        decoded = Path(temp) / 'limited-chapter.wav'
+        with wave.open(str(folder / 'stem-001.wav'), 'rb') as stem:
+            geometry(stem, result['frames'])
+            cursor = 0
+            for index, chapter in enumerate(result['chapters'], 1):
+                start, end = chapter['start_frame'], chapter['end_frame']
+                require(type(start) is int and type(end) is int and start == cursor < end <= result['frames'],
+                        'Invalid dry-stem chapter partition.')
+                frames = end - start
+                with wave.open(str(source), 'wb') as audio:
+                    audio.setparams((2, 2, 24000, frames, 'NONE', 'not compressed'))
+                    remaining = frames
+                    while remaining:
+                        count = min(remaining, 16384)
+                        raw = stem.readframes(count)
+                        require(len(raw) == count * 4, 'Incomplete retained narrator stem.')
+                        audio.writeframesraw(raw)
+                        remaining -= count
+                # The fixed script has one role, no music/clips, and no master
+                # effects. The documented scene limiter is the only remaining
+                # transformation between the narrator stem and chapter WAV.
+                graph = f'[0:a]alimiter=limit=0.95:level=0:latency=1,atrim=end_sample={frames}[out]'
+                subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror',
+                    '-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                    '-filter_complex', graph, '-map', '[out]', '-ar', '24000', '-ac', '2',
+                    '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(decoded)],
+                    check=True, timeout=300, capture_output=True)
+                with wave.open(str(decoded), 'rb') as reconstructed, wave.open(
+                        str(folder / f'chapter-{index:06d}.wav'), 'rb') as actual:
+                    geometry(reconstructed, frames)
+                    geometry(actual, frames)
+                    remaining = frames
+                    while remaining:
+                        count = min(remaining, 16384)
+                        raw = reconstructed.readframes(count)
+                        require(len(raw) == count * 4 and raw == actual.readframes(count),
+                                'Narrator stem does not reconstruct the dry chapter PCM.')
+                        remaining -= count
+                source.unlink()
+                decoded.unlink()
+                cursor = end
+            require(cursor == result['frames'], 'Incomplete dry-stem chapter partition.')
+
+
+def verify_listening_copy(result, ffmpeg, project):
+    """Decode the actual MP3 without resampling; check exact frames and signal."""
+    from tempfile import TemporaryDirectory
+
+    folder = Path(result['output']).parent
+    lines = read_json(folder / 'timeline.json')['lines']
+    with TemporaryDirectory(prefix='.res01-decode-', dir=project) as temp:
+        decoded = Path(temp) / 'decoded.wav'
+        subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror',
+                        '-protocol_whitelist', 'file', '-f', 'mp3',
+                        '-i', str(result['output']), '-map', '0:a:0', '-c:a', 'pcm_s16le',
+                        '-f', 'wav', '-n', str(decoded)], check=True, timeout=300, capture_output=True)
+        with wave.open(str(decoded), 'rb') as audio:
+            require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                    == (24000, 2, 2, result['frames']), 'Decoded listening-copy geometry differs from PCM master.')
+            audio.setpos(audio.getnframes() - 1)
+            require(len(audio.readframes(1)) == 4, 'Incomplete decoded listening copy.')
+            for line in lines:
+                audio.setpos(line['start_frame'])
+                remaining = line['end_frame'] - line['start_frame']
+                audible = False
+                while remaining:
+                    count = min(remaining, 16384)
+                    raw = audio.readframes(count)
+                    require(len(raw) == count * 4, 'Incomplete decoded dialogue interval.')
+                    audible = audible or any(raw)
+                    remaining -= count
+                require(audible, 'A decoded dialogue interval is digitally silent.')
+        guard = result.get('encoded_peak_guard')
+        require(isinstance(guard, dict), 'Missing listening-copy attenuation receipt.')
+        verify_pcm_correspondence(folder / 'master.wav', decoded, result['frames'], guard.get('gain_db'))
 
 
 def prepared_manifest_sha(path, *, engine, files, settings):
@@ -319,8 +553,11 @@ def run(args):
         expected.append(' '.join(f'{i}. {CASES[languages[1]][0]}' for i in range(1, 41)))
     first = render()
     old = verify_render(first, expected)
-    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
-                   check=True, timeout=300, capture_output=True)
+    verify_requested_timeline(first, studio.plan())
+    verify_chapter_metadata(first, studio.plan())
+    verify_embedded_chapters(first, ffmpeg)
+    verify_dry_stem(first, ffmpeg, project)
+    verify_listening_copy(first, ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
         pieces.extend(speech_segments(expected[2], 400))
@@ -333,13 +570,22 @@ def run(args):
     expected[1] = CASES[languages[1]][1]
     second = render()
     new = verify_render(second, expected)
-    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(second['output']), '-f', 'null', '-'],
-                   check=True, timeout=300, capture_output=True)
+    verify_requested_timeline(second, studio.plan())
+    verify_chapter_metadata(second, studio.plan())
+    verify_embedded_chapters(second, ffmpeg)
+    verify_dry_stem(second, ffmpeg, project)
+    verify_listening_copy(second, ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
             'Text edit did not synthesize exactly the edited line.')
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
             'Selective PCM reuse failed.')
     replay = render()
+    verify_requested_timeline(replay, studio.plan())
+    verify_chapter_metadata(replay, studio.plan())
+    verify_embedded_chapters(replay, ffmpeg)
+    verify_dry_stem(replay, ffmpeg, project)
+    require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
+    verify_listening_copy(replay, ffmpeg, project)
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
     require(studio.draft.source_text == script and sha(reference) == reference_sha
@@ -353,6 +599,11 @@ def run(args):
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
+        'chapter_metadata_correspondence': 'PASS',
+        'embedded_mp3_chapters': 'PASS',
+        'dry_stem_correspondence': 'PASS',
+        'decoded_mp3_geometry_and_signal': 'PASS',
+        'decoded_mp3_waveform_correspondence': 'PASS',
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
