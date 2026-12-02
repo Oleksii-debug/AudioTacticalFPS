@@ -89,7 +89,8 @@ def profile_from_config(value):
         return None
     if value.get('adapter') == TEXT_ADAPTER:
         profile = LargeTextProfile(value.get('maximum_bytes'))
-        if value != profile.configuration():
+        if (value != profile.configuration()
+                or any(type(value[key]) is not int for key in ('fragment_chars', 'maximum_fragments'))):
             raise ValueError('Invalid large streamed-text extraction identity.')
         return profile
     if value.get('adapter') == PDF_ADAPTER:

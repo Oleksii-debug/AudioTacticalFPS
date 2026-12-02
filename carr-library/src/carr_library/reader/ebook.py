@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 
 from ..citations.anchors import Identity
+from ..extract.epub_ordered import MAX_TEXT
 from ..ingest.pipeline import canonical
 from ..research.topic_tree import TopicTree
 
@@ -60,14 +61,24 @@ def _topic(db, workspace, authorized_topic):
         TopicTree(db, workspace)._visible(authorized_topic)
 
 
-def _chapters(db, identity):
-    row = db.execute('SELECT r.config FROM revision r JOIN sealed s ON s.revision=r.id '
+def _metadata_text(value, limit):
+    return (isinstance(value, str) and len(value) <= limit and '\x00' not in value
+            and not any(0xd800 <= ord(char) <= 0xdfff for char in value))
+
+
+def _chapters(db, identity, *, cancelled=lambda: False):
+    _cancelled(cancelled)
+    row = db.execute("SELECT CASE WHEN typeof(r.config)='text' "
+        "AND instr(r.config,char(0))=0 AND length(CAST(r.config AS BLOB))<=? "
+        "THEN r.config END FROM revision r JOIN sealed s ON s.revision=r.id "
         'WHERE r.workspace=? AND r.edition=? AND r.id=? AND r.asset=?',
-        (identity.workspace, identity.edition_id, identity.revision, identity.asset_sha256)).fetchone()
+        (4 * 1024 * 1024, identity.workspace, identity.edition_id,
+         identity.revision, identity.asset_sha256)).fetchone()
+    _cancelled(cancelled)
     if row is None:
         raise ValueError('The EPUB source revision is unavailable.')
-    if len(row[0].encode('utf-8')) > 4 * 1024 * 1024:
-        raise ValueError('The EPUB section index is too large.')
+    if row[0] is None or len(row[0].encode('utf-8')) > 4 * 1024 * 1024:
+        raise ValueError('The EPUB section index is invalid or too large.')
     try:
         settings = json.loads(row[0])
     except (ValueError, TypeError):
@@ -86,11 +97,12 @@ def _chapters(db, identity):
             or not isinstance(values, list) or not 1 <= len(values) <= 1000
             or not isinstance(alternatives, list) or len(alternatives) != len(values)
             or not isinstance(warnings, list) or len(warnings) > 1000
-            or any(not isinstance(w, str) or len(w) > 1024 for w in warnings)):
+            or any(not _metadata_text(w, 1024) for w in warnings)):
         raise ValueError('The EPUB section index differs from its source revision.')
     # A metadata edit creates a new source-metadata revision while retaining the
     # extraction settings. Keep its original deterministic import as the text
     # and section-index reference instead of mistaking the new ID for corruption.
+    _cancelled(cancelled)
     if not db.execute('SELECT 1 FROM revision r JOIN sealed s ON s.revision=r.id '
             'WHERE r.id=? AND r.workspace=? AND r.edition=? AND r.asset=? AND r.config=?',
             (baseline, identity.workspace, identity.edition_id,
@@ -99,11 +111,11 @@ def _chapters(db, identity):
     chapters = []
     descriptions = []
     for index, value in enumerate(values, 1):
+        _cancelled(cancelled)
         if (not isinstance(value, dict) or type(value.get('spine_index')) is not int
                 or value['spine_index'] != index or type(value.get('linear')) is not bool
-                or not isinstance(value.get('href'), str) or not value['href']
-                or len(value['href']) > 4096 or not isinstance(value.get('title'), str)
-                or len(value['title']) > 4096):
+                or not _metadata_text(value.get('href'), 4096) or not value['href']
+                or not _metadata_text(value.get('title'), 4096)):
             raise ValueError('The EPUB chapter location is invalid.')
         chapters.append(EbookChapter(index, value['title'] or f'Section {index}',
                                      value['href'], value['linear']))
@@ -113,15 +125,18 @@ def _chapters(db, identity):
         chapter_descriptions = []
         previous = 0
         for entry in entries:
+            _cancelled(cancelled)
             if (not isinstance(entry, dict) or entry.get('kind') != 'image_alt'
                     or type(entry.get('image_index')) is not int or entry['image_index'] <= previous
-                    or not isinstance(entry.get('text'), str) or len(entry['text']) > 4096):
+                    or not _metadata_text(entry.get('text'), 4096)):
                 raise ValueError('The EPUB image description is invalid.')
             previous = entry['image_index']
             chapter_descriptions.append((previous, entry['text']))
         descriptions.append(tuple(chapter_descriptions))
+    _cancelled(cancelled)
     count = db.execute('SELECT count(*) FROM page WHERE revision=?',
                        (identity.revision,)).fetchone()[0]
+    _cancelled(cancelled)
     if count != len(chapters):
         raise ValueError('The EPUB section count differs from its source revision.')
     return tuple(chapters), tuple(warnings), tuple(descriptions), baseline
@@ -161,6 +176,14 @@ def list_ebooks(app, workspace, *, authorized_topic=None, cancelled=lambda: Fals
                               row[4] or '', row[5]) for row in rows)
 
 
+def _section_row(db, revision, position):
+    # Use the existing EPUB extraction ceiling. Do not fetch oversized or NUL
+    # containing SQLite text: length(TEXT) stops at an embedded NUL.
+    return db.execute("SELECT CASE WHEN typeof(raw)='text' AND instr(raw,char(0))=0 "
+                      "AND length(raw)<=? THEN raw END,digest,physical,printed,verified FROM page "
+                      "WHERE revision=? AND ordinal=?", (MAX_TEXT, revision, position)).fetchone()
+
+
 def read_ebook_section(app, workspace, edition_id, revision, position, *,
                       authorized_topic=None, cancelled=lambda: False):
     """Read one exact published EPUB section after checking scope and originals.
@@ -185,22 +208,26 @@ def read_ebook_section(app, workspace, edition_id, revision, position, *,
         if row is None:
             raise ValueError('The EPUB book is unavailable in this library.')
         identity = Identity(workspace, edition_id, row[0], revision)
+        _cancelled(cancelled)
         app._retained_source(db, workspace, identity, cancelled=cancelled)
-        result = _chapters(db, identity)
+        result = _chapters(db, identity, cancelled=cancelled)
         if result is None:
             raise ValueError('This source does not have a supported EPUB section index.')
         chapters, warnings, descriptions, baseline = result
         if position > len(chapters):
             raise ValueError('Choose an existing EPUB section.')
-        page = db.execute('SELECT raw,digest,physical,printed,verified FROM page '
-                          'WHERE revision=? AND ordinal=?', (revision, position)).fetchone()
-        if (page is None or page[2] is not None or page[3] is not None or page[4] != 0
+        _cancelled(cancelled)
+        page = _section_row(db, revision, position)
+        _cancelled(cancelled)
+        if (page is None or page[0] is None or page[2] is not None or page[3] is not None
+                or type(page[4]) is not int or page[4] != 0
                 or sha256(page[0].encode('utf-8')).hexdigest() != page[1]):
             raise ValueError('The EPUB section text or location changed.')
         if baseline != revision:
-            original = db.execute('SELECT raw,digest,physical,printed,verified FROM page '
-                                  'WHERE revision=? AND ordinal=?', (baseline, position)).fetchone()
-            if original is None or tuple(original) != tuple(page):
+            _cancelled(cancelled)
+            original = _section_row(db, baseline, position)
+            if (original is None or type(original[4]) is not int
+                    or tuple(original) != tuple(page)):
                 raise ValueError('The EPUB section differs from its original extraction.')
         _cancelled(cancelled)
         chapter = chapters[position - 1]

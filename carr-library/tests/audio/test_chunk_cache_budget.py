@@ -171,7 +171,7 @@ def test_failed_companion_publication_does_not_charge_or_leave_partial_payload(t
     assert cache.used == 0
 
 
-def test_failed_checkpoint_durability_still_accounts_retained_metadata(tmp_path, monkeypatch):
+def test_failed_checkpoint_durability_still_accounts_retained_payload(tmp_path, monkeypatch):
     staged = source(tmp_path / 'staging', companions=True)
     cache = ChunkCache(tmp_path / 'cache')
     write_json = jobs.atomic_json
@@ -183,16 +183,37 @@ def test_failed_checkpoint_durability_still_accounts_retained_metadata(tmp_path,
     monkeypatch.setattr(jobs, 'atomic_json', write_then_fail)
     with pytest.raises(OSError, match='durability failure'):
         cache.seal(key(), staged, companions=('.mid', '.music.json'))
-    assert [p.name for p in cache.root.iterdir()] == [key() + '.json']
-    assert cache.used == sizes(cache.root) > 0
+    # A published receipt may already describe a complete reusable payload.
+    # Reporting uncertain durability must preserve every component it names.
+    assert {p.name for p in cache.root.iterdir()} == {
+        key() + suffix for suffix in ('.wav', '.json', '.mid', '.music.json')}
+    retained = contents(cache.root)
+    identities = {p.name: (p.stat().st_ino, p.stat().st_mtime_ns)
+                  for p in cache.root.iterdir()}
+    retained_bytes = sizes(cache.root)
+    assert cache.used == retained_bytes > 0
     monkeypatch.setattr(jobs, 'atomic_json', write_json)
-    assert cache.get(key()) is None
+    restarted = ChunkCache(cache.root, disk_budget_bytes=retained_bytes)
+    accepted, metadata = restarted.get(key())
+    assert metadata['sha256'] == hashlib.sha256(staged.read_bytes()).hexdigest()
+    assert contents(cache.root) == retained
+    assert {p.name: (p.stat().st_ino, p.stat().st_mtime_ns)
+            for p in cache.root.iterdir()} == identities
+    assert restarted.used == retained_bytes
+    with pytest.raises(RuntimeError, match='disk budget'):
+        restarted.reserve(1)
+
+    # Only actual corruption requires quarantine; those bytes still consume
+    # the budget when the next valid replacement is published alongside them.
+    corrupt(accepted.with_suffix('.mid'))
+    assert restarted.get(key()) is None
     preserved = contents(cache.root / 'quarantine')
-    assert len(preserved) == 1
+    assert len(preserved) == 4
+    assert restarted.used == sizes(cache.root) == retained_bytes
     cache.seal(key(), staged, companions=('.mid', '.music.json'))
     assert cache.get(key()) is not None
     assert contents(cache.root / 'quarantine') == preserved
-    assert cache.used == sizes(cache.root)
+    assert cache.used == sizes(cache.root) == 2 * retained_bytes
 
 
 @pytest.mark.parametrize('provenance', [{'fixture': 'x' * 65536}, {'invalid': float('nan')}])

@@ -1,5 +1,6 @@
 """Unicode Braille export with the installed Windows Liblouis runtime."""
 import ctypes
+from contextlib import contextmanager
 from io import StringIO
 import os
 from pathlib import Path
@@ -83,47 +84,88 @@ class _Liblouis:
         return output
 
 
+def _check_cancelled(cancelled):
+    if not callable(cancelled):
+        raise ValueError('A Braille cancellation callback is required.')
+    if cancelled():
+        raise InterruptedError('Braille export cancelled.')
+
+
+def _check_table(table):
+    if type(table) is not str or table not in dict(TABLES):
+        raise ValueError('Choose an available Braille translation table.')
+
+
+@contextmanager
+def _translator_lock(cancelled):
+    # Do not keep a cancelled job waiting indefinitely behind a native call.
+    _check_cancelled(cancelled)
+    while not _TRANSLATOR.acquire(timeout=0.05):
+        _check_cancelled(cancelled)
+    try:
+        _check_cancelled(cancelled)
+        yield
+    finally:
+        _TRANSLATOR.release()
+
+
 def translate_text(text, table, *, cancelled=lambda: False):
     """Translate logical lines to Braille cells using one explicitly selected table."""
-    if table not in dict(TABLES):
-        raise ValueError('Choose an available Braille translation table.')
-    if (type(text) is not str or not text or '\x00' in text or len(text.encode('utf-8')) > MAX_INPUT_BYTES):
+    _check_cancelled(cancelled)
+    _check_table(table)
+    if (type(text) is not str or not 0 < len(text) <= MAX_INPUT_BYTES or '\x00' in text):
         raise ValueError('Choose nonempty UTF-8 text of at most 8 MiB for Braille export.')
+    try:
+        size = len(text.encode('utf-8'))
+    except UnicodeError as exc:
+        raise ValueError('Braille export requires valid Unicode text.') from exc
+    if size > MAX_INPUT_BYTES:
+        raise ValueError('Choose nonempty UTF-8 text of at most 8 MiB for Braille export.')
+    _check_cancelled(cancelled)
     binary, table_root = _installed_runtime()
+    _check_cancelled(cancelled)
     selected_table = table_root / table
     regular_file(selected_table)
-    with _TRANSLATOR:
-        if cancelled():
-            raise InterruptedError('Braille export cancelled.')
+    with _translator_lock(cancelled):
         translator = _Liblouis(binary, selected_table)
         try:
             with StringIO(text, newline=None) as original, StringIO() as output:
                 for number, line in enumerate(original, 1):
-                    if cancelled():
-                        raise InterruptedError('Braille export cancelled.')
-                    output.write(translator.line(line.removesuffix('\n'), number))
+                    _check_cancelled(cancelled)
+                    translated = translator.line(line.removesuffix('\n'), number)
+                    _check_cancelled(cancelled)
+                    output.write(translated)
                     if line.endswith('\n'):
                         output.write('\n')
                     if output.tell() > MAX_OUTPUT_CHARACTERS:
                         raise ValueError('Braille export exceeded its output size limit.')
-                return output.getvalue()
+                result = output.getvalue()
         finally:
             translator.library.lou_free()
+        _check_cancelled(cancelled)
+        return result
 
 
 def export_reading_file(source, destination, *, table, private_root, approval=None, cancelled=lambda: False):
     """Read the exact selected text and publish an independent UTF-8 Braille file."""
+    _check_cancelled(cancelled)
+    _check_table(table)
     source = Path(source).absolute()
     protect_original_path(str(source), destination)
     new_only = approval is None
     if new_only:
         approval = capture_export_destination(destination, private_root=private_root, cancelled=cancelled)
-    if cancelled():
-        raise InterruptedError('Braille export cancelled.')
+    _check_cancelled(cancelled)
     with verified_reader(source) as stream:
         raw = stream.read(MAX_INPUT_BYTES + 1)
+    _check_cancelled(cancelled)
     if len(raw) > MAX_INPUT_BYTES:
         raise ValueError('Choose a UTF-8 text file of at most 8 MiB.')
-    braille = translate_text(raw.decode('utf-8-sig'), table, cancelled=cancelled)
+    try:
+        text = raw.decode('utf-8-sig')
+    except UnicodeError as exc:
+        raise ValueError('Braille export requires a valid UTF-8 text file.') from exc
+    braille = translate_text(text, table, cancelled=cancelled)
+    _check_cancelled(cancelled)
     return write_export(destination, braille, private_root=private_root, approval=approval,
                         require_absent=new_only, cancelled=cancelled)

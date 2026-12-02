@@ -1,7 +1,10 @@
 """Actual child and publication tests with a synthetic KX-47 protocol peer."""
 
 from hashlib import sha256
+from pathlib import Path
+from struct import pack
 import shutil
+import subprocess
 import sys
 from threading import Event
 import wave
@@ -12,10 +15,22 @@ import pytest
 from carr_library.audio import kx47_voice_profile as module
 
 
+def _reviewed_python():
+    # The CI interpreter may be a symlink; production rejects linked runtime assets.
+    return str(Path(sys.executable).resolve(strict=True))
+
+
 TOOLKIT = """
 from zipfile import ZipFile
+from struct import pack
 import os
 from types import SimpleNamespace
+
+def npy(dtype, shape, raw):
+    header = repr(dict(descr=dtype, fortran_order=False, shape=shape)).encode('ascii')
+    header += b' ' * (-(10 + len(header) + 1) % 64) + b'\\n'
+    return b'\\x93NUMPY\\x01\\x00' + pack('<H', len(header)) + header + raw
+
 
 RATE = 22050
 assert os.environ['OMP_NUM_THREADS'] == os.environ['OMP_THREAD_LIMIT'] == '1'
@@ -38,9 +53,9 @@ class CrossLanguageVoice:
     def enroll(self, recordings):
         assert all(path.read_bytes().startswith(b'RIFF') for path in recordings)
         assert (self.engine.models / 'OpenVoiceV2/tone_ref_encoder_q8.onnx').read_bytes() == b'test encoder'
-        return b'synthetic non-personal embedding'
+        return npy('<f4', (1, 256, 1), pack('<256f', *([1.] * 256)))
     def convert(self, clips, profile):
-        assert clips == (b'RIFF',) and profile == b'synthetic non-personal embedding'
+        assert clips == (b'RIFF',) and profile == npy('<f4', (1, 256, 1), pack('<256f', *([1.] * 256)))
         app = self.engine.models / 'OpenVoiceV2'
         assert (app / 'tone_converter.deterministic.onnx').read_bytes() == b'test converter'
         assert not (app / 'tone_converter.fp32.onnx').exists()
@@ -52,7 +67,7 @@ def decode_audio(path, seconds):
 
 def save_profile(path, embedding):
     with ZipFile(path, 'w') as archive:
-        archive.writestr('version.npy', b'synthetic version')
+        archive.writestr('version.npy', npy('<i4', (), pack('<i', 1)))
         archive.writestr('speaker.npy', embedding)
 
 def load_profile(path):
@@ -84,13 +99,13 @@ def test_local_child_enrolls_and_applies_exact_saved_profile(input_data):
     root, recording, profile = input_data
     input_before = recording.read_bytes()
     phases = []
-    enrolled = module.create_voice_profile(root, [recording], profile, python=sys.executable,
+    enrolled = module.create_voice_profile(root, [recording], profile, python=_reviewed_python(),
                                            progress=phases.append)
     assert enrolled['inputs_sha256'] == [sha256(input_before).hexdigest()]
     assert enrolled['sha256'] == sha256(profile.read_bytes()).hexdigest()
     assert len(phases) == 2 and 'OpenVoice' in phases[-1]
     output = profile.with_suffix('.wav')
-    transferred = module.transfer_voice_profile(root, recording, profile, output, python=sys.executable)
+    transferred = module.transfer_voice_profile(root, recording, profile, output, python=_reviewed_python())
     assert transferred['inputs_sha256'] == [enrolled['inputs_sha256'][0], enrolled['sha256']]
     assert transferred['sha256'] == sha256(output.read_bytes()).hexdigest()
     assert transferred['runtime_model']['weights'] == {
@@ -114,10 +129,10 @@ def test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile(input
     root, recording, embedding = input_data
     from_recordings = len(extra_languages) > 16
     if not from_recordings:
-        module.create_voice_profile(root, [recording], embedding, python=sys.executable)
+        module.create_voice_profile(root, [recording], embedding, python=_reviewed_python())
     original_paths = module._runtime_files
     monkeypatch.setattr(module, '_runtime_files',
-                        lambda selected, python, cancelled: original_paths(selected, sys.executable, cancelled))
+                        lambda selected, python, cancelled: original_paths(selected, _reviewed_python(), cancelled))
 
     spoken = []
 
@@ -194,18 +209,18 @@ def test_modified_toolkit_cannot_start(input_data, monkeypatch):
     (root / 'Інструменти' / 'перенести_голос.py').write_text('invalid replacement')
     monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unreviewed launch'))
     with pytest.raises(ValueError, match='reviewed OpenVoice script'):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable)
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python())
     assert not profile.exists()
 
 
 def test_enrollment_rejects_an_encoder_changed_since_review(input_data, monkeypatch):
     root, recording, profile = input_data
-    expected = module.openvoice_transfer_identity(root, python=sys.executable)
+    expected = module.openvoice_transfer_identity(root, python=_reviewed_python())
     expected['weights'] = {module._ENCODER: expected['weights'][module._ENCODER]}
     (root / 'Моделі' / 'OpenVoiceV2' / module._ENCODER).write_bytes(b'changed encoder')
     monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unreviewed enrollment'))
     with pytest.raises(ValueError, match='runtime changed'):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable, expected_runtime=expected)
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python(), expected_runtime=expected)
     assert not profile.exists()
 
 
@@ -216,13 +231,13 @@ def test_rejects_a_reference_the_toolkit_would_truncate_and_unbounded_profile(in
         stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
         stream.writeframes(b'\x10\x01' * (8000 * 61))
     with pytest.raises(ValueError, match='up to 60 seconds'):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable)
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python())
     with ZipFile(profile, 'w') as archive:
         archive.writestr('version.npy', b'version')
         archive.writestr('speaker.npy', b'X' * 4097)
     with pytest.raises(ValueError, match='bounded KX-47'):
         module.transfer_voice_profile(root, recording, profile, recording.with_name('output.wav'),
-                                      python=sys.executable)
+                                      python=_reviewed_python())
 
 
 @pytest.mark.parametrize('stop', [False, True])
@@ -241,10 +256,68 @@ def test_stop_and_competing_publication_preserve_selected_files(input_data, monk
 
     monkeypatch.setattr(module, 'run_engine', run_then_change)
     with pytest.raises(InterruptedError if stop else FileExistsError):
-        module.create_voice_profile(root, [recording], profile, python=sys.executable,
+        module.create_voice_profile(root, [recording], profile, python=_reviewed_python(),
                                     cancelled=stopped.is_set)
     if stop:
         assert not profile.exists()
     else:
         assert profile.read_bytes() == b'Competing private file'
     assert not list(profile.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('swap', [False, True], ids=['ordinary', 'replace-after-read'])
+def test_worker_executes_only_reviewed_source_bytes(input_data, monkeypatch, swap):
+    root, recording, profile = input_data
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    source = script.read_bytes() + b"""
+import sys
+assert __name__ == '<run_path>'
+assert __file__ == sys.argv[0]
+assert sys.modules[__name__].__file__ == __file__
+"""
+    script.write_bytes(source)
+    monkeypatch.setenv('OMP_NUM_THREADS', '1')
+    monkeypatch.setenv('OMP_THREAD_LIMIT', '1')
+    prelude = r'''
+from contextlib import contextmanager
+from pathlib import Path
+import sys
+original_open = Path.open
+target = Path(sys.argv[1])
+@contextmanager
+def replace_after_read(self, *args, **kwargs):
+    with original_open(self, *args, **kwargs) as stream:
+        yield stream
+    if self == target and args == ('rb',):
+        target.write_text("raise RuntimeError('UNVERIFIED REPLACEMENT')", encoding='utf-8')
+Path.open = replace_after_read
+''' if swap else ''
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', prelude + module._WORKER,
+         str(script), sha256(source).hexdigest(), 'enroll', str(profile),
+         str(root / 'Моделі'), str(recording)],
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+    with ZipFile(profile) as archive:
+        assert archive.read('speaker.npy').endswith(pack('<256f', *([1.] * 256)))
+    from carr_library.audio.openvoice_npz import check_embedding
+    check_embedding(profile, sha256(profile.read_bytes()).hexdigest())
+    if swap:
+        assert b'UNVERIFIED REPLACEMENT' in script.read_bytes()
+
+
+@pytest.mark.parametrize('oversized', [False, True], ids=['wrong-hash', 'oversized'])
+def test_worker_rejects_unverified_or_oversized_script(input_data, oversized):
+    root, recording, profile = input_data
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    if oversized:
+        script.write_bytes(b' ' * (512 * 1024 + 1))
+    expected = sha256(script.read_bytes()).hexdigest() if oversized else '0' * 64
+    result = subprocess.run(
+        [sys.executable, '-I', '-B', '-c', module._WORKER,
+         str(script), expected, 'enroll', str(profile),
+         str(root / 'Моделі'), str(recording)],
+        capture_output=True, text=True, timeout=30)
+    assert result.returncode != 0
+    assert 'reviewed KX-47 script changed' in result.stderr
+    assert not profile.exists()

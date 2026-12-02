@@ -449,3 +449,75 @@ def test_direct_seek_respects_active_endpoint(tmp_path):
         assert devices[0].resets == 1
     finally:
         player.close()
+
+
+@pytest.mark.parametrize("value", [10**400, -(10**400)], ids=["huge-positive", "huge-negative"])
+def test_playback_time_outside_float_domain_is_a_readable_validation_error(value):
+    with pytest.raises(ValueError):
+        PCMPlayer._frame(value, 8000, 8000)
+
+
+def test_reversed_subframe_interval_does_not_interrupt_native_worker(tmp_path):
+    path = source(tmp_path / "subframe.wav")
+    player, devices = player_fixture()
+    try:
+        player.play(path)
+        wait(player, lambda status: status.state == "playing")
+        with pytest.raises(ValueError, match="end must not precede"):
+            player.play(path, start_seconds=.50002, end_seconds=.50001)
+        assert len(devices) == 1 and not devices[0].closed
+        assert player.status().state == "playing"
+    finally:
+        player.close()
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_wrapper_rejects_reversed_subframe_before_backend(tmp_path, monkeypatch, native):
+    from types import SimpleNamespace
+    from carr_library.audio.player import WavePlayer
+    player = WavePlayer()
+    def forbidden(*args, **kwargs):
+        pytest.fail("Invalid interval reached a playback backend")
+    player.native = SimpleNamespace(play=forbidden) if native else None
+    monkeypatch.setattr(player, "_halt", forbidden)
+    monkeypatch.setattr("carr_library.audio.player.shutil.which", lambda _: "synthetic-ffplay")
+    with pytest.raises(ValueError, match="end must not precede"):
+        player._start(source(tmp_path / "wrapper.wav"), start_seconds=.50002, end_seconds=.50001)
+
+
+@pytest.mark.parametrize("fail_cleanup", [False, True])
+@pytest.mark.parametrize("start,end", [(0, 0), (.2, .35)])
+def test_completion_is_published_once_after_device_release(tmp_path, monkeypatch, fail_cleanup, start, end):
+    entered, release = threading.Event(), threading.Event()
+    observed = []
+    original_close = SyntheticDevice.close
+    def close(device):
+        entered.set()
+        assert release.wait(3), "test did not release synthetic cleanup"
+        original_close(device)
+        if fail_cleanup:
+            raise PlaybackError("synthetic retained driver")
+    monkeypatch.setattr(SyntheticDevice, "close", close)
+    player, devices = player_fixture(buffer_ms=100, on_status=observed.append)
+    player.play(source(tmp_path / "completion.wav"), start_seconds=start, end_seconds=end)
+    try:
+        if start != end:
+            wait(player, lambda status: status.state == "playing")
+            devices[0].advance()
+        assert entered.wait(2)
+        assert player.status().state != "completed"
+        assert not any(status.state == "completed" for status in observed)
+    finally:
+        release.set()
+        player._thread.join(3)
+    assert not player._thread.is_alive()
+    completions = [status for status in observed if status.state == "completed"]
+    if fail_cleanup:
+        assert not completions
+        assert player.status().state == "error"
+        with pytest.raises(PlaybackError, match="synthetic retained driver"):
+            player.close()
+    else:
+        assert len(completions) == 1
+        assert completions[0].position_frames == round(end * 8000)
+        player.close()

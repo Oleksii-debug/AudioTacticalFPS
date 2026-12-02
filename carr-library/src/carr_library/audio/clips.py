@@ -18,6 +18,7 @@ from .jobs import (ChunkCache, check_cancelled, checked_directory, file_identity
                    project_lock, publish_new, regular_file, sha256_file, verified_reader, _sync_directory)
 from .models import Clip, digest, number, MAX_CLIP_SECONDS
 from .production import PIPELINE_VERSION, parse_script
+from .studio_document import validate_output_settings
 
 
 MAX_SOURCE_BYTES = 8 * 1024 ** 3
@@ -43,9 +44,15 @@ class ClipClipboard:
             raise ValueError('Choose a clip copied in this project session.')
 
 
-def script_fingerprint(script, *, title, voice, language, input_kind, project_dir):
-    return digest({'script': script, 'title': title, 'voice': voice,
-                   'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())})
+def script_fingerprint(script, *, title, voice, language, input_kind, project_dir,
+                       scope=None, output_settings=None):
+    value = {'script': script, 'title': title, 'voice': voice,
+             'language': language, 'input_kind': input_kind, 'project_dir': str(Path(project_dir).absolute())}
+    if scope is not None:
+        value['scope'] = scope
+    if output_settings:
+        value['output_settings'] = output_settings
+    return digest(value)
 
 
 def clip_directive(clip):
@@ -68,14 +75,21 @@ def retain_pcm_asset(source, project_dir, *, cancelled=lambda: False, expected_s
                                  expected_sha256=expected_sha256, disk_budget_bytes=disk_budget_bytes)
 
 
-def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_budget_bytes):
+def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_budget_bytes, validate_pcm=None):
+    check_cancelled(cancelled)
     path = Path(source).absolute()
     info = regular_file(path)
     if not 0 < info.st_size <= MAX_SOURCE_BYTES:
         raise ValueError('Choose a local PCM WAV/RF64 file of at most eight GiB.')
     stamp = file_identity(info)
-    pcm = audio.wav_info(path)
-    content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
+    # Validate selection and bytes within one admitted source identity. The
+    # native Windows reader also prevents writes/deletion across these checks.
+    with verified_reader(path, expected_identity=stamp):
+        pcm = audio.wav_info(path)
+        if validate_pcm is not None:
+            validate_pcm(pcm)
+        check_cancelled(cancelled)
+        content = sha256_file(path, cancelled=cancelled, expected_identity=stamp)
     if expected_sha256 is not None and content != expected_sha256:
         raise ValueError('The selected saved recording no longer has its verified content.')
     assets = checked_directory(root / 'assets', create=True)
@@ -99,23 +113,35 @@ def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_bud
     return target.name, pcm
 
 
+def _line_ending(line):
+    if line.endswith('\r\n'):
+        return '\r\n'
+    if line and line[-1] in '\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029':
+        return line[-1]
+    return ''
+
+
 class ClipEditor:
     def __init__(self, script, project_dir, *, title='Audio project', voice='sapi5:default',
-                 language='en', input_kind='script'):
+                 language='en', input_kind='script', scope=None, output_settings=None):
         if input_kind != 'script':
             raise ValueError('Choose Structured production script explicitly before editing clips.')
         self.root = checked_directory(project_dir)
         self.original = script
         self.title, self.voice, self.language, self.input_kind = title, voice, language, input_kind
+        self.output_settings = validate_output_settings({} if output_settings is None else output_settings)
         self.fingerprint = script_fingerprint(script, title=title, voice=voice,
-                                             language=language, input_kind=input_kind, project_dir=self.root)
+            language=language, input_kind=input_kind, project_dir=self.root,
+            scope=scope, output_settings=self.output_settings)
         # A deliberately blank structured project can begin as a clip chapter.
         self.script = script if script.strip() else '[duration 1]\n'
         self.ranges = []
         self.plan = parse_script(self.script, title=title, voice=voice, language=language,
                                  _ranges=self.ranges)
+        if self.output_settings:
+            self.plan = replace(self.plan, **self.output_settings)
         self.lines = self.script.splitlines(keepends=True)
-        self.newline = '\r\n' if '\r\n' in self.script else '\n'
+        self.newline = next((_line_ending(line) for line in self.lines if _line_ending(line)), '\n')
 
     def _scene(self, identity):
         for index, scene in enumerate(self.plan.scenes):
@@ -153,13 +179,16 @@ class ClipEditor:
         for start, end, replacement in sorted(edits, reverse=True):
             lines[start:end] = replacement
         result = ''.join(lines)
-        parse_script(result, title=self.title, voice=self.voice, language=self.language)
+        plan = parse_script(result, title=self.title, voice=self.voice, language=self.language)
+        if self.output_settings:
+            replace(plan, **self.output_settings)
         return result
 
     def _append(self, scene_index, directive):
         end = self.ranges[scene_index][1]
-        text = directive + self.newline
-        if end > 0 and not self.lines[end - 1].endswith(('\n', '\r')):
+        ending = _line_ending(self.lines[end - 1]) if end > 0 else ''
+        text = directive + (ending or self.newline)
+        if end > 0 and not ending:
             text = self.newline + text
         return end, end, [text]
 
@@ -173,9 +202,10 @@ class ClipEditor:
         check_cancelled(cancelled)
         return path, stamp, info
 
-    def _retain(self, source, *, cancelled, expected_sha256=None):
+    def _retain(self, source, *, cancelled, expected_sha256=None, validate_pcm=None):
         return _retain_pcm_asset(source, self.root, cancelled=cancelled,
-            expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes)
+            expected_sha256=expected_sha256, disk_budget_bytes=self.plan.disk_budget_bytes,
+            validate_pcm=validate_pcm)
 
     def _copy(self, clip, *, cancelled):
         path, stamp, _ = self._retained(clip, cancelled=cancelled)
@@ -304,12 +334,11 @@ class ClipEditor:
                 index, scene = self._scene(request['scene_id'])
                 if len(scene.clips) >= 32:
                     raise ValueError('A chapter supports at most thirty-two clips.')
-                # Validate controls before retaining any bytes.
+                # Validate controls and source interval before retaining any bytes.
                 candidate = Clip(uuid4().hex, 'pending.wav', **values)
-                clip_window(candidate, audio.wav_info(Path(request['source']).absolute()), self.plan.sample_rate)
-                name, info = self._retain(request['source'], cancelled=cancelled)
+                name, _ = self._retain(request['source'], cancelled=cancelled,
+                    validate_pcm=lambda info: clip_window(candidate, info, self.plan.sample_rate))
                 candidate = replace(candidate, asset=name)
-                clip_window(candidate, info, self.plan.sample_rate)
                 updated = self._replace([self._append(index, clip_directive(candidate))])
                 selected = candidate.id
             elif action == 'copy':
@@ -331,9 +360,9 @@ class ClipEditor:
                     raise ValueError('A chapter supports at most thirty-two clips.')
                 first, second = self._split(original, request.get('split_at'), cancelled=cancelled)
                 line = self._clip_line(original.id)
-                ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                ending = _line_ending(self.lines[line])
                 updated = self._replace([(line, line + 1,
-                    [clip_directive(first) + self.newline, clip_directive(second) + ending])])
+                    [clip_directive(first) + (ending or self.newline), clip_directive(second) + ending])])
                 selected = second.id
             elif action == 'join':
                 index, _, original = self._clip(request['clip_id'])
@@ -342,7 +371,7 @@ class ClipEditor:
                     raise ValueError('Choose both clips from the same chapter.')
                 first, second, combined = self._joined(original, other, cancelled=cancelled)
                 first_line, second_line = self._clip_line(first.id), self._clip_line(second.id)
-                ending = '\r\n' if self.lines[first_line].endswith('\r\n') else ('\n' if self.lines[first_line].endswith('\n') else '')
+                ending = _line_ending(self.lines[first_line])
                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
                                          (second_line, second_line + 1, [])])
                 selected = combined.id
@@ -359,14 +388,14 @@ class ClipEditor:
                     edits = []
                     for saved, changed in ((first, left), (second, right)):
                         line = self._clip_line(saved.id)
-                        ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                        ending = _line_ending(self.lines[line])
                         edits.append((line, line + 1, [clip_directive(changed) + ending]))
                     if scene.minimum_duration < extent:
                         start, end = self.ranges[index]
                         line = next((row for row in range(start, end)
                                      if self.lines[row].strip().startswith('[duration ')), None)
                         directive = '[duration ' + str(extent) + ']'
-                        edits.append((line, line + 1, [directive + self.newline])
+                        edits.append((line, line + 1, [directive + _line_ending(self.lines[line])])
                                      if line is not None else self._append(index, directive))
                     updated = self._replace(edits)
                     check_cancelled(cancelled)
@@ -377,7 +406,7 @@ class ClipEditor:
                 if action == 'edit':
                     candidate = replace(original, **values)
                     self._retained(candidate, cancelled=cancelled)
-                    ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                    ending = _line_ending(self.lines[line])
                     updated = self._replace([(line, line + 1, [clip_directive(candidate) + ending])])
                     selected = candidate.id
                 else:
@@ -385,7 +414,7 @@ class ClipEditor:
                         copied = self._copy(original, cancelled=cancelled)
                     replacement = []
                     if len(scene.clips) == 1 and not scene.events and not scene.minimum_duration:
-                        replacement = ['[duration 1]' + self.newline]
+                        replacement = ['[duration 1]' + _line_ending(self.lines[line])]
                     edits = [(line, line + 1, replacement)]
                     if action == 'move':
                         destination, target = self._scene(request['scene_id'])
@@ -405,7 +434,7 @@ class ClipEditor:
                 line = next((row for row in range(start, end)
                              if self.lines[row].strip().startswith('[duration ')), None)
                 directive = '[duration ' + str(seconds) + ']'
-                edit = (line, line + 1, [directive + self.newline]) if line is not None else self._append(index, directive)
+                edit = (line, line + 1, [directive + _line_ending(self.lines[line])]) if line is not None else self._append(index, directive)
                 updated, selected = self._replace([edit]), None
             else:
                 raise ValueError('Choose add, edit, remove, move, copy, cut, paste, split, join, crossfade or chapter duration.')
@@ -430,8 +459,7 @@ class ClipEditor:
         combined = value['clip']
         removed = second if combined.id == first.id else first
         first_line, second_line = self._clip_line(combined.id), self._clip_line(removed.id)
-        ending = ('\r\n' if self.lines[first_line].endswith('\r\n')
-                  else '\n' if self.lines[first_line].endswith('\n') else '')
+        ending = _line_ending(self.lines[first_line])
         updated = self._replace([
             (first_line, first_line + 1, [clip_directive(combined) + ending]),
             (second_line, second_line + 1, [])])

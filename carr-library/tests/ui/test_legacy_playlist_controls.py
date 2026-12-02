@@ -46,7 +46,7 @@ def test_review_confirmation_only_admits_worker_after_exact_native_choice(tmp_pa
     monkeypatch.setattr(module, 'review_dialog', lambda *args: modal)
     result = QueueImportResult('2' * 32, Path('/new/project.json'), 'a' * 64, 2)
     calls = []
-    review = SimpleNamespace(description=lambda: 'Preserved recording review.')
+    review = SimpleNamespace(description=lambda **kwargs: 'Preserved recording review.')
     monkeypatch.setattr(module.service, 'import_reviewed',
                         lambda chosen, cancelled: calls.append(chosen) or result)
     token = action._token()
@@ -67,7 +67,7 @@ def test_cancel_or_changed_library_during_modal_never_imports(tmp_path, monkeypa
         modal = Modal(ui, answer=1 if mutate else 2,
                       mutate=(lambda: setattr(ui.parent, 'library', object())) if mutate else None)
         monkeypatch.setattr(module, 'review_dialog', lambda *args: modal)
-        action._confirm(action._token(), SimpleNamespace(description=lambda: 'Review'))
+        action._confirm(action._token(), SimpleNamespace(description=lambda **kwargs: 'Review'))
         assert modal.destroyed and not ui.jobs
 
 
@@ -134,7 +134,7 @@ def test_real_worker_result_retains_identity_when_stale_native_callback_is_suppr
         ui.parent.library = object()
         return result
     monkeypatch.setattr(module.service, 'import_reviewed', committed)
-    action._confirm(action._token(), SimpleNamespace(description=lambda: 'Review'))
+    action._confirm(action._token(), SimpleNamespace(description=lambda **kwargs: 'Review'))
     _, work, _suppressed_done, _ = ui.jobs.pop()
     assert work() is result
     assert action.last_result is result and not ui.opened and not ui.messages
