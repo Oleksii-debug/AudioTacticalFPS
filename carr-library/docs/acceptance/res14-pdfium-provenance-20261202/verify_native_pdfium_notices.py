@@ -90,13 +90,19 @@ def compare_native_binary(archive_raw, wheel_raw, archive_sha=ARCHIVE_SHA256, wh
                 raise ValueError("incomplete native PDFium DLL")
             native = {"path": path, "bytes": len(raw), "sha256": digest(raw)}
     with ZipFile(BytesIO(wheel_raw)) as wheel:
-        members = [member for member in wheel.infolist()
-                   if member.filename == "pypdfium2_raw/pdfium.dll"]
-        if len(members) != 1:
+        entries = wheel.infolist()
+        if len(entries) > MAX_MEMBERS:
+            raise ValueError("too many wheel members")
+        dll_path = "pypdfium2_raw/pdfium.dll"
+        members = [member for member in entries
+                   if _windows_member_key(member.filename) == dll_path]
+        if (len(members) != 1 or members[0].filename != dll_path
+                or members[0].orig_filename != dll_path):
             raise ValueError("missing or duplicate wheel PDFium DLL")
         member = members[0]
         kind = stat.S_IFMT(member.external_attr >> 16)
-        if member.is_dir() or kind not in (0, stat.S_IFREG) or not 0 < member.file_size <= MAX_DLL:
+        if (member.is_dir() or member.external_attr & 0x10
+                or kind not in (0, stat.S_IFREG) or not 0 < member.file_size <= MAX_DLL):
             raise ValueError("invalid wheel PDFium DLL")
         with wheel.open(member) as stream:
             raw = stream.read(MAX_DLL + 1)
@@ -136,11 +142,19 @@ def compare_wheel_notices(wheel_raw, expected, wheel_sha=WHEEL_SHA256):
     keys = {_windows_member_key(path): path for path in expected}
     if len(keys) != len(expected):
         raise ValueError("ambiguous expected wheel notice inventory")
+    notice_roots = {key.split("/licenses/", 1)[0] + "/licenses/"
+                    for key in keys if ".dist-info/licenses/" in key}
     found = {}
     with ZipFile(BytesIO(wheel_raw)) as wheel:
-        for member in wheel.infolist():
-            path = keys.get(_windows_member_key(member.filename))
+        entries = wheel.infolist()
+        if len(entries) > MAX_MEMBERS:
+            raise ValueError("too many wheel members")
+        for member in entries:
+            key = _windows_member_key(member.filename)
+            path = keys.get(key)
             if path is None:
+                if any(key.startswith(root) for root in notice_roots) and not member.is_dir():
+                    raise ValueError("unexpected wheel notice: " + member.filename)
                 continue
             kind = stat.S_IFMT(member.external_attr >> 16)
             if (path in found or member.filename != path or member.orig_filename != path
