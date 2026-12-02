@@ -132,6 +132,10 @@ jobs:
         if: always()
         run: |
           python -m pytest -q -rs tests/test_res07_legacy_timestamp_range.py tests/test_res07_legacy_schema_types.py tests/test_res07_preparer_admission.py tests/test_res07_preparer_publication.py tests/test_res07_cli_workflow.py
+      - name: Verify smoke fixture and prepared definition authority (no inference)
+        if: always()
+        run: |
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_input_binding.py
       - name: Exercise actual backup and assistant recovery
         if: always()
         run: |
