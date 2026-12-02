@@ -36,26 +36,46 @@ def _choose_music_direction(parent, dialogs):
 
 
 def show_generation(studio):
-    if studio.busy or studio.closed:
+    if studio.busy or studio.closed or getattr(studio, '_generation_intent', None) is not None:
         return
-    wx, parent, dialogs = studio.wx, studio.dialog, NativeDialogs()
+    wx, parent, controller = studio.wx, studio.dialog, studio.controller
+    configured_ffmpeg = controller.ffmpeg
+    job_token = getattr(studio, '_job_token', None)
+    intent = studio._generation_intent = object()
+
+    def alive():
+        if studio.closed or studio.dialog is not parent or studio.controller is not controller:
+            return False
+        try:
+            deleting = getattr(parent, 'IsBeingDeleted', None)
+            return bool(parent) and not (callable(deleting) and deleting())
+        except (RuntimeError, ReferenceError):
+            return False
+
+    def current():
+        return (alive() and not studio.busy and studio._generation_intent is intent
+                and getattr(studio, '_job_token', None) is job_token
+                and controller.ffmpeg == configured_ffmpeg)
 
     def choose_file(title, wildcard, style, default=''):
         picker = wx.FileDialog(parent, title, wildcard=wildcard, style=style, defaultFile=default)
         try:
-            return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
+            return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK and current() else None
         finally:
             picker.Destroy()
 
     try:
+        if not current():
+            return
+        dialogs = NativeDialogs()
         mode = dialogs.choose(parent, 'Generate local audio', 'Choose what to generate.',
                               ('Music', 'Procedural sound cue', 'Music with composition directions'))
-        if mode is None:
+        if not current() or mode is None:
             return
         sound = mode == 1
         if sound:
             selection = dialogs.choose(parent, 'Procedural sound cue', 'Choose a cue.', SOUND_CUES)
-            if selection is None:
+            if not current() or selection is None:
                 return
             title, name = 'Sound cue settings', SOUND_CUES[selection]
             fields = (('duration', 'Duration in seconds', '1', False),
@@ -64,11 +84,11 @@ def show_generation(studio):
         else:
             selection = dialogs.choose(parent, 'Local music engine', 'Choose an installed local engine.',
                 ('Procedural score and MIDI', 'FluidSynth and SoundFont', 'MusicGen', 'ACE-Step 1.5'))
-            if selection is None:
+            if not current() or selection is None:
                 return
             engine = ENGINES[selection]
             selected_mood = dialogs.choose(parent, 'Music mood', 'Choose a mood.', MOODS)
-            if selected_mood is None:
+            if not current() or selected_mood is None:
                 return
             title, name = 'Local music settings', 'music'
             fields = (('duration', 'Duration in seconds', '15', False),
@@ -81,10 +101,10 @@ def show_generation(studio):
             if engine != 'procedural':
                 manifest_path = choose_file('Choose an already reviewed local music asset manifest',
                     'JSON (*.json)|*.json', wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-                if manifest_path is None:
+                if not current() or manifest_path is None:
                     return
         values = dialogs.fields(parent, title, fields)
-        if values is None:
+        if not current() or values is None:
             return
         duration, seed = float(values['duration']), int(values['seed'])
         settings = {'cue': name, 'duration': duration, 'seed': seed} if sound else {
@@ -93,21 +113,24 @@ def show_generation(studio):
         }
         if mode == 2:
             direction = _choose_music_direction(parent, dialogs)
-            if direction is None:
+            if not current() or direction is None:
                 return
             settings['direction'] = direction
         target = choose_file('Save generated audio to a new WAV', 'PCM WAV (*.wav)|*.wav', wx.FD_SAVE, name + '.wav')
-        if target is None:
+        if not current() or target is None:
             return
-        binary = resolve_ffmpeg(studio.controller.ffmpeg)
+        binary = resolve_ffmpeg(configured_ffmpeg)
+        if not current():
+            return
         if not binary:
             raise ValueError('Choose an installed FFmpeg executable in Audio Studio Production.')
 
+        stopped = studio.cancelled.is_set
+
         def work():
-            stopped = studio.cancelled.is_set
             manifest = LocalModelManifest.load(manifest_path, engine=engine) if manifest_path else None
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
-            broker = studio.controller._resource_broker(cancelled=stopped)
+            broker = controller._resource_broker(cancelled=stopped)
             request = generation_request(duration, target.parent, broker.limits, music_device=device)
             with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
                 if sound:
@@ -116,9 +139,16 @@ def show_generation(studio):
                                     on_status=lambda phase: report_progress(phase=phase), **settings)
 
         def finished(result):
+            if not alive():
+                return
             studio._message('Generated locally.\n' + str(result['path']) + '\nRecipe: ' + str(result['manifest'])
                 + '\nOpen the WAV in Playback or add it to a chapter in Edit chapter clips.', focus=True)
 
-        studio._run('Generating a local sound cue' if sound else 'Generating local music', work, finished)
+        if current():
+            studio._run('Generating a local sound cue' if sound else 'Generating local music', work, finished)
     except Exception as exc:
-        studio._error(exc)
+        if current():
+            studio._error(exc)
+    finally:
+        if getattr(studio, '_generation_intent', None) is intent:
+            studio._generation_intent = None
