@@ -61,12 +61,18 @@ def result_label(hit, library_label=None):
 
 def result_details(hit, language='en'):
     from .search_result_notices import edition_display, factual_support_notice, source_verification_notice
+
+    def caption(text):
+        return search_caption(text, language)
+
     row = hit.result
     status = source_verification_notice(row.verified is True, language)
-    return '\n\n'.join((f'Library: {hit.library_name}\nLibrary identifier: {row.workspace}',
-        status, factual_support_notice(language), f'Title: {row.title}\nAuthor: {row.author}\nEdition: {edition_display(row.edition, language)}'
-        f'\nSource location: {row.page}', 'Source excerpt:\n' + row.quote,
-        'Citation:\n' + row.citation, 'Retrieval information:\n' + (row.reason or 'Source match')))
+    return '\n\n'.join((f'{caption("Library")}: {hit.library_name}\n{caption("Library identifier")}: {row.workspace}',
+        status, factual_support_notice(language),
+        f'{caption("Title")}: {row.title}\n{caption("Author")}: {row.author}\n{caption("Edition")}: {edition_display(row.edition, language)}'
+        f'\n{caption("Source location")}: {row.page}', caption('Source excerpt') + ':\n' + row.quote,
+        caption('Citation') + ':\n' + row.citation,
+        caption('Retrieval information') + ':\n' + (row.reason or caption('Source match'))))
 
 
 def _topic_labels(topics, workspace):

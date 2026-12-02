@@ -724,7 +724,49 @@ def test_federated_details_distinguish_source_and_claim(language, verified):
     assert details.index(factual_support_notice(language)) < details.index(row.quote)
     assert row.quote in details and row.citation in details and row.reason in details
     unknown = 'Невідоме видання' if language == 'uk' else 'Unknown edition'
-    assert 'Edition: ' + unknown in details and row.page in details
+    heading = 'Видання' if language == 'uk' else 'Edition'
+    assert heading + ': ' + unknown in details and row.page in details
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+@pytest.mark.parametrize('reason', ['', 'Source match'])
+def test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback(language, reason):
+    from carr_library.ui.federated_search import result_details
+    from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
+    row = SimpleNamespace(workspace='Library identifier', verified=True, title='Title',
+        author='Author', edition='Edition', page='Source location',
+        quote='Source excerpt\r\nQuotation & source', citation='Citation', reason=reason)
+    hit = SimpleNamespace(library_name='Library', result=row)
+    original = vars(row).copy()
+    labels = (('Бібліотека', 'Ідентифікатор бібліотеки', 'Назва', 'Автор', 'Видання',
+               'Місце в джерелі', 'Уривок джерела', 'Бібліографічне посилання',
+               'Відомості про пошук') if language == 'uk' else
+              ('Library', 'Library identifier', 'Title', 'Author', 'Edition',
+               'Source location', 'Source excerpt', 'Citation', 'Retrieval information'))
+    fallback = 'Збіг із джерелом' if language == 'uk' else 'Source match'
+    assert result_details(hit, language) == '\n\n'.join((
+        f'{labels[0]}: Library\n{labels[1]}: Library identifier',
+        source_verification_notice(True, language), factual_support_notice(language),
+        f'{labels[2]}: Title\n{labels[3]}: Author\n{labels[4]}: Edition\n{labels[5]}: Source location',
+        labels[6] + ':\n' + row.quote, labels[7] + ':\nCitation',
+        labels[8] + ':\n' + (reason or fallback)))
+    assert vars(row) == original and hit.library_name == 'Library'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+def test_controller_passes_frame_locale_to_details_and_keeps_verified_copy(center, language):
+    center.frame.ui_language = language
+    search(center)
+    hit = source_hit(center)
+    title = 'Назва' if language == 'uk' else 'Title'
+    citation = 'Бібліографічне посилання' if language == 'uk' else 'Citation'
+    assert f'{title}: {hit.result.title}' in center.view.details
+    assert f'{citation}:\n{hit.result.citation}' in center.view.details
+    assert center.view.focus == 'results'
+    center.controller.copy('quote')
+    center.controller.copy('citation')
+    assert center.view.copied == [hit.result.quote, hit.result.citation]
+    assert center.frame.active == (center.one, center.local_topic)
 
 
 @pytest.mark.parametrize('edition', ['', '  ', None])

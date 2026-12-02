@@ -40,6 +40,84 @@ def test_readable_details_preserve_source_metadata_and_quote(panel):
         f'\nCitation: {h.citation}\n\nQuotation:\n{h.quote}')
 
 
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+def test_details_localize_only_headings_and_keep_exact_copy_payload(panel, language):
+    from dataclasses import replace
+    p, h, clip = panel
+    h = replace(h, title='Title', author='Author', edition='Edition', page='Page',
+                citation='Citation', quote='Quotation\r\nЦитата & source',
+                reason='Retrieval information')
+    p.model.replace('library', [h])
+    p.verified_copy_service = Mock(side_effect=lambda w, ref, rev, field: getattr(h, field))
+    p.frame = SimpleNamespace(ui_language=language)
+    event = Mock()
+    p.on_selection(event)
+    labels = (('Назва', 'Автор', 'Видання', 'Сторінка', 'Бібліографічне посилання',
+               'Цитата', 'Відомості про пошук') if language == 'uk' else
+              ('Title', 'Author', 'Edition', 'Page', 'Citation', 'Quotation',
+               'Retrieval information'))
+    assert p.details.ChangeValue.call_args.args[0] == (
+        source_verification_notice(None, language) + '\n' + factual_support_notice(language) + '\n\n' +
+        f'{labels[0]}: {h.title}\n{labels[1]}: {h.author}\n{labels[2]}: {h.edition}\n{labels[3]}: {h.page}'
+        f'\n{labels[4]}: {h.citation}\n\n{labels[5]}:\n{h.quote}\n\n{labels[6]}:\n{h.reason}')
+    p.details.SetInsertionPoint.assert_called_once_with(0)
+    p.grid.focus_row.assert_not_called()
+    event.Skip.assert_called_once_with()
+    for field in ('quote', 'citation'):
+        clip.reset_mock()
+        p.copy(field)
+        p.verified_copy_service.assert_called_with(h.workspace, h.ref, h.revision, field)
+        clip.SetData.assert_called_once_with(getattr(h, field))
+    assert p.model.hit(0) is h
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, language):
+    """Execute all three real constructors with controlled wx widgets."""
+    import sys
+
+    class Panel:
+        def __init__(self, parent):
+            self.parent = parent
+
+        def SetSizer(self, sizer):
+            self.sizer = sizer
+
+        def GetSizer(self):
+            return self.sizer
+
+    flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
+             'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
+    wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+    for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
+        setattr(wx, name, Mock(side_effect=lambda *args, **kwargs: Mock()))
+    wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
+    grid = Mock(side_effect=lambda *args, **kwargs: Mock())
+    env = {'wx': wx, 'SearchModel': SearchModel, 'AccessibleGrid': grid, 'Hit': Hit}
+    root = Path(__file__).resolve().parents[2] / 'src/carr_library/ui'
+    for filename, name in (('search_panel.py', 'SearchPanel'),
+                           ('paged_search_panel.py', 'PagedSearchPanel'),
+                           ('desktop_app.py', 'DesktopSearchPanel')):
+        source = root / filename
+        tree = ast.parse(source.read_text(encoding='utf-8'))
+        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+        exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
+    frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=())))
+    if language is not None:
+        frame.ui_language = language
+    services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
+                               load_context=Mock(), verified_copy=Mock())
+    p = env['DesktopSearchPanel'](object(), frame, services)
+    model = grid.call_args.args[1]
+    assert p.frame is frame and model is p.model
+    assert [c.label for c in model.columns()] == (
+        ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
+        else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
+    assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+
+
 def test_selection_loss_clears_details(panel):
     p, _, _ = panel
     p.grid.selected_rows.return_value = []
@@ -135,7 +213,8 @@ def test_search_details_unknown_edition_keeps_citation_unchanged(panel, language
     p.model.replace('library', [h])
     p.frame = SimpleNamespace(ui_language=language)
     p._refresh_details()
-    assert 'Edition: ' + expected in p.details.ChangeValue.call_args.args[0]
+    heading = 'Видання' if language == 'uk' else 'Edition'
+    assert heading + ': ' + expected in p.details.ChangeValue.call_args.args[0]
     assert h.page in p.details.ChangeValue.call_args.args[0]
     for field in ('quote', 'citation'):
         clip.reset_mock()
