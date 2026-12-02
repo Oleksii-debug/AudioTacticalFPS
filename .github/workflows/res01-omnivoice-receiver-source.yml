@@ -1,8 +1,12 @@
 name: RES-01 OmniVoice receiver source qualification
 on:
-  push:
-    branches:
-      - res01/omnivoice-receiver-317a94c
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res01-omnivoice-receiver-source.yml'
+      - 'carr-library/docs/reference/kx47/unified_model.py'
+      - 'carr-library/src/carr_library/audio/kx47_omnivoice.py'
+      - 'carr-library/tests/audio/test_kx47_pinned_loader_abi.py'
 permissions:
   contents: read
 jobs:
@@ -28,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,7 +42,7 @@ jobs:
           set -euo pipefail
           mkdir -p res01-source-results
           git rev-parse HEAD | tee res01-source-results/tested-commit.txt
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           git rev-parse HEAD:carr-library | tee res01-source-results/product-tree.txt
           python -m pip install pytest==9.0.2 numpy==2.3.5
           python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies']])"
@@ -47,12 +51,12 @@ jobs:
       - name: Run existing and received OmniVoice source contracts
         run: |
           set -euo pipefail
-          python -m pytest -q -rs tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_omnivoice_silence.py tests/audio/test_res01_omnivoice_acceptance_probe.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+          python -m pytest -q -rs tests/audio/test_kx47_pinned_loader_abi.py tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_omnivoice_silence.py tests/audio/test_res01_omnivoice_acceptance_probe.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res01-source-${{ matrix.os }}-${{ github.sha }}
+          name: res01-source-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
           path: carr-library/res01-source-results/
           if-no-files-found: error
           retention-days: 7
