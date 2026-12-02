@@ -17,7 +17,7 @@ SPEC.loader.exec_module(probe)
 
 
 @contextmanager
-def server():
+def server(bom=b''):
     seen = []
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -28,7 +28,7 @@ def server():
             value = ([{'code': 'en', 'name': 'English', 'targets': ['uk']},
                       {'code': 'uk', 'name': 'Українська', 'targets': ['en']}]
                      if self.command == 'GET' else {'translatedText': 'Synthetic answer — 42'})
-            raw = json.dumps(value, ensure_ascii=False).encode()
+            raw = bom + json.dumps(value, ensure_ascii=False).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(raw)))
@@ -46,22 +46,27 @@ def server():
             assert not worker.is_alive()
 
 
+@pytest.mark.parametrize('bom', [b'', b'\xef\xbb\xbf'])
 @pytest.mark.parametrize('source,target,text', [('en', 'uk', 'Olena, 42 — river bank'),
                                                 ('uk', 'en', 'Олена, 42 — берег річки')])
-def test_probe_observes_actual_local_gateway_and_refuses_replay(tmp_path, source, target, text):
-    with server() as (origin, seen):
+def test_probe_observes_actual_local_gateway_and_refuses_replay(tmp_path, source, target, text, bom):
+    with server(bom) as (origin, seen):
         profile = ProviderProfile('probe', 'Synthetic server', 'libretranslate-local', origin,
                                   'fixture-not-a-model', ('translation',), local=True)
         ledger = BudgetLedger(tmp_path/'operations.sqlite')
-        counted = probe.CountedTransport(DirectTransport())
+        counted = probe.CountedTransport(DirectTransport(), profile)
         gateway = ProviderGateway(ledger, vault=probe.NoCredentials(), transport=counted)
         discovery = LocalTranslationRequest(operation='languages')
         request = LocalTranslationRequest(text, source, target)
         approval = JobApproval('job', profile.fingerprint,
             (discovery.fingerprint(profile), request.fingerprint(profile)), max_calls=2, allow_loopback=True)
-        gateway.perform(profile, discovery, approval=approval, operation_id='languages', estimated_micros=0)
+        discovery_raw = gateway.perform(profile, discovery, approval=approval, operation_id='languages', estimated_micros=0)
         raw = gateway.perform(profile, request, approval=approval, operation_id='text', estimated_micros=0)
         assert counted.calls == ['GET', 'POST']
+        assert counted.discovery_responses == [(sha256(discovery_raw).hexdigest(), probe.catalog_digest([
+            {'language': 'en', 'name': 'English', 'targets': ['uk']},
+            {'language': 'uk', 'name': 'Українська', 'targets': ['en']}]))]
+        assert counted.translation_responses == [(sha256(raw).hexdigest(), sha256('Synthetic answer — 42'.encode()).hexdigest())]
         assert counted.posts == [(sha256(text.encode()).hexdigest(), source, target)]
         assert [(method, route) for method, route, _, _ in seen] == [('GET', '/languages'), ('POST', '/translate')]
         assert json.loads(seen[1][3]) == dict(q=text, source=source, target=target, format='text')

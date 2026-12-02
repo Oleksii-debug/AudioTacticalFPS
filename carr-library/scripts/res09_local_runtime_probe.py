@@ -56,22 +56,148 @@ class NoCredentials:
 
 class CountedTransport:
     """Count actual calls at the existing transport boundary, not text or secrets."""
-    def __init__(self, transport):
+    def __init__(self, transport, profile):
+        require(profile.local and profile.provider == 'libretranslate-local', 'Expected a local translation profile.')
+        self.endpoint = origin(profile.endpoint)
+        self.profile_fingerprint = profile.fingerprint
         self.transport, self.calls, self.posts = transport, [], []
+        self.discovery_responses, self.translation_responses = [], []
+
+    def check_profile(self, profile):
+        require(profile.local and profile.provider == 'libretranslate-local'
+                and profile.endpoint == self.endpoint and profile.fingerprint == self.profile_fingerprint,
+                'Unexpected local translation profile.')
 
     def get(self, profile, route, headers, **options):
-        require(profile.local and route == '/languages' and not headers, 'Unexpected discovery request.')
+        self.check_profile(profile)
+        require(route == '/languages' and not headers, 'Unexpected discovery request.')
         self.calls.append('GET')
-        return self.transport.get(profile, route, headers, **options)
+        raw = self.transport.get(profile, route, headers, **options)
+        self.discovery_responses.append(discovery_evidence(raw))
+        return raw
 
     def post(self, profile, route, payload, headers, **options):
-        require(profile.local and route == '/translate' and not headers, 'Unexpected translation request.')
+        self.check_profile(profile)
+        require(route == '/translate' and not headers, 'Unexpected translation request.')
         body = json.loads(payload)
         require(set(body) == {'q', 'source', 'target', 'format'} and body['format'] == 'text',
                 'Unexpected local wire payload.')
         self.posts.append((digest(body['q'].encode()), body['source'], body['target']))
         self.calls.append('POST')
-        return self.transport.post(profile, route, payload, headers, **options)
+        raw = self.transport.post(profile, route, payload, headers, **options)
+        self.translation_responses.append(response_evidence(raw))
+        return raw
+
+
+def _observed_json(raw):
+    # Match the accepted UTF-8 BOM policy while keeping evidence decoding
+    # independent of the production decoder. Ambiguous JSON is not evidence.
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate observed JSON field.')
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError('Non-finite observed JSON constant.')
+
+    return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=unique,
+                      parse_constant=reject_constant)
+
+
+def _wire_json(raw):
+    if type(raw) is not bytes or not 0 < len(raw) <= 1024 * 1024:
+        raise ValueError('Observed response exceeds its wire budget.')
+    return _observed_json(raw)
+
+
+def _wire_text(value, maximum, *, empty=False):
+    if (type(value) is not str or len(value) > maximum or '\x00' in value
+            or (not empty and not value.strip())):
+        raise ValueError('Invalid observed text.')
+    return value.encode('utf-8', errors='strict')
+
+
+def _wire_language(value):
+    if (type(value) is not str or value.casefold() == 'auto'
+            or not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}', value)):
+        raise ValueError('Invalid observed language declaration.')
+    return value
+
+
+def response_evidence(raw):
+    """Observe hashes for the probe's explicit pair, never auto-detection."""
+    try:
+        value = _wire_json(raw)
+        if type(value) is not dict or set(value) != {'translatedText'}:
+            raise ValueError('Invalid explicit-pair response shape.')
+        text_hash = digest(_wire_text(value['translatedText'], 200000))
+    except (UnicodeError, ValueError, TypeError, KeyError, RecursionError):
+        text_hash = None
+    return digest(raw), text_hash
+
+
+def catalog_digest(rows):
+    return digest(json.dumps(list(rows), ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':'), allow_nan=False).encode('utf-8'))
+
+
+def discovery_evidence(raw):
+    """Independently validate the bounded wire catalog, retaining hashes only."""
+    try:
+        value = _wire_json(raw)
+        if type(value) is not list or not 1 <= len(value) <= 1000:
+            raise ValueError('Invalid discovery shape.')
+        rows, codes, targets_seen = [], set(), set()
+        for row in value:
+            if type(row) is not dict or set(row) != {'code', 'name', 'targets'}:
+                raise ValueError('Invalid discovery row.')
+            code = _wire_language(row['code'])
+            _wire_text(row['name'], 512, empty=True)
+            targets = row['targets']
+            if type(targets) is not list or len(targets) > 1000:
+                raise ValueError('Invalid target inventory.')
+            checked = [_wire_language(target) for target in targets]
+            if code in codes or len(set(checked)) != len(checked):
+                raise ValueError('Duplicate language or target.')
+            codes.add(code)
+            targets_seen.update(checked)
+            rows.append({'language': code, 'name': row['name'], 'targets': checked})
+        if not targets_seen <= codes:
+            raise ValueError('Undeclared target language.')
+        catalog_hash = catalog_digest(rows)
+    except (UnicodeError, ValueError, TypeError, RecursionError):
+        catalog_hash = None
+    return digest(raw), catalog_hash
+
+
+def verify_wire_responses(job, mask, responses, source, target):
+    require((job['source_language'], job['target_language']) == (source, target),
+            'Persisted language pair differs from the requested direction.')
+    expected = [(row['response_sha256'], row['translation_sha256'])
+                for row, remote in zip(job['receipts'], mask) if remote]
+    require(len(mask) == len(job['receipts']) and len(responses) == len(expected)
+            and responses == expected and all(text_hash is not None for _, text_hash in responses),
+            'Accepted receipts do not match observed HTTP responses and translated text.')
+
+
+def verify_discovery(cache, catalog, responses, operations, approval, profile):
+    require(len(responses) == 1 and len(operations) == 1, 'Expected one observed discovery and ledger receipt.')
+    row = operations[0]
+    raw_hash, observed_catalog_hash = responses[0]
+    require(observed_catalog_hash is not None and observed_catalog_hash == catalog_digest(catalog),
+            'Returned language catalog differs from the observed HTTP response.')
+    require(cache['profile_id'] == profile.id and cache['profile_fingerprint'] == profile.fingerprint
+            and cache['endpoint'] == profile.endpoint and cache['model'] == profile.model
+            and tuple(cache['languages']) == tuple(catalog)
+            and cache['languages_sha256'] == observed_catalog_hash, 'Discovery cache differs from the selected profile or catalog.')
+    require(cache['operation_id'] == row['id'] == row['job'] == approval.job_id
+            and cache['request_hash'] == row['request_hash'] == approval.request_hashes[0]
+            and cache['response_sha256'] == row['output_sha256'] == raw_hash
+            and row['state'] == 'complete' and row['estimate_micros'] == 0,
+            'Discovery evidence does not match the observed zero-budget request.')
 
 
 def expect_rejected(action, snapshot, error, message):
@@ -163,12 +289,64 @@ def verify_export(folder, job):
     return report['files']
 
 
-def run(origin_url, model_label, output):
+def verify_export_details(folder, job, parts, section_parts):
+    """Independently bind every exported representation to accepted receipts."""
+    from html import escape
+    original = job['source_text']
+    receipts = job['receipts']
+    translated = ''.join(row['text'] for row in receipts)
+    require(len(parts) == len(receipts) and ''.join(parts) == original,
+            'Export parts do not reconstruct the accepted source.')
+    report = json.loads((folder / 'translation-provenance.json').read_text(encoding='utf-8'))
+    require(report['structure_sha256'] == digest(json.dumps(job['structure'], ensure_ascii=False,
+                sort_keys=True, separators=(',', ':'), allow_nan=False).encode())
+            and report['chunks'] == [{k: v for k, v in row.items() if k != 'text'} for row in receipts]
+            and all(report[key] == job['profile'][key] for key in ('provider', 'endpoint', 'model')),
+            'Export provenance is not bound to accepted receipts and profile.')
+    expected = 'MACHINE TRANSLATION DERIVATIVE; NOT SOURCE QUOTATION AUTHORITY\n\n' + '\n\n'.join(
+        'ORIGINAL\n' + part + '\nTRANSLATION\n' + row['text'] for part, row in zip(parts, receipts))
+    require((folder / 'bilingual.txt').read_bytes() == expected.encode(), 'Bilingual derivative changed.')
+    narration = json.loads((folder / 'translation.narration.json').read_text(encoding='utf-8'))
+    edits = [] if original == translated else [dict(start=0, end=len(original), before=original, after=translated,
+        reason='Machine translation derivative; not a source quotation', substitutions=[])]
+    require(narration == dict(kind='research-narration-draft', version=1,
+        source_id='translation-source:' + digest(original.encode()), source_text=original,
+        source_sha256=digest(original.encode()), reading_sha256=digest(translated.encode()), edits=edits),
+        'Narration derivative or its source history changed.')
+    payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
+    cursor = 0
+    lines = ['<!doctype html><html><head><meta charset="utf-8"><title>Translation derivative</title>'
+             '</head><body><p>Machine translation derivative; original source retained.</p>']
+    for index, (item, source) in enumerate(zip(payload['documents'], job['structure']['documents'])):
+        if index:
+            require(parts[cursor] == '\n\n' and receipts[cursor]['text'] == '\n\n', 'Document separator changed.')
+            cursor += 1
+        lines.append('<article><h1>' + escape(source['title']) + '</h1>')
+        for row, section in zip(item['sections'], source['sections']):
+            chunks = tuple(section_parts(section))
+            end = cursor + len(chunks)
+            require(tuple(parts[cursor:end]) == chunks, 'Section source chunks changed.')
+            require(row['translated'] == ''.join(receipt['text'] for receipt in receipts[cursor:end]),
+                    'Structured derivative moved across section boundaries.')
+            cursor = end
+            tag = 'pre' if section['kind'] == 'literal' else 'h' + str(section['level']) if section['kind'] == 'heading' else 'p'
+            lines.append('<section><' + tag + '>' + escape(row['translated']) + '</' + tag +
+                '><details><summary>Original</summary><pre>' + escape(section['text']) + '</pre></details></section>')
+        lines.append('</article>')
+    require(cursor == len(receipts), 'Unaccounted export receipts.')
+    lines.append('</body></html>')
+    require((folder / 'structured-bilingual.html').read_bytes() == '\n'.join(lines).encode(),
+            'Structured HTML derivative changed.')
+
+
+def run(origin_url, model_label, output, *, quality_review=False):
     origin(origin_url)
+    if quality_review:
+        import res09_quality_cases as quality
     from carr_library.assistant.models import canonical
     from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
     from carr_library.assistant.translation_state import job_parts
-    from carr_library.assistant.translation_structure import capture_library, source_text
+    from carr_library.assistant.translation_structure import capture_library, source_text, section_parts
     from carr_library.application import LibraryApp
     from carr_library.providers import BudgetLedger, DirectTransport, ProfileStore, ProviderGateway, ProviderProfile
 
@@ -176,6 +354,9 @@ def run(origin_url, model_label, output):
     from carr_library.assistant import translation, translation_state, translation_structure, translation_local
     module_hashes = {module.__name__: digest(Path(module.__file__).read_bytes()) for module in
                      (providers, translation, translation_state, translation_structure, translation_local)}
+    if quality_review:
+        module_hashes[quality.__name__] = digest(Path(quality.__file__).read_bytes())
+        module_hashes['res09_local_runtime_probe'] = digest(Path(__file__).read_bytes())
     output = output.absolute()
     output.mkdir(mode=0o700)  # Never overwrite prior evidence.
     results = []
@@ -186,18 +367,25 @@ def run(origin_url, model_label, output):
         profiles = ProfileStore(root / 'api-connections.json', vault)
         profile = profiles.save(ProviderProfile('res09-probe', 'Explicit local test', 'libretranslate-local',
                                                origin_url, model_label, ('translation',), local=True))
-        transport = CountedTransport(DirectTransport())
+        transport = CountedTransport(DirectTransport(), profile)
         def reopen():
             return TranslationService(root, profiles=ProfileStore(root / 'api-connections.json', vault),
                 gateway=ProviderGateway(BudgetLedger(root / 'api-operations.sqlite'), vault=vault, transport=transport))
         service = reopen()
-        catalog = service.refresh_languages(profile, approval=language_approval(profile))
+        discovery_approval = language_approval(profile)
+        catalog = service.refresh_languages(profile, approval=discovery_approval)
         require(transport.calls == ['GET'], 'Unexpected discovery transport traffic.')
+        discovery_cache = json.loads(service.jobs.cache_path(profile).read_text(encoding='utf-8'))
+        verify_discovery(discovery_cache, catalog, transport.discovery_responses,
+                         service.gateway.ledger.report(discovery_approval.job_id), discovery_approval, profile)
         for source, target in (('en', 'uk'), ('uk', 'en')):
             started = monotonic()
             workspace = source_app.create_workspace('Synthetic RES09 ' + source)
             sources, selection = [], []
-            for title, text in zip(('Synthetic note', 'Synthetic long document'), FIXTURES[source]):
+            texts = FIXTURES[source]
+            if quality_review:
+                texts = (texts[0] + '\n' + quality.render_cases(source), texts[1])
+            for title, text in zip(('Synthetic note', 'Synthetic long document'), texts):
                 book = source_app.add_text(workspace, title, text)
                 sources.append((book, source_app.assets.resolve(book['asset']), text.encode('utf-8')))
                 selection.append(dict(workspace=workspace, edition=book['edition'], first=1, last=None, kind='document'))
@@ -208,6 +396,7 @@ def run(origin_url, model_label, output):
             require('KEEP_LITERAL_42 &amp;' in literal, 'Synthetic fenced code was not captured as literal.')
             original = source_text(structure)
             baseline = transport.calls.count('POST')
+            response_baseline = len(transport.translation_responses)
             known = {row['language'] for row in catalog}
             missing = next(f'zz-{i:04d}' for i in range(1001) if f'zz-{i:04d}' not in known)
             expect_rejected(lambda: service.preview(profile, original, source, missing, structure=structure),
@@ -260,17 +449,34 @@ def run(origin_url, model_label, output):
             parts, mask = job_parts(job)
             posts = transport.posts[baseline:]
             verify_receipts(parts, mask, accepted, job, service.charge_report(identity)['operations'], posts)
+            verify_wire_responses(job, mask, transport.translation_responses[response_baseline:], source, target)
             folder = output / (source + '-' + target)
             service.export(identity, folder)
             require(verify_retained_sources(workspace, sources, job['structure']) == retained, 'Retained source identity changed.')
+            files = verify_export(folder, job)
+            verify_export_details(folder, job, parts, section_parts)
+            quality_file = None
+            if quality_review:
+                payload = json.loads((folder / 'structured-translation.json').read_text(encoding='utf-8'))
+                review = quality.collect_review(payload['documents'][0]['sections'], source)
+                path = output / ('quality-review-' + source + '-' + target + '.json')
+                with path.open('x', encoding='utf-8') as stream:
+                    json.dump(review, stream, ensure_ascii=False, indent=2, allow_nan=False)
+                    stream.write('\n')
+                quality_file = dict(path=path.name, sha256=digest(path.read_bytes()), cases=len(review['cases']))
             results.append(dict(direction=source+'-'+target, source_sha256=digest(original.encode()),
                                 source_characters=len(original), posts=len(posts), accepted_before_resume=1,
+                                observed_response_sha256=[raw for raw, _ in transport.translation_responses[response_baseline:]],
                                 retained_sources=retained,
                                 negative_controls=['absent_direction', 'changed_profile_label', 'synthetic_changed_cached_inventory'],
-                                files=verify_export(folder, job), elapsed_seconds=round(monotonic()-started, 3)))
+                                files=files, elapsed_seconds=round(monotonic()-started, 3)))
+            if quality_file is not None:
+                results[-1]['quality_review'] = quality_file
         require(transport.calls.count('GET') == 1, 'Unexpected repeated language discovery.')
     report = dict(schema='res09-local-runtime-probe/1', status='APPLICATION_PATH_PASS',
                   directions=results, endpoint=origin_url, model_label=model_label, module_sha256=module_hashes,
+                  discovery_response_sha256=transport.discovery_responses[0][0],
+                  observed_catalog_sha256=transport.discovery_responses[0][1],
                   model_identity='NOT_ATTESTED', actual_model_inference='NOT_INDEPENDENTLY_ATTESTED',
                   server_egress='NOT_RUN', linguistic_quality='NOT_RUN', rights='REVIEW_REQUIRED', nvda='NOT_RUN')
     with (output / 'runtime-evidence.json').open('x', encoding='utf-8') as stream:
@@ -285,8 +491,11 @@ def main(argv=None):
     parser.add_argument('--model-label', required=True, help='Operator label, NOT weight attestation.')
     parser.add_argument('--output', required=True, type=Path, help='New evidence directory; must not exist.')
     parser.add_argument('--allow-loopback', action='store_true', required=True, help='Send only the embedded synthetic fixtures.')
+    parser.add_argument('--quality-review', action='store_true',
+                        help='Include frozen bilingual synthetic cases; emit review sheets, not a quality verdict.')
     args = parser.parse_args(argv)
-    print(json.dumps(run(args.origin, args.model_label, args.output), ensure_ascii=False, indent=2))
+    print(json.dumps(run(args.origin, args.model_label, args.output, quality_review=args.quality_review),
+                     ensure_ascii=False, indent=2))
     return 0
 
 
