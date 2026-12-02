@@ -1790,6 +1790,15 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
     _verify_published_payloads(destination, manifest['database'], _asset_manifest(entries) + pending['assets'],
         sidecars, destination, other_roots=(INCOMPLETE, *pending['paths']),
         output_directories=output_directories, cancelled=cancelled)
+    # Re-admit pending records after the potentially lengthy final payload
+    # readback, which intentionally excludes their reserved root paths.
+    if manifest.get('pending') is not None:
+        verify_published_pending(destination, pending['publication_files'],
+                                 restored_paths=pending['paths'], cancelled=cancelled)
+    # Final payload re-admission can be lengthy; Stop may arrive after its
+    # last internal check. Do not remove the durable incomplete marker then.
+    if cancelled():
+        raise InterruptedError('Library restore cancelled before completion.')
     # Every published file now belongs to the restored namespace.
     (destination / INCOMPLETE).unlink()
     _sync_directory(destination)

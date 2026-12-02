@@ -77,6 +77,15 @@ def form(tmp_path, monkeypatch, request):
     wx = ModuleType('wx')
     for name in ('Dialog', 'BoxSizer', 'FlexGridSizer', 'StaticText', 'Choice', 'Button', 'TextCtrl'):
         setattr(wx, name, Control)
+    created = []
+    def factory(kind):
+        def make(*args, **kwargs):
+            control = Control(*args, **kwargs)
+            created.append((kind, control))
+            return control
+        return make
+    for kind in ('StaticText', 'Choice', 'TextCtrl', 'Button'):
+        setattr(wx, kind, factory(kind))
     constants = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
         'EXPAND', 'ALL', 'ALIGN_CENTER_VERTICAL', 'TE_MULTILINE', 'TE_READONLY',
         'LEFT', 'RIGHT', 'BOTTOM', 'ALIGN_RIGHT', 'ID_CANCEL', 'ID_OK', 'EVT_BUTTON',
@@ -109,7 +118,7 @@ def form(tmp_path, monkeypatch, request):
             callback(*args)
 
     return N(dialog=dialog, executor=executor, wx=wx, drain=drain, destination=destination,
-             private=tmp_path / 'private')
+             private=tmp_path / 'private', created=created)
 
 
 def preview(text):
@@ -592,3 +601,17 @@ def test_ukrainian_regeneration_still_requires_explicit_new_document_consent(for
     assert question.kwargs['style'] & form.wx.NO_DEFAULT
     form.wx.FileDialog.assert_not_called()
     assert not form.executor.calls
+
+
+@pytest.mark.parametrize('form', ['en', 'uk'], indirect=True)
+@pytest.mark.parametrize('field', ['style_choice', 'scope_choice', 'names_choice',
+                                   'locale_choice', 'output', 'status'])
+def test_native_label_has_preceding_static_sibling(form, field):
+    control = getattr(form.dialog, field)
+    siblings = [(kind, item) for kind, item in form.created
+                if item.parent is control.parent]
+    index = next(i for i, (_, item) in enumerate(siblings) if item is control)
+    assert index > 0
+    kind, label = siblings[index - 1]
+    assert kind == 'StaticText'
+    assert label.label == control.name

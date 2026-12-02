@@ -58,6 +58,23 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
+def _verify_export_pcm(path, frames, intervals):
+    with wave.open(str(path), 'rb') as audio:
+        require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                == (24000, 2, 2, frames), 'Invalid stem or chapter geometry.')
+        for start, end in intervals:
+            audio.setpos(start)
+            remaining = end - start
+            audible = False
+            while remaining:
+                count = min(remaining, 16384)
+                raw = audio.readframes(count)
+                require(len(raw) == count * 4, 'Incomplete stem or chapter PCM.')
+                audible = audible or any(raw)
+                remaining -= count
+            require(audible, 'A stem or chapter interval is digitally silent.')
+
+
 def verify_render(result, expected):
     require(result['status'] == 'complete', 'Incomplete render.')
     folder = Path(result['output']).parent
@@ -84,7 +101,9 @@ def verify_render(result, expected):
     require(timeline['sample_rate'] == 24000, 'Invalid timeline sample rate.')
     lines = timeline['lines']
     require([line['text'] for line in lines] == expected, 'Changed subtitle text.')
-    require(all(0 <= line['start_frame'] < line['end_frame'] <= result['frames'] for line in lines),
+    require(all(line.get('role') == 'Narrator' for line in lines), 'Changed subtitle role.')
+    require(all(type(line.get('start_frame')) is int and type(line.get('end_frame')) is int
+                and 0 <= line['start_frame'] < line['end_frame'] <= result['frames'] for line in lines),
             'Invalid subtitle frame bounds.')
     require(all(a['end_frame'] <= b['start_frame'] for a, b in zip(lines, lines[1:])),
             'Overlapping subtitle intervals.')
@@ -104,7 +123,37 @@ def verify_render(result, expected):
                 remaining -= count
             require(audible, 'A complete dialogue interval is digitally silent.')
     srt = (folder / 'subtitles.srt').read_text(encoding='utf-8')
-    require(srt.count(' --> ') == len(lines) and all(t in srt for t in expected), 'Invalid subtitle export.')
+    # Reuse the production SRT serialization contract: cue order, exact role/text,
+    # cue numbers and measured-frame timing, including submillisecond intervals.
+    # The source timeline was checked independently above against the script and WAV.
+    from carr_library.audio.production import _srt_document
+    require(srt == _srt_document(lines, 24000), 'Invalid subtitle export.')
+    # This fixed probe requests exactly one Narrator stem and two chapters.
+    # A rehashed completion receipt cannot substitute for measured PCM.
+    stem = 'stem-001.wav'
+    chapter_names = ['chapter-000001.wav', 'chapter-000002.wav']
+    require({stem, 'chapters.ffmeta', *chapter_names} <= names,
+            'Missing requested stem or chapter export.')
+    require(manifest.get('stem_names') == [stem]
+            and manifest.get('stem_labels') == {stem: 'Narrator'}
+            and {n for n in names if n.startswith('stem-')} == {stem},
+            'Incorrect Narrator stem identity.')
+    chapters = timeline.get('chapters')
+    require(isinstance(chapters, list) and len(chapters) == 2
+            and chapters == manifest.get('chapters'), 'Incorrect chapter receipt.')
+    position = 0
+    for chapter, name in zip(chapters, chapter_names):
+        start, end = chapter.get('start_frame'), chapter.get('end_frame')
+        require(type(start) is int and type(end) is int and start == position
+                and start < end <= result['frames'] and chapter.get('sample_rate') == 24000,
+                'Invalid chapter partition.')
+        _verify_export_pcm(folder / name, end - start, [(0, end - start)])
+        position = end
+    require(position == result['frames'], 'Chapters do not cover the master.')
+    require(lines[0]['end_frame'] <= chapters[0]['end_frame'] <= lines[1]['start_frame'],
+            'Chapter boundary does not separate the two scripted scenes.')
+    _verify_export_pcm(folder / stem, result['frames'],
+                       [(line['start_frame'], line['end_frame']) for line in lines])
     return [event['sha256'] for event in events]
 
 

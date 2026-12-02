@@ -100,9 +100,26 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
             or not 0 < timeout <= 60 or not callable(cancelled)):
         raise ValueError("explicit workspace and bounded search budget required")
     deadline = monotonic() + timeout
+    latched = False
+    callback_error = None
 
     def stopped():
-        return cancelled() or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
+        return latched
+
+    def progress():
+        # SQLite translates callback exceptions into SQLITE_INTERRUPT.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
@@ -119,8 +136,9 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
     seen = set()
     size = 0
     db = sqlite3.connect(":memory:")
+    primary = None
     try:
-        db.set_progress_handler(lambda: int(bool(stopped())), 1000)
+        db.set_progress_handler(progress, 1000)
         db.execute("""CREATE VIRTUAL TABLE scoped USING fts5(text,
             tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'")""")
         for p in passages:
@@ -178,12 +196,29 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 result[-1].update(locator_kind="logical_segment", segment_index=p.segment_index)
         check()
         return result
-    except sqlite3.OperationalError as exc:
-        if getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
-            raise TimeoutError("thematic search cancelled or timed out") from exc
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.OperationalError):
+            if callback_error is not None and callback_error is not exc:
+                primary = callback_error
+                raise callback_error from exc
+            if (callback_error is None and latched
+                    and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT):
+                primary = TimeoutError("thematic search cancelled or timed out")
+                raise primary from exc
         raise
     finally:
-        db.close()
+        _close_owned(db, primary, 'temporary index')
+
+
+def _close_owned(resource, primary, label):
+    # A secondary cleanup failure must not mask the first failure.
+    try:
+        resource.close()
+    except BaseException:
+        if primary is None:
+            raise
+        primary.add_note('Additional thematic search cleanup failure: ' + label)
 
 
 def search_active(db, workspace, edition_to_work, query, *, limit=20,
@@ -227,6 +262,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                'THEN raw END,digest FROM active_page WHERE workspace=? AND edition IN ('
                + placeholders + ') ORDER BY edition,ordinal,id')
         cursor = db.execute(sql, (_MAX_SCOPE_CHARS * 4, workspace, *allowed))
+        primary = None
+        closing = False
         try:
             for count, row in enumerate(cursor, 1):
                 if count > 20000:
@@ -256,20 +293,36 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                     continue
                 key = str(page_id)
                 metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
-                yield Passage(ws, allowed[edition], edition, revision, key, physical,
-                              0, len(raw), raw, digest, ordinal if physical is None else None)
+                passage = Passage(ws, allowed[edition], edition, revision, key, physical,
+                                  0, len(raw), raw, digest, ordinal if physical is None else None)
+                try:
+                    yield passage
+                except GeneratorExit:
+                    # The outer consumer owns its original failure; surface a
+                    # cursor-close failure to its _close_owned boundary.
+                    closing = True
+                    raise
+        except BaseException as exc:
+            if not closing:
+                primary = exc
+            raise
         finally:
-            cursor.close()
+            _close_owned(cursor, primary, 'active source cursor')
 
     source = passages()
+    primary = None
     try:
         hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped)
-    except sqlite3.OperationalError as exc:
-        if stopped():
-            raise TimeoutError('active thematic search cancelled or timed out') from exc
+    except BaseException as exc:
+        primary = exc
+        # Do not call the cancellation callback again after a source failure.
+        if (isinstance(exc, sqlite3.OperationalError) and latched
+                and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT):
+            primary = TimeoutError('active thematic search cancelled or timed out')
+            raise primary from exc
         raise
     finally:
-        source.close()
+        _close_owned(source, primary, 'active page iterator')
     for hit in hits:
         page_id, asset, printed, verified = metadata[hit['passage_id']]
         hit.update(workspace_id=workspace, page_id=page_id, asset_sha256=asset,
@@ -326,13 +379,17 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
         sql = ('SELECT a.edition,r.asset FROM active a JOIN revision r ON r.id=a.revision '
                'WHERE a.workspace=? AND a.edition IN (' + placeholders + ')')
         cursor = db.execute(sql, (workspace, *allowed))
+        primary = None
         try:
             for edition, asset in cursor:
                 check()
                 if assets[edition] != asset:
                     raise ValueError('active revision asset differs from catalog edition')
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            cursor.close()
+            _close_owned(cursor, primary, 'catalog source cursor')
     check()
     # Keep the entire operation within the original deadline and snapshot.
     remaining = min(timeout, deadline - monotonic())

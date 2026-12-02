@@ -2,6 +2,10 @@
 from math import ceil
 
 _UK = {
+    "Comparing saved sources": "Порівняння збережених джерел",
+    "Exporting research outline": "Експорт плану дослідження",
+    "Exporting source comparison": "Експорт порівняння джерел",
+    "Loading book metadata": "Завантаження метаданих книжки",
     'Enter a valid notification interval.': 'Введіть коректний інтервал повідомлень.',
     'Enter a valid notification volume.': 'Введіть коректну гучність повідомлень.',
     'Choose Off, Beep, Speech, or Beep and Speech.': 'Виберіть «Вимкнено», «Сигнал», «Мовлення» або «Сигнал і мовлення».',

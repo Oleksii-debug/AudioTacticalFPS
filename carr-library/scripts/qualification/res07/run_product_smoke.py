@@ -85,6 +85,20 @@ def _bind_prepared_definition(definition, selected, fixtures, settings, *, expec
     return hashlib.sha256(canonical(definition).encode('utf-8')).hexdigest()
 
 
+def _bind_published_receipt(destination, identity, completed):
+    digest, raw = read_bound(destination / 'transcription-export.json', MAX_ANNOTATION,
+                             lambda: False, retain=True)
+    observed = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_manifest_keys)
+    expected = dict(schema='carr-transcription-export/1', job_id=identity,
+                    historical=True, runtime_current_verified=False,
+                    **{key: completed[key] for key in (
+                        'protocol', 'run_id', 'completion_sha256', 'job_config_sha256',
+                        'runtime_manifest_sha256', 'model_sha256', 'outputs')})
+    if canonical(observed) != canonical(expected):
+        raise ValueError('Published export receipt differs from the accepted execution.')
+    return digest
+
+
 def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
         expected_fixture_manifest_sha256, model='tiny'):
     expected_runtime_sha256 = _reviewed_digest(expected_runtime_sha256, 'runtime manifest')
@@ -153,6 +167,7 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
             raise ValueError('The real batch did not export all four formats for every input.')
         if exported.get('cleanup_warning'):
             report['export_cleanup_warning'] = exported['cleanup_warning']
+        receipt_digest = _bind_published_receipt(destination / 'exports', identity, completed)
         expected_pairs = {(index, fmt) for index in range(len(selected))
                           for fmt in ('txt', 'srt', 'vtt', 'json')}
         observed_pairs, observed_paths = set(), set()
@@ -195,7 +210,9 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
                       model_sha256=completed['model_sha256'],
                       completion_sha256=completed['completion_sha256'],
                       exported_files=exported['files'],
-                      export_completion_sha256=exported['completion_sha256'], outputs=rows)
+                      export_completion_sha256=exported['completion_sha256'],
+                      export_receipt_sha256=receipt_digest,
+                      published_outputs=completed['outputs'], outputs=rows)
         save()
         return report
     except BaseException as error:

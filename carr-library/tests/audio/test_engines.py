@@ -50,7 +50,7 @@ def test_piper_local_cli_applies_pcm_volume(tmp_path, monkeypatch, cli):
         assert verify.call_count == 1
 
     def local_cli(command, *, data, output, cwd, env, **kwargs):
-        assert '--volume' not in command and '--output_file' in command
+        assert '--volume' not in command and '--output_file' in command and '--speaker' not in command
         start = command.index('--model')
         assert cwd == tmp_path and command[start:start + 4] == ['--model', 'voice.onnx', '--config', 'voice.json']
         if cli == 'python-module':
@@ -309,3 +309,85 @@ def test_actual_installed_windows_sapi_voice(tmp_path):
                           'text': 'Synthetic rejection probe.', 'output': str(rejected),
                           'rate': 0, 'volume': 100})
         assert not rejected.exists()
+
+
+def _piper_speaker_fixture(tmp_path, ids, config, cli='standalone'):
+    assets = {'voice.onnx': b'fixture', 'voice.json': json.dumps(config).encode('utf-8'),
+              'piper-runtime.exe': b'fixture runtime'}
+    settings = dict(model='voice.onnx', config='voice.json', language='uk-UA',
+                    name='Ukrainian TTS', speaker_ids=ids)
+    if cli == 'python-module':
+        settings.update(cli=cli, executable='piper-runtime.exe')
+    for name, content in assets.items():
+        (tmp_path / name).write_bytes(content)
+    manifest = tmp_path / 'manifest.json'
+    manifest.write_text(json.dumps(dict(schema_version=1, engine='piper', model_id='SpeakerFixture',
+        revision='b' * 40, license='Fixture only', license_accepted=True, trusted_weights=True,
+        files={name: sha256(content).hexdigest() for name, content in assets.items()},
+        settings=settings)), encoding='utf-8')
+    return PiperEngine(tmp_path / 'piper-runtime.exe', manifest)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_res02_piper_speaker_selection_is_exact_and_cache_distinct(tmp_path, monkeypatch, cli):
+    engine = _piper_speaker_fixture(tmp_path, [2, 0, 1],
+        {'num_speakers': 3, 'speaker_id_map': {'lada': 0, 'mykyta': 1, 'tetiana': 2}}, cli)
+    registry = VoiceRegistry((engine,))
+    voices = registry.voices()
+    assert [v.name for v in voices] == ['Ukrainian TTS / tetiana', 'Ukrainian TTS / lada', 'Ukrainian TTS / mykyta']
+    assert len({v.id for v in voices}) == 3
+    assert [registry.cache_identity(v.id)['speaker_id'] for v in voices] == [2, 0, 1]
+    assert all(v.languages == ('uk-UA',) for v in voices)
+    rendered = []
+    def local_cli(command, *, data, output, **kwargs):
+        assert command.count('--speaker') == 1
+        rendered.append(int(command[command.index('--speaker') + 1]))
+        assert data.decode('utf-8') == 'За́мок.'
+        wav(output)
+        return b''
+    monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
+    for i, voice in enumerate(voices):
+        described, identity = engine.review_voice(voice.id)
+        assert described == voice and identity['speaker_id'] == [2, 0, 1][i]
+        registry.synthesize('За́мок.', tmp_path / f'{i}.wav', voice=voice.id, language='uk')
+    assert rendered == [2, 0, 1]
+    for wrong in (voices[0].id.rsplit(':speaker:', 1)[0], voices[0].id.rsplit(':', 1)[0] + ':3'):
+        with pytest.raises(EngineUnavailable):
+            registry.synthesize('Тест.', tmp_path / 'wrong.wav', voice=wrong, language='uk')
+    assert not (tmp_path / 'wrong.wav').exists() and rendered == [2, 0, 1]
+
+
+@pytest.mark.parametrize('ids', [None, [], [True], [-1], [1.0], ['1'], [0, 0], [4096], {}, [0] * 257])
+def test_res02_piper_rejects_invalid_explicit_speaker_ids(tmp_path, ids):
+    from carr_library.audio.engines import ModelManifestError
+    with pytest.raises(ModelManifestError, match='speaker_ids'):
+        _piper_speaker_fixture(tmp_path, ids, {'num_speakers': 3})
+
+
+@pytest.mark.parametrize('config', [{}, [], {'num_speakers': True}, {'num_speakers': 1},
+    {'num_speakers': 2}, {'num_speakers': 3, 'speaker_id_map': []},
+    {'num_speakers': 3, 'speaker_id_map': {'one': True}},
+    {'num_speakers': 3, 'speaker_id_map': {'one': 1, 'alias': 1}},
+    {'num_speakers': 3, 'speaker_id_map': {'': 1}},
+    {'num_speakers': 3, 'speaker_id_map': {'bad\nname': 1}}])
+def test_res02_piper_rejects_invalid_speaker_model(tmp_path, monkeypatch, config):
+    from carr_library.audio.engines import ModelManifestError
+    engine = _piper_speaker_fixture(tmp_path, [2], config)
+    monkeypatch.setattr('carr_library.audio.engines._run', lambda *args, **kwargs: pytest.fail('unexpected synthesis'))
+    with pytest.raises(ModelManifestError):
+        engine.voices()
+    with pytest.raises(ModelManifestError):
+        engine.synthesize('Тест.', tmp_path / 'wrong.wav', voice=engine.voice_id, language='uk')
+    assert not (tmp_path / 'wrong.wav').exists()
+
+
+def test_res02_piper_unnamed_speaker_and_changed_configuration(tmp_path):
+    from carr_library.audio.engines import ModelManifestError
+    engine = _piper_speaker_fixture(tmp_path, [1], {'num_speakers': 3})
+    assert engine.voices()[0].name == 'Ukrainian TTS / speaker 1'
+    # Deliberately bypass the ordinary asset verifier to exercise the exact
+    # speaker-config snapshot binding itself.
+    engine._verify_assets = lambda **kwargs: None
+    (tmp_path / 'voice.json').write_text('{"num_speakers": 4}', encoding='utf-8')
+    with pytest.raises(ModelManifestError, match='configuration changed'):
+        engine.cache_identity(engine.voice_id)

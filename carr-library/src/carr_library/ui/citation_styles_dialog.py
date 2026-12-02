@@ -38,27 +38,27 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
             grid = wx.FlexGridSizer(rows=0, cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1)
-            self.style_choice = wx.Choice(self, choices=[item.title for item in self.styles])
-            self.style_choice.SetSelection(0)
+            # Native MSW controls use the immediately preceding static sibling
+            # as their accessible label. Keep creation order equal to tab order.
+            def choice(label, choices, selection=0):
+                caption = t(label)
+                grid.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
+                control = wx.Choice(self, choices=choices)
+                control.SetName(caption)
+                control.SetSelection(selection)
+                grid.Add(control, 1, wx.EXPAND)
+                control.Bind(wx.EVT_CHOICE, self.on_options_changed)
+                return control
+
+            self.style_choice = choice('Citation style', [item.title for item in self.styles])
             scopes = [t('All active references in this library')]
             if selected_identity is not None:
                 scopes.append(t('Selected reference only'))
-            self.scope_choice = wx.Choice(self, choices=scopes)
-            self.scope_choice.SetSelection(1 if selected_identity is not None else 0)
-            self.names_choice = wx.Choice(self, choices=[t(label) for _, label in NAME_MODES])
-            self.names_choice.SetSelection(0)
-            self.locale_choice = wx.Choice(self, choices=[t(label) for _, label in LOCALES])
-            self.locale_choice.SetSelection(0)
-            for label, control in (
-                ('Citation style', self.style_choice),
-                ('References to format; independent of list filters', self.scope_choice),
-                ('Author-name convention; organisations can be enclosed in braces', self.names_choice),
-                ('Citation language', self.locale_choice),
-            ):
-                control.SetName(t(label))
-                grid.Add(wx.StaticText(self, label=t(label)), 0, wx.ALIGN_CENTER_VERTICAL)
-                grid.Add(control, 1, wx.EXPAND)
-                control.Bind(wx.EVT_CHOICE, self.on_options_changed)
+            self.scope_choice = choice('References to format; independent of list filters',
+                                       scopes, 1 if selected_identity is not None else 0)
+            self.names_choice = choice('Author-name convention; organisations can be enclosed in braces',
+                                       [t(label) for _, label in NAME_MODES])
+            self.locale_choice = choice('Citation language', [t(label) for _, label in LOCALES])
             layout.Add(grid, 0, wx.EXPAND | wx.ALL, 8)
             self.custom_style_button = wx.Button(self, label=t('Load custom &style file...'))
             self.custom_style_button.SetName(accessible_caption(t('Load custom &style file...')))
@@ -68,6 +68,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.generate.SetName(accessible_caption(t('&Preview formatting')))
             self.generate.Bind(wx.EVT_BUTTON, self.on_preview)
             layout.Add(self.generate, 0, wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label=t('Formatted bibliography and citation examples')),
+                       0, wx.LEFT | wx.RIGHT, 8)
             self.output = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.output.SetName(t('Formatted bibliography and citation examples'))
             layout.Add(self.output, 1, wx.EXPAND | wx.ALL, 8)
@@ -92,6 +94,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.regenerate_button.SetName(t('Regenerate saved citation document...'))
             self.regenerate_button.Bind(wx.EVT_BUTTON, self.on_regenerate)
             layout.Add(self.regenerate_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            layout.Add(wx.StaticText(self, label=t('Citation formatting status')),
+                       0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, value=t('Choose a style and preview the selected references.'),
                                       style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName(t('Citation formatting status'))
