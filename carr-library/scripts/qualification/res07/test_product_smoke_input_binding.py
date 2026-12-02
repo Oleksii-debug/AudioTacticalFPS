@@ -1,10 +1,13 @@
 """Source-only regression checks for synthetic smoke evidence admission."""
 import hashlib
 import json
+import sys
 
 import pytest
 
 import run_product_smoke as smoke
+
+RUNTIME_PIN = 'a' * 64
 
 
 def sha(data):
@@ -30,7 +33,8 @@ def write_manifest(corpus, doc):
 
 def test_exact_manifest_and_media(tmp_path):
     corpus, doc = make_corpus(tmp_path)
-    digest, rows = smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'])
+    digest, rows = smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'],
+                                      expected_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
     assert digest == sha((corpus / 'manifest.json').read_bytes())
     assert rows == {row['file']: row for row in doc['fixtures']}
 
@@ -59,30 +63,34 @@ def test_bad_manifest_or_media_rejected(tmp_path, bad):
             '{"schema":"wrong","schema":"res07-synthetic-corpus-v1","fixtures":[]}',
             encoding='utf-8')
     with pytest.raises(ValueError):
-        smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'])
+        smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'],
+                                      expected_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
 
 
 def test_manifest_budget(tmp_path, monkeypatch):
     corpus, _ = make_corpus(tmp_path)
     monkeypatch.setattr(smoke, 'MAX_ANNOTATION', 1)
     with pytest.raises(ValueError):
-        smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'])
+        smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'],
+                                      expected_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
 
 
 def test_media_budget(tmp_path, monkeypatch):
     corpus, _ = make_corpus(tmp_path)
     monkeypatch.setattr(smoke, 'MAX_MEDIA', 1)
     with pytest.raises(ValueError):
-        smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'])
+        smoke._read_fixture_selection(corpus, smoke.SELECTIONS['multilingual'],
+                                      expected_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
 
 
-@pytest.mark.parametrize('bad', ['digest', 'order', 'missing', 'extra', 'settings'])
+@pytest.mark.parametrize('bad', ['digest', 'order', 'missing', 'extra', 'settings', 'runtime'])
 def test_retained_definition_must_match_selection(bad):
     selected = ('a.wav', 'b.wav')
     fixtures = {name: {'sha256': sha(name.encode())} for name in selected}
     settings = {'language': 'en'}
     definition = dict(inputs=[dict(relative=name, sha256=fixtures[name]['sha256'])
-                              for name in selected], settings=dict(settings))
+                              for name in selected], settings=dict(settings),
+                      runtime_manifest_sha256=RUNTIME_PIN)
     if bad == 'digest':
         definition['inputs'][0]['sha256'] = '0' * 64
     elif bad == 'order':
@@ -93,8 +101,11 @@ def test_retained_definition_must_match_selection(bad):
         definition['inputs'].append(dict(relative='c.wav', sha256='0' * 64))
     elif bad == 'settings':
         definition['settings']['language'] = 'uk'
+    elif bad == 'runtime':
+        definition['runtime_manifest_sha256'] = 'b' * 64
     with pytest.raises(ValueError):
-        smoke._bind_prepared_definition(definition, selected, fixtures, settings)
+        smoke._bind_prepared_definition(definition, selected, fixtures, settings,
+                                        expected_runtime_sha256=RUNTIME_PIN)
 
 
 @pytest.mark.parametrize('changed', [False, True])
@@ -107,10 +118,12 @@ def test_run_pins_definition_before_worker(tmp_path, monkeypatch, changed):
         def __init__(self, library):
             self.library = library
 
-        def prepare(self, sources, runtime_manifest, settings, *, title):
+        def prepare(self, sources, runtime_manifest, settings, *, title, expected_manifest_sha256):
+            assert expected_manifest_sha256 == RUNTIME_PIN
             self.retained = dict(inputs=[dict(relative=source.name,
                                                sha256=sha(source.read_bytes()))
-                                         for source in sources], settings=dict(settings))
+                                         for source in sources], settings=dict(settings),
+                                 runtime_manifest_sha256=RUNTIME_PIN)
             if changed:
                 self.retained['inputs'][0]['sha256'] = sha(b'changed during preparation')
             return 'test-job'
@@ -127,10 +140,14 @@ def test_run_pins_definition_before_worker(tmp_path, monkeypatch, changed):
     monkeypatch.setattr(smoke, 'TranscriptionService', Service)
     if changed:
         with pytest.raises(ValueError, match='Retained synthetic inputs'):
-            smoke.run(tmp_path / 'runtime.json', corpus, destination, 'multilingual')
+            smoke.run(tmp_path / 'runtime.json', corpus, destination, 'multilingual',
+                      expected_runtime_sha256=RUNTIME_PIN,
+                      expected_fixture_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
     else:
         with pytest.raises(RuntimeError, match='controlled test stop'):
-            smoke.run(tmp_path / 'runtime.json', corpus, destination, 'multilingual')
+            smoke.run(tmp_path / 'runtime.json', corpus, destination, 'multilingual',
+                      expected_runtime_sha256=RUNTIME_PIN,
+                      expected_fixture_manifest_sha256=sha((corpus / 'manifest.json').read_bytes()))
     report = json.loads((destination / 'report.json').read_text(encoding='utf-8'))
     assert report['status'] == 'FAIL'
     assert report['job_id'] == 'test-job'
@@ -140,3 +157,99 @@ def test_run_pins_definition_before_worker(tmp_path, monkeypatch, changed):
     else:
         assert len(called) == 1
         assert report['job_definition_sha256'] == called[0]
+
+
+@pytest.mark.parametrize('bad_runtime,bad_fixture', [(None, False), ('A'*64, False), ('z'*64, False), (RUNTIME_PIN, True)])
+def test_invalid_pins_before_destination(tmp_path, monkeypatch, bad_runtime, bad_fixture):
+    corpus, _ = make_corpus(tmp_path)
+    fixture_pin = sha((corpus / 'manifest.json').read_bytes())
+    monkeypatch.setattr(smoke, 'TranscriptionService', lambda *_: pytest.fail('service constructed'))
+    with pytest.raises(ValueError, match='independently recorded'):
+        smoke.run(tmp_path / 'runtime.json', corpus, tmp_path / 'new', 'multilingual',
+                  expected_runtime_sha256=bad_runtime,
+                  expected_fixture_manifest_sha256='' if bad_fixture else fixture_pin)
+    assert not (tmp_path / 'new').exists()
+
+
+def test_changed_fixture_manifest_before_destination(tmp_path, monkeypatch):
+    corpus, _ = make_corpus(tmp_path)
+    fixture_pin = sha((corpus / 'manifest.json').read_bytes())
+    with (corpus / 'manifest.json').open('a', encoding='utf-8') as stream:
+        stream.write('\n')
+    monkeypatch.setattr(smoke, 'TranscriptionService', lambda *_: pytest.fail('service constructed'))
+    with pytest.raises(ValueError, match='fixture manifest differs'):
+        smoke.run(tmp_path / 'runtime.json', corpus, tmp_path / 'new', 'multilingual',
+                  expected_runtime_sha256=RUNTIME_PIN, expected_fixture_manifest_sha256=fixture_pin)
+    assert not (tmp_path / 'new').exists()
+
+
+@pytest.mark.parametrize('failure', ['preparation', 'definition', 'completion', 'historical'])
+def test_pins_reach_prepare_and_bind_execution(tmp_path, monkeypatch, failure):
+    corpus, _ = make_corpus(tmp_path)
+    fixture_pin = sha((corpus / 'manifest.json').read_bytes())
+    called = []
+
+    class Service:
+        def __init__(self, library):
+            self.library = library
+
+        def prepare(self, sources, runtime, settings, *, title, expected_manifest_sha256):
+            called.append('prepare')
+            assert expected_manifest_sha256 == RUNTIME_PIN
+            if failure == 'preparation':
+                raise ValueError('runtime manifest pin rejected')
+            self.retained = dict(inputs=[dict(relative=source.name, sha256=sha(source.read_bytes())) for source in sources],
+                                 settings=dict(settings), runtime_manifest_sha256='b'*64 if failure=='definition' else RUNTIME_PIN)
+            return 'test-job'
+
+        def definition(self, identity):
+            return self.retained
+
+        def run(self, identity, runtime, **kw):
+            called.append('run')
+            assert kw['expected_definition_sha256'] == sha(smoke.canonical(self.retained).encode('utf-8'))
+            return dict(completion_sha256='c'*64, runtime_manifest_sha256='b'*64 if failure=='completion' else RUNTIME_PIN,
+                        run_id='test-run', model_sha256='d'*64, outputs=[])
+
+        def completed(self, identity):
+            called.append('historical')
+            return dict(completion_sha256='c'*64, runtime_manifest_sha256='b'*64 if failure=='historical' else RUNTIME_PIN)
+
+    monkeypatch.setattr(smoke, 'TranscriptionService', Service)
+    monkeypatch.setattr(smoke, 'export_results', lambda *args, **kw: pytest.fail('unbound results exported'))
+    with pytest.raises(ValueError):
+        smoke.run(tmp_path / 'runtime.json', corpus, tmp_path / 'new', 'multilingual',
+                  expected_runtime_sha256=RUNTIME_PIN, expected_fixture_manifest_sha256=fixture_pin)
+    report = json.loads((tmp_path / 'new' / 'report.json').read_text(encoding='utf-8'))
+    assert report['expected_runtime_manifest_sha256'] == RUNTIME_PIN
+    assert report['fixture_manifest_sha256'] == fixture_pin
+    assert report['status'] == 'FAIL'
+    assert called == {'preparation':['prepare'], 'definition':['prepare'],
+                      'completion':['prepare','run'], 'historical':['prepare','run','historical']}[failure]
+
+
+@pytest.mark.parametrize('missing', ['--reviewed-sha256', '--fixture-manifest-sha256'])
+def test_cli_requires_reviewed_pins(monkeypatch, missing):
+    args = ['smoke', '--runtime-manifest', 'runtime.json', '--corpus', 'corpus',
+            '--destination', 'out', '--mode', 'en']
+    pins = {'--reviewed-sha256': RUNTIME_PIN, '--fixture-manifest-sha256': 'b'*64}
+    for key, value in pins.items():
+        if key != missing:
+            args.extend((key, value))
+    monkeypatch.setattr(sys, 'argv', args)
+    monkeypatch.setattr(smoke, 'run', lambda *args, **kw: pytest.fail('unreviewed execution'))
+    with pytest.raises(SystemExit) as exc:
+        smoke.main()
+    assert exc.value.code == 2
+
+
+def test_cli_propagates_reviewed_pins(monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['smoke', '--runtime-manifest', 'runtime.json',
+        '--corpus', 'corpus', '--destination', 'out', '--mode', 'en',
+        '--reviewed-sha256', RUNTIME_PIN, '--fixture-manifest-sha256', 'b'*64])
+    def run(*args, **kw):
+        assert kw['expected_runtime_sha256'] == RUNTIME_PIN
+        assert kw['expected_fixture_manifest_sha256'] == 'b'*64
+        return dict(status='PASS', exported_files=4, elapsed_seconds=0)
+    monkeypatch.setattr(smoke, 'run', run)
+    smoke.main()
