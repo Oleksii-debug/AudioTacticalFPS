@@ -84,7 +84,9 @@ def verify_render(result, expected):
     require(timeline['sample_rate'] == 24000, 'Invalid timeline sample rate.')
     lines = timeline['lines']
     require([line['text'] for line in lines] == expected, 'Changed subtitle text.')
-    require(all(0 <= line['start_frame'] < line['end_frame'] <= result['frames'] for line in lines),
+    require(all(line.get('role') == 'Narrator' for line in lines), 'Changed subtitle role.')
+    require(all(type(line.get('start_frame')) is int and type(line.get('end_frame')) is int
+                and 0 <= line['start_frame'] < line['end_frame'] <= result['frames'] for line in lines),
             'Invalid subtitle frame bounds.')
     require(all(a['end_frame'] <= b['start_frame'] for a, b in zip(lines, lines[1:])),
             'Overlapping subtitle intervals.')
@@ -104,7 +106,11 @@ def verify_render(result, expected):
                 remaining -= count
             require(audible, 'A complete dialogue interval is digitally silent.')
     srt = (folder / 'subtitles.srt').read_text(encoding='utf-8')
-    require(srt.count(' --> ') == len(lines) and all(t in srt for t in expected), 'Invalid subtitle export.')
+    # Reuse the production SRT serialization contract: cue order, exact role/text,
+    # cue numbers and measured-frame timing, including submillisecond intervals.
+    # The source timeline was checked independently above against the script and WAV.
+    from carr_library.audio.production import _srt_document
+    require(srt == _srt_document(lines, 24000), 'Invalid subtitle export.')
     return [event['sha256'] for event in events]
 
 

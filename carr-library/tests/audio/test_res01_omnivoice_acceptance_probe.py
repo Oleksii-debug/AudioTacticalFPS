@@ -51,12 +51,13 @@ def make_render(folder, texts, frames=80):
     folder.mkdir()
     write_wave(folder / 'master.wav', frames=frames)
     (folder / 'master.mp3').write_bytes(b'fake container for verifier unit test only')
-    rows = [{'text': t, 'start_frame': i * frames//2, 'end_frame': (i+1)*frames//2}
+    rows = [{'role': 'Narrator', 'text': t, 'start_frame': i * frames//2, 'end_frame': (i+1)*frames//2}
             for i, t in enumerate(texts)]
     timeline = {'sample_rate': 24000, 'lines': rows,
                 'scenes': [{'events': [{'kind': 'line', 'sha256': 'a'*64}, {'kind': 'line', 'sha256': 'b'*64}]}]}
     write_json(folder / 'timeline.json', timeline)
-    (folder / 'subtitles.srt').write_text('\n'.join('00:00:00,000 --> 00:00:00,001\n'+t for t in texts), encoding='utf-8')
+    from carr_library.audio.production import _srt_document
+    (folder / 'subtitles.srt').write_text(_srt_document(rows, 24000), encoding='utf-8')
     refresh(folder)
     return {'status': 'complete', 'output': str(folder / 'master.mp3'), 'frames': frames}, timeline
 
@@ -240,3 +241,53 @@ def test_prepared_manifest_rejects_malformed_input(tmp_path, raw):
     path.write_bytes(raw)
     with pytest.raises(ValueError):
         probe.prepared_manifest_sha(path, engine='kx47-omnivoice', files=files, settings=settings)
+
+
+@pytest.mark.parametrize('languages', [('uk', 'en'), ('ja', 'pl')])
+@pytest.mark.parametrize('fault', [
+    'swapped-text', 'wrong-role', 'duplicate-index', 'shift-time',
+    'extra-text', 'missing-index', 'swapped-cues', 'timeline-role',
+    'boolean-frame',
+])
+def test_exact_subtitle_receipt_rejects_rehashed_corruption(tmp_path, languages, fault):
+    texts = [probe.CASES[lang][0] for lang in languages]
+    folder = tmp_path / 'render'
+    result, timeline = make_render(folder, texts, frames=4096)
+    path = folder / 'subtitles.srt'
+    rows = path.read_text(encoding='utf-8').split('\n')
+    if fault == 'swapped-text':
+        rows[2], rows[6] = rows[6], rows[2]
+    elif fault == 'wrong-role':
+        rows[2] = rows[2].replace('Narrator:', 'Other:', 1)
+    elif fault == 'duplicate-index':
+        rows[4] = rows[0]
+    elif fault == 'shift-time':
+        rows[1] = '00:01:00,000 --> 00:01:01,000'
+    elif fault == 'extra-text':
+        rows[2] += ' extra'
+    elif fault == 'missing-index':
+        rows[0] = ''
+    elif fault == 'swapped-cues':
+        rows = rows[4:7] + [''] + rows[:3] + ['']
+    elif fault == 'timeline-role':
+        timeline['lines'][0]['role'] = 'Other'
+        rows[2] = rows[2].replace('Narrator:', 'Other:', 1)
+        write_json(folder / 'timeline.json', timeline)
+    elif fault == 'boolean-frame':
+        timeline['lines'][0]['start_frame'] = False
+        write_json(folder / 'timeline.json', timeline)
+    path.write_text('\n'.join(rows), encoding='utf-8')
+    refresh(folder)
+    with pytest.raises(ValueError, match='subtitle'):
+        probe.verify_render(result, texts)
+
+
+@pytest.mark.parametrize('languages', [('uk', 'en'), ('ja', 'pl')])
+def test_exact_subtitle_receipt_accepts_windows_newlines(tmp_path, languages):
+    texts = [probe.CASES[lang][0] for lang in languages]
+    folder = tmp_path / 'render'
+    result, _ = make_render(folder, texts, frames=4096)
+    path = folder / 'subtitles.srt'
+    path.write_bytes(path.read_text(encoding='utf-8').replace('\n', '\r\n').encode('utf-8'))
+    refresh(folder)
+    assert probe.verify_render(result, texts) == ['a'*64, 'b'*64]
