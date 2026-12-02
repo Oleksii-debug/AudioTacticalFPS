@@ -69,3 +69,61 @@ source classes (not a full checkout). DirectTransport, ProviderGateway and
 BudgetLedger fragment fingerprints match the base. Source syntax check passed.
 Actual full application path, actual model archives, real inference,
 linguistic quality and Windows/NVDA: NOT_RUN. No final build or install.
+
+
+## 2026-12-02 — reconciled quality and model evidence candidate
+
+Source checkpoint: `531d105817d5b2201d1106186d449455f3e714e3`; handoff base `ebae42e8af6c9396f32e48bf8732b662bfe62b8e`.
+[PR #934](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/934) reuses the
+exact model/quality evidence stack from #631 (head
+`a7abc6823eb886ab02866376ee533e318d815d17`, including #491/#514 observer
+and export checks). It also composes only the `blocks()` changes of #789 and
+#237 while retaining the other structure and receipt validation functions.
+This does not introduce another translation engine.
+
+After approved archives, installed trees, engine and network isolation have
+been independently reviewed, use the same local probe with the optional
+frozen 32-case bilingual corpus (64 directional cases):
+
+~~~powershell
+$env:PYTHONPATH = "src"
+python scripts/res09_local_runtime_probe.py --origin http://127.0.0.1:5000 --model-label operator-reviewed-local-models --output "$env:TEMP/res09-quality-new" --allow-loopback --quality-review
+~~~
+
+Both quality-review JSON files bind exact originals, derivatives and
+reference/checklist records. The references are not sent as inputs.
+Their diagnostic fields do not certify meaning or fluency. Review each
+direction and report failures separately. A preserved literal token does not
+make its surrounding prose correct. Newly captured Markdown paragraphs
+protect matched inline code and narrow standalone uppercase
+underscore-number forms such as A_B-09, without re-parsing stored jobs.
+QX-17 and arbitrary names, terminology, headings containing code and plain
+text identifiers are not automatically protected by this narrow profile.
+Splitting prose can also affect linguistic quality; verify context.
+
+The separate [model candidate record](RES09_ARGOS_MODEL_CANDIDATES_20261130.md)
+contains the historical archive and installed-tree pins and rights boundary.
+Historical real inference [run 46694756914](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46694756914)
+showed critical semantic errors in both directions. The 2026-12-02 review
+on #934 records 3 of 4 exact identifier failures; linguistic acceptance
+remains FAIL for those historical model outputs, not a result of this
+new source checkpoint. No new model execution or distribution approval.
+
+Independent current-run source checks (Linux/Python 3.13.5):
+- Two exact donor pytest modules, with Git blob hashes checked against the
+  published files: `python -m pytest -q tests/assistant/test_res09_quality_cases.py tests/assistant/test_res09_quality_literal_slices.py`
+  in an isolated copy: **261 passed in 0.29s**, exit 0. Synthetic fixtures;
+  no inference or full application.
+- Exact extracted `blocks()` fragments (original 3020 characters/FNV-1a
+  b01390c8; composed 4104/2f61ddc1), exact literal helper Git blob
+  b5617f2a31660dd71e5de519e80754893057a593, controlled input validator:
+  93 isolated cases, baseline 71 FAIL / 22 PASS, composed 93 PASS.
+  Covers false fence boundaries, line-start inline code, narrow IDs,
+  non-matches, indented/empty headings, source offset geometry and
+  cancellation. Donor full-application tests are included, but NOT_RUN.
+- Tree audit: 30 product paths differ from the fresh handoff base; all six
+  intervening independent handoff paths preserved. 1766 non-tree entries
+  checked by exact path/type/mode/blob. No final application build or paid
+  provider call. Full exact-head pytest, new real model inference, loaded
+  weight identity, model rights, native Windows keyboard and NVDA NOT_RUN
+  in this execution (direct Git DNS unavailable; no engine/model files).
