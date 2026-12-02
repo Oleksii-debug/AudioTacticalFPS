@@ -46,7 +46,7 @@ jobs:
       timeout-minutes: 3
       run: |
         $check = @'
-        import hashlib, json, os, pathlib, subprocess, sys
+        import hashlib, json, os, pathlib, subprocess, sys, tomllib
         root = pathlib.Path.cwd().resolve().parent
         base = '4b2ef85fc02a60503f5991ec2155f3071792010e'
         base_tree = 'bfa7d23e77d39517098ca8a57457350febc4beb2'
@@ -67,12 +67,25 @@ jobs:
             assert len(raw) == item['bytes'] and hashlib.sha256(raw).hexdigest() == item['sha256'], relative
             assert git('rev-parse', head + ':' + relative) == item['git_blob'], relative
         assert not git('status', '--porcelain=v1', '--untracked-files=no')
-        python_files = git('ls-tree', '-r', '--name-only', head, 'carr-library/src').splitlines()
-        python_files = [name for name in python_files if name.endswith('.py')]
-        assert len(python_files) == 438
+        config = tomllib.loads(subprocess.check_output(['git', 'show', head + ':carr-library/pyproject.toml'], cwd=root).decode())
+        python_files = {}
+        for package in config['tool']['setuptools']['packages']:
+            if package == 'carr_library' or package.startswith('carr_library.'):
+                directory = root / 'carr-library' / 'src' / pathlib.Path(*package.split('.'))
+            elif package == 'bootstrap' or package.startswith('bootstrap.'):
+                directory = root / 'carr-library' / pathlib.Path(*package.split('.'))
+            else:
+                raise AssertionError('Unexpected declared runtime package: ' + package)
+            assert directory.is_dir(), package
+            for path in directory.glob('*.py'):
+                relative = path.relative_to(root).as_posix()
+                assert relative not in python_files, relative
+                raw = path.read_bytes()
+                expected_raw = subprocess.check_output(['git', 'show', head + ':' + relative], cwd=root)
+                assert raw == expected_raw, relative
+                python_files[relative] = hashlib.sha256(raw).hexdigest()
+        assert len(python_files) == 438, len(python_files)
         assert set(git('diff', '--name-only', base, head, 'carr-library/src').splitlines()) == {'carr-library/src/carr_library/audio/jobs.py'}
-        for path in python_files:
-            assert git('hash-object', path) == git('rev-parse', head + ':' + path), path
         for path in ('carr-library/packaging', 'carr-library/bootstrap', 'carr-library/pyproject.toml',
                      '.github/workflows/carr-audio.yml', '.github/workflows/res10-private-package-qualification.yml',
                      '.github/workflows/res02-final-native.yml'):
@@ -82,6 +95,7 @@ jobs:
                       base_commit=base, base_tree=base_tree, changed_paths=sorted(changed),
                       reviewed_files=expected, runtime_python_files=438,
                       unchanged_runtime_python_files=437,
+                      runtime_sha256=python_files,
                       all_other_tracked_files_unchanged=True,
                       original_private_and_audio_workflows_unchanged=True,
                       qualification_scope='fresh corrected application wheel and complete original audio selection')
@@ -229,7 +243,7 @@ jobs:
       timeout-minutes: 3
       run: |
         $check = @'
-        import hashlib, json, os, pathlib, subprocess, sys
+        import hashlib, json, os, pathlib, subprocess, sys, tomllib
         root = pathlib.Path.cwd().resolve().parent
         base = '4b2ef85fc02a60503f5991ec2155f3071792010e'
         base_tree = 'bfa7d23e77d39517098ca8a57457350febc4beb2'
@@ -250,12 +264,25 @@ jobs:
             assert len(raw) == item['bytes'] and hashlib.sha256(raw).hexdigest() == item['sha256'], relative
             assert git('rev-parse', head + ':' + relative) == item['git_blob'], relative
         assert not git('status', '--porcelain=v1', '--untracked-files=no')
-        python_files = git('ls-tree', '-r', '--name-only', head, 'carr-library/src').splitlines()
-        python_files = [name for name in python_files if name.endswith('.py')]
-        assert len(python_files) == 438
+        config = tomllib.loads(subprocess.check_output(['git', 'show', head + ':carr-library/pyproject.toml'], cwd=root).decode())
+        python_files = {}
+        for package in config['tool']['setuptools']['packages']:
+            if package == 'carr_library' or package.startswith('carr_library.'):
+                directory = root / 'carr-library' / 'src' / pathlib.Path(*package.split('.'))
+            elif package == 'bootstrap' or package.startswith('bootstrap.'):
+                directory = root / 'carr-library' / pathlib.Path(*package.split('.'))
+            else:
+                raise AssertionError('Unexpected declared runtime package: ' + package)
+            assert directory.is_dir(), package
+            for path in directory.glob('*.py'):
+                relative = path.relative_to(root).as_posix()
+                assert relative not in python_files, relative
+                raw = path.read_bytes()
+                expected_raw = subprocess.check_output(['git', 'show', head + ':' + relative], cwd=root)
+                assert raw == expected_raw, relative
+                python_files[relative] = hashlib.sha256(raw).hexdigest()
+        assert len(python_files) == 438, len(python_files)
         assert set(git('diff', '--name-only', base, head, 'carr-library/src').splitlines()) == {'carr-library/src/carr_library/audio/jobs.py'}
-        for path in python_files:
-            assert git('hash-object', path) == git('rev-parse', head + ':' + path), path
         for path in ('carr-library/packaging', 'carr-library/bootstrap', 'carr-library/pyproject.toml',
                      '.github/workflows/carr-audio.yml', '.github/workflows/res10-private-package-qualification.yml',
                      '.github/workflows/res02-final-native.yml'):
@@ -265,6 +292,7 @@ jobs:
                       base_commit=base, base_tree=base_tree, changed_paths=sorted(changed),
                       reviewed_files=expected, runtime_python_files=438,
                       unchanged_runtime_python_files=437,
+                      runtime_sha256=python_files,
                       all_other_tracked_files_unchanged=True,
                       original_private_and_audio_workflows_unchanged=True,
                       qualification_scope='fresh corrected application wheel and complete original audio selection')
@@ -384,6 +412,7 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Run provider safety, source integrity and audio recovery regressions
       run: |
+        'FINAL_SUMMARY_NOT_CAPTURED' | Set-Content -LiteralPath audio-ci-results/audio-source-summary.txt -Encoding utf8 -ErrorAction Stop
         python scripts/ci_audio_check.py -vv -rs --durations=20 --tb=short -o faulthandler_timeout=90 --junitxml=audio-ci-results/audio-source.xml tests/assistant tests/audio tests/reader/test_narration_text.py tests/ui/test_audio_studio.py tests/ui/test_audio_playback_controls.py tests/ui/test_api_connections.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py tests/e2e/test_audio_cli.py --import-mode=importlib 2>&1 | ForEach-Object {
           $line = [string]$_
           if ($line.StartsWith('CASE_START ')) {
@@ -391,9 +420,14 @@ jobs:
           } elseif ($line.StartsWith('CASE_END ')) {
             $line.Substring(0, [Math]::Min(512, $line.Length)) | Set-Content -LiteralPath audio-ci-results/audio-source-last-end.txt -Encoding utf8
           }
+          if ($line -match '^=+ .*\b[0-9]+ (passed|failed|skipped|xpassed|xfailed|errors?)\b.*=+$') {
+            $line.Substring(0, [Math]::Min(4096, $line.Length)) | Set-Content -LiteralPath audio-ci-results/audio-source-summary.txt -Encoding utf8 -ErrorAction Stop
+          }
           $_
         }
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $audioExit = $LASTEXITCODE
+        $audioExit | Set-Content -LiteralPath audio-ci-results/audio-source-exit-code.txt -Encoding utf8 -ErrorAction Stop
+        if ($audioExit -ne 0) { exit $audioExit }
     - name: Verify the installed library still works
       run: |
         python -I -m carr_library --self-test
