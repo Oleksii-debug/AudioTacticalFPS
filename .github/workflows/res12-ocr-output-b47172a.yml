@@ -1,0 +1,75 @@
+name: RES12 actual OCR publication and recovery b47172a
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-ocr-output-b47172a.yml']
+permissions:
+  contents: read
+jobs:
+  ocr-recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b47172ab217dac74ac3806493082d44b693e4e00
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "b47172ab217dac74ac3806493082d44b693e4e00"
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Supply actual local OCR (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr fonts-dejavu-core
+      - name: Supply reviewed actual local OCR (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'res12-reviewed-ocr'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          $ocr = Join-Path $work 'ocr'
+          python packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive (Join-Path $work 'corresponding-source.tar') --download
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Record actual runtime identity
+        run: |
+          set -euo pipefail
+          tesseract --version | tee res12-ocr-version.txt
+          tesseract --list-langs | tee res12-ocr-languages.txt
+          python -c "import hashlib,shutil,pathlib,re,subprocess; p=pathlib.Path(shutil.which('tesseract')).resolve(); d=pathlib.Path(re.search(r'List of available languages in \"([^\"]+)\"',subprocess.check_output([str(p),'--list-langs'],text=True,encoding='utf-8')).group(1)); [(print(str(f),hashlib.file_digest(f.open('rb'),'sha256').hexdigest())) for f in (p,d/'eng.traineddata',d/'ukr.traineddata')]" | tee res12-ocr-sha.txt
+      - name: Actual OCR outputs, prior staging contracts and pending library restore
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=src
+          python -m pytest -vv -ra tests/extract/test_res12_ocr_output_recovery.py tests/extract/test_res10_ocr_staging_identity.py tests/extract/test_ocr_staging_execution_contract.py tests/storage/test_pending_backup_ocr.py --junitxml=res12-ocr.xml
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('res12-ocr.xml').findall('.//testcase'); assert len(cases)==39 and all(c.find('skipped') is None and c.find('failure') is None and c.find('error') is None for c in cases),[(c.attrib,[x.tag for x in c]) for c in cases]"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-ocr-recovery-${{ matrix.os }}
+          path: |
+            carr-library/res12-ocr*.txt
+            carr-library/res12-ocr.xml
+          if-no-files-found: warn
