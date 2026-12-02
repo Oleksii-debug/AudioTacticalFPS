@@ -1,0 +1,101 @@
+name: RES-13 import and tags exact source (CI only)
+on:
+  push:
+    branches: [resonance/res13-source-ci-1589967]
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      TESTED_SHA: 1589967fd299d42908f8d69777faa6899137934a
+      BASE_SHA: 55781056f48501da4ad27fb25eef9ef7740a35bd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1589967fd299d42908f8d69777faa6899137934a
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source dependencies and exact source identity
+        run: |
+          New-Item -ItemType Directory -Force res13-source-results | Out-Null
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-source-results/tested-commit.txt
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content res13-source-results/dependencies.json
+      - name: Run new regression against parent and restore byte-exact candidate
+        run: |
+          @'
+          import hashlib, os, subprocess, sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          path = Path('src/carr_library/ui/research_actions.py')
+          repo_path = 'carr-library/' + path.as_posix()
+          original = path.read_bytes()
+          # git show emits committed LF bytes; Windows checkout may use CRLF.
+          expected = subprocess.check_output(['git', 'show', os.environ['TESTED_SHA'] + ':' + repo_path])
+          assert original.replace(b'\r\n', b'\n') == expected
+          parent = subprocess.check_output(['git', 'show', os.environ['BASE_SHA'] + ':' + repo_path])
+          assert parent != expected
+          log = Path('res13-source-results/baseline.txt')
+          report = 'res13-source-results/baseline.xml'
+          try:
+              path.write_bytes(parent)
+              with log.open('wb') as out:
+                  code = subprocess.call([sys.executable, '-B', '-m', 'pytest', '-q', 'tests/ui/test_res13_import_tags_locale.py', '--junitxml', report], stdout=out, stderr=subprocess.STDOUT)
+          finally:
+              path.write_bytes(original)
+          print(log.read_text(encoding='utf-8', errors='replace'))
+          cases = list(ET.parse(report).iter('testcase'))
+          failures = [c.get('name') for c in cases if c.find('failure') is not None]
+          assert code == 1 and failures and len(cases) == 36, (code, len(cases), failures)
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          assert path.read_bytes() == original
+          print('Baseline:', len(cases) - len(failures), 'PASS;', len(failures), 'FAIL')
+          print('Candidate SHA256:', hashlib.sha256(expected).hexdigest())
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require strict candidate source regressions and existing scoped services
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_import_tags_locale.py tests/ui/test_research_actions.py tests/ui/test_res13_rename_scope_locale.py tests/ui/test_res13_search_action_locale.py 2>&1 | Tee-Object res13-source-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reuse native bilingual wx modal probe (not NVDA)
+        run: |
+          python -B scripts/windows_dialog_locale_smoke.py --expected-source-root (Join-Path $PWD 'src') --expected-source-commit $env:TESTED_SHA --output res13-source-results/native-dialogs.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact-source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-import-tags-${{ env.TESTED_SHA }}
+          path: carr-library/res13-source-results
+          if-no-files-found: warn
