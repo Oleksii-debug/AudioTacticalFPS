@@ -198,6 +198,14 @@ def test_reviewed_windows_wheel_license_declarations_are_bound_to_lock(prefix, c
             notices = [row for row in record if row["component"] == item["name"] and row["version"] == version]
             audit._validate_wheel_license_declaration(item, BytesParser().parsebytes(b"\n"), digest, notices)
             continue
+        if source == "reviewed-embedded:LICENSE":
+            expected, = [case for case in _EMBEDDED_CASES if case[:3] == (item["name"], version, digest)]
+            assert expression == expected[3]
+            files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
+                     for path, checksum in expected[4]]
+            audit._validate_wheel_license_declaration(
+                item, BytesParser().parsebytes(b"\n"), digest, [], files, [])
+            continue
         field = {"wheel-metadata:License-Expression": "License-Expression",
                  "wheel-metadata:License": "License",
                  "wheel-metadata:License-reviewed-alias": "License"}[source]
