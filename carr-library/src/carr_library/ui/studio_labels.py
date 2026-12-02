@@ -136,6 +136,7 @@ _UK = {
     'Save generated audio to a new WAV': 'Зберегти згенероване аудіо в новий WAV',
     'Choose an installed FFmpeg executable in Audio Studio Production.': 'Виберіть установлений виконуваний файл FFmpeg на сторінці виробництва аудіостудії.',
     'Generated locally.\n{path}\nRecipe: {manifest}\nOpen the WAV in Playback or add it to a chapter in Edit chapter clips.': 'Згенеровано локально.\n{path}\nРецепт: {manifest}\nВідкрийте WAV на сторінці відтворення або додайте до глави через редагування кліпів глави.',
+    'Original MIDI score: {path}': 'Оригінальна партитура MIDI: {path}',
     'Generating a local sound cue': 'Генерація локального звукового ефекту',
     'Generating local music': 'Генерація локальної музики',
     'Duration': 'Тривалість', 'Seed': 'Початкове число (seed)', 'Tempo': 'Темп',
