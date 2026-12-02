@@ -338,12 +338,21 @@ def _write_payload(path, payload, *, private_root, cancelled, require_absent=Fal
     cleanup_warning = None
     try:
         check_cancelled()
-        with NamedTemporaryFile(mode='wb', prefix='.research-export-',
-                                dir=target.parent, delete=False) as output:
+        output = NamedTemporaryFile(mode='wb', prefix='.research-export-',
+                                    dir=target.parent, delete=False)
+        try:
             temporary = Path(output.name)
             output.write(payload)
             output.flush()
             os.fsync(output.fileno())
+        except BaseException as error:
+            try:
+                output.close()
+            except BaseException:
+                error.add_note('Export staging file close also failed; release could not be confirmed.')
+            raise
+        else:
+            output.close()
 
         check_cancelled()
         reject_existing = (ValueError('The export destination changed. Choose the destination again.')
@@ -382,7 +391,11 @@ def _write_payload(path, payload, *, private_root, cancelled, require_absent=Fal
         else:
             os.replace(temporary, target)
         temporary = None
-    finally:
+    except BaseException as error:
         if temporary is not None:
-            temporary.unlink(missing_ok=True)
+            try:
+                temporary.unlink(missing_ok=True)
+            except BaseException:
+                error.add_note('Export staging file cleanup also failed; a temporary file may remain.')
+        raise
     return ExportReceipt(target, cleanup_warning)
