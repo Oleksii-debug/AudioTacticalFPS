@@ -63,6 +63,9 @@ def run_native(*, source=False):
             self.calls = 0
             self.stopped = Event()
             self.release = Event()
+            self.advance_run = Event()
+            self.fail_run = Event()
+            self.commands = []
             self.value = dict(id='a' * 32, title='Транскрипція — Україна',
                 settings=validate_settings({'language': 'uk', 'beam_size': 3}),
                 runtime_manifest_sha256='b' * 64,
@@ -82,6 +85,28 @@ def run_native(*, source=False):
             check('fixture review uses immutable definition without running an engine',
                   identity == self.value['id'] and verify_inputs is False and not cancelled())
             return self.value
+
+        def run(self, identity, manifest, *, cancelled, progress):
+            if identity != self.value['id'] or Path(manifest).name != 'synthetic-runtime.json':
+                raise AssertionError('The fixture run received a different request.')
+
+            def wait_for(event):
+                while not event.wait(.01):
+                    if cancelled():
+                        raise InterruptedError('Synthetic run acknowledged stop.')
+                if cancelled():
+                    raise InterruptedError('Synthetic run acknowledged stop.')
+
+            progress(0, 1, 'synthetic running')
+            wait_for(self.advance_run)
+            progress(1, 1, 'synthetic final verification')
+            wait_for(self.fail_run)
+            raise ValueError('Synthetic worker failure: verified outputs unavailable.')
+
+        def control(self, identity, command):
+            if identity != self.value['id'] or command not in ('pause', 'resume', 'stop'):
+                raise AssertionError('Unexpected fixture control.')
+            self.commands.append(command)
 
     with TemporaryDirectory(prefix='carr-native-transcription-') as directory:
         root = Path(directory)
@@ -138,6 +163,47 @@ def run_native(*, source=False):
             try:
                 if monotonic() >= deadline:
                     raise TimeoutError('Native transcription flow did not finish within its bound.')
+                if state['phase'] == 2:
+                    if not view.session.busy:
+                        raise AssertionError('The fixture run settled before the progress check.')
+                    if view.status.GetValue() != '0/1 files: synthetic running':
+                        schedule()
+                        return
+                    check('native progress status is a named read-only text control',
+                          isinstance(view.status, wx.TextCtrl) and not view.status.IsEditable()
+                          and view.status.GetName() == 'Transcription operation status and measured progress')
+                    check('native progress presents exact measured file counts and phase',
+                          view.status.GetValue() == '0/1 files: synthetic running')
+                    view._progress(view.session.generation - 1, 99, 100, 'stale event')
+                    check('stale progress cannot replace the active native status',
+                          view.status.GetValue() == '0/1 files: synthetic running')
+                    press(view, 'pause')
+                    check('native pause sends one request and enables Resume',
+                          service.commands == ['pause'] and not view.buttons['pause'].IsEnabled()
+                          and view.buttons['resume'].IsEnabled()
+                          and 'Pause requested' in view.status.GetValue())
+                    press(view, 'resume')
+                    check('native resume sends one request and re-enables Pause',
+                          service.commands == ['pause', 'resume'] and view.buttons['pause'].IsEnabled()
+                          and not view.buttons['resume'].IsEnabled()
+                          and 'Resume requested' in view.status.GetValue())
+                    state['phase'] = 3
+                    service.advance_run.set()
+                    schedule()
+                    return
+                if state['phase'] == 3:
+                    if not view.session.busy:
+                        raise AssertionError('The fixture run settled before final verification.')
+                    if view.status.GetValue() != '1/1 files: synthetic final verification':
+                        schedule()
+                        return
+                    check('native file count at total does not publish an unverified success',
+                          view.session.busy and view.summary is None
+                          and view.outputs.GetCount() == 0 and not view.buttons['export'].IsEnabled())
+                    state['phase'] = 4
+                    service.fail_run.set()
+                    schedule()
+                    return
                 if view.session.busy:
                     schedule()
                     return
@@ -174,6 +240,24 @@ def run_native(*, source=False):
                     check('review preserves Ukrainian title and retained source name',
                           view.title.GetValue() == service.value['title']
                           and 'Україна.wav' in view.source_list.GetString(0))
+                    # Inject only the reviewed fixture path; the fake service never opens it.
+                    view.manifest_path = str(root / 'synthetic-runtime.json')
+                    view.manifest.ChangeValue(view.manifest_path)
+                    view.controls()
+                    state['phase'] = 2
+                    press(view, 'start')
+                    schedule()
+                    return
+                if state['phase'] == 4:
+                    check('worker error is exposed in the named native status control',
+                          view.status.GetValue() == 'Synthetic worker failure: verified outputs unavailable.'
+                          and view.status.GetName() == 'Transcription operation status and measured progress')
+                    check('failed worker leaves native outputs empty and permits explicit retry',
+                          view.summary is None and view.outputs.GetCount() == 0
+                          and not view.buttons['export'].IsEnabled() and view.buttons['start'].IsEnabled())
+                    view._progress(view.session.generation, 1, 1, 'late completion')
+                    check('late progress cannot erase the settled error',
+                          view.status.GetValue() == 'Synthetic worker failure: verified outputs unavailable.')
                     press(view, 'new')
                     check('New job re-enables typed settings without starting a worker',
                           view.current_job is None and all(field.IsEnabled() for field in view.fields.values())
@@ -197,6 +281,8 @@ def run_native(*, source=False):
             except Exception:
                 errors.append(traceback.format_exc())
                 service.release.set()
+                service.advance_run.set()
+                service.fail_run.set()
                 state['active'] = False
                 view.session.cancel.set()
                 if view.dialog.IsModal():
@@ -215,6 +301,8 @@ def run_native(*, source=False):
         finally:
             state['active'] = False
             service.release.set()
+            service.advance_run.set()
+            service.fail_run.set()
             frame.cancel_event.set()
             if state['view'] is not None:
                 state['view'].session.cancel.set()
