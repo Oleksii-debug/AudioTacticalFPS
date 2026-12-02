@@ -6,7 +6,6 @@ license clearance, or an OS-level sandbox. Stop the translator during the audit.
 Empty directories are ignored; every regular file must match the archive.
 """
 import argparse
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -14,17 +13,9 @@ import stat
 import zipfile
 
 from res09_argos_archive_evidence import (
-    MAX_FILES, archive_name, file_digest, identity, inspect_archive, selected_stat,
+    MAX_FILES, archive_name, archive_pair_snapshot, file_digest, identity,
+    inspect_archive, require_archive_pair, selected_stat,
 )
-
-
-# Reuse the standard-library metadata query without importing the application
-# or requiring an installed package for this standalone source utility.
-_metadata_spec = importlib.util.spec_from_file_location(
-    '_res09_native_file_metadata',
-    Path(__file__).resolve().parents[1] / 'src/carr_library/native_file_metadata.py')
-_native_metadata = importlib.util.module_from_spec(_metadata_spec)
-_metadata_spec.loader.exec_module(_native_metadata)
 
 
 def local_root(value):
@@ -118,21 +109,6 @@ def verify_tree(root, archive, *, initial=None):
     return report, (files, nodes)
 
 
-def archive_snapshot(path):
-    """Bind native write freshness to the same selected regular descriptor."""
-    before = identity(selected_stat(path))
-    flags = getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as stream:
-        if identity(os.fstat(stream.fileno())) != before:
-            raise ValueError('Selected archive changed before its snapshot.')
-        changed = _native_metadata.stream_change_time(stream)
-        if (identity(os.fstat(stream.fileno())) != before or
-                identity(selected_stat(path)) != before or
-                _native_metadata.stream_change_time(stream) != changed):
-            raise ValueError('Selected archive changed during its snapshot.')
-    return before, changed
-
-
 def run(en_archive, uk_archive, en_root, uk_root, en_pin=None, uk_pin=None):
     roots = [local_root(p) for p in (en_root, uk_root)]
     initial = [identity(directory_stat(p)) for p in roots]
@@ -141,20 +117,33 @@ def run(en_archive, uk_archive, en_root, uk_root, en_pin=None, uk_pin=None):
     # Freeze both selected archive identities before either archive is read.
     # inspect_archive binds its own read, but its receipt alone does not
     # establish that the same selected file survives the rest of this audit.
-    archive_paths = [local_root(p) for p in (en_archive, uk_archive)]
-    # Windows 3.11 stat ctime is creation time. A same-size write with restored
-    # mtime must still invalidate the already measured archive receipt.
-    archive_initial = [archive_snapshot(p) for p in archive_paths]
-    def check_archives():
-        if [archive_snapshot(p) for p in archive_paths] != archive_initial:
-            raise ValueError('A selected archive changed before the combined report.')
+    archive_paths, archive_initial = archive_pair_snapshot((en_archive, uk_archive))
+    def check_archives(*, hash_contents=False):
+        require_archive_pair(archive_paths, archive_initial, hash_contents=hash_contents)
     archives = []
-    for path, direction, pin in zip(archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin)):
+    for path, direction, pin, selected in zip(
+            archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin), archive_initial):
         check_archives()
-        archives.append(inspect_archive(path, direction, pin))
+        row = inspect_archive(path, direction, pin)
+        if (row['archive_sha256'], row['archive_bytes']) != selected[2]:
+            raise ValueError('Archive bytes changed since pair selection.')
+        archives.append(row)
         check_archives()
     checked = [verify_tree(root, archive, initial=before)
                for root, archive, before in zip(roots, archives, initial)]
+    # Metadata alone cannot expose every same-size write with restored mtime.
+    # Re-read each selected member against the original archive receipt before
+    # reporting the pair; no claim of an atomic filesystem or loaded snapshot.
+    for root, archive, (_, snapshot) in zip(roots, archives, checked):
+        if scan(root) != snapshot:
+            raise ValueError('A selected package changed before the combined report.')
+        files, nodes = snapshot
+        for row in archive['files']:
+            path = files[row['path']]
+            verify_member(path, row, nodes[path])
+        if scan(root) != snapshot:
+            raise ValueError('A selected package changed during final content verification.')
+    check_archives(hash_contents=True)
     for root, (_, snapshot) in zip(roots, checked):
         if scan(root) != snapshot:
             raise ValueError('A selected package changed before the combined report.')
