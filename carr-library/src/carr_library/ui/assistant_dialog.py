@@ -400,7 +400,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     candidate = done.result()
                     draft = {key: value for key, value in candidate.to_dict().items() if key != 'scope'}
                     from ..assistant.proposal_review import format_model_proposal_review
-                    editable, review_text = format_model_proposal_review(goal, draft)
+                    editable, review_text = format_model_proposal_review(
+                        goal, draft, language=getattr(frame, 'ui_language', 'en'))
                     instruction.ChangeValue(editable)
                     report(review_text)
                 except Exception as exc:
