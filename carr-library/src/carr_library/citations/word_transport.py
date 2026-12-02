@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
-import math
 import os
 from pathlib import Path
 import re
@@ -157,10 +156,14 @@ class _SafeHTML(HTMLParser):
             return
         if tag in self._allowed:
             self.parts.append('<' + tag + '>')
-            self.stack.append(tag)
+            self.stack.append((tag, tag))
         elif tag == 'span' and any(k == 'style' and re.fullmatch(r'\s*font-variant:\s*small-caps;?\s*', v or '') for k, v in attrs):
             self.parts.append('<span style="font-variant:small-caps">')
-            self.stack.append('span')
+            self.stack.append(('span', 'span'))
+        elif tag == 'span':
+            # Keep transparent spans in the nesting stack: their end tag must
+            # not close an enclosing recognized small-caps span.
+            self.stack.append(('span', None))
         elif tag == 'br':
             self.parts.append('<br>')
             self.plain.append('\n')
@@ -177,9 +180,10 @@ class _SafeHTML(HTMLParser):
             return
         if self.blocked:
             return
-        if self.stack and tag == self.stack[-1]:
-            self.stack.pop()
-            self.parts.append('</' + tag + '>')
+        if self.stack and tag == self.stack[-1][0]:
+            _, rendered = self.stack.pop()
+            if rendered is not None:
+                self.parts.append('</' + rendered + '>')
 
     def handle_data(self, data):
         if not self.blocked:
@@ -192,7 +196,9 @@ def safe_markup(value: str) -> tuple[str, str]:
     parser.feed(text(value, 'Formatted citation', 2_000_000, empty=True, multiline=True))
     parser.close()
     while parser.stack:
-        parser.parts.append('</' + parser.stack.pop() + '>')
+        _, rendered = parser.stack.pop()
+        if rendered is not None:
+            parser.parts.append('</' + rendered + '>')
     return ''.join(parser.plain).strip(), ''.join(parser.parts).strip()
 
 
@@ -215,7 +221,7 @@ def _format_payload(payload):
           'Word formatting request')
     require(payload['schema'] == 'resonance-word-format/1', 'Unsupported Word formatting request.')
     seconds = payload['cpu_seconds']
-    require(type(seconds) in (int, float) and math.isfinite(seconds) and 0.1 <= seconds <= 30,
+    require(type(seconds) in (int, float) and 0.1 <= seconds <= 30,
             'Word formatting needs a finite allowance of at most 30 seconds.')
     style = _read_style(payload['style'])
     budget = _budget(seconds)
@@ -294,7 +300,7 @@ def format_protocol(directory, request_digest):
 
 def render_interchange(references, *, style, locale, citations, directory,
                        cancelled=lambda: False, timeout=30):
-    require(type(timeout) in (int, float) and math.isfinite(timeout) and 0.1 <= timeout <= 30,
+    require(type(timeout) in (int, float) and 0.1 <= timeout <= 30,
             'Word formatting needs a finite allowance of at most 30 seconds.')
     if cancelled():
         raise InterruptedError('Word formatting cancelled.')
