@@ -7,10 +7,11 @@ from carr_library.audio import music
 
 
 @pytest.mark.parametrize('rate,tempo,expected', [
-    (24000, 123.5, 1), (44100, 123.5, 16), (22050, 90, 32),
-    (24000, 123.51, 25), (48000, 90.125, 1), (8000, 123.51, 25),
-    (96000, 123.51, 25), (44100, 123.51, None),
-    (24000, 123.456789, None), (16000, 90, 1),
+    (24000, 123.5, None), (44100, 123.5, None), (22050, 90, None),
+    (24000, 123.51, None), (48000, 90.125, None), (8000, 123.51, None),
+    (96000, 123.51, None), (44100, 123.51, None),
+    (24000, 123.456789, None), (16000, 90, None),
+    (24000, 120, 1), (44100, 120, 16), (22050, 120, 32),
 ])
 @pytest.mark.parametrize('backend', ['library', 'cli'])
 def test_period(rate, tempo, expected, backend):
@@ -19,12 +20,13 @@ def test_period(rate, tempo, expected, backend):
     if period is not None:
         assert 1 <= period <= 32
         assert period * rate % 64 == 0
-        assert (Fraction(str(tempo)) * 8 * period).denominator == 1
+        assert (Fraction(480_000_000, round(60_000_000 / tempo)) * period).denominator == 1
 
 
 @pytest.mark.parametrize('rate,tempo,period', [
-    (44100, 123.5, 16), (22050, 90, 32), (24000, 123.51, 25),
-    (24000, 123.5, 1), (44100, 123.51, None), (24000, 123.456789, None),
+    (44100, 123.5, None), (22050, 90, None), (24000, 123.51, None),
+    (24000, 123.5, None), (44100, 123.51, None), (24000, 123.456789, None),
+    (44100, 120, 16), (22050, 120, 32), (24000, 120, 1),
 ])
 @pytest.mark.parametrize('first_bar', [0, 4, 8, 40, 1000])
 @pytest.mark.parametrize('backend', ['library', 'cli'])
@@ -71,8 +73,9 @@ def test_wrapper_plan(tmp_path, monkeypatch, rate, tempo, period, first_bar, bac
 
 
 @pytest.mark.parametrize('rate,tempo,backend,revision', [
-    (24000,123.5,'library',1), (44100,123.5,'library',2),
-    (22050,90,'library',2), (24000,123.51,'library',2),
+    (24000,123.5,'library',5), (44100,123.5,'library',5),
+    (22050,90,'library',5), (24000,123.51,'library',5),
+    (24000,120,'library',1), (44100,120,'library',2), (22050,120,'library',2),
     (44100,123.51,'library',4), (24000,123.456789,'library',4),
     (44100,123.5,'cli',None),
 ])

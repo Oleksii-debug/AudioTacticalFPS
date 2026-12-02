@@ -51,3 +51,48 @@ jobs:
           python verify_native_pdfium_notices.py pdfium-win-x64.tgz core-wheel-evidence.json --wheel "$wheel" | tee native-core.json
           python verify_native_pdfium_notices.py pdfium-win-x64.tgz semantic-wheel-evidence.json --wheel "$wheel" | tee native-semantic.json
           cmp native-core.json native-semantic.json
+      - name: Retain exact public license corpus for independent SPDX review
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+          from verify_native_pdfium_notices import (
+              MAX_ARCHIVE, MAX_EVIDENCE, MAX_MEMBER, WHEEL_SHA256,
+              compare_wheel_notices, read_wheel_inventory,
+          )
+          with Path("core-wheel-evidence.json").open("rb") as stream:
+              expected = read_wheel_inventory(stream.read(MAX_EVIDENCE + 1))
+          with Path("semantic-wheel-evidence.json").open("rb") as stream:
+              if expected != read_wheel_inventory(stream.read(MAX_EVIDENCE + 1)):
+                  raise ValueError("profile notice inventory differs")
+          with Path("pypdfium2-5.13.0-py3-none-win_amd64.whl").open("rb") as stream:
+              raw = stream.read(MAX_ARCHIVE + 1)
+          report = compare_wheel_notices(raw, expected)
+          if not all(row["exact"] for row in report.values()):
+              raise ValueError("notice verification failed")
+          from io import BytesIO
+          rows = []
+          with ZipFile(BytesIO(raw)) as archive:
+              for path, (size, digest) in sorted(expected.items()):
+                  with archive.open(path) as stream:
+                      notice = stream.read(MAX_MEMBER + 1)
+                  if len(notice) != size or sha256(notice).hexdigest() != digest:
+                      raise ValueError("notice bytes differ")
+                  rows.append({"path": path, "bytes": size, "sha256": digest,
+                               "base64": base64.b64encode(notice).decode("ascii")})
+          corpus = {"wheel_sha256": WHEEL_SHA256, "redistribution_clearance": "NOT_ESTABLISHED",
+                    "notices": rows}
+          Path("pdfium-verified-public-notices.json").write_text(
+              json.dumps(corpus, indent=2) + "\n", encoding="utf-8")
+          print("Exact public notices retained:", len(rows))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-pdfium-public-notices
+          path: carr-library/docs/acceptance/res14-pdfium-provenance-20261202/pdfium-verified-public-notices.json
+          if-no-files-found: error
+          retention-days: 7
