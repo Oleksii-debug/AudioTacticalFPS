@@ -64,29 +64,31 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
     grid = wx.FlexGridSizer(cols=2, hgap=8, vgap=5)
     grid.AddGrowableCol(1)
 
-    def field(label, control):
+    def field(label, create_control):
         label = text(label)
         grid.Add(wx.StaticText(body, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+        control = create_control()
         control.SetName(label)
         grid.Add(control, 1, wx.EXPAND)
         return control
 
-    scene_choice = field('Chapter', wx.Choice(body, choices=[s.title for s in plan.scenes]))
+    scene_choice = field('Chapter', lambda: wx.Choice(body, choices=[s.title for s in plan.scenes]))
     scene_choice.SetSelection(0)
-    clip_choice = field('Clip', wx.Choice(body))
-    title = field('Clip name', wx.TextCtrl(body, value=''))
-    controls = {key: field(label, wx.TextCtrl(body, value=default)) for key, label, default in FIELDS}
-    track = field('Track role', wx.Choice(body, choices=[text(role) for role in CLIP_TRACKS]))
+    clip_choice = field('Clip', lambda: wx.Choice(body))
+    title = field('Clip name', lambda: wx.TextCtrl(body, value=''))
+    controls = {key: field(label, lambda: wx.TextCtrl(body, value=default)) for key, label, default in FIELDS}
+    track = field('Track role', lambda: wx.Choice(body, choices=[text(role) for role in CLIP_TRACKS]))
     track.SetSelection(0)
-    destination = field('Move to chapter', wx.Choice(body, choices=[s.title for s in plan.scenes]))
+    destination = field('Move to chapter', lambda: wx.Choice(body, choices=[s.title for s in plan.scenes]))
     destination.SetSelection(0)
-    minimum = field('Minimum chapter duration, seconds', wx.TextCtrl(body, value='1'))
-    split_at = field('Split position from clip start, seconds', wx.TextCtrl(body, value='0.5'))
-    join_choice = field('Adjacent clip to join, consolidate or crossfade', wx.Choice(body))
-    crossfade_seconds = field('Crossfade duration, seconds', wx.TextCtrl(body, value='0.25'))
+    minimum = field('Minimum chapter duration, seconds', lambda: wx.TextCtrl(body, value='1'))
+    split_at = field('Split position from clip start, seconds', lambda: wx.TextCtrl(body, value='0.5'))
+    join_choice = field('Adjacent clip to join, consolidate or crossfade', lambda: wx.Choice(body))
+    crossfade_seconds = field('Crossfade duration, seconds', lambda: wx.TextCtrl(body, value='0.25'))
     body.SetSizer(grid)
     body.FitInside()
     layout.Add(body, 1, wx.EXPAND | wx.ALL, 8)
+    layout.Add(wx.StaticText(dialog, label=text('Clip editing status')), 0, wx.LEFT | wx.RIGHT, 8)
     status = wx.TextCtrl(dialog, value=text('No audio starts until Preview is chosen.'),
                         style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
     status.SetName(text('Clip editing status'))
@@ -209,6 +211,7 @@ def show_clip_editor(parent, plan, *, selected_id=None, clipboard_available=Fals
     close.SetName(text('Close clip editor'))
     layout.Add(close, 0, wx.ALL | wx.ALIGN_RIGHT, 8)
     dialog.SetSizer(layout)
+    dialog.SetEscapeId(wx.ID_CANCEL)
     scene_choice.Bind(wx.EVT_CHOICE, scene_changed)
     clip_choice.Bind(wx.EVT_CHOICE, selected)
     if selected_id:

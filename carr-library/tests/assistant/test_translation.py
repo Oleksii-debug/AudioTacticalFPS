@@ -410,3 +410,60 @@ def test_chunking_and_integer_allocations_preserve_all_unicode():
     reserved = allocations(parts, 7)
     assert sum(value for value in reserved if value is not None) == 7
     assert all(value is None or type(value) is int for value in reserved)
+
+
+@pytest.mark.parametrize('point', ['intent', 'accepted-output', 'ledger-read'])
+def test_res12_settlement_failure_preserves_primary_error_and_inert_receipt(ready, monkeypatch, point):
+    import errno
+    service, selected, _, transport = ready
+    identity = submit(service, selected)
+    save = service.jobs.save
+    operations = service._operations
+    primary = OSError(errno.ENOSPC, 'primary translation checkpoint failure')
+    secondary = OSError(errno.EIO, 'secondary translation settlement failure')
+    attempted = False
+
+    def fail_save(value, **kwargs):
+        nonlocal attempted
+        if value['status'] == 'attention':
+            raise secondary
+        if (point == 'intent' and value['pending'] is not None
+                or point == 'accepted-output' and value['receipts']):
+            attempted = True
+            raise primary
+        return save(value, **kwargs)
+
+    def fail_ledger(value):
+        if attempted:
+            raise secondary
+        return operations(value)
+
+    def fail_send(*args, **kwargs):
+        nonlocal attempted
+        attempted = True
+        raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service.jobs, 'save', fail_save)
+        if point == 'ledger-read':
+            patch.setattr(service, '_operations', fail_ledger)
+            patch.setattr(service.gateway, 'perform', fail_send)
+        with pytest.raises(OSError) as exc:
+            service.resume(identity)
+    assert exc.value is primary
+    assert any('Could not settle translation checkpoint: OSError' in note
+               for note in getattr(primary, '__notes__', []))
+    saved = service.jobs.load(identity)
+    assert saved['source_text'] == 'Synthetic source'
+    assert saved['receipts'] == []
+    if point == 'intent':
+        assert saved['pending'] is None
+        assert not text_calls(transport)
+        assert service.resume(identity)['status'] == 'complete'
+    else:
+        assert saved['pending'] == {'index': 0, 'operation_id': identity + '_0'}
+        before = len(text_calls(transport))
+        assert before == (1 if point == 'accepted-output' else 0)
+        with pytest.raises(ProviderError, match='not retried'):
+            service.resume(identity)
+        assert len(text_calls(transport)) == before
