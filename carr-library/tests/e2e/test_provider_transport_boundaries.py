@@ -184,13 +184,14 @@ def test_inherited_tls_key_logging_is_disabled_without_weakening_verification(tm
     assert not keylog.exists()
 
 
-def test_streaming_response_cannot_extend_total_elapsed_time_forever(monkeypatch):
-    profile, connection = connection_double(monkeypatch)
+@pytest.mark.parametrize('remote,elapsed', [(False, 301.0), (True, 121.0)])
+def test_streaming_response_cannot_extend_total_elapsed_time_forever(monkeypatch, remote, elapsed):
+    profile, connection = connection_double(monkeypatch, remote=remote)
     current = [0.0]
     monkeypatch.setattr(api, 'monotonic', lambda: current[0])
 
     def slow_chunk(amount):
-        current[0] = 121.0
+        current[0] = elapsed
         return b'a'
 
     connection.getresponse.return_value.read.side_effect = slow_chunk
