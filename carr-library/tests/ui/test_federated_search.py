@@ -689,7 +689,8 @@ def test_same_title_and_library_results_identify_editions_and_save_exact_source(
     assert frame.unsaved_note == 'An unsaved notebook draft — retain exactly.'
 
 
-def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_result_ordinals_distinguish_repeated_page_and_unknown_edition(language):
     def hit(edition, verified):
         return SimpleNamespace(workspace='w', library_name='Library', result=SimpleNamespace(
             title='Same title', author='Same author', page='p. 5', edition=edition, verified=verified))
@@ -697,6 +698,7 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     session = SimpleNamespace(workspaces=('w',), hits=hits,
                               groups=(SimpleNamespace(workspace='w', library_name='Library', hits=hits),))
     controller = SimpleNamespace(view=View(), epoch=0, _ready=Mock(), _clear_rows=Mock(),
+        frame=SimpleNamespace(ui_language=language),
         selection_changed=Mock(), _report_error=Mock(), _cancelled=lambda: False,
         service=SimpleNamespace(search=Mock(return_value=session)))
     controller._job = lambda title, operation, done, **kwargs: done(operation())
@@ -704,6 +706,96 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     controller._report_error.assert_not_called()
     assert controller.rows is hits
     assert len(set(map(label_key, controller.view.labels))) == 4
-    assert 'Unknown edition' in controller.view.labels[2]
-    assert 'Unverified extraction' in controller.view.labels[2]
+    assert ('Невідоме видання' if language == 'uk' else 'Unknown edition') in controller.view.labels[2]
+    assert ('Неперевірене вилучення' if language == 'uk' else 'Unverified extraction') in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.messages[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+@pytest.mark.parametrize('verified', [True, False])
+@pytest.mark.parametrize('edition', ['Original {edition} & Видання', ''])
+def test_result_row_localizes_only_status_and_missing_edition(language, verified, edition):
+    row = SimpleNamespace(title='Verified source', author='Unverified extraction',
+        edition=edition, page='p. {5} & 6', verified=verified,
+        workspace='Невідоме видання', ref='raw:{source}', revision='revision:{1}')
+    hit = SimpleNamespace(library_name='Title & {Library}', result=row)
+    before = vars(row).copy()
+    translated = language == 'uk'
+    expected_edition = edition or ('Невідоме видання' if translated else 'Unknown edition')
+    expected_status = (('Перевірене джерело' if verified else 'Неперевірене вилучення')
+                       if translated else ('Verified source' if verified else 'Unverified extraction'))
+    assert result_label(hit, language=language).split(' | ') == [
+        hit.library_name, row.title, row.author, expected_edition, row.page, expected_status]
+    assert vars(row) == before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('verified', [True, False])
+def test_federated_details_distinguish_source_and_claim(language, verified):
+    from carr_library.ui.federated_search import result_details
+    from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
+    row = SimpleNamespace(workspace='scope', verified=verified, title='Study',
+        author='Author', edition='', page='Printed page unknown; physical 2',
+        quote='Точна цитата.', citation='Citation token', reason='semantic similarity')
+    hit = SimpleNamespace(library_name='Library', result=row)
+    details = result_details(hit, language)
+    assert source_verification_notice(verified, language) in details
+    assert factual_support_notice(language) in details
+    assert details.index(factual_support_notice(language)) < details.index(row.quote)
+    assert row.quote in details and row.citation in details and row.reason in details
+    unknown = 'Невідоме видання' if language == 'uk' else 'Unknown edition'
+    heading = 'Видання' if language == 'uk' else 'Edition'
+    assert heading + ': ' + unknown in details and row.page in details
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+@pytest.mark.parametrize('reason', ['', 'Source match'])
+def test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback(language, reason):
+    from carr_library.ui.federated_search import result_details
+    from carr_library.ui.search_result_notices import factual_support_notice, source_verification_notice
+    row = SimpleNamespace(workspace='Library identifier', verified=True, title='Title',
+        author='Author', edition='Edition', page='Source location',
+        quote='Source excerpt\r\nQuotation & source', citation='Citation', reason=reason)
+    hit = SimpleNamespace(library_name='Library', result=row)
+    original = vars(row).copy()
+    labels = (('Бібліотека', 'Ідентифікатор бібліотеки', 'Назва', 'Автор', 'Видання',
+               'Місце в джерелі', 'Уривок джерела', 'Бібліографічне посилання',
+               'Відомості про пошук') if language == 'uk' else
+              ('Library', 'Library identifier', 'Title', 'Author', 'Edition',
+               'Source location', 'Source excerpt', 'Citation', 'Retrieval information'))
+    fallback = 'Збіг із джерелом' if language == 'uk' else 'Source match'
+    assert result_details(hit, language) == '\n\n'.join((
+        f'{labels[0]}: Library\n{labels[1]}: Library identifier',
+        source_verification_notice(True, language), factual_support_notice(language),
+        f'{labels[2]}: Title\n{labels[3]}: Author\n{labels[4]}: Edition\n{labels[5]}: Source location',
+        labels[6] + ':\n' + row.quote, labels[7] + ':\nCitation',
+        labels[8] + ':\n' + (reason or fallback)))
+    assert vars(row) == original and hit.library_name == 'Library'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+def test_controller_passes_frame_locale_to_details_and_keeps_verified_copy(center, language):
+    center.frame.ui_language = language
+    search(center)
+    hit = source_hit(center)
+    title = 'Назва' if language == 'uk' else 'Title'
+    citation = 'Бібліографічне посилання' if language == 'uk' else 'Citation'
+    assert f'{title}: {hit.result.title}' in center.view.details
+    assert f'{citation}:\n{hit.result.citation}' in center.view.details
+    assert center.view.focus == 'results'
+    center.controller.copy('quote')
+    center.controller.copy('citation')
+    assert center.view.copied == [hit.result.quote, hit.result.citation]
+    assert center.frame.active == (center.one, center.local_topic)
+
+
+@pytest.mark.parametrize('edition', ['', '  ', None])
+def test_federated_blank_edition_is_explicit_in_label_and_details(edition):
+    from carr_library.ui.federated_search import result_details
+    row = SimpleNamespace(workspace='scope', verified=True, title='Study',
+        author='Author', edition=edition, page='Printed page unknown; physical 2',
+        quote='Exact quote.', citation='Citation token', reason='literal source match')
+    hit = SimpleNamespace(library_name='Library', result=row)
+    assert 'Unknown edition' in result_label(hit)
+    assert 'Edition: Unknown edition' in result_details(hit)
+    assert row.edition is edition

@@ -299,7 +299,7 @@ class DesktopSearchPanel(PagedSearchPanel):
             rows = page.results
             self.results = {r.ref: r for r in rows}
             self.model.replace(workspace, (Hit(r.workspace, r.ref, r.revision, r.title,
-                r.author, r.edition, r.page, r.quote, r.citation) for r in rows))
+                r.author, r.edition, r.page, r.quote, r.citation, r.verified, r.reason) for r in rows))
             self.grid.refresh()
             info = (f'Search page {navigation.number}: {len(rows)} results. '
                     f'Inspected {page.scanned_segments} source segments; '
@@ -758,7 +758,7 @@ class DesktopFrame(WorkspaceFrame):
             rows = library.search(workspace, query,mode='thematic' if retrieval == 'thematic' else 'phrase',
                                   limit=limit,authorized_topic=topic,result_mode=result_mode)
             return tuple(Hit(r.workspace, r.ref, r.revision, r.title, r.author,
-                             r.edition, r.page, r.quote, r.citation) for r in rows)
+                             r.edition, r.page, r.quote, r.citation, r.verified, r.reason) for r in rows)
 
         @contextmanager
         def reader(requested):

@@ -1,0 +1,3981 @@
+{
+  "schema": "res11-source-qualification-v1",
+  "scope": "selected Linux source regression suites; not installed product or release qualification",
+  "snapshot_final": true,
+  "generated_utc": "2026-12-02T00:28:11+00:00",
+  "source_commit": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "source_tree": "b69470f3035dce4581bb48e6c67a7beea9b6890c",
+  "tracked_worktree_clean": true,
+  "status": "FAIL",
+  "expected_suite_count": 165,
+  "completed_pass_suite_count": 163,
+  "distinct_pass_case_count": 4215,
+  "latest_completed_suite_receipt_count": 164,
+  "latest_failed_case_count": 0,
+  "latest_skipped_case_or_module_count": 1,
+  "dependency_unavailable_paths": [
+    "tests/e2e/test_export_destination.py"
+  ],
+  "failed_or_incomplete_paths": [
+    "tests/e2e/test_export_destination.py",
+    "tests/research/test_saved_evidence_read_bounds.py"
+  ],
+  "counting_policy": "Only strict clean per-file PASS receipts count. Interrupted partial test output is retained in history and contributes zero. Each selected file contributes at most once.",
+  "selection_sha256": "c6bf957fa4ee37e413cf9c049d7755d3ae23e52049d8651ffdfaf9c16646aa4a",
+  "runner_sha256": "d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895",
+  "runtime": {
+    "os": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2"
+  },
+  "process_environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "ORT_DISABLE_TELEMETRY": "1",
+    "HF_HUB_OFFLINE": "1",
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "DO_NOT_TRACK": "1",
+    "CARR_TEST_MODEL_DIR": "${APPROVED_MODEL_DIRECTORY}",
+    "CARR07_MODEL_DIR": "${APPROVED_MODEL_DIRECTORY}",
+    "CARR07_MODEL_MANIFEST": "${APPROVED_MODEL_MANIFEST}",
+    "TMPDIR": "system default initially; process-scoped workspace directory for last invocation"
+  },
+  "model": {
+    "id": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+    "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+    "manifest_sha256": "5803e37c35491491a1bb0ab3f8b39e3dfe88f22bc521e09739fb3a945430c95a",
+    "actual_model_suites": [
+      "tests/e2e/test_semantic_runtime.py",
+      "tests/search/test_thematic_onnx_probe.py",
+      "tests/search/test_semantic_window_page_ranking.py"
+    ]
+  },
+  "invocations": [
+    {
+      "invocation": 1,
+      "started_utc": "2026-12-01T23:57:49Z",
+      "preserved_pass_suites": 0,
+      "preserved_pass_cases": 0,
+      "commands": [
+        [
+          "python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "1",
+          "tests/e2e/test_semantic_runtime.py",
+          "tests/search/test_thematic_onnx_probe.py",
+          "tests/search/test_semantic_window_page_ranking.py"
+        ],
+        [
+          "python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/e2e/test_res11_conflicting_editions.py",
+          "tests/catalog/test_application_metadata_integrity.py",
+          "tests/catalog/test_archive_portability.py",
+          "tests/catalog/test_bibliography.py",
+          "tests/catalog/test_catalog_panel_acceptance.py",
+          "tests/catalog/test_catalog_reports.py",
+          "tests/catalog/test_epub_metadata.py",
+          "tests/catalog/test_insights_budget.py",
+          "tests/catalog/test_intake.py",
+          "tests/catalog/test_intake_portability.py",
+          "tests/catalog/test_membership.py",
+          "tests/catalog/test_membership_atomicity.py",
+          "tests/catalog/test_metadata_backup_roundtrip.py",
+          "tests/catalog/test_metadata_dialog.py",
+          "tests/catalog/test_metadata_preview.py",
+          "tests/catalog/test_office_intake.py",
+          "tests/catalog/test_quality.py",
+          "tests/catalog/test_read_views.py",
+          "tests/catalog/test_read_views_v2_integration.py",
+          "tests/catalog/test_reference_exchange.py",
+          "tests/catalog/test_registration.py",
+          "tests/catalog/test_res11_catalog_report_boundaries.py",
+          "tests/catalog/test_res11_catalog_roundtrip.py",
+          "tests/catalog/test_res11_catalog_topic_preflight.py",
+          "tests/catalog/test_res11_metadata_reobservation.py",
+          "tests/catalog/test_res11_ris_admission.py",
+          "tests/catalog/test_ris_apply.py",
+          "tests/catalog/test_ris_preview.py",
+          "tests/citations/test_anchor_identity_geometry.py",
+          "tests/citations/test_anchors.py",
+          "tests/citations/test_authorized_action.py",
+          "tests/citations/test_bibliography_workbench.py",
+          "tests/citations/test_csl.py",
+          "tests/citations/test_csl_contexts.py",
+          "tests/citations/test_csl_metadata_boundaries.py",
+          "tests/citations/test_custom_csl.py",
+          "tests/citations/test_custom_workbench.py",
+          "tests/citations/test_documents.py",
+          "tests/citations/test_finish_label_integrity.py",
+          "tests/citations/test_finish_pdf_authority.py",
+          "tests/citations/test_finish_pdf_worker.py",
+          "tests/citations/test_historical.py",
+          "tests/citations/test_pdf_mapping_contradiction.py",
+          "tests/citations/test_pdf_review_attestation.py",
+          "tests/citations/test_printed_label_attestation.py",
+          "tests/citations/test_regeneration.py",
+          "tests/citations/test_res11_word_metadata_admission.py",
+          "tests/citations/test_res11_word_wire.py",
+          "tests/citations/test_span_approval_integration.py",
+          "tests/citations/test_streamed_text_attestation.py",
+          "tests/citations/test_text_attestation.py",
+          "tests/citations/test_word_bridge.py",
+          "tests/citations/test_word_records.py",
+          "tests/citations/test_word_transport.py",
+          "tests/citations/test_word_worker.py",
+          "tests/e2e/test_academic_document_export.py",
+          "tests/e2e/test_academic_workflow.py",
+          "tests/e2e/test_academic_workflows.py",
+          "tests/e2e/test_advanced_research_search.py",
+          "tests/e2e/test_catalog_insights_workflow.py",
+          "tests/e2e/test_catalog_tools.py",
+          "tests/e2e/test_current_topic_scope.py",
+          "tests/e2e/test_export_destination.py",
+          "tests/e2e/test_notebook_research_workflow.py",
+          "tests/e2e/test_research_search_cli.py",
+          "tests/e2e/test_research_workflow_roundtrip.py",
+          "tests/e2e/test_research_workflows.py",
+          "tests/e2e/test_result_presentation.py",
+          "tests/e2e/test_retained_source_search_integrity.py",
+          "tests/e2e/test_search_deadline.py",
+          "tests/e2e/test_search_operation_budget.py",
+          "tests/e2e/test_search_pages_cli.py",
+          "tests/e2e/test_semantic_fallback_status.py",
+          "tests/reader/test_academic_documents.py",
+          "tests/reader/test_bibliographic_locators.py",
+          "tests/reader/test_evidence_export.py",
+          "tests/reader/test_res11_evidence_admission.py",
+          "tests/reader/test_res11_historical_matrix_roundtrip.py",
+          "tests/reader/test_res11_matrix_admission.py",
+          "tests/reader/test_res11_review_matrix_admission.py",
+          "tests/reader/test_res11_saved_query_admission.py",
+          "tests/reader/test_res11_topic_tree_read_admission.py",
+          "tests/research/test_academic_library.py",
+          "tests/research/test_bibtex_import.py",
+          "tests/research/test_csl_author_boundaries.py",
+          "tests/research/test_notebook_search.py",
+          "tests/research/test_outline_export.py",
+          "tests/research/test_res11_bibtex_depth.py",
+          "tests/research/test_res11_dossier_admission.py",
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests/research/test_res11_notebook_read_admission.py",
+          "tests/research/test_res11_notebook_scope.py",
+          "tests/research/test_res11_outline_admission.py",
+          "tests/research/test_res11_reference_links.py",
+          "tests/research/test_review_matrix.py",
+          "tests/research/test_saved_evidence_read_bounds.py",
+          "tests/search/test_advanced_search.py",
+          "tests/search/test_federated.py",
+          "tests/search/test_federated_epub.py",
+          "tests/search/test_federated_independent.py",
+          "tests/search/test_federated_pagination.py",
+          "tests/search/test_hybrid_clock_budget.py",
+          "tests/search/test_literal_catalog_api.py",
+          "tests/search/test_literal_filter.py",
+          "tests/search/test_literal_integrity.py",
+          "tests/search/test_literal_long_source.py",
+          "tests/search/test_literal_readonly.py",
+          "tests/search/test_literal_scoped.py",
+          "tests/search/test_literal_unicode_memory.py",
+          "tests/search/test_literal_v2_composition.py",
+          "tests/search/test_res11_active_retrieval_smoke.py",
+          "tests/search/test_res11_advanced_cursor.py",
+          "tests/search/test_res11_cache_admission.py",
+          "tests/search/test_res11_cursor_bounds.py",
+          "tests/search/test_res11_dual_intent_projection.py",
+          "tests/search/test_res11_literal_admission.py",
+          "tests/search/test_res11_model_adapter_contract.py",
+          "tests/search/test_res11_model_free_evaluation.py",
+          "tests/search/test_res11_presentation_offsets.py",
+          "tests/search/test_res11_prominence_diagnostic.py",
+          "tests/search/test_res11_rank_receipt.py",
+          "tests/search/test_res11_receipt_identity_types.py",
+          "tests/search/test_res11_retrieval_metrics.py",
+          "tests/search/test_res11_semantic_admission.py",
+          "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "tests/search/test_res11_semantic_source_id.py",
+          "tests/search/test_res11_semantic_token_admission.py",
+          "tests/search/test_res11_source_context_evidence.py",
+          "tests/search/test_res11_thematic_gold_controls.py",
+          "tests/search/test_res11_thematic_scale.py",
+          "tests/search/test_res11_thematic_source_admission.py",
+          "tests/search/test_res11_threshold_selection.py",
+          "tests/search/test_retrieval_evaluation.py",
+          "tests/search/test_semantic_bundle_integrity.py",
+          "tests/search/test_semantic_cache.py",
+          "tests/search/test_semantic_cache_boundary.py",
+          "tests/search/test_source_pagination.py",
+          "tests/search/test_thematic_active_locator.py",
+          "tests/search/test_thematic_baseline.py",
+          "tests/search/test_thematic_budget.py",
+          "tests/search/test_thematic_catalog_handoff.py",
+          "tests/search/test_thematic_colon_queries.py",
+          "tests/search/test_thematic_hybrid_fusion.py",
+          "tests/search/test_thematic_hybrid_handoff.py",
+          "tests/search/test_thematic_semantic_windows.py",
+          "tests/search/test_thematic_unicode.py",
+          "tests/search/test_thematic_work_diversity.py",
+          "tests/test_bibliography_file_admission.py",
+          "tests/ui/test_academic_actions.py",
+          "tests/ui/test_academic_export_handler.py",
+          "tests/ui/test_academic_library_dialog.py",
+          "tests/ui/test_academic_tools.py",
+          "tests/ui/test_catalog_quality.py",
+          "tests/ui/test_catalog_tools_dialog.py",
+          "tests/ui/test_citation_styles_jobs.py",
+          "tests/ui/test_federated_search.py",
+          "tests/ui/test_res13_search_labels.py",
+          "tests/ui/test_research_actions.py",
+          "tests/ui/test_search_model.py",
+          "tests/ui/test_search_paging.py",
+          "tests/ui/test_search_panel_accessibility.py",
+          "tests/ui/test_topic_reordering.py"
+        ]
+      ],
+      "command_provenance": "recorded initial receipt",
+      "cwd_relative_to_repository": "carr-library",
+      "temporary_directory_policy": "system default temporary directory",
+      "completed_phases": [
+        {
+          "exit_code": 1,
+          "suite_count": 3,
+          "elapsed_seconds": 130.68
+        }
+      ],
+      "status": "INTERRUPTED"
+    },
+    {
+      "invocation": 2,
+      "started_utc": "2026-12-02T00:11:06Z",
+      "preserved_pass_suites": 28,
+      "preserved_pass_cases": 519,
+      "commands": [
+        [
+          "python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "1",
+          "tests/search/test_thematic_onnx_probe.py"
+        ],
+        [
+          "python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/catalog/test_ris_apply.py",
+          "tests/catalog/test_ris_preview.py",
+          "tests/citations/test_anchor_identity_geometry.py",
+          "tests/citations/test_anchors.py",
+          "tests/citations/test_authorized_action.py",
+          "tests/citations/test_bibliography_workbench.py",
+          "tests/citations/test_csl.py",
+          "tests/citations/test_csl_contexts.py",
+          "tests/citations/test_csl_metadata_boundaries.py",
+          "tests/citations/test_custom_csl.py",
+          "tests/citations/test_custom_workbench.py",
+          "tests/citations/test_documents.py",
+          "tests/citations/test_finish_label_integrity.py",
+          "tests/citations/test_finish_pdf_authority.py",
+          "tests/citations/test_finish_pdf_worker.py",
+          "tests/citations/test_historical.py",
+          "tests/citations/test_pdf_mapping_contradiction.py",
+          "tests/citations/test_pdf_review_attestation.py",
+          "tests/citations/test_printed_label_attestation.py",
+          "tests/citations/test_regeneration.py",
+          "tests/citations/test_res11_word_metadata_admission.py",
+          "tests/citations/test_res11_word_wire.py",
+          "tests/citations/test_span_approval_integration.py",
+          "tests/citations/test_streamed_text_attestation.py",
+          "tests/citations/test_text_attestation.py",
+          "tests/citations/test_word_bridge.py",
+          "tests/citations/test_word_records.py",
+          "tests/citations/test_word_transport.py",
+          "tests/citations/test_word_worker.py",
+          "tests/e2e/test_academic_document_export.py",
+          "tests/e2e/test_academic_workflow.py",
+          "tests/e2e/test_academic_workflows.py",
+          "tests/e2e/test_advanced_research_search.py",
+          "tests/e2e/test_catalog_insights_workflow.py",
+          "tests/e2e/test_catalog_tools.py",
+          "tests/e2e/test_current_topic_scope.py",
+          "tests/e2e/test_export_destination.py",
+          "tests/e2e/test_notebook_research_workflow.py",
+          "tests/e2e/test_research_search_cli.py",
+          "tests/e2e/test_research_workflow_roundtrip.py",
+          "tests/e2e/test_research_workflows.py",
+          "tests/e2e/test_result_presentation.py",
+          "tests/e2e/test_retained_source_search_integrity.py",
+          "tests/e2e/test_search_deadline.py",
+          "tests/e2e/test_search_operation_budget.py",
+          "tests/e2e/test_search_pages_cli.py",
+          "tests/e2e/test_semantic_fallback_status.py",
+          "tests/reader/test_academic_documents.py",
+          "tests/reader/test_bibliographic_locators.py",
+          "tests/reader/test_evidence_export.py",
+          "tests/reader/test_res11_evidence_admission.py",
+          "tests/reader/test_res11_historical_matrix_roundtrip.py",
+          "tests/reader/test_res11_matrix_admission.py",
+          "tests/reader/test_res11_review_matrix_admission.py",
+          "tests/reader/test_res11_saved_query_admission.py",
+          "tests/reader/test_res11_topic_tree_read_admission.py",
+          "tests/research/test_academic_library.py",
+          "tests/research/test_bibtex_import.py",
+          "tests/research/test_csl_author_boundaries.py",
+          "tests/research/test_notebook_search.py",
+          "tests/research/test_outline_export.py",
+          "tests/research/test_res11_bibtex_depth.py",
+          "tests/research/test_res11_dossier_admission.py",
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests/research/test_res11_notebook_read_admission.py",
+          "tests/research/test_res11_notebook_scope.py",
+          "tests/research/test_res11_outline_admission.py",
+          "tests/research/test_res11_reference_links.py",
+          "tests/research/test_review_matrix.py",
+          "tests/research/test_saved_evidence_read_bounds.py",
+          "tests/search/test_advanced_search.py",
+          "tests/search/test_federated.py",
+          "tests/search/test_federated_epub.py",
+          "tests/search/test_federated_independent.py",
+          "tests/search/test_federated_pagination.py",
+          "tests/search/test_hybrid_clock_budget.py",
+          "tests/search/test_literal_catalog_api.py",
+          "tests/search/test_literal_filter.py",
+          "tests/search/test_literal_integrity.py",
+          "tests/search/test_literal_long_source.py",
+          "tests/search/test_literal_readonly.py",
+          "tests/search/test_literal_scoped.py",
+          "tests/search/test_literal_unicode_memory.py",
+          "tests/search/test_literal_v2_composition.py",
+          "tests/search/test_res11_active_retrieval_smoke.py",
+          "tests/search/test_res11_advanced_cursor.py",
+          "tests/search/test_res11_cache_admission.py",
+          "tests/search/test_res11_cursor_bounds.py",
+          "tests/search/test_res11_dual_intent_projection.py",
+          "tests/search/test_res11_literal_admission.py",
+          "tests/search/test_res11_model_adapter_contract.py",
+          "tests/search/test_res11_model_free_evaluation.py",
+          "tests/search/test_res11_presentation_offsets.py",
+          "tests/search/test_res11_prominence_diagnostic.py",
+          "tests/search/test_res11_rank_receipt.py",
+          "tests/search/test_res11_receipt_identity_types.py",
+          "tests/search/test_res11_retrieval_metrics.py",
+          "tests/search/test_res11_semantic_admission.py",
+          "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "tests/search/test_res11_semantic_source_id.py",
+          "tests/search/test_res11_semantic_token_admission.py",
+          "tests/search/test_res11_source_context_evidence.py",
+          "tests/search/test_res11_thematic_gold_controls.py",
+          "tests/search/test_res11_thematic_scale.py",
+          "tests/search/test_res11_thematic_source_admission.py",
+          "tests/search/test_res11_threshold_selection.py",
+          "tests/search/test_retrieval_evaluation.py",
+          "tests/search/test_semantic_bundle_integrity.py",
+          "tests/search/test_semantic_cache.py",
+          "tests/search/test_semantic_cache_boundary.py",
+          "tests/search/test_source_pagination.py",
+          "tests/search/test_thematic_active_locator.py",
+          "tests/search/test_thematic_baseline.py",
+          "tests/search/test_thematic_budget.py",
+          "tests/search/test_thematic_catalog_handoff.py",
+          "tests/search/test_thematic_colon_queries.py",
+          "tests/search/test_thematic_hybrid_fusion.py",
+          "tests/search/test_thematic_hybrid_handoff.py",
+          "tests/search/test_thematic_semantic_windows.py",
+          "tests/search/test_thematic_unicode.py",
+          "tests/search/test_thematic_work_diversity.py",
+          "tests/test_bibliography_file_admission.py",
+          "tests/ui/test_academic_actions.py",
+          "tests/ui/test_academic_export_handler.py",
+          "tests/ui/test_academic_library_dialog.py",
+          "tests/ui/test_academic_tools.py",
+          "tests/ui/test_catalog_quality.py",
+          "tests/ui/test_catalog_tools_dialog.py",
+          "tests/ui/test_citation_styles_jobs.py",
+          "tests/ui/test_federated_search.py",
+          "tests/ui/test_res13_search_labels.py",
+          "tests/ui/test_research_actions.py",
+          "tests/ui/test_search_model.py",
+          "tests/ui/test_search_paging.py",
+          "tests/ui/test_search_panel_accessibility.py",
+          "tests/ui/test_topic_reordering.py"
+        ]
+      ],
+      "command_provenance": "reconstructed from preserved pass set, exact selection and recorded resume harness",
+      "cwd_relative_to_repository": "carr-library",
+      "temporary_directory_policy": "system default temporary directory",
+      "completed_phases": [
+        {
+          "suite_count": 1,
+          "exit_code": 0,
+          "elapsed_seconds": 9.92
+        }
+      ],
+      "status": "INTERRUPTED"
+    },
+    {
+      "invocation": 3,
+      "started_utc": "2026-12-02T00:16:22Z",
+      "preserved_pass_suites": 39,
+      "preserved_pass_cases": 933,
+      "commands": [
+        [
+          "python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/citations/test_bibliography_workbench.py",
+          "tests/citations/test_documents.py",
+          "tests/citations/test_finish_label_integrity.py",
+          "tests/citations/test_finish_pdf_authority.py",
+          "tests/citations/test_finish_pdf_worker.py",
+          "tests/citations/test_historical.py",
+          "tests/citations/test_pdf_mapping_contradiction.py",
+          "tests/citations/test_pdf_review_attestation.py",
+          "tests/citations/test_printed_label_attestation.py",
+          "tests/citations/test_regeneration.py",
+          "tests/citations/test_res11_word_metadata_admission.py",
+          "tests/citations/test_res11_word_wire.py",
+          "tests/citations/test_span_approval_integration.py",
+          "tests/citations/test_streamed_text_attestation.py",
+          "tests/citations/test_text_attestation.py",
+          "tests/citations/test_word_bridge.py",
+          "tests/citations/test_word_records.py",
+          "tests/citations/test_word_transport.py",
+          "tests/citations/test_word_worker.py",
+          "tests/e2e/test_academic_document_export.py",
+          "tests/e2e/test_academic_workflow.py",
+          "tests/e2e/test_academic_workflows.py",
+          "tests/e2e/test_advanced_research_search.py",
+          "tests/e2e/test_catalog_insights_workflow.py",
+          "tests/e2e/test_catalog_tools.py",
+          "tests/e2e/test_current_topic_scope.py",
+          "tests/e2e/test_export_destination.py",
+          "tests/e2e/test_notebook_research_workflow.py",
+          "tests/e2e/test_research_search_cli.py",
+          "tests/e2e/test_research_workflow_roundtrip.py",
+          "tests/e2e/test_research_workflows.py",
+          "tests/e2e/test_result_presentation.py",
+          "tests/e2e/test_retained_source_search_integrity.py",
+          "tests/e2e/test_search_deadline.py",
+          "tests/e2e/test_search_operation_budget.py",
+          "tests/e2e/test_search_pages_cli.py",
+          "tests/e2e/test_semantic_fallback_status.py",
+          "tests/reader/test_academic_documents.py",
+          "tests/reader/test_bibliographic_locators.py",
+          "tests/reader/test_evidence_export.py",
+          "tests/reader/test_res11_evidence_admission.py",
+          "tests/reader/test_res11_historical_matrix_roundtrip.py",
+          "tests/reader/test_res11_matrix_admission.py",
+          "tests/reader/test_res11_review_matrix_admission.py",
+          "tests/reader/test_res11_saved_query_admission.py",
+          "tests/reader/test_res11_topic_tree_read_admission.py",
+          "tests/research/test_academic_library.py",
+          "tests/research/test_bibtex_import.py",
+          "tests/research/test_csl_author_boundaries.py",
+          "tests/research/test_notebook_search.py",
+          "tests/research/test_outline_export.py",
+          "tests/research/test_res11_bibtex_depth.py",
+          "tests/research/test_res11_dossier_admission.py",
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests/research/test_res11_notebook_read_admission.py",
+          "tests/research/test_res11_notebook_scope.py",
+          "tests/research/test_res11_outline_admission.py",
+          "tests/research/test_res11_reference_links.py",
+          "tests/research/test_review_matrix.py",
+          "tests/research/test_saved_evidence_read_bounds.py",
+          "tests/search/test_advanced_search.py",
+          "tests/search/test_federated.py",
+          "tests/search/test_federated_epub.py",
+          "tests/search/test_federated_independent.py",
+          "tests/search/test_federated_pagination.py",
+          "tests/search/test_hybrid_clock_budget.py",
+          "tests/search/test_literal_catalog_api.py",
+          "tests/search/test_literal_filter.py",
+          "tests/search/test_literal_integrity.py",
+          "tests/search/test_literal_long_source.py",
+          "tests/search/test_literal_readonly.py",
+          "tests/search/test_literal_scoped.py",
+          "tests/search/test_literal_unicode_memory.py",
+          "tests/search/test_literal_v2_composition.py",
+          "tests/search/test_res11_active_retrieval_smoke.py",
+          "tests/search/test_res11_advanced_cursor.py",
+          "tests/search/test_res11_cache_admission.py",
+          "tests/search/test_res11_cursor_bounds.py",
+          "tests/search/test_res11_dual_intent_projection.py",
+          "tests/search/test_res11_literal_admission.py",
+          "tests/search/test_res11_model_adapter_contract.py",
+          "tests/search/test_res11_model_free_evaluation.py",
+          "tests/search/test_res11_presentation_offsets.py",
+          "tests/search/test_res11_prominence_diagnostic.py",
+          "tests/search/test_res11_rank_receipt.py",
+          "tests/search/test_res11_receipt_identity_types.py",
+          "tests/search/test_res11_retrieval_metrics.py",
+          "tests/search/test_res11_semantic_admission.py",
+          "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "tests/search/test_res11_semantic_source_id.py",
+          "tests/search/test_res11_semantic_token_admission.py",
+          "tests/search/test_res11_source_context_evidence.py",
+          "tests/search/test_res11_thematic_gold_controls.py",
+          "tests/search/test_res11_thematic_scale.py",
+          "tests/search/test_res11_thematic_source_admission.py",
+          "tests/search/test_res11_threshold_selection.py",
+          "tests/search/test_retrieval_evaluation.py",
+          "tests/search/test_semantic_bundle_integrity.py",
+          "tests/search/test_semantic_cache.py",
+          "tests/search/test_semantic_cache_boundary.py",
+          "tests/search/test_source_pagination.py",
+          "tests/search/test_thematic_active_locator.py",
+          "tests/search/test_thematic_baseline.py",
+          "tests/search/test_thematic_budget.py",
+          "tests/search/test_thematic_catalog_handoff.py",
+          "tests/search/test_thematic_colon_queries.py",
+          "tests/search/test_thematic_hybrid_fusion.py",
+          "tests/search/test_thematic_hybrid_handoff.py",
+          "tests/search/test_thematic_semantic_windows.py",
+          "tests/search/test_thematic_unicode.py",
+          "tests/search/test_thematic_work_diversity.py",
+          "tests/test_bibliography_file_admission.py",
+          "tests/ui/test_academic_actions.py",
+          "tests/ui/test_academic_export_handler.py",
+          "tests/ui/test_academic_library_dialog.py",
+          "tests/ui/test_academic_tools.py",
+          "tests/ui/test_catalog_quality.py",
+          "tests/ui/test_catalog_tools_dialog.py",
+          "tests/ui/test_citation_styles_jobs.py",
+          "tests/ui/test_federated_search.py",
+          "tests/ui/test_res13_search_labels.py",
+          "tests/ui/test_research_actions.py",
+          "tests/ui/test_search_model.py",
+          "tests/ui/test_search_paging.py",
+          "tests/ui/test_search_panel_accessibility.py",
+          "tests/ui/test_topic_reordering.py"
+        ]
+      ],
+      "command_provenance": "reconstructed from preserved pass set, exact selection and recorded resume harness",
+      "cwd_relative_to_repository": "carr-library",
+      "temporary_directory_policy": "system default temporary directory",
+      "completed_phases": [],
+      "status": "INTERRUPTED"
+    },
+    {
+      "invocation": 4,
+      "started_utc": "2026-12-02T00:18:52Z",
+      "preserved_pass_suites": 47,
+      "preserved_pass_cases": 1033,
+      "commands": [
+        [
+          "python",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/citations/test_bibliography_workbench.py",
+          "tests/citations/test_regeneration.py",
+          "tests/citations/test_res11_word_metadata_admission.py",
+          "tests/citations/test_res11_word_wire.py",
+          "tests/citations/test_span_approval_integration.py",
+          "tests/citations/test_streamed_text_attestation.py",
+          "tests/citations/test_text_attestation.py",
+          "tests/citations/test_word_bridge.py",
+          "tests/citations/test_word_records.py",
+          "tests/citations/test_word_transport.py",
+          "tests/citations/test_word_worker.py",
+          "tests/e2e/test_academic_document_export.py",
+          "tests/e2e/test_academic_workflow.py",
+          "tests/e2e/test_academic_workflows.py",
+          "tests/e2e/test_advanced_research_search.py",
+          "tests/e2e/test_catalog_insights_workflow.py",
+          "tests/e2e/test_catalog_tools.py",
+          "tests/e2e/test_current_topic_scope.py",
+          "tests/e2e/test_export_destination.py",
+          "tests/e2e/test_notebook_research_workflow.py",
+          "tests/e2e/test_research_search_cli.py",
+          "tests/e2e/test_research_workflow_roundtrip.py",
+          "tests/e2e/test_research_workflows.py",
+          "tests/e2e/test_result_presentation.py",
+          "tests/e2e/test_retained_source_search_integrity.py",
+          "tests/e2e/test_search_deadline.py",
+          "tests/e2e/test_search_operation_budget.py",
+          "tests/e2e/test_search_pages_cli.py",
+          "tests/e2e/test_semantic_fallback_status.py",
+          "tests/reader/test_academic_documents.py",
+          "tests/reader/test_bibliographic_locators.py",
+          "tests/reader/test_evidence_export.py",
+          "tests/reader/test_res11_evidence_admission.py",
+          "tests/reader/test_res11_historical_matrix_roundtrip.py",
+          "tests/reader/test_res11_matrix_admission.py",
+          "tests/reader/test_res11_review_matrix_admission.py",
+          "tests/reader/test_res11_saved_query_admission.py",
+          "tests/reader/test_res11_topic_tree_read_admission.py",
+          "tests/research/test_academic_library.py",
+          "tests/research/test_bibtex_import.py",
+          "tests/research/test_csl_author_boundaries.py",
+          "tests/research/test_notebook_search.py",
+          "tests/research/test_outline_export.py",
+          "tests/research/test_res11_bibtex_depth.py",
+          "tests/research/test_res11_dossier_admission.py",
+          "tests/research/test_res11_export_roundtrip.py",
+          "tests/research/test_res11_notebook_read_admission.py",
+          "tests/research/test_res11_notebook_scope.py",
+          "tests/research/test_res11_outline_admission.py",
+          "tests/research/test_res11_reference_links.py",
+          "tests/research/test_review_matrix.py",
+          "tests/research/test_saved_evidence_read_bounds.py",
+          "tests/search/test_advanced_search.py",
+          "tests/search/test_federated.py",
+          "tests/search/test_federated_epub.py",
+          "tests/search/test_federated_independent.py",
+          "tests/search/test_federated_pagination.py",
+          "tests/search/test_hybrid_clock_budget.py",
+          "tests/search/test_literal_catalog_api.py",
+          "tests/search/test_literal_filter.py",
+          "tests/search/test_literal_integrity.py",
+          "tests/search/test_literal_long_source.py",
+          "tests/search/test_literal_readonly.py",
+          "tests/search/test_literal_scoped.py",
+          "tests/search/test_literal_unicode_memory.py",
+          "tests/search/test_literal_v2_composition.py",
+          "tests/search/test_res11_active_retrieval_smoke.py",
+          "tests/search/test_res11_advanced_cursor.py",
+          "tests/search/test_res11_cache_admission.py",
+          "tests/search/test_res11_cursor_bounds.py",
+          "tests/search/test_res11_dual_intent_projection.py",
+          "tests/search/test_res11_literal_admission.py",
+          "tests/search/test_res11_model_adapter_contract.py",
+          "tests/search/test_res11_model_free_evaluation.py",
+          "tests/search/test_res11_presentation_offsets.py",
+          "tests/search/test_res11_prominence_diagnostic.py",
+          "tests/search/test_res11_rank_receipt.py",
+          "tests/search/test_res11_receipt_identity_types.py",
+          "tests/search/test_res11_retrieval_metrics.py",
+          "tests/search/test_res11_semantic_admission.py",
+          "tests/search/test_res11_semantic_snapshot_bounds.py",
+          "tests/search/test_res11_semantic_source_id.py",
+          "tests/search/test_res11_semantic_token_admission.py",
+          "tests/search/test_res11_source_context_evidence.py",
+          "tests/search/test_res11_thematic_gold_controls.py",
+          "tests/search/test_res11_thematic_scale.py",
+          "tests/search/test_res11_thematic_source_admission.py",
+          "tests/search/test_res11_threshold_selection.py",
+          "tests/search/test_retrieval_evaluation.py",
+          "tests/search/test_semantic_bundle_integrity.py",
+          "tests/search/test_semantic_cache.py",
+          "tests/search/test_semantic_cache_boundary.py",
+          "tests/search/test_source_pagination.py",
+          "tests/search/test_thematic_active_locator.py",
+          "tests/search/test_thematic_baseline.py",
+          "tests/search/test_thematic_budget.py",
+          "tests/search/test_thematic_catalog_handoff.py",
+          "tests/search/test_thematic_colon_queries.py",
+          "tests/search/test_thematic_hybrid_fusion.py",
+          "tests/search/test_thematic_hybrid_handoff.py",
+          "tests/search/test_thematic_semantic_windows.py",
+          "tests/search/test_thematic_unicode.py",
+          "tests/search/test_thematic_work_diversity.py",
+          "tests/test_bibliography_file_admission.py",
+          "tests/ui/test_academic_actions.py",
+          "tests/ui/test_academic_export_handler.py",
+          "tests/ui/test_academic_library_dialog.py",
+          "tests/ui/test_academic_tools.py",
+          "tests/ui/test_catalog_quality.py",
+          "tests/ui/test_catalog_tools_dialog.py",
+          "tests/ui/test_citation_styles_jobs.py",
+          "tests/ui/test_federated_search.py",
+          "tests/ui/test_res13_search_labels.py",
+          "tests/ui/test_research_actions.py",
+          "tests/ui/test_search_model.py",
+          "tests/ui/test_search_paging.py",
+          "tests/ui/test_search_panel_accessibility.py",
+          "tests/ui/test_topic_reordering.py"
+        ]
+      ],
+      "command_provenance": "reconstructed from preserved pass set, exact selection and recorded resume harness",
+      "cwd_relative_to_repository": "carr-library",
+      "temporary_directory_policy": "process-scoped workspace temporary directory",
+      "completed_phases": [
+        {
+          "suite_count": 118,
+          "exit_code": 1,
+          "elapsed_seconds": 482.34
+        }
+      ],
+      "status": "COMPLETE",
+      "temporary_root_free_bytes_at_start": 6945181696,
+      "ended_utc": "2026-12-02T00:26:54Z",
+      "exit_code": 1
+    }
+  ],
+  "area_totals": {
+    "e2e": {
+      "selected_suites": 20,
+      "clean_pass_suites": 19,
+      "distinct_pass_cases": 195,
+      "non_pass_paths": [
+        "tests/e2e/test_export_destination.py"
+      ]
+    },
+    "search": {
+      "selected_suites": 53,
+      "clean_pass_suites": 53,
+      "distinct_pass_cases": 1333,
+      "non_pass_paths": []
+    },
+    "catalog": {
+      "selected_suites": 27,
+      "clean_pass_suites": 27,
+      "distinct_pass_cases": 522,
+      "non_pass_paths": []
+    },
+    "citations": {
+      "selected_suites": 27,
+      "clean_pass_suites": 27,
+      "distinct_pass_cases": 732,
+      "non_pass_paths": []
+    },
+    "reader": {
+      "selected_suites": 9,
+      "clean_pass_suites": 9,
+      "distinct_pass_cases": 251,
+      "non_pass_paths": []
+    },
+    "research": {
+      "selected_suites": 14,
+      "clean_pass_suites": 13,
+      "distinct_pass_cases": 705,
+      "non_pass_paths": [
+        "tests/research/test_saved_evidence_read_bounds.py"
+      ]
+    },
+    "top-level": {
+      "selected_suites": 1,
+      "clean_pass_suites": 1,
+      "distinct_pass_cases": 23,
+      "non_pass_paths": []
+    },
+    "ui": {
+      "selected_suites": 14,
+      "clean_pass_suites": 14,
+      "distinct_pass_cases": 454,
+      "non_pass_paths": []
+    }
+  },
+  "suite_results": [
+    {
+      "path": "tests/e2e/test_semantic_runtime.py",
+      "test_source_sha256": "288d90cf130fbb81ef68cd1c23898638db534edf11669ec5a8f9b947e81068e1",
+      "status": "PASS",
+      "distinct_passing_cases": 8,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 2,
+          "status": "PASS",
+          "log_result_line": 27,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 55.31
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_onnx_probe.py",
+      "test_source_sha256": "e2e819bd4ba4713ea06220fc301218651077f0216da14a6e7c05b42fb936580d",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 28,
+          "status": "NOT_COMPLETED",
+          "log_result_line": 48,
+          "strict_gate_verdict": "FAIL",
+          "reason": "required suite did not complete cleanly: FileNotFoundError: [Errno 2] No such file or directory: '${SYSTEM_TMP}/carr-ci-s7hlhkr9/junit.xml'"
+        },
+        {
+          "invocation": 2,
+          "log_start_line": 1052,
+          "status": "PASS",
+          "log_result_line": 1082,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.63
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_semantic_window_page_ranking.py",
+      "test_source_sha256": "21fffa7206e706e1f46964a34b51524c91e4256ef84d51ccec263c8426d21386",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 49,
+          "status": "PASS",
+          "log_result_line": 75,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 24.85
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_res11_conflicting_editions.py",
+      "test_source_sha256": "c0d6f8dd122fc21bed9826423910ce0447700330176fd06eb016bfafd4e69b51",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 78,
+          "status": "PASS",
+          "log_result_line": 102,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 19.36
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_application_metadata_integrity.py",
+      "test_source_sha256": "790c874d212c5cb05e5c4f8b5f46a3e5deadd70b36080e01e0c1a3fd36bb422f",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 79,
+          "status": "PASS",
+          "log_result_line": 133,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 22.16
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_archive_portability.py",
+      "test_source_sha256": "8371b7741f2850574608f37220c30011a06a135beb484092b8519767eca0f5b6",
+      "status": "PASS",
+      "distinct_passing_cases": 54,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 103,
+          "status": "PASS",
+          "log_result_line": 205,
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.28
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_bibliography.py",
+      "test_source_sha256": "29963d171506d19bb7753f202ccfa6d4ec2d7c83d5c201199dfbac54a304067f",
+      "status": "PASS",
+      "distinct_passing_cases": 39,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 134,
+          "status": "PASS",
+          "log_result_line": 262,
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.6
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_catalog_panel_acceptance.py",
+      "test_source_sha256": "9d7691ab64b22636247ac6481955d754f34f8d3d1e0b80359776fb02519763b9",
+      "status": "PASS",
+      "distinct_passing_cases": 14,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 206,
+          "status": "PASS",
+          "log_result_line": 343,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.42
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_catalog_reports.py",
+      "test_source_sha256": "91f26a292be625a5aad7df82af2f943ba8a843d03caa9e833510a7b27d355a37",
+      "status": "PASS",
+      "distinct_passing_cases": 31,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 263,
+          "status": "PASS",
+          "log_result_line": 311,
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.48
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_epub_metadata.py",
+      "test_source_sha256": "528ded84551d8bc0d336535a8430ea5c6568d45dcea8dfd584874a3651ecf244",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 312,
+          "status": "PASS",
+          "log_result_line": 374,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.44
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_insights_budget.py",
+      "test_source_sha256": "833a046d93bbdbe7b09680e471f5c3e697be30a31e158603924c801994db2a99",
+      "status": "PASS",
+      "distinct_passing_cases": 12,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 344,
+          "status": "PASS",
+          "log_result_line": 443,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.1
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_intake.py",
+      "test_source_sha256": "145db34ad4e27f4126491f4e3ab1c0c169b77e7162465595b466195af2a9ece2",
+      "status": "PASS",
+      "distinct_passing_cases": 21,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 375,
+          "status": "PASS",
+          "log_result_line": 413,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.86
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_intake_portability.py",
+      "test_source_sha256": "3664ab0dc5360bb4351811189a17a7d5f6c0cd0a2cc0e68dfa59414459cacffd",
+      "status": "PASS",
+      "distinct_passing_cases": 16,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 414,
+          "status": "PASS",
+          "log_result_line": 477,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.29
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_membership.py",
+      "test_source_sha256": "9b5c3443bf232ced5f2125a7d47c3f2a2cc1d73ddfcd37b2ba44e777ce3e05ac",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 444,
+          "status": "PASS",
+          "log_result_line": 504,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.62
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_membership_atomicity.py",
+      "test_source_sha256": "3ed4ab75f54c4a389a9ebb80c33609c2b14358854b7a714b7f9f1340308d264b",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 478,
+          "status": "PASS",
+          "log_result_line": 528,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.01
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_metadata_backup_roundtrip.py",
+      "test_source_sha256": "877ac52684264a2e2d60c08f3a5d424298d5246b88418bc33dd0a2bd0acb69d5",
+      "status": "PASS",
+      "distinct_passing_cases": 1,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 505,
+          "status": "PASS",
+          "log_result_line": 585,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.17
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_metadata_dialog.py",
+      "test_source_sha256": "51fe9732431faef13057db4bac2cde2e05f57d1dd92f821e2fde15f70fd5c94f",
+      "status": "PASS",
+      "distinct_passing_cases": 22,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 529,
+          "status": "PASS",
+          "log_result_line": 568,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.3
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_metadata_preview.py",
+      "test_source_sha256": "2689cc94d6b63ddb7474cbed6206c30108391b222e53e6d6622f48f19ac864c6",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 569,
+          "status": "PASS",
+          "log_result_line": 616,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.64
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_office_intake.py",
+      "test_source_sha256": "ec61375ec4f628eef5b4dfb63a98cb0f36eecf620f587a0e0e81bb5d1f735632",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 586,
+          "status": "PASS",
+          "log_result_line": 649,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.25
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_quality.py",
+      "test_source_sha256": "417c5c91741efa1a3718ae2d773273ec014e555c55533d77ab6e98fee20fa602",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 617,
+          "status": "PASS",
+          "log_result_line": 712,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.6
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_read_views.py",
+      "test_source_sha256": "5609fd9ec0c9b5034ebe763f1d2b63ef225066e272e3458b9abd36fb8513bc13",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 650,
+          "status": "PASS",
+          "log_result_line": 679,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.71
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_read_views_v2_integration.py",
+      "test_source_sha256": "66f2532f0eefeb8a74e59b3f00ac36209b13f9f3b0f1e4b094034bd8c8177dec",
+      "status": "PASS",
+      "distinct_passing_cases": 5,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 680,
+          "status": "PASS",
+          "log_result_line": 817,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.06
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_reference_exchange.py",
+      "test_source_sha256": "e97cb1c925cf58890649308a9d8a4f74957c7fe6c97c450c04f1490888b6cfae",
+      "status": "PASS",
+      "distinct_passing_cases": 64,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 713,
+          "status": "PASS",
+          "log_result_line": 794,
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.5
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_registration.py",
+      "test_source_sha256": "43a99feb5c54c79d00d5315d33ce661eb2630497da55a79864b1ffb2fb65b730",
+      "status": "PASS",
+      "distinct_passing_cases": 10,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 795,
+          "status": "PASS",
+          "log_result_line": 845,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.44
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+      "test_source_sha256": "586ce2295e53ae28904de4cb33cae5cd79f1c095c0d5b6c2dfd2ad27ce0bf449",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 818,
+          "status": "PASS",
+          "log_result_line": 878,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.74
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_res11_catalog_roundtrip.py",
+      "test_source_sha256": "09addd6375d366a00fb4ad46cbbebabeab5d849a5b7fababf9d9174ddb2e1f0b",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 846,
+          "status": "PASS",
+          "log_result_line": 1049,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 18.84
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_res11_catalog_topic_preflight.py",
+      "test_source_sha256": "b3a521b2aad713eafd4c6281cf8e658c665f8b0ba9510ad515dcc59d8255a555",
+      "status": "PASS",
+      "distinct_passing_cases": 16,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 879,
+          "status": "PASS",
+          "log_result_line": 912,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.24
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_res11_metadata_reobservation.py",
+      "test_source_sha256": "48a0c6eff7166685cc7b30d7243baad78a62bc078e965ce18bb8336b4476989e",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 913,
+          "status": "PASS",
+          "log_result_line": 939,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.13
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_res11_ris_admission.py",
+      "test_source_sha256": "7bbff581749d9b4b8db283faca0ba22fc7e7519aab1aa580b2f74a462212ffc6",
+      "status": "PASS",
+      "distinct_passing_cases": 63,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 940,
+          "status": "PASS",
+          "log_result_line": 1020,
+          "passed": 63,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.99
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_ris_apply.py",
+      "test_source_sha256": "5f27d259728831606a261c953e91874f5a9fffcc1c80870dab9b5dd954257c0f",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 1021,
+          "status": "NOT_COMPLETED",
+          "reason": "Parent orchestration was interrupted or paused; no clean suite receipt was produced."
+        },
+        {
+          "invocation": 2,
+          "log_start_line": 1085,
+          "status": "PASS",
+          "log_result_line": 1192,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.09
+        }
+      ]
+    },
+    {
+      "path": "tests/catalog/test_ris_preview.py",
+      "test_source_sha256": "b27708ccb69b7db09d803b64b7972f4ad8ea2b80f599b038083a11c767fdcc3d",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 1,
+          "log_start_line": 1050,
+          "status": "NOT_COMPLETED",
+          "reason": "Parent orchestration was interrupted or paused; no clean suite receipt was produced."
+        },
+        {
+          "invocation": 2,
+          "log_start_line": 1086,
+          "status": "PASS",
+          "log_result_line": 1118,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.0
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_anchor_identity_geometry.py",
+      "test_source_sha256": "8817f5a972f65fde847a3e317f4ef1bd7226babfb7b832ca4438123dffe69cf0",
+      "status": "PASS",
+      "distinct_passing_cases": 27,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1119,
+          "status": "PASS",
+          "log_result_line": 1163,
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.9
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_anchors.py",
+      "test_source_sha256": "3bd9ab5e1114b39521079e86d16f4821afc1e0f0be6cfbe7d3c02f7ad3665b7a",
+      "status": "PASS",
+      "distinct_passing_cases": 16,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1164,
+          "status": "PASS",
+          "log_result_line": 1226,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.8
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_authorized_action.py",
+      "test_source_sha256": "c32a85b969dc3b610c4eead45fb9fb2f5f4014ecf771dccd0512e80793881942",
+      "status": "PASS",
+      "distinct_passing_cases": 14,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1193,
+          "status": "PASS",
+          "log_result_line": 1258,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.68
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_bibliography_workbench.py",
+      "test_source_sha256": "772019fbb3ceb3d7f1fa812c6ef8c38e4e2dffaf63766d06ceea58516a94c665",
+      "status": "PASS",
+      "distinct_passing_cases": 37,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1227,
+          "status": "NOT_COMPLETED",
+          "reason": "Parent orchestration was interrupted or paused; no clean suite receipt was produced."
+        },
+        {
+          "invocation": 3,
+          "log_start_line": 1669,
+          "status": "NOT_COMPLETED",
+          "reason": "Parent orchestration was interrupted or paused; no clean suite receipt was produced."
+        },
+        {
+          "invocation": 4,
+          "log_start_line": 1916,
+          "status": "PASS",
+          "log_result_line": 2288,
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 317.38
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_csl.py",
+      "test_source_sha256": "cb550135b3f257445594c131b77c4bbb5e50adfd0d7621f14d63ca4f10b890fe",
+      "status": "PASS",
+      "distinct_passing_cases": 79,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1259,
+          "status": "PASS",
+          "log_result_line": 1355,
+          "passed": 79,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 59.24
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_csl_contexts.py",
+      "test_source_sha256": "196c95f42a876d1f2803a95e66a46cbaea4f87e1289d31941b2c427251f40daf",
+      "status": "PASS",
+      "distinct_passing_cases": 67,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1356,
+          "status": "PASS",
+          "log_result_line": 1440,
+          "passed": 67,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.67
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_csl_metadata_boundaries.py",
+      "test_source_sha256": "5b1db49f26bc6c834d47f9fbff118379e2f2f185d96f9ba294543b3686a73592",
+      "status": "PASS",
+      "distinct_passing_cases": 20,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1441,
+          "status": "PASS",
+          "log_result_line": 1478,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_custom_csl.py",
+      "test_source_sha256": "14ddfc5bd7ab061ab2a324f230c1c8176d12d30241a75d3cd960ab62472d6ba2",
+      "status": "PASS",
+      "distinct_passing_cases": 132,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1479,
+          "status": "PASS",
+          "log_result_line": 1628,
+          "passed": 132,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.62
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_custom_workbench.py",
+      "test_source_sha256": "3aeb9730b08f97e085c9cd5f806f58f2dca827afa66ebd10aa8def34daeaedd1",
+      "status": "PASS",
+      "distinct_passing_cases": 20,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1629,
+          "status": "PASS",
+          "log_result_line": 1666,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.36
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_documents.py",
+      "test_source_sha256": "a0cda3497197c1a5a4fd8dd08e0a342d4e558c6c4a9fe51faafe36c9b3f73f7c",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 2,
+          "log_start_line": 1667,
+          "status": "NOT_COMPLETED",
+          "reason": "Parent orchestration was interrupted or paused; no clean suite receipt was produced."
+        },
+        {
+          "invocation": 3,
+          "log_start_line": 1670,
+          "status": "PASS",
+          "log_result_line": 1696,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 63.47
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_finish_label_integrity.py",
+      "test_source_sha256": "ee7132a3fd58a2eeafd1c0edbaf22223d2403e8f492359996dea7861fd3d6278",
+      "status": "PASS",
+      "distinct_passing_cases": 17,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1697,
+          "status": "PASS",
+          "log_result_line": 1731,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.65
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_finish_pdf_authority.py",
+      "test_source_sha256": "b5bdeb89015c08256877ec26ce0855c9eed9e5c8de6b256aa8bf17fb8953659b",
+      "status": "PASS",
+      "distinct_passing_cases": 4,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1732,
+          "status": "PASS",
+          "log_result_line": 1753,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 20.99
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_finish_pdf_worker.py",
+      "test_source_sha256": "dfa95bc06be8707ee8dd73ce2a312982c9fa612897356d6398f80d676013828e",
+      "status": "PASS",
+      "distinct_passing_cases": 26,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1754,
+          "status": "PASS",
+          "log_result_line": 1797,
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.04
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_historical.py",
+      "test_source_sha256": "75680a5d7f3545e5019436b4af27d51f53d82c39208942ee5e3c89ed04cd77ef",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1798,
+          "status": "PASS",
+          "log_result_line": 1828,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.39
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_pdf_mapping_contradiction.py",
+      "test_source_sha256": "0b3a4d1866e1cc5f55215ddbb775f6f19793d929b176a7db1b2321c470c61bea",
+      "status": "PASS",
+      "distinct_passing_cases": 3,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1829,
+          "status": "PASS",
+          "log_result_line": 1849,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.99
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_pdf_review_attestation.py",
+      "test_source_sha256": "e57a5a2995c63ccc057d75028f0d64ad10bcc02f631ed9afb8d9d14c03ef3015",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1850,
+          "status": "PASS",
+          "log_result_line": 1880,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.46
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_printed_label_attestation.py",
+      "test_source_sha256": "9171498d1dc8f2fa8fe381226a817d4b34af1f308434a2d34482edd82ba801f7",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1881,
+          "status": "PASS",
+          "log_result_line": 1913,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.71
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_regeneration.py",
+      "test_source_sha256": "1ba62bbd77d2cb4b54935184a2b182b4baad2e09a9a9d71ac09045f7876606c0",
+      "status": "PASS",
+      "distinct_passing_cases": 21,
+      "attempts": [
+        {
+          "invocation": 3,
+          "log_start_line": 1914,
+          "status": "NOT_COMPLETED",
+          "reason": "Parent orchestration was interrupted or paused; no clean suite receipt was produced."
+        },
+        {
+          "invocation": 4,
+          "log_start_line": 1917,
+          "status": "PASS",
+          "log_result_line": 1955,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 52.47
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_res11_word_metadata_admission.py",
+      "test_source_sha256": "d1ce2bc07640359ad7614dc3b74979ee35ccf12345625cf956650be7c175f95b",
+      "status": "PASS",
+      "distinct_passing_cases": 8,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 1956,
+          "status": "PASS",
+          "log_result_line": 1981,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.35
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_res11_word_wire.py",
+      "test_source_sha256": "b44559a8b876211856ca3a57c49b64e58e29266a1b8eb8a1d31a196537d75c26",
+      "status": "PASS",
+      "distinct_passing_cases": 23,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 1982,
+          "status": "PASS",
+          "log_result_line": 2022,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.75
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_span_approval_integration.py",
+      "test_source_sha256": "c3e7160403c59512fdf412642b0af548fd41c90b346fca5e1b1e10145d7fe299",
+      "status": "PASS",
+      "distinct_passing_cases": 8,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2023,
+          "status": "PASS",
+          "log_result_line": 2048,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.83
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_streamed_text_attestation.py",
+      "test_source_sha256": "812168e67d4015182539f5772903b12d4eb92e70084ad690f1ed092e21624d9d",
+      "status": "PASS",
+      "distinct_passing_cases": 4,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2049,
+          "status": "PASS",
+          "log_result_line": 2070,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.73
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_text_attestation.py",
+      "test_source_sha256": "42d2bd41da5b865f9b455d9f9569d1beb5611458ba0448508ab7cb5deeae6c87",
+      "status": "PASS",
+      "distinct_passing_cases": 20,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2071,
+          "status": "PASS",
+          "log_result_line": 2108,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.57
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_word_bridge.py",
+      "test_source_sha256": "7172ca650dfc2e991523ccfd6fd837bc6341cc25dad1a95f0607ea043d2e35a3",
+      "status": "PASS",
+      "distinct_passing_cases": 23,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2109,
+          "status": "PASS",
+          "log_result_line": 2149,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 164.96
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_word_records.py",
+      "test_source_sha256": "1b890b2a3136e0a1dc4bd5c975248e73e0ad0d50304ab8f49b87ab4fe951a9bb",
+      "status": "PASS",
+      "distinct_passing_cases": 66,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2150,
+          "status": "PASS",
+          "log_result_line": 2233,
+          "passed": 66,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 59.36
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_word_transport.py",
+      "test_source_sha256": "d0bf83a4f8a817905fbd6f923fd1bec4f121b3f7e18f2f0e6e39cf4e81bd733d",
+      "status": "PASS",
+      "distinct_passing_cases": 28,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2234,
+          "status": "PASS",
+          "log_result_line": 2334,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 43.23
+        }
+      ]
+    },
+    {
+      "path": "tests/citations/test_word_worker.py",
+      "test_source_sha256": "a178012b1e70849f078a6709369ab8a65ff442e1a9202682a7539e970ce48d25",
+      "status": "PASS",
+      "distinct_passing_cases": 19,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2289,
+          "status": "PASS",
+          "log_result_line": 2371,
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 13.17
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_academic_document_export.py",
+      "test_source_sha256": "e5e94f9885697396c888d08052f9caf7c11627eb73ecbeb9ab8e452e44f0acfa",
+      "status": "PASS",
+      "distinct_passing_cases": 10,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2335,
+          "status": "PASS",
+          "log_result_line": 2423,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.34
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_academic_workflow.py",
+      "test_source_sha256": "ad36ec7aa580406396d866d7aff20ccbeab77032ef3c414084ceede241e8a38b",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2372,
+          "status": "PASS",
+          "log_result_line": 2395,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.24
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_academic_workflows.py",
+      "test_source_sha256": "11e46a3bf5b855c39fb30c790c92f5976496288f58bca2f146c675435b5c6522",
+      "status": "PASS",
+      "distinct_passing_cases": 4,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2396,
+          "status": "PASS",
+          "log_result_line": 2445,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.98
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_advanced_research_search.py",
+      "test_source_sha256": "0589e085b0eff009fd40800bfde4d113200d2c43f6da66353426227e92913d57",
+      "status": "PASS",
+      "distinct_passing_cases": 10,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2424,
+          "status": "PASS",
+          "log_result_line": 2473,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.03
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_catalog_insights_workflow.py",
+      "test_source_sha256": "60bf87410c2cf3604302cbcd26093b7b9495dd33a11ae0905cfe4e935ba71f68",
+      "status": "PASS",
+      "distinct_passing_cases": 17,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2446,
+          "status": "PASS",
+          "log_result_line": 2559,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.51
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_catalog_tools.py",
+      "test_source_sha256": "9b9d65f81eeb85db6492f5b2fdba8422acbec04dff2ca2de5bf120b84a17add7",
+      "status": "PASS",
+      "distinct_passing_cases": 5,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2474,
+          "status": "PASS",
+          "log_result_line": 2496,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.25
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_current_topic_scope.py",
+      "test_source_sha256": "8b6ea6de8e05b3d32f10c284e9ff87abf930b7f820e747937d286bcf8fa5bc5d",
+      "status": "PASS",
+      "distinct_passing_cases": 1,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2497,
+          "status": "PASS",
+          "log_result_line": 2513,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.64
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_export_destination.py",
+      "test_source_sha256": "b1120356412af157668031599a1f705ffc618c6dc37c2cded32b62e426993ea6",
+      "status": "FAIL",
+      "distinct_passing_cases": 0,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2514,
+          "status": "FAIL",
+          "log_result_line": 2524,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 1,
+          "pytest_exit": 5,
+          "elapsed_seconds": 1.09,
+          "execution_status": "DEPENDENCY_UNAVAILABLE",
+          "dependency": "native wx",
+          "reason": "Module-level pytest.importorskip('wx'); native wx is absent in this Linux environment."
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_notebook_research_workflow.py",
+      "test_source_sha256": "b66e7e83ffb9773a476a7a6b030880d750346323a797a364f4cb7c3acc68cbd9",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2525,
+          "status": "PASS",
+          "log_result_line": 2634,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 15.95
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_research_search_cli.py",
+      "test_source_sha256": "1a1fe05a39974c4900add016e9be664c9dd7092fb677aa970856ba18a6f9f4f9",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2560,
+          "status": "PASS",
+          "log_result_line": 2588,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.53
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_research_workflow_roundtrip.py",
+      "test_source_sha256": "13d624420315f1ece4a18c6ec60a721451f20e296449a3accc7e630f3714752c",
+      "status": "PASS",
+      "distinct_passing_cases": 1,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2589,
+          "status": "PASS",
+          "log_result_line": 2605,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.91
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_research_workflows.py",
+      "test_source_sha256": "e800f1736a9e295af913a3ee657e98b38dc57aa5b2a6fe6c9d760533d3829b19",
+      "status": "PASS",
+      "distinct_passing_cases": 5,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2606,
+          "status": "PASS",
+          "log_result_line": 2709,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 9.0
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_result_presentation.py",
+      "test_source_sha256": "604aea40621b377cd80c9ccf46d1fca9ae5e5e63c66aa0ee4b0f2705a9cbf0bb",
+      "status": "PASS",
+      "distinct_passing_cases": 34,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2635,
+          "status": "PASS",
+          "log_result_line": 2686,
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.73
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_retained_source_search_integrity.py",
+      "test_source_sha256": "04e4ec4580f070353a0961deaa05194272886e0191774b05e966d88ee69cf277",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2687,
+          "status": "PASS",
+          "log_result_line": 2820,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 15.03
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_search_deadline.py",
+      "test_source_sha256": "38ad5391837ed2be312180518d5ae1ab8eb9b0e938c6ade816ad797d61fd33e4",
+      "status": "PASS",
+      "distinct_passing_cases": 12,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2710,
+          "status": "PASS",
+          "log_result_line": 2739,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.53
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_search_operation_budget.py",
+      "test_source_sha256": "3783f04efbfe40b36a9610fc1770fb4674327c275303e74c48d6ec243ef41143",
+      "status": "PASS",
+      "distinct_passing_cases": 34,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2740,
+          "status": "PASS",
+          "log_result_line": 2791,
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.4
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_search_pages_cli.py",
+      "test_source_sha256": "1c4b7a55b13239d144afc42f1c38d4776194c230ec6d867fafb36ce83705d49b",
+      "status": "PASS",
+      "distinct_passing_cases": 8,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2792,
+          "status": "PASS",
+          "log_result_line": 2863,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.32
+        }
+      ]
+    },
+    {
+      "path": "tests/e2e/test_semantic_fallback_status.py",
+      "test_source_sha256": "5cdb1070d0a0660d4380f4701b73ddecdacd6d1f682469af2fca5bb617af1800",
+      "status": "PASS",
+      "distinct_passing_cases": 1,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2821,
+          "status": "PASS",
+          "log_result_line": 2837,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.94
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_academic_documents.py",
+      "test_source_sha256": "32ab0ba8a25f5802e2fbcba8ed5295997b0648cc60a8c494a8f9461ab086a309",
+      "status": "PASS",
+      "distinct_passing_cases": 41,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2838,
+          "status": "PASS",
+          "log_result_line": 3004,
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.62
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_bibliographic_locators.py",
+      "test_source_sha256": "755ea9bf3388728da19ef44ca401bc0432162db6d730641f297002c2b60b58be",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2864,
+          "status": "PASS",
+          "log_result_line": 2887,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.59
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_evidence_export.py",
+      "test_source_sha256": "0fac33a152b383bb5c513123a047e0345bf9151dbd738b98f9fd395f1bfdc4fc",
+      "status": "PASS",
+      "distinct_passing_cases": 40,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2888,
+          "status": "PASS",
+          "log_result_line": 2945,
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.13
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_res11_evidence_admission.py",
+      "test_source_sha256": "53e6d0a30ff768890c45e6d2c87ef7c5b3288e263ec91493f1d3f7ba93d3b041",
+      "status": "PASS",
+      "distinct_passing_cases": 39,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 2946,
+          "status": "PASS",
+          "log_result_line": 3061,
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.66
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_res11_historical_matrix_roundtrip.py",
+      "test_source_sha256": "fcc77efebaa4fd6e5e34d42bada785ff7f9d718ccd6824a92f15a643174109f8",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3005,
+          "status": "PASS",
+          "log_result_line": 3088,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.04
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_res11_matrix_admission.py",
+      "test_source_sha256": "551f576753909aa4cea26ad3da4663a1bc807ab1035d8ff756fbc0af804342bb",
+      "status": "PASS",
+      "distinct_passing_cases": 20,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3062,
+          "status": "PASS",
+          "log_result_line": 3126,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.72
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_res11_review_matrix_admission.py",
+      "test_source_sha256": "2e9c1d44752ce88504e5f36682da47c250fb82ce6056d82baf6a24455553b6fe",
+      "status": "PASS",
+      "distinct_passing_cases": 26,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3089,
+          "status": "PASS",
+          "log_result_line": 3170,
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.96
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_res11_saved_query_admission.py",
+      "test_source_sha256": "943b91616d32f6021d7e2096854c79bb2e9bbaa1a1b570ec3a4dd95357cf26a0",
+      "status": "PASS",
+      "distinct_passing_cases": 36,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3127,
+          "status": "PASS",
+          "log_result_line": 3224,
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.97
+        }
+      ]
+    },
+    {
+      "path": "tests/reader/test_res11_topic_tree_read_admission.py",
+      "test_source_sha256": "4500c5ad2318c8b7aaef55c96d4a719ba14e774094717db67bdfb788f701f895",
+      "status": "PASS",
+      "distinct_passing_cases": 34,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3171,
+          "status": "PASS",
+          "log_result_line": 3276,
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.09
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_academic_library.py",
+      "test_source_sha256": "4f6d604b38b724fb31dde82e9805fb03b5e67b3beae4c16422573788d1f01d9b",
+      "status": "PASS",
+      "distinct_passing_cases": 107,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3225,
+          "status": "PASS",
+          "log_result_line": 4449,
+          "passed": 107,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 37.56
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_bibtex_import.py",
+      "test_source_sha256": "a80e9669dcfe1854a1209a0a991823e291341882c43978fba5d94b81b52183db",
+      "status": "PASS",
+      "distinct_passing_cases": 68,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3277,
+          "status": "PASS",
+          "log_result_line": 3362,
+          "passed": 68,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.5
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_csl_author_boundaries.py",
+      "test_source_sha256": "500268817eb1119fb9e333ab511eb4a6784e47702a91cdcffafe0f55f99e673a",
+      "status": "PASS",
+      "distinct_passing_cases": 20,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3363,
+          "status": "PASS",
+          "log_result_line": 3400,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.46
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_notebook_search.py",
+      "test_source_sha256": "1f582ea9d7089aec69d224890202a7ef30e2813d4c08bf5634b2fe6e4925353a",
+      "status": "PASS",
+      "distinct_passing_cases": 48,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3401,
+          "status": "PASS",
+          "log_result_line": 3466,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.92
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_outline_export.py",
+      "test_source_sha256": "d26be36eb59f56204c4eecd1cd61494446c3a60f660f03ab5fbfeec001875dc9",
+      "status": "PASS",
+      "distinct_passing_cases": 25,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3467,
+          "status": "PASS",
+          "log_result_line": 3509,
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.17
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_bibtex_depth.py",
+      "test_source_sha256": "a6fadde3d76f476a792dec31ed8cfe96b78af48c2ecf9ec90cb7744876a674f5",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3510,
+          "status": "PASS",
+          "log_result_line": 3540,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.65
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_dossier_admission.py",
+      "test_source_sha256": "31397b9bcfb3df2416e221a0a986206edca71568d883e61cbb10fb2873703cd9",
+      "status": "PASS",
+      "distinct_passing_cases": 85,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3541,
+          "status": "PASS",
+          "log_result_line": 3643,
+          "passed": 85,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.46
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_export_roundtrip.py",
+      "test_source_sha256": "7a110b1b1e87b010a10cbecf2a31f1f100ec1a63d84223645cfa821c77bb8312",
+      "status": "PASS",
+      "distinct_passing_cases": 10,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3644,
+          "status": "PASS",
+          "log_result_line": 3671,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.69
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_notebook_read_admission.py",
+      "test_source_sha256": "2884ea713c708941da05a3a238d9fdf6f9df48252cc0838144194aa46b1d91c2",
+      "status": "PASS",
+      "distinct_passing_cases": 248,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3672,
+          "status": "PASS",
+          "log_result_line": 3937,
+          "passed": 248,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.87
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_notebook_scope.py",
+      "test_source_sha256": "71e0be625c9e63f2932ba4db3351cc1a7873b7cca0257492cb5805d35d605fe6",
+      "status": "PASS",
+      "distinct_passing_cases": 22,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3938,
+          "status": "PASS",
+          "log_result_line": 3977,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.74
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_outline_admission.py",
+      "test_source_sha256": "a2c9274a8335ace0fce1aa76795640891b94eff191838ad15cd1a056ef71eafd",
+      "status": "PASS",
+      "distinct_passing_cases": 16,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 3978,
+          "status": "PASS",
+          "log_result_line": 4011,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.79
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_res11_reference_links.py",
+      "test_source_sha256": "04fbdc9d73b1f27a9bd11fe462e1d287d575ae00f291a10adf8f50316683ad01",
+      "status": "PASS",
+      "distinct_passing_cases": 28,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4012,
+          "status": "PASS",
+          "log_result_line": 4057,
+          "passed": 28,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.62
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_review_matrix.py",
+      "test_source_sha256": "6f5616b35345ee0c703f4e9353801c3ea7bc30d923f717a93b575b037f017eaa",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4058,
+          "status": "PASS",
+          "log_result_line": 4090,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.81
+        }
+      ]
+    },
+    {
+      "path": "tests/research/test_saved_evidence_read_bounds.py",
+      "test_source_sha256": "ff49b2a3b1493723de11032b743bd2a9181d0dc180254da7074080e7626fc9de",
+      "status": "NOT_COMPLETED",
+      "distinct_passing_cases": 0,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4091,
+          "status": "NOT_COMPLETED",
+          "log_result_line": 4113,
+          "strict_gate_verdict": "FAIL",
+          "reason": "required suite did not complete cleanly: RuntimeError: Required test stdout exceeded its bounded output allowance."
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_advanced_search.py",
+      "test_source_sha256": "c2dc1766ecc13c59e5b1033edf1b28b999ef6802192c10e01c901a7f3522e64c",
+      "status": "PASS",
+      "distinct_passing_cases": 85,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4114,
+          "status": "PASS",
+          "log_result_line": 4216,
+          "passed": 85,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.79
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_federated.py",
+      "test_source_sha256": "f4705ecf2027fd24591cac26f3e65c2934738a20b2df4d40575a4e73555c917e",
+      "status": "PASS",
+      "distinct_passing_cases": 90,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4217,
+          "status": "PASS",
+          "log_result_line": 4324,
+          "passed": 90,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.73
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_federated_epub.py",
+      "test_source_sha256": "8d0f3a40c7a2dd7b1679950da584118ec3f7dd7fa4ec86c78586b5fe402afe49",
+      "status": "PASS",
+      "distinct_passing_cases": 1,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4325,
+          "status": "PASS",
+          "log_result_line": 4466,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.72
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_federated_independent.py",
+      "test_source_sha256": "c10d824f35a64a40c2f1c851fde0427bc18f1968be51af2ec737d71054af9c2d",
+      "status": "PASS",
+      "distinct_passing_cases": 17,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4450,
+          "status": "PASS",
+          "log_result_line": 4528,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.18
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_federated_pagination.py",
+      "test_source_sha256": "c7f7e375e5c1e9863b23a229d11b813fba4089b1481d15b301f6aa171666343e",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4467,
+          "status": "PASS",
+          "log_result_line": 4493,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.68
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_hybrid_clock_budget.py",
+      "test_source_sha256": "565ef1a8fa3d45e391d60adc1f90e2c090350bac45a9d2009c07f5460ad0e7cc",
+      "status": "PASS",
+      "distinct_passing_cases": 1,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4494,
+          "status": "PASS",
+          "log_result_line": 4545,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.61
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_catalog_api.py",
+      "test_source_sha256": "bfd0153113337878b2054a23cbafc9ed273b365db32afbcf247047ef46e18b1a",
+      "status": "PASS",
+      "distinct_passing_cases": 5,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4529,
+          "status": "PASS",
+          "log_result_line": 4594,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.85
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_filter.py",
+      "test_source_sha256": "9c8d9ef02bfe89a0a402594e5904a245bab1b606ccb4eac62d6b62110b052cf0",
+      "status": "PASS",
+      "distinct_passing_cases": 8,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4546,
+          "status": "PASS",
+          "log_result_line": 4571,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.6
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_integrity.py",
+      "test_source_sha256": "765cf571844e19b60f8080ce60738439c414727581a38dcdafd198dd6ed7c9dd",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4572,
+          "status": "PASS",
+          "log_result_line": 4618,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.61
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_long_source.py",
+      "test_source_sha256": "07a1bf003dbe711fdf976ed4131eddd402fe92c695060caf2bedd661204ecb2f",
+      "status": "PASS",
+      "distinct_passing_cases": 10,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4595,
+          "status": "PASS",
+          "log_result_line": 4646,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_readonly.py",
+      "test_source_sha256": "a76c3a0873ea3b573e9cac16753c0db041e357dfbd7e9278a6c2364a11009492",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4619,
+          "status": "PASS",
+          "log_result_line": 4670,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.72
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_scoped.py",
+      "test_source_sha256": "42a8a2b0ef3d7aad47279f88a7e4b4c83e4e0c729175156a973d41af25001eb5",
+      "status": "PASS",
+      "distinct_passing_cases": 17,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4647,
+          "status": "PASS",
+          "log_result_line": 4705,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_unicode_memory.py",
+      "test_source_sha256": "9d9bb790ca495c2976248994348d22911b50f5f1cf702e5931024976b9d40ff0",
+      "status": "PASS",
+      "distinct_passing_cases": 9,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4671,
+          "status": "PASS",
+          "log_result_line": 4809,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.31
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_literal_v2_composition.py",
+      "test_source_sha256": "5734541829c397fa2dc1523a8619d3a683a2f9ec30eadc009a248e2998600edc",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4706,
+          "status": "PASS",
+          "log_result_line": 4729,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.79
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_active_retrieval_smoke.py",
+      "test_source_sha256": "5c35fa142f178409e94cd7332f8f197df1ca0dfab4ac4ab6190ad290c1ab33bb",
+      "status": "PASS",
+      "distinct_passing_cases": 35,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4730,
+          "status": "PASS",
+          "log_result_line": 4782,
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.02
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_advanced_cursor.py",
+      "test_source_sha256": "ffd7018cc6c180e817739b91652ba26d6f280006a9745c43c4d1274df1351760",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4783,
+          "status": "PASS",
+          "log_result_line": 4967,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.9
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_cache_admission.py",
+      "test_source_sha256": "3700dca303bc661b77053e60c6671a4ec2f9d00f22b42d7ee8f9be195dfdcd73",
+      "status": "PASS",
+      "distinct_passing_cases": 37,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4810,
+          "status": "PASS",
+          "log_result_line": 4864,
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.79
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_cursor_bounds.py",
+      "test_source_sha256": "af834ce4e452313c0eaaf349b9b4b9faf637f31112fe0f9a4fae2b56acb3a341",
+      "status": "PASS",
+      "distinct_passing_cases": 22,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4865,
+          "status": "PASS",
+          "log_result_line": 4904,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.9
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_dual_intent_projection.py",
+      "test_source_sha256": "44e23f24424c7d7012e7e0504a50b16ff5c9f0d63778b133e7e29d51fcfe3723",
+      "status": "PASS",
+      "distinct_passing_cases": 12,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4905,
+          "status": "PASS",
+          "log_result_line": 4934,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.79
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_literal_admission.py",
+      "test_source_sha256": "1db2347a39700eed78000968e7fd065ade1fdde5555319675d069228a96a0082",
+      "status": "PASS",
+      "distinct_passing_cases": 33,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4935,
+          "status": "PASS",
+          "log_result_line": 5018,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.7
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_model_adapter_contract.py",
+      "test_source_sha256": "ddce87d29ce1743273e23be349778c88f896deed6b00e356f691797cdb4b312d",
+      "status": "PASS",
+      "distinct_passing_cases": 46,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 4968,
+          "status": "PASS",
+          "log_result_line": 5082,
+          "passed": 46,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.81
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_model_free_evaluation.py",
+      "test_source_sha256": "589bb45f2725a944e4bf05ebea8a324ba5b13861fb72a7c83c1450a6e82a6356",
+      "status": "PASS",
+      "distinct_passing_cases": 30,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5019,
+          "status": "PASS",
+          "log_result_line": 5130,
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.74
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_presentation_offsets.py",
+      "test_source_sha256": "7efd5d152c9f4e7c948883633320be00035b8f160410283e9a1a09a9bbc43f33",
+      "status": "PASS",
+      "distinct_passing_cases": 14,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5083,
+          "status": "PASS",
+          "log_result_line": 5201,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.42
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_prominence_diagnostic.py",
+      "test_source_sha256": "f3ed9e2b21c101f3d23a8f009dbae07917dc516108a977676e0c66fad17cc310",
+      "status": "PASS",
+      "distinct_passing_cases": 21,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5131,
+          "status": "PASS",
+          "log_result_line": 5169,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.77
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_rank_receipt.py",
+      "test_source_sha256": "9ba1ba3d3cd9679e24fe8fd7b473c52b79742dc7ebce917d643e6ba402ccddc9",
+      "status": "PASS",
+      "distinct_passing_cases": 268,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5170,
+          "status": "PASS",
+          "log_result_line": 5487,
+          "passed": 268,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.11
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_receipt_identity_types.py",
+      "test_source_sha256": "e4bfb833d116ddcfdb7426e048e926fca3bad78f468559bd814f3572c3b7df03",
+      "status": "PASS",
+      "distinct_passing_cases": 18,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5202,
+          "status": "PASS",
+          "log_result_line": 5523,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.69
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_retrieval_metrics.py",
+      "test_source_sha256": "f2326d8692eefa15f2a65631b6bd2058c1b64795447644bf2a4e608aacd14721",
+      "status": "PASS",
+      "distinct_passing_cases": 35,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5488,
+          "status": "PASS",
+          "log_result_line": 5611,
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.86
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_semantic_admission.py",
+      "test_source_sha256": "70428f3321d45f929c0c10e91aac8273295ea01f3b0f16ccbec5f9f95ec34eff",
+      "status": "PASS",
+      "distinct_passing_cases": 17,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5524,
+          "status": "PASS",
+          "log_result_line": 5558,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.52
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_semantic_snapshot_bounds.py",
+      "test_source_sha256": "a6f0929ed16fecf55274d908f8ba5a52fb6e8f0f23436c19bcacb9072b5d7f96",
+      "status": "PASS",
+      "distinct_passing_cases": 20,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5559,
+          "status": "PASS",
+          "log_result_line": 5711,
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.66
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_semantic_source_id.py",
+      "test_source_sha256": "c119dc6ef2e3cfeb8f47623c1524ae0f19239df3e570418a1b5d98610349239c",
+      "status": "PASS",
+      "distinct_passing_cases": 44,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5612,
+          "status": "PASS",
+          "log_result_line": 5673,
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.91
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_semantic_token_admission.py",
+      "test_source_sha256": "c7e0f5f7926b680990eda74a82db504bd6392b91f13ae31b5c7abceca01bfbbb",
+      "status": "PASS",
+      "distinct_passing_cases": 22,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5674,
+          "status": "PASS",
+          "log_result_line": 5751,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.57
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_source_context_evidence.py",
+      "test_source_sha256": "79d2d7b2056065538614a9fdaed2b3ffd61313bee72479959e74ccd6e18d2a08",
+      "status": "PASS",
+      "distinct_passing_cases": 22,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5712,
+          "status": "PASS",
+          "log_result_line": 5840,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.86
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_thematic_gold_controls.py",
+      "test_source_sha256": "16a465e43f66257fb438142bb97dcc269ea04a4eaad595f5ff85da7bd36af1d7",
+      "status": "PASS",
+      "distinct_passing_cases": 31,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5752,
+          "status": "PASS",
+          "log_result_line": 5800,
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.57
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_thematic_scale.py",
+      "test_source_sha256": "96cc54fc4993b453a48b1c5818a6e23f23ce63d525e1d9a515de527e7dc62c39",
+      "status": "PASS",
+      "distinct_passing_cases": 16,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5801,
+          "status": "PASS",
+          "log_result_line": 6119,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 11.58
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_thematic_source_admission.py",
+      "test_source_sha256": "3b89bd87cd4e2bfe091efd04ecd0542459fe9fb6c36cbfc5c92afc59fc5a7853",
+      "status": "PASS",
+      "distinct_passing_cases": 53,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5841,
+          "status": "PASS",
+          "log_result_line": 5911,
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.15
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_res11_threshold_selection.py",
+      "test_source_sha256": "0285b3aa951fa51f6f463e40aaca786d73d228cc39957a203f214677c7cb4d33",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5912,
+          "status": "PASS",
+          "log_result_line": 5940,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.68
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_retrieval_evaluation.py",
+      "test_source_sha256": "ccb9dbeb146cc54dbbfc53183a533762481a606a5b12791a5aff7947913cf4c3",
+      "status": "PASS",
+      "distinct_passing_cases": 23,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5941,
+          "status": "PASS",
+          "log_result_line": 5981,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.06
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_semantic_bundle_integrity.py",
+      "test_source_sha256": "4e1f5b2b2ed5394377e4828ea27ec26ef082a824cc5fedb0d8fbdd30bb536324",
+      "status": "PASS",
+      "distinct_passing_cases": 3,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 5982,
+          "status": "PASS",
+          "log_result_line": 6002,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.7
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_semantic_cache.py",
+      "test_source_sha256": "921449ffe4d0e08cc344dcbf12e501090eea1f9bf4cbc6916c825376ac3d1b32",
+      "status": "PASS",
+      "distinct_passing_cases": 18,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6003,
+          "status": "PASS",
+          "log_result_line": 6038,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.69
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_semantic_cache_boundary.py",
+      "test_source_sha256": "f8378337a52c90e475b2bbee7adb6ae1c67af050e0815d26e1c3b6bb0c3a1542",
+      "status": "PASS",
+      "distinct_passing_cases": 29,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6039,
+          "status": "PASS",
+          "log_result_line": 6085,
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.86
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_source_pagination.py",
+      "test_source_sha256": "28d976f949191f50a5b7b84fe05f10d028b325a09a4402699f76fd0cc4fcfa80",
+      "status": "PASS",
+      "distinct_passing_cases": 23,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6086,
+          "status": "PASS",
+          "log_result_line": 6404,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.0
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_active_locator.py",
+      "test_source_sha256": "37780545b78fc52536f3ac2746ecb580b94a81ff4556f912efc4c8454700e7ef",
+      "status": "PASS",
+      "distinct_passing_cases": 14,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6120,
+          "status": "PASS",
+          "log_result_line": 6151,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.81
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_baseline.py",
+      "test_source_sha256": "a6eec62cd25fc2d91a3fd891dd95d8b6f315b5bb8b1a5b696309f0bc9868b856",
+      "status": "PASS",
+      "distinct_passing_cases": 5,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6152,
+          "status": "PASS",
+          "log_result_line": 6174,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.77
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_budget.py",
+      "test_source_sha256": "20ebb58be121e728e953c2d8707ca9d0d15245111c26591f635f0343753ada3d",
+      "status": "PASS",
+      "distinct_passing_cases": 17,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6175,
+          "status": "PASS",
+          "log_result_line": 6209,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.89
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_catalog_handoff.py",
+      "test_source_sha256": "ba81f8917bcc0c42cb4aaa883d1676e1f24ffdc56d2ec21d8a6c969115a7e3ba",
+      "status": "PASS",
+      "distinct_passing_cases": 4,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6210,
+          "status": "PASS",
+          "log_result_line": 6231,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.96
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_colon_queries.py",
+      "test_source_sha256": "132cc6d1aecf3e0bc8b00761c1975770fe60af60d3a08299f96ed7237b5a252c",
+      "status": "PASS",
+      "distinct_passing_cases": 10,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6232,
+          "status": "PASS",
+          "log_result_line": 6259,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.06
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_hybrid_fusion.py",
+      "test_source_sha256": "03eb4221333d51852aeb48403e23166a332ac1ebb80093d4ebd59a772a8807c6",
+      "status": "PASS",
+      "distinct_passing_cases": 19,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6260,
+          "status": "PASS",
+          "log_result_line": 6296,
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.53
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_hybrid_handoff.py",
+      "test_source_sha256": "c55c936ef03e947886dabf69da4adc5b00e6627eed75dc113580681db9b55120",
+      "status": "PASS",
+      "distinct_passing_cases": 15,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6297,
+          "status": "PASS",
+          "log_result_line": 6329,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.57
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_semantic_windows.py",
+      "test_source_sha256": "7bfe766dfa80078b127d334eec749de253cda4dd4ed1f9aa107aa6a205100fcc",
+      "status": "PASS",
+      "distinct_passing_cases": 16,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6330,
+          "status": "PASS",
+          "log_result_line": 6363,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.81
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_unicode.py",
+      "test_source_sha256": "0b86a2e13ece10381995a7fd6b70ba0f3fc5652bafb3279fb27a6fec89b1e2ea",
+      "status": "PASS",
+      "distinct_passing_cases": 11,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6364,
+          "status": "PASS",
+          "log_result_line": 6433,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.71
+        }
+      ]
+    },
+    {
+      "path": "tests/search/test_thematic_work_diversity.py",
+      "test_source_sha256": "3697d8710ec3d617cd25423c092014c728357e7b7c291c1b4bee9ecf6c6fd9be",
+      "status": "PASS",
+      "distinct_passing_cases": 12,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6405,
+          "status": "PASS",
+          "log_result_line": 6463,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.79
+        }
+      ]
+    },
+    {
+      "path": "tests/test_bibliography_file_admission.py",
+      "test_source_sha256": "e68d962d5c86c820bfccb7856eefa778f3a4de742d4fbb94967fdcd85425062d",
+      "status": "PASS",
+      "distinct_passing_cases": 23,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6434,
+          "status": "PASS",
+          "log_result_line": 6504,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.62
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_academic_actions.py",
+      "test_source_sha256": "ec319caf30aa17e82c865ef9a93dbf3690c64f70069863690f94ff996218fcc0",
+      "status": "PASS",
+      "distinct_passing_cases": 59,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6464,
+          "status": "PASS",
+          "log_result_line": 6581,
+          "passed": 59,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.1
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_academic_export_handler.py",
+      "test_source_sha256": "669ee4c026217b97a3a708bf4eb1a173521d5fdc9658183001fff3c6fe15b736",
+      "status": "PASS",
+      "distinct_passing_cases": 37,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6505,
+          "status": "PASS",
+          "log_result_line": 6702,
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.15
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_academic_library_dialog.py",
+      "test_source_sha256": "1e290a11c241c3ef436270afa7606c4c801daf3ce4f48eeeb4eebc25a6228a0c",
+      "status": "PASS",
+      "distinct_passing_cases": 48,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6582,
+          "status": "PASS",
+          "log_result_line": 6647,
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.62
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_academic_tools.py",
+      "test_source_sha256": "54d93a8b2b85fd40fcca900910f2c3b5c2ef33afc935f93c0695f152a906ecb8",
+      "status": "PASS",
+      "distinct_passing_cases": 18,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6648,
+          "status": "PASS",
+          "log_result_line": 6775,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.55
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_catalog_quality.py",
+      "test_source_sha256": "6e1d2aeb0cb1d46d3467063fccc9ea67d6b3586918e02b9b1b68d9ce6e526ad1",
+      "status": "PASS",
+      "distinct_passing_cases": 19,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6703,
+          "status": "PASS",
+          "log_result_line": 6739,
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.07
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_catalog_tools_dialog.py",
+      "test_source_sha256": "2f6a09d1842f27ee5e30ecadb4db0aeaf89c70847b5f53cf7ee1de34c74cd0aa",
+      "status": "PASS",
+      "distinct_passing_cases": 43,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6740,
+          "status": "PASS",
+          "log_result_line": 6836,
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.01
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_citation_styles_jobs.py",
+      "test_source_sha256": "ad0c08bec7e06aaf4c088170e3ad7d4cb4229521bdd4135e9fd743050eb75346",
+      "status": "PASS",
+      "distinct_passing_cases": 26,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6776,
+          "status": "PASS",
+          "log_result_line": 6880,
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.76
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_federated_search.py",
+      "test_source_sha256": "41d8338bb2f8edfc700411742665cc71f934b378ffbae42be7784c8bebfd8fe8",
+      "status": "PASS",
+      "distinct_passing_cases": 102,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6837,
+          "status": "PASS",
+          "log_result_line": 7116,
+          "passed": 102,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.61
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_res13_search_labels.py",
+      "test_source_sha256": "1c9a491dc01a4738cd242f98afd516073361aa93d4c0be99f03c1b47cf616e3c",
+      "status": "PASS",
+      "distinct_passing_cases": 23,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6881,
+          "status": "PASS",
+          "log_result_line": 6921,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.6
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_research_actions.py",
+      "test_source_sha256": "7138c968857c30e30abeb3139f994d09e23346c1a24f445e44876564581ff923",
+      "status": "PASS",
+      "distinct_passing_cases": 31,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6922,
+          "status": "PASS",
+          "log_result_line": 6970,
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.6
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_search_model.py",
+      "test_source_sha256": "2051764dd63ec8a786c3d8bb1b93eb714d73f6f6d0f57aa37617c7390e3dc894",
+      "status": "PASS",
+      "distinct_passing_cases": 8,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6971,
+          "status": "PASS",
+          "log_result_line": 6996,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.62
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_search_paging.py",
+      "test_source_sha256": "f34be0c0c767eff9b19a1cbeab91577e9c5b7f9349c8d3366915a623e28102be",
+      "status": "PASS",
+      "distinct_passing_cases": 6,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 6997,
+          "status": "PASS",
+          "log_result_line": 7179,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.09
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_search_panel_accessibility.py",
+      "test_source_sha256": "ce9e1a4e9ead2eef1e66c3d5b642c61742d24a3adf2d5c8be1454afbf46af64b",
+      "status": "PASS",
+      "distinct_passing_cases": 21,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 7117,
+          "status": "PASS",
+          "log_result_line": 7155,
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.85
+        }
+      ]
+    },
+    {
+      "path": "tests/ui/test_topic_reordering.py",
+      "test_source_sha256": "35b6f3c185db3c3ab872e7f718f88e6fd74a9302ee43c4233c6dd6d0ac68eef3",
+      "status": "PASS",
+      "distinct_passing_cases": 13,
+      "attempts": [
+        {
+          "invocation": 4,
+          "log_start_line": 7156,
+          "status": "PASS",
+          "log_result_line": 7209,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.11
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "sanitized_log": {
+      "name": "res11-f19-source-qualification.log",
+      "sha256": "7e3779c785b39a055740734c1a9fbb92bdce8a93efe2856863d9bef799633c1d"
+    },
+    "sanitized_log_gzip": {
+      "name": "res11-f19-source-qualification.log.gz",
+      "sha256": "534ee37ccd5773debb7aa35ee3f9d86996b2344e41f5f20b5e4591a83fa39cdd",
+      "uncompressed_sha256": "7e3779c785b39a055740734c1a9fbb92bdce8a93efe2856863d9bef799633c1d"
+    },
+    "compact_event_log": {
+      "name": "res11-f19-source-qualification-events.log",
+      "sha256": "7f58da76d4f64d0e09206373cd788e8f52049bf23356b3d6cc2781108d6aca12",
+      "line_numbers_refer_to": "res11-f19-source-qualification.log"
+    },
+    "raw_log_retained_locally": {
+      "name": "final-source.log",
+      "sha256": "64a37cbed1eaa39fc5922b1adc5223895584e19ef75facbc2b008bb871ac4413"
+    },
+    "real_evaluation_summary": {
+      "name": "retrieval-qualification-summary.json",
+      "sha256": "f83540db07e913c719153c83e778ad84cc38a410f2d19c990af789a957576848"
+    }
+  },
+  "qualification_limits": {
+    "installed_binary": "NOT_RUN",
+    "native_windows": "NOT_RUN_IN_THIS_RECEIPT",
+    "nvda_accessibility": "NOT_RUN",
+    "native_network_egress": "NOT_MEASURED",
+    "retrieval_quality": "NOT_DECIDED; separate real-model metrics and negative results must be reviewed",
+    "release": "NOT_QUALIFIED_BY_THIS_RECEIPT"
+  }
+}

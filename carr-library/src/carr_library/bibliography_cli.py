@@ -74,8 +74,8 @@ def main(argv=None):
             format = args.type or {'.ris': 'ris', '.bib': 'bibtex', '.json': 'csl-json'}.get(args.input.suffix.lower())
             if format is None:
                 raise ValueError('Choose a .ris, .bib or .json input, or specify --type.')
-            with args.input.open('rb') as source:
-                data = source.read(8 * 1024 * 1024 + 1)
+            from .research.bibliography_file import read_bibliography_file
+            data = read_bibliography_file(args.input)
             preview = controller.preview(data, format)
             report = {'workspace': preview.workspace, 'format': preview.format,
                       'source_sha256': preview.source_sha256, 'warnings': preview.warnings,

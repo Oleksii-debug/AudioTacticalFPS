@@ -5,12 +5,13 @@ The source and installed Windows acceptance jobs prepare these prerequisites;
 missing or different prerequisites fail explicitly instead of skipping evidence.
 Only temporary synthetic documents, model copies and private libraries are used.
 """
-from dataclasses import asdict
+from contextlib import closing
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import subprocess
 
@@ -23,8 +24,10 @@ from carr_library.application import LibraryApp
 from carr_library.extract.model_catalog import REVISIONS
 from carr_library.extract.ocr_model_store import OcrModelStore
 from carr_library.extract.ocr_runtime import discover_ocr_runtime
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
+from carr_library.ingest import worker
 from carr_library.ingest.worker import load_request
+from carr_library.library_backup import create_backup, restore_backup, verify_backup
 
 
 GROUND_TRUTH = 'Managed import evidence'
@@ -63,12 +66,12 @@ def managed_import(tmp_path, monkeypatch):
     workspace = app.create_workspace('Managed OCR synthetic acceptance')
     config = Config(languages='eng', model_profile='fast', dpi=200, timeout=60)
     planned = app.plan_import_batch(workspace, [source], config=config)
-    assert planned['config'] == asdict(config)
+    assert planned['config'] == config_dict(config)
     return app, workspace, source, original, selected, config, planned
 
 
 def checkpoint(app, job):
-    with sqlite3.connect(app.root / 'imports.sqlite') as db:
+    with closing(sqlite3.connect(app.root / 'imports.sqlite')) as db:
         return db.execute('SELECT payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal',
                           (job,)).fetchall()
 
@@ -83,13 +86,13 @@ def quarantine(managed_import):
     assert app.browse(workspace) == ()
     request_id = planned['rows'][0]['request_id']
     request = load_request(app.root, request_id)
-    assert request['config'] == asdict(config)
+    assert request['config'] == config_dict(config)
     assert request['state'] == 'quarantined'
     records = checkpoint(app, result['id'])
     assert len(records) == 1
     payload = json.loads(records[0][0])
     assert payload['status'] == 'review_required'
-    assert payload['raw_text'].strip() == GROUND_TRUTH
+    assert payload['raw_text'].strip() == GROUND_TRUTH, payload['warnings']
     assert payload['provenance']['config']['model_profile'] == 'fast'
     assert payload['provenance']['ocr_runtime']['managed_models'] == selected.fingerprint()
     assert payload['provenance']['ocr_runtime']['managed_models']['profile'] == 'fast'
@@ -97,9 +100,9 @@ def quarantine(managed_import):
     assert payload['physical_index'] == 1 and payload['printed_label'] is None
     assert payload['printed_label_verified'] is False
     assert payload['provenance']['asset_sha256'] == sha256(original).hexdigest()
-    with sqlite3.connect(app.root / 'imports.sqlite') as db:
+    with closing(sqlite3.connect(app.root / 'imports.sqlite')) as db:
         settings = json.loads(db.execute('SELECT config FROM job WHERE id=?', (result['id'],)).fetchone()[0])
-    assert settings['config'] == asdict(config)
+    assert settings['config'] == config_dict(config)
     assert settings['runtime_identity']['ocr']['managed_models'] == selected.fingerprint()
     assert source.read_bytes() == original
     return request_id, result['id'], records
@@ -111,7 +114,7 @@ def test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_sour
 
     reopened = LibraryApp(app.root)
     restored = reopened.import_batch(workspace, planned['batch_id'])
-    assert restored['config'] == asdict(config)
+    assert restored['config'] == config_dict(config)
     assert restored['counts']['quarantined'] == 1
     assert restored['rows'][0]['request_id'] == request_id
     # Starting a saved batch is not permission to approve a quarantined page.
@@ -129,7 +132,7 @@ def test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_sour
     completed = reopened.run_import_batch(workspace, planned['batch_id'], retry_failed=True, timeout=120)
     assert completed['counts']['complete'] == 1, completed['rows'][0]['result']
     assert completed['counts']['quarantined'] == completed['counts']['failed'] == 0
-    assert completed['config'] == asdict(config)
+    assert completed['config'] == config_dict(config)
     assert completed['rows'][0]['result']['id'] == job
     assert completed['rows'][0]['result']['isolated'] is True
     for key in ('row_id', 'work_id', 'edition_id', 'request_id'):
@@ -168,7 +171,7 @@ def test_tampered_managed_model_blocks_reviewed_resume_without_publication(manag
     assert refused['counts']['failed'] == 1, refused['rows'][0]['result']
     assert refused['counts']['complete'] == 0
     assert refused['rows'][0]['result']['isolated'] is True
-    assert refused['config'] == asdict(config)
+    assert refused['config'] == config_dict(config)
     assert 'fingerprint' in refused['rows'][0]['message'].lower()
     assert reopened.browse(workspace) == () and reopened.search(workspace, 'Managed') == ()
     with reopened.read(workspace) as db:
@@ -177,3 +180,87 @@ def test_tampered_managed_model_blocks_reviewed_resume_without_publication(manag
     assert checkpoint(reopened, job) == records
     assert source.read_bytes() == original
     assert reopened.assets.resolve(sha256(original).hexdigest()).read_bytes() == original
+
+
+def test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore(
+        managed_import, tmp_path, monkeypatch):
+    """The actual OCR candidate and its later review survive independent copies.
+
+    The scan is synthetic with known text. Approval below is an explicit test
+    reviewer action; OCR confidence does not grant quotation authority.
+    """
+    app, workspace, source, original, _, config, planned = managed_import
+    request_id, job, records = quarantine(managed_import)
+    asset = sha256(original).hexdigest()
+    backup = tmp_path / 'quarantined backup'
+    digest = create_backup(app, backup)
+    assert verify_backup(backup, digest)['version'] == 5
+
+    # Neither the external source nor the original library may satisfy reads
+    # after recovery. Managed models remain available in their separate store.
+    source.unlink()
+    shutil.rmtree(app.root)
+    with monkeypatch.context() as passive:
+        passive.setattr(worker, '_invoke', lambda *a, **k:
+                        pytest.fail('Restoration must not execute a pending OCR job.'))
+        restored = LibraryApp(restore_backup(backup, tmp_path / 'restored candidate', digest))
+        saved = restored.import_batch(workspace, planned['batch_id'])
+        assert saved['counts']['quarantined'] == 1
+        assert restored.run_import_batch(workspace, planned['batch_id'])['counts']['quarantined'] == 1
+    request = load_request(restored.root, request_id)
+    assert request['config'] == config_dict(config)
+    assert Path(request['source']).parent == restored.assets_dir
+    assert Path(request['source']).read_bytes() == original
+    assert checkpoint(restored, job) == records
+    assert restored.browse(workspace) == () and restored.search(workspace, 'Managed') == ()
+
+    review = restored.pending_review(workspace, request_id)
+    assert review['raw_text'].strip() == GROUND_TRUTH
+    with pytest.raises(ValueError):
+        restored.confirm_import_review(workspace, request_id, 'Synthetic fixture reviewer',
+            confirmed=True, expected_checksum='0' * 64)
+    assert restored.browse(workspace) == ()
+    restored.confirm_import_review(workspace, request_id, 'Synthetic fixture reviewer',
+        confirmed=True, expected_checksum=review['checksum'])
+    completed = restored.run_import_batch(workspace, planned['batch_id'], retry_failed=True, timeout=120)
+    assert completed['counts']['complete'] == 1, completed['rows'][0]['result']
+    assert completed['counts']['quarantined'] == completed['counts']['failed'] == 0
+    result = completed['rows'][0]['result']
+    assert result['id'] == job and result['isolated'] is True
+    # The extraction receipt stays an OCR candidate. Citation authority comes
+    # from the independent page review, checked through search/copy below.
+    assert result['verified'] is False
+    for key in ('row_id', 'work_id', 'edition_id', 'request_id'):
+        assert completed['rows'][0][key] == planned['rows'][0][key]
+    hit, = restored.search(workspace, 'Managed')
+    assert hit.verified and restored.copy(workspace, hit.ref, hit.revision, 'quote') == 'Managed'
+    with restored.read(workspace) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
+        assert db.execute('SELECT count(*) FROM source_page_review WHERE active=1').fetchone()[0] == 1
+        receipt, = [tuple(row) for row in db.execute('SELECT * FROM import_publication')]
+    assert checkpoint(restored, job) == records
+    assert restored.assets.resolve(asset).read_bytes() == original
+
+    published_backup = tmp_path / 'published backup'
+    published_digest = create_backup(restored, published_backup)
+    assert verify_backup(published_backup, published_digest)['version'] == 5
+    shutil.rmtree(restored.root)
+    with monkeypatch.context() as passive:
+        passive.setattr(worker, '_invoke', lambda *a, **k:
+                        pytest.fail('A restored committed import must not start another worker.'))
+        reopened = LibraryApp(restore_backup(
+            published_backup, tmp_path / 'restored published', published_digest))
+        assert reopened.resume_import(workspace, request_id) == result
+    again, = reopened.search(workspace, 'Managed')
+    assert again.verified and again.revision == hit.revision and again.citation == hit.citation
+    assert reopened.copy(workspace, again.ref, again.revision, 'quote') == 'Managed'
+    assert reopened.assets.resolve(asset).read_bytes() == original
+    assert checkpoint(reopened, job) == records
+    with reopened.read(workspace) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
+        assert [tuple(row) for row in db.execute('SELECT * FROM import_publication')] == [receipt]
+        assert db.execute('SELECT count(*) FROM source_page_review WHERE active=1').fetchone()[0] == 1
+    assert not source.exists() and not app.root.exists() and not restored.root.exists()

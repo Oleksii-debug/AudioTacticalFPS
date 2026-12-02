@@ -17,6 +17,22 @@ MAX_BYTES = 16 * 1024 * 1024
 MAX_TAGS = 100
 
 
+def _bounded_text(column, limit, *, nullable=False):
+    # Only fixed internal column names and writer limits are supplied here.
+    # A non-null invalid parent must not be interpreted as a root.
+    null_case = f'WHEN {column} IS NULL THEN NULL ' if nullable else ''
+    return (f"CASE {null_case}WHEN typeof({column})='text' "
+            f'AND length(CAST({column} AS BLOB)) <= {4 * limit} '
+            f'AND length({column}) BETWEEN 1 AND {limit} '
+            f'AND instr({column},char(0))=0 THEN {column} ELSE 0 END')
+
+
+_TOPIC_FIELDS = ','.join((_bounded_text('id', 256),
+    _bounded_text('parent', 256, nullable=True), _bounded_text('name', 512),
+    "CASE WHEN typeof(position)='integer' THEN position END",
+    "CASE WHEN typeof(archived)='integer' THEN archived END"))
+
+
 def _topic(row):
     identity, parent, name, position, archived = row
     if type(archived) is not int or archived != 0:
@@ -30,7 +46,7 @@ def _branch(db, workspace, topic_id, check):
     tree._visible(topic_id)
     check()
     selected = _topic(db.execute(
-        'SELECT id,parent,name,position,archived FROM research_topic '
+        f'SELECT {_TOPIC_FIELDS} FROM research_topic '
         'WHERE workspace=? AND id=?', (workspace, topic_id)).fetchone())
     pending = [(selected, (1,))]
     result, seen = [], set()
@@ -45,7 +61,7 @@ def _branch(db, workspace, topic_id, check):
         if remaining < 0:
             raise ValueError('Research outline exceeds the topic limit.')
         children = db.execute(
-            'SELECT id,parent,name,position,archived FROM research_topic '
+            f'SELECT {_TOPIC_FIELDS} FROM research_topic '
             'WHERE workspace=? AND parent=? AND archived=0 '
             'ORDER BY position,id LIMIT ?',
             (workspace, topic.id, remaining + 1)).fetchall()
@@ -80,19 +96,26 @@ def _evidence_markdown(workspace, topic, row, number, load_page):
     return '\n'.join(lines).strip() + '\n'
 
 
-def _tags(db, workspace, topic, evidence):
-    rows = db.execute(
-        'SELECT e.tag,t.name FROM research_evidence_tag e LEFT JOIN research_tag t '
+def _tags(db, workspace, topic, evidence, *, check=lambda: None):
+    check()
+    cursor = db.execute(
+        f"SELECT {_bounded_text('e.tag', 256)},{_bounded_text('t.name', 512)} "
+        'FROM research_evidence_tag e LEFT JOIN research_tag t '
         'ON t.workspace=e.workspace AND t.id=e.tag '
         'WHERE e.workspace=? AND e.topic=? AND e.evidence=? '
         'ORDER BY t.name,t.id LIMIT ?',
-        (workspace, topic, evidence, MAX_TAGS + 1)).fetchall()
-    if len(rows) > MAX_TAGS:
-        raise ValueError('Research outline evidence exceeds the tag limit.')
+        (workspace, topic, evidence, MAX_TAGS + 1))
     names = []
-    for identity, name in rows:
-        _id(identity)
-        names.append(_name(name))
+    try:
+        for identity, name in cursor:
+            check()
+            if len(names) >= MAX_TAGS:
+                raise ValueError('Research outline evidence exceeds the tag limit.')
+            _id(identity)
+            names.append(_name(name))
+    finally:
+        cursor.close()
+    check()
     if len(set(names)) != len(names):
         raise ValueError('Research outline contains duplicate evidence tags.')
     return names
@@ -185,7 +208,7 @@ def export_outline(db, workspace, topic_id, *, load_page, attest_metadata,
             for count, row in enumerate(rows, 1):
                 check()
                 append(_evidence_markdown(workspace, topic.id, row, count, guarded_load))
-                append('**Research tags**\n\n' + _block(_tags(db, workspace, topic.id, row.evidence_id)))
+                append('**Research tags**\n\n' + _block(_tags(db, workspace, topic.id, row.evidence_id, check=check)))
         finally:
             rows.close()
         if not count:

@@ -354,7 +354,7 @@ package-dir = {"" = "src"}
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
         for prefix, extras in (("windows", ("desktop", "sync")),
-                               ("windows-semantic", ("desktop", "sync", "semantic"))):
+                               ("windows-semantic", ("desktop", "sync", "semantic", "ocr-language-detection"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):
@@ -381,6 +381,27 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
         for prefix, _extras, pins in self.inventories():
             with self.subTest(installer=prefix):
                 self.assertEqual({name: pins[name] for name in sync}, sync)
+
+    def test_installer_sbom_covers_all_declared_direct_roots(self):
+        for prefix, _extras, pins in self.inventories():
+            with self.subTest(installer=prefix):
+                bom = json.loads((ROOT / "packaging" / (prefix + "-sbom.cdx.json")).read_text(encoding="utf-8"))
+                components = {builder.canonicalize_name(row["name"]): row for row in bom["components"]}
+                root = bom["metadata"]["component"]["bom-ref"]
+                graph = {row["ref"]: set(row.get("dependsOn", ())) for row in bom["dependencies"]}
+                rows = (ROOT / "packaging" / (prefix + "-roots.in")).read_text(encoding="utf-8").splitlines()
+                for row in rows:
+                    if not row.strip() or row.lstrip().startswith("#"):
+                        continue
+                    req = builder.Requirement(row.strip())
+                    name = builder.canonicalize_name(req.name)
+                    component = components[name]
+                    self.assertIn(component["bom-ref"], graph[root], f"{prefix}: missing direct root {name}")
+                    self.assertEqual(component["version"], pins[name][0])
+                com = components["comtypes"]
+                self.assertEqual({row["content"] for row in com["hashes"]
+                                  if row["alg"] == "SHA-256"}, pins["comtypes"][1])
+                self.assertTrue(com["licenses"])
 
     def test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph(self):
         sync = builder.read_lock(ROOT / "packaging/windows-sync-cp311.lock")

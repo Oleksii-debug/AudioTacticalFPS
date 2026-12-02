@@ -8,7 +8,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.catalog.intake import snapshot
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.publication_identity import request_identity, validate_configuration
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
@@ -31,7 +31,7 @@ def prepared(tmp_path):
 
 @pytest.mark.parametrize('fields', [7, 9], ids=['canonical-seven', 'verified-pack-nine'])
 def test_config_reader_preserves_exact_released_fields(fields):
-    value = asdict(Config())
+    value = config_dict(Config())
     if fields == 7:
         for name in ('model_pack_path', 'model_pack_sha256'):
             del value[name]
@@ -45,7 +45,7 @@ def test_config_reader_preserves_exact_released_fields(fields):
 @pytest.mark.parametrize('change', ['missing', 'unknown', 'half-pack', 'boolean-budget'],
                          ids=['partial-core', 'foreign-key', 'partial-pack', 'wrong-budget-type'])
 def test_compatibility_does_not_admit_partial_or_ambiguous_configuration(change):
-    value = asdict(Config())
+    value = config_dict(Config())
     if change == 'missing':
         del value['dpi']
     elif change == 'unknown':
@@ -55,6 +55,22 @@ def test_compatibility_does_not_admit_partial_or_ambiguous_configuration(change)
     else:
         value['timeout'] = True
     with pytest.raises(ValueError):
+        validate_configuration(value)
+
+
+def test_automatic_mode_is_explicit_and_preserves_manual_receipts():
+    manual = config_dict(Config())
+    automatic = config_dict(Config(automatic_languages=True))
+    assert automatic == dict(manual, automatic_languages=True)
+    assert validate_configuration(automatic).automatic_languages is True
+    assert 'automatic_languages' not in manual
+    assert validate_configuration(manual).automatic_languages is False
+
+
+@pytest.mark.parametrize('bad', [False, 0, 1, None, 'true'])
+def test_noncanonical_automatic_marker_is_rejected(bad):
+    value = dict(config_dict(Config()), automatic_languages=bad)
+    with pytest.raises(ValueError, match='Invalid publication configuration fields'):
         validate_configuration(value)
 
 
