@@ -2,7 +2,7 @@
 import json
 
 
-def format_model_proposal_review(goal, draft):
+def format_model_proposal_review(goal, draft, *, language='en'):
     """Return editable JSON and review text without changing or approving a plan.
 
     A literal narration not found verbatim in the goal warrants a comparison,
@@ -21,6 +21,19 @@ def format_model_proposal_review(goal, draft):
             continue
         if args['text'] not in goal:
             unmatched.append(str(number))
+    if language == 'uk':
+        review = ['Пропозицію локальної моделі отримано й перевірено структурно. Нічого не виконано.',
+                  'Порівняйте початкову мету з чернеткою моделі. Структурна перевірка не підтверджує точність тексту.']
+        if unmatched:
+            review.append('Попередження про точність тексту: дослівна озвучка в кроках '
+                          + ', '.join(unmatched) + ' відсутня в початковій меті в незмінному вигляді. '
+                            'Для новоствореного тексту це може бути очікувано; якщо потрібна дослівна '
+                            'озвучка, виправте чернетку перед попереднім переглядом.')
+        review.extend(('Початкова мета (без змін):\n' + goal,
+                       'Редагована чернетка моделі:\n' + encoded,
+                       'Перегляньте або відредагуйте мету, потім виберіть попередній перегляд плану, '
+                       'щоб прив’язати поточні дозволи. Запуск недоступний до успішного окремого перегляду.'))
+        return encoded, '\n\n'.join(review)
     review = ['Local model proposal received and structurally checked. Nothing has run.',
               'Compare the original goal with the model draft. Structural validation does not establish text fidelity.']
     if unmatched:
