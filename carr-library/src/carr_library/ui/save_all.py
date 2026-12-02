@@ -125,7 +125,7 @@ class SaveCoordinator:
             snapshot = tuple(self.participants.items())
             for key, participant in snapshot:
                 try:
-                    dirty = participant.dirty()
+                    dirty = bool(participant.dirty())
                 except Exception as exc:
                     failures[(key, participant)] = (participant.label, str(exc))
                     continue
@@ -230,7 +230,7 @@ class SaveCoordinator:
                         failures[(key, participant)] = (participant.label, 'the open document changed during saving')
                         continue
                     try:
-                        dirty = participant.dirty()
+                        dirty = bool(participant.dirty())
                     except Exception as exc:
                         failures[(key, participant)] = (participant.label, str(exc))
                         continue
