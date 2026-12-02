@@ -121,3 +121,31 @@ def test_random_small_intervals_match_independent_per_millisecond_oracle():
         assert result['correct_speaker_ms'] == correct
         assert result['error_speaker_ms'] == miss + false + confusion
         assert result['reference_overlap_ms'] == sum(len(r) > 1 for r, _ in pairs)
+
+
+
+@pytest.mark.parametrize('review,interval', [(review_cue_timing, cue), (review_speaker_timing, speaker)])
+@pytest.mark.parametrize('side', ['reference', 'hypothesis'])
+@pytest.mark.parametrize('label', ['\ud800', 'speaker\udfff', '\ud83d\ude00'])
+def test_non_utf8_interval_labels_are_rejected(review, interval, side, label):
+    rows = {'reference': [interval('мовець', 0, 10)],
+            'hypothesis': [interval('мовець', 0, 10)]}
+    rows[side] = [interval(label, 0, 10)]
+    with pytest.raises(ValueError, match='invalid label'):
+        review(**rows, duration_ms=10)
+
+
+@pytest.mark.parametrize('review,interval', [(review_cue_timing, cue), (review_speaker_timing, speaker)])
+def test_multilingual_interval_labels_roundtrip_utf8_json(review, interval):
+    import json
+    label = 'Мовець English \U0001f600'
+    result = review([interval(label, 0, 10)], [interval(label, 0, 10)], duration_ms=10)
+    serialized = json.dumps(result, ensure_ascii=False).encode('utf-8')
+    assert json.loads(serialized) == result
+    assert label.encode('utf-8') in serialized
+    if review is review_speaker_timing:
+        assert result['der'] == 0
+        assert result['hypothesis_to_reference'] == {label: label}
+    else:
+        assert result['matched_cues'] == 1
+        assert result['mean_absolute_boundary_error_ms'] == 0
