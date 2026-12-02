@@ -81,6 +81,9 @@ jobs:
             tests/research/test_res11_export_preflight.py \
             tests/research/test_res11_dossier_admission.py \
             tests/research/test_res11_export_roundtrip.py \
+            tests/catalog/test_res11_catalog_topic_preflight.py \
+            tests/citations/test_res11_underline_exports.py \
+            tests/e2e/test_res11_topic_export_cancellation.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -704,19 +704,26 @@ class _SafeMarkup(HTMLParser):
         elif tag in self._allowed:
             attributes = dict(attrs)
             safe = ''
+            rendered_tag = tag
             if attributes.get('class') in self._classes:
                 safe += ' class="' + attributes['class'] + '"'
-            if tag == 'span' and attributes.get('style', '').replace(' ', '').rstrip(';') == 'font-variant:small-caps':
-                safe += ' style="font-variant:small-caps;"'
-            self.parts.append('<' + tag + safe + '>')
-            self.stack.append(tag)
+            if tag == 'span':
+                style = attributes.get('style', '').replace(' ', '').rstrip(';')
+                if style == 'font-variant:small-caps':
+                    safe += ' style="font-variant:small-caps;"'
+                elif style == 'text-decoration:underline':
+                    # citeproc emits this span for CSL underline. Normalize it
+                    # to the existing safe tag, without admitting arbitrary CSS.
+                    rendered_tag = 'u'
+            self.parts.append('<' + rendered_tag + safe + '>')
+            self.stack.append((tag, rendered_tag))
 
     def handle_endtag(self, tag):
-        if tag in self.stack:
+        if any(original == tag for original, _ in self.stack):
             while self.stack:
-                opened = self.stack.pop()
-                self.parts.append('</' + opened + '>')
-                if opened == tag:
+                original, rendered = self.stack.pop()
+                self.parts.append('</' + rendered + '>')
+                if original == tag:
                     break
 
     def handle_data(self, data):
@@ -725,7 +732,8 @@ class _SafeMarkup(HTMLParser):
     def finish(self):
         self.close()
         while self.stack:
-            self.parts.append('</' + self.stack.pop() + '>')
+            _, rendered = self.stack.pop()
+            self.parts.append('</' + rendered + '>')
         return ''.join(self.parts)
 
 
