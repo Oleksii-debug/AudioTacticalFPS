@@ -27,6 +27,27 @@ def _write(value, *, stream=None):
           file=sys.stdout if stream is None else stream, flush=True)
 
 
+def _write_plain(text):
+    """Keep redirected transcripts UTF-8 regardless of the console code page."""
+    stream = sys.stdout
+    binary = getattr(stream, 'buffer', None)
+    if binary is None:
+        # Embedded callers may supply a text-only stream such as StringIO.
+        stream.write(text)
+        stream.flush()
+    else:
+        stream.flush()
+        # With -u, the buffer may be a raw stream, including WindowsConsoleIO.
+        # Its write contract permits accepting only part of the supplied bytes.
+        remaining = memoryview(text.encode('utf-8'))
+        while remaining:
+            written = binary.write(remaining)
+            if type(written) is not int or not 0 < written <= len(remaining):
+                raise OSError('Standard output did not accept the complete transcript.')
+            remaining = remaining[written:]
+        binary.flush()
+
+
 @contextmanager
 def _cancellation():
     stopped = threading.Event()
@@ -101,14 +122,17 @@ def _runtime_report(reviewed):
         settings=dict(manifest.settings), executed=False, quality='NOT_QUALIFIED')
 
 
-def _status(service, identity):
+def _status(service, identity, *, cancelled=lambda: False):
     from .transcription_backup import _execution
-    definition = service.definition(identity, verify_inputs=False)
+    check_cancelled(cancelled)
+    definition = service.definition(identity, verify_inputs=False, cancelled=cancelled)
+    check_cancelled(cancelled)
     path = service._job(identity) / 'execution.json'
     execution = None
     if optional_present(path):
         execution = read_json(path, limit=65536)
         _execution(execution)
+    check_cancelled(cancelled)
     return dict(id=identity, title=definition['title'], inputs=len(definition['inputs']),
         settings=definition['settings'], runtime_manifest_sha256=definition['runtime_manifest_sha256'],
         recorded_state='prepared' if execution is None else execution['state'],
@@ -117,7 +141,9 @@ def _status(service, identity):
 
 
 def _selected_output(service, identity, relative, cancelled):
+    check_cancelled(cancelled)
     summary = service.completed(identity, cancelled=cancelled)
+    check_cancelled(cancelled)
     if relative is None:
         rows = [row for row in summary['outputs'] if row['format'] == 'txt']
         if len(rows) != 1:
@@ -125,6 +151,7 @@ def _selected_output(service, identity, relative, cancelled):
         relative = rows[0]['path']
     if relative not in {row['path'] for row in summary['outputs']}:
         raise ValueError('The selected output is not in the verified completion.')
+    check_cancelled(cancelled)
     return relative
 
 
@@ -181,7 +208,8 @@ def _parser():
     read = commands.add_parser('read', help='Read one verified saved output without any model installation')
     read.add_argument('job_id')
     read.add_argument('--output', help='Relative output path from outputs; defaults only when exactly one TXT exists')
-    read.add_argument('--plain', action='store_true')
+    read.add_argument('--plain', action='store_true',
+                      help='Write exact UTF-8 text without a JSON wrapper')
     edit = commands.add_parser('save-edit', help='Create a separate current reading project; keep the transcript immutable')
     edit.add_argument('job_id')
     edit.add_argument('--output')
@@ -273,7 +301,7 @@ def main(argv=None):
                     result = service.run(job_id, manifest.path, timeout=args.timeout,
                                          cancelled=cancelled, progress=progress)
             elif args.command == 'status':
-                result = _status(service, job_id)
+                result = _status(service, job_id, cancelled=cancelled)
             elif args.command in ('verify', 'outputs'):
                 summary = service.completed(job_id, cancelled=cancelled)
                 result = summary if args.command == 'verify' else dict(id=job_id, outputs=summary['outputs'],
@@ -289,7 +317,7 @@ def main(argv=None):
                 project = service.reading_copy(job_id, chosen, cancelled=cancelled)
                 if args.command == 'read':
                     if args.plain:
-                        print(project.original_text, end='')
+                        _write_plain(project.original_text)
                         return 0
                     result = dict(id=job_id, output=chosen, text=project.original_text, historical=True,
                                   runtime_current_verified=False, citation_authority=False)
