@@ -1,5 +1,7 @@
 """Reject corrupt saved evidence before any historical source is opened."""
 import csv
+import ctypes
+import hashlib
 from dataclasses import replace
 import io
 import json
@@ -7,6 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
+from carr_library.research import export_file as export
 from carr_library.research.anchored_export import SavedEvidence, export_saved
 from carr_library.research.evidence_export import export_topic
 
@@ -124,3 +127,125 @@ def test_well_formed_but_stale_digest_still_requires_authoritative_read():
     with pytest.raises(ValueError, match='digest'):
         export_saved('library', 'topic', (good,), load)
     assert calls == [(a.identity, a.locator), (b.identity, b.locator)]
+
+
+@pytest.mark.parametrize('kind', [RuntimeError, TimeoutError, KeyboardInterrupt, SystemExit])
+def test_fingerprint_primary_survives_close_failure(tmp_path, monkeypatch, kind):
+    path = tmp_path / 'evidence.ris'
+    data = 'Джерело – source – prameň'.encode()
+    path.write_bytes(data)
+    primary = kind('original failure')
+    real_close = export.os.close
+    closed = []
+    calls = 0
+
+    def check():
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise primary
+
+    def close(fd):
+        closed.append(fd)
+        real_close(fd)
+        raise OSError('secondary close failure')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(export.os, 'close', close)
+        with pytest.raises(kind) as exc:
+            export._content_fingerprint(path, path.stat(), check)
+    assert exc.value is primary
+    assert any('cleanup also failed' in n for n in primary.__notes__)
+    assert len(closed) == 1
+    assert path.read_bytes() == data
+    assert export._content_fingerprint(path, path.stat(), lambda: None) == hashlib.sha256(data).digest()
+
+
+def test_fingerprint_standalone_close_failure_is_visible(tmp_path, monkeypatch):
+    path = tmp_path / 'evidence.ris'
+    path.write_bytes(b'unchanged')
+    real_close = export.os.close
+    failure = OSError('close alone')
+    closed = []
+
+    def close(fd):
+        closed.append(fd)
+        real_close(fd)
+        raise failure
+
+    with monkeypatch.context() as patch:
+        patch.setattr(export.os, 'close', close)
+        with pytest.raises(OSError) as exc:
+            export._content_fingerprint(path, path.stat(), lambda: None)
+    assert exc.value is failure
+    assert len(closed) == 1
+    assert path.read_bytes() == b'unchanged'
+
+
+@pytest.mark.parametrize('kind', [RuntimeError, TimeoutError, KeyboardInterrupt, SystemExit])
+@pytest.mark.parametrize('close_mode', ['false', 'raise'])
+def test_windows_primary_survives_close_failure(monkeypatch, kind, close_mode):
+    primary = kind('native query failed')
+    closed = []
+
+    def query(*args):
+        raise primary
+
+    def close(handle):
+        closed.append(handle)
+        if close_mode == 'raise':
+            raise OSError('secondary failure')
+        return 0
+
+    monkeypatch.setattr(export, '_windows_file_api', lambda: (lambda *a: 42, query, close))
+    monkeypatch.setattr(export, '_windows_api_error', lambda op: OSError(op))
+    with pytest.raises(kind) as exc:
+        export._windows_change_time('synthetic.ris')
+    assert exc.value is primary
+    assert any('cleanup also failed' in n for n in primary.__notes__)
+    assert closed == [42]
+
+
+@pytest.mark.parametrize('flags,change,expected', [(0x400, 1, 'regular file'), (0x10, 1, 'regular file'), (0, 0, 'usable Windows change time')])
+def test_windows_metadata_rejection_survives_close_failure(monkeypatch, flags, change, expected):
+    closed = []
+
+    def query(handle, info_class, ptr, size):
+        info = ctypes.cast(ptr, ctypes.POINTER(export._WindowsFileBasicInfo)).contents
+        info.FileAttributes = flags
+        info.ChangeTime = change
+        return 1
+
+    def close(handle):
+        closed.append(handle)
+        return 0
+
+    monkeypatch.setattr(export, '_windows_file_api', lambda: (lambda *a: 42, query, close))
+    monkeypatch.setattr(export, '_windows_api_error', lambda op: OSError(op))
+    with pytest.raises(ValueError, match=expected) as exc:
+        export._windows_change_time('synthetic.ris')
+    assert any('cleanup also failed' in n for n in exc.value.__notes__)
+    assert closed == [42]
+
+
+@pytest.mark.parametrize('close_result', [0, 1])
+def test_windows_success_path_closes_once_and_reports_failure(monkeypatch, close_result):
+    closed = []
+
+    def query(handle, info_class, ptr, size):
+        info = ctypes.cast(ptr, ctypes.POINTER(export._WindowsFileBasicInfo)).contents
+        info.ChangeTime = 123
+        return 1
+
+    def close(handle):
+        closed.append(handle)
+        return close_result
+
+    monkeypatch.setattr(export, '_windows_file_api', lambda: (lambda *a: 42, query, close))
+    monkeypatch.setattr(export, '_windows_api_error', lambda op: OSError(op))
+    if close_result:
+        assert export._windows_change_time('synthetic.ris') == 123
+    else:
+        with pytest.raises(OSError, match='CloseHandle'):
+            export._windows_change_time('synthetic.ris')
+    assert closed == [42]
