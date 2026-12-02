@@ -363,14 +363,19 @@ class TranslationService:
                 try:
                     rows = self._local_catalog(job, profile)
                     self._check_local_receipt_directions(job, rows)
-                except (ValueError, PermissionError):
+                except (ValueError, PermissionError) as exc:
                     # Normal preflight rejection is read-only. If Stop arrived
                     # concurrently, record attention rather than presenting the
                     # invalid reviewed inventory as an ordinary pause. Binding
                     # and ledger admission have already succeeded.
                     if cancelled() and job['status'] != 'attention':
                         job['status'] = 'attention'
-                        self.jobs.save(job)
+                        try:
+                            self.jobs.save(job)
+                        except Exception as settlement_error:
+                            # Keep the original admission rejection observable; a
+                            # full disk must not disguise the invalid reviewed inventory.
+                            exc.add_note('Could not persist translation attention state: ' + type(settlement_error).__name__)
                     raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
@@ -428,22 +433,28 @@ class TranslationService:
                 job['status'] = 'complete'
                 self.jobs.save(job)
             except BaseException as exc:
-                pending = job['pending']
-                # Source validation precedes request intent. Cancellation at
-                # that boundary has no uncertain remote work to reconcile.
-                unsent = pending is None
-                if pending is not None and self._ledger_identity() == job['ledger_identity']:
-                    row = self._operations(job).get(pending['operation_id'])
-                    unsent = row is None or row['state'] == 'cancelled_before_send'
-                    if row is None:
-                        job['pending'] = None
-                # A concurrent stop signal must not hide a changed source,
-                # invalid inventory or failed checkpoint write. The gateway
-                # reports known-unsent cancellation as ProviderError.
-                stopped = (isinstance(exc, InterruptedError)
-                           or pending is not None and isinstance(exc, ProviderError))
-                job['status'] = 'paused' if stopped and cancelled() and unsent else 'attention'
-                self.jobs.save(job)
+                try:
+                    pending = job['pending']
+                    # Source validation precedes request intent. Cancellation at
+                    # that boundary has no uncertain remote work to reconcile.
+                    unsent = pending is None
+                    if pending is not None and self._ledger_identity() == job['ledger_identity']:
+                        row = self._operations(job).get(pending['operation_id'])
+                        unsent = row is None or row['state'] == 'cancelled_before_send'
+                        if row is None:
+                            job['pending'] = None
+                    # A concurrent stop signal must not hide a changed source,
+                    # invalid inventory or failed checkpoint write. The gateway
+                    # reports known-unsent cancellation as ProviderError.
+                    stopped = (isinstance(exc, InterruptedError)
+                               or pending is not None and isinstance(exc, ProviderError))
+                    job['status'] = 'paused' if stopped and cancelled() and unsent else 'attention'
+                    self.jobs.save(job)
+                except Exception as settlement_error:
+                    # A second filesystem/ledger failure must not mask the first.
+                    # Keep the last durable intent/receipts; do not retry a request.
+                    exc.add_note('Could not settle translation checkpoint: ' + type(settlement_error).__name__)
+                    raise exc from None
                 if job['status'] == 'paused':
                     return self._summary(job)
                 raise
