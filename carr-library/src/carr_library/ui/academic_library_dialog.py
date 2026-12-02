@@ -64,22 +64,23 @@ class AcademicController:
         with self.library.read(self.workspace) as db:
             return AcademicLibrary(db, self.workspace).statistics()
 
-    def duplicate_report(self):
+    def duplicate_report(self, *, translate=None):
+        t = translate or dialog_translator(None, UK)
         with self.library.read(self.workspace) as db:
             service = AcademicLibrary(db, self.workspace)
             groups = service.duplicates()
-            sections = ['Suggestions require your comparison. Different editions may be intentional. '
-                        'No references are merged or deleted automatically.']
+            sections = [t('Suggestions require your comparison. Different editions may be intentional. '
+                        'No references are merged or deleted automatically.')]
             for number, group in enumerate(groups, 1):
                 members = []
                 for identity in group.reference_ids:
                     row = service.get(identity)
-                    members.append(f'{row.title}\nAuthors: {"; ".join(row.authors) or "Unknown"}\n'
-                                   f'Year: {row.year or "Unknown"}\n'
-                                   f'DOI: {row.doi or "Not entered"}\nISBN: {row.isbn or "Not entered"}')
-                sections.append(f'Group {number}. Reason: {group.reason}\n\n' + '\n\n'.join(members))
+                    members.append(f'{row.title}\n{t("Authors")}: {"; ".join(row.authors) or t("Unknown")}\n'
+                                   f'{t("Year")}: {row.year or t("Unknown")}\n'
+                                   f'DOI: {row.doi or t("Not entered")}\nISBN: {row.isbn or t("Not entered")}')
+                sections.append(t('Group {number}. Reason: {reason}', number=number, reason=group.reason) + '\n\n' + '\n\n'.join(members))
             if not groups:
-                sections.append('No possible duplicates found in this library.')
+                sections.append(t('No possible duplicates found in this library.'))
             return '\n\n'.join(sections)
 
     def preview(self, data, format):
@@ -129,9 +130,9 @@ class AcademicController:
         return self.library.prepare_edition_file(self.workspace, reference.edition_id, cancelled=cancelled)
 
 
-def selected_row(rows, index):
+def selected_row(rows, index, *, translate=None):
     if type(index) is not int or not 0 <= index < len(rows):
-        raise ValueError('Select a reference in the list first.')
+        raise ValueError((translate or dialog_translator(None, UK))('Select a reference in the list first.'))
     return rows[index]
 
 
@@ -367,7 +368,7 @@ def _native_types():
                 if key in self.choice_values:
                     index = control.GetSelection()
                     if not 0 <= index < len(self.choice_values[key]):
-                        raise ValueError('Choose a value for ' + key.replace('_', ' ') + '.')
+                        raise ValueError(self._t('Choose a value for {field}.', field=self._t(key.replace('_', ' '))))
                     values[key] = self.choice_values[key][index]
                 else:
                     values[key] = control.GetValue()
@@ -535,7 +536,7 @@ def _native_types():
 
         def on_selected(self, event=None):
             try:
-                entry = selected_row(self.preview.entries, self.entries.GetSelection())
+                entry = selected_row(self.preview.entries, self.entries.GetSelection(), translate=self._t)
             except ValueError:
                 self.details.SetValue(self._t('Choose an entry to read its metadata and warnings.'))
                 return
@@ -543,7 +544,17 @@ def _native_types():
             for key, value in entry.fields.items():
                 if value is not None and value != '' and value != ():
                     display = '\n'.join(value) if isinstance(value, (tuple, list)) else str(value)
-                    lines.append(key.replace('_', ' ').capitalize() + ':\n' + display)
+                    captions = {'title': 'Title', 'authors': 'Authors', 'item_type': 'Type',
+                                'year': 'Year', 'container_title': 'Journal or container',
+                                'publisher': 'Publisher', 'volume': 'Volume', 'issue': 'Issue',
+                                'pages': 'Pages', 'doi': 'DOI', 'isbn': 'ISBN', 'url': 'URL',
+                                'abstract': 'Abstract', 'reading_status': 'Reading status',
+                                'priority': 'Priority', 'rating': 'Rating', 'progress': 'Reading progress',
+                                'tags': 'Tags', 'notes': 'Personal research notes', 'edition_id': 'Local book'}
+                    # Preserve the existing English field captions for compatibility.
+                    english = key.replace('_', ' ').capitalize()
+                    caption = self._t(captions.get(key, english))
+                    lines.append((english if self._t('Title') == 'Title' else caption) + ':\n' + display)
             if entry.duplicate_ids:
                 lines.append(self._t('Possible duplicates already in this library: {count}.', count=len(entry.duplicate_ids)))
             if entry.duplicate_indices:
@@ -691,14 +702,14 @@ def create_academic_dialog(parent, controller, *, executor=None):
             if not 0 <= status_index <= len(READING_STATUSES):
                 raise ValueError(self._t('Choose a reading status filter.'))
             sort_index = self.sort.GetSelection()
-            sort = selected_row(SORTS, sort_index)[0]
+            sort = selected_row(SORTS, sort_index, translate=self._t)[0]
             return dict(query=self.query.GetValue(),
                         status=None if status_index == 0 else READING_STATUSES[status_index - 1][0],
                         tag=self.tag.GetValue().strip() or None, sort=sort,
                         include_archived=self.include_archived.GetValue())
 
         def selected(self):
-            return selected_row(self.rows, self.references.GetSelection())
+            return selected_row(self.rows, self.references.GetSelection(), translate=self._t)
 
         def _buttons(self):
             try:
@@ -909,18 +920,18 @@ def create_academic_dialog(parent, controller, *, executor=None):
             def done(text):
                 readable(self, self._t('Possible duplicate references'), text)
                 self.references.SetFocus()
-            self._run(self._t('Finding duplicate references'), self.controller.duplicate_report, done)
+            self._run(self._t('Finding duplicate references'), lambda: self.controller.duplicate_report(translate=self._t), done)
 
         def on_document(self, event=None):
             try:
                 reference = self.selected()
                 if reference.edition_id is None:
-                    raise ValueError('This reference has no linked local book. Edit it to choose a local book link.')
+                    raise ValueError(self._t('This reference has no linked local book. Edit it to choose a local book link.'))
                 from ..reader.source_file import launch_source_file
 
                 def ready(source):
                     if self.controller.get(reference.id) != reference or self.selected().id != reference.id:
-                        raise ValueError('The selected reference changed. Refresh it and try again.')
+                        raise ValueError(self._t('The selected reference changed. Refresh it and try again.'))
                     launch_source_file(self.controller.library, source, wx.LaunchDefaultApplication,
                                        cancelled=self.cancel_event.is_set)
                     report(self.status, self._t('Opened a viewing copy of the linked document. The retained original is unchanged.'))
@@ -947,7 +958,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
 
         def on_import(self, event=None):
             chooser = wx.FileDialog(self, self._t('Choose a RIS, BibTeX or CSL JSON bibliography'),
-                                   wildcard='Bibliography (*.ris;*.bib;*.json)|*.ris;*.bib;*.json|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSL JSON (*.json)|*.json',
+                                   wildcard=self._t('Bibliography (*.ris;*.bib;*.json)') + '|*.ris;*.bib;*.json|RIS (*.ris)|*.ris|BibTeX (*.bib)|*.bib|CSL JSON (*.json)|*.json',
                                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
             try:
                 if chooser.ShowModal() != wx.ID_OK:
@@ -1012,7 +1023,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 format_choice.SetFocus()
                 if dialog.ShowModal() != wx.ID_OK:
                     return None
-                format = selected_row(FORMATS, format_choice.GetSelection())
+                format = selected_row(FORMATS, format_choice.GetSelection(), translate=self._t)
                 index = scope.GetSelection()
                 if index not in (0, 1):
                     raise ValueError(self._t('Choose the export scope.'))
@@ -1037,7 +1048,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 (format, label, extension), identity, include_notes = options
                 dialog = wx.FileDialog(self, self._t('Save academic bibliography'),
                                        defaultFile='academic-bibliography.' + extension,
-                                       wildcard=f'{label} (*.{extension})|*.{extension}',
+                                       wildcard=f'{self._t(label)} (*.{extension})|*.{extension}',
                                        style=wx.FD_SAVE)
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
@@ -1058,7 +1069,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
 
 def _frame_scope(frame):
     if frame.working or getattr(frame, 'busy', False) or getattr(frame, '_closing', False):
-        raise ValueError('Wait for the current operation before opening the academic library.')
+        raise ValueError(dialog_translator(frame, UK)('Wait for the current operation before opening the academic library.'))
     workspace = frame._workspace()
     return frame.library, workspace
 
@@ -1079,7 +1090,7 @@ def open_academic_library(frame):
             except RuntimeError:
                 frame.choice.SetFocus()
     except Exception as exc:
-        frame.report(f'Academic library could not be opened: {exc}')
+        frame.report(dialog_translator(frame, UK)('Academic library could not be opened: {error}', error=exc))
     finally:
         if dialog is not None:
             dialog.Destroy()
@@ -1090,26 +1101,26 @@ def add_selected_book_reference(frame):
     try:
         library, workspace = _frame_scope(frame)
         if frame.book is None:
-            raise ValueError('Open Books and Collections and select an imported book first.')
+            raise ValueError(dialog_translator(frame, UK)('Open Books and Collections and select an imported book first.'))
         panel = frame.book.GetPage(1)
         if panel.workspace != workspace or not panel.ready:
-            raise ValueError('Refresh Books and Collections before adding a reference.')
+            raise ValueError(dialog_translator(frame, UK)('Refresh Books and Collections before adding a reference.'))
         selection = panel._selection()
         edition_id = selection[2]
         if edition_id is None:
-            raise ValueError('Select an imported book in Books and Collections first.')
+            raise ValueError(dialog_translator(frame, UK)('Select an imported book in Books and Collections first.'))
         controller = AcademicController(library, workspace)
         values = controller.from_book(edition_id)
         wx, ReferenceEditor, _, _, _, _ = _native_types()
         dialog = ReferenceEditor(frame, save=controller.create, books=controller.books(), initial=values,
                                  executor=frame.executor)
         if dialog.ShowModal() == wx.ID_OK:
-            frame.report('Academic reference saved and linked to the imported book. '
-                         'Open Academic library with Ctrl+Shift+B to manage it.')
+            frame.report(dialog_translator(frame, UK)('Academic reference saved and linked to the imported book. '
+                         'Open Academic library with Ctrl+Shift+B to manage it.'))
         elif frame.library is library and frame.active and frame.active[0] == workspace:
             panel.books.SetFocus()
     except Exception as exc:
-        frame.report(f'Academic reference not added: {exc}')
+        frame.report(dialog_translator(frame, UK)('Academic reference not added: {error}', error=exc))
     finally:
         if dialog is not None:
             dialog.Destroy()
