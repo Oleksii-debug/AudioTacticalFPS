@@ -75,3 +75,28 @@ def test_muted_generated_music_is_dry_with_positioned_clip(tmp_path, ffmpeg, rat
                            music=music, music_gain=0)
     assert read(dry) == read(muted) == (rate, 2, [(300, -400)] * (frames - 1) + [(1500, -1700)])
     assert hashes(inputs) == before
+
+
+@pytest.mark.parametrize('rate', [8000, 44100, 48000, 192000])
+@pytest.mark.parametrize('count', [2, 8, 32])
+@pytest.mark.parametrize('boundary', [1, 1024, 2048])
+@pytest.mark.parametrize('duck', [False, True])
+def test_many_overlays_cross_block(tmp_path, ffmpeg, rate, count, boundary, duck):
+    """Preserve signed stereo samples when foreground overlays cross block boundaries."""
+    frames = boundary + 3
+    core = write(tmp_path / 'core.wav', rate, [(0, 0)] * frames)
+    clips = []
+    expected = [(0, 0)] * frames
+    for i in range(count):
+        start = boundary - 1 + i % 3
+        samples = [(10 + i, -20 - i), (30 + i, -40 - i)]
+        path = write(tmp_path / f'clip-{i}.wav', rate, samples)
+        clips.append((path, start, ('sfx', 'microphone')[i % 2]))
+        for k, (left, right) in enumerate(samples):
+            previous_left, previous_right = expected[start + k]
+            expected[start + k] = (previous_left + left, previous_right + right)
+    inputs = [core, *[path for path, _, _ in clips]]
+    before = hashes(inputs)
+    out = dsp.mix_tracks(core, clips, tmp_path / 'out.wav', ffmpeg=ffmpeg, duck=duck)
+    assert read(out) == (rate, 2, expected)
+    assert hashes(inputs) == before
