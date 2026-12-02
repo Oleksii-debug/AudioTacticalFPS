@@ -250,6 +250,15 @@ class TranslationService:
                     or row['output_sha256'] != receipt['response_sha256']
                     or row['estimate_micros'] != job['allocations'][receipt['index']]):
                 raise PermissionError('Accepted translation receipts disagree with the live provider ledger. No request was repeated.')
+        # Every operation for this job must have an accepted receipt or the
+        # one durable pending intent. Otherwise a lost/stale checkpoint could
+        # silently skip an earlier provider call (even with a literal tail).
+        expected = {receipt['operation_id'] for receipt in job['receipts']
+                    if receipt['operation_id'] is not None}
+        if job['pending'] is not None:
+            expected.add(job['pending']['operation_id'])
+        if set(operations) - expected:
+            raise PermissionError('The provider ledger contains untracked translation operations. Review the saved job; no request was repeated.')
 
     @staticmethod
     def _summary(job):
