@@ -111,3 +111,70 @@ def test_snapshot_native_windows_timestamp_preserved_edit(tmp_path, monkeypatch,
     assert not list(tmp_path.glob('.audio-snapshot-*'))
     backup.backup_project(project, target)
     assert_archive(target, member, expected[::-1])
+
+
+@pytest.mark.parametrize('member', MEMBERS)
+@pytest.mark.parametrize('native_enabled', [False, True])
+def test_snapshot_native_recheck_does_not_read_audio_twice(tmp_path, monkeypatch, member, native_enabled):
+    from contextlib import contextmanager
+    project, asset, target = setup_snapshot(tmp_path, monkeypatch, member)
+    expected = asset.read_bytes()
+    stamp = lambda stream: 7 if native_enabled else None
+    monkeypatch.setattr(backup, 'stream_change_time', stamp)
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', stamp)
+    real_reader = backup.verified_reader
+    opens, reads = [], []
+    class Observed:
+        def __init__(self, stream):
+            self.stream = stream
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+        def read(self, size):
+            raw = self.stream.read(size)
+            reads.append(len(raw))
+            return raw
+    @contextmanager
+    def observe(path, **kwargs):
+        with real_reader(path, **kwargs) as stream:
+            if path == asset:
+                opens.append(path)
+                yield Observed(stream)
+            else:
+                yield stream
+    monkeypatch.setattr(backup, 'verified_reader', observe)
+    backup.backup_project(project, target)
+    assert len(opens) == (2 if native_enabled else 1)
+    assert sum(reads) == len(expected)
+    assert_archive(target, member, expected)
+
+
+@pytest.mark.parametrize('member', MEMBERS)
+def test_snapshot_stop_at_native_recheck_preserves_source(tmp_path, monkeypatch, member):
+    from contextlib import contextmanager
+    project, asset, target = setup_snapshot(tmp_path, monkeypatch, member)
+    expected = asset.read_bytes()
+    stamp = lambda stream: 7
+    monkeypatch.setattr(backup, 'stream_change_time', stamp)
+    monkeypatch.setattr(native_file_metadata, 'stream_change_time', stamp)
+    real_reader = backup.verified_reader
+    stopped = False
+    opens = 0
+    @contextmanager
+    def observe(path, **kwargs):
+        nonlocal stopped, opens
+        with real_reader(path, **kwargs) as stream:
+            if path == asset:
+                opens += 1
+                if opens == 2:
+                    stopped = True
+            yield stream
+    monkeypatch.setattr(backup, 'verified_reader', observe)
+    with pytest.raises(jobs.RenderCancelled):
+        backup.backup_project(project, target, cancelled=lambda: stopped)
+    assert stopped and opens == 2
+    assert asset.read_bytes() == expected
+    assert not target.exists()
+    assert not list(tmp_path.glob('.audio-snapshot-*'))
+    monkeypatch.setattr(backup, 'verified_reader', real_reader)
+    backup.backup_project(project, target)
+    assert_archive(target, member, expected)
