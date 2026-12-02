@@ -6,7 +6,6 @@ or server process is embedded/launched. A response is a provider declaration,
 not proof of installed model identity, offline egress or translation quality.
 """
 import json
-import math
 import re
 
 from .models import text
@@ -16,7 +15,12 @@ LANGUAGE = r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}'
 
 
 def language(value, *, auto=False):
-    if type(value) is not str or not (auto and value == 'auto' or re.fullmatch(LANGUAGE, value)):
+    # Automatic detection is a source-only protocol token, never an inventory
+    # code, target, or detected language. Do not admit case aliases either.
+    if auto and type(value) is str and value == 'auto':
+        return value
+    if (type(value) is not str or value.lower() == 'auto'
+            or not re.fullmatch(LANGUAGE, value)):
         raise ValueError('Choose an explicit declared local translation language.')
     return value
 
@@ -94,7 +98,8 @@ def response(raw, operation, body, *, maximum):
     if body['source'] == 'auto':
         if (type(detected) is not dict or set(detected) != {'language', 'confidence'}
                 or type(detected['confidence']) not in (int, float)
-                or not math.isfinite(detected['confidence'])
+                # Range comparisons also reject non-finite floats without
+                # converting an untrusted arbitrarily large integer to float.
                 or not 0 <= detected['confidence'] <= 100):
             raise ValueError('The local automatic translation omitted a valid detected-language receipt.')
         detected = language(detected['language'])
