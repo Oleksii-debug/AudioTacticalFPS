@@ -20,7 +20,8 @@ from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measuremen
 from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
+from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
@@ -679,22 +680,36 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled, *, plan):
+def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     # Stop takes precedence over an ordinary invalid/missing completion receipt.
     # In particular, do not treat a cancelled check as permission to quarantine.
     check_cancelled(cancelled)
-    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan)
+    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan, book_source=book_source)
     check_cancelled(cancelled)
     return result
 
 
-def _inspect_verified_output(directory, run_key, cancelled, *, plan):
+def _verify_output_snapshots(snapshots):
+    # Reopen using the original identity and compare Windows native change
+    # time as well as stat. Do not retain one descriptor per chapter.
+    for path, identity, native_time in snapshots:
+        with verified_reader(path, expected_identity=identity) as stream:
+            if stream_change_time(stream) != native_time:
+                raise RuntimeError('A completed production artifact changed during verification.')
+
+
+def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
-        result = _read_json(marker)
         check_cancelled(cancelled)
+        # A completion receipt binds the entire set, not just independently
+        # valid files. Keep bounded snapshots rather than one open descriptor
+        # per chapter (a plan may contain up to 100,000 chapters).
+        with verified_reader(marker) as stream:
+            snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
+            result = _read_json(marker)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -731,19 +746,57 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan):
         if (not required.issubset(names)
                 or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
+        # A book export carries one additional, caller-bound provenance file.
+        # Do not relax ordinary render inventories or allow receipt collisions.
+        if book_source is not None:
+            companion = directory / 'book-source.json'
+            if type(book_source) is not dict or companion.name in names:
+                return None
+            with verified_reader(companion) as stream:
+                identity = file_identity(os.fstat(stream.fileno()))
+                native_time = stream_change_time(stream)
+                if canonical(_read_json(companion, limit=4 * 1024**2)) != canonical(book_source):
+                    return None
+                snapshots.append((companion, identity, native_time))
+            check_cancelled(cancelled)
         for record in records:
             check_cancelled(cancelled)
             path = directory / record['name']
-            if regular_file(path).st_size != record['size']:
-                return None
-            checksum = sha256_file(path, cancelled=cancelled)
-            check_cancelled(cancelled)
-            if checksum != record['sha256']:
-                return None
+            with verified_reader(path) as stream:
+                info = os.fstat(stream.fileno())
+                identity = file_identity(info)
+                native_time = stream_change_time(stream)
+                if (info.st_size != record['size'] or sha256_file(
+                        path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
+                    return None
+                snapshots.append((path, identity, native_time))
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
                 or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
+            return None
+        check_cancelled(cancelled)
+        # A previously hashed file or the receipt may have changed while a
+        # later artifact was being inspected.
+        # Check the exact directory inventory before the final file snapshots
+        # so enumeration cannot reopen a post-verification write window.
+        # Retain directory identity across that scan and the final snapshots.
+        directory_identity = file_identity(directory.lstat())
+        remaining = names | {marker.name}
+        if book_source is not None:
+            remaining.add('book-source.json')
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                if entry.name not in remaining:
+                    return None
+                remaining.remove(entry.name)
+        check_cancelled(cancelled)
+        if remaining:
+            return None
+        _verify_output_snapshots(snapshots)
+        check_cancelled(cancelled)
+        if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
     except InterruptedError:
@@ -918,6 +971,27 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
     return assets, asset_identities, music_models, music_identities, composer_identity
 
 
+def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
+    """Poll cancellation on every call; space expensive scans after completion."""
+    last_budget_check = None
+
+    def guarded_cancelled():
+        nonlocal last_budget_check
+        if requested_cancelled():
+            return True
+        now = clock()
+        if last_budget_check is None or now - last_budget_check >= 0.25:
+            cache.reserve(0)
+            # A large inventory may take longer than the polling interval.
+            # Starting the interval before the scan caused every subsequent
+            # PCM/hash cancellation callback to perform another full scan.
+            last_budget_check = clock()
+            return requested_cancelled()
+        return False
+
+    return guarded_cancelled
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -925,19 +999,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
                        budget_root=root)
     cache.reserve(0)
-    requested_cancelled, last_budget_check = cancelled, 0.0
-
-    def guarded_cancelled():
-        nonlocal last_budget_check
-        if requested_cancelled():
-            return True
-        now = time.monotonic()
-        if now - last_budget_check >= 0.25:
-            last_budget_check = now
-            cache.reserve(0)
-        return False
-
-    cancelled = guarded_cancelled
+    # Paused jobs poll the caller directly without rescanning the inventory.
+    requested_cancelled = cancelled
+    cancelled = _guard_render_budget(cache, requested_cancelled)
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
     used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
