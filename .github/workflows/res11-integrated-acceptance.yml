@@ -112,6 +112,23 @@ jobs:
           "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the approved OCR prerequisite for source mapping verification
+        id: ocr
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'res11-source-ocr'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          & $env:CARR_SOURCE_PYTHON -B -m pip install --only-binary=:all: --no-deps zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $work 'ocr'
+          $correspondingSource = Join-Path $work 'ocr-corresponding-source.tar'
+          & $env:CARR_SOURCE_PYTHON -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive $correspondingSource --download | Tee-Object res11-integrated-results/ocr-preparation.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B -c "import hashlib,json,pathlib,sys; from carr_library.extract.ocr_runtime import verify_ocr_bundle; root=pathlib.Path(sys.argv[1]); runtime=verify_ocr_bundle(root); runtime.require_languages('eng'); print(json.dumps(dict(status='PASS',scope='verified OCR prerequisite for source tests, not application installation',manifest_sha256=hashlib.sha256((root/'ocr-manifest.json').read_bytes()).hexdigest())))" $ocr | Tee-Object res11-integrated-results/ocr-verification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Evaluate actual source app with explicit Python program egress blocks
         if: always() && steps.dependencies.outcome == 'success'
         timeout-minutes: 30

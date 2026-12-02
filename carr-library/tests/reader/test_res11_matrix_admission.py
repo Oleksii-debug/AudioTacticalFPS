@@ -76,10 +76,14 @@ def fixture(monkeypatch):
         db.close()
 
 
+# Keep oversized payloads out of Windows' bounded PYTEST_CURRENT_TEST value.
 @pytest.mark.parametrize('column,value', [
     ('name', 'x'*200_000), ('name', 'x\x00y'), ('name', '   '),
     ('name', 9), ('position', -1), ('position', '1'),
     ('position', 2**31),
+], ids=[
+    'name-oversized', 'name-nul', 'name-whitespace',
+    'name-integer', 'position-negative', 'position-text', 'position-overflow',
 ])
 def test_topic_rejected_before_large_transfer(fixture, column, value):
     app, db, transferred = fixture
@@ -97,7 +101,8 @@ def test_oversized_visible_child_identity(fixture):
     assert max(transferred, default=0) <= 2048
 
 
-@pytest.mark.parametrize('value', ['x'*200_000, 'x\x00y', '   ', 9, b'bytes'])
+@pytest.mark.parametrize('value', ['x'*200_000, 'x\x00y', '   ', 9, b'bytes'],
+                         ids=['oversized', 'nul', 'whitespace', 'integer', 'bytes'])
 def test_tag_rejected_before_large_transfer(fixture, value):
     app, db, transferred = fixture
     db.execute('UPDATE research_tag SET name=?', (value,))

@@ -6,13 +6,13 @@ processes; they do not simulate PDFium faults or claim Windows execution.
 from hashlib import sha256
 from io import BytesIO
 import json
-import subprocess
 import sys
 from time import monotonic
 
 import pytest
 from reportlab.pdfgen.canvas import Canvas
 
+from carr_library.audio import capture_process
 from carr_library.citations import pdf_review_attestation
 from carr_library.citations.anchors import Identity, Locator, digest
 from carr_library.citations.pdf_review_attestation import ReviewedPage, pdf_review_attestor
@@ -29,19 +29,21 @@ def pdf_bytes():
 
 
 def controlled_child(monkeypatch, code, *, completed=False):
-    """Keep the real supervisor and process lifecycle, inject a known child."""
-    original = subprocess.Popen
+    """Inject a known child through the real platform-owned process lifecycle."""
+    original = capture_process.start_owned_process
     processes = []
 
-    def launch(command, *args, **kwargs):
+    def launch(command, **kwargs):
         assert '-I' in command  # Real worker must ignore user-site and PYTHONPATH.
-        child = original([sys.executable, '-I', '-c', code], *args, **kwargs)
+        # Preserve native JobProcess ownership on Windows and the process group
+        # on POSIX, including the supervisor's request and diagnostic streams.
+        child = original([sys.executable, '-I', '-c', code], **kwargs)
         processes.append(child)
         if completed:
             child.wait(timeout=10)
         return child
 
-    monkeypatch.setattr(worker.subprocess, 'Popen', launch)
+    monkeypatch.setattr(capture_process, 'start_owned_process', launch)
     return processes
 
 

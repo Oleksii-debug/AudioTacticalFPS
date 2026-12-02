@@ -42,10 +42,15 @@ def monitor(db):
     return seen
 
 
+# Keep oversized payloads out of Windows' bounded PYTEST_CURRENT_TEST value.
 @pytest.mark.parametrize('column,identity,value', [
     ('name','root','я'*6000), ('name','a','я'*6000),
     ('name','a',b'x'*6000), ('id','a','x'*6000),
     ('position','a','x'*6000), ('position','a',b'x'*6000),
+], ids=[
+    'root-name-unicode-overflow', 'child-name-unicode-overflow',
+    'child-name-bytes-overflow', 'child-id-text-overflow',
+    'child-position-text-overflow', 'child-position-bytes-overflow',
 ])
 def test_topic_fields_rejected_without_large_transfer(db, column, identity, value):
     db.execute(f'UPDATE research_topic SET {column}=? WHERE workspace=? AND id=?',
@@ -58,6 +63,9 @@ def test_topic_fields_rejected_without_large_transfer(db, column, identity, valu
 
 @pytest.mark.parametrize('column,value', [
     ('name','я'*6000), ('name',b'x'*6000), ('id','x'*6000), ('id',b'x'*6000),
+], ids=[
+    'tag-name-unicode-overflow', 'tag-name-bytes-overflow',
+    'tag-id-text-overflow', 'tag-id-bytes-overflow',
 ])
 def test_tag_fields_rejected_without_large_transfer(db, column, value):
     db.execute(f'UPDATE research_tag SET {column}=? WHERE workspace=? AND id=?',

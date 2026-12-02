@@ -361,7 +361,8 @@ def main(argv=None):
             current_metadata = library.edition_metadata(workspace, imported['edition'])
             original_evidence = library.evidence(workspace, topic)
             hint, = preview_references(json.dumps([{
-                'type': 'book', 'title': 'Reviewed native title — Україна',
+                'id': 'native-reference-suggestion', 'type': 'book',
+                'title': 'Reviewed native title — Україна',
                 'author': [{'literal': 'Olena Коваль'}, {'literal': 'Ján Novák'}],
                 'language': 'uk',
             }], ensure_ascii=False).encode('utf-8'), format='csl-json')
