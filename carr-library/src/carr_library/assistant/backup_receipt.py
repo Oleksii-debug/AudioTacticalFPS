@@ -72,6 +72,23 @@ def _open_pinned(path, stamp):
         os.close(fd)
 
 
+@contextmanager
+def _open_pinned(path, stamp):
+    """Admit the actual file descriptor before wrapping it, and always close it."""
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0))
+    fd = os.open(path, flags)
+    try:
+        if _stamp(os.fstat(fd)) != stamp:
+            raise ValueError('The backup tree changed during verification.')
+        # fdopen can reject a directory before taking ownership. The explicit
+        # finally owns the descriptor even if stream construction fails.
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            yield stream
+    finally:
+        os.close(fd)
+
+
 def _native_pin(path):
     """A bounded final read handle pin; Windows ChangeTime is not creation time."""
     before = _plain(path)
