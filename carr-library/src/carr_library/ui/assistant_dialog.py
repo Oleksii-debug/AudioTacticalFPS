@@ -399,11 +399,10 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 try:
                     candidate = done.result()
                     draft = {key: value for key, value in candidate.to_dict().items() if key != 'scope'}
-                    instruction.ChangeValue(json.dumps(draft, ensure_ascii=False, indent=2))
-                    report('Local model proposal received and structurally checked. Nothing has run.\n\n'
-                           + json.dumps(draft, ensure_ascii=False, indent=2)
-                           + '\n\nReview or edit the goal, then choose Preview plan to bind your current permissions. '
-                             'Run remains disabled until that separate preview succeeds.')
+                    from ..assistant.proposal_review import format_model_proposal_review
+                    editable, review_text = format_model_proposal_review(goal, draft)
+                    instruction.ChangeValue(editable)
+                    report(review_text)
                 except Exception as exc:
                     report(str(exc))
                 review.SetFocus()
