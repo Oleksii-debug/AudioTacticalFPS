@@ -675,6 +675,14 @@ def _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction, backend)
     return 3 if period is None else (1 if period == 1 else 2)
 
 
+def _validate_fluidsynth_cli_output(raw, *, frames, sample_rate):
+    """The CLI must render its requested rate and full score; a release tail is allowed."""
+    from .ffmpeg import wav_info
+    info = wav_info(raw)
+    if info.rate != sample_rate or info.frames < frames:
+        raise ValueError('FluidSynth CLI output does not match the requested PCM geometry.')
+
+
 def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sample_rate,
                              tempo, mood, seed, gain, ffmpeg, manifest, cancelled, direction=None):
     options = manifest.settings
@@ -706,6 +714,9 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
                   '-T', 'wav', '-O', 's16', soundfont, midi],
                  timeout=options.get('timeout_seconds', 3600), cancelled=check,
                  env=offline_environment(), cwd=stage)
+            if check():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
+            _validate_fluidsynth_cli_output(raw, frames=frame_count + preroll, sample_rate=sample_rate)
         else:
             request = {'library': str(manifest.asset(options['library'])),
                        'runtime_version': options['runtime_version'], 'soundfont': str(soundfont),
