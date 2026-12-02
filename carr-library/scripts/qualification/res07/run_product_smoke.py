@@ -145,6 +145,7 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
         definition = service.definition(identity)
         definition_digest = _bind_prepared_definition(
             definition, selected, fixtures, settings, expected_runtime_sha256=expected_runtime_sha256)
+        prepared_model_pin = _reviewed_digest(definition.get('model_sha256'), 'prepared model')
         report['job_definition_sha256'] = definition_digest
         save()
         print('Executing the actual supplied worker.', flush=True)
@@ -152,9 +153,18 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
                                 expected_definition_sha256=definition_digest)
         if completed.get('runtime_manifest_sha256') != expected_runtime_sha256:
             raise ValueError('Completed smoke runtime differs from the independently reviewed digest.')
+        if (completed.get('model_sha256') != prepared_model_pin
+                or completed.get('runtime_current_verified') is not True):
+            raise ValueError('Completed smoke model or runtime verification differs from the prepared execution.')
         historical = service.completed(identity)
-        if (historical['completion_sha256'] != completed['completion_sha256']
-                or historical.get('runtime_manifest_sha256') != expected_runtime_sha256):
+        fields = ('protocol', 'run_id', 'completion_sha256', 'job_config_sha256',
+                  'runtime_manifest_sha256', 'model_sha256', 'input_count',
+                  'output_count', 'output_settings', 'outputs')
+        if (historical.get('historical') is not True
+                or historical.get('runtime_current_verified') is not False
+                or any(key not in completed or key not in historical for key in fields)
+                or canonical({key: historical[key] for key in fields}) !=
+                   canonical({key: completed[key] for key in fields})):
             raise ValueError('Saved completion differs from the accepted execution.')
         exported = export_results(service, identity, destination / 'exports',
                                   formats=('txt', 'srt', 'vtt', 'json'))

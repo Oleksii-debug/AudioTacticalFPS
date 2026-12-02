@@ -123,7 +123,7 @@ def test_run_pins_definition_before_worker(tmp_path, monkeypatch, changed):
             self.retained = dict(inputs=[dict(relative=source.name,
                                                sha256=sha(source.read_bytes()))
                                          for source in sources], settings=dict(settings),
-                                 runtime_manifest_sha256=RUNTIME_PIN)
+                                 runtime_manifest_sha256=RUNTIME_PIN, model_sha256='d'*64)
             if changed:
                 self.retained['inputs'][0]['sha256'] = sha(b'changed during preparation')
             return 'test-job'
@@ -199,7 +199,8 @@ def test_pins_reach_prepare_and_bind_execution(tmp_path, monkeypatch, failure):
             if failure == 'preparation':
                 raise ValueError('runtime manifest pin rejected')
             self.retained = dict(inputs=[dict(relative=source.name, sha256=sha(source.read_bytes())) for source in sources],
-                                 settings=dict(settings), runtime_manifest_sha256='b'*64 if failure=='definition' else RUNTIME_PIN)
+                                 settings=dict(settings), runtime_manifest_sha256='b'*64 if failure=='definition' else RUNTIME_PIN,
+                                 model_sha256='d'*64)
             return 'test-job'
 
         def definition(self, identity):
@@ -209,7 +210,7 @@ def test_pins_reach_prepare_and_bind_execution(tmp_path, monkeypatch, failure):
             called.append('run')
             assert kw['expected_definition_sha256'] == sha(smoke.canonical(self.retained).encode('utf-8'))
             return dict(completion_sha256='c'*64, runtime_manifest_sha256='b'*64 if failure=='completion' else RUNTIME_PIN,
-                        run_id='test-run', model_sha256='d'*64, outputs=[])
+                        run_id='test-run', model_sha256='d'*64, outputs=[], runtime_current_verified=True)
 
         def completed(self, identity):
             called.append('historical')
@@ -299,7 +300,7 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
         def prepare(self, sources, runtime, settings, **kw):
             self.retained = dict(inputs=[dict(relative=source.name, sha256=sha(source.read_bytes()))
                                          for source in sources], settings=dict(settings),
-                                 runtime_manifest_sha256=RUNTIME_PIN)
+                                 runtime_manifest_sha256=RUNTIME_PIN, model_sha256='d'*64)
             return 'test-job'
 
         def definition(self, identity):
@@ -309,10 +310,12 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
             return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN,
                         run_id='test-run', model_sha256='d'*64,
                         results_root=str(tmp_path / 'not-an-export'),
-                        outputs=outputs, protocol='v43', job_config_sha256='b'*64)
+                        outputs=outputs, protocol='v43', job_config_sha256='b'*64,
+                        input_count=1, output_count=len(outputs), output_settings=dict(output_mode='separate'),
+                        runtime_current_verified=True)
 
         def completed(self, identity):
-            return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN)
+            return dict(self.run(identity, None), historical=True, runtime_current_verified=False)
 
     def export(service, identity, path, *, formats):
         calls.append('export')
@@ -398,3 +401,65 @@ def test_service_initialization_failure_retains_report(tmp_path, monkeypatch):
     assert report['status'] == 'FAIL'
     assert report['error_type'] == 'RuntimeError'
     assert 'job_id' not in report
+
+@pytest.mark.parametrize('bad', [None, 'prepared-model', 'live-model', 'live-runtime-flag',
+    'saved-protocol', 'saved-run_id', 'saved-job_config_sha256', 'saved-model_sha256',
+    'saved-input_count', 'saved-output_count', 'saved-output_settings', 'saved-outputs',
+    'saved-historical', 'saved-runtime_current_verified', 'saved-missing-field'])
+def test_live_saved_completion_contract(tmp_path, monkeypatch, bad):
+    corpus = tmp_path / 'corpus'; corpus.mkdir()
+    name = 'en-uk.wav'; raw = b'fixture'; pin = 'a'*64
+    def sha(data): return hashlib.sha256(data).hexdigest()
+    (corpus / name).write_bytes(raw)
+    manifest = json.dumps(dict(schema='res07-synthetic-corpus-v1', fixtures=[dict(file=name, sha256=sha(raw), utterances=[])])).encode()
+    (corpus / 'manifest.json').write_bytes(manifest)
+    data = dict(txt=b'text', srt=b'srt', vtt=b'vtt', json=b'{"text":"","segments":[]}')
+    outputs = [dict(format=fmt, path='result.'+fmt, source_indexes=[0], sha256=sha(blob), bytes=len(blob)) for fmt,blob in data.items()]
+    live = dict(completion_sha256='c'*64, runtime_manifest_sha256=pin, run_id='test-run', model_sha256='d'*64,
+                outputs=outputs, protocol='v43', job_config_sha256='b'*64, input_count=1, output_count=4,
+                output_settings=dict(output_mode='separate'), runtime_current_verified=True)
+    if bad == 'live-model': live['model_sha256'] = 'e'*64
+    if bad == 'live-runtime-flag': live['runtime_current_verified'] = 1
+    saved = dict(live, historical=True, runtime_current_verified=False)
+    if bad == 'saved-missing-field': saved.pop('output_settings')
+    elif bad and bad.startswith('saved-'):
+        field = bad[6:]
+        if field in ('historical','runtime_current_verified'):
+            saved[field] = int(saved[field])
+        elif field in ('input_count','output_count'):
+            saved[field] = float(saved[field])
+        elif field in ('output_settings','outputs'):
+            saved[field] = {} if field == 'output_settings' else []
+        else: saved[field] = 'changed'
+    calls = []
+    class Service:
+        def __init__(self, library): pass
+        def prepare(self, sources, runtime, settings, **kw):
+            self.retained = dict(inputs=[dict(relative=name, sha256=sha(raw))], settings=dict(settings),
+                                 runtime_manifest_sha256=pin, model_sha256='invalid' if bad == 'prepared-model' else 'd'*64)
+            return 'test-job'
+        def definition(self, identity): return self.retained
+        def run(self, identity, runtime, **kw):
+            if bad == 'prepared-model': pytest.fail('invalid prepared model reached inference')
+            return live
+        def completed(self, identity): return saved
+    def export(service, identity, path, *, formats):
+        calls.append('export')
+        (path / 'files').mkdir(parents=True)
+        for fmt, blob in data.items(): (path / 'files' / ('result.'+fmt)).write_bytes(blob)
+        doc = dict(schema='carr-transcription-export/1',job_id=identity,historical=True,runtime_current_verified=False,
+                   **{key:live[key] for key in ('protocol','run_id','completion_sha256','job_config_sha256','runtime_manifest_sha256','model_sha256','outputs')})
+        (path/'transcription-export.json').write_text(json.dumps(doc), encoding='utf-8')
+        return dict(status='complete', job_id=identity, completion_sha256='c'*64, files=4, historical=True, runtime_current_verified=False)
+    monkeypatch.setattr(smoke, 'TranscriptionService', Service)
+    monkeypatch.setattr(smoke, 'export_results', export)
+    destination = tmp_path/'result'
+    def run():
+        return smoke.run(tmp_path/'runtime.json', corpus, destination, 'multilingual', expected_runtime_sha256=pin, expected_fixture_manifest_sha256=sha(manifest))
+    if bad is None:
+        assert run()['status'] == 'PASS'
+        assert calls == ['export']
+    else:
+        with pytest.raises(ValueError): run()
+        assert not calls
+        assert json.loads((destination/'report.json').read_text())['status'] == 'FAIL'
