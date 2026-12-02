@@ -228,3 +228,36 @@ def test_text_inventory_does_not_change_other_phoneme_types_or_supported_case():
     config = _text_inventory()
     config['phoneme_id_map']['О'] = [80]
     assert prepare_ukrainian_text_inventory('Олена', config) == 'Олена'
+
+
+@pytest.mark.parametrize('config', [{}, {'phoneme_type': 'espeak'}])
+@pytest.mark.parametrize('source', ['за́мок', 'замо́к', 'П’Я́ТЬ'])
+def test_standalone_espeak_marked_words_require_qualified_worker(config, source):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError, match='Python-module Piper'):
+        prepare_ukrainian_piper_request(source, config, cli='standalone')
+    assert prepare_ukrainian_piper_request(source, config, cli='python-module') == source
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+@pytest.mark.parametrize('config', [{'phoneme_type': 'pinyin'}, {'phoneme_type': None}])
+def test_unsupported_marked_frontend_refused(cli, config):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError, match='phoneme type'):
+        prepare_ukrainian_piper_request('за́мок', config, cli=cli)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+@pytest.mark.parametrize('source', ['з́амок', 'за́мо́к', 'п’́ять'])
+def test_invalid_stress_refused_by_parent_before_worker(cli, source):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError, match='stress mark'):
+        prepare_ukrainian_piper_request(source, {}, cli=cli)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_parent_admits_supported_text_model_and_unmarked_espeak(cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    assert prepare_ukrainian_piper_request('За́мок, П’Я́ТЬ.', _text_inventory(), cli=cli) == "за́мок, п'я́ть."
+    literal = 'Замок 42 José [[á]]'
+    assert prepare_ukrainian_piper_request(literal, {}, cli=cli) == literal
