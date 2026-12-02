@@ -2,6 +2,8 @@
 from math import ceil
 
 _UK = {
+    "Backing up the idle audio project, recovery draft, assets, cache and completed output.": "Резервування неактивного аудіопроєкту, чернетки відновлення, ресурсів, кешу та завершених результатів.",
+    "Verifying the snapshot before restoring into a new folder.": "Перевірка резервної копії перед відновленням у нову папку.",
     "Applying the scene marker edit": "Застосування змін мітки сцени",
     "Reading current scene markers": "Читання поточних міток сцен",
     "Preparing selected clip preview": "Підготовка прослуховування вибраного кліпу",
@@ -110,7 +112,7 @@ _UK = {
 }
 _STATES = {'running': 'Робота триває', 'paused': 'Призупинено',
            'complete': 'Завершено', 'failed': 'Помилка', 'cancelled': 'Скасовано'}
-_UNITS = {'items': 'од.', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
+_UNITS = {'items': 'од.', 'steps': 'кроків', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
           'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав'}
 
 

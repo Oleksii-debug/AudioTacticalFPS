@@ -1324,15 +1324,16 @@ class AudioStudioDialog:
         if not self.editing_dirty and not self.controller.dirty:
             return True
         wx = self.wx
-        prompt = wx.MessageDialog(self.dialog, 'Save this project before continuing?', 'Unsaved Audio Studio changes',
+        prompt = wx.MessageDialog(self.dialog, _studio_text(self, 'Save this project before continuing?'),
+                                  _studio_text(self, 'Unsaved Audio Studio changes'),
                                   wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_QUESTION)
         try:
             choice = prompt.ShowModal()
         finally:
             prompt.Destroy()
-        if choice == wx.ID_CANCEL:
-            return False
-        return self.save() if choice == wx.ID_YES else True
+        if choice == wx.ID_YES:
+            return self.save()
+        return choice == wx.ID_NO
 
     def new(self, event=None):
         if self.busy or not self._unsaved():
@@ -1347,7 +1348,7 @@ class AudioStudioDialog:
     def open(self, event=None):
         if self.busy or not self._unsaved():
             return
-        path = self._file('Open local Audio Studio project')
+        path = self._file(_studio_text(self, 'Open local Audio Studio project'))
         if path is None:
             return
         try:
@@ -1356,7 +1357,7 @@ class AudioStudioDialog:
             self.controller.open(path)
             self._refresh_text()
             self.plan_text.ChangeValue('')
-            self._message('Project opened. Choose Recover draft if you want its saved recovery copy.', focus=True)
+            self._message(_studio_text(self, 'Project opened. Choose Recover draft if you want its saved recovery copy.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1372,7 +1373,7 @@ class AudioStudioDialog:
             else:
                 self.controller.save()
             self._refresh_text()
-            self._message('Project saved, including the original and current reading copy.', focus=True)
+            self._message(_studio_text(self, 'Project saved, including the original and current reading copy.'), focus=True)
             return True
         except Exception as exc:
             self._error(exc)
@@ -1384,23 +1385,26 @@ class AudioStudioDialog:
         try:
             projects = ManagedProjects(self.controller.private_root).projects()
             if not projects:
-                self._message('There are no saved audio projects in this library yet.', focus=True)
+                self._message(_studio_text(self, 'There are no saved audio projects in this library yet.'), focus=True)
                 return
-            labels = [f'{title} — project {index}' for index, (title, _path) in enumerate(projects, 1)]
-            chooser = self.wx.SingleChoiceDialog(self.dialog, 'Choose a saved audio project.',
-                                                'Library audio projects', labels)
+            labels = [_studio_text(self, '{title} — project {index}', title=title, index=index) for index, (title, _path) in enumerate(projects, 1)]
+            chooser = self.wx.SingleChoiceDialog(self.dialog, _studio_text(self, 'Choose a saved audio project.'),
+                                                _studio_text(self, 'Library audio projects'), labels)
             try:
                 if chooser.ShowModal() != self.wx.ID_OK:
                     return
                 selected = chooser.GetSelection()
             finally:
                 chooser.Destroy()
+            if not 0 <= selected < len(projects):
+                self._message(_studio_text(self, 'Choose one saved audio project.'), focus=True)
+                return
             if not self._stop_for_project_change():
                 return
             self.controller.open(projects[selected][1])
             self._refresh_text()
             self.plan_text.ChangeValue('')
-            self._message('Library audio project opened. Its output stays with this library.', focus=True)
+            self._message(_studio_text(self, 'Library audio project opened. Its output stays with this library.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1409,7 +1413,7 @@ class AudioStudioDialog:
             return False
         try:
             self._capture()
-            path = self._file('Save Audio Studio project as', save=True)
+            path = self._file(_studio_text(self, 'Save Audio Studio project as'), save=True)
             if path is None:
                 return False
             approval = approve_export_destination(self.dialog, path, private_root=self.controller.private_root)
@@ -1422,7 +1426,7 @@ class AudioStudioDialog:
                 return False
             self.controller.save(path, overwrite=True, approval=approval)
             self._refresh_text()
-            self._message('Project saved to ' + str(path), focus=True)
+            self._message(_studio_text(self, 'Project saved to {path}', path=path), focus=True)
             return True
         except Exception as exc:
             self._error(exc)
@@ -1436,7 +1440,7 @@ class AudioStudioDialog:
                 return
             self.controller.recover()
             self._refresh_text()
-            self._message('Recovery draft restored. Review it and press Ctrl+S to commit it.', focus=True)
+            self._message(_studio_text(self, 'Recovery draft restored. Review it and press Ctrl+S to commit it.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1444,8 +1448,8 @@ class AudioStudioDialog:
         if self.busy or not self.save():
             return
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, 'Create a new Audio Studio snapshot',
-            defaultFile='audio-project-snapshot.zip', wildcard='Audio snapshot (*.zip)|*.zip', style=wx.FD_SAVE)
+        chooser = wx.FileDialog(self.dialog, _studio_text(self, 'Create a new Audio Studio snapshot'),
+            defaultFile='audio-project-snapshot.zip', wildcard=_studio_text(self, 'Audio snapshot (*.zip)|*.zip'), style=wx.FD_SAVE)
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
@@ -1457,23 +1461,24 @@ class AudioStudioDialog:
         self._run('Backing up the idle audio project, recovery draft, assets, cache and completed output.',
             lambda: backup_project(source, destination, project_dir=folder, cancelled=self.cancelled.is_set,
                 on_status=lambda message: self.wx.CallAfter(self._message, message)),
-            lambda result: self._message(f"Audio project snapshot saved: {result['snapshot']}\n"
-                f"{result['files']} files; {result['bytes']} bytes.\n"
-                'Research libraries, API profiles and installed voice/music models require their separate backups.', focus=True))
+            lambda result: self._message(_studio_text(self,
+                'Audio project snapshot saved: {snapshot}\n{files} files; {bytes} bytes.\n'
+                'Research libraries, API profiles and installed voice/music models require their separate backups.',
+                snapshot=result['snapshot'], files=result['files'], bytes=result['bytes']), focus=True))
 
     def restore(self, event=None):
         if self.busy or not self._unsaved():
             return
         wx = self.wx
-        chooser = wx.FileDialog(self.dialog, 'Choose an Audio Studio snapshot',
-            wildcard='Audio snapshot (*.zip)|*.zip', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        chooser = wx.FileDialog(self.dialog, _studio_text(self, 'Choose an Audio Studio snapshot'),
+            wildcard=_studio_text(self, 'Audio snapshot (*.zip)|*.zip'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
         try:
             if chooser.ShowModal() != wx.ID_OK:
                 return
             snapshot = Path(chooser.GetPath())
         finally:
             chooser.Destroy()
-        parent = wx.DirDialog(self.dialog, 'Choose the parent folder for a new restored project',
+        parent = wx.DirDialog(self.dialog, _studio_text(self, 'Choose the parent folder for a new restored project'),
                               style=wx.DD_DEFAULT_STYLE | wx.DD_DIR_MUST_EXIST)
         try:
             if parent.ShowModal() != wx.ID_OK:
@@ -1481,8 +1486,8 @@ class AudioStudioDialog:
             directory = Path(parent.GetPath())
         finally:
             parent.Destroy()
-        name = wx.TextEntryDialog(self.dialog, 'Name of a new folder; existing folders cannot be replaced.',
-                                  'Restored audio project folder', 'restored-audio-project')
+        name = wx.TextEntryDialog(self.dialog, _studio_text(self, 'Name of a new folder; existing folders cannot be replaced.'),
+                                  _studio_text(self, 'Restored audio project folder'), 'restored-audio-project')
         try:
             if name.ShowModal() != wx.ID_OK:
                 return
@@ -1504,9 +1509,11 @@ class AudioStudioDialog:
             self.controller.open(result['project_file'])
             self._refresh_text()
             self.plan_text.ChangeValue('')
-            self._message(f"Audio project verified and restored: {result['directory']}\n"
+            self._message(_studio_text(self,
+                'Audio project verified and restored: {directory}\n'
                 'Output now points to the restored audio folder. Render / resume verifies reusable completed chunks. '
-                'Use Recover draft for any saved recovery copy. Installed voices and models must be configured locally.', focus=True)
+                'Use Recover draft for any saved recovery copy. Installed voices and models must be configured locally.',
+                directory=result['directory']), focus=True)
         self._run('Verifying the snapshot before restoring into a new folder.',
             lambda: restore_project(snapshot, destination, cancelled=self.cancelled.is_set,
                 on_status=lambda message: self.wx.CallAfter(self._message, message)), restored)
