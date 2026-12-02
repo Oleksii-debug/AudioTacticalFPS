@@ -194,8 +194,14 @@ def test_reviewed_windows_wheel_license_declarations_are_bound_to_lock(prefix, c
         expression = item["licenses"][0]["expression"]
         source, = [p["value"] for p in item["properties"] if p["name"] == "carr:license-source"]
         field = {"wheel-metadata:License-Expression": "License-Expression",
-                 "wheel-metadata:License": "License"}[source]
-        metadata = BytesParser().parsebytes(f"{field}: {expression}\n\n".encode())
+                 "wheel-metadata:License": "License",
+                 "wheel-metadata:License-reviewed-alias": "License"}[source]
+        declaration = expression
+        if source == "wheel-metadata:License-reviewed-alias":
+            declaration, reviewed_expression = audit._REVIEWED_LEGACY_LICENSE_ALIASES[
+                (item["name"], version, digest)]
+            assert expression == reviewed_expression
+        metadata = BytesParser().parsebytes(f"{field}: {declaration}\n\n".encode())
         audit._validate_wheel_license_declaration(item, metadata, digest)
 
 
@@ -263,3 +269,101 @@ def test_legacy_wheel_declarations_are_explicit_and_counted(prefix, count):
     marked = [item for item in bom["components"] if
               {"name": "carr:license-source", "value": "wheel-metadata:License"} in item.get("properties", [])]
     assert len(marked) == count
+
+
+# Independent expected values from the selected wheel audit, run 46818948946.
+_REVIEWED_ALIAS_CASES = [
+    ("flatbuffers", "25.12.19", "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4", "Apache 2.0", "Apache-2.0"),
+    ("onnxruntime", "1.32.0", "d7e0c45cc5f456ad7805e6dd256a7662736cda9c2fd17becae194eb3c2f6df72", "MIT License", "MIT"),
+    ("protobuf", "7.36.2", "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353", "3-Clause BSD License", "BSD-3-Clause"),
+    ("shellingham", "1.5.4", "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686", "ISC License", "ISC"),
+    ("win32-setctime", "1.2.1", "a9edc685b35414bec69392c866ed82456ad125ac4a6a4b703ec1d8b462d4f477", "MIT license", "MIT"),
+]
+
+
+@pytest.mark.parametrize("name,version,digest,label,expression", _REVIEWED_ALIAS_CASES)
+@pytest.mark.parametrize("mutation", [
+    "none", "name", "version", "digest", "sbom-hash", "label", "expression",
+    "legacy-duplicate", "modern-conflict", "classifier-only", "canonical-marker",
+    "marker-duplicate",
+])
+def test_exact_reviewed_alias(name, version, digest, label, expression, mutation):
+    from email.parser import BytesParser
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "wheel-metadata:License-reviewed-alias"}],
+                 "licenses": [{"expression": expression}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}]}
+    headers = "License: " + label + "\n"
+    if mutation == "name":
+        component["name"] = "unreviewed-package"
+    elif mutation == "version":
+        component["version"] = "999.0"
+    elif mutation == "digest":
+        digest = "0" * 64
+        component["hashes"][0]["content"] = digest
+    elif mutation == "sbom-hash":
+        component["hashes"][0]["content"] = "0" * 64
+    elif mutation == "label":
+        headers = "License: " + label + " and other terms\n"
+    elif mutation == "expression":
+        component["licenses"] = [{"expression": "GPL-3.0-only"}]
+    elif mutation == "legacy-duplicate":
+        headers *= 2
+    elif mutation == "modern-conflict":
+        headers += "License-Expression: " + expression + "\n"
+    elif mutation == "classifier-only":
+        headers = "Classifier: License :: OSI Approved :: MIT License\n"
+    elif mutation == "canonical-marker":
+        component["properties"][0]["value"] = "wheel-metadata:License"
+    elif mutation == "marker-duplicate":
+        component["properties"] *= 2
+    metadata = BytesParser().parsebytes((headers + "\n").encode())
+    if mutation == "none":
+        audit._validate_wheel_license_declaration(component, metadata, digest)
+    else:
+        with pytest.raises(ValueError):
+            audit._validate_wheel_license_declaration(component, metadata, digest)
+
+
+def test_reviewed_aliases_are_exactly_in_semantic_sbom():
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    for prefix in ("windows", "windows-semantic"):
+        pins = audit.bundle.read_lock(root / f"{prefix}-cp311.lock")
+        bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
+        audit.bundle.validate_runtime_sbom(bom, pins)
+        actual = {}
+        for component in bom["components"]:
+            if {"name": "carr:license-source", "value": "wheel-metadata:License-reviewed-alias"} not in component.get("properties", []):
+                continue
+            digest, = [h["content"] for h in component["hashes"] if h["alg"] == "SHA-256"]
+            actual[(component["name"], component["version"], digest)] = component["licenses"]
+            assert digest in pins[component["name"]][1]
+        expected = {} if prefix == "windows" else {
+            (name, version, digest): [{"expression": expression}]
+            for name, version, digest, _, expression in _REVIEWED_ALIAS_CASES
+        }
+        assert actual == expected
+
+
+def test_reviewed_alias_real_audit_keeps_clearance_separate(fixture, monkeypatch):
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/METADATA",
+                         "Metadata-Version: 2.1\nName: example-fixture\nVersion: 1.0\nLicense: MIT License\n\n")
+        archive.writestr("example_fixture-1.0.dist-info/LICENSE", b"Synthetic notice bytes")
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    component = data["components"][0]
+    component["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    component["properties"] = [{"name": "carr:license-source", "value": "wheel-metadata:License-reviewed-alias"}]
+    component["licenses"] = [{"expression": "MIT"}]
+    sbom.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="unreviewed legacy"):
+        audit.audit(lock, sbom, wheels)
+    monkeypatch.setitem(audit._REVIEWED_LEGACY_LICENSE_ALIASES,
+                        ("example-fixture", "1.0", digest), ("MIT License", "MIT"))
+    result = audit.audit(lock, sbom, wheels)
+    assert result["components"][0]["legacy_license"] == "MIT License"
+    assert result["components"][0]["license_expression"] is None
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
