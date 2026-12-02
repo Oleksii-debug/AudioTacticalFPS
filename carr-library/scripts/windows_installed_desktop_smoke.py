@@ -91,6 +91,8 @@ def installed_origins(root, report):
 
 
 def child(args, report):
+    import ctypes
+    from ctypes import wintypes
     import carr_library
     from carr_library import __main__ as entrypoint
     from carr_library import preferences
@@ -105,6 +107,13 @@ def child(args, report):
     preferences.preference_file = lambda: settings
     stop = threading.Event()
     state = {'frame': None, 'shown': False, 'destroyed': False, 'errors': []}
+    native = ctypes.WinDLL('user32', use_last_error=True)
+    native.IsWindow.argtypes = [wintypes.HWND]
+    native.IsWindow.restype = wintypes.BOOL
+    native.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    native.GetWindowThreadProcessId.restype = wintypes.DWORD
+    window = report['window'] = dict(close_requested=False, destroy_event_id=None,
+                                    observed_destroy_ids=[])
     deadline = monotonic() + 60
 
     def observe():
@@ -129,6 +138,12 @@ def child(args, report):
                 for i in range(frame.menu_bar.GetMenuCount())), 'The Ukrainian main menu is missing.')
             require(frame.status.IsShownOnScreen() and bool(frame.status.GetValue()),
                     'The main desktop status control is not ready.')
+            window.update(id=frame.GetId(), hwnd=int(frame.GetHandle()))
+            owner = wintypes.DWORD()
+            native.GetWindowThreadProcessId(window['hwnd'], ctypes.byref(owner))
+            window.update(owner_pid=owner.value, live_before_close=bool(native.IsWindow(window['hwnd'])))
+            require(window['hwnd'] and window['live_before_close'] and owner.value == os.getpid(),
+                    'The visible desktop must own a live native window in this child process.')
             installed_origins(root, report)
             state['shown'] = True
             report['checks'].extend(['real installed main entrypoint', 'actual wxMSW event loop',
@@ -136,14 +151,26 @@ def child(args, report):
                 'exact installed module origins and candidate bytes'])
 
             def destroyed(event):
-                if event.GetEventObject() is frame:
+                # wx emits this from the base destructor, after derived class
+                # teardown; the event's Python wrapper need not be `frame`.
+                # WindowDestroyEvent's raw event ID is not the window ID.
+                destroyed_window = event.GetWindow()
+                destroyed_id = destroyed_window.GetId() if destroyed_window is not None else None
+                if len(window['observed_destroy_ids']) < 32:
+                    window['observed_destroy_ids'].append(destroyed_id)
+                if destroyed_id == window['id']:
                     state['destroyed'] = True
+                    window['destroy_event_id'] = destroyed_id
                 event.Skip()
 
             frame.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+            def close_owned():
+                window['close_requested'] = True
+                frame.Close()
+
             # Ordinary Close executes the product's save/worker shutdown path.
             # Never destroy or enumerate other applications' windows.
-            wx.CallAfter(frame.Close)
+            wx.CallAfter(close_owned)
         except Exception:
             state['errors'].append(traceback.format_exc())
             if state['frame'] is not None:
@@ -169,10 +196,14 @@ def child(args, report):
         stop.set()
         watcher.join(timeout=1)
         preferences.preference_file = original_preference_file
+    window.update(main_return_code=code, shown=state['shown'], destroy_event_seen=state['destroyed'],
+                  live_after_main=bool(native.IsWindow(window.get('hwnd', 0))),
+                  remaining_top_level_windows=len(sys.modules['wx'].GetTopLevelWindows()))
     require(code == 0, 'The actual application entrypoint returned a failure.')
     require(not state['errors'], '\n'.join(state['errors']))
-    require(state['shown'] and state['destroyed'], 'The owned desktop did not show and close normally.')
-    require(not sys.modules['wx'].GetTopLevelWindows(), 'The owned process retained a desktop window.')
+    require(state['shown'] and window['close_requested'], 'The owned desktop did not show and close normally.')
+    require(not window['live_after_main'], 'The owned native desktop window was not destroyed.')
+    require(not window['remaining_top_level_windows'], 'The owned process retained a desktop window.')
     with sqlite3.connect(data / 'library.sqlite') as db:
         require(db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok', 'Library integrity failed.')
     report['checks'].extend(['ordinary owned window shutdown', 'main returned zero', 'SQLite integrity'])
