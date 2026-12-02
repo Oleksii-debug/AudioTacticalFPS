@@ -120,7 +120,8 @@ class SavedTopicQueries:
         remaining = deadline - monotonic()
         if remaining <= 0:
             raise TimeoutError('topic search cancelled or timed out')
+        # Never expand the admitted allowance on a coarse clock.
         result = search_topic(self.store, self.workspace, topic, q.query, field=q.field, limit=q.limit,
-                              timeout=remaining, cancelled=stopped)
+                              timeout=min(remaining, timeout), cancelled=stopped)
         check()
         return result
