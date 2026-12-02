@@ -262,6 +262,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                'THEN raw END,digest FROM active_page WHERE workspace=? AND edition IN ('
                + placeholders + ') ORDER BY edition,ordinal,id')
         cursor = db.execute(sql, (_MAX_SCOPE_CHARS * 4, workspace, *allowed))
+        primary = None
+        closing = False
         try:
             for count, row in enumerate(cursor, 1):
                 if count > 20000:
@@ -291,10 +293,21 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
                     continue
                 key = str(page_id)
                 metadata[key] = (page_id, asset, printed if verified else None, bool(verified))
-                yield Passage(ws, allowed[edition], edition, revision, key, physical,
-                              0, len(raw), raw, digest, ordinal if physical is None else None)
+                passage = Passage(ws, allowed[edition], edition, revision, key, physical,
+                                  0, len(raw), raw, digest, ordinal if physical is None else None)
+                try:
+                    yield passage
+                except GeneratorExit:
+                    # The outer consumer owns its original failure; surface a
+                    # cursor-close failure to its _close_owned boundary.
+                    closing = True
+                    raise
+        except BaseException as exc:
+            if not closing:
+                primary = exc
+            raise
         finally:
-            cursor.close()
+            _close_owned(cursor, primary, 'active source cursor')
 
     source = passages()
     primary = None
@@ -366,13 +379,17 @@ def search_catalog(db, workspace, query, *, collection=None, limit=20,
         sql = ('SELECT a.edition,r.asset FROM active a JOIN revision r ON r.id=a.revision '
                'WHERE a.workspace=? AND a.edition IN (' + placeholders + ')')
         cursor = db.execute(sql, (workspace, *allowed))
+        primary = None
         try:
             for edition, asset in cursor:
                 check()
                 if assets[edition] != asset:
                     raise ValueError('active revision asset differs from catalog edition')
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            cursor.close()
+            _close_owned(cursor, primary, 'catalog source cursor')
     check()
     # Keep the entire operation within the original deadline and snapshot.
     remaining = min(timeout, deadline - monotonic())
