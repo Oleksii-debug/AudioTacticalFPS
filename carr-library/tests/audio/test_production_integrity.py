@@ -85,19 +85,45 @@ def test_changed_source_after_preflight_does_not_seal_wrong_cache_key(tmp_path, 
 def test_mutation_during_real_ffmpeg_processing_is_not_published(tmp_path, monkeypatch):
     source = audio.silence(tmp_path / 'source.wav', 800, sample_rate=8000)
     original = audio.run_ffmpeg
+    before = source.read_bytes()
+    output = tmp_path / 'output.wav'
+    attempted = []
 
-    def change_after_read(*args, **kwargs):
-        result = original(*args, **kwargs)
+    def mutate():
         offset = audio.wav_info(source).data_offset
         with source.open('r+b') as stream:
             stream.seek(offset)
             stream.write(b'\x01\x00' * 1600)
+
+    def change_after_read(*args, **kwargs):
+        result = original(*args, **kwargs)
+        attempted.append(True)
+        if os.name == 'nt':
+            # The native payload lease denies writers, including after the
+            # external decoder exits but before the derivative is published.
+            with pytest.raises(PermissionError):
+                mutate()
+            assert source.read_bytes() == before
+        else:
+            mutate()
         return result
 
     monkeypatch.setattr(audio, 'run_ffmpeg', change_after_read)
-    with pytest.raises(RuntimeError, match='changed'):
-        audio.process_voice(source, tmp_path / 'output.wav', ffmpeg=FFMPEG, sample_rate=8000)
-    assert not (tmp_path / 'output.wav').exists()
+    if os.name == 'nt':
+        assert audio.process_voice(source, output, ffmpeg=FFMPEG, sample_rate=8000) == output
+        info = audio.wav_info(output)
+        assert (info.frames, info.rate, info.channels) == (800, 8000, 2)
+        assert source.read_bytes() == before
+        # The same write must work after the lease is released: a permanent
+        # filesystem permission failure cannot satisfy the admission test.
+        mutate()
+        assert source.read_bytes() != before
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            audio.process_voice(source, output, ffmpeg=FFMPEG, sample_rate=8000)
+        assert not output.exists()
+        assert source.read_bytes() != before
+    assert attempted == [True]
 
 
 def test_existing_project_storage_is_counted_before_render(tmp_path):
