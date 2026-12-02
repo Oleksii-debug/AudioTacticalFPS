@@ -123,6 +123,12 @@ def test_search_details_distinguish_integrity_from_factual_support(panel, langua
                               factual_support_notice(language))
     assert h.quote in details and h.citation in details and h.reason in details
     assert details.index(factual_support_notice(language)) < details.index(h.quote)
+    if language == 'uk':
+        assert 'Назва: ' + h.title in details and 'Автор: ' + h.author in details
+        assert 'Сторінка: ' + h.page in details
+        assert 'Бібліографічне посилання: ' + h.citation in details
+        assert 'Цитата:\n' + h.quote in details
+        assert 'Відомості про пошук:\n' + h.reason in details
     p.details.SetInsertionPoint.assert_called_once_with(0)
 
 
@@ -135,7 +141,7 @@ def test_search_details_unknown_edition_keeps_citation_unchanged(panel, language
     p.model.replace('library', [h])
     p.frame = SimpleNamespace(ui_language=language)
     p._refresh_details()
-    assert 'Edition: ' + expected in p.details.ChangeValue.call_args.args[0]
+    assert ('Видання: ' if language == 'uk' else 'Edition: ') + expected in p.details.ChangeValue.call_args.args[0]
     assert h.page in p.details.ChangeValue.call_args.args[0]
     for field in ('quote', 'citation'):
         clip.reset_mock()
