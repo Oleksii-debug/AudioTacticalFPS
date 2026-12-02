@@ -126,3 +126,13 @@ def test_primary_cursor_failure_survives_cleanup(monkeypatch, db, phase, error):
 @pytest.mark.parametrize('phase', ['snapshot', 'candidates'])
 def test_standalone_cursor_cleanup_failure_remains_visible(monkeypatch, db, phase):
     run_cursor_case(monkeypatch, db, phase, None, OSError('cleanup'))
+
+
+
+def test_paged_fixture_ids_fit_native_environment(request):
+    # Windows os.environ rejects values above 32767 characters. Keep the
+    # actual oversized source fixtures; constrain only their pytest node IDs.
+    items = [item for item in request.session.items
+             if item.path == request.node.path]
+    assert items
+    assert all(len(item.nodeid.encode('utf-16-le')) // 2 < 1024 for item in items)
