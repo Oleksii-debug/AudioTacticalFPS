@@ -116,6 +116,10 @@ def _reviewed_notice_encoding(path, member, raw):
 def _license_members(path, metadata):
     prefix = "-".join(path.name.split("-")[:2]) + ".dist-info/"
     declared = metadata.get_all("License-File", [])
+    if len(declared) > MAX_LICENSE_FILES:
+        raise ValueError("license declaration exceeds file-count budget")
+    if len({name.casefold() for name in declared}) != len(declared):
+        raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
         by_name = {}
         for info in archive.infolist():
@@ -343,6 +347,14 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
             or markers[0].get("value") != required_source):
         raise ValueError("SBOM reviewed wheel license source missing or substituted")
     if not markers:
+        # Legacy SBOM entries remain unverified inventory, but malformed
+        # metadata must not become acceptable by dropping a source marker.
+        modern = metadata.get_all("License-Expression", [])
+        legacy = metadata.get_all("License", [])
+        if modern and legacy:
+            raise ValueError("modern wheel License-Expression conflicts with legacy declaration")
+        if len(modern) > 1 or len(legacy) > 1:
+            raise ValueError("ambiguous wheel license declaration")
         return
     if len(markers) != 1:
         raise ValueError("ambiguous SBOM wheel license source")
