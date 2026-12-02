@@ -16,7 +16,7 @@ class SearchPanel(wx.Panel):
         if not callable(verified_copy):
             raise TypeError("verified_copy service required")
         self.verified_copy_service = verified_copy
-        self.model = SearchModel()
+        self.model = SearchModel(language=getattr(getattr(self, 'frame', None), 'ui_language', 'en'))
         layout = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(layout)
         self.field_labels = {}
@@ -74,14 +74,20 @@ class SearchPanel(wx.Panel):
             hit = self.selected()
             from carr_library.ui.search_result_notices import (
                 edition_display, factual_support_notice, source_verification_notice)
+            from carr_library.ui.search_labels import search_caption
             language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
+
+            def caption(text):
+                return search_caption(text, language)
+
             reason = getattr(hit, 'reason', '')
             self.details.ChangeValue(
                 source_verification_notice(getattr(hit, 'verified', None), language) + '\n' +
                 factual_support_notice(language) + '\n\n' +
-                f'Title: {hit.title}\nAuthor: {hit.author}\nEdition: {edition_display(hit.edition, language)}\nPage: {hit.page}'
-                f'\nCitation: {hit.citation}\n\nQuotation:\n{hit.quote}' +
-                ('\n\nRetrieval information:\n' + reason if reason else ''))
+                f'{caption("Title")}: {hit.title}\n{caption("Author")}: {hit.author}'
+                f'\n{caption("Edition")}: {edition_display(hit.edition, language)}\n{caption("Page")}: {hit.page}'
+                f'\n{caption("Citation")}: {hit.citation}\n\n{caption("Quotation")}:\n{hit.quote}' +
+                ('\n\n' + caption('Retrieval information') + ':\n' + reason if reason else ''))
             self.details.SetInsertionPoint(0)
         except ValueError:
             self.details.ChangeValue('')

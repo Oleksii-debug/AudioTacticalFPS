@@ -127,11 +127,14 @@ def _run_callback():
     factory = ast.parse('''
 def factory(controller, values, job_title, rate, glossary, wx, begin, report, controls):
     current_job = None
+    structured_source = None
+    dialog = object()
     return run
 ''').body[0]
     factory.body.insert(1, run)
     from decimal import Decimal
-    namespace = {'Decimal': Decimal}
+    namespace = {'Decimal': Decimal,
+                 't': translation_dialog.dialog_translator(None, translation_dialog.UK)}
     exec(compile(ast.fix_missing_locations(ast.Module(body=[factory], type_ignores=[])), str(source), 'exec'), namespace)
     return namespace['factory']
 
@@ -146,11 +149,13 @@ def test_native_approval_does_not_launch_after_modal_selection_changes(tmp_path,
     title.GetValue.return_value, rate.GetValue.return_value, glossary.GetValue.return_value = 'Title', '', GLOSSARY
     controller.preview(*current, title='Title', glossary=GLOSSARY)
     moved = [False]
+    approvals = []
     def values():
         if moved[0]:
             raise ValueError('Library changed.')
         return tuple(current)
     def approve(*args, **kwargs):
+        approvals.append((args, kwargs))
         if change == 'text':
             current[1] += ' changed'
         elif change == 'glossary':
@@ -166,5 +171,10 @@ def test_native_approval_does_not_launch_after_modal_selection_changes(tmp_path,
     # The changed selection must stop before any worker or saved job is made.
     _run_callback()(controller, values, title, rate, glossary, wx, begin, report, controls)(None)
     assert all(call[0] == 'preview' for call in service.calls)
+    assert len(approvals) == 1
+    assert approvals[0][0][1] == 'Approve exact text transfer'
     begin.assert_not_called()
     assert report.called
+    assert str(report.call_args.args[0]) == (
+        'Library changed.' if change == 'library' else
+        'The selected text, account or glossary changed during approval. Preview it again.')
