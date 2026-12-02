@@ -153,14 +153,26 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
             raise ValueError('The real batch did not export all four formats for every input.')
         if exported.get('cleanup_warning'):
             report['export_cleanup_warning'] = exported['cleanup_warning']
+        expected_pairs = {(index, fmt) for index in range(len(selected))
+                          for fmt in ('txt', 'srt', 'vtt', 'json')}
+        observed_pairs, observed_paths = set(), set()
         rows = []
         for output in completed['outputs']:
-            if output['format'] != 'json':
-                continue
+            indexes = output['source_indexes']
+            if (type(indexes) is not list or len(indexes) != 1
+                    or type(indexes[0]) is not int):
+                raise ValueError('Expected a separate export for exactly one input.')
+            pair = (indexes[0], output['format'])
+            if pair not in expected_pairs or pair in observed_pairs or output['path'] in observed_paths:
+                raise ValueError('Unexpected or duplicate separate export inventory.')
+            observed_pairs.add(pair)
+            observed_paths.add(output['path'])
             digest, data = read_bound(destination / 'exports' / 'files' / output['path'],
                                       MAX_ANNOTATION, lambda: False, retain=True)
             if digest != output['sha256'] or len(data) != output['bytes']:
-                raise ValueError('An accepted JSON output changed.')
+                raise ValueError('An accepted published output changed.')
+            if output['format'] != 'json':
+                continue
             value = json.loads(data)
             name = selected[output['source_indexes'][0]]
             row = dict(file=name, detected_language=value.get('detected_language'),
@@ -176,6 +188,8 @@ def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
                     reference, value['text'], allow_empty_reference=True)
                 row['reference_status'] = 'SYNTHESIS_PROMPT_NOT_LISTENED_GROUND_TRUTH'
             rows.append(row)
+        if observed_pairs != expected_pairs:
+            raise ValueError('The published export inventory is incomplete.')
         report.update(status='PASS', job_id=identity, run_id=completed['run_id'],
                       runtime_manifest_sha256=completed['runtime_manifest_sha256'],
                       model_sha256=completed['model_sha256'],

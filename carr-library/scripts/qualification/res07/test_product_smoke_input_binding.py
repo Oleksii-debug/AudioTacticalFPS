@@ -258,6 +258,9 @@ def test_cli_propagates_reviewed_pins(monkeypatch):
 @pytest.mark.parametrize('bad', [
     None, 'completion_sha256', 'job_id', 'status', 'historical',
     'runtime_current_verified', 'files', 'missing', 'changed-json', 'oversize-json',
+    'missing-txt', 'missing-srt', 'missing-vtt', 'changed-txt', 'changed-srt', 'changed-vtt',
+    'wrong-size', 'missing-row', 'duplicate-row', 'duplicate-path', 'wrong-source',
+    'multi-source', 'bool-source',
 ])
 def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
     corpus, _ = make_corpus(tmp_path)
@@ -266,6 +269,23 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
     raw = json.dumps(dict(text='', segments=[], duration=1,
                           selected_language='auto', detected_language='en')).encode()
     calls = []
+    data = dict(txt=b'text', srt=b'srt', vtt=b'vtt', json=raw)
+    outputs = [dict(format=fmt, path='result.'+fmt, source_indexes=[0],
+                    sha256=sha(blob), bytes=len(blob)) for fmt, blob in data.items()]
+    if bad == 'wrong-size':
+        outputs[0]['bytes'] += 1
+    elif bad == 'missing-row':
+        outputs.pop(0)
+    elif bad == 'duplicate-row':
+        outputs[0] = dict(outputs[1])
+    elif bad == 'duplicate-path':
+        outputs[0]['path'] = outputs[1]['path']
+    elif bad == 'wrong-source':
+        outputs[0]['source_indexes'] = [1]
+    elif bad == 'multi-source':
+        outputs[0]['source_indexes'] = [0, 0]
+    elif bad == 'bool-source':
+        outputs[0]['source_indexes'] = [False]
 
     class Service:
         def __init__(self, library):
@@ -284,8 +304,7 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
             return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN,
                         run_id='test-run', model_sha256='d'*64,
                         results_root=str(tmp_path / 'not-an-export'),
-                        outputs=[dict(format='json', path='result.json', source_indexes=[0],
-                                      sha256=sha(raw), bytes=len(raw))])
+                        outputs=outputs)
 
         def completed(self, identity):
             return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN)
@@ -294,7 +313,10 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
         calls.append('export')
         assert formats == ('txt', 'srt', 'vtt', 'json')
         (path / 'files').mkdir(parents=True)
-        (path / 'files' / 'result.json').write_bytes(raw + b' ' if bad == 'changed-json' else raw)
+        for fmt, blob in data.items():
+            if bad == 'missing-'+fmt:
+                continue
+            (path / 'files' / ('result.'+fmt)).write_bytes(blob+b' ' if bad == 'changed-'+fmt else blob)
         result = dict(status='complete', job_id=identity, completion_sha256='c'*64,
                       files=4, historical=True, runtime_current_verified=False,
                       cleanup_warning='preserve warning')
@@ -324,7 +346,7 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
         assert report['outputs'][0]['output_sha256'] == sha(raw)
         assert report['acoustic_quality'] == 'NOT_QUALIFIED'
     else:
-        with pytest.raises(ValueError):
+        with pytest.raises((ValueError, FileNotFoundError)):
             run()
         report = json.loads((destination / 'report.json').read_text(encoding='utf-8'))
         assert report['status'] == 'FAIL'
