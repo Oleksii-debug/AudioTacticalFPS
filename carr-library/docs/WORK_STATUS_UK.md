@@ -35,3 +35,12 @@ SHA-256 нативних доказів — читалка `f31624a0e3c04050513b
 ```text
 python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_production.py tests/reader/test_live_speech.py tests/audio/test_kx47_omnivoice.py -k "not hardlink and (managed_voice or existing_registry_delegation or omnivoice or long_line_uses_bounded or language_routing or switching_a_line_language or cancellation_retains_no_partial)"
 ```
+
+## 2 грудня 2026
+
+| Статус | Робота | Ревізія | Приймання й решта перевірок |
+|---|---|---|---|
+| `DONE` | Напрями 3–4. Кліпи враховують налаштування проєкту; застарілі відкладені дії не змінюють інший проєкт | [PR №901](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/901), код `762852732186a699689c64f65c2d61e86148599e` | `PASS` — цільовий об'єднаний прогін семи модулів, 121/121 без пропусків; 118/118 відповідних Windows-перевірок студії, запису й контролерів; нативні діалоги кліпів. [Обсяг і докази](acceptance/RES04_STUDIO_SOURCE_20261202_UK.md). Фізичне відтворення та NVDA `NOT_RUN`. |
+| `DONE` | Напрями 3–5. Узгоджено наявні виправлення шумозниження, лімітера, короткого голосу й часткового master blend; кеш оновлюється вибірково | [PR №901](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/901), дерево вихідного коду `9d198f44b5b269e88152d9499c04ba5de065a731` | `PASS` — 889/889 Windows-тестів DSP і кешу на закріпленому FFmpeg 9.1, без пропусків. Результати інших прогонів не додаються до цього числа. Слухове приймання й повний епізод на реальних голосах `NOT_RUN`. |
+| `DONE` | Напрями 4 і 15. Програмні межі WinMM-захоплення та відновлення квитанції запису перевірені через справжню реалізацію | [Тести в PR №901](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/901) | `PASS` — 10 нових тестів, що входять у наведені локальний і Windows-прогони. Контрольована фікстура API не є фізичним записом; пристрої користувача `NOT_RUN`. |
+| `DONE` | Напрям 16. Нативні Windows-діалоги кліпів та ефектів; явна перевірка походження коду, включно зі штатними namespace-пакетами | [Успішний прогін](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46776861654), код `3735aeb2824ce643f19a8db9ed1c59a7ad8f13c2` | `PASS` — 1034 суворі тести на Windows: 145 студії/походження й 889 DSP/кешу, без помилок і пропусків. Окремо 29 нативних перевірок кліпів і 152 перевірки ефектів. Обидва попередні загальні `FAIL` збережені в [доказах](acceptance/RES04_STUDIO_SOURCE_20261202_UK.md). Ручне NVDA-приймання й нативний вибір файла `NOT_RUN`. |

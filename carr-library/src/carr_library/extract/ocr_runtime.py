@@ -7,6 +7,7 @@ downloads, PATH mutation or fallback from a broken explicitly selected bundle.
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import platform
@@ -81,6 +82,13 @@ def _read(path, limit, remaining, *, retain=False):
     if count != before.st_size or file_identity(_stat(path)) != identity:
         raise OcrRuntimeError('Portable OCR file changed during validation.')
     return count, digest.hexdigest(), b''.join(content)
+
+
+def _finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise OcrRuntimeError('Non-finite portable OCR manifest number.')
+    return number
 
 
 def _unique_object(pairs):
@@ -235,6 +243,9 @@ def _inventory(root, remaining):
             for entry in entries:
                 remaining()
                 path = directory / entry.name
+                if (directory == root and entry.name != MANIFEST
+                        and entry.name.casefold() == MANIFEST.casefold()):
+                    raise OcrRuntimeError('Ambiguous portable OCR manifest path.')
                 if entry.is_dir(follow_symlinks=False):
                     directories += 1
                     if directories > MAX_FILES:
@@ -263,7 +274,15 @@ def verify_ocr_bundle(root, *, remaining=lambda: None):
             _stat(ancestor, directory=True)
         remaining()
         _, manifest_hash, raw = _read(root / MANIFEST, MAX_MANIFEST, remaining, retain=True)
-        data = json.loads(raw, object_pairs_hook=_unique_object)
+        # Match the offline model-pack parser: non-standard JSON constants
+        # are not valid manifest metadata, and decoder nesting failures must
+        # remain an ordinary domain rejection rather than escape to the UI.
+        try:
+            data = json.loads(raw, object_pairs_hook=_unique_object,
+                              parse_float=_finite_float,
+                              parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite JSON.')))
+        except RecursionError:
+            raise OcrRuntimeError('Invalid portable OCR manifest JSON.') from None
         required = {'schema', 'executable', 'tessdata', 'files', 'target'}
         if (not isinstance(data, dict) or not required <= set(data)
                 or set(data) - required - {'version', 'provenance'}
@@ -314,6 +333,8 @@ def verify_ocr_bundle(root, *, remaining=lambda: None):
         ))
         return OcrRuntime(str(root / executable), root / tessdata, data['target'],
                           manifest_hash, tuple(hashes), languages, root)
+    except (InterruptedError, TimeoutError):
+        raise
     except (OSError, UnicodeError, ValueError, TypeError) as exc:
         if isinstance(exc, OcrRuntimeError):
             raise

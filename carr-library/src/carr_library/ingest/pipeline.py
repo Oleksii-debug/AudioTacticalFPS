@@ -31,6 +31,13 @@ def digest(text):
     return sha256(text.encode('utf-8')).hexdigest()
 
 
+def _text_checkpoint(text, asset):
+    """The ordinary TXT checkpoint is determined by the exact decoded source."""
+    return dict(physical_index=None, printed_label=None, printed_label_verified=False,
+                raw_text=text, status='candidate', blocks=[], warnings=[],
+                provenance=dict(asset_sha256=asset, method='strict_utf8'))
+
+
 class Ingest:
     def __init__(self, journal, storage):
         self.storage = storage
@@ -129,13 +136,28 @@ class Ingest:
 
     def _validated(self, row):
         records = []
-        for i, rec in enumerate(self.db.execute('SELECT * FROM checkpoint WHERE job=? ORDER BY ordinal',
-                                                (row['id'],)), 1):
-            if rec['ordinal'] != i or digest(rec['payload']) != rec['digest']:
+        kind = json.loads(row['config'])['kind']
+        # Apply the same persisted byte ceiling as checkpoint creation before
+        # copying an oversized SQLite value into Python. A rehashed row is not
+        # sufficient evidence of a uniquely represented, finite JSON record.
+        for i, rec in enumerate(self.db.execute(
+                'SELECT ordinal,CASE WHEN length(CAST(payload AS BLOB))<=? '
+                'THEN payload ELSE NULL END AS payload,digest FROM checkpoint '
+                'WHERE job=? ORDER BY ordinal', (16 * 1024 * 1024, row['id'])), 1):
+            payload = rec['payload']
+            if (rec['ordinal'] != i or not isinstance(payload, str)
+                    or digest(payload) != rec['digest']):
                 raise IngestError('checkpoint integrity failure')
-            p = json.loads(rec['payload'])
-            kind = json.loads(row['config'])['kind']
-            if p['physical_index'] != (i if kind == 'physical_page' else None):
+            try:
+                p = json.loads(payload)
+                if (not isinstance(p, dict)
+                        or json.dumps(p, sort_keys=True, ensure_ascii=False,
+                                      separators=(',', ':'), allow_nan=False) != payload):
+                    raise ValueError('noncanonical checkpoint')
+            except (ValueError, RecursionError, UnicodeError) as exc:
+                raise IngestError('invalid checkpoint JSON') from exc
+            if (p['physical_index'] != (i if kind == 'physical_page' else None)
+                    or (kind == 'physical_page' and type(p['physical_index']) is not int)):
                 raise IngestError('locator mismatch')
             if p['provenance']['asset_sha256'] != row['asset'] or p['printed_label'] is not None or p['printed_label_verified']:
                 raise IngestError('checkpoint identity mismatch')
@@ -203,6 +225,11 @@ class Ingest:
                     with self.transaction():
                         row = self._job(workspace, job)
                         records = self._validated(row)
+                        if segments is not None:
+                            for ordinal, record in enumerate(records):
+                                expected = _text_checkpoint(segments[ordinal], asset.digest)
+                                if record != expected or record['printed_label_verified'] is not False:
+                                    raise IngestError('TXT checkpoint differs from exact original bytes')
                         if self._recover(row, records):
                             break
                         if row['state'] != 'pending':
@@ -230,9 +257,7 @@ class Ingest:
                         if segments is None:
                             p = extract_page(staged, i, config)
                         else:
-                            p = dict(physical_index=None, printed_label=None, printed_label_verified=False,
-                                     raw_text=segments[i-1], status='candidate', blocks=[], warnings=[],
-                                     provenance=dict(asset_sha256=asset.digest, method='strict_utf8'))
+                            p = _text_checkpoint(segments[i-1], asset.digest)
                         payload = canonical(p)
                         if len(payload.encode('utf-8')) > 16 * 1024 * 1024:
                             raise IngestError('checkpoint resource limit')

@@ -130,6 +130,9 @@ class LanguageMatrixController:
         for capability in qualification.capabilities:
             lines.extend(("", CAPABILITY_LABELS.get(capability.name, capability.name.replace("_", " ")) + ": "
                           + STATUS_LABELS[capability.status], capability.detail))
+            if capability.observations and capability.declaration_status is not None:
+                lines.extend(("Declaration: " + STATUS_LABELS[capability.declaration_status],
+                              capability.declaration_detail))
             for report in capability.observations:
                 lines.extend((f"{report.locale} · {report.engine} · {report.result}. {report.detail}",
                               "Runtime " + report.runtime_identity, "Source " + report.source_commit,
@@ -433,16 +436,18 @@ def install_language_actions(frame):
     if bar is None:
         raise ValueError("Install the native menu bar before language actions.")
     menu = None
-    for title in ("Audio", "Voice", "Help"):
+    for title in ("Audio", "Voice", "Help", "Languages"):
         for index in range(bar.GetMenuCount()):
             if bar.GetMenuLabel(index).replace("&", "") == title:
                 menu = bar.GetMenu(index)
+                if title == "Languages" and bar.GetMenuLabel(index) == "Languages":
+                    bar.SetMenuLabel(index, "Lan&guages")
                 break
         if menu is not None:
             break
     if menu is None:
         menu = wx.Menu()
-        bar.Append(menu, "Languages")
+        bar.Append(menu, "Lan&guages")
     elif menu.GetMenuItems():
         menu.AppendSeparator()
     item = menu.Append(wx.ID_ANY, "Languages and capability evidence...")

@@ -256,6 +256,13 @@ def _alias(path):
     return unicodedata.normalize('NFC', str(path)).casefold()
 
 
+def completion_counts_match(status, input_count):
+    """Reject contradictory counters; older receipts may omit telemetry."""
+    expected = {'done': input_count, 'total': input_count, 'failed': 0, 'active_count': 0}
+    return all(name not in status or (type(status[name]) is int and status[name] == count)
+               for name, count in expected.items())
+
+
 def verify_completion(job_dir, config, status, *, expected_config_sha256,
                       expected_runtime_sha256, expected_model_sha256,
                       cancelled=lambda: False, verify_runtime_current=True):
@@ -343,6 +350,8 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     inputs = config['inputs']
     if type(inputs) is not list or not 1 <= len(inputs) <= MAX_INPUTS:
         _reject('The selected input inventory is invalid.')
+    if not completion_counts_match(status, len(inputs)):
+        _reject('The completed status contradicts the selected input inventory.')
     source_paths, source_inodes, source_aliases = [], set(), set()
     for index, row in enumerate(inputs):
         check_cancelled()

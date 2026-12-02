@@ -152,9 +152,14 @@ class OfflineSemanticRanker:
                 raise TimeoutError('Semantic search cancelled or timed out.')
 
         check()
-        candidates = tuple(candidates)
-        if len(candidates) > 500:
-            raise ValueError('Semantic candidate budget exceeded.')
+        bounded = []
+        for candidate in candidates:
+            check()
+            if len(bounded) >= 500:
+                raise ValueError('Semantic candidate budget exceeded.')
+            bounded.append(candidate)
+        candidates = tuple(bounded)
+        check()
         keys = [key for key, _ in candidates]
         if len(set(keys)) != len(keys):
             raise ValueError('Duplicate semantic locator.')
@@ -215,6 +220,13 @@ class OfflineSemanticRanker:
         check()
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
+        prominence = getattr(self, 'minimum_prominence', None)
+        if prominence is not None:
+            from .search.semantic_prominence import passes_prominence
+            if not passes_prominence((score for _, score in scored), prominence):
+                check()
+                return []
+            check()
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= self.minimum_similarity]
 
@@ -233,6 +245,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             or not callable(cancelled)
             or (on_status is not None and not callable(on_status))):
         raise ValueError('An authorized snapshot and bounded semantic scope are required.')
+    from .citations.anchors import Locator
+
     deadline = monotonic() + timeout
     latched = False
 
@@ -268,25 +282,46 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     if not allowed:
         return []
     placeholders = ','.join('?' for _ in allowed)
+    # Same aggregate character ceiling as the existing semantic-window and
+    # thematic engines. Reject oversized SQLite values before Python transfer.
+    max_chars = 10_000_000
     cursor = db.execute('SELECT id,workspace,edition,revision,asset,ordinal,physical,printed,'
-                        'verified,raw,digest FROM active_page WHERE workspace=? AND edition IN ('
-                        + placeholders + ') ORDER BY edition,ordinal,id', (workspace, *allowed))
-    passages, metadata = [], {}
+                        "verified,CASE WHEN typeof(raw)='text' AND length(CAST(raw AS BLOB)) <= ? "
+                        'THEN raw END,digest FROM active_page WHERE workspace=? AND edition IN ('
+                        + placeholders + ') ORDER BY edition,ordinal,id', (max_chars * 4, workspace, *allowed))
+    passages, metadata, seen_page_ids = [], {}, set()
+    size = 0
+    too_many = False
     try:
-        for row in cursor:
+        for count, row in enumerate(cursor, 1):
             check()
+            if count > 20000:
+                raise ValueError('Active semantic source row budget exceeded.')
             page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, raw_hash = row
             if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
                     or type(ordinal) is not int or ordinal < 1 or type(verified) is not int
-                    or verified not in (0, 1) or (physical is None and (printed is not None or verified))
+                    or verified not in (0, 1)
+                    or (physical is not None and (type(physical) is not int or physical < 1))
+                    or (physical is None and (printed is not None or verified))
+                    or (verified and (not isinstance(printed, str) or not printed.strip()))
                     or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
-                    or not isinstance(raw, str) or '\x00' in raw
-                    or hashlib.sha256(raw.encode('utf-8')).hexdigest() != raw_hash):
+                    or not isinstance(raw, str) or '\x00' in raw):
+                raise ValueError('Invalid active semantic source identity or digest.')
+            Locator('logical_segment' if physical is None else 'physical_page',
+                    ordinal if physical is None else physical, printed, bool(verified))
+            if page_id in seen_page_ids:
+                raise ValueError('Duplicate active semantic page identity.')
+            seen_page_ids.add(page_id)
+            size += len(raw)
+            if size > max_chars:
+                raise ValueError('Active semantic source character budget exceeded.')
+            if hashlib.sha256(raw.encode('utf-8')).hexdigest() != raw_hash:
                 raise ValueError('Invalid active semantic source identity or digest.')
             if not raw:
                 continue
             if len(passages) >= 500:
-                return fallback('More than 500 active source pages.')
+                too_many = True
+                continue
             key = str(page_id)
             metadata[key] = page_id, asset, printed if verified else None, bool(verified)
             passages.append(Passage(ws, allowed[edition], edition, revision, key, physical,
@@ -294,6 +329,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     finally:
         cursor.close()
     check()
+    if too_many:
+        return fallback('More than 500 active source pages.')
 
     def rank(query, candidates):
         check()

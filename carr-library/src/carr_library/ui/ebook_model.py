@@ -8,6 +8,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 import re
 
+from .ebook_locale import english
+
 
 NOTICE = 'Extracted EPUB text — not verified for quotation'
 
@@ -42,8 +44,9 @@ _WARNING_TEXT = {
 }
 
 
-def _warning_text(values):
-    return '\n'.join(_WARNING_TEXT.get(value, value) for value in values)
+def _warning_text(values, translate=english):
+    return '\n'.join(translate(_WARNING_TEXT[value]) if value in _WARNING_TEXT else value
+                     for value in values)
 
 
 def _text(value, label, *, empty=False):
@@ -70,8 +73,12 @@ class Chapter:
 
     @property
     def label(self):
-        supplement = '; supplementary reading' if not self.linear else ''
-        return f'Chapter {self.ordinal} (unpaginated): {self.title}{supplement}'
+        return self.label_for(english)
+
+    def label_for(self, translate):
+        supplement = translate('; supplementary reading') if not self.linear else ''
+        return translate('Chapter {ordinal} (unpaginated): {title}{supplement}',
+                         ordinal=self.ordinal, title=self.title, supplement=supplement)
 
 
 @dataclass(frozen=True)
@@ -84,9 +91,13 @@ class ContentsEntry:
 
     @property
     def label(self):
-        target = ('section heading; no destination' if self.heading_only else
-                  f'Chapter {self.ordinal} (unpaginated)')
-        return f'Level {self.depth + 1}. {self.title}; {target}'
+        return self.label_for(english)
+
+    def label_for(self, translate):
+        target = (translate('section heading; no destination') if self.heading_only else
+                  translate('Chapter {ordinal} (unpaginated)', ordinal=self.ordinal))
+        return translate('Level {level}. {title}; {target}', level=self.depth + 1,
+                         title=self.title, target=target)
 
 
 @dataclass(frozen=True)
@@ -182,15 +193,24 @@ class EbookSession:
         self.query = self.match = None
         return self
 
-    def visit(self, ordinal, *, offset=0):
+    def validate_visit(self, ordinal, *, offset=0):
+        """Validate the requested destination on the owning UI thread."""
         self.check_current()
         if type(ordinal) is not int or not 1 <= ordinal <= len(self.chapters):
             raise ValueError('Choose a chapter from the chapter list.')
         expected = self.chapters[ordinal - 1]
         if type(offset) is not int or not 0 <= offset <= expected.characters:
             raise ValueError('The contents destination is outside this chapter.')
+        return expected
+
+    def visit(self, ordinal, *, offset=0):
+        self.validate_visit(ordinal, offset=offset)
         data = self.load_chapter(ordinal)
-        self.check_current()
+        return self.accept_chapter(data, ordinal, offset=offset)
+
+    def accept_chapter(self, data, ordinal, *, offset=0):
+        """Revalidate captured destination and worker result before publication."""
+        expected = self.validate_visit(ordinal, offset=offset)
         chapter = self._chapter(data, ordinal)
         if (chapter != expected or data.get('revision', self.revision) != self.revision):
             raise ValueError('The electronic-book chapter or revision changed. Open its contents again.')
@@ -227,39 +247,45 @@ class EbookSession:
         self.match = None if found is None else Match(found.start(), found.end(), wrapped)
         return self.match
 
-    def report(self):
+    def report(self, translate=english):
         self.check_current()
-        parts = [self.title, NOTICE,
-                 f'{len(self.chapters)} chapters in EPUB reading order; {len(self.toc)} contents entries.',
-                 'Chapter locations are unpaginated. The extracted text may omit or rearrange source content.']
-        parts.append('Extraction warnings:\n' + _warning_text(self.warnings) if self.warnings else
-                     'No additional extraction warnings were reported. This does not verify the text.')
+        parts = [self.title, translate(NOTICE),
+                 translate('{chapters} chapters in EPUB reading order; {entries} contents entries.',
+                           chapters=len(self.chapters), entries=len(self.toc)),
+                 translate('Chapter locations are unpaginated. The extracted text may omit or rearrange source content.')]
+        parts.append(translate('Extraction warnings:') + '\n' + _warning_text(self.warnings, translate)
+                     if self.warnings else
+                     translate('No additional extraction warnings were reported. This does not verify the text.'))
         descriptions = sum(len(chapter.image_descriptions) for chapter in self.chapters)
         if descriptions:
-            parts.append(f'{descriptions} author-supplied image alternative descriptions are available '
-                         'in chapter information. They are unverified and are separate from the extracted text.')
+            parts.append(translate('{count} author-supplied image alternative descriptions are available '
+                                   'in chapter information. They are unverified and are separate from the extracted text.',
+                                   count=descriptions))
         hint_labels = {'titles': 'Titles', 'creators': 'Creators', 'languages': 'Languages',
                        'identifiers': 'Identifiers', 'publishers': 'Publishers'}
-        hints = [f'{label}: {"; ".join(self.metadata_hints[key])}' for key, label in hint_labels.items()
+        hints = [f'{translate(label)}: {"; ".join(self.metadata_hints[key])}' for key, label in hint_labels.items()
                  if self.metadata_hints.get(key)]
         if hints:
-            parts.extend(('Metadata hints from the EPUB; not verified citation metadata:', *hints))
+            parts.extend((translate('Metadata hints from the EPUB; not verified citation metadata:'), *hints))
         return '\n'.join(parts)
 
-    def chapter_status(self):
+    def chapter_status(self, translate=english):
         self.check_current()
         if self.raw_text is None:
             raise ValueError('No electronic-book chapter is open.')
         chapter = self.chapters[self.ordinal - 1]
-        warnings = ('\nChapter warnings:\n' + _warning_text(self.chapter_warnings)
-                    if self.chapter_warnings else '\nNo additional chapter warnings were reported.')
+        warnings = ('\n' + translate('Chapter warnings:') + '\n' +
+                    _warning_text(self.chapter_warnings, translate)
+                    if self.chapter_warnings else '\n' + translate('No additional chapter warnings were reported.'))
         if chapter.image_descriptions:
-            warnings += ('\nImage alternative descriptions — author-supplied and unverified; '
-                         'not transcribed source text:\n' +
-                         '\n'.join(f'Image {number}: {description}' for number, description in
-                                   enumerate(chapter.image_descriptions, 1)))
-        return (f'{chapter.label}\nChapter {self.ordinal} of {len(self.chapters)}; '
-                f'{chapter.characters} extracted characters.\n{NOTICE}{warnings}')
+            warnings += ('\n' + translate('Image alternative descriptions — author-supplied and unverified; '
+                                          'not transcribed source text:') + '\n' +
+                         '\n'.join(translate('Image {number}: {description}', number=number, description=description)
+                                   for number, description in enumerate(chapter.image_descriptions, 1)))
+        return (chapter.label_for(translate) + '\n' +
+                translate('Chapter {ordinal} of {total}; {characters} extracted characters.',
+                          ordinal=self.ordinal, total=len(self.chapters), characters=chapter.characters) +
+                '\n' + translate(NOTICE) + warnings)
 
 
 def native_position(control, raw_text, offset):

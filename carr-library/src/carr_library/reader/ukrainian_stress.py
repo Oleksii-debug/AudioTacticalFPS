@@ -50,9 +50,14 @@ sys.stdout.buffer.write(json.dumps(re.sub(pattern, process, text), ensure_ascii=
 
 
 def validate_stress_result(original, proposed):
-    """Admit only inserted combining stress marks without altered source text."""
+    """Admit inserted stress marks, preserving already stressed source words."""
     if not isinstance(proposed, str) or len(proposed) > 2 * len(original):
         raise ValueError('The Ukrainian stress worker returned an invalid suggestion.')
+    # Match the worker policy: a token containing an explicit stress mark is
+    # returned unchanged, including hyphenated and apostrophized words.
+    protected = iter((match.start(), match.end()) for match in WORD.finditer(original)
+                     if ACUTE in match.group())
+    word = next(protected, None)
     position = 0
     for index, char in enumerate(proposed):
         if position < len(original) and char == original[position]:
@@ -60,6 +65,12 @@ def validate_stress_result(original, proposed):
         elif (char != ACUTE or not index or proposed[index - 1] not in VOWELS
               or (position < len(original) and original[position] == ACUTE)):
             raise ValueError('The Ukrainian stress suggestion changed original characters.')
+        else:
+            # position is the source offset immediately after the vowel.
+            while word is not None and word[1] < position:
+                word = next(protected, None)
+            if word is not None and word[0] < position <= word[1]:
+                raise ValueError('The Ukrainian stress suggestion changed an already stressed word.')
     if position != len(original):
         raise ValueError('The Ukrainian stress suggestion removed original characters.')
     return proposed

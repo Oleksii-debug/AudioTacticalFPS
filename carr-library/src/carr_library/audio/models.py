@@ -17,7 +17,7 @@ FORMATS = ('wav', 'flac', 'mp3', 'opus', 'm4a', 'm4b', 'aiff', 'ogg', 'aac', 'wm
 
 
 def number(value, low, high, name):
-    if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+    if type(value) not in (int, float) or not low <= value <= high or not math.isfinite(value):
         raise ValueError(f'{name} must be a finite number between {low} and {high}.')
     return value
 
@@ -117,7 +117,8 @@ class Effect:
     enabled: bool = True
 
     def __post_init__(self):
-        if self.kind not in EFFECT_PARAMETERS or type(self.enabled) is not bool:
+        if (not isinstance(self.kind, str) or self.kind not in EFFECT_PARAMETERS
+                or type(self.enabled) is not bool):
             raise ValueError('Unsupported audio effect.')
         allowed = EFFECT_PARAMETERS[self.kind]
         if not isinstance(self.parameters, tuple) or len(self.parameters) > len(allowed):
@@ -127,7 +128,7 @@ class Effect:
             if not isinstance(pair, tuple) or len(pair) != 2:
                 raise ValueError('Invalid effect parameter.')
             name, value = pair
-            if name not in allowed or name in seen:
+            if not isinstance(name, str) or name not in allowed or name in seen:
                 raise ValueError('Unknown or duplicate effect parameter.')
             number(value, *allowed[name], name)
             seen.add(name)
@@ -136,8 +137,10 @@ class Effect:
     def from_dict(cls, value):
         value = _strict(value, ('kind', 'parameters', 'enabled'), 'effect')
         params = value.get('parameters', ())
-        if not isinstance(params, (list, tuple)):
-            raise ValueError('Effect parameters must be a list of pairs.')
+        if ('kind' not in value or not isinstance(params, (list, tuple))
+                or any(not isinstance(pair, (list, tuple)) or len(pair) != 2
+                       for pair in params)):
+            raise ValueError('An effect needs a kind and a list of parameter pairs.')
         return cls(value['kind'], tuple(tuple(p) for p in params), value.get('enabled', True))
 
 

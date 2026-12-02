@@ -9,7 +9,8 @@ from uuid import uuid4
 from ..application import SearchResult, _SearchBudget
 from ..catalog.membership import _identity, _metadata
 from .pagination import MAX_CURSOR_BYTES, query_binding
-from .federated import FederatedHit, LibraryResults, FederatedSession, _Completed
+from .federated import (FederatedHit, LibraryResults, FederatedSession, _Completed,
+                        _validate_query)
 
 
 MAX_SELECTED_LIBRARIES = 10_000
@@ -91,6 +92,7 @@ def search_page(service, workspace_ids, query, *, cursor=None, mode='phrase', re
                 or not isinstance(workspace_ids, (tuple, list)) or not workspace_ids
                 or len(workspace_ids) > MAX_SELECTED_LIBRARIES):
             raise ValueError('Choose bounded pages over explicitly selected libraries.')
+        _validate_query(query, mode, result_mode, budget.check)
         selected = []
         known = set()
         for value in workspace_ids:

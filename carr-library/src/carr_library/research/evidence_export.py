@@ -42,6 +42,21 @@ class Evidence:
 
 
 def _check(scope, topic, row):
+    if not isinstance(row, Evidence):
+        raise ValueError("invalid evidence record")
+    # All renderers consume the same typed, UTF-8-encodable snapshot. Do not
+    # let CSV silently emit JSON numbers or text interpolate invalid metadata.
+    for field in ('workspace_id', 'topic_id', 'evidence_id', 'edition_id',
+                  'revision_id', 'asset_sha256', 'raw_text_sha256', 'raw_text',
+                  'quote', 'title', 'author', 'edition', 'volume', 'note'):
+        value = getattr(row, field)
+        if not isinstance(value, str):
+            raise ValueError("invalid evidence text field: " + field)
+        if field != 'raw_text':  # hashed below with strict UTF-8
+            try:
+                value.encode('utf-8', errors='strict')
+            except UnicodeError as exc:
+                raise ValueError("invalid evidence Unicode: " + field) from exc
     if row.workspace_id != scope or row.topic_id != topic:
         raise ValueError("evidence outside selected workspace/topic")
     if not all(isinstance(v, str) and v.strip() for v in (

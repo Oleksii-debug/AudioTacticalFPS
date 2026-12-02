@@ -152,31 +152,42 @@ def _output(path):
 
 
 def _wave_info(path, *, cancelled=lambda: False):
+    # Use the same complete-container admission as the downstream Studio mixer.
+    # Keep one verified payload reader alive through both header and PCM reads.
+    from .ffmpeg import wav_info
+    from .jobs import verified_reader
+
     _cancelled(cancelled)
     path = local_path(path)
-    info = path.stat()
-    if not stat.S_ISREG(info.st_mode):
-        raise ValueError('A speech engine did not return a regular WAV file.')
-    if info.st_size > MAX_PCM_BYTES + 4096:
-        raise ValueError('A speech segment exceeds the configured PCM budget.')
-    with wave.open(str(path), 'rb') as audio:
-        if (audio.getnchannels() not in (1, 2) or audio.getsampwidth() != 2 or
-                not 8000 <= audio.getframerate() <= 192000 or audio.getcomptype() != 'NONE' or
-                audio.getnframes() < 1):
-            raise ValueError('A speech engine did not return valid PCM16 audio.')
-        frames = audio.getnframes()
-        remaining = frames * audio.getnchannels() * 2
-        if remaining > MAX_PCM_BYTES:
+    with verified_reader(path) as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError('A speech engine did not return a regular WAV file.')
+        if info.st_size > MAX_PCM_BYTES + 4096:
             raise ValueError('A speech segment exceeds the configured PCM budget.')
-        while remaining:
-            _cancelled(cancelled)
-            block = audio.readframes(min(65536, math.ceil(remaining / (2 * audio.getnchannels()))))
-            if not block or len(block) > remaining or len(block) % (2 * audio.getnchannels()):
-                raise ValueError('A speech engine returned a truncated WAV file.')
-            remaining -= len(block)
+        container = wav_info(path)
         _cancelled(cancelled)
-        return {'frames': frames, 'sample_rate': audio.getframerate(),
-                'channels': audio.getnchannels(), 'sample_width': 2}
+        with wave.open(stream, 'rb') as audio:
+            if (audio.getnchannels() not in (1, 2) or audio.getsampwidth() != 2 or
+                    not 8000 <= audio.getframerate() <= 192000 or audio.getcomptype() != 'NONE' or
+                    audio.getnframes() < 1):
+                raise ValueError('A speech engine did not return valid PCM16 audio.')
+            frames = audio.getnframes()
+            if (frames, audio.getframerate(), audio.getnchannels()) != (
+                    container.frames, container.rate, container.channels):
+                raise ValueError('Speech WAV geometry differs from the verified PCM container.')
+            remaining = frames * audio.getnchannels() * 2
+            if remaining > MAX_PCM_BYTES:
+                raise ValueError('A speech segment exceeds the configured PCM budget.')
+            while remaining:
+                _cancelled(cancelled)
+                block = audio.readframes(min(65536, math.ceil(remaining / (2 * audio.getnchannels()))))
+                if not block or len(block) > remaining or len(block) % (2 * audio.getnchannels()):
+                    raise ValueError('A speech engine returned a truncated WAV file.')
+                remaining -= len(block)
+            _cancelled(cancelled)
+            return {'frames': frames, 'sample_rate': audio.getframerate(),
+                    'channels': audio.getnchannels(), 'sample_width': 2}
 
 
 def _apply_pcm16_gain(source, target, volume, cancelled):
@@ -386,7 +397,8 @@ class SAPI5Engine:
 
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
-        if self._use_native:
+        use_native = self._use_native
+        if use_native:
             result = self._native_voices(cancelled=cancelled)
         else:
             try:
@@ -395,11 +407,11 @@ class SAPI5Engine:
                 if not self._native_fallback or find_spec('comtypes') is None:
                     raise
                 result = self._native_voices(cancelled=cancelled)
-                self._use_native = True
+                use_native = True
             else:
                 if result == [] and self._native_fallback and find_spec('comtypes') is not None:
                     result = self._native_voices(cancelled=cancelled)
-                    self._use_native = True
+                    use_native = True
         if not isinstance(result, list) or len(result) > 4096:
             raise EngineUnavailable('SAPI 5 returned an invalid voice catalogue.')
         voices = []
@@ -431,7 +443,8 @@ class SAPI5Engine:
                 default = key
             voices.append(Voice(key, row['name'], (row['language'],), self.id,
                                 revision=row['version']))
-        self._records, self._default = records, default
+        _cancelled(cancelled)
+        self._records, self._default, self._use_native = records, default, use_native
         return tuple(voices)
 
     def _record(self, voice, *, cancelled=lambda: False):
@@ -620,7 +633,10 @@ class PiperEngine:
         self.timeout = _timeout(timeout)
         self.model = self.manifest.settings.get('model')
         self.config = self.manifest.settings.get('config')
-        self.language = self.manifest.settings.get('language', 'en')
+        try:
+            self.language = speech_language(self.manifest.settings.get('language', 'en'))
+        except ValueError as exc:
+            raise ModelManifestError('The Piper manifest must declare a valid speech language.') from exc
         self.name = self.manifest.settings.get('name', self.manifest.model_id)
         self.cli = self.manifest.settings.get('cli', 'standalone')
         self.module_worker = Path(__file__).with_name('piper_module_worker.py') if self.cli == 'python-module' else None
@@ -645,6 +661,7 @@ class PiperEngine:
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
         self._verify_assets(cancelled=cancelled)
+        _cancelled(cancelled)
         return (self._description(),)
 
     def review_voice(self, voice, *, cancelled=lambda: False):
@@ -661,12 +678,13 @@ class PiperEngine:
         if self.module_worker is not None:
             identity.update(adapter='piper-module-pcm-gain-2',
                             worker_sha256=digest_file(self.module_worker, cancelled=cancelled))
+        _cancelled(cancelled)
         return identity
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
+        identity = self.cache_identity(voice, cancelled=cancelled)
         if pitch:
             raise EngineUnavailable('Piper native pitch is not exposed; use a separate audio effect.')
         if language.lower().replace('_', '-').split('-')[0] != self.language.lower().replace('_', '-').split('-')[0]:
@@ -694,6 +712,8 @@ class PiperEngine:
                 adjusted = temporary.with_name('gain.wav')
                 _apply_pcm16_gain(temporary, adjusted, volume, cancelled)
                 temporary = adjusted
+            if self.cache_identity(voice, cancelled=cancelled) != identity:
+                raise EngineUnavailable('The reviewed Piper runtime changed during synthesis.')
             _publish(temporary, target, cancelled=cancelled)
         return target
 
@@ -980,21 +1000,28 @@ class VoiceRegistry:
                 raise ValueError('An engine identifier is already registered.')
             self.engines[engine.id] = engine
         self.notices = list(notices)
+        self._enumeration_notices = []
         self._voices = None
 
     def voices(self, *, refresh=False, cancelled=lambda: False):
         _cancelled(cancelled)
         if self._voices is not None and not refresh:
             return self._voices
-        result = []
+        result, failures = [], []
         for engine in self.engines.values():
             try:
                 result.extend(_invoke(engine.voices, cancelled=cancelled))
             except InterruptedError:
                 raise
             except (OSError, ValueError, RuntimeError, TimeoutError):
-                self.notices.append({'engine': engine.id, 'available': False,
-                                     'reason': 'The configured local engine could not enumerate usable voices.'})
+                failures.append({'engine': engine.id, 'available': False,
+                                 'reason': 'The configured local engine could not enumerate usable voices.'})
+        _cancelled(cancelled)
+        # Commit one complete refresh; retain configuration notices, not stale
+        # enumeration failures from earlier attempts.
+        previous = {id(notice) for notice in self._enumeration_notices}
+        self.notices[:] = [notice for notice in self.notices if id(notice) not in previous] + failures
+        self._enumeration_notices = failures
         self._voices = tuple(result)
         return self._voices
 
@@ -1035,11 +1062,19 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
         root = Path(os.environ.get('SystemRoot', r'C:\Windows'))
         for identity, directory in (('sapi5', 'System32'), ('sapi5-32', 'SysWOW64')):
             binary = root / directory / 'WindowsPowerShell/v1.0/powershell.exe'
-            if binary.is_file():
+            try:
+                if not binary.is_file():
+                    notices.append({'engine': identity, 'available': False,
+                                    'reason': 'The local SAPI 5 Windows PowerShell route is missing.'})
+                    continue
                 engines.append(SAPI5Engine(binary, engine_id=identity,
                                            native_fallback=identity == 'sapi5' and struct.calcsize('P') == 8))
+            except (OSError, ValueError, EngineUnavailable):
+                notices.append({'engine': identity, 'available': False,
+                                'reason': 'The local SAPI 5 Windows PowerShell route could not be admitted.'})
     else:
-        notices.append({'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'})
+        for identity in ('sapi5', 'sapi5-32'):
+            notices.append({'engine': identity, 'available': False, 'reason': 'SAPI 5 requires Windows.'})
     espeak = shutil.which('espeak-ng')
     if espeak:
         engines.append(ESpeakEngine(Path(espeak).resolve()))

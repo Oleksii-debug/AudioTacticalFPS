@@ -291,7 +291,7 @@ def install_catalog_insights_actions(frame):
     menu = frame.menu_bar.GetMenu(index)
     entries = (
         ('Library &overview...', actions.overview),
-        ('Source metadata and indexing &checklist...', actions.checklist),
+        ('Source metadata and inde&xing checklist...', actions.checklist),
         ('Export source comparison &matrix...', actions.export_matrix),
     )
 
