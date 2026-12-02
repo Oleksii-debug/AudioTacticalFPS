@@ -14,7 +14,7 @@ import wave
 import pytest
 
 from carr_library.audio import music
-from carr_library.audio.ffmpeg import wav_info
+from carr_library.audio.ffmpeg import wav_info, measure_loudness, measure_peak
 from carr_library.audio.model_manifest import ModelManifestError
 from carr_library.audio.runtime import resolve_ffmpeg
 
@@ -125,9 +125,63 @@ def test_real_backend_resumes_and_rejects_tampered_soundfont(tmp_path, native_as
     assert info.frames == 129000 and 0 < max(map(abs, samples)) < 32768
     assert samples == pcm(reference['path'])[1]
     assert result['midi'].read_bytes() == reference['midi'].read_bytes()
+    # Completed outputs deliberately reject overwrite before model admission.
+    # Exercise the actual resume path instead, preserving the completed output.
     previous = target.read_bytes()
+    pending = tmp_path / 'pending.wav'
+    with pytest.raises(InterruptedError, match='first real'):
+        music.render_music(pending, **settings, on_status=stop)
+    retained = tmp_path / 'pending.music-work/part-00000000.wav'
+    retained_hash = hashlib.sha256(retained.read_bytes()).hexdigest()
     with (manifest.parent / 'instrument.sf2').open('r+b') as stream:
         stream.write(b'changed')
     with pytest.raises(ModelManifestError, match='Checksum'):
-        music.render_music(target, **settings)
-    assert target.read_bytes() == previous
+        music.render_music(pending, **settings)
+    assert not pending.exists() and target.read_bytes() == previous
+    assert hashlib.sha256(retained.read_bytes()).hexdigest() == retained_hash
+
+
+@pytest.mark.parametrize('backend', ['cli', 'library'])
+def test_real_production_scene_and_asset_cache_identity(tmp_path, native_assets, backend):
+    from carr_library.audio.production import parse_script, render_project
+    project = tmp_path / 'project'
+    manifest = profile(project / 'models/fluid', native_assets, backend)
+    plan = parse_script('[output sample_rate=8000 stems=false]\n'
+        '[music engine=fluidsynth model_manifest=fluid/manifest.json gain=0.2]\n[pause 1.25]')
+    class NoSpeech:
+        def cache_identity(self, voice): return {'fixture':'no-speech'}
+        def synthesize(self, *args, **kwargs): pytest.fail('Instrumental scene contains no speech.')
+    result = render_project(plan, project, engine=NoSpeech(), ffmpeg=native_assets[-1])
+    output = Path(result['output'])
+    info = wav_info(output)
+    assert result['status'] == 'complete' and info.frames == 10000
+    measured = measure_peak(output)
+    measured.update(measure_loudness(output, ffmpeg=Path(native_assets[-1])))
+    assert not measured['clipped']
+    print(json.dumps(dict(scene_backend=backend, frames=info.frames, measurements=measured)))
+    previous = hashlib.sha256(output.read_bytes()).hexdigest()
+    with (manifest.parent / 'instrument.sf2').open('r+b') as stream:
+        stream.write(b'changed')
+    with pytest.raises(ModelManifestError, match='Checksum'):
+        render_project(plan, project, engine=NoSpeech(), ffmpeg=native_assets[-1])
+    assert hashlib.sha256(output.read_bytes()).hexdigest() == previous
+
+
+def test_real_three_minute_disk_backed_instrumental(tmp_path, native_assets):
+    import resource
+    manifest = profile(tmp_path / 'model', native_assets, 'library')
+    output = tmp_path / 'long.wav'
+    start = time.perf_counter()
+    result = music.render_music(output, duration=180.125, sample_rate=8000, tempo=137.3,
+        seed=17, engine='fluidsynth', manifest=manifest, ffmpeg=native_assets[-1])
+    elapsed = time.perf_counter()-start
+    info = wav_info(output)
+    assert info.frames == 1441000 and info.rate == 8000 and info.channels == 1
+    assert result['provenance']['chunks'] > 20
+    measured = measure_peak(output)
+    measured.update(measure_loudness(output, ffmpeg=Path(native_assets[-1])))
+    assert not measured['clipped']
+    print(json.dumps(dict(backend='library', long_seconds=info.seconds,
+        frames=info.frames, chunks=result['provenance']['chunks'], render_seconds=elapsed,
+        max_child_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        measurements=measured, pcm_sha256=hashlib.sha256(output.read_bytes()).hexdigest())))
