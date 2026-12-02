@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 348f11ba96215e12c1d015b0b6faa44443ba19ad
+          ref: e1531f3b24f26ff15cd9693b130ed20b2dd809f6
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -35,7 +35,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
-          if ($head -ne '348f11ba96215e12c1d015b0b6faa44443ba19ad') { throw 'Wrong source SHA' }
+          if ($head -ne 'e1531f3b24f26ff15cd9693b130ed20b2dd809f6') { throw 'Wrong source SHA' }
           $head | Out-File res04-ci-results/source.txt
           git rev-parse 'HEAD^{tree}' | Out-File res04-ci-results/source.txt -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -59,6 +59,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-FileHash -LiteralPath $binary -Algorithm SHA256 | Out-File res04-ci-results/runtime.txt -Append
           python -c "import carr_library.audio.ffmpeg as a; print(a.__file__)" | Out-File res04-ci-results/source.txt -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Targeted Windows narration fixture ID regression (no skips)
+        run: |
+          python scripts/ci_check.py --jobs 1 tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py 2>&1 | Tee-Object res04-ci-results/portable-narration-ids.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Strict exact-source regression (no skips)
         id: strict
@@ -117,7 +121,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-convergence-348f11b-windows
+          name: res04-convergence-e1531f3-windows
           path: carr-library/res04-ci-results/
   posix-source:
     if: github.event.pull_request.head.ref == 'resonance/res04-ci-positioned-eof-78b407d'
@@ -139,7 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 348f11ba96215e12c1d015b0b6faa44443ba19ad
+          ref: e1531f3b24f26ff15cd9693b130ed20b2dd809f6
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -148,7 +152,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res04-ci-results
-          test "$(git rev-parse HEAD)" = "348f11ba96215e12c1d015b0b6faa44443ba19ad"
+          test "$(git rev-parse HEAD)" = "e1531f3b24f26ff15cd9693b130ed20b2dd809f6"
           git rev-parse HEAD HEAD^{tree} | tee res04-ci-results/source.txt
           python -c "import tomllib, subprocess, sys; d=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*d['project']['dependencies'],'pytest==9.0.2'])"
           sudo apt-get update -q
@@ -165,5 +169,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-convergence-348f11b-posix
+          name: res04-convergence-e1531f3-posix
           path: carr-library/res04-ci-results/
