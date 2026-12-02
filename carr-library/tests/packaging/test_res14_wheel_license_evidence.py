@@ -152,7 +152,7 @@ def test_explicit_wheel_license_declaration(defect):
     elif defect == "malformed-properties":
         component["properties"] = {"name": "carr:license-source"}
     metadata = BytesParser().parsebytes((header + "\n").encode())
-    if defect in ("valid", "legacy-unmarked"):
+    if defect == "valid":
         audit._validate_wheel_license_declaration(component, metadata, digest)
     else:
         with pytest.raises(ValueError):
@@ -480,11 +480,18 @@ def _embedded_metadata(name, header=None):
     from email.parser import BytesParser
     if header is None:
         header = ("License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3"
-                  else "License: PSFL\r\n" if name == "defusedxml" else "")
+                  else "License: PSFL\r\n" if name == "defusedxml"
+                  else "License: wxWindows Library License (https://opensource.org/licenses/wxwindows.php)\r\n"
+                  if name == "wxpython" else "")
     return BytesParser().parsebytes((header + "\r\n").encode("utf-8"))
 
 
 _EMBEDDED_CASES = [
+    ("wxpython", "4.2.4", "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73",
+     "LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause", (
+        ("wx/lib/pubsub/LICENSE_BSD_Simple.txt", "42b972151ea0ca1fba614bec8a057abafba9aefca49130e1d86473aad33a2950"),
+        ("wxpython-4.2.4.dist-info/licenses/LICENSE.txt", "0d5cca7fb8ee32d9313e3b1660a009846caaef4fe166e493c7ca4dfd95a0ab5c"),
+    )),
     ("defusedxml", "0.7.1", "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", "PSF-2.0", (
         ("defusedxml-0.7.1.dist-info/LICENSE", "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8"),
     )),
@@ -609,7 +616,7 @@ def test_reviewed_embedded_declarations_match_semantic_lock_and_sbom():
         expected = {
             (name, version, digest): [{"expression": expression}]
             for name, version, digest, expression, _ in _EMBEDDED_CASES
-            if prefix != "windows" or name in {"defusedxml", "quickjs-ng"}
+            if prefix != "windows" or name in {"defusedxml", "quickjs-ng", "wxpython"}
         }
         assert actual == expected
 
@@ -778,3 +785,67 @@ def test_defusedxml_legacy_field_must_match_exact_reviewed_bytes(header):
     with pytest.raises(ValueError):
         audit._validate_wheel_license_declaration(
             component, _embedded_metadata(name, header), digest, [], files, [])
+
+
+# Once all populated product SBOM declarations have explicit provenance, an
+# unmarked populated claim is no longer an admissible inventory-only row.
+@pytest.mark.parametrize("header", ["License-Expression: MIT", "License: MIT", ""])
+@pytest.mark.parametrize("licenses", [
+    [{"expression": "MIT"}], [{"expression": "GPL-3.0-only"}],
+    [{"license": {"id": "BSD-3-Clause"}}], None, "", {},
+])
+@pytest.mark.parametrize("properties", [[], [{"name": "unrelated", "value": "x"}]])
+def test_populated_unmarked_claim_refused(header, licenses, properties):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    row = {"name": "fixture", "version": "1.0",
+           "hashes": [{"alg": "SHA-256", "content": digest}],
+           "licenses": licenses, "properties": properties}
+    metadata = BytesParser().parsebytes((header + "\n\n").encode())
+    with pytest.raises(ValueError, match="explicit source"):
+        audit._validate_wheel_license_declaration(row, metadata, digest)
+
+
+@pytest.mark.parametrize("header", ["License-Expression: MIT", "License: MIT", ""])
+@pytest.mark.parametrize("row", [{}, {"licenses": []},
+                                {"properties": [{"name": "other", "value": "yes"}]}])
+def test_unresolved_inventory_allowed(header, row):
+    from email.parser import BytesParser
+    metadata = BytesParser().parsebytes((header + "\n\n").encode())
+    audit._validate_wheel_license_declaration(row, metadata, "a" * 64)
+
+
+@pytest.mark.parametrize("field", ["License-Expression", "License"])
+def test_qualified_metadata_cannot_be_downgraded(field):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    row = {"name": "fixture", "version": "1.0",
+           "hashes": [{"alg": "SHA-256", "content": digest}],
+           "licenses": [{"expression": "MIT"}],
+           "properties": [{"name": "carr:license-source", "value": "wheel-metadata:" + field}]}
+    metadata = BytesParser().parsebytes((field + ": MIT\n\n").encode())
+    audit._validate_wheel_license_declaration(row, metadata, digest)
+    row["properties"].clear()
+    with pytest.raises(ValueError, match="explicit source"):
+        audit._validate_wheel_license_declaration(row, metadata, digest)
+
+
+@pytest.mark.parametrize("licenses", [[{"expression": "MIT"}], [{"expression": "BSD-3-Clause"}]])
+def test_real_audit_cannot_hide_claim_by_removing_marker(fixture, licenses):
+    lock, sbom, wheels, _ = fixture
+    data = json.loads(sbom.read_text())
+    row = data["components"][0]
+    row["licenses"] = [{"expression": "MIT"}]
+    row["properties"] = [{"name": "carr:license-source", "value": "wheel-metadata:License-Expression"}]
+    sbom.write_text(json.dumps(data))
+    audit.audit(lock, sbom, wheels)
+    row["licenses"] = licenses
+    row.pop("properties")
+    sbom.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="explicit source"):
+        audit.audit(lock, sbom, wheels)
+    row.pop("licenses")
+    sbom.write_text(json.dumps(data))
+    result = audit.audit(lock, sbom, wheels)
+    assert result["components"][0]["source_sbom_licenses"] == []
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
