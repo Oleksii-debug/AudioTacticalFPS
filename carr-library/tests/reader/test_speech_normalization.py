@@ -341,3 +341,79 @@ def test_disabled_numeric_rules_preserve_source(source):
         assert preview.source == preview.text == source
         assert not preview.edits
         validate_preview(preview)
+
+
+def grouped_preview(source, locale='uk-UA', **kwargs):
+    p = prepare_speech(source, SpeechOptions(mode='speech', locale=locale, **kwargs))
+    assert p.source == source
+    assert p.source_sha256 == sha256(source.encode()).hexdigest()
+    assert validate_preview(p) is p
+    return p
+
+
+@pytest.mark.parametrize('sep', ['\u00a0', '\u202f'])
+@pytest.mark.parametrize('locale,source,choices,expected', [
+    ('uk-UA', '1|234', {}, 'одна тисяча двісті тридцять чотири'),
+    ('uk-UA', '−1|234', {}, 'мінус одна тисяча двісті тридцять чотири'),
+    ('uk-UA', '2|000|001', {}, 'два мільйони один'),
+    ('uk-UA', '1|234,5', {}, "одна тисяча двісті тридцять чотири цілих п'ять десятих"),
+    ('uk-UA', '1|002 кг', {'units': True}, 'одна тисяча два кілограми'),
+    ('uk-UA', '1|021|кг', {'units': True}, 'одна тисяча двадцять один кілограм'),
+    ('uk-UA', '1|000+2', {'math': True}, 'одна тисяча плюс два'),
+    ('uk-UA', '1|002', {'number_style': 'digits'}, 'один нуль нуль два'),
+    ('en-US', '1|234.05', {}, 'one thousand two hundred thirty-four point zero five'),
+    ('en-US', '2|000 kg', {'units': True}, 'two thousand kilograms'),
+    ('en-US', '+1|000×2', {'math': True}, 'plus one thousand times two'),
+])
+def test_grouped_numbers(source, locale, choices, expected, sep):
+    source = source.replace('|', sep)
+    p = grouped_preview(source, locale, numbers=True, **choices)
+    assert p.text == expected
+    assert len(p.edits) == 1 and p.edits[0].before == source
+
+
+@pytest.mark.parametrize('source', [
+    '1\u202f23', '1234\u202f567', '1\u202f234\u00a0567', '1\u202f\u202f234',
+    '01\u202f234', '1\u202f000\u202f000\u202f000', '1,234\u202f567',
+    '1\u202f234.5', '−1\u202f234e−3', '1\u202f234,5e2',
+    '`1\u202f234`', 'https://example.org/1%20234',
+])
+def test_unadmitted_grouped_tokens_stay_literal(source):
+    p = grouped_preview(source, numbers=True, units=True, math=True)
+    assert p.text == source and not p.edits
+
+
+def test_disabled_rules_and_separate_ascii_values():
+    source = '1\u202f234'
+    assert grouped_preview(source).text == source
+    assert grouped_preview('1 234', numbers=True).text == 'один двісті тридцять чотири'
+    assert grouped_preview('1,234', 'en-US', numbers=True).text == '1,234'
+    assert grouped_preview('12 13', numbers=True).text == 'дванадцять тринадцять'
+
+
+def test_units_only_preserve_number_bytes_and_correct_inflection():
+    assert grouped_preview('1\u202f002 кг', units=True).text == '1\u202f002 кілограми'
+    assert grouped_preview('1\u202f021 кг', units=True).text == '1\u202f021 кілограм'
+    assert grouped_preview('1\u202f021\u00a0кг', units=True).text == '1\u202f021 кілограм'
+
+
+@pytest.mark.parametrize('source', [
+    '1\u202f234abc', 'abc1\u202f234', '1\u202f23foo', 'foo1\u202f234 кг',
+    '1\u202f234,56.78', '1.2\u202f345,6', '1\u202f234\u202f567abc', 'A1\u202f234B',
+])
+def test_grouped_identifier_or_malformed_decimal_is_not_partially_spoken(source):
+    p = grouped_preview(source, numbers=True, math=True, units=True)
+    assert p.text == source and not p.edits
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('Олена має 1\u202f234 книги.', 'олена має одна тисяча двісті тридцять чотири книги.'),
+    ('За́мок 1\u00a0234', 'за́мок одна тисяча двісті тридцять чотири'),
+    ('−1\u202f234,5', "мінус одна тисяча двісті тридцять чотири цілих п'ять десятих"),
+])
+def test_grouped_preparation_composes_with_piper_inventory(source, expected):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_text_inventory
+    alphabet = "_^$ !',-.:;?абвгґдеєжзиіїйклмнопрстуфхцчшщьюя\u0301\u0306\u0308—"
+    config = {'phoneme_type': 'text', 'phoneme_id_map': {c: [i] for i, c in enumerate(alphabet)}}
+    p = grouped_preview(source, numbers=True)
+    assert prepare_ukrainian_text_inventory(p.text, config) == expected
