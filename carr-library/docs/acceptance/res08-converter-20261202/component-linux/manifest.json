@@ -1,0 +1,257 @@
+{
+  "base": "c04f1acdbdaf42dc620df385da6d038775de79c8",
+  "donor": "e1eb7060bed4a518fb7682bfe18039d17738d21f",
+  "pr": 892,
+  "prerequisite": {
+    "pr": 866,
+    "head": "390508214df5d0ba5d7c715748f8ae7b361e5cc4"
+  },
+  "files": {
+    "carr-library/src/carr_library/audio/media_worker.py": {
+      "git_blob": "40fa02eb50da2ce0ba0faf897dce2883e3f547e9",
+      "sha256": "f04110fccfad291cf69dae02fb7a4e7895e66b66cbddc530325e38769e1d480f",
+      "donor_blob": "896facc5d271e61a02a94a1c95f626bb7057c74e",
+      "base_blob": "b81123054f856926e1a938fa48b569987386eaab"
+    },
+    "carr-library/src/carr_library/audio/ffmpeg.py": {
+      "git_blob": "3711d4431946d94f2b4e4e8f362a8a956ccfde68",
+      "sha256": "7277d9a72e63dec3003b81142a033d0ae677db500e6afa870ab18f8602fbfe5b",
+      "donor_blob": "bae7e4fda9144b9aeea8bf236c65d7a361bb8efb",
+      "base_blob": "3711d4431946d94f2b4e4e8f362a8a956ccfde68"
+    },
+    "carr-library/tests/audio/test_res08_lossless_source_frames.py": {
+      "git_blob": "f61e0e670ede839ce82721ea52f508aa4fcc873b",
+      "sha256": "8da9953d56d1535e195867390611c952ea5d0abafc7af3ef1dd1c4b6866b973e",
+      "donor_blob": "f61e0e670ede839ce82721ea52f508aa4fcc873b"
+    },
+    "carr-library/tests/audio/test_res08_short_lossless_resampling.py": {
+      "git_blob": "d3b158844e30781e0c5e930568badf259222fd1d",
+      "sha256": "05f51903bdb75a38e46113463a042f9cf2b1012e28836093ab84729b435639d3",
+      "donor_blob": "d3b158844e30781e0c5e930568badf259222fd1d"
+    },
+    "carr-library/tests/audio/test_res08_converter_owner_roundtrip.py": {
+      "git_blob": "8b40e64af3b38149f10fc0fad89b6d78c61cbe2a",
+      "sha256": "8d8795b8fe4c5680d8d9f46b9a74bde479e756060e4c6f44fa2a0c5875ad2250"
+    }
+  },
+  "recipe_sha256": "f62aa1293e0d91aa82f340279493171b4796e79879278af6cc74d42158f967bb",
+  "helpers": {
+    "_resample_minimum": "a3a009f4e658342fda847c62a9671f90dc438eb928269130dcb91c9e30e8cc16",
+    "exact_resample_filters": "5f5bb4402b7d8b7cf70aa6759eaf9e9a97e7674652e1cf2d404fe0c9528ec078",
+    "short_voice_resample_frames": "ea33d0d1f2a0c01b797b0c36649ac54572bc9258a262e55ceb39e6be713156ba"
+  },
+  "runtime": {
+    "python": "/workspace/scratch/fc3f3d8214b3/.venv/bin/python",
+    "python_version": "3.12.16",
+    "ffmpeg": {
+      "path": "/usr/bin/ffmpeg",
+      "sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+      "version": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+    },
+    "ffprobe": {
+      "path": "/usr/bin/ffprobe",
+      "sha256": "cefc5f81c0b18429cdbf8fa5a89e1e9c759235e10f93f9b329ff1b2fdff26f46",
+      "version": "ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers"
+    }
+  },
+  "review": {
+    "status": "APPROVED",
+    "reviewer": "/root/recording_runtime",
+    "worker_git_blob": "40fa02eb50da2ce0ba0faf897dce2883e3f547e9",
+    "finding": "No actionable findings; current source preserves all existing admission, lease, container, FLAC and fail-fast checks."
+  },
+  "source_tree": "3283720310b725d718411b55629f3c814b174a64",
+  "scope": {
+    "code": [
+      "src/carr_library/audio/media_worker.py"
+    ],
+    "tests": [
+      "tests/audio/test_res08_lossless_source_frames.py",
+      "tests/audio/test_res08_short_lossless_resampling.py",
+      "tests/audio/test_res08_converter_owner_roundtrip.py"
+    ],
+    "ffmpeg_changed": false,
+    "application_source_changed_outside_isolated_checkout": false,
+    "donor_recipe_reused_exactly": true,
+    "new_source_lines": 32,
+    "removed_source_lines": 2
+  },
+  "commands": {
+    "cwd": "/workspace/scratch/e28fef40c29c/converter-rehearsal/carr-library",
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "src:.",
+      "CARR_FFMPEG": "/usr/bin/ffmpeg"
+    },
+    "baseline": [
+      "-m",
+      "pytest",
+      "-q",
+      "tests/audio/test_res08_short_lossless_resampling.py",
+      "-k",
+      "test_short_lossless_resample and 1- and mapping0 and (rates0 or rates1)",
+      "--tb=short",
+      "--junitxml=/workspace/scratch/e28fef40c29c/converter-evidence/baseline-one-frame.xml"
+    ],
+    "full_regression": [
+      "-m",
+      "pytest",
+      "-q",
+      "tests/audio/test_res08_lossless_source_frames.py",
+      "tests/audio/test_res08_short_lossless_resampling.py",
+      "--tb=short",
+      "-x",
+      "--junitxml=/workspace/scratch/e28fef40c29c/converter-evidence/actual-modules.xml"
+    ],
+    "native_owner": [
+      "-m",
+      "pytest",
+      "-q",
+      "/workspace/scratch/e28fef40c29c/converter-evidence/test_converter_native_owner.py",
+      "--tb=short",
+      "--junitxml=/workspace/scratch/e28fef40c29c/converter-evidence/native-owner.xml"
+    ],
+    "native_owner_regression": [
+      "-m",
+      "pytest",
+      "-q",
+      "tests/audio/test_res08_converter_owner_roundtrip.py",
+      "--tb=short",
+      "--junitxml=/workspace/scratch/e28fef40c29c/converter-evidence/native-owner-regression.xml"
+    ]
+  },
+  "test_scope": {
+    "full_regression": "Full current modules, exact donor tests; controlled processor/runner/output-name adapters; real FFmpeg, FFprobe, files and verified readers. Not extracted function projections.",
+    "native_owner": "No monkeypatch: actual selected executable leases, processor hashes, owned run_process, AudioBudget, output naming, conversion, verification and source validation.",
+    "baseline": "Six actual one-frame failures at exact c04f1ac, before any converter source edits.",
+    "not_claimed": [
+      "full application/queue GUI acceptance",
+      "native Windows results",
+      "physical playback",
+      "listening quality",
+      "NVDA acceptance",
+      "validation of later merged trees"
+    ]
+  },
+  "results": {
+    "baseline-one-frame": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "6",
+      "skipped": "0",
+      "tests": "6",
+      "time": "6.130",
+      "timestamp": "2026-12-02T00:17:13.521359+00:00",
+      "hostname": "24e0d42214c4"
+    },
+    "native-owner": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "3",
+      "time": "3.338",
+      "timestamp": "2026-12-02T00:18:39.361856+00:00",
+      "hostname": "24e0d42214c4"
+    },
+    "actual-modules": {
+      "status": "PASS",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "478",
+      "time": "403.452",
+      "timestamp": "2026-12-02T00:17:54.807204+00:00",
+      "hostname": "24e0d42214c4"
+    },
+    "native-owner-regression": {
+      "status": "PASS",
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "3",
+      "time": "2.127",
+      "timestamp": "2026-12-02T00:23:29.144601+00:00",
+      "hostname": "24e0d42214c4"
+    },
+    "interpretation": "478 donor regression cases PASS plus 3 normal real-owner regression cases PASS. Preliminary real-owner probe repeats these same three cases and is not an additional distinct count. Six baseline failures are the before-fix proof, not successful qualification."
+  },
+  "artifacts": {
+    "native-owner-wav.json": {
+      "sha256": "3c34822a13b7506bdaa6a776f6a17b11638af9cb8321fa7224e0d03ffec1f2e2",
+      "bytes": 608
+    },
+    "composition-source.json": {
+      "sha256": "d9387e22b19028e60d7c2b657fd0656bc91ebccfed06c34e1c317821fb3199fc",
+      "bytes": 2771
+    },
+    "test_converter_native_owner.py": {
+      "sha256": "2695d9e91a72d38a194209ad82001cebf915b11ac98d91cd905573f404cb2d53",
+      "bytes": 2795
+    },
+    "baseline-one-frame.log": {
+      "sha256": "082fb74eb2866f66f17dead562634b39cb24c00ef1721fab1fb2d6f610c2b89a",
+      "bytes": 5824
+    },
+    "scoped-converter.patch": {
+      "sha256": "64a690d77ebb909fa3f0bb80601c9e4d7c4691aa76bd8382d7146cbcdd870066",
+      "bytes": 22950
+    },
+    "actual-modules.log": {
+      "sha256": "4815fb569d7abebb0275d9f8266d9da4e33ff8cd6f1e6cfdfd6e29186fbdbcad",
+      "bytes": 592
+    },
+    "donor-pr892.json": {
+      "sha256": "36166e56f367050eb0bb1262c3b9424dcadbdbb6882e6c3b02246d0ec109fc63",
+      "bytes": 7165
+    },
+    "actual-modules.xml": {
+      "sha256": "a2a4e5c32556d86c5e91acd0bf1cc370f4d77f18bf798efd002b5eebcab9c109",
+      "bytes": 68789
+    },
+    "native-owner-flac.json": {
+      "sha256": "cfd614af28097b7ed145dc50b448f4f54d74bc78f56ab4cf2144a6b50a7390be",
+      "bytes": 605
+    },
+    "native-owner-regression.log": {
+      "sha256": "a0884560e43e13b33d02cc96e2c043e71034f33734d5c7439e6c85fc9819ed5d",
+      "bytes": 98
+    },
+    "native-owner.xml": {
+      "sha256": "022a3a3cef78361b0623d975ec1bddd34e529c6b661bc0b021c201415cd68084",
+      "bytes": 655
+    },
+    "baseline-one-frame.xml": {
+      "sha256": "47eb051e1f9286113fc295b0eaee799fd437205602f6e71250527cc99a92b82a",
+      "bytes": 6066
+    },
+    "native-owner.log": {
+      "sha256": "0cfa393943a44623f94ab7c32c22d4ceccb6029809af6499185fa83036980484",
+      "bytes": 98
+    },
+    "native-owner-aiff.json": {
+      "sha256": "e78f830763709f40d77b59c7a463536e19eb4bc135e90d241258e7c334acdf0a",
+      "bytes": 608
+    },
+    "native-owner-regression.xml": {
+      "sha256": "21536fec5a004a33cfdaaf8dc314dbac43f2722145a095c2b0e3cff8c3243f4a",
+      "bytes": 661
+    },
+    "helper-identity.json": {
+      "sha256": "2c979ca94eae1aca8aedb50047f44d28c5928dd1b42c689edb82a695181291b6",
+      "bytes": 291
+    }
+  },
+  "commit": "6e96b3121419fc2cff9095b65f1014500728a62e",
+  "source_scope": "c04f1ac + reviewed converter change only. Tests do not qualify ce578 or any later combined branch. Source and both donor test blobs are identical before and after the commit; committing did not restart or alter the running 478-case suite.",
+  "donor_status": {
+    "head": "e1eb7060bed4a518fb7682bfe18039d17738d21f",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "updated_at": "2026-12-01T23:40:25Z",
+    "check_runs_at_read": 0
+  }
+}

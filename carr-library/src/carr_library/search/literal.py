@@ -188,11 +188,26 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         raise ValueError('invalid search budget')
     deadline = monotonic() + timeout
     latched = False
+    callback_error = None
 
     def stopped():
-        nonlocal latched
-        latched = latched or cancelled() or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
         return latched
+
+    def progress():
+        # SQLite translates callback exceptions into SQLITE_INTERRUPT. Keep
+        # the original failure and never re-enter a failed callback.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
@@ -240,7 +255,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
     rows, result = [], []
     size = seen = 0
     try:
-        index.set_progress_handler(lambda: int(stopped()), 1000)
+        index.set_progress_handler(progress, 1000)
         index.execute("CREATE VIRTUAL TABLE scoped USING fts5(text, tokenize='trigram case_sensitive 1')")
         for row in db.execute(sql, params):
             check()
@@ -303,7 +318,13 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         check()
         return result
     except sqlite3.OperationalError as exc:
-        if stopped():
+        if callback_error is not None:
+            if callback_error is exc:
+                raise
+            raise callback_error from exc
+        # Do not consult the callback again while handling an existing SQL
+        # failure. Only an observed cancellation/deadline owns this interrupt.
+        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('literal search cancelled or timed out') from exc
         raise
     finally:
@@ -350,11 +371,26 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
         raise ValueError('invalid search budget')
     deadline = monotonic() + timeout
     latched = False
+    callback_error = None
 
     def stopped():
-        nonlocal latched
-        latched = latched or cancelled() or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
         return latched
+
+    def progress():
+        # SQLite translates callback exceptions into SQLITE_INTERRUPT. Keep
+        # the original failure and never re-enter a failed callback.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
@@ -365,7 +401,7 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
     try:
         uri = Path(path).absolute().as_uri() + '?mode=ro'
         db = sqlite3.connect(uri, uri=True, timeout=0.0)
-        db.set_progress_handler(lambda: int(stopped()), 1000)
+        db.set_progress_handler(progress, 1000)
         db.execute('PRAGMA foreign_keys=ON')
         db.execute('PRAGMA query_only=ON')
         db.execute('PRAGMA trusted_schema=OFF')
@@ -383,7 +419,13 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
         check()
         return hits
     except sqlite3.OperationalError as exc:
-        if stopped():
+        if callback_error is not None:
+            if callback_error is exc:
+                raise
+            raise callback_error from exc
+        # Do not consult the callback again while handling an existing SQL
+        # failure. Only an observed cancellation/deadline owns this interrupt.
+        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('literal search cancelled or timed out') from exc
         raise
     finally:

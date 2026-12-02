@@ -19,7 +19,7 @@ import unicodedata
 from .audio.jobs import checked_directory, project_lock, read_json, regular_file
 from .audio.model_manifest import _read_json_snapshot, digest_file, local_path
 from .transcription_receipt import (PROTOCOL, OUTPUT_SETTINGS_KEYS, DEFAULT_SETTINGS,
-    canonical_digest, validate_record, validate_settings)
+    canonical_digest, completion_counts_match, validate_record, validate_settings)
 from .transcription_state import (DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES,
     MAX_JOB_BYTES, MAX_JSON_BYTES, MAX_LOG_BYTES, EXTENSIONS, JOB_ID,
     check_cancelled, content_hash, relative_path, regular, read_definition,
@@ -59,7 +59,11 @@ def _count(value, maximum, label, *, empty=True):
 
 
 def _finite(value, label):
-    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+    try:
+        valid = type(value) in (int, float) and math.isfinite(value) and value >= 0
+    except OverflowError:
+        valid = False
+    if not valid:
         _error(label + ' is not a finite nonnegative time.')
     return value
 
@@ -253,8 +257,10 @@ def _definition(job):
 
 
 def _jobs(root, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     folder = Path(root) / DIRECTORY
     if not optional_present(folder):
+        check_cancelled(cancelled)
         return ()
     _plain(folder, directory=True)
     jobs = []
@@ -274,12 +280,14 @@ def _jobs(root, *, cancelled=lambda: False):
             jobs.append(path)
             if len(jobs) > MAX_JOBS:
                 _error('Too many managed jobs.')
+    check_cancelled(cancelled)
     return tuple(sorted(jobs))
 
 
 def _walk(job, *, cancelled):
     files, aliases, pending, entries, total = {}, {}, [job], 0, 0
     while pending:
+        check_cancelled(cancelled)
         folder = pending.pop()
         _plain(folder, directory=True)
         with os.scandir(folder) as children:
@@ -306,6 +314,7 @@ def _walk(job, *, cancelled):
                     if info.st_size > MAX_JOB_BYTES or total > MAX_SNAPSHOT_BYTES:
                         _error('The retained job exceeds its byte budget.')
                     files[relative] = path, info
+    check_cancelled(cancelled)
     return files
 
 
@@ -484,24 +493,30 @@ def state_paths(root, *, cancelled=lambda: False):
             total += info.st_size
             if len(paths) > MAX_FILES or total > MAX_SNAPSHOT_BYTES:
                 _error('Managed transcription state exceeds its snapshot budget.')
+    check_cancelled(cancelled)
     return tuple(sorted(paths))
 
 
 @contextmanager
-def snapshot_guard(root):
+def snapshot_guard(root, *, cancelled=lambda: False):
     """Caller holds the app writer. The standalone worker lock is mandatory."""
+    check_cancelled(cancelled)
     folder = Path(root) / DIRECTORY
     if not optional_present(folder):
+        check_cancelled(cancelled)
         yield
         return
+    check_cancelled(cancelled)
     with project_lock(folder), ExitStack() as stack:
-        jobs = _jobs(root)
+        jobs = _jobs(root, cancelled=cancelled)
         for job in jobs:
+            check_cancelled(cancelled)
             # The supplied worker uses exactly byte zero / flock on this file,
             # including when launched independently of the desktop supervisor.
             stack.enter_context(project_lock(job / 'logs', lock_name='.worker-v5.lock'))
-        if _jobs(root) != jobs:
+        if _jobs(root, cancelled=cancelled) != jobs:
             _error('The job inventory changed while snapshot locks were acquired.')
+        check_cancelled(cancelled)
         yield
 
 
@@ -511,8 +526,10 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
     for job in _jobs(root, cancelled=cancelled):
         _, files, intents = _inventory(job, cancelled=cancelled)
         for relative, payload in intents.items():
+            check_cancelled(cancelled)
             prefix, _ = _result_parts(PurePosixPath(relative))
             for entry in payload['entries']:
+                check_cancelled(cancelled)
                 names = (prefix + '/' + entry['stage'], prefix + '/' + entry['path'])
                 if not all(name in files for name in names):
                     continue
@@ -523,6 +540,7 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
                     if (_stamp(left) != _stamp(right) or left.st_nlink != 2 or actual != expected):
                         _error('The publication hard-link pair does not match its captured intent.')
                     pairs.add(frozenset(DIRECTORY + '/' + job.name + '/' + name for name in names))
+    check_cancelled(cancelled)
     return pairs
 
 
@@ -767,8 +785,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
             or status.get('run_id') != execution['run_id']
             or status.get('state') not in ('completed', 'завершено')
             or status.get('completion_sha256') != completion_sha
-            or any(name in status and (type(status[name]) is not int or status[name] != len(definition['inputs']))
-                   for name in ('done', 'total'))):
+            or not completion_counts_match(status, len(definition['inputs']))):
         _error('The saved status does not confirm the exact retained completion receipt.')
     _fields(completion, ('schema', 'payload', 'sha256'), 'completion envelope')
     payload = completion['payload']

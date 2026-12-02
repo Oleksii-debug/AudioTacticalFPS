@@ -637,6 +637,557 @@ def _native_voice_checks(wx, app, frame, language, root, check):
             app.Yield()
 
 
+def _native_page_context_checks(wx, app, frame, language, root, check):
+    """Real context modal and events with typed source evidence and controlled dispatch."""
+    from carr_library.citations.anchors import Identity, Locator, Metadata, make_anchor
+    from carr_library.reader.context import Context, open_context
+    from carr_library.ui.page_context_dialog import show_page_context
+
+    selection = ('native-context-library', 'native-context-reference', 'native-context-revision')
+    identity = Identity(selection[0], 'edition {literal} & original', 'a' * 64, selection[2])
+    raw_pages = ('Оригінал {title} & source\nFirst page.',
+                 'Second original — сторінка 2.', 'Third original & кінець.')
+    anchors = tuple(make_anchor(identity,
+        Locator('physical_page', position, 'iv' if position == 1 else None, position == 1),
+        text, 0, len(text), Metadata('Автор {name} & author', 'Назва & title'), text_verified=True)
+        for position, text in enumerate(raw_pages, 1))
+    context = open_context(selection[0], anchors,
+        lambda source, location: (source, location, raw_pages[location.index - 1], True))
+    assert isinstance(context, Context)
+    expected = ({'title': 'Контекст першоджерела', 'status': 'Відомості про сторінку',
+                 'reader': 'Оригінальний текст сторінки', 'previous': 'Попередня сторінка',
+                 'next': 'Наступна сторінка', 'back': 'Назад',
+                 'verifying': 'Перевірка оригінальної сторінки…',
+                 'job': 'Перевірка оригінальної сторінки',
+                 'refused': 'Перевірка сторінки не розпочалася. Поверніться до пошуку та повторіть спробу.',
+                 'unavailable': 'Контекст недоступний або змінений. Поверніться до пошуку та повторіть спробу.'}
+                if language == 'uk' else
+                {'title': 'Original source context', 'status': 'Page information',
+                 'reader': 'Original page text', 'previous': 'Previous page',
+                 'next': 'Next page', 'back': 'Back', 'verifying': 'Verifying original page…',
+                 'job': 'Verifying original page',
+                 'refused': 'Page verification did not start. Return to search and try again.',
+                 'unavailable': 'Context unavailable or changed. Return to search and try again.'})
+
+    def descendants(window):
+        for child in window.GetChildren():
+            yield child
+            yield from descendants(child)
+
+    for scenario in ('navigation', 'refused', 'dispatch_exception', 'none_result',
+                     'changed_selection', 'closed_pending', 'initial_async'):
+        prefix = 'page_context.' + language + '.' + scenario + '.'
+        state = {'selection': selection, 'reads': 0, 'active': True, 'finished': False}
+        jobs, errors, owned = [], [], []
+
+        def load(*requested):
+            assert requested == selection
+            state['reads'] += 1
+            return context
+
+        def dispatch(title, work, done, failed):
+            check(prefix + 'localized_job_title', title == expected['job']) if not jobs else None
+            jobs.append(SimpleNamespace(work=work, done=done, failed=failed))
+            if scenario == 'refused':
+                return None
+            if scenario == 'dispatch_exception':
+                raise RuntimeError('Synthetic native dispatch refusal {literal}')
+            return object()
+
+        def current_dialog():
+            return next((window for window in wx.GetTopLevelWindows()
+                if isinstance(window, wx.Dialog) and window.GetParent() is frame
+                and window.GetTitle() == expected['title'] and window.IsModal()), None)
+
+        def dismiss():
+            dialog = current_dialog()
+            if dialog is not None:
+                dialog.EndModal(wx.ID_CANCEL)
+
+        def inspect():
+            if not state['active']:
+                return
+            try:
+                dialog = current_dialog()
+                check(prefix + 'native_modal', dialog is not None)
+                owned.append(dialog)
+                controls = tuple(descendants(dialog))
+                def named(key):
+                    matches = [item for item in controls if item.GetName() == expected[key]]
+                    assert len(matches) == 1, (key, len(matches))
+                    return matches[0]
+                status, reader = named('status'), named('reader')
+                previous, following, back = named('previous'), named('next'), named('back')
+                check(prefix + 'native_readonly_source', isinstance(status, wx.TextCtrl)
+                      and isinstance(reader, wx.TextCtrl) and not status.IsEditable()
+                      and not reader.IsEditable())
+                check(prefix + 'native_button_names', all(isinstance(button, wx.Button)
+                      for button in (previous, following, back)))
+                check(prefix + 'native_mnemonics_and_escape',
+                      [button.GetLabel().split('&', 1)[1][0] for button in (previous, following, back)]
+                      == ['P', 'N', 'B'] and dialog.GetEscapeId() == wx.ID_CANCEL)
+                check(prefix + 'status_focus', wx.Window.FindFocus() is status)
+
+                def shown(position):
+                    header = (f'Сторінка контексту {position + 1} з 3' if language == 'uk'
+                              else f'Context page {position + 1} of 3')
+                    assert reader.GetValue() == raw_pages[position]
+                    assert status.GetValue() == header + '\n' + context.pages[position].citation
+                    assert previous.IsEnabled() == (position > 0)
+                    assert following.IsEnabled() == (position < 2)
+                    assert back.IsEnabled() and wx.Window.FindFocus() is status
+
+                if scenario == 'initial_async':
+                    check(prefix + 'initial_pending', len(jobs) == 1 and state['reads'] == 0
+                          and reader.GetValue() == '' and status.GetValue() == expected['verifying']
+                          and not previous.IsEnabled() and not following.IsEnabled() and back.IsEnabled())
+                    jobs[0].done(jobs[0].work())
+                    shown(0)
+                    check(prefix + 'initial_loaded_once', state['reads'] == 1)
+                else:
+                    shown(0)
+                    check(prefix + 'literal_initial_citation', 'p. iv' in status.GetValue()
+                          and state['reads'] == 0)
+                    _command(wx, following)
+                    if scenario in ('refused', 'dispatch_exception'):
+                        message = expected['refused'] if scenario == 'refused' else expected['unavailable']
+                        check(prefix + 'terminal_dispatch_failure', reader.GetValue() == ''
+                              and status.GetValue() == message and back.IsEnabled()
+                              and not previous.IsEnabled() and not following.IsEnabled()
+                              and wx.Window.FindFocus() is status and state['reads'] == 0)
+                    else:
+                        check(prefix + 'pending_withdraws_source', len(jobs) == 1 and state['reads'] == 0
+                              and reader.GetValue() == '' and status.GetValue() == expected['verifying']
+                              and not previous.IsEnabled() and not following.IsEnabled() and back.IsEnabled())
+                        if scenario == 'navigation':
+                            first = jobs[0]
+                            first.done(first.work())
+                            shown(1)
+                            check(prefix + 'unknown_printed_label_preserved',
+                                  'printed page unverified' in status.GetValue())
+                            _command(wx, following)
+                            second = jobs[-1]
+                            first.done(context)
+                            first.failed(RuntimeError('Late callback'))
+                            check(prefix + 'old_callbacks_cannot_replace_pending',
+                                  reader.GetValue() == '' and status.GetValue() == expected['verifying']
+                                  and not previous.IsEnabled() and not following.IsEnabled())
+                            second.done(second.work())
+                            shown(2)
+                            first.done(context)
+                            first.failed(RuntimeError('Late callback after new page'))
+                            shown(2)
+                            check(prefix + 'newer_page_survives_old_callbacks', state['reads'] == 2)
+                            _command(wx, previous)
+                            last = jobs[-1]
+                            last.done(last.work())
+                            shown(1)
+                            check(prefix + 'reverse_navigation_exact_source', state['reads'] == 3)
+                        elif scenario == 'none_result':
+                            jobs[0].done(None)
+                            check(prefix + 'none_never_reloads_source', state['reads'] == 0
+                                  and reader.GetValue() == '' and status.GetValue() == expected['unavailable'])
+                            jobs[0].done(context)
+                            check(prefix + 'settled_failure_cannot_resurrect_source',
+                                  reader.GetValue() == '' and status.GetValue() == expected['unavailable'])
+                        elif scenario == 'changed_selection':
+                            state['selection'] = ('different-library', selection[1], selection[2])
+                            jobs[0].done(context)
+                            check(prefix + 'changed_selection_rejects_source', state['reads'] == 0
+                                  and reader.GetValue() == '' and status.GetValue() == expected['unavailable'])
+                        elif scenario != 'closed_pending':
+                            raise AssertionError('Unknown native context scenario')
+                _command(wx, back)
+                state['finished'] = True
+            except BaseException as error:
+                errors.append(error)
+                dismiss()
+
+        def timeout():
+            if state['active']:
+                errors.append(TimeoutError('Native context modal exceeded five seconds: ' + scenario))
+                dismiss()
+
+        watchdog = wx.CallLater(5000, timeout)
+        wx.CallAfter(inspect)
+        try:
+            show_page_context(frame, selection, lambda: state['selection'], load,
+                initial_context=None if scenario == 'initial_async' else context, run_job=dispatch)
+        finally:
+            state['active'] = False
+            watchdog.Stop()
+            dismiss()
+            app.Yield()
+        if errors:
+            raise errors[0]
+        check(prefix + 'back_closed_native_modal', state['finished'])
+        check(prefix + 'native_window_destroyed', len(owned) == 1
+              and not any(window is owned[0] for window in wx.GetTopLevelWindows()))
+        if scenario == 'closed_pending':
+            jobs[0].done(context)
+            jobs[0].failed(RuntimeError('Callback after native destruction'))
+            app.Yield()
+            check(prefix + 'callbacks_after_close_ignored', state['reads'] == 0
+                  and not any(window is owned[0] for window in wx.GetTopLevelWindows()))
+
+
+def _native_desktop_search_checks(wx, app, frame, language, root, check):
+    """Real DesktopSearchPanel/scoped services; bounded native paging and worker jobs."""
+    from threading import get_ident
+    from carr_library.application import LibraryApp
+    from carr_library.ui.desktop_app import DesktopFrame, DesktopSearchPanel
+
+    prefix = 'desktop_search.' + language
+    absent = object()
+    original = {name: getattr(frame, name, absent)
+                for name in ('library', 'active', 'run_job', 'report', 'busy', 'working')}
+    library = LibraryApp(root / ('native-desktop-' + language))
+    workspace = library.create_workspace('Desktop {literal} & бібліотека')
+    foreign = library.create_workspace('Excluded desktop scope')
+    collection_name = 'Колекція {literal} & collection'
+    collection_id = library.create_collection(workspace, collection_name)
+    texts = tuple(f'Needle source segment {number:03d} — оригінал.' for number in range(101))
+    assert library.add_text(workspace, 'Desktop {title} & оригінал', '\f'.join(texts),
+                            authors=('Автор {literal}',), language='uk')['state'] == 'complete'
+    assert library.add_text(foreign, 'Excluded original', 'Needle foreign source.')['state'] == 'complete'
+    originals = {p.name: sha256(p.read_bytes()).hexdigest() for p in library.assets_dir.glob('*.txt')}
+    assert originals, 'Retained synthetic source files must exist.'
+    frame.library, frame.active, frame.working, frame.busy = library, (workspace, None), False, False
+    state = dict(alive=True, hold=False, gate=None, errors=[], reports=[], jobs=[], threads=[], pages={})
+    frame.report = state['reports'].append
+    executor, futures, ui_thread = ThreadPoolExecutor(max_workers=1), [], get_ident()
+
+    def run_job(title, operation, done=None, failed=None, **options):
+        assert not frame.working, 'Native desktop source jobs must not overlap.'
+        frame.working = True
+        frame.cancel_event.clear()
+        state['jobs'].append(title)
+        gate = Event() if state['hold'] else None
+        state['gate'] = gate
+
+        def work():
+            state['threads'].append(get_ident())
+            if gate is not None and not gate.wait(5):
+                raise TimeoutError('The native desktop queued job was not released.')
+            return operation()
+
+        def arrived(future):
+            def apply():
+                if not state['alive']:
+                    return
+                frame.working = False
+                try:
+                    try:
+                        value = future.result()
+                    except Exception as error:
+                        if failed is None:
+                            raise
+                        failed(error)
+                    else:
+                        if done is not None:
+                            done(value)
+                except BaseException as error:
+                    state['errors'].append(error)
+            wx.CallAfter(apply)
+
+        future = executor.submit(work)
+        futures.append(future)
+        future.add_done_callback(arrived)
+        return future
+
+    frame.run_job = run_job
+    window = wx.Dialog(frame, title='Synthetic native DesktopSearchPanel host', size=(1100, 950))
+    panel = DesktopSearchPanel(window, frame, DesktopFrame._bind(frame, workspace, None))
+    panel.set_workspace(workspace)
+    close = wx.Button(window, wx.ID_CLOSE, 'Close synthetic desktop host')
+    close.Bind(wx.EVT_BUTTON, lambda event: window.EndModal(wx.ID_CLOSE))
+    layout = wx.BoxSizer(wx.VERTICAL)
+    layout.Add(panel, 1, wx.EXPAND)
+    layout.Add(close, 0, wx.ALL, 4)
+    window.SetSizer(layout)
+
+    def exercise(later, finish):
+        modes = ('Точна фраза', 'Ціле слово', 'Усі слова на одній сторінці',
+                 'Тематичний (локальні ключові слова)', 'Семантичний (локальна модель)',
+                 'Розширений (AND, OR, NOT, NEAR)') if language == 'uk' else (
+                 'Exact phrase', 'Whole word', 'All words on one page',
+                 'Thematic (local keywords)', 'Semantic (local model)', 'Advanced (AND, OR, NOT, NEAR)')
+        check(prefix + '.native_panel', isinstance(panel, DesktopSearchPanel) and isinstance(panel, wx.Panel))
+        check(prefix + '.localized_retrieval_choices', tuple(panel.retrieval.GetStrings()) == modes)
+        check(prefix + '.typed_retrieval_tokens', panel.MODES ==
+              ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced'))
+        check(prefix + '.collection_accessible_name', panel.collection.GetName() == (
+              'Колекція для пошуку' if language == 'uk' else 'Search collection'))
+        check(prefix + '.literal_collection_and_typed_id', panel.collection_ids == [None, collection_id]
+              and panel.collection.GetString(0) == ('Усі книжки цієї бібліотеки' if language == 'uk'
+                                                   else 'All books in this library')
+              and panel.collection.GetString(1) == ('Колекція: ' if language == 'uk' else 'Collection: ')
+                  + collection_name)
+        labels = ('Автор містить', 'Назва містить', 'Код мови', 'Видання') if language == 'uk' else (
+                  'Author contains', 'Title contains', 'Language code', 'Edition')
+        check(prefix + '.filter_names_and_keys', tuple(panel.filters) == ('author', 'title', 'language', 'edition')
+              and tuple(c.GetName() for c in panel.filters.values()) == labels)
+        action_names = ('Створити розширений запит', 'Зберегти вибрану цитату в темі',
+                        'Записати незалежну перевірку вибраної сторінки PDF',
+                        'Відкрити файл оригінального джерела', 'Попередня сторінка пошуку',
+                        'Наступна сторінка пошуку') if language == 'uk' else (
+                        'Build advanced query', 'Save selected quotation to topic',
+                        'Record independent review of selected PDF page', 'Open original source file',
+                        'Previous search page', 'Next search page')
+        buttons = tuple(child for child in panel.GetChildren() if isinstance(child, wx.Button))
+        for number, name in enumerate(action_names):
+            found = [b for b in buttons if b.GetName() == name]
+            check(prefix + '.accessible_action.' + str(number), len(found) == 1 and found[0].AcceptsFocusFromKeyboard())
+        check(prefix + '.paging_initially_disabled', not panel.previous_search_page.IsEnabled()
+              and not panel.next_search_page.IsEnabled())
+        panel.query.ChangeValue('Needle')
+        _command(wx, panel.go)
+        check(prefix + '.real_worker_dispatched', frame.working and len(futures) == 1
+              and not panel.previous_search_page.IsEnabled() and not panel.next_search_page.IsEnabled())
+
+        def ready(callback):
+            if state['errors']:
+                raise state['errors'][0]
+            if frame.working:
+                later(lambda: ready(callback))
+            else:
+                callback()
+
+        def rows():
+            hits = tuple(panel.model.hits)
+            assert all(hit.workspace == workspace and hit.verified for hit in hits)
+            return tuple(hit.quote for hit in hits)
+
+        def first():
+            state['pages'][1] = rows()
+            check(prefix + '.first_page_excludes_foreign_scope', len(state['pages'][1]) == 100
+                  and set(state['pages'][1]) <= set(texts) and panel._navigation().number == 1)
+            check(prefix + '.localized_first_page_status', panel.status.GetValue().startswith(
+                  'Сторінка пошуку 1: результатів — 100.' if language == 'uk' else 'Search page 1: 100 results.'))
+            check(prefix + '.localized_continuation_status',
+                  ('Можуть залишатися інші джерела; виберіть наступну сторінку пошуку.' if language == 'uk'
+                   else 'More sources may remain; choose Next search page.') in panel.status.GetValue())
+            check(prefix + '.first_page_controls_and_focus', not panel.previous_search_page.IsEnabled()
+                  and panel.next_search_page.IsEnabled() and _native_focus_within(wx, panel.grid.control))
+            _command(wx, panel.next_search_page)
+            check(prefix + '.paging_disabled_during_worker', frame.working
+                  and not panel.previous_search_page.IsEnabled() and not panel.next_search_page.IsEnabled())
+            later(lambda: ready(second))
+
+        def second():
+            state['pages'][2] = rows()
+            check(prefix + '.final_page_no_overlap', len(state['pages'][2]) == 1
+                  and not set(state['pages'][1]).intersection(state['pages'][2])
+                  and set(state['pages'][1] + state['pages'][2]) == set(texts))
+            check(prefix + '.localized_exhaustion_status',
+                  ('Пошук у вибраних джерелах завершено.' if language == 'uk'
+                   else 'The selected source search is complete.') in panel.status.GetValue()
+                  and panel.previous_search_page.IsEnabled() and not panel.next_search_page.IsEnabled())
+            _command(wx, panel.previous_search_page)
+            later(lambda: ready(previous))
+
+        def previous():
+            check(prefix + '.previous_returns_exact_page', rows() == state['pages'][1] and panel._navigation().number == 1)
+            state['copied'] = panel.selected()
+            quote = next(b for b in buttons if b.GetName() == ('Копіювати цитату' if language == 'uk' else 'Copy quote'))
+            _command(wx, quote)
+            later(lambda: ready(copied))
+
+        def copied():
+            hit = state['copied']
+            check(prefix + '.verified_exact_native_clipboard', _clipboard(wx) == hit.quote
+                  and panel.selected() == hit and hit.quote in texts)
+            statuses = ('Цитату скопійовано',
+                        'Цитату скопійовано; вставте перед закриттям, оскільки доступність після виходу не підтверджено.') if language == 'uk' else (
+                        'Copied quote', 'Copied quote; paste before closing because availability after exit is not confirmed.')
+            check(prefix + '.localized_copy_status_and_focus', panel.status.GetValue() in statuses
+                  and wx.Window.FindFocus() is panel.status)
+            check(prefix + '.literal_details_and_scope', hit.quote in panel.details.GetValue()
+                  and hit.citation in panel.details.GetValue() and panel.bound_workspace == workspace
+                  and panel.bound_library is library)
+            state['hold'] = True
+            _command(wx, panel.go)
+            check(prefix + '.queued_search_started', frame.working and state['gate'] is not None)
+            panel.query.SetValue('changed {literal} query')
+            check(prefix + '.query_edit_withdraws_results', not panel.model.hits
+                  and panel.grid.control.GetItemCount() == 0 and panel.details.GetValue() == ''
+                  and panel._navigation().number == 0)
+            state['gate'].set()
+            later(lambda: ready(stale_settled))
+
+        def stale_settled():
+            check(prefix + '.late_search_cannot_restore_old_results', not panel.model.hits and not panel.results
+                  and panel.details.GetValue() == '' and panel._navigation().number == 0
+                  and not panel.next_search_page.IsEnabled())
+            check(prefix + '.real_worker_thread_boundary', bool(state['threads'])
+                  and all(thread != ui_thread for thread in state['threads']))
+            check(prefix + '.source_files_unchanged', originals == {
+                  p.name: sha256(p.read_bytes()).hexdigest() for p in library.assets_dir.glob('*.txt')})
+            finish()
+
+        later(lambda: ready(first))
+
+    def show():
+        try:
+            return window.ShowModal()
+        finally:
+            state['alive'] = False
+            window.Destroy()
+
+    try:
+        _native_modal(wx, app, window, show, close, exercise, check, prefix, timeout_ms=45000)
+    finally:
+        state['alive'] = False
+        frame.cancel_event.set()
+        if state['gate'] is not None:
+            state['gate'].set()
+        try:
+            for future in futures:
+                try:
+                    future.result(timeout=10)
+                except (InterruptedError, CancelledError):
+                    pass
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
+            app.Yield()
+            for name, value in original.items():
+                if value is absent:
+                    if hasattr(frame, name):
+                        delattr(frame, name)
+                else:
+                    setattr(frame, name, value)
+            frame.cancel_event.clear()
+
+
+def _native_paged_search_checks(wx, app, frame, language, root, check):
+    """Actual PagedSearchPanel and verified-source modal with real scoped reads."""
+    from carr_library.application import LibraryApp
+    from carr_library.ui.desktop_app import DesktopFrame
+    from carr_library.ui.paged_search_panel import PagedSearchPanel
+
+    prefix = 'paged_search.' + language
+    original_library = frame.library
+    library = LibraryApp(root / ('native-paged-' + language))
+    workspace = library.create_workspace('Paged {literal} & бібліотека')
+    foreign = library.create_workspace('Changed paged scope')
+    raw = 'Needle оригінал {literal} & source.\nExact retained text.'
+    assert library.add_text(workspace, 'Назва {literal} & original', raw, language='uk')['state'] == 'complete'
+    originals = {p.name: sha256(p.read_bytes()).hexdigest() for p in library.assets_dir.glob('*.txt')}
+    assert originals, 'Retained synthetic source files must exist.'
+    frame.library = library
+    services = DesktopFrame._bind(frame, workspace, None)
+    window = wx.Dialog(frame, title='Synthetic native PagedSearchPanel host', size=(900, 850))
+
+    class HostedPagedPanel(PagedSearchPanel):
+        def __init__(self):
+            self.frame = frame
+            super().__init__(window, services.search, services.load_context,
+                             verified_copy=services.verified_copy)
+
+    panel = HostedPagedPanel()
+    panel.set_workspace(workspace)
+    close = wx.Button(window, wx.ID_CLOSE, 'Close synthetic paged host')
+    close.Bind(wx.EVT_BUTTON, lambda event: window.EndModal(wx.ID_CLOSE))
+    layout = wx.BoxSizer(wx.VERTICAL)
+    layout.Add(panel, 1, wx.EXPAND)
+    layout.Add(close, 0, wx.ALL, 4)
+    window.SetSizer(layout)
+
+    def exercise(later, finish):
+        check(prefix + '.native_panel', isinstance(panel, PagedSearchPanel) and isinstance(panel, wx.Panel))
+        more_name = 'Докладніше' if language == 'uk' else 'More'
+        more = next(c for c in panel.GetChildren() if isinstance(c, wx.Button) and c.GetName() == more_name)
+        _command(wx, more)
+        check(prefix + '.localized_invalid_selection_and_focus', panel.status.GetValue() == (
+              'Виберіть один результат в активній бібліотеці' if language == 'uk'
+              else 'Select one result in the active library') and wx.Window.FindFocus() is panel.status)
+        panel.query.ChangeValue('Needle')
+        _command(wx, panel.go)
+        selected = panel.selected()
+        check(prefix + '.real_scoped_search', len(panel.model.hits) == 1 and selected.workspace == workspace
+              and bool(selected.quote) and bool(selected.citation) and selected.quote in raw and selected.verified)
+
+        def context_visit(stale):
+            case = 'changed_scope' if stale else 'normal_return'
+            errors, seen, active = [], [], [True]
+            title = 'Контекст першоджерела' if language == 'uk' else 'Original source context'
+
+            def current():
+                return next((item for item in wx.GetTopLevelWindows()
+                    if isinstance(item, wx.Dialog) and item.GetParent() is panel
+                    and item.GetTitle() == title and item.IsModal()), None)
+
+            def dismiss():
+                dialog = current()
+                if dialog is not None:
+                    dialog.EndModal(wx.ID_CANCEL)
+
+            def inspect():
+                if not active[0]:
+                    return
+                try:
+                    dialog = current()
+                    check(prefix + '.' + case + '.native_context', dialog is not None)
+                    seen.append(dialog)
+                    controls = tuple(dialog.GetChildren())
+                    reader_name = 'Оригінальний текст сторінки' if language == 'uk' else 'Original page text'
+                    status_name = 'Відомості про сторінку' if language == 'uk' else 'Page information'
+                    back_name = 'Назад' if language == 'uk' else 'Back'
+                    reader = next(c for c in controls if c.GetName() == reader_name)
+                    status = next(c for c in controls if c.GetName() == status_name)
+                    back = next(c for c in controls if c.GetName() == back_name)
+                    check(prefix + '.' + case + '.literal_verified_context', isinstance(reader, wx.TextCtrl)
+                          and not reader.IsEditable() and reader.GetValue() == raw
+                          and selected.citation in status.GetValue())
+                    check(prefix + '.' + case + '.native_status_focus', wx.Window.FindFocus() is status)
+                    if stale:
+                        panel.set_workspace(foreign)
+                    _command(wx, back)
+                except BaseException as error:
+                    errors.append(error)
+                    dismiss()
+
+            def timeout():
+                if active[0]:
+                    errors.append(TimeoutError('Native Paged source context exceeded five seconds.'))
+                    dismiss()
+
+            watchdog = wx.CallLater(5000, timeout)
+            wx.CallAfter(inspect)
+            try:
+                _command(wx, more)
+            finally:
+                active[0] = False
+                watchdog.Stop()
+                dismiss()
+                app.Yield()
+            if errors:
+                raise errors[0]
+            check(prefix + '.' + case + '.native_context_destroyed', len(seen) == 1
+                  and not any(item is seen[0] for item in wx.GetTopLevelWindows()))
+
+        context_visit(False)
+        check(prefix + '.normal_return_preserves_selection_and_focus', panel.selected() == selected
+              and selected.quote in panel.details.GetValue() and _native_focus_within(wx, panel.grid.control))
+        context_visit(True)
+        check(prefix + '.changed_scope_does_not_restore_old_row', panel.model.workspace == foreign
+              and panel.grid.control.GetItemCount() == 0 and not panel.model.hits and panel.details.GetValue() == '')
+        check(prefix + '.source_files_unchanged', originals == {
+              p.name: sha256(p.read_bytes()).hexdigest() for p in library.assets_dir.glob('*.txt')})
+        finish()
+
+    def show():
+        try:
+            return window.ShowModal()
+        finally:
+            window.Destroy()
+
+    try:
+        _native_modal(wx, app, window, show, close, exercise, check, prefix, timeout_ms=20000)
+    finally:
+        frame.library = original_library
+
+
 def run(args, result):
     if sys.platform != 'win32':
         raise RuntimeError('This smoke requires actual Windows wx controls.')
@@ -660,20 +1211,29 @@ def run(args, result):
     from carr_library.audio import voice_profiles as voice_store, player as audio_player
     from carr_library.ui._vendor.wx_grid import grid
     from carr_library.search import federated
+    from carr_library.ui import page_context_dialog
+    from carr_library.ui import desktop_app, paged_search_panel, search_paging, scope_bindings
+    from carr_library.reader import context as context_module
+    from carr_library.citations import anchors as anchors_module
 
     modules = (carr_library, application, runtime_settings, citation_labels, citation_styles_dialog,
                studio_dialog_language, translation_dialog, translation_labels, engine_settings,
                engine_settings_labels, transcription_dialog, search_panel, search_model, search_labels,
                search_result_notices, federated_search, grid, federated, voice_profiles_module,
-               voice_profile_labels, voice_store, audio_player)
+               voice_profile_labels, voice_store, audio_player, page_context_dialog,
+               context_module, anchors_module, desktop_app, paged_search_panel, search_paging, scope_bindings)
     result.update(source_commit=actual, python=sys.version, platform=platform.platform(),
                   wx_version=wx.version(), module_files={}, native_scenarios=[
-                      'citation', 'translation', 'engine', 'search_grid', 'search_center', 'voice'],
+                      'citation', 'translation', 'engine', 'search_grid', 'search_center', 'voice',
+                      'page_context', 'desktop_search', 'paged_search'],
                   domain_inputs={
                       'engine': 'Synthetic validated EngineProfile and inert store; no engine execution.',
                       'voice': 'Synthetic typed ReferenceReview; no reference file, playback or cloning.',
                       'search_grid': 'Synthetic typed Hit with native clipboard scope checks.',
-                      'search_center': 'Real retained synthetic TXT sources and local phrase search.'})
+                      'search_center': 'Real retained synthetic TXT sources and local phrase search.',
+                      'page_context': 'Real typed source anchors and Context; controlled callback dispatch, not a live worker.',
+                      'desktop_search': 'Production DesktopSearchPanel and DesktopFrame scoped services; retained synthetic TXT, real ThreadPool jobs and controlled host.',
+                      'paged_search': 'Production PagedSearchPanel, scoped retained-source reads and real nested context modal.'})
     for module in modules:
         path = Path(module.__file__).resolve(strict=True)
         if not path.is_relative_to(source / 'carr_library'):
@@ -819,6 +1379,9 @@ def run(args, result):
                 _native_search_grid_checks(wx, app, frame, language, root, check)
                 _native_federated_checks(wx, app, frame, language, root, check)
                 _native_voice_checks(wx, app, frame, language, root, check)
+                _native_page_context_checks(wx, app, frame, language, root, check)
+                _native_desktop_search_checks(wx, app, frame, language, root, check)
+                _native_paged_search_checks(wx, app, frame, language, root, check)
             finally:
                 if citation is not None:
                     citation.Destroy()

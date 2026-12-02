@@ -12,6 +12,7 @@ import pytest
 
 from carr_library.keyboard_preferences import KeymapError, KeymapStore
 from carr_library.ui.command_registry import CommandRegistry, CommandSpec, ShortcutError
+from carr_library.ui.keyboard_labels import dialog_text, interface_language
 from carr_library.ui.keyboard_settings import (
     KeyboardManager, KeyboardSettingsDialog, install_keyboard_settings, register_menu_command,
 )
@@ -158,6 +159,8 @@ def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch
     chooser.ShowModal.return_value = 1
     chooser.GetPath.return_value = str(target)
     view = KeyboardSettingsDialog.__new__(KeyboardSettingsDialog)
+    view.language = interface_language(manager)
+    view.tr = lambda message: dialog_text(view.language, message)
     view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
                               FileDialog=Mock(return_value=chooser))
     view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
@@ -347,6 +350,8 @@ def test_root_change_loads_the_new_folders_map_without_overwriting_either(manage
 def dialog_double(manager):
     dialog = object.__new__(KeyboardSettingsDialog)
     dialog.manager = manager
+    dialog.language = interface_language(manager)
+    dialog.tr = lambda message: dialog_text(dialog.language, message)
     dialog.original_store = manager.store
     dialog.draft = dict(manager.overrides)
     dialog.dialog = SimpleNamespace(EndModal=lambda result: None)

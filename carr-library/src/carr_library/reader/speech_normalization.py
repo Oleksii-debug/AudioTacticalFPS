@@ -10,7 +10,10 @@ import math
 import re
 from time import perf_counter_ns
 
+from ..assistant.translation_literals import backtick_run_links
+
 MAX_TEXT_CHARACTERS = 200_000
+MAX_STRESS_PREVIEW_CHARACTERS = 24_000
 MAX_OUTPUT_CHARACTERS = 1_000_000
 MAX_EDITS = 5_000
 MAX_TOKENS = 50_000
@@ -91,11 +94,31 @@ def _text(value, maximum):
     return value
 
 
+def _edit_enabled(edit, options):
+    """Reject edits whose category was not selected in the reviewed profile."""
+    if options.mode == 'stress':
+        return edit.kind == 'stress'
+    if options.mode != 'speech':
+        return False
+    if edit.kind == 'unit':
+        match = _QUANTITY.fullmatch(edit.before)
+        return bool(match and (options.numbers or options.units
+                               or options.symbols and match.group(3) == '%'))
+    structural = {'heading': options.headings, 'table': options.tables,
+                  'footnote': options.footnotes, 'code': options.code}
+    if edit.kind in structural:
+        return structural[edit.kind] != 'keep'
+    return {'number': options.numbers, 'date': options.dates,
+            'abbreviation': options.abbreviations, 'math': options.math,
+            'symbol': options.symbols}.get(edit.kind, False)
+
+
 def validate_preview(preview):
     """Rebuild the exact source-bound proposal before the controller accepts it."""
     if not isinstance(preview, SpeechPreview) or not isinstance(preview.options, SpeechOptions):
         raise ValueError('Preview the current speech preparation before applying it.')
-    _text(preview.source, MAX_TEXT_CHARACTERS)
+    _text(preview.source, MAX_STRESS_PREVIEW_CHARACTERS
+          if preview.options.mode == 'stress' else MAX_TEXT_CHARACTERS)
     _text(preview.text, MAX_OUTPUT_CHARACTERS)
     if (type(preview.edits) is not tuple or len(preview.edits) > MAX_EDITS
             or type(preview.notices) is not tuple or len(preview.notices) > 32
@@ -111,11 +134,17 @@ def validate_preview(preview):
                 or preview.source[edit.start:edit.end] != edit.before
                 or type(edit.after) is not str or edit.before == edit.after):
             raise ValueError('The reviewed speech spans no longer match their source.')
+        if not _edit_enabled(edit, preview.options):
+            raise ValueError('The reviewed speech edit was not enabled in the selected profile.')
         reconstructed_length += edit.start - offset + len(edit.after)
         if reconstructed_length > MAX_OUTPUT_CHARACTERS:
             raise ValueError('The reviewed speech exceeds its output allowance.')
         _text(edit.after, MAX_OUTPUT_CHARACTERS)
         if edit.kind == 'stress':
+            # Lexical review needs the complete token context, not a slice
+            # which can hide an existing stress mark outside its boundaries.
+            if edit.start != 0 or edit.end != len(preview.source):
+                raise ValueError('Review Ukrainian stress over the complete source passage.')
             from .ukrainian_stress import validate_stress_result
             validate_stress_result(edit.before, edit.after)
         pieces.extend((preview.source[offset:edit.start], edit.after))
@@ -134,7 +163,7 @@ def validate_preview(preview):
 def prepare_ukrainian_stress(text, root, *, cancelled=lambda: False):
     from .ukrainian_stress import suggest_ukrainian_stress
 
-    _text(text, 24000)
+    _text(text, MAX_STRESS_PREVIEW_CHARACTERS)
     proposed = suggest_ukrainian_stress(root, text, cancelled=cancelled)
     edits = () if proposed == text else (SpeechEdit(0, len(text), text, proposed, 'stress'),)
     return validate_preview(SpeechPreview(sha256(text.encode('utf-8')).hexdigest(),
@@ -288,7 +317,7 @@ _SYMBOLS = {
 _TOKEN = re.compile(
     r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
     r'|(?<![\w])[+-]?[0-9]+(?:[.,][0-9]+)?[eE][+-]?[0-9]+(?!\w)'
-    r'|`+[^`\r\n]*`+)'
+    r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'
     r'|(?P<unit>(?<![\w.,])' + _NUM + r'[ \t]*(?:' + _UNIT_PATTERN + r')(?!\w))'
@@ -479,12 +508,31 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
 
     def plain(value, offset=None):
         nonlocal tokens
-        parts, end = [], 0
-        for match in _TOKEN.finditer(value):
+        linked_ends = {}
+        if '`' in value:
+            runs, following = backtick_run_links(value, check=check,
+                run_limit=MAX_TEXT_CHARACTERS, single_line=True)
+            for index, closing in enumerate(following):
+                check()
+                if closing is not None:
+                    linked_ends[runs[index][0]] = runs[closing][1]
+        parts, end, position = [], 0, 0
+        while (match := _TOKEN.search(value, position)) is not None:
             check()
+            position = match.end()
+            if match.lastgroup == 'inline_ticks':
+                closing = linked_ends.get(match.start())
+                if closing is None:
+                    continue
             tokens += 1
             if tokens > MAX_TOKENS:
                 raise ValueError('The speech token allowance is exhausted. Select a smaller passage.')
+            if match.lastgroup == 'inline_ticks':
+                # Search ordinary tokens only after the literal closing run.
+                # A URL beginning earlier still consumes its own backticks.
+                parts.extend((value[end:match.start()], value[match.start():closing]))
+                end = position = closing
+                continue
             replacement, kind = convert(match, value[match.end():])
             parts.extend((value[end:match.start()], replacement))
             if offset is not None and replacement != match.group():

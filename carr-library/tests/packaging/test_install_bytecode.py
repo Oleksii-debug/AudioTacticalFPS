@@ -132,6 +132,14 @@ def launcher_flags(name):
     return commands
 
 
+def _synthetic_install_lock(root):
+    """Bind the mocked package install to the real exact-pin admission format."""
+    digest = hashlib.sha256((root / 'wheelhouse/fixture.whl').read_bytes()).hexdigest()
+    (root / 'install.lock').write_text(
+        'universal-research-library==0.2.0.dev3 --hash=sha256:' + digest + '\n',
+        encoding='ascii')
+
+
 def fixture(root):
     root.mkdir()
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd',
@@ -147,6 +155,7 @@ def fixture(root):
     for name in ('bootstrap_runtime_probe', 'pip_runtime_probe', 'native_runtime_probe',
                  'application_runtime_probe'):
         (source.parent.parent / (name + '.py')).write_text('VALUE = 1\n')
+    _synthetic_install_lock(root)
     files = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in root.rglob('*') if p.is_file()}
     (root / 'bundle-manifest.json').write_text(json.dumps(
@@ -176,7 +185,7 @@ class InstallBytecodeTests(unittest.TestCase):
                        (root / 'child-processes.jsonl').read_text().splitlines()]
             self.assertEqual([row['stage'] for row in records],
                              ['bootstrap_runtime_probe', 'pip_runtime_probe',
-                              'native_runtime_probe', 'application_runtime_probe'])
+                              'pip_runtime_probe', 'native_runtime_probe', 'application_runtime_probe'])
             self.assertTrue(all(row['dont_write'] for row in records), records)
             self.assertFalse(list((root / 'runtime').rglob('*.pyc')))
             second = self.run_installer(root, flags)
@@ -201,7 +210,8 @@ class InstallBytecodeTests(unittest.TestCase):
             records = [json.loads(line) for line in
                        (root / 'child-processes.jsonl').read_text().splitlines()]
             self.assertEqual([row['stage'] for row in records],
-                             ['bootstrap_runtime_probe', 'pip_runtime_probe', 'native_runtime_probe'])
+                             ['bootstrap_runtime_probe', 'pip_runtime_probe',
+                              'pip_runtime_probe', 'native_runtime_probe'])
             installer_module().verify(root)
 
     def test_application_and_diagnostic_launchers_do_not_modify_runtime(self):
@@ -259,7 +269,7 @@ class InstallBytecodeTests(unittest.TestCase):
             self.assertFalse(list((root / 'venv').rglob('bootstrap_probe.*.pyc')))
 
 
-@pytest.mark.parametrize('fail_stage', [None, 'ensurepip', 'pip', 'carr_library.native_checks', 'carr_library'])
+@pytest.mark.parametrize('fail_stage', [None, 'ensurepip', 'pip', 'pip-check', 'carr_library.native_checks', 'carr_library'])
 def test_install_completion_lifecycle(tmp_path, fail_stage):
     source = ROOT / 'packaging' / 'install_windows.py'
     root = tmp_path / 'Program Ω'
@@ -273,6 +283,7 @@ def test_install_completion_lifecycle(tmp_path, fail_stage):
         file = root / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(source.read_bytes() if name == 'install_windows.py' else b'fixture')
+    _synthetic_install_lock(root)
     files = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in root.rglob('*') if p.is_file()}
     (root / 'bundle-manifest.json').write_text(json.dumps({'schema': 1, 'files': files}))
@@ -280,7 +291,7 @@ def test_install_completion_lifecycle(tmp_path, fail_stage):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.os = types.SimpleNamespace(name='nt', environ={**os.environ, 'LOCALAPPDATA': str(data.parent)},
-                                      path=os.path, walk=os.walk)
+                                      path=os.path, walk=os.walk, devnull=os.devnull)
     module.sys = types.SimpleNamespace(version_info=(3, 11, 18))
     module.platform = types.SimpleNamespace(architecture=lambda: ('64bit', ''))
     dest = root / '.venv'
@@ -298,6 +309,8 @@ def test_install_completion_lifecycle(tmp_path, fail_stage):
     def run(command, **kwargs):
         assert not marker.exists()
         stage = command[command.index('-m') + 1]
+        if stage == 'pip' and command[-1] == 'check':
+            stage = 'pip-check'
         calls.append(stage)
         if stage == fail_stage:
             raise subprocess.CalledProcessError(1, command)
@@ -312,7 +325,7 @@ def test_install_completion_lifecycle(tmp_path, fail_stage):
     else:
         assert module.main() == 0
         assert marker.is_file()
-        assert calls == ['ensurepip', 'pip', 'carr_library.native_checks', 'carr_library']
+        assert calls == ['ensurepip', 'pip', 'pip-check', 'carr_library.native_checks', 'carr_library']
     assert (dest / 'Scripts/python.exe').exists()
     with pytest.raises(RuntimeError, match='already has an environment'):
         module.main()

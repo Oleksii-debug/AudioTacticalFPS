@@ -31,6 +31,7 @@ def _hex(value, length):
 def _manifest(value, profile=None):
     from ..ingest.retained_assets import MAX_BYTES, SUFFIXES
     if (not isinstance(value, dict) or set(value) != {'sha256', 'mime', 'size'}
+            or not isinstance(value['mime'], str)
             or value['mime'] not in SUFFIXES or type(value['size']) is not int
             or not 0 < value['size'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
             or profile is not None and value['mime'] != profile.mime):
