@@ -15,6 +15,8 @@ on:
       - 'carr-library/tests/assistant/test_res09_observer_schema.py'
       - 'carr-library/tests/assistant/test_res09_wire_response_binding.py'
       - 'carr-library/tests/assistant/test_res09_quality_*.py'
+      - 'carr-library/src/carr_library/assistant/translation_literals.py'
+      - 'carr-library/tests/assistant/test_res09_escaped_*.py'
 permissions:
   contents: read
 jobs:
@@ -89,6 +91,8 @@ jobs:
             tests/assistant/test_res09_installed_ci.py \
             tests/assistant/test_res09_probe_export_binding.py \
             tests/assistant/test_res09_literal_reconciliation.py \
+            tests/assistant/test_res09_escaped_backticks.py \
+            tests/assistant/test_res09_escaped_shared_index.py \
             tests/assistant/test_translation_structure.py \
             tests/assistant/test_res09_section_receipts.py \
             2>&1 | tee res09-quality-results/strict-source.txt
