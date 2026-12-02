@@ -35,6 +35,7 @@ def native_assets(tmp_path):
     versions = re.findall(r'(?<![\d.])2\.\d+\.\d+(?![\d.])', version)
     assert versions and len(set(versions)) == 1, version
     music._validate_fluidsynth_cli_config_version(versions[0])
+    music._validate_fluidsynth_cli_version(version, versions[0])
     binary = resolve_ffmpeg()
     assert binary, 'FFmpeg fixture required'
     return cli, library, sf, license_path, runtime_license, versions[0], binary
