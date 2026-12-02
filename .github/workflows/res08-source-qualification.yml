@@ -3,7 +3,8 @@ name: RES-08 integrated player and converter source qualification
 on:
   push:
     branches:
-      - resonance/res08-qualification-f030117
+      - 'resonance/res08-qualification-*'
+      - 'resonance/res08-studio-resume-*'
 
 permissions:
   contents: read
@@ -82,7 +83,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_cancel_boundaries.py tests/audio/test_res08_cleanup_timeout.py tests/audio/test_res08_close_admission.py tests/audio/test_res08_command_admission.py tests/audio/test_res08_stop_admission.py tests/audio/test_res08_terminal_commands.py tests/audio/test_res08_thread_start_failure.py tests/test_res08_play_admission.py tests/audio/test_playback.py tests/audio/test_player.py tests/audio/test_playback_configuration.py tests/audio/test_playback_processing.py tests/audio/test_res08_windows_payload_authority.py tests/audio/test_managed_playback_queue.py tests/audio/test_res08_queue_replace_guard.py tests/audio/test_res08_queue_process_crash.py tests/audio/test_res08_export_stop.py tests/ui/test_res08_deferred_resume.py tests/ui/test_playback_controls.py tests/ui/test_audio_playback_controls.py tests/ui/test_reader_playback_controls.py 2>&1 | Tee-Object res08-source-results/strict-player-queue.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_cancel_boundaries.py tests/audio/test_res08_cleanup_timeout.py tests/audio/test_res08_close_admission.py tests/audio/test_res08_command_admission.py tests/audio/test_res08_stop_admission.py tests/audio/test_res08_terminal_commands.py tests/audio/test_res08_thread_start_failure.py tests/test_res08_play_admission.py tests/audio/test_playback.py tests/audio/test_player.py tests/audio/test_playback_configuration.py tests/audio/test_playback_processing.py tests/audio/test_res08_windows_payload_authority.py tests/audio/test_managed_playback_queue.py tests/audio/test_res08_queue_replace_guard.py tests/audio/test_res08_queue_process_crash.py tests/audio/test_res08_export_stop.py tests/ui/test_res08_deferred_resume.py tests/ui/test_res08_studio_deferred_resume.py tests/ui/test_playback_controls.py tests/ui/test_audio_playback_controls.py tests/ui/test_reader_playback_controls.py 2>&1 | Tee-Object res08-source-results/strict-player-queue.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require real stereo stream selection and exact conversion outputs
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -90,11 +91,11 @@ jobs:
         run: |
           python -B scripts/ci_check.py --jobs 2 tests/audio/test_res08_stereo_stream_identity.py tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py tests/audio/test_media_conversion.py 2>&1 | Tee-Object res08-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Exercise actual native player controls without an output device
+      - name: Exercise actual native player controls and focus without an output device
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          python -B scripts/windows_playback_controls_smoke.py --native --source . 2>&1 | Tee-Object res08-source-results/native-player.txt
+          python -B scripts/windows_playback_controls_smoke.py --native --focus --source . 2>&1 | Tee-Object res08-source-results/native-player.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source-only qualification evidence
         if: always()

@@ -2152,9 +2152,11 @@ class AudioStudioDialog:
         if progress is None:
             action()
             return
-        result = self.controller.result
+        controller = self.controller
+        result = controller.result
         self._content_request = progress.media_action(action,
-            alive=lambda: not self.closed and self.controller.result is result,
+            alive=lambda: (not self.closed and self.controller is controller
+                           and controller.result is result),
             failed=self._error)
 
     def play(self, event=None):
@@ -2318,18 +2320,26 @@ class AudioStudioDialog:
 
     def pause_resume(self, event=None):
         try:
-            status = self.playback.status()
-            if self.playback.native is None:
+            player = self.playback
+            native = player.native
+            status = player.status()
+            if native is None:
                 raise ValueError('Pause and resume use the native Windows player.')
             if status.state == 'paused':
+                path = player.path
                 def resume():
-                    if self.playback.status().state == 'paused':
-                        self.playback.resume()
+                    if (self.closed or self.playback is not player or player.native is not native
+                            or player.path != path):
+                        return
+                    current = player.status()
+                    if (current.state == 'paused' and current.path == status.path
+                            and current.device_id == status.device_id and player.resume()):
                         self._message('Playback resume requested.')
                 self._with_quiet_output(resume)
             elif status.state in ('playing', 'starting'):
-                self.playback.pause()
-                self._message('Playback pause requested.')
+                self._cancel_content_request()
+                if player.pause():
+                    self._message('Playback pause requested.')
             else:
                 raise ValueError('Start playback before pausing or resuming.')
         except Exception as exc:
@@ -2337,7 +2347,9 @@ class AudioStudioDialog:
 
     def seek_playback(self, event=None):
         try:
-            self.playback.seek(float(self.seek_seconds.GetValue().strip()))
+            seconds = float(self.seek_seconds.GetValue().strip())
+            self._cancel_content_request()
+            self.playback.seek(seconds)
             self._message('Playback position change requested.')
         except Exception as exc:
             self._error(exc)
@@ -2348,6 +2360,7 @@ class AudioStudioDialog:
             if status is None or status.state not in ('playing', 'paused', 'starting'):
                 raise ValueError('Start playback before moving through the audio.')
             target = min(status.duration_seconds, max(0, status.position_seconds + delta))
+            self._cancel_content_request()
             self.playback.seek(target)
             self.seek_seconds.ChangeValue(str(round(target, 3)))
             self._message('Playback position change requested.')
