@@ -1,0 +1,127 @@
+name: RES10 citation attestation source qualification
+on:
+  push:
+    branches: [res10/qualification-d53a8d2]
+permissions:
+  contents: read
+concurrency:
+  group: res10-citation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE: d53a8d2597334c2108a990c55a8fb9990ecc08ba
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OMP_THREAD_LIMIT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.EXPECTED_SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Install only reviewed runtime dependencies, not the application
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res10-results | Out-Null
+          python -B -m venv (Join-Path $env:RUNNER_TEMP 'res10-source')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:RUNNER_TEMP 'res10-source/Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock 2>&1 | Tee-Object res10-results/dependency-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 openpyxl==3.1.5 et-xmlfile==2.0.0 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 setuptools==84.2.1 wheel==0.48.0 2>&1 | Tee-Object -Append res10-results/dependency-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Source and runtime identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = @'
+          from hashlib import sha256
+          import importlib.metadata as md, json, os, pathlib, re, subprocess, sys
+          import carr_library
+          from carr_library.citations import anchors, pdf_review_attestation, printed_label_attestation, text_attestation
+          from carr_library.storage import revisions
+          root = pathlib.Path('.').resolve()
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert source == os.environ['EXPECTED_SOURCE']
+          assert not subprocess.check_output(['git','status','--porcelain','--untracked-files=no'], text=True).strip()
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / 'src/carr_library')
+          try:
+              md.distribution('universal-research-library')
+          except md.PackageNotFoundError:
+              pass
+          else:
+              raise AssertionError('The application must remain uninstalled')
+          lock = root / 'packaging/windows-semantic-cp311.lock'
+          pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', lock.read_text(), re.M))
+          assert pins and {n: md.version(n) for n in pins} == pins
+          modules = {}
+          for module in (anchors, pdf_review_attestation, printed_label_attestation, text_attestation, revisions):
+              path = pathlib.Path(module.__file__).resolve()
+              rel = path.relative_to(root).as_posix()
+              raw = path.read_bytes()
+              assert raw == subprocess.check_output(['git', 'show', source + ':carr-library/' + rel])
+              modules[rel] = sha256(raw).hexdigest()
+          print(json.dumps({'source_commit':source,'application_installed':False,'python':sys.version,'lock_sha256':sha256(lock.read_bytes()).hexdigest(),'modules':modules},sort_keys=True))
+          '@
+          $proof | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res10-results/source-proof.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run existing and newly received source regressions
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $suites = @(
+            'tests/citations/test_res10_attestation_cancellation.py',
+            'tests/citations/test_res10_encrypted_pdf_review.py',
+            'tests/citations/test_res10_pdf_admission_native.py'
+          )
+          $suites | Set-Content -Encoding utf8 res10-results/test-selection.txt
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object res10-results/source-tests.txt
+          $suiteExit = $LASTEXITCODE
+          $summary = @'
+          import json, os, pathlib, re, subprocess, sys
+          root = pathlib.Path('res10-results')
+          selected = (root / 'test-selection.txt').read_text(encoding='utf-8-sig').splitlines()
+          log = (root / 'source-tests.txt').read_text(encoding='utf-8-sig')
+          pattern = re.compile(r'^(PASS|FAIL): (tests/[^:]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=([0-9.]+)$',re.M)
+          rows = [dict(suite=p,verdict=v,passed=int(a),failed=int(b),skipped=int(c),pytest_exit=int(d),seconds=float(e)) for v,p,a,b,c,d,e in pattern.findall(log)]
+          clean = not subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],text=True).strip()
+          exact = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == os.environ['EXPECTED_SOURCE']
+          complete = len(selected)==len(set(selected))==len(rows) and sorted(selected)==sorted(r['suite'] for r in rows)
+          accepted = int(sys.argv[1])==0 and clean and exact and complete and all(r['verdict']=='PASS' and r['passed']>0 and r['failed']==r['skipped']==r['pytest_exit']==0 for r in rows)
+          print(json.dumps(dict(source_commit=os.environ['EXPECTED_SOURCE'],verdict='PASS' if accepted else 'NOT_PASSED',canonical_runner_exit=int(sys.argv[1]),clean=clean,complete=complete,passed=sum(r['passed'] for r in rows),failed=sum(r['failed'] for r in rows),skipped=sum(r['skipped'] for r in rows),suites=rows),sort_keys=True))
+          raise SystemExit(0 if accepted else 1)
+          '@
+          $summary | & $env:CARR_SOURCE_PYTHON -B - $suiteExit | Tee-Object res10-results/source-result.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve source test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-citation-source-${{ env.EXPECTED_SOURCE }}-${{ github.run_id }}
+          path: carr-library/res10-results/
+          if-no-files-found: error
+          retention-days: 7
