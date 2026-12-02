@@ -155,6 +155,15 @@ def prepare_ukrainian_text_inventory(text, config):
         return True
 
     text = unicodedata.normalize('NFC', text)
+    # The inventory contains NFD pieces of ї and й and the acute token, but
+    # their presence alone does not make an unattached mark valid input.
+    # NFC consumes valid letter pairs but also composes non-Ukrainian ӑ/ӓ.
+    # Inspect the NFD pieces; only Ukrainian ї/й may contain these marks.
+    for index, char in enumerate(text):
+        pieces = unicodedata.normalize('NFD', char)
+        if ((char not in 'їЇйЙ' and ('\u0306' in pieces or '\u0308' in pieces))
+                or (char == _ACUTE and (index == 0 or text[index - 1].lower() not in _LETTERS))):
+            raise ValueError('Put Ukrainian combining marks only on their supported letters.')
     for word in _marked_ukrainian_words(text):
         _marked_word_parts(word)
     prepared = []

@@ -7,10 +7,16 @@ on:
       - 'carr-library/scripts/res09_local_runtime_probe.py'
       - 'carr-library/scripts/res09_quality_cases.py'
       - 'carr-library/scripts/res09_argos_archive_evidence.py'
+      - 'carr-library/scripts/res09_argos_installed_evidence.py'
+      - 'carr-library/scripts/res09_installed_ci.py'
+      - 'carr-library/tests/assistant/test_res09_installed_ci.py'
+      - 'carr-library/tests/assistant/test_res09_argos_installed_evidence.py'
       - 'carr-library/tests/assistant/test_res09_archive_pair_*.py'
       - 'carr-library/tests/assistant/test_res09_observer_schema.py'
       - 'carr-library/tests/assistant/test_res09_wire_response_binding.py'
       - 'carr-library/tests/assistant/test_res09_quality_*.py'
+      - 'carr-library/src/carr_library/assistant/translation_literals.py'
+      - 'carr-library/tests/assistant/test_res09_escaped_*.py'
 permissions:
   contents: read
 jobs:
@@ -71,7 +77,7 @@ jobs:
       - name: Verify quality corpus, observer schema, archive-pair freshness and probe regressions
         run: |
           set -euo pipefail
-          git ls-tree HEAD -- scripts/res09_argos_archive_evidence.py scripts/res09_local_runtime_probe.py scripts/res09_quality_cases.py src/carr_library/assistant/translation_structure.py src/carr_library/assistant/translation_literals.py > res09-quality-results/module-blobs.txt
+          git ls-tree HEAD -- scripts/res09_argos_archive_evidence.py scripts/res09_argos_installed_evidence.py scripts/res09_local_runtime_probe.py scripts/res09_quality_cases.py src/carr_library/assistant/translation_structure.py src/carr_library/assistant/translation_literals.py > res09-quality-results/module-blobs.txt
           python scripts/ci_check.py --jobs 2 \
             tests/assistant/test_res09_quality_cases.py \
             tests/assistant/test_res09_quality_capture.py \
@@ -82,11 +88,18 @@ jobs:
             tests/assistant/test_res09_archive_pair_cli.py \
             tests/assistant/test_res09_archive_pair_freshness.py \
             tests/assistant/test_res09_archive_pair_content.py \
+            tests/assistant/test_res09_installed_ci.py \
             tests/assistant/test_res09_probe_export_binding.py \
             tests/assistant/test_res09_literal_reconciliation.py \
+            tests/assistant/test_res09_escaped_backticks.py \
+            tests/assistant/test_res09_escaped_shared_index.py \
             tests/assistant/test_translation_structure.py \
             tests/assistant/test_res09_section_receipts.py \
             2>&1 | tee res09-quality-results/strict-source.txt
+      - name: Qualify installed Argos evidence with explicit native platform exclusions
+        run: |
+          set -euo pipefail
+          python scripts/res09_installed_ci.py --report res09-quality-results/installed-platform.xml 2>&1 | tee res09-quality-results/installed-platform.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

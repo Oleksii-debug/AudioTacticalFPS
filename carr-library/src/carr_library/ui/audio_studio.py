@@ -1105,7 +1105,7 @@ class AudioStudioDialog:
             self.status.SetFocus()
 
     def _error(self, exc):
-        self._message(str(exc), focus=True)
+        self._message(_studio_text(self, str(exc)), focus=True)
 
     def _capture(self):
         if self.busy:
@@ -1171,7 +1171,7 @@ class AudioStudioDialog:
             control.Disable()
         self.cancel_button.Enable()
         if not quiet:
-            self._message(label)
+            self._message(_studio_text(self, label))
         progress = None if quiet else getattr(self, 'operation_progress', None)
         token = progress.start(label, unit='steps').token if progress is not None else None
         admission, accepted = threading.Event(), [False]
@@ -1281,7 +1281,8 @@ class AudioStudioDialog:
     def _file(self, title, *, save=False, text=False):
         wx = self.wx
         dialog = wx.FileDialog(self.dialog, title,
-            wildcard='Text (*.txt)|*.txt|All files (*.*)|*.*' if text else 'Audio project (*.json)|*.json',
+            wildcard=_studio_text(self, 'Text (*.txt)|*.txt|All files (*.*)|*.*'
+                                  if text else 'Audio project (*.json)|*.json'),
             defaultFile='audio-project.json' if save and not text else '',
             # Replacement consent follows selection, after its exact state is captured.
             style=wx.FD_SAVE if save else (wx.FD_OPEN | wx.FD_FILE_MUST_EXIST))
@@ -1741,8 +1742,8 @@ class AudioStudioDialog:
                 changed = controller.accept_marker_edit(result)
                 self._selected_marker_id = result['marker_id']
                 self._refresh_text()
-                self._message('Scene marker updated. Save the project to keep it.'
-                              if changed else 'The scene marker is unchanged.', focus=True)
+                self._message(_studio_text(self, 'Scene marker updated. Save the project to keep it.'
+                              if changed else 'The scene marker is unchanged.'), focus=True)
 
             self._run('Applying the scene marker edit',
                 lambda: controller.prepare_marker_edit(editor, request,
@@ -1793,7 +1794,7 @@ class AudioStudioDialog:
                             self._refresh_playback_choices()
                             self._last_playback_error = None
                             self.refresh_playback()
-                            self._message('Playing the selected saved clip. Stop playback is available in Production.', focus=True)
+                            self._message(_studio_text(self, 'Playing the selected saved clip. Stop playback is available in Production.'), focus=True)
                         except Exception as exc:
                             self._error(exc)
                     self._with_quiet_output(play)
@@ -1803,7 +1804,7 @@ class AudioStudioDialog:
                     message = ('Clip copied. Choose a chapter and Start, then Paste clip.'
                                if 'clipboard' in value and 'script' not in value else
                                'Clip edit applied to the draft. Undo keeps the previous script; save and render to update the master.')
-                    self._message(message, focus=True)
+                    self._message(_studio_text(self, message), focus=True)
             label = 'Preparing selected clip preview' if request['action'] == 'preview' else 'Retaining and checking the clip edit'
             self._run(label, lambda: controller.prepare_clip_edit(
                 editor, request, cancelled=self.cancelled.is_set), accepted)
@@ -1850,13 +1851,13 @@ class AudioStudioDialog:
     def export_copy(self, event=None):
         try:
             self._capture()
-            path = self._file('Export separate reading copy', save=True, text=True)
+            path = self._file(_studio_text(self, 'Export separate reading copy'), save=True, text=True)
             if path is not None:
                 approval = approve_export_destination(self.dialog, path, private_root=self.controller.private_root)
                 if approval is None:
                     return
                 self.controller.export_reading_copy(path, overwrite=True, approval=approval)
-                self._message('Reading copy exported. Original sources and quotations are unchanged.', focus=True)
+                self._message(_studio_text(self, 'Reading copy exported. Original sources and quotations are unchanged.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -1869,7 +1870,7 @@ class AudioStudioDialog:
             if options is None:
                 return
             wx = self.wx
-            picker = wx.FileDialog(self.dialog, 'Choose a new synchronized audiobook filename',
+            picker = wx.FileDialog(self.dialog, _studio_text(self, 'Choose a new synchronized audiobook filename'),
                 wildcard='EPUB (*.epub)|*.epub' if book_format == 'epub' else 'DAISY ZIP (*.zip)|*.zip',
                 defaultFile='audiobook.epub' if book_format == 'epub' else 'audiobook-daisy.zip',
                 style=wx.FD_SAVE)
@@ -1893,9 +1894,10 @@ class AudioStudioDialog:
                 wx.CallAfter(apply)
 
             def finished(record):
-                message = ('Synchronized audiobook saved and verified.\n' + record['output']
-                    + '\nRecovery receipt: ' + record['id']
-                    + '\nMeasured line boundaries; word alignment and reader qualification are not claimed.')
+                message = _studio_text(self, 'Synchronized audiobook saved and verified.\n{output}'
+                    '\nRecovery receipt: {receipt}'
+                    '\nMeasured line boundaries; word alignment and reader qualification are not claimed.',
+                    output=record['output'], receipt=record['id'])
                 if record.get('cleanup_warning'):
                     message += '\n' + record['cleanup_warning']
                 self._message(message, focus=True)

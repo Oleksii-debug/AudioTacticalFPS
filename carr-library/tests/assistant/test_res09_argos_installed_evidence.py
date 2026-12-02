@@ -14,6 +14,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[2] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
 import res09_argos_installed_evidence as audit
+import res09_argos_archive_evidence as archive_audit
 from res09_argos_archive_evidence import CANDIDATES, inspect_archive
 sys.path.pop(0)
 
@@ -460,14 +461,91 @@ def test_restored_mtime_rejected_with_windows_stat_semantics(tmp_path, monkeypat
         value = original_identity(info)
         created = creation_times.setdefault(value[:2], value[-1])
         return (*value[:-1], created)
-    native_query = getattr(getattr(audit, '_native_metadata', None),
-                           'stream_change_time', lambda stream: None)
+    native_query = archive_audit._native_metadata.stream_change_time
     def change_time(stream):
         return (native_query(stream) if os.name == 'nt'
                 else os.fstat(stream.fileno()).st_ctime_ns)
     monkeypatch.setattr(audit, 'identity', windows_identity)
-    monkeypatch.setattr(audit, '_native_metadata',
-                        SimpleNamespace(stream_change_time=change_time), raising=False)
+    monkeypatch.setattr(archive_audit, 'identity', windows_identity)
+    monkeypatch.setattr(archive_audit._native_metadata, 'stream_change_time', change_time)
     # Reuse the unchanged real archive mutation and all pin/stage assertions.
     test_archive_changes_before_combined_report(tmp_path, monkeypatch, which,
                                                stage, 'restore_mtime', pinned)
+
+
+def blind_write_timestamps(monkeypatch):
+    """Model coalesced native timestamps plus creation-time stat semantics."""
+    real_identity = audit.identity
+    initial = {}
+    def stable_identity(info):
+        value = real_identity(info)
+        return (*value[:-1], initial.setdefault(value[:2], value[-1]))
+    monkeypatch.setattr(audit, 'identity', stable_identity)
+    monkeypatch.setattr(archive_audit, 'identity', stable_identity)
+    monkeypatch.setattr(archive_audit._native_metadata, 'stream_change_time', lambda stream: 0)
+    # The pre-fix implementation owns a separate native metadata module.
+    if hasattr(audit, '_native_metadata'):
+        monkeypatch.setattr(audit._native_metadata, 'stream_change_time', lambda stream: 0)
+
+
+def rewrite_same_size(path):
+    before = path.stat()
+    data = path.read_bytes()
+    path.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert path.stat().st_size == before.st_size
+    assert path.stat().st_mtime_ns == before.st_mtime_ns
+
+
+@pytest.mark.parametrize('which', (0, 1))
+@pytest.mark.parametrize('stage', ('first_tree', 'second_tree'))
+@pytest.mark.parametrize('kind', ('archive', 'installed_model', 'installed_tokenizer'))
+@pytest.mark.parametrize('pinned', (False, True))
+def test_pair_content_after_tree_when_metadata_is_blind(tmp_path, monkeypatch, which, stage, kind, pinned):
+    en, uk, er, ur = pair(tmp_path)
+    archives, roots = (en, uk), (er, ur)
+    # Use a valid same-size ZIP comment change, independent of member CRC.
+    for path in archives:
+        with zipfile.ZipFile(path, 'a') as z:
+            z.comment = b'fixed-size-comment'
+    pins = [hashlib.sha256(p.read_bytes()).hexdigest() if pinned else None for p in archives]
+    path = (archives[which] if kind == 'archive' else roots[which] /
+            ('model/model.bin' if kind == 'installed_model' else 'sentencepiece.model'))
+    blind_write_timestamps(monkeypatch)
+    original = audit.verify_tree
+    def mutate(root, archive, **kwargs):
+        result = original(root, archive, **kwargs)
+        if root == (er if stage == 'first_tree' else ur):
+            rewrite_same_size(path)
+        return result
+    monkeypatch.setattr(audit, 'verify_tree', mutate)
+    with pytest.raises(ValueError, match='changed|digest'):
+        audit.run(en, uk, er, ur, *pins)
+
+
+@pytest.mark.parametrize('which', (0, 1))
+def test_unpinned_receipt_must_match_preinspection_selection(tmp_path, monkeypatch, which):
+    en, uk, er, ur = pair(tmp_path)
+    path = (en, uk)[which]
+    with zipfile.ZipFile(path, 'a') as z:
+        z.comment = b'fixed-size-comment'
+    blind_write_timestamps(monkeypatch)
+    original = audit.inspect_archive
+    def mutate(selected, direction, pin):
+        if selected == path:
+            rewrite_same_size(path)
+        return original(selected, direction, pin)
+    monkeypatch.setattr(audit, 'inspect_archive', mutate)
+    with pytest.raises(ValueError, match='Archive bytes changed since pair selection'):
+        audit.run(en, uk, er, ur)
+
+
+@pytest.mark.parametrize('pinned', (False, True))
+def test_unchanged_pair_with_blind_metadata(tmp_path, monkeypatch, pinned):
+    en, uk, er, ur = pair(tmp_path)
+    pins = [hashlib.sha256(p.read_bytes()).hexdigest() if pinned else None for p in (en, uk)]
+    blind_write_timestamps(monkeypatch)
+    report = audit.run(en, uk, er, ur, *pins)
+    assert [row['archive_sha256'] for row in report['packages']] == [
+        hashlib.sha256(path.read_bytes()).hexdigest() for path in (en, uk)]
+    assert report['inference'] == 'NOT_RUN'
