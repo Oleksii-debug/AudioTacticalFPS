@@ -4,7 +4,7 @@ From the checkout's carr-library directory:
   PYTHONPATH=src python scripts/evaluate_retrieval.py --fixture gold.json --model-dir MODEL --k 5
   PYTHONPATH=src python scripts/evaluate_retrieval.py --fixture gold.json --thematic-only --k 5
 Windows: set PYTHONPATH=src in the shell or use the installed application.
-The fixture has schema carr-retrieval-gold/1, documents [{id,text}], queries
+The fixture input is immutable bytes and has schema carr-retrieval-gold/1, documents [{id,text}], queries
 [{language,text,relevant:[document IDs]}]. Empty relevant means a negative query.
 Use short, lawful, single-line documents and gold labels fixed before model use.
 Exact query text must be unique across all languages; language tags are grouped
@@ -55,6 +55,8 @@ def valid_text(value, maximum):
 
 
 def load_gold(raw):
+    if type(raw) is not bytes:
+        raise ValueError('Fixture must be immutable bytes.')
     if not 0 < len(raw) <= 1024 * 1024:
         raise ValueError('Fixture must fit in 1 MiB.')
     data = json.loads(raw, object_pairs_hook=unique_object)
@@ -176,7 +178,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
     if minimum_similarity is not None and (thematic_only
             or type(minimum_similarity) not in (int, float)
-            or not math.isfinite(minimum_similarity) or not 0 <= minimum_similarity <= 1):
+            or not 0 <= minimum_similarity <= 1):
         raise ValueError('Diagnostic minimum similarity requires a model and a finite number from 0 to 1.')
     if minimum_prominence is not None:
         from carr_library.search.semantic_prominence import validate_prominence
