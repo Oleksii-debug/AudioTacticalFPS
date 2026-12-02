@@ -24,6 +24,7 @@ _UK = {
     '{title}: result returned.': '{title}: отримано результат.',
     '{title}: complete.': '{title}: завершено.',
     '{title}: result returned, but its display failed: {error}': '{title}: результат отримано, але не вдалося його показати: {error}',
+    'Checking catalog quality': 'Перевірка якості каталогу',
     'Searching the selected library': 'Пошук у вибраній бібліотеці',
     'Loading original source context': 'Завантаження контексту оригінального джерела',
     'Verifying quotation for copy': 'Перевірка цитати для копіювання',
