@@ -1264,6 +1264,10 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             _verify_published_payloads(destination, manifest['database'], manifest['assets'],
                 sidecars, destination / SIDECARS if managed else destination,
                 other_roots=(PENDING,) if pending is not None else (), cancelled=cancelled)
+            # Pending is deliberately excluded from the enclosing payload walk.
+            # Re-admit it after that walk and before publishing the completion marker.
+            if pending is not None:
+                verify_published_pending(destination / PENDING, pending['files'], cancelled=cancelled)
             _publish_verified_payload(stage / MANIFEST, destination / MANIFEST,
                 dict(size_bytes=len(raw), sha256=sha256(raw).hexdigest()), cancelled)
             _sync_directory(destination)
