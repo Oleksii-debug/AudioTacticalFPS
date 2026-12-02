@@ -31,6 +31,12 @@ SCRIPT_HELP = (
 )
 
 _UK = {
+    "Discovering installed local voices": "Пошук установлених локальних голосів",
+    "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
+    "Preparing local KX-47 voice processing": "Підготовка локальної обробки голосу KX-47",
+    "Verifying saved audiobook bytes and provenance": "Перевірка байтів і походження збереженої аудіокнижки",
+    "Loading saved audiobook receipts": "Завантаження квитанцій збережених аудіокнижок",
+    "Rendering locally. Completed chunks can be reused after cancellation or restart.": "Локальний рендеринг. Завершені фрагменти можна повторно використати після скасування або перезапуску.",
     'Choose one saved audio project.': 'Виберіть один збережений аудіопроєкт.',
     "Save this project before continuing?": "Зберегти цей проєкт перед продовженням?",
     "Unsaved Audio Studio changes": "Незбережені зміни аудіостудії",

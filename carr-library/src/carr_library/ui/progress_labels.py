@@ -2,6 +2,12 @@
 from math import ceil
 
 _UK = {
+    "Discovering installed local voices": "Пошук установлених локальних голосів",
+    "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
+    "Preparing local KX-47 voice processing": "Підготовка локальної обробки голосу KX-47",
+    "Verifying saved audiobook bytes and provenance": "Перевірка байтів і походження збереженої аудіокнижки",
+    "Loading saved audiobook receipts": "Завантаження квитанцій збережених аудіокнижок",
+    "Rendering locally. Completed chunks can be reused after cancellation or restart.": "Локальний рендеринг. Завершені фрагменти можна повторно використати після скасування або перезапуску.",
     "Backing up the idle audio project, recovery draft, assets, cache and completed output.": "Резервування неактивного аудіопроєкту, чернетки відновлення, ресурсів, кешу та завершених результатів.",
     "Verifying the snapshot before restoring into a new folder.": "Перевірка резервної копії перед відновленням у нову папку.",
     "Applying the scene marker edit": "Застосування змін мітки сцени",
