@@ -623,3 +623,44 @@ def test_mmh3_legacy_header_cannot_be_substituted(mutation):
     elif mutation == "changed": header = header.replace("2011-2026", "2011-2025")
     with pytest.raises(ValueError):
         audit._validate_wheel_license_declaration(component, _embedded_metadata(name, header), digest, [], files, [])
+
+
+@pytest.mark.parametrize("legacy", ["MIT", "Apache-2.0", "MIT License", "", "UNKNOWN"])
+def test_modern_license_rejects_legacy_header(legacy):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    component = {"properties": [{"name": "carr:license-source",
+                                "value": "wheel-metadata:License-Expression"}],
+                 "licenses": [{"expression": "MIT"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}]}
+    metadata = BytesParser().parsebytes(
+        ("License-Expression: MIT\nLicense: " + legacy + "\n\n").encode())
+    with pytest.raises(ValueError, match="conflicts with legacy"):
+        audit._validate_wheel_license_declaration(component, metadata, digest)
+
+
+@pytest.mark.parametrize("store,source", [
+    ("_REVIEWED_LEGACY_LICENSE_ALIASES", "wheel-metadata:License-reviewed-alias"),
+    ("_REVIEWED_UPSTREAM_LICENSES", "reviewed-upstream:LICENSE"),
+    ("_REVIEWED_EMBEDDED_LICENSES", "reviewed-embedded:LICENSE"),
+])
+@pytest.mark.parametrize("mode", ["missing", "substituted", "duplicate", "case-missing"])
+def test_reviewed_license_source_cannot_be_downgraded(monkeypatch, store, source, mode):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    monkeypatch.setitem(getattr(audit, store), ("fixture", "1.0", digest), ("MIT", "fixture"))
+    component = {"name": "fixture", "version": "1.0",
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": "MIT"}],
+                 "properties": [{"name": "carr:license-source", "value": source}]}
+    if mode in ("missing", "case-missing"):
+        component.pop("properties")
+        if mode == "case-missing":
+            component["name"] = "FIXTURE"
+    elif mode == "substituted":
+        component["properties"][0]["value"] = "wheel-metadata:License-Expression"
+    else:
+        component["properties"] *= 2
+    metadata = BytesParser().parsebytes(b"License-Expression: MIT\n\n")
+    with pytest.raises(ValueError):
+        audit._validate_wheel_license_declaration(component, metadata, digest)
