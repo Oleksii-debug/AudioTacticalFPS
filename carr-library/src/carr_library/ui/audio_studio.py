@@ -1623,7 +1623,7 @@ class AudioStudioDialog:
                 if not proposal.changed:
                     self._message('The dictionary has no additional unambiguous stress suggestions here.', focus=True)
                     return
-                self._show_text('Reviewed Ukrainian stress proposal', proposal.text)
+                self._show_text(_studio_text(self, 'Reviewed Ukrainian stress proposal'), proposal.text)
                 ensure_current()
                 if NativeDialogs().choose(self.dialog, 'Apply Ukrainian stress',
                         'Apply these accents to the current reading text?', ('Apply', 'Cancel')) != 0:
@@ -1665,11 +1665,14 @@ class AudioStudioDialog:
         dialog = wx.Dialog(self.dialog, title=title, size=(800, 600),
                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         layout = wx.BoxSizer(wx.VERTICAL)
+        # MSAA/UIA may derive the native edit name from its preceding sibling.
+        # Escape literal ampersands: this caption must not introduce Alt mnemonics.
+        layout.Add(wx.StaticText(dialog, label=title.replace('&', '&&')), 0, wx.ALL, 8)
         reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-        button = wx.Button(dialog, wx.ID_CANCEL, 'Close')
-        button.SetName('Close ' + title)
+        button = wx.Button(dialog, wx.ID_CANCEL, _studio_text(self, 'Close'))
+        button.SetName(_studio_text(self, 'Close {title}', title=title))
         layout.Add(button, 0, wx.ALL, 8)
         dialog.SetSizer(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
@@ -1681,7 +1684,8 @@ class AudioStudioDialog:
             dialog.Destroy()
 
     def show_original(self, event=None):
-        self._show_text('Immutable original text — not edited by narration preparation', self.controller.draft.source_text)
+        self._show_text(_studio_text(self, 'Immutable original text — not edited by narration preparation'),
+                        self.controller.draft.source_text)
 
     def choose_audio_output(self, event=None):
         from ..audio.models import FORMATS
@@ -1689,16 +1693,16 @@ class AudioStudioDialog:
         try:
             self._capture()
             if is_book_part(self.controller.source_reference):
-                raise ValueError('Review a new book plan to change output for this saved book part.')
+                raise ValueError(_studio_text(self, 'Review a new book plan to change output for this saved book part.'))
         except ValueError as exc:
             self._error(exc)
             return
 
         wx = self.wx
         previous = self.controller.output_settings
-        dialog = wx.Dialog(self.dialog, title='Output format and stems')
+        dialog = wx.Dialog(self.dialog, title=_studio_text(self, 'Output format and stems'))
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(wx.StaticText(dialog, label='The WAV master is always kept.'), 0, wx.ALL, 8)
+        layout.Add(wx.StaticText(dialog, label=_studio_text(self, 'The WAV master is always kept.')), 0, wx.ALL, 8)
         fields = (
             ('output_format', 'Audio output format', (None, *FORMATS),
              ('From script or project default', *(value.upper() for value in FORMATS))),
@@ -1707,8 +1711,9 @@ class AudioStudioDialog:
         )
         controls = []
         for key, label, values, labels in fields:
+            label = _studio_text(self, label)
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-            choice = wx.Choice(dialog, choices=list(labels))
+            choice = wx.Choice(dialog, choices=[_studio_text(self, item) for item in labels])
             choice.SetName(label)
             choice.SetSelection(values.index(previous.get(key)))
             layout.Add(choice, 0, wx.EXPAND | wx.ALL, 8)
@@ -1730,11 +1735,12 @@ class AudioStudioDialog:
             self.controller.configure(output_options=options)
             self.plan_text.ChangeValue('')
             self._changed()
-            self._message('Output settings changed. Preview the plan to review them or press Ctrl+S to save.', focus=True)
+            self._message(_studio_text(self, 'Output settings changed. Preview the plan to review them or press Ctrl+S to save.'), focus=True)
 
     def help(self, event=None):
         from .audio_effects import effect_reference
-        self._show_text('Audio Studio script and keyboard guide', SCRIPT_HELP + '\n\n' + effect_reference())
+        self._show_text(_studio_text(self, 'Audio Studio script and keyboard guide'),
+                        SCRIPT_HELP + '\n\n' + effect_reference())
 
     def edit_markers(self, event=None):
         try:
