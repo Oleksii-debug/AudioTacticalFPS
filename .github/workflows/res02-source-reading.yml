@@ -92,7 +92,7 @@ jobs:
           for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
                        'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
                        'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
-                       'carr_library.ui.live_reading',
+                       'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
                        'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
@@ -163,8 +163,14 @@ jobs:
             'tests/reader/test_res02_native_newlines.py',
             'tests/reader/test_live_speech.py',
             'tests/ui/test_live_reading.py',
+            'tests/ui/test_reader_command_dispatch.py',
+            'tests/ui/test_res02_discovery_handoff.py',
             'tests/ui/test_res02_completion_worker.py',
             'tests/ui/test_res02_voice_status.py',
+            'tests/reader/test_res02_reader_lifecycle.py',
+            'tests/reader/test_res02_dictionary_admission.py',
+            'tests/audio/test_res02_voice_inventory.py',
+            'tests/audio/test_engines.py',
             'tests/storage/test_live_reading_backup.py',
             'tests/e2e/test_epub_reading_desk.py',
             'tests/reader/test_historical_reader_integration.py',
