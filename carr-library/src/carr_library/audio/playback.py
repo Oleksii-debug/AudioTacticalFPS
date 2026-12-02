@@ -300,6 +300,7 @@ class PCMPlayer:
         self._thread, self._snapshot, self._closed = None, PlaybackStatus(), False
         self._cleanup_error = None
         self._range_end = 0
+        self._admission_lock = threading.Lock()
 
     def status(self) -> PlaybackStatus:
         with self._lock:
@@ -316,10 +317,16 @@ class PCMPlayer:
                 pass  # An already-closed GUI observer must not leak a native buffer.
 
     def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
-        if self._closed:
-            raise PlaybackError("The audio player is closed.")
-        if self._thread is threading.current_thread():
-            raise PlaybackError("Schedule a new play request outside the playback status callback.")
+        if self._thread is threading.current_thread() or not self._admission_lock.acquire(blocking=False):
+            raise PlaybackError("Schedule a new play request outside the playback status callback or active admission.")
+        try:
+            if self._closed:
+                raise PlaybackError("The audio player is closed.")
+            self._start_playback(path, start_seconds, end_seconds, device_id)
+        finally:
+            self._admission_lock.release()
+
+    def _start_playback(self, path, start_seconds, end_seconds, device_id):
         if device_id is not None and (type(device_id) is not int or not 0 <= device_id <= 4095):
             raise ValueError("Choose an installed numeric output device ID or the default output.")
         if self._native and sys.platform != "win32":
@@ -334,6 +341,9 @@ class PCMPlayer:
         if end < start:
             raise ValueError("The playback end must not precede the starting position.")
         self.stop()
+        # The synchronous stopped observer may have closed this controller.
+        if self._closed:
+            return
         self._range_end = end
         self._commands = queue.Queue(maxsize=32)
         self._cancel.clear()
@@ -341,6 +351,10 @@ class PCMPlayer:
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
+        # Stop/Close from the synchronous starting observer must win before
+        # a worker acquires the native device.
+        if self._closed or self.status().state != "starting":
+            return
         self._thread = threading.Thread(target=self._run, args=(selected, identity, info, start, end, device_id),
                                         name="CARR native PCM playback", daemon=True)
         self._thread.start()
