@@ -385,7 +385,7 @@ class TranslationStore:
 
     def cache_path(self, profile):
         if not isinstance(profile, ProviderProfile) or profile.provider not in TRANSLATION_PROVIDERS:
-            raise ValueError('Choose a Google Basic v2 or Advanced v3 translation profile.')
+            raise ValueError('Choose a local, Google Basic v2 or Advanced v3 translation profile.')
         return self.directory / ('languages-' + profile.id + '.json')
 
     def load(self, identity):
@@ -397,11 +397,19 @@ class TranslationStore:
         validate_translation_job(value)
         self._publish(self.path(value['id']), value, new=new)
 
-    def save_cache(self, profile, value):
+    def save_cache(self, profile, value, *, before_publish=None):
+        path = self.cache_path(profile)
         validate_language_cache(value, profile_id=profile.id)
-        self._publish(self.cache_path(profile), value)
+        schema = (LOCAL_CACHE_SCHEMA if profile.provider == LOCAL_TRANSLATION_PROVIDER else
+                  ADVANCED_CACHE_SCHEMA if profile.provider == 'google-translation-v3' else CACHE_SCHEMA)
+        if (value['schema'] != schema or value['profile_fingerprint'] != profile.fingerprint
+                or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+                or value['request_hash'] != translation_request(
+                    profile, operation='languages').fingerprint(profile)):
+            raise ValueError('Language inventory must match the exact selected profile and request.')
+        self._publish(path, value, before_publish=before_publish)
 
-    def _publish(self, path, value, *, new=False):
+    def _publish(self, path, value, *, new=False, before_publish=None):
         payload = (canonical(value) + '\n').encode('utf-8')
         relative = path.relative_to(self.root).as_posix()
         if len(payload) > state_limit(relative):
@@ -417,6 +425,10 @@ class TranslationStore:
             caches = sum(bool(_CACHE.fullmatch(item.name)) for item in new_inventory) + bool(_CACHE.fullmatch(path.name))
             if jobs > MAX_JOBS or caches > MAX_CACHES:
                 raise ValueError('Too many saved translation checkpoints.')
+            # The profile store uses the same application writer. Validate the
+            # live admission only after acquiring it, immediately before commit.
+            if before_publish is not None:
+                before_publish()
             atomic_json(path, value)
 
     def lock(self, identity):
