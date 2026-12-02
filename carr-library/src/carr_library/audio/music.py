@@ -512,12 +512,30 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
     return False
 
 
+def _fluidsynth_clock_aligned(sample_rate, tempo, backend):
+    """Use a whole-second anchor only on the qualified sample/tick grid."""
+    return (backend == 'library' and sample_rate % 64 == 0
+            and float(tempo * 8).is_integer())
+
+
+def _fluidsynth_preroll_start(score_start, sample_rate, tempo, backend):
+    # The sample-clock renderer advances in 64-frame blocks; SMF uses 480
+    # ticks per quarter note (8 ticks per second per BPM). A whole-second
+    # anchor aligns both grids for these rates/tempos. Keep the same preceding
+    # score bar and prepend at most one second of silence, then trim it off.
+    if _fluidsynth_clock_aligned(sample_rate, tempo, backend):
+        return score_start - score_start % sample_rate
+    return score_start
+
+
 def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sample_rate,
                              tempo, mood, seed, gain, ffmpeg, manifest, cancelled, direction=None):
     options = manifest.settings
     # Recreate one preceding bar so release envelopes survive ordinary joins.
     score_first = max(0, first_bar - 1)
     score_start = round(score_first * sample_rate * _bar_beats(direction) * 60 / tempo)
+    score_start = _fluidsynth_preroll_start(score_start, sample_rate, tempo,
+                                           options.get('backend', 'cli'))
     preroll = start_frame - score_start
     with tempfile.TemporaryDirectory(prefix='.fluidsynth-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
@@ -733,6 +751,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 'ffmpeg_sha256': digest_file(binary),
                 'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    if (engine == 'fluidsynth'
+            and _fluidsynth_clock_aligned(sample_rate, tempo, model.settings.get('backend', 'cli'))
+            and frames > round(sample_rate * (4 * _bar_beats(direction)) * 60 / tempo)):
+        settings['fluidsynth_preroll_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
