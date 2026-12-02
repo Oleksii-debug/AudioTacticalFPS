@@ -1,5 +1,6 @@
 """Run one local Python Piper request and honor explicit Ukrainian stress."""
 from io import StringIO
+import json
 from pathlib import Path
 import re
 import runpy
@@ -18,15 +19,20 @@ _VOWELS = frozenset('aɑɐeɛəɪiɨoɔuʊæʌɜøœ')
 _STRESS = frozenset(('ˈ', 'ˌ'))
 
 
+def _marked_word_parts(word):
+    before, _, after = word.partition(_ACUTE)
+    if not before or _ACUTE in after or before[-1].lower() not in _LETTERS:
+        raise ValueError('Put one Ukrainian stress mark immediately after its vowel.')
+    return before, after
+
+
 def apply_ukrainian_stress(text, phonemize):
     """Feed explicit stress to Piper as IPA while preserving the other phones."""
     def marked_word(match):
         word = match.group()
         if _ACUTE not in word:
             return word
-        before, _, after = word.partition(_ACUTE)
-        if not before or _ACUTE in after or before[-1].lower() not in _LETTERS:
-            raise ValueError('Put one Ukrainian stress mark immediately after its vowel.')
+        before, after = _marked_word_parts(word)
         plain = before + after
         phones = phonemize('uk', plain)
         # EspeakPhonemizer without vowel clusters returns a list of sentences,
@@ -53,6 +59,55 @@ def apply_ukrainian_stress(text, phonemize):
     return ''.join(parts)
 
 
+def _marked_ukrainian_words(text):
+    # Match the same regions as the existing IPA conversion. Existing raw
+    # phoneme blocks and accents in other languages are not rewritten.
+    return tuple(match.group() for part in _PHONEME_BLOCK.split(text)[::2]
+                 for match in _WORD.finditer(part) if _ACUTE in match.group())
+
+
+def _read_stress_config(arguments):
+    # The parent adapter always supplies its manifest-listed --config path.
+    if arguments.count('--config') != 1:
+        raise ValueError('Explicit Ukrainian stress requires one local Piper model configuration.')
+    index = arguments.index('--config') + 1
+    if index == len(arguments):
+        raise ValueError('Explicit Ukrainian stress requires a local Piper model configuration.')
+    try:
+        with Path(arguments[index]).open('rb') as stream:
+            data = stream.read(1024 * 1024 + 1)
+        if len(data) > 1024 * 1024:
+            raise ValueError('Piper model configuration exceeds the stress preparation limit.')
+        config = json.loads(data.decode('utf-8'))
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise ValueError('Cannot read the local Piper model configuration for explicit stress.') from exc
+    if not isinstance(config, dict):
+        raise ValueError('Invalid local Piper model configuration for explicit stress.')
+    return config
+
+
+def prepare_ukrainian_stress(text, config, phonemize):
+    """Use the selected model's text or eSpeak front end, never substitute IPA for text."""
+    words = _marked_ukrainian_words(text)
+    if not words:
+        return text
+    for word in words:
+        _marked_word_parts(word)
+    kind = config.get('phoneme_type', 'espeak')
+    if kind == 'text':
+        # Text models consume Unicode codepoints; converting to Latin IPA
+        # discards Ukrainian letters and the combining acute token.
+        phone_ids = config.get('phoneme_id_map')
+        acute_ids = phone_ids.get(_ACUTE) if isinstance(phone_ids, dict) else None
+        if (not isinstance(acute_ids, list) or not acute_ids
+                or any(type(value) is not int or value < 0 for value in acute_ids)):
+            raise ValueError('The selected Piper text model has no valid Ukrainian stress token.')
+        return text
+    if kind == 'espeak':
+        return apply_ukrainian_stress(text, phonemize)
+    raise ValueError('The selected Piper phoneme type does not support explicit Ukrainian stress.')
+
+
 def _offline_audit(event, args):
     if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
                  'socket.gethostbyname', 'socket.gethostbyname_ex', 'socket.gethostbyaddr',
@@ -72,9 +127,20 @@ def main():
     language = sys.argv.pop(1)
     if language.lower().replace('_', '-').split('-')[0] == 'uk':
         text = sys.stdin.read()
-        if _ACUTE in text:
-            from piper.phonemize_espeak import EspeakPhonemizer
-            text = apply_ukrainian_stress(text, EspeakPhonemizer().phonemize)
+        if _marked_ukrainian_words(text):
+            config = _read_stress_config(sys.argv[1:])
+
+            phonemizer = None
+
+            def phonemize(locale, word):
+                nonlocal phonemizer
+                # Text models must not even initialize eSpeak.
+                from piper.phonemize_espeak import EspeakPhonemizer
+                if phonemizer is None:
+                    phonemizer = EspeakPhonemizer()
+                return phonemizer.phonemize(locale, word)
+
+            text = prepare_ukrainian_stress(text, config, phonemize)
         sys.stdin = StringIO(text)
     runpy.run_module('piper', run_name='__main__')
 

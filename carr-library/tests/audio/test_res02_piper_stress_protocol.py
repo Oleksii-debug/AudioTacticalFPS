@@ -98,21 +98,41 @@ def test_non_ukrainian_accent_and_existing_raw_ipa_are_not_rewritten():
     assert apply_ukrainian_stress(text, unexpected) == text
 
 
-@pytest.mark.parametrize('language,source,expected', [
-    ('uk-UA', 'За́мок 42', '[[zˈamok]] 42'),
-    ('UK_ua', 'замо́к', '[[zamˈok]]'),
-    ('en-US', 'За́мок José 42', 'За́мок José 42'),
-    ('uk', 'замок 42', 'замок 42'),
+# Controlled subprocess cases exercise the actual worker entry point and the
+# manifest-supplied config argument, without installing Piper or model weights.
+@pytest.mark.parametrize('language,source,config,expected', [
+    ('uk-UA', 'За́мок 42', '{}', '[[zˈamok]] 42'),
+    ('UK_ua', 'замо́к', '{"phoneme_type":"espeak"}', '[[zamˈok]]'),
+    ('uk', 'за́мок, замо́к', '{"phoneme_type":"espeak"}', '[[zˈamok]], [[zamˈok]]'),
+    ('en-US', 'За́мок José 42', None, 'За́мок José 42'),
+    ('uk', 'замок 42', None, 'замок 42'),
+    ('uk', 'José café [[á]]', None, 'José café [[á]]'),
+    ('uk', 'за́мок', '{"phoneme_type":"text","phoneme_id_map":{"́":[45]}}', 'за́мок'),
+    ('uk-UA', 'За́мок, замо́к. José 42', '{"phoneme_type":"text","phoneme_id_map":{"́":[45]}}',
+     'За́мок, замо́к. José 42'),
+    ('uk', 'за́мок', '{"phoneme_type":"text"}', None),
+    ('uk', 'за́мок', '{"phoneme_type":"text","phoneme_id_map":{"́":[]}}', None),
+    ('uk', 'за́мок', '{"phoneme_type":"text","phoneme_id_map":{"́":[true]}}', None),
+    ('uk', 'за́мок', '{"phoneme_type":"text","phoneme_id_map":{"́":[-1]}}', None),
+    ('uk', 'за́мок', '{"phoneme_type":"text","phoneme_id_map":{"́":"45"}}', None),
+    ('uk', 'з́амок', '{"phoneme_type":"text","phoneme_id_map":{"́":[45]}}', None),
+    ('uk', 'за́мо́к', '{"phoneme_type":"text","phoneme_id_map":{"́":[45]}}', None),
+    ('uk', 'за́мок', '{"phoneme_type":"pinyin"}', None),
+    ('uk', 'за́мок', '{"phoneme_type":null}', None),
+    ('uk', 'за́мок', '[]', None),
+    ('uk', 'за́мок', '{', None),
+    ('uk', 'за́мок', None, None),
 ])
-def test_worker_language_and_telemetry_contract_in_isolated_process(language, source, expected):
-    # The real worker main is invoked; ONNX/Piper are controlled adapters.
+def test_worker_language_and_telemetry_contract_in_isolated_process(language, source, config, expected, tmp_path):
     import json
     root = Path(__file__).resolve().parents[2] / 'src'
+    if config is not None:
+        (tmp_path / 'fixture.json').write_text(config, encoding='utf-8')
     script = '''import io, json, sys, types
 sys.path.insert(0, sys.argv[1])
 from carr_library.audio import piper_module_worker as worker
 language, source = sys.argv[2:]
-sys.argv = ['worker', language, '--model', 'fixture.onnx']
+sys.argv = ['worker', language, '--model', 'fixture.onnx', '--config', 'fixture.json']
 sys.stdin = io.StringIO(source)
 seen = []
 onnx = types.ModuleType('onnxruntime')
@@ -123,25 +143,35 @@ piper.__path__ = []
 sys.modules['piper'] = piper
 espeak = types.ModuleType('piper.phonemize_espeak')
 class Fake:
+    def __init__(self):
+        seen.append('espeak-initialized')
     def phonemize(self, language, word):
         seen.append([language, word])
         return [list('zamˈok')]
 espeak.EspeakPhonemizer = Fake
 sys.modules['piper.phonemize_espeak'] = espeak
 def execute(name, run_name):
-    # Windows redirected stdout may use a legacy code page; the diagnostic
-    # JSON envelope must round-trip Unicode independently of that encoding.
+    # Diagnostic JSON remains ASCII-safe on Windows redirected stdout.
     sys.stdout.reconfigure(encoding='ascii', errors='strict')
     print(json.dumps([name, run_name, sys.argv[1:], sys.stdin.read(), seen], ensure_ascii=True))
 worker.runpy.run_module = execute
 worker.main()
 '''
     result = subprocess.run([sys.executable, '-I', '-c', script, str(root), language, source],
-                            capture_output=True, encoding='utf-8', timeout=15, check=True)
+                            cwd=tmp_path, capture_output=True, encoding='utf-8', timeout=15)
+    if expected is None:
+        assert result.returncode != 0
+        assert not result.stdout
+        assert 'ValueError:' in result.stderr
+        return
+    assert result.returncode == 0, result.stderr
     name, run_name, args, rendered, seen = json.loads(result.stdout)
-    assert (name, run_name, args, rendered) == ('piper', '__main__', ['--model', 'fixture.onnx'], expected)
+    assert (name, run_name, args, rendered) == (
+        'piper', '__main__', ['--model', 'fixture.onnx', '--config', 'fixture.json'], expected)
     assert seen[0] == 'telemetry-disabled'
-    if language.lower().replace('_', '-').split('-')[0] == 'uk' and '́' in source:
-        assert len(seen) == 2 and seen[1][0] == 'uk'
+    if '[[' in expected and expected != source:
+        assert seen.count('espeak-initialized') == 1
+        assert all(item[0] == 'uk' for item in seen[2:])
+        assert len(seen[2:]) == expected.count('[[')
     else:
         assert seen == ['telemetry-disabled']

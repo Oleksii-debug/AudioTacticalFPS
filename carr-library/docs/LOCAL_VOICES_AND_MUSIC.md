@@ -50,10 +50,20 @@ The Python Piper runtime and individual model assets have independent license
 and distribution requirements. [Python Piper](https://github.com/OHF-Voice/piper1-gpl)
 
 For Ukrainian with the Python Piper interface, put a combining acute accent
-directly after the intended vowel in the performance copy. The worker moves
-the stress marker in the installed eSpeak phoneme sequence before synthesis.
-The project retains the spelling and the marked vowel. If the worker cannot
-map the chosen vowel unambiguously, it reports that word preparation failed.
+directly after the intended vowel in the performance copy. For an eSpeak
+model (including older configurations with no phoneme_type), the worker moves
+the stress marker in the eSpeak phoneme sequence before synthesis. A text
+model with a declared combining acute token receives the original marked
+Ukrainian spelling instead of IPA. A missing stress token, unsupported front
+end or ambiguous marked vowel fails preparation rather than silently dropping
+the mark. These are input contracts, not acoustic stress qualification.
+The project retains the source spelling separately from the performance copy.
+
+Example upstream configurations: [Ukrainian TTS medium (text, acute token
+45)](https://huggingface.co/rhasspy/piper-voices/blob/0f820d155f56c1eff931a0089e248431b2194181/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json)
+and [Lada x-low (legacy eSpeak)](https://huggingface.co/rhasspy/piper-voices/blob/3475057b92be4689f5c41951c4eb91570a5f8268/uk/uk_UA/lada/x_low/uk_UA-lada-x_low.onnx.json).
+Neither configuration review nor a synthetic subprocess test establishes
+real ONNX inference, listening quality, or redistribution clearance.
 
 ## dordiai-voices
 
