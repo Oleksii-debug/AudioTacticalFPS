@@ -396,6 +396,26 @@ def _wav_arguments(output, rate):
 
 
 SHORT_VOICE_RESAMPLE_REVISION = 1
+# These filters retain the input timeline/rate, including their EOF flush.
+# This is an explicit allowlist, not a blanket rule for unknown effects.
+_SHORT_FIXED_EFFECTS = frozenset((
+    'highpass', 'lowpass', 'equalizer', 'gate', 'compressor', 'lowshelf',
+    'highshelf', 'notch', 'limiter', 'deesser', 'width', 'declick', 'declip',
+))
+SHORT_VOICE_RESAMPLE_EFFECT_REVISION = 1
+
+
+def _fixed_voice_resample_chain(effects):
+    return all(not e.enabled or e.kind in ('gain', 'denoise')
+               or e.kind in _SHORT_FIXED_EFFECTS or neutral_timing_effect(e)
+               for e in effects)
+
+
+def extended_short_voice_resample_chain(effects):
+    """Whether an otherwise fixed chain has a newly admitted active effect."""
+    effects = tuple(effects)
+    return (_fixed_voice_resample_chain(effects)
+            and any(e.enabled and e.kind in _SHORT_FIXED_EFFECTS for e in effects))
 
 
 def _resample_minimum(source_rate, sample_rate):
@@ -417,8 +437,7 @@ def short_voice_resample_frames(source_rate, frames, sample_rate, effects=()):
     # source-derived output geometry. Tempo, pitch, echo, loudnorm etc. keep
     # their existing measured native output duration.
     if (source_rate == sample_rate or frames >= _resample_minimum(source_rate, sample_rate)
-            or any(e.enabled and e.kind not in ('gain', 'denoise')
-                   and not neutral_timing_effect(e) for e in effects)):
+            or not _fixed_voice_resample_chain(effects)):
         return None
     return max(1, round(frames * sample_rate / source_rate))
 
