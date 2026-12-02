@@ -1,6 +1,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import random
 from shutil import copytree
 import sys
 import wave
@@ -250,3 +251,29 @@ def test_omnivoice_reference_measurement_receives_admission_cancellation(enrolle
     with pytest.raises(InterruptedError, match='Cancelled reference measurement'):
         EngineProfileStore(restored).register(tmp_path / 'profile' / 'manifest.json', cancelled=callback)
     assert not EngineProfileStore(restored).snapshot().profiles
+
+
+def test_omnivoice_preserves_non_silent_synthetic_noise_without_claiming_speech_quality(enrolled, tmp_path):
+    _, _, toolkit = enrolled
+    source = tmp_path / 'noise.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(random.Random(41).randbytes(3 * 24000 * 2))
+    manifest = omni.prepare_profile(source, 'Synthetic test transcript.', toolkit, tmp_path / 'noise-profile',
+        name='Noise fixture', languages=('ja',), device='CPU', authorized=True)
+    assert (manifest.parent / 'sample.wav').read_bytes() == source.read_bytes()
+
+
+@pytest.mark.parametrize('languages, authorized, error', [
+    (('ja', 'en'), True, ValueError),
+    (('ja', 'JA'), True, ValueError),
+    (('ja',), False, PermissionError),
+])
+def test_omnivoice_refuses_unapproved_or_undeclared_enrollment(enrolled, tmp_path, languages, authorized, error):
+    _, _, toolkit = enrolled
+    destination = tmp_path / 'unapproved-profile'
+    with pytest.raises(error):
+        omni.prepare_profile(tmp_path / 'reference.wav', 'Synthetic reference.', toolkit, destination,
+            name='Unapproved profile', languages=languages, device='CPU', authorized=authorized)
+    assert not destination.exists()
+    assert not list(tmp_path.glob('.omnivoice-profile-*'))
