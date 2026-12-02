@@ -83,3 +83,26 @@ network observations, loaded-model evidence and runtime versions. Do not
 substitute synthetic HTTP responses for inference. Review LibreTranslate's
 AGPL obligations independently from fork, wheel, SBD and model licenses.
 No final application build or installation is required for these checks.
+
+
+## Installed pair content boundary (2026-12-02 candidate)
+
+The installed-tree auditor reuses the archive-pair selection helper from the
+standalone archive auditor. It binds each measured archive receipt to the
+initial selected SHA-256/size, re-reads both archive byte streams, and rechecks
+each installed regular file against the original member hash before returning
+the combined report. This is intentionally more expensive than a metadata-only
+rescan and is a sequential read-only check, not an atomic filesystem snapshot.
+Stop the translator and all model writers during qualification. It still
+does not attest engine-loaded bytes or approve distribution.
+
+Source regression command (synthetic files, no model setup):
+```bash
+cd carr-library
+python -m pytest -q tests/assistant/test_res09_argos_installed_evidence.py
+```
+The new negative controls simulate coalesced native timestamps, creation-time
+stat semantics, and same-length writes with restored modification time. They
+include both directions, pinned/unpinned archives and installed weights/tokenizer
+files. Actual native Windows results, model identity, inference and linguistic
+qualification must be recorded separately; this note supplies no verdict.
