@@ -39,7 +39,7 @@ def _sync_selection_fixture(target):
 
 
 class CIEntrypointTests(unittest.TestCase):
-    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py'):
+    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py', conftest=None):
         with tempfile.TemporaryDirectory(prefix='Research Ž ') as temp:
             root = Path(temp) / 'Дослідження'
             (root / 'scripts').mkdir(parents=True)
@@ -54,6 +54,8 @@ class CIEntrypointTests(unittest.TestCase):
             fixture = root / fixture_path
             fixture.parent.mkdir(parents=True, exist_ok=True)
             fixture.write_text(source, encoding='utf-8')
+            if conftest is not None:
+                (root / 'conftest.py').write_text(conftest, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
@@ -129,6 +131,25 @@ def test_offline():
         result = self.run_fixture(
             "import pytest\n@pytest.mark.xfail(False, reason='inactive')\ndef test_ok(): assert True\n",
             'test_sample.py')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_unexpected_deselection_not_green(self):
+        hook = """def pytest_collection_modifyitems(config, items):
+    hidden = [item for item in items if item.name == 'test_hidden']
+    items[:] = [item for item in items if item not in hidden]
+    config.hook.pytest_deselected(items=hidden)
+"""
+        result = self.run_fixture(
+            'def test_ok(): pass\ndef test_hidden(): assert False\n',
+            'test_sample.py', conftest=hook)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('unexpected deselection', result.stdout)
+
+    def test_empty_deselection_notification_allows_pass(self):
+        result = self.run_fixture(
+            'def test_ok(): pass\n', 'test_sample.py',
+            conftest='def pytest_collection_modifyitems(config, items):\n'
+                     '    config.hook.pytest_deselected(items=[])\n')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_parallel_workers_are_real_independent_processes(self):
