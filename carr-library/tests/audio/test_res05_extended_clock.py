@@ -54,13 +54,13 @@ def test_wrapper_plan(tmp_path, monkeypatch, rate, tempo, period, first_bar, bac
         assert actual % 64 == 0
         assert actual * 1000 % rate == 0
         assert 0 <= original - actual < 32 * rate
-        phase = Fraction(str(tempo)) * 8 * actual / rate
+        phase = Fraction(480_000_000, round(60_000_000 / tempo)) * actual / rate
         error = abs(phase - round(phase))
         step = 64
         # Independent oracle: every integer millisecond / block aligned origin.
         for other in range(original - original % step, max(-1, original - 32 * rate), -step):
             if other * 1000 % rate == 0:
-                tick = Fraction(str(tempo)) * 8 * other / rate
+                tick = Fraction(480_000_000, round(60_000_000 / tempo)) * other / rate
                 other_error = abs(tick - round(tick))
                 assert (error, -actual) <= (other_error, -other)
     else:
@@ -73,7 +73,7 @@ def test_wrapper_plan(tmp_path, monkeypatch, rate, tempo, period, first_bar, bac
 @pytest.mark.parametrize('rate,tempo,backend,revision', [
     (24000,123.5,'library',1), (44100,123.5,'library',2),
     (22050,90,'library',2), (24000,123.51,'library',2),
-    (44100,123.51,'library',3), (24000,123.456789,'library',3),
+    (44100,123.51,'library',4), (24000,123.456789,'library',4),
     (44100,123.5,'cli',None),
 ])
 def test_revision_at_chunk_boundary(rate, tempo, backend, revision):

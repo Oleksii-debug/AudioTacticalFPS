@@ -1,12 +1,14 @@
 name: RES-05 exact source qualification
 on:
   push:
-    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7']
+    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3']
   pull_request:
     branches: ['resonance/cloud-handoff']
     paths:
       - '.github/workflows/res05-exact-source.yml'
       - 'carr-library/src/carr_library/audio/**'
+      - 'carr-library/src/carr_library/ui/audio_generation.py'
+      - 'carr-library/src/carr_library/ui/studio_labels.py'
       - 'carr-library/tests/audio/**'
   workflow_dispatch:
 
@@ -22,7 +24,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-fluid-midi-874b653')
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-midi-wire-phase-48b5bd3')
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 30
@@ -108,7 +110,7 @@ jobs:
           retention-days: 7
 
   linux-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-fluid-midi-874b653')
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-midi-wire-phase-48b5bd3')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -197,7 +199,7 @@ jobs:
 
 
   linux-native-fluidsynth:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-fluid-midi-874b653')
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-midi-wire-phase-48b5bd3')
     name: Linux / real offline FluidSynth CLI and library
     runs-on: ubuntu-24.04
     timeout-minutes: 20
