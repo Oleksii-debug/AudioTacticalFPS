@@ -306,6 +306,15 @@ def _extended_effect(effect, sample_rate):
     raise ValueError('Unsupported audio effect.')
 
 
+def neutral_timing_effect(effect):
+    """An enabled identity tempo/pitch must not enter FFmpeg's atempo DSP."""
+    if not isinstance(effect, Effect) or not effect.enabled:
+        return False
+    parameters = dict(effect.parameters)
+    return ((effect.kind == 'tempo' and parameters.get('factor', 1) == 1)
+            or (effect.kind == 'pitch' and parameters.get('semitones', 0) == 0))
+
+
 def effect_filters(effects, *, sample_rate=48000):
     if type(sample_rate) is not int or not 8000 <= sample_rate <= 192000:
         raise ValueError('Unsupported effect input sample rate.')
@@ -313,7 +322,7 @@ def effect_filters(effects, *, sample_rate=48000):
     for effect in effects:
         if not isinstance(effect, Effect):
             raise ValueError('Expected a typed audio effect.')
-        if not effect.enabled:
+        if not effect.enabled or neutral_timing_effect(effect):
             continue
         p = dict(effect.parameters)
         if effect.kind in ('highpass', 'lowpass'):
@@ -387,6 +396,26 @@ def _wav_arguments(output, rate):
 
 
 SHORT_VOICE_RESAMPLE_REVISION = 1
+# These filters retain the input timeline/rate, including their EOF flush.
+# This is an explicit allowlist, not a blanket rule for unknown effects.
+_SHORT_FIXED_EFFECTS = frozenset((
+    'highpass', 'lowpass', 'equalizer', 'gate', 'compressor', 'lowshelf',
+    'highshelf', 'notch', 'limiter', 'deesser', 'width', 'declick', 'declip',
+))
+SHORT_VOICE_RESAMPLE_EFFECT_REVISION = 1
+
+
+def _fixed_voice_resample_chain(effects):
+    return all(not e.enabled or e.kind in ('gain', 'denoise')
+               or e.kind in _SHORT_FIXED_EFFECTS or neutral_timing_effect(e)
+               for e in effects)
+
+
+def extended_short_voice_resample_chain(effects):
+    """Whether an otherwise fixed chain has a newly admitted active effect."""
+    effects = tuple(effects)
+    return (_fixed_voice_resample_chain(effects)
+            and any(e.enabled and e.kind in _SHORT_FIXED_EFFECTS for e in effects))
 
 
 def _resample_minimum(source_rate, sample_rate):
@@ -408,7 +437,7 @@ def short_voice_resample_frames(source_rate, frames, sample_rate, effects=()):
     # source-derived output geometry. Tempo, pitch, echo, loudnorm etc. keep
     # their existing measured native output duration.
     if (source_rate == sample_rate or frames >= _resample_minimum(source_rate, sample_rate)
-            or any(e.enabled and e.kind not in ('gain', 'denoise') for e in effects)):
+            or not _fixed_voice_resample_chain(effects)):
         return None
     return max(1, round(frames * sample_rate / source_rate))
 

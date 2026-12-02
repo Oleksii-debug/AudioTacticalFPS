@@ -871,6 +871,20 @@ def _render_role_usage(plan, *, cancelled):
     return used_roles, synthesized_roles
 
 
+def _extended_voice_resample_run(plan, roles, *, cancelled):
+    # Source geometry is only known after synthesis. Revisit completed runs
+    # only if an actual line can use the newly admitted fixed-effect route.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if (isinstance(event, Line)
+                    and (event.delivery is None or event.delivery.settings()[:2] == (1, 0))
+                    and audio.extended_short_voice_resample_chain(roles[event.role].effects)):
+                return True
+    return False
+
+
 def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
     assets, asset_identities = {}, {}
     music_models, music_identities = {}, {}
@@ -960,6 +974,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    # Old renders may have lost samples through nominally neutral atempo.
+    # Only plans actually using such role effects need a new completion key.
+    if any(audio.neutral_timing_effect(effect)
+           for name in used_roles for effect in roles[name].effects):
+        run_settings['neutral_timing_revision'] = 1
     run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
     run_settings.update(audio.denoise_cache_identity(effect for role in plan.roles for effect in role.effects))
     # The source rate/length of synthesized speech is unknown until it exists.
@@ -967,6 +986,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     # synthesis and unaffected processed-chunk keys.
     if any(isinstance(event, (Line, Sound)) for scene in plan.scenes for event in scene.events):
         run_settings['short_voice_resample_revision'] = audio.SHORT_VOICE_RESAMPLE_REVISION
+    if _extended_voice_resample_run(plan, roles, cancelled=cancelled):
+        run_settings['short_voice_resample_effect_revision'] = audio.SHORT_VOICE_RESAMPLE_EFFECT_REVISION
     # A changed segment boundary changes the produced speech, even when the
     # engine's own identity is unchanged. Keep old keys for default geometry.
     effective_limits = {
@@ -1132,7 +1153,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if isinstance(event, Line):
                         role = roles[event.role]
                         spoken_language = event.language or role.language
-                        effects, gain = role.effects, 1.0
+                        # Reuse the canonical dry processing recipe, not an
+                        # old processed chunk containing nominally neutral DSP.
+                        effects = tuple(effect for effect in role.effects
+                                        if not audio.neutral_timing_effect(effect))
+                        gain = 1.0
                         if event.delivery is not None:
                             tempo, pitch, gain, pause_after = event.delivery.settings()
                             if tempo != 1:
