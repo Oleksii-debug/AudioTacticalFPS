@@ -114,15 +114,18 @@ class MediaOverlayDialog:
         self.device.SetSelection(0)
         panel.SetSizer(grid)
         layout.Add(panel, 1, wx.EXPAND | wx.ALL, 5)
-        layout.Add(wx.StaticText(self.dialog, label=self._tr('Text of the measured audio interval')), 0, wx.ALL, 4)
+        layout.Add(wx.StaticText(self.dialog, label=self._tr('Read-only measured publication text')), 0, wx.ALL, 4)
         self.text = wx.TextCtrl(self.dialog, value='', style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.text.SetName(self._tr('Read-only measured publication text'))
         self.text.SetMinSize((-1, 140))
         layout.Add(self.text, 2, wx.EXPAND | wx.ALL, 4)
+        layout.Add(wx.StaticText(self.dialog, label=self._tr(
+            'Recorded source mapping; quotation approval is separate')), 0, wx.ALL, 4)
         self.mapping = wx.TextCtrl(self.dialog, value='', style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.mapping.SetName(self._tr('Recorded source mapping; quotation approval is separate'))
         self.mapping.SetMinSize((-1, 70))
         layout.Add(self.mapping, 0, wx.EXPAND | wx.ALL, 4)
+        layout.Add(wx.StaticText(self.dialog, label=self._tr('Publication reading status')), 0, wx.ALL, 4)
         self.status = wx.TextCtrl(self.dialog, value=self._tr(
             'Choose an EPUB or DAISY ZIP made by Resonance with measured audio intervals. '
             'Preparing and navigating do not start playback. '

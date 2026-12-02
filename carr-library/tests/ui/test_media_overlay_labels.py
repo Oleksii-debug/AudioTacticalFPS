@@ -204,3 +204,30 @@ def test_accessible_name_keeps_literal_ampersand():
     assert publication_accessible_name('Rock && Roll (&R)') == 'Rock & Roll'
     assert publication_accessible_name('P&ause') == 'Pause'
     assert publication_accessible_name('Книга (2026)') == 'Книга (2026)'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_publication_label_creation_order(language):
+    """Model native sibling order; no UIA/MSAA claim from fake controls."""
+    value = make_window(language)
+    created = []
+    def factory(kind):
+        def make(parent, *args, **kwargs):
+            control = Control(parent, *args, **kwargs)
+            created.append((kind, parent, control))
+            return control
+        return make
+    value.wx.StaticText = factory('label')
+    value.wx.TextCtrl = factory('edit')
+    value.wx.Choice = factory('choice')
+    value._build()
+    for control in (value.path, value.max_mib, value.minutes, value.chapter,
+                    value.interval, value.seek_seconds, value.playback_speed,
+                    value.playback_pitch, value.playback_volume, value.playback_pan,
+                    value.device, value.text, value.mapping, value.status):
+        index = next(i for i, (_, _, item) in enumerate(created) if item is control)
+        assert index > 0
+        _, parent, _ = created[index]
+        kind, previous_parent, preceding = created[index - 1]
+        assert kind == 'label' and previous_parent is parent
+        assert publication_accessible_name(preceding.label) == control.name

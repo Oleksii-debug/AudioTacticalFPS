@@ -95,6 +95,9 @@ class MetadataDialog(wx.Dialog):
                 control.SetMinSize((-1, 110))
             self.fields[key] = control
             layout.Add(control, 1 if multiline else 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        # Windows derives the native edit name from its preceding sibling label.
+        layout.Add(wx.StaticText(self, label=self.tr('Metadata save status')), 0,
+                   wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.status.SetName(self.tr('Metadata save status'))
         self.status.SetMinSize((-1, 64))
