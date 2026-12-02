@@ -318,3 +318,24 @@ def test_progress_keeps_canonical_title_and_localizes_at_presentation(module, mo
     frame.working = True
     module.open_catalog_quality(frame)
     assert 'Дочекайтеся' in frame.reports[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('key', ['summary', 'collection', 'filter', 'results', 'details', 'status'])
+def test_catalog_quality_native_label_precedes_its_control(module, snapshot, monkeypatch, language, key):
+    """Native standard controls obtain names from preceding static sibling labels."""
+    created = []
+    original = Control.__init__
+
+    def record(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        created.append((self, args, kwargs))
+
+    monkeypatch.setattr(Control, '__init__', record)
+    dialog = module.CatalogQualityDialog(SimpleNamespace(ui_language=language), snapshot, can_edit=True)
+    children = [(control, kwargs) for control, args, kwargs in created
+                if args and args[0] is dialog]
+    target = getattr(dialog, key)
+    index = next(i for i, (control, _) in enumerate(children) if control is target)
+    assert index > 0
+    assert children[index - 1][1].get('label') == target.name

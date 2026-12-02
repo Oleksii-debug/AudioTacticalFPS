@@ -27,7 +27,7 @@ from .models import MUSIC_KEYS, MusicDirection
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
 
 
-COMPOSER_VERSION = 'procedural-score-1'
+COMPOSER_VERSION = 'procedural-score-2'
 MOODS = ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark')
 SOUND_CUES = ('door', 'click', 'chime', 'noise')
 MUSICGEN_SOURCE = '896ec7c47f5e5d1e5aa1e4b260c4405328bf009d'
@@ -53,6 +53,11 @@ def _direction_options(direction):
 
 def _bar_beats(direction):
     return 4 if direction is None else direction.quarter_beats
+
+
+def _bar_frame_span(sample_rate, tempo, direction):
+    """Use one unrounded sample grid for notes, MIDI and four-bar windows."""
+    return sample_rate * _bar_beats(direction) * 60 / tempo
 
 
 def _prompt(mood, tempo, direction):
@@ -100,14 +105,13 @@ def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, tot
     if direction is not None:
         progression = {'ambient': (0, 3, 0, 4), 'cinematic': progression,
                        'classical': (0, 3, 4, 0), 'electronic': (0, 5, 3, 4)}[direction.genre]
-    beats = _bar_beats(direction)
-    beat = sample_rate * 60 / tempo
+    bar_frames = _bar_frame_span(sample_rate, tempo, direction)
     notes = []
     for bar in range(first_bar, first_bar + bar_count):
-        start = round(bar * beats * beat)
+        start = round(bar * bar_frames)
         if start >= total_frames:
             break
-        end = min(total_frames, round((bar + 1) * beats * beat))
+        end = min(total_frames, round((bar + 1) * bar_frames))
         random_source = random.Random(hashlib.sha256(f'{seed}/{bar}/{mood}'.encode('ascii')).digest())
         degree = progression[bar % len(progression)]
         for step in (0, 2, 4):
@@ -119,8 +123,8 @@ def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, tot
         melody_steps = (4 if mood in ('calm', 'sad') else 8) if direction is None else {
             'ambient': 2, 'cinematic': 4, 'classical': 6, 'electronic': 8}[direction.genre]
         for position in range(melody_steps):
-            begin = round((bar * beats + position * beats / melody_steps) * beat)
-            stop = min(total_frames, round((bar * beats + (position + .85) * beats / melody_steps) * beat))
+            begin = round((bar + position / melody_steps) * bar_frames)
+            stop = min(total_frames, round((bar + (position + .85) / melody_steps) * bar_frames))
             if begin >= total_frames or stop <= begin:
                 break
             selection = (degree + random_source.choice((0, 2, 4, 6))) % 7
@@ -149,7 +153,7 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
     micros = round(60_000_000 / tempo)
     end_frame = start_frame + frames
     direction_options = _direction_options(direction)
-    bar_count = math.ceil(end_frame / (sample_rate * _bar_beats(direction) * 60 / tempo))
+    bar_count = math.ceil(end_frame / _bar_frame_span(sample_rate, tempo, direction))
     last_tick = 0
     if cancelled():
         raise InterruptedError('Music generation cancelled.')
@@ -177,6 +181,9 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                 raise InterruptedError('Music generation cancelled.')
             events = []
             for note in notes:
+                # MIDI treats velocity-zero Note On as Note Off; omit the silent pair.
+                if note.velocity == 0:
+                    continue
                 begin = max(0, round((note.start - start_frame) / sample_rate * tempo / 60 * ticks))
                 end = max(begin + 1, round((note.end - start_frame) / sample_rate * tempo / 60 * ticks))
                 events.extend(((begin, 1, bytes((0x90 + note.channel, note.pitch, note.velocity))),
@@ -556,7 +563,13 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
                 if stat.S_ISDIR(info.st_mode):
                     directories.append(path)
                 elif stat.S_ISREG(info.st_mode):
-                    total += regular_file(path).st_size
+                    current = regular_file(path)
+                    # A generated file must be owned by this private staging
+                    # directory, not an alias of a model or another user file.
+                    if (info.st_nlink != 1 or current.st_nlink != 1
+                            or not os.path.samestat(info, current)):
+                        raise ValueError('The music worker generated a linked or replaced file.')
+                    total += current.st_size
                 else:
                     raise ValueError('The music worker generated a nonregular filesystem entry.')
                 if total > maximum:
@@ -564,12 +577,60 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
     return bool(cancelled())
 
 
+def _fluidsynth_clock_period(sample_rate, tempo, backend):
+    """Return a bounded whole-second alignment period, or None."""
+    from fractions import Fraction
+    if backend != 'library':
+        return None
+    tick_rate = Fraction(str(tempo)) * 8
+    period = math.lcm(64 // math.gcd(sample_rate, 64), tick_rate.denominator)
+    return period if period <= 32 else None
+
+
+def _fluidsynth_clock_aligned(sample_rate, tempo, backend):
+    return _fluidsynth_clock_period(sample_rate, tempo, backend) is not None
+
+
+def _fluidsynth_preroll_start(score_start, sample_rate, tempo, backend):
+    from fractions import Fraction
+    period = _fluidsynth_clock_period(sample_rate, tempo, backend)
+    if period is not None:
+        return score_start - score_start % (sample_rate * period)
+    if backend != 'library':
+        return score_start
+    # Preserve both the 64-frame synth block and the integer millisecond
+    # player clock. Within the bounded prefix choose the origin closest to a
+    # nominal MIDI tick, preferring less preroll on ties. This is a phase
+    # approximation, not a guarantee of identical synthesizer state.
+    step = math.lcm(64, sample_rate // math.gcd(sample_rate, 1000))
+    end = score_start // step
+    start = max(0, (score_start - 32 * sample_rate) // step + 1)
+    ratio = Fraction(str(tempo)) * 8 * step / sample_rate
+    n,d=ratio.numerator,ratio.denominator
+    def phase(i):
+        t = i*n % d
+        return min(t,d-t), -i
+    return min(range(start, end+1), key=phase) * step
+
+
+def _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction, backend):
+    period = _fluidsynth_clock_period(sample_rate, tempo, backend)
+    if backend != 'library' or frames <= round(4 * _bar_frame_span(sample_rate, tempo, direction)):
+        return None
+    # Preserve the earlier one-second checkpoint contract; extended periods
+    # change only previously unaligned multi-chunk library compositions.
+    # Revision 3 covers the bounded approximate-phase fallback.
+    return 3 if period is None else (1 if period == 1 else 2)
+
+
 def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sample_rate,
                              tempo, mood, seed, gain, ffmpeg, manifest, cancelled, direction=None):
     options = manifest.settings
     # Recreate one preceding bar so release envelopes survive ordinary joins.
     score_first = max(0, first_bar - 1)
-    score_start = round(score_first * sample_rate * _bar_beats(direction) * 60 / tempo)
+    score_start = round(score_first * _bar_frame_span(sample_rate, tempo, direction))
+    score_start = _fluidsynth_preroll_start(score_start, sample_rate, tempo,
+                                           options.get('backend', 'cli'))
     preroll = start_frame - score_start
     with tempfile.TemporaryDirectory(prefix='.fluidsynth-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
@@ -845,11 +906,18 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
     check_binary()
     build = _run([binary, '-version'], timeout=15, cancelled=cancelled, env=offline_environment())
     check_binary()
-    settings = {'version': COMPOSER_VERSION, 'engine': engine, 'frames': frames, 'sample_rate': sample_rate,
+    settings = {'version': (COMPOSER_VERSION if engine in ('procedural', 'fluidsynth')
+                            else 'procedural-score-1'),
+                'engine': engine, 'frames': frames, 'sample_rate': sample_rate,
                 'mood': mood, 'tempo': tempo, 'seed': seed, 'gain': gain,
                 'ffmpeg_sha256': binary_digest,
                 'build_sha256': hashlib.sha256(build).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    if engine == 'fluidsynth':
+        revision = _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction,
+                                               model.settings.get('backend', 'cli'))
+        if revision is not None:
+            settings['fluidsynth_preroll_revision'] = revision
     # MusicGen checkpoints admitted before bounded, unambiguous receipts
     # were not qualified under the current worker contract.
     if engine == 'musicgen':
@@ -858,6 +926,11 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         settings['description'] = description
     if direction is not None:
         settings.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION)
+        # Chord velocity is the minimum possible velocity in this composer.
+        # Only scores that could contain zero-velocity MIDI events need a new
+        # identity. Keep unaffected checkpoints (including neural ones) valid.
+        if engine in ('procedural', 'fluidsynth') and round((44 if mood == 'calm' else 50) * direction.intensity) == 0:
+            settings['midi_velocity_revision'] = 1
     prompt_arguments = {'description': description} if description else {}
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
@@ -881,7 +954,7 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         state = {'schema_version': 1, 'settings_sha256': settings_hash, 'settings': settings, 'chunks': {}}
         _atomic_json(state_path, state)
     if engine in ('procedural', 'fluidsynth'):
-        chunk_size = sample_rate * (4 * _bar_beats(direction)) * 60 / tempo
+        chunk_size = 4 * _bar_frame_span(sample_rate, tempo, direction)
     elif engine == 'ace-step':
         chunk_size = sample_rate * model.settings.get('chunk_seconds', 30)
     else:

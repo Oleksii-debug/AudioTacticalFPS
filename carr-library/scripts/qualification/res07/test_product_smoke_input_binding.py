@@ -261,6 +261,11 @@ def test_cli_propagates_reviewed_pins(monkeypatch):
     'missing-txt', 'missing-srt', 'missing-vtt', 'changed-txt', 'changed-srt', 'changed-vtt',
     'wrong-size', 'missing-row', 'duplicate-row', 'duplicate-path', 'wrong-source',
     'multi-source', 'bool-source',
+    'missing-receipt', 'duplicate-receipt-key', 'receipt-schema', 'receipt-job_id',
+    'receipt-protocol', 'receipt-run_id', 'receipt-completion_sha256',
+    'receipt-job_config_sha256', 'receipt-runtime_manifest_sha256', 'receipt-model_sha256',
+    'receipt-historical', 'receipt-runtime_current_verified', 'receipt-outputs',
+    'receipt-extra', 'receipt-bool-number',
 ])
 def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
     corpus, _ = make_corpus(tmp_path)
@@ -304,7 +309,7 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
             return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN,
                         run_id='test-run', model_sha256='d'*64,
                         results_root=str(tmp_path / 'not-an-export'),
-                        outputs=outputs)
+                        outputs=outputs, protocol='v43', job_config_sha256='b'*64)
 
         def completed(self, identity):
             return dict(completion_sha256='c'*64, runtime_manifest_sha256=RUNTIME_PIN)
@@ -317,6 +322,25 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
             if bad == 'missing-'+fmt:
                 continue
             (path / 'files' / ('result.'+fmt)).write_bytes(blob+b' ' if bad == 'changed-'+fmt else blob)
+        doc = dict(schema='carr-transcription-export/1', job_id=identity,
+                   historical=True, runtime_current_verified=False, protocol='v43',
+                   run_id='test-run', completion_sha256='c'*64, job_config_sha256='b'*64,
+                   runtime_manifest_sha256=RUNTIME_PIN, model_sha256='d'*64, outputs=outputs)
+        if bad == 'receipt-extra':
+            doc['unexpected'] = True
+        elif bad == 'receipt-bool-number':
+            doc['historical'] = 1
+        elif bad in ('receipt-historical', 'receipt-runtime_current_verified'):
+            doc[bad[8:]] = not doc[bad[8:]]
+        elif bad == 'receipt-outputs':
+            doc['outputs'] = []
+        elif bad and bad.startswith('receipt-') and bad[8:] in doc:
+            doc[bad[8:]] = 'changed'
+        receipt = json.dumps(doc).encode()
+        if bad == 'duplicate-receipt-key':
+            receipt = b'{"schema":"wrong",' + receipt[1:]
+        if bad != 'missing-receipt':
+            (path / 'transcription-export.json').write_bytes(receipt)
         result = dict(status='complete', job_id=identity, completion_sha256='c'*64,
                       files=4, historical=True, runtime_current_verified=False,
                       cleanup_warning='preserve warning')
@@ -329,7 +353,12 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
         elif bad == 'missing':
             del result['completion_sha256']
         elif bad == 'oversize-json':
-            monkeypatch.setattr(smoke, 'MAX_ANNOTATION', len(raw) - 1)
+            original_read = smoke.read_bound
+            def limited_read(path, limit, *args, **kwargs):
+                if path.name == 'result.json':
+                    limit = len(raw) - 1
+                return original_read(path, limit, *args, **kwargs)
+            monkeypatch.setattr(smoke, 'read_bound', limited_read)
         return result
 
     monkeypatch.setattr(smoke, 'TranscriptionService', Service)
@@ -342,6 +371,8 @@ def test_export_is_bound_to_accepted_execution(tmp_path, monkeypatch, bad):
         report = run()
         assert report['status'] == 'PASS'
         assert report['export_completion_sha256'] == report['completion_sha256']
+        assert report['export_receipt_sha256'] == sha((destination / 'exports' / 'transcription-export.json').read_bytes())
+        assert report['published_outputs'] == outputs
         assert report['export_cleanup_warning'] == 'preserve warning'
         assert report['outputs'][0]['output_sha256'] == sha(raw)
         assert report['acoustic_quality'] == 'NOT_QUALIFIED'
