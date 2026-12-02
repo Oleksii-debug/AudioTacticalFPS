@@ -1,0 +1,107 @@
+RUN: required suite: tests/e2e/test_export_destination.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-native-completion-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/e2e/test_export_destination.py::test_desktop_export_cannot_overwrite_private_library[database] PASSED [ 14%]
+tests/e2e/test_export_destination.py::test_desktop_export_cannot_overwrite_private_library[original] PASSED [ 28%]
+tests/e2e/test_export_destination.py::test_desktop_export_to_external_file_keeps_source_and_notes_separate PASSED [ 42%]
+tests/e2e/test_export_destination.py::test_declined_desktop_overwrite_preserves_existing_output PASSED [ 57%]
+tests/e2e/test_export_destination.py::test_failed_export_preserves_existing_output_and_library PASSED [ 71%]
+tests/e2e/test_export_destination.py::test_desktop_document_export_uses_the_selected_format[5-docx] PASSED [ 85%]
+tests/e2e/test_export_destination.py::test_desktop_document_export_uses_the_selected_format[6-html] PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-g765cydi\junit.xml -
+============================= slowest 5 durations =============================
+0.41s setup    tests/e2e/test_export_destination.py::test_desktop_export_cannot_overwrite_private_library[database]
+0.32s setup    tests/e2e/test_export_destination.py::test_desktop_document_export_uses_the_selected_format[5-docx]
+0.31s setup    tests/e2e/test_export_destination.py::test_desktop_document_export_uses_the_selected_format[6-html]
+0.31s setup    tests/e2e/test_export_destination.py::test_failed_export_preserves_existing_output_and_library
+0.30s setup    tests/e2e/test_export_destination.py::test_desktop_export_cannot_overwrite_private_library[original]
+============================== 7 passed in 3.59s ==============================
+PASS: tests/e2e/test_export_destination.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.14
+RUN: required suite: tests/research/test_saved_evidence_read_bounds.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-native-completion-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_ascii_payload] PASSED [ 12%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_utf8_payload] PASSED [ 25%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_note] PASSED [ 37%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[nul_checksum] PASSED [ 50%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[blob_payload] PASSED [ 62%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[blob_checksum] PASSED [ 75%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[blob_note] PASSED [ 87%]
+tests/research/test_saved_evidence_read_bounds.py::test_scoped_valid_projection_and_unknown_record PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-rp23swzo\junit.xml -
+============================= slowest 5 durations =============================
+0.01s call     tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_utf8_payload]
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_ascii_payload]
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_scoped_valid_projection_and_unknown_record
+0.00s setup    tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_ascii_payload]
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_note]
+============================== 8 passed in 0.15s ==============================
+PASS: tests/research/test_saved_evidence_read_bounds.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+RUN: required suite: tests/storage/test_crash_backup.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-native-completion-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit PASSED [ 20%]
+tests/storage/test_crash_backup.py::test_process_exit_before_backup_copy PASSED [ 40%]
+tests/storage/test_crash_backup.py::test_backup_history_and_no_clobber PASSED [ 60%]
+tests/storage/test_crash_backup.py::test_backup_competing_destination PASSED [ 80%]
+tests/storage/test_crash_backup.py::test_backup_failed_check_never_publishes PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-mq42slkz\junit.xml -
+============================= slowest 5 durations =============================
+0.20s call     tests/storage/test_crash_backup.py::test_process_exit_before_backup_copy
+0.17s call     tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit
+0.11s call     tests/storage/test_crash_backup.py::test_backup_history_and_no_clobber
+0.08s call     tests/storage/test_crash_backup.py::test_backup_failed_check_never_publishes
+0.08s call     tests/storage/test_crash_backup.py::test_backup_competing_destination
+============================== 5 passed in 0.74s ==============================
+PASS: tests/storage/test_crash_backup.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.09
+RUN: required suite: tests/ingest/test_publication_config_compatibility.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-native-completion-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/ingest/test_publication_config_compatibility.py::test_config_reader_preserves_exact_released_fields[canonical-seven] PASSED [  7%]
+tests/ingest/test_publication_config_compatibility.py::test_config_reader_preserves_exact_released_fields[verified-pack-nine] PASSED [ 14%]
+tests/ingest/test_publication_config_compatibility.py::test_compatibility_does_not_admit_partial_or_ambiguous_configuration[partial-core] PASSED [ 21%]
+tests/ingest/test_publication_config_compatibility.py::test_compatibility_does_not_admit_partial_or_ambiguous_configuration[foreign-key] PASSED [ 28%]
+tests/ingest/test_publication_config_compatibility.py::test_compatibility_does_not_admit_partial_or_ambiguous_configuration[partial-pack] PASSED [ 35%]
+tests/ingest/test_publication_config_compatibility.py::test_compatibility_does_not_admit_partial_or_ambiguous_configuration[wrong-budget-type] PASSED [ 42%]
+tests/ingest/test_publication_config_compatibility.py::test_automatic_mode_is_explicit_and_preserves_manual_receipts PASSED [ 50%]
+tests/ingest/test_publication_config_compatibility.py::test_noncanonical_automatic_marker_is_rejected[False] PASSED [ 57%]
+tests/ingest/test_publication_config_compatibility.py::test_noncanonical_automatic_marker_is_rejected[0] PASSED [ 64%]
+tests/ingest/test_publication_config_compatibility.py::test_noncanonical_automatic_marker_is_rejected[1] PASSED [ 71%]
+tests/ingest/test_publication_config_compatibility.py::test_noncanonical_automatic_marker_is_rejected[None] PASSED [ 78%]
+tests/ingest/test_publication_config_compatibility.py::test_noncanonical_automatic_marker_is_rejected[true] PASSED [ 85%]
+tests/ingest/test_publication_config_compatibility.py::test_real_child_preserves_legacy_config_while_owning_its_receipt PASSED [ 92%]
+tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-aas8bc68\junit.xml -
+============================= slowest 5 durations =============================
+2.62s call     tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority
+0.99s call     tests/ingest/test_publication_config_compatibility.py::test_real_child_preserves_legacy_config_while_owning_its_receipt
+0.00s setup    tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority
+0.00s setup    tests/ingest/test_publication_config_compatibility.py::test_real_child_preserves_legacy_config_while_owning_its_receipt
+0.00s setup    tests/ingest/test_publication_config_compatibility.py::test_config_reader_preserves_exact_released_fields[canonical-seven]
+============================= 14 passed in 4.17s ==============================
+PASS: tests/ingest/test_publication_config_compatibility.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.55
+Required suites complete: 4; passed=4; failed=0

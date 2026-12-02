@@ -1,0 +1,28 @@
+{
+  "schema": "res11-epub-testids-independent-review/1",
+  "verdict": "ACCEPT_IDS_ONLY",
+  "base": "29086d8dfe843700c9d7585d6036e5cc68370179",
+  "path": "carr-library/tests/catalog/test_epub_metadata.py",
+  "base_git_blob": "c7ad365ced54c0d43dd213475528f9d93f78a664",
+  "candidate_git_blob": "3dcac1a6ec1d3f7947894afb3f4fc3ab04c2679d",
+  "candidate_sha256": "1064bcb7c533b3bca8ef23a3f12b295fceea0407bec9c516563717ab8bf67e4e",
+  "added_ids": [
+    "internal_entity",
+    "external_doctype",
+    "unclosed_xml",
+    "oversized_xml"
+  ],
+  "whole_file_ast_equal_after_removing_only_ids_keyword": true,
+  "changed_paths": [
+    "carr-library/tests/catalog/test_epub_metadata.py"
+  ],
+  "runtime_changed": false,
+  "test_execution": "NOT_RUN_BY_REVIEWER",
+  "preserved": [
+    "All four parameter values and ordering",
+    "All test function bodies and assertions",
+    "Imports and fixtures",
+    "All skip/xfail markers and decorators except the added display IDs"
+  ],
+  "scope": "Confirms display-name-only change; the original Windows environment-length cause remains a hypothesis until separately reproduced."
+}
