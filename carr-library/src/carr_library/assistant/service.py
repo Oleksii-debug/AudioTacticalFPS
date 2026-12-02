@@ -298,7 +298,13 @@ class AssistantService:
                     result = _plain(result)
                     if not isinstance(result, dict):
                         raise RuntimeError('Tool returned an invalid result.')
-                    result['artifacts'] = self._artifacts(result, plan.scope, stopped)
+                    if step.tool == 'audio.produce' and '_renderer_receipts' in result:
+                        from .render_receipt import bind_render_receipts
+                        expected = result.pop('_renderer_receipts')
+                        result['artifacts'] = bind_render_receipts(
+                            result, expected, plan.scope, stopped, self._artifacts)
+                    else:
+                        result['artifacts'] = self._artifacts(result, plan.scope, stopped)
                     checkpoint['result'] = result
                     checkpoint['status'] = 'complete'
                     persist()
