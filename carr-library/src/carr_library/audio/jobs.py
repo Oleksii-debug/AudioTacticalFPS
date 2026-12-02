@@ -445,14 +445,18 @@ def atomic_json(path, value, *, guard=None):
     stage = Path(name)
     owner = None
     try:
-        with os.fdopen(descriptor, 'wb') as stream:
-            info = os.fstat(stream.fileno())
+        # Keep descriptor ownership outside fdopen, including when wrapping fails.
+        try:
+            info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            if guard is not None:
-                guard()
-            stream.write(encoded)
-            stream.flush()
-            os.fsync(stream.fileno())
+            with os.fdopen(descriptor, 'wb', closefd=False) as stream:
+                if guard is not None:
+                    guard()
+                stream.write(encoded)
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(descriptor)
         if guard is not None:
             guard()
         admitted = _admit_json_stage(stage, owner, encoded)
@@ -570,24 +574,28 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     owner = None
     copied_digest = hashlib.sha256()
     try:
-        with os.fdopen(descriptor, 'wb') as target:
-            info = os.fstat(target.fileno())
+        # Keep descriptor ownership outside fdopen, including when wrapping fails.
+        try:
+            info = os.fstat(descriptor)
             owner = (info.st_dev, info.st_ino)
-            check_cancelled(cancelled)
-            with verified_reader(source, expected_identity=expected_identity) as stream:
-                expected_size = remaining = os.fstat(stream.fileno()).st_size
-                while remaining:
-                    check_cancelled(cancelled)
-                    block = stream.read(min(1024 * 1024, remaining))
-                    if not block:
-                        raise RuntimeError('An audio input was truncated during publication.')
-                    target.write(block)
-                    copied_digest.update(block)
-                    remaining -= len(block)
-            target.flush()
-            os.fsync(target.fileno())
-            if os.fstat(target.fileno()).st_size != expected_size:
-                raise ValueError('Publication copy size changed during flush.')
+            with os.fdopen(descriptor, 'wb', closefd=False) as target:
+                check_cancelled(cancelled)
+                with verified_reader(source, expected_identity=expected_identity) as stream:
+                    expected_size = remaining = os.fstat(stream.fileno()).st_size
+                    while remaining:
+                        check_cancelled(cancelled)
+                        block = stream.read(min(1024 * 1024, remaining))
+                        if not block:
+                            raise RuntimeError('An audio input was truncated during publication.')
+                        target.write(block)
+                        copied_digest.update(block)
+                        remaining -= len(block)
+                target.flush()
+                os.fsync(target.fileno())
+                if os.fstat(target.fileno()).st_size != expected_size:
+                    raise ValueError('Publication copy size changed during flush.')
+        finally:
+            os.close(descriptor)
         # Windows can defer the last-write timestamp until close. Bind the
         # closed path to our open descriptor before recording its full identity.
         info = regular_file(stage)
