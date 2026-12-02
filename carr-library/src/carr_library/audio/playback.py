@@ -20,7 +20,8 @@ import time
 import wave
 
 from .ffmpeg import WaveInfo, wav_info
-from .jobs import regular_file
+from .jobs import file_identity, regular_file, verified_reader
+from ..native_file_metadata import stream_change_time
 from .model_manifest import local_path
 
 
@@ -292,7 +293,7 @@ class _WinMMBackend:
 
 
 def _identity(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+    return file_identity(info)
 
 
 class PCMPlayer:
@@ -330,9 +331,11 @@ class PCMPlayer:
             except Exception:
                 pass  # An already-closed GUI observer must not leak a native buffer.
 
-    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
+    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None, start_paused=False):
         if self._closed:
             raise PlaybackError("The audio player is closed.")
+        if type(start_paused) is not bool:
+            raise ValueError("Choose a Boolean initial playback pause state.")
         if self._thread is threading.current_thread():
             raise PlaybackError("Schedule a new play request outside the playback status callback.")
         if device_id is not None and (type(device_id) is not int or not 0 <= device_id <= 4095):
@@ -343,7 +346,9 @@ class PCMPlayer:
             raise PlaybackUnavailable(message)
         selected = local_path(path)
         identity = _identity(regular_file(selected))
-        info = wav_info(selected)
+        with verified_reader(selected, expected_identity=identity) as source:
+            change = stream_change_time(source)
+            info = wav_info(selected)
         start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
         self.stop()
         self._range_end = end
@@ -353,7 +358,7 @@ class PCMPlayer:
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
-        self._thread = threading.Thread(target=self._run, args=(selected, identity, info, start, end, device_id),
+        self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id, start_paused),
                                         name="CARR native PCM playback", daemon=True)
         self._thread.start()
 
@@ -395,7 +400,7 @@ class PCMPlayer:
         self._command("seek", self._frame(seconds, status.sample_rate, self._range_end))
 
     def stop(self, *, timeout=3):
-        if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 30:
+        if type(timeout) not in (int, float) or not 0 < timeout <= 30:
             raise ValueError("Use a positive playback cleanup timeout of at most 30 seconds.")
         thread = self._thread
         if thread is not None and thread.is_alive():
@@ -425,16 +430,16 @@ class PCMPlayer:
     def __exit__(self, *_):
         self.close()
 
-    def _run(self, path, expected_identity, info, start, end, device_id):
+    def _run(self, path, expected_identity, expected_change, info, start, end, device_id, start_paused):
         backend, pending = None, deque()
         state, failure, cleanup_error = "stopped", None, None
         base, cursor, completed = start, start, 0
-        paused, native_paused = False, True
+        paused, native_paused = start_paused, True
         align = info.channels * 2
         block_frames = max(1, info.rate * self.buffer_ms // 1000)
         try:
-            with path.open("rb") as source:
-                if _identity(os.fstat(source.fileno())) != expected_identity:
+            with verified_reader(path, expected_identity=expected_identity) as source:
+                if stream_change_time(source) != expected_change:
                     raise PlaybackError("The selected audio file changed before playback started.")
                 source.seek(info.data_offset + start * align)
                 backend = self._factory(info, device_id)
@@ -458,7 +463,9 @@ class PCMPlayer:
                             base = cursor = value
                             completed = 0
                             source.seek(info.data_offset + cursor * align)
-                    if _identity(os.fstat(source.fileno())) != expected_identity or _identity(regular_file(path)) != expected_identity:
+                    if (stream_change_time(source) != expected_change
+                            or _identity(os.fstat(source.fileno())) != expected_identity
+                            or _identity(regular_file(path)) != expected_identity):
                         raise PlaybackError("The audio source changed during playback; playback was stopped.")
                     while pending and backend.completed(pending[0][0]):
                         token, count = pending.popleft()
@@ -471,7 +478,7 @@ class PCMPlayer:
                             raise PlaybackError("The PCM audio source was truncated during playback.")
                         pending.append((backend.submit(data), count))
                         cursor += count
-                    if not pending and cursor == end:
+                    if not paused and not pending and cursor == end:
                         state = "completed"
                         break
                     if not paused and native_paused:
