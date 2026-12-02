@@ -227,7 +227,7 @@ class EngineProfileStore:
             profile_parameters(manifest)
         if manifest.engine == 'kx47-omnivoice':
             from .audio.kx47_omnivoice import profile_parameters
-            profile_parameters(manifest)
+            profile_parameters(manifest, cancelled=cancelled)
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])
