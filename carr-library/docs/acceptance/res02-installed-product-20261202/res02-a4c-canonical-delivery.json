@@ -1,0 +1,38 @@
+{
+  "archive_prefix": "Universal-Research-Library/",
+  "archives": {
+    "application": {
+      "bytes": 139856002,
+      "entries": 4321,
+      "path": "Universal-Research-Library-Application-a4c267684387.zip",
+      "payload_bytes": 217654262,
+      "reused": false,
+      "sha256": "52bbb8e788884d3bd321d1ea2f9faf63c267d16d3a006b91d631f19a51894fe0"
+    },
+    "sources": {
+      "bytes": 311594934,
+      "entries": 1,
+      "path": "Universal-Research-Library-Sources-a4c267684387.zip",
+      "payload_bytes": 311715840,
+      "reused": false,
+      "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+    }
+  },
+  "boundaries": {
+    "both_archives_required": true,
+    "inventory": "Only sealed files plus the exact bundle manifest",
+    "manifest_unchanged": true,
+    "model_inference": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source"
+  },
+  "instructions": "Extract both archives into the same destination so their shared Universal-Research-Library folder contains the complete manifest inventory. Only then run Install.cmd. The application ZIP alone is incomplete.",
+  "kind": "private-local-delivery",
+  "manifest_bytes": 542154,
+  "manifest_payload_files": 4321,
+  "manifest_sha256": "cff175c6b87fb86cf67b1a7e5202d5b19f80a150fbbaa5fbcacc201ae1f27a23",
+  "schema": 1,
+  "source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+  "source_tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a"
+}
