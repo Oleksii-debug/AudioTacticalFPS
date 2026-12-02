@@ -318,3 +318,29 @@ def test_workspace_language_routes_only_to_registered_live_catalog(ui, registere
     assert (p._selection(), service.reads, p.books.focuses) == before
     assert p.books.name == ('Книжки й видання' if registered else 'Books and editions')
     assert seen == ([(0, 'Books and Collections')] if registered else [])
+
+
+@pytest.mark.parametrize('initial,final', [('en', 'uk'), ('uk', 'en')])
+@pytest.mark.parametrize('key', ['filter', 'books', 'target', 'name', 'status'])
+def test_catalog_native_label_precedes_control_and_relabels_in_place(ui, initial, final, key):
+    owner, service, p = make(ui, initial)
+    control = getattr(p, key)
+    index = p.children.index(control)
+    assert index > 0
+    caption = p.children[index - 1]
+    assert caption.label == control.name
+    before = (p._selection(), service.reads, control.focuses, tuple(p.children))
+    owner.ui_language = final
+    p.apply_catalog_language()
+    assert p.children[index - 1] is caption
+    assert caption.label == control.name
+    assert before == (p._selection(), service.reads, control.focuses, tuple(p.children))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_catalog_tab_creation_order_matches_visible_command_order(ui, language):
+    _, _, p = make(ui, language)
+    captions = [caption for caption, _, _ in p._catalog_labels]
+    focusable = [child for child in p.children if child not in captions]
+    assert focusable == [p.filter, p.books, p.previous_books, p.next_books,
+                         p.target, p.name, *[button for button, _ in p._catalog_buttons[2:]], p.status]
