@@ -49,24 +49,28 @@ def default_libraries(libraries, active):
     return tuple(row.id for row in libraries if row.id == current)
 
 
-def result_label(hit, library_label=None):
+def result_label(hit, library_label=None, language='en'):
     from .search_result_notices import edition_display
     row = hit.result
-    status = 'Verified source' if row.verified is True else 'Unverified extraction'
+    status = search_caption('Verified source' if row.verified is True else 'Unverified extraction', language)
     # Native list rows stay one line; the details preserve the complete values.
     return ' | '.join(' '.join(str(value).split()) for value in
                       (hit.library_name if library_label is None else library_label,
-                       row.title, row.author, edition_display(row.edition), row.page, status))
+                       row.title, row.author, edition_display(row.edition, language), row.page, status))
 
 
 def result_details(hit, language='en'):
     from .search_result_notices import edition_display, factual_support_notice, source_verification_notice
     row = hit.result
     status = source_verification_notice(row.verified is True, language)
-    return '\n\n'.join((f'Library: {hit.library_name}\nLibrary identifier: {row.workspace}',
-        status, factual_support_notice(language), f'Title: {row.title}\nAuthor: {row.author}\nEdition: {edition_display(row.edition, language)}'
-        f'\nSource location: {row.page}', 'Source excerpt:\n' + row.quote,
-        'Citation:\n' + row.citation, 'Retrieval information:\n' + (row.reason or 'Source match')))
+    def label(text):
+        return search_caption(text, language)
+    return '\n\n'.join((f"{label('Library')}: {hit.library_name}\n{label('Library identifier')}: {row.workspace}",
+        status, factual_support_notice(language),
+        f"{label('Title')}: {row.title}\n{label('Author')}: {row.author}\n{label('Edition')}: {edition_display(row.edition, language)}"
+        f"\n{label('Source location')}: {row.page}", label('Source excerpt') + ':\n' + row.quote,
+        label('Citation') + ':\n' + row.citation,
+        label('Retrieval information') + ':\n' + (row.reason or label('Source match'))))
 
 
 def _topic_labels(topics, workspace):
@@ -294,8 +298,9 @@ class SearchCenter:
                 labels = scope_labels((group.workspace, None, group.library_name)
                                       for group in session.groups)
                 names = dict(zip(session.workspaces, labels))
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
                 self.view.show_results(tuple(
-                    f'{number}. {result_label(hit, names[hit.workspace])}'
+                    f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
                 counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}'
                                    for group in session.groups)
