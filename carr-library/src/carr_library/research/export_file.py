@@ -100,9 +100,15 @@ def _content_fingerprint(path, expected, check_cancelled):
                 or _file_state(os.fstat(descriptor)) != _file_state(expected)):
             raise ValueError('The export destination changed or could not be verified quickly enough. '
                              'Choose a new filename.')
-        return digest.digest()
-    finally:
+    except BaseException as error:
+        try:
+            os.close(descriptor)
+        except BaseException:
+            error.add_note('Export fingerprint descriptor cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         os.close(descriptor)
+        return digest.digest()
 
 
 def _windows_api_error(operation):
@@ -126,10 +132,17 @@ def _windows_change_time(path):
             raise ValueError('The export destination must be a regular file without links or reparse points.')
         if basic.ChangeTime <= 0:
             raise ValueError('The export destination does not provide a usable Windows change time.')
-        return basic.ChangeTime
-    finally:
+    except BaseException as error:
+        try:
+            if not close(handle):
+                raise _windows_api_error('CloseHandle')
+        except BaseException:
+            error.add_note('Export native handle cleanup also failed; release could not be confirmed.')
+        raise
+    else:
         if not close(handle):
             raise _windows_api_error('CloseHandle')
+        return basic.ChangeTime
 
 
 def _destination(path, private_root, check_cancelled=lambda: None, reject_existing=None,
