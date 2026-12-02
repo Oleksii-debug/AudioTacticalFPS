@@ -78,7 +78,7 @@ def line_events(timeline):
             if event['kind'] == 'line']
 
 
-def verify_output(result, expected_text, ffmpeg):
+def verify_output(result, expected_text, ffmpeg, *, chapter_count=2):
     folder = Path(result['output']).parent
     require(result['status'] == 'complete', 'Production did not complete')
     require(Path(result['output']).name == 'master.mp3', 'MP3 was not selected')
@@ -92,7 +92,7 @@ def verify_output(result, expected_text, ffmpeg):
     master = wav_info(folder / 'master.wav')
     require((master.rate, master.channels, master.frames) == (RATE, 2, result['frames']),
             'Master PCM geometry mismatch')
-    require(len(timeline['chapters']) == 2, 'Expected two chapters')
+    require(len(timeline['chapters']) == chapter_count, 'Unexpected chapter count')
     cursor = 0
     for number, chapter in enumerate(timeline['chapters'], 1):
         require(chapter['start_frame'] == cursor, 'Noncontiguous chapter')
