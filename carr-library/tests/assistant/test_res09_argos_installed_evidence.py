@@ -445,3 +445,20 @@ def test_archive_changes_before_combined_report(tmp_path, monkeypatch, which, st
     monkeypatch.setattr(audit, 'verify_tree', verify)
     with pytest.raises((OSError, ValueError, zipfile.BadZipFile)):
         audit.run(en, uk, er, ur, *pins)
+
+
+@pytest.mark.parametrize('which', (0, 1))
+@pytest.mark.parametrize('stage', ('first_archive', 'second_archive', 'first_tree', 'second_tree'))
+@pytest.mark.parametrize('pinned', (False, True))
+def test_archive_restored_mtime_rejected_with_creation_time_stat(
+        tmp_path, monkeypatch, which, stage, pinned):
+    original_identity = audit.identity
+
+    def creation_time_identity(info):
+        # Windows CPython 3.11 ctime describes creation, not later writes.
+        # Keep every other real path/descriptor field and all original I/O.
+        return (*original_identity(info)[:-1], 1)
+
+    monkeypatch.setattr(audit, 'identity', creation_time_identity)
+    test_archive_changes_before_combined_report(
+        tmp_path, monkeypatch, which, stage, 'restore_mtime', pinned)
