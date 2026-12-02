@@ -850,3 +850,40 @@ def test_windows_native_dialog_async_lookup_focus_and_close(tmp_path):
         form.Destroy()
         host.Destroy()
         app.ProcessPendingEvents()
+
+
+def test_ukrainian_initial_dialog_keeps_doi_consent_off_and_provider_identity(module, tmp_path):
+    library = Library(tmp_path / 'synthetic')
+    frame = Host(library, module.wx)
+    frame.ui_language = 'uk'
+    form = module.AcquisitionDialog(frame, 'a', [('collection-a', 'Original & collection')])
+    assert form.doi.name == 'DOI або посилання DOI'
+    assert form.status.name == 'Стан отримання джерела за DOI'
+    assert form.status.GetValue().startswith('Офлайн.')
+    assert [label for _, label in form.tabs.pages] == ['Попередній перегляд метаданих', 'Завантажити джерело']
+    assert form.collection.items == ['Поточна бібліотека; без колекції', 'Original & collection']
+    assert list(form.providers) == ['crossref', 'europe_pmc', 'unpaywall']
+    assert not form.online.GetValue() and not form.rights.GetValue()
+    assert not form.download_button.enabled and not form.save_button.enabled
+    assert not form.lookup()
+    assert form.status.GetValue() == 'Явно дозвольте доступ до інтернету перед пошуком DOI.'
+    assert not library.calls and not frame.jobs
+
+
+def test_ukrainian_doi_status_keeps_job_identity_and_metadata(module, tmp_path):
+    library = Library(tmp_path / 'synthetic')
+    frame = Host(library, module.wx)
+    frame.ui_language = 'uk'
+    form = module.AcquisitionDialog(frame, 'a')
+    form.doi.SetValue('10.1234/reading')
+    form.online.SetValue(True)
+    form.on_online_changed()
+    assert form.lookup()
+    assert frame.jobs[0][0] == 'Looking up DOI'
+    assert form.status.GetValue() == 'Пошук DOI…'
+    frame.finish()
+    assert form.preview is library.preview
+    assert library.preview.metadata.title in form.metadata_preview.GetValue()
+    assert library.preview.metadata.authors[0] in form.metadata_preview.GetValue()
+    assert not form.rights.GetValue()
+    assert not form.download_button.enabled
