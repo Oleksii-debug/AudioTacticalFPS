@@ -1,5 +1,61 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-12-02 local.
+Робочий HEAD: `6a400ab3c7742ca0dba66327ba36ed8be16e1172`.
+Інтеграційний кандидат source+test: `eeec2ba01e1b672c674fd07c0e1a72650055cb31`, Git tree `08375e735e6a5ded3c537ff1801085e7b29d525b`.
+Статус: **структурна композиція PASS; ізольована регресія 16 PASS; фінальні 18/18 напрямів OPEN.** Кожен історичний доказ нижче належить лише своєму SHA.
+
+## Цикл RES-15 — інтеграція прийнятих RES-11 / RES-13 із #909
+
+- #898 merged, merge `2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c`; #921 merged, merge `6a400ab3c7742ca0dba66327ba36ed8be16e1172`. #99 merged; #152/#173/#199–202 відкриті. #894 (OCR) `eb8fe4c4e7467ef4abbc2c5fc1a7228edac001e9` залишається окремим донором; #912 також не накладено. Не переносити PASS між SHA.
+- Три повні recursive trees без truncation: спільний предок c4c53de — 1453 листки, fresh 6a400ab — 1639, #909 6c78bbd — 2139. Об'єднання 2273: 1114 незмінних у всіх, 148 лише fresh, 916 лише #909, 77 однакових змін, 18 конфліктів. Два батьки `55a8646b6e9a71745489210c6cd50183bab216ad`; tree `71760855713e7e461064083aca2f96a480aa249c`. Звірено всі 2273 path/type/mode/blob; 165 змінених шляхів проти #909; нуль поза carr-library відносно #909. Структурна перевірка, не повний runtime.
+- 15 конфліктів прийнято з fresh: scripts/evaluate_retrieval.py; research/evidence_export.py, notebook_search.py, topic_tree.py; semantic.py; ui/federated_search.py, search_labels.py, search_model.py, search_panel.py; tests/ingest/test_retained_assets_recovery.py; tests/research/test_saved_evidence_read_bounds.py; tests/search/test_res11_model_free_evaluation.py, test_res11_retrieval_metrics.py; tests/ui/test_federated_search.py, test_search_panel_accessibility.py. Збережено суворі bounded SQL/identity/semantic mask, raw source/citation checks, ізольований recovery, UA/EN та точні IDs тестів.
+- 16-й конфлікт: desktop_app.py — точний кандидат #909 з обома fresh verified/reason полями й інтегрованими lifecycle guards. 17-й: translation_dialog.py — fresh locale + guarded begin/terminal callback та exact library/saved-job load, rate reset/approval invalidation. 18-й: WORK_STATUS_UK.md — fresh приймання + #901 секція; blob `449b50a5b493d06e2ba487f4dfb619f9a6eeb7d1`.
+- Незалежно відтворено reentry після ShowModal: busy/closed dialog продовжував завантаження saved job, а GetSelection викликався двічі. Виправлення `eeec2ba01e1b672c674fd07c0e1a72650055cb31`: decision один раз, busy/alive перевіряються до читання selection, selection один раз, library authority збережено. Production blob `53773c6b6a4c39c37db42b6bfdd9353cc7f07d7a`; новий tests/ui/test_res15_translation_lifecycle.py blob `5530166bd2048feb1644a3abd3a915109dbcd024`; readback підтверджено. 16 AST-extracted synthetic tests: before 13 PASS/3 FAIL, after 16 PASS/0 FAIL. Python 3.13.5, exact begin/jobs excerpts (length+FNV-1a32 4580 combined before; per-function 1716/585735fd + 2864/440de94b, after 4706/a1133a6a); local test Git blob matches published. Команди з /mnt/data/res15-translation-convergence: RES15_TRANSLATION_SOURCE="$PWD/merged.py" python -m pytest -q test_res15_translation_lifecycle.py (exit 1); RES15_TRANSLATION_SOURCE="$PWD/fixed.py" python -m pytest -q test_res15_translation_lifecycle.py (exit 0). Mock controls/service/worker, не native wx, не реальний переклад.
+- #898 donor: 165 files, 4230 distinct source cases (4215 Linux + 8 short IDs + 7 native wx); 73 окремі supplemental Linux (19 backup, 54 retained originals). Windows jobs [46780068606](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46780068606), [46782459181](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46782459181) completed success за API. Counts з донорського звіту, Windows не додавати повторно. Exact runtime f19b972746878af79184a3242572f88f0bf88fe3; test-only 2b8a692a21c2128a5e187e46dc77e8cfd3c697ea. MiniLM CPU, recall@5 53/54, 12/18 answer-negative queries retrieved results; answer support NOT_DECIDED. #921 donor: [RES13_UI_COMPLETION_20261202_UK.md](RES13_UI_COMPLETION_20261202_UK.md), code 3152272f3807c322695f36ca61f24bdd40e5284a, 14 strict suites 445 PASS each on Linux/Windows (same cases), 46 native wx translation/bibliography checks. Не весь UI/NVDA.
+- #909 exact source [Studio CI 46779101295](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46779101295) success (native FFmpeg, selected Studio/recording/DSP/cache/dialog checks). #894 exact source [reader CI 46786535009](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46786535009) success (Flite, SAPI PCM, native reader); ці результати не підтверджують combined tree.
+- Новий source-only workflow на окремій гілці: pinned Windows dependency locks та FFmpeg verified archive, source import assertion, чинний ci_check.py. Ніякої збірки/інсталяції застосунку. Новий повний runtime NOT_RUN при записі; direct git ls-remote exit 128 (DNS). Окремі академічний/production/reader/translation/restore suite groups. Не вважати заплановане виконаним.
+
+### Актуалізація 18 вимог (база кожного рядка — 6a400ab; критерії та звичайні входи у незмінній основній матриці нижче)
+
+| № | Стан цього циклу | Незакрита дія |
+|---|---|---|
+| 1 | SOURCE PRESERVED, новий inference NOT_RUN | Дозволений профіль, усі заявлені доступні мови, слухова якість |
+| 2 | SOURCE PRESERVED; #894 reader donor PASS | Поточні SAPI/Flite/вимова/NVDA |
+| 3 | SOURCE PRESERVED | Дублі→сцена→експорт→відновлення |
+| 4 | #909 native Studio donor PASS | Поточні DSP, фізичний пристрій, слухова оцінка |
+| 5 | SOURCE PRESERVED | Локальна музика/ефекти, якість |
+| 6 | SOURCE PRESERVED | Реальний локальний режисер та підтвердження дій |
+| 7 | SOURCE PRESERVED | ASR, різні мовці, таймінг |
+| 8 | SOURCE PRESERVED | Різні формати, MP3 gapless і навігація |
+| 9 | SOURCE COMPOSED + 16 isolated PASS | Повний UI, real local translation |
+| 10 | #894 окремий кандидат; не merged | OCR матеріали та source geometry |
+| 11 | #898 exact source scope integrated | Повна бібліотечна інтеграція на новому SHA |
+| 12 | #898 retrieval donor PASS, quality NOT_DECIDED | Held-out/negative queries, фактологічна підтримка |
+| 13 | #898 raw citation + #921 UI source composed | Документ→бібліотека→пошук→цитата, Word/Zotero |
+| 14 | Translation ownership/consent guards preserved | Реальний vault/egress/ledger |
+| 15 | #898 supplemental recovery donor PASS | Повний restore graph на новому SHA |
+| 16 | #921 locale/native wx donor PASS, source composed | Усі меню, Alt, фізична клавіатура, NVDA |
+| 17 | SOURCE PRESERVED | Права, підпис релізу, оновлення, відкат |
+| 18 | Декларації збережені, нова мовна кваліфікація NOT_RUN | Всі окремі capability fields |
+
+### Мовна кваліфікація — цей цикл
+
+| Можливість | Декларація | Виконаний доказ / межа |
+|---|---|---|
+| Інтерфейс | UK/EN першого релізу | #921 46 native wx checks двох діалогів; не всі меню/NVDA |
+| TTS | За каталогом рушія | #894 donor Flite/SAPI PCM; combined/multilingual NOT_RUN |
+| Клонування | Один дозволений профіль, мови рушія | Новий real inference/listening NOT_RUN |
+| Вимова | За конкретним рушієм/словником | Новий real evaluation NOT_RUN |
+| OCR | За конкретною моделлю | #894 окремий донор, новий OCR NOT_RUN |
+| ASR | За конкретною моделлю | Новий ASR NOT_RUN |
+| Переклад | Локальна модель/провайдер | 16 isolated UI tests; не мовна якість |
+| Пошук | Лексичний та локальний MiniLM | #898 donor real CPU retrieval, answer support NOT_DECIDED |
+
+135 записів каталогу ≠ 135 кваліфікованих мов. Фінальні 18/18 OPEN. Поточні наскрізні маршрути, нативний Windows/NVDA, слухова оцінка, реальний багатомовний inference, підпис і відкат NOT_RUN. Наступні три незалежні дії: (1) exact source CI обох маршрутів та translation/reader; (2) контекстно звірити #894 OCR і #912; (3) MP3 gapless та незалежне native/NVDA приймання без release install.
+
+## Історичний заголовок попереднього циклу (не поточний SHA)
+
+Дата звірення: 2026-12-02 local.
 Робочий HEAD: `c4c53ded17a822b65a777a880f8b980758d104d4`.
 Інтеграційний кандидат source: `976a5348b30e0cf7e9a064bcb9099ff3eaffa725`, Git tree `6b9730d1cdaaca8fd53e055682fce6315f591f5d`.
 Статус: **структурна звірка PASS; нові функціональні тести NOT_RUN; 18/18 напрямів залишаються OPEN**.
