@@ -256,6 +256,18 @@ def _validate_reviewed_upstream_license(component, metadata, digest, notices):
 # release documents in docs/acceptance/RES14_SOURCE_LICENSE_EVIDENCE_20261202.md.
 # Only selected-wheel declaration evidence, not dependency/distribution clearance.
 _REVIEWED_EMBEDDED_LICENSES = {
+    ("defusedxml", "0.7.1",
+     "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61"): (
+        "PSF-2.0", (
+            ("defusedxml-0.7.1.dist-info/LICENSE",
+             "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8"),
+        )),
+    ("quickjs-ng", "0.18.0.2",
+     "b8d7376657094402ea6c214c9017633fb015568d0242ed1cb41c19620388864d"): (
+        "MIT", (
+            ("quickjs_ng-0.18.0.2.dist-info/licenses/LICENSE",
+             "eac6e04a1feb150e577c140f4897b23be9e95384292482b4da74f493358c6f4d"),
+        )),
     ("mmh3", "5.3.1",
      "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817"): (
         "MIT", (
@@ -291,9 +303,12 @@ _REVIEWED_EMBEDDED_LICENSES = {
 }
 
 
-# mmh3's selected wheel also carries the full legacy License header. Bind
+# mmh3 and defusedxml also carry reviewed legacy License headers. Bind
 # the exact parser-returned UTF-8 bytes; do not normalize arbitrary prose.
 _REVIEWED_EMBEDDED_LEGACY_FIELDS = {
+    ("defusedxml", "0.7.1",
+     "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61"):
+        "0c2f49e924f843224c80690cefd02e03d44fcf8e4e21cb3a8af5ba0b4e0990e0",
     ("mmh3", "5.3.1",
      "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817"):
         "bf21099c0467d62bec84c722f876b30dee1d1def307e3cd6778ec31636872925",
