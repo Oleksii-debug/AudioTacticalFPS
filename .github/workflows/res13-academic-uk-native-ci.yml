@@ -1,0 +1,67 @@
+name: RES-13 bilingual academic native providers
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-academic-uk-native-ci.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  provider-observation:
+    if: github.head_ref == 'resonance/res13-academic-uk-ci-fd6b119'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      TESTED_SHA: 184876216f31d28b9cd4ec304668deb8489aa9fe
+      BASE_SHA: 09053fc235369a3086a54a4ef138493a09b9d018
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-academic-results | Out-Null
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+          $actual = git rev-parse HEAD:carr-library/src
+          $expected = git rev-parse "$($env:TESTED_SHA):carr-library/src"
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw 'Product source differs' }
+          @($env:BASE_SHA,$env:TESTED_SHA,$actual) | Set-Content res13-academic-results/source-identity.txt
+      - name: Source regression gate
+        if: ${{ !cancelled() }}
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          git diff --exit-code -- src
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate bytes differ' }
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_academic_locale.py tests/ui/test_res13_academic_native_label_order.py tests/ui/test_native_acquisition.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_actions.py 2>&1 | Tee-Object res13-academic-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Observe actual Windows UIA and MSAA providers
+        if: ${{ !cancelled() }}
+        run: |
+          $env:PYTHONPATH = Join-Path $PWD 'src'
+          python -B tests/ui/probe_res13_academic_uk_providers.py --output res13-academic-results/provider.json 2>&1 | Tee-Object res13-academic-results/provider.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate provider observation failed' }
+      - name: Retain evidence including failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-academic-uk-1848762
+          path: carr-library/res13-academic-results/
+          if-no-files-found: warn
