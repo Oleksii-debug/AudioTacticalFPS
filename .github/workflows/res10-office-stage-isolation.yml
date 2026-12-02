@@ -1,0 +1,163 @@
+name: RES10 combined ODF and transient-stage qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-office-stage-isolation.yml']
+permissions:
+  contents: read
+jobs:
+  stable-office:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7332dcc82872e6bf8a6cc352a6739a12808b0d3a
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne '7332dcc82872e6bf8a6cc352a6739a12808b0d3a') { throw 'Unexpected source SHA' }
+          git rev-parse HEAD
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+          if ($LASTEXITCODE -ne 0) { throw 'Test dependency provisioning failed' }
+          "PYTHONPATH=$((Resolve-Path src).Path)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Provision only pinned third-party office runtime on ephemeral runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi'
+          $expected = '0E6918C273EABBDBBD800EE0DACBBF130A14C13C2E4CEC861B06DD59E015BF94'
+          $msi = Join-Path $env:RUNNER_TEMP 'res10-LibreOffice-26.8.3-x64.msi'
+          $root = Join-Path $env:RUNNER_TEMP 'res10-LibreOffice-26.8.3'
+          if ((Test-Path $msi) -or (Test-Path $root)) { throw 'Runtime staging already exists' }
+          Invoke-WebRequest -Uri $url -OutFile $msi -TimeoutSec 300
+          $actual = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
+          Write-Host "Installer SHA256: $actual"
+          if ($actual -ne $expected) { throw 'Installer digest mismatch' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $msi
+          Write-Host "Installer signature: $($signature.Status); signer: $($signature.SignerCertificate.Subject)"
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'The Document Foundation') { throw 'Untrusted installer signature' }
+          $log = Join-Path $PWD 'res10-office-msi.log'
+          $arguments = "/i `"$msi`" /qn /norestart INSTALLLOCATION=`"$root`" /L*v `"$log`""
+          $process = Start-Process -FilePath 'msiexec.exe' -ArgumentList $arguments -PassThru -Wait
+          if ($process.ExitCode -notin @(0,3010)) { throw "LibreOffice MSI failed: $($process.ExitCode)" }
+          $exe = Join-Path $root 'program\soffice.com'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Expected explicit installed LibreOffice CLI missing' }
+          $version = (& $exe --version | Out-String).Trim()
+          Write-Host "Runtime version: $version"
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^LibreOffice 26\.8\.3(?:\.| )') { throw 'Unexpected runtime version' }
+          $components = @('program/soffice.com','program/soffice.exe','program/soffice.bin','share/registry/main.xcd','share/registry/writer.xcd','share/registry/calc.xcd','share/registry/impress.xcd')
+          $inventory = foreach ($component in $components) {
+            $file = Join-Path $root $component
+            $item = Get-Item -LiteralPath $file
+            [pscustomobject]@{ name = $component; bytes = $item.Length; sha256 = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash }
+          }
+          $receipt = [pscustomobject]@{ source_sha = '7332dcc82872e6bf8a6cc352a6739a12808b0d3a'; version = $version; installer_url = $url; installer_sha256 = $actual; signer = $signature.SignerCertificate.Subject; files = $inventory }
+          $receipt | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath res10-office-runtime.json -Encoding utf8
+          "CARR_SOFFICE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Full source parser suite (exact candidate)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -ra -q tests/extract/test_document_formats_xml.py tests/conversion/test_office_stage_transients.py --junitxml=res10-odf-parser.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Parser suite failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-odf-parser.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Parser suite skipped' }
+      - name: Isolate individual native path variables
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import json, os, runpy, subprocess, tempfile
+          from pathlib import Path
+          from hashlib import sha256
+          from carr_library.conversion.office import PROFILE
+          from carr_library.extract.document_formats import extract_document
+          fixture = runpy.run_path('tests/conversion/test_office_native.py')
+          exe = Path(os.environ['CARR_SOFFICE'])
+          rows = []
+          with tempfile.TemporaryDirectory(prefix='r10-') as tmp:
+              root = Path(tmp)
+              original = fixture['legacy_office'](root, 'xls', 'RES10 synthetic diagnostic cell')
+              data = original.read_bytes()
+              for alphabet in ('a', 'Ч'):
+                  for case in ('baseline', 'profile', 'source', 'output', 'cwd', 'temp', 'all'):
+                      case_root = root / ('ascii' if alphabet == 'a' else 'unicode') / case
+                      case_root.mkdir(parents=True)
+                      locations = {}
+                      for role in ('profile', 'source', 'output', 'cwd', 'temp'):
+                          folder = case_root / role
+                          if case in (role, 'all'):
+                              folder = folder / (alphabet * max(1, 180-len(str(folder))-1))
+                          folder.mkdir(parents=True)
+                          locations[role] = folder
+                      profile = locations['profile']
+                      (profile/'user').mkdir()
+                      (profile/'user/registrymodifications.xcu').write_bytes(PROFILE)
+                      source = locations['source']/'source.xls'
+                      source.write_bytes(data)
+                      output = locations['output']/'source.ods'
+                      env = {k:v for k,v in os.environ.items() if k in ('SYSTEMROOT','WINDIR','LANG')}
+                      env['PATH'] = os.pathsep.join((str(exe.parent),str(Path(env.get('SYSTEMROOT','C:/Windows'))/'System32')))
+                      env.update(TMPDIR=str(locations['temp']), TEMP=str(locations['temp']), TMP=str(locations['temp']), SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1')
+                      args = [str(exe),'-env:UserInstallation='+profile.as_uri(),'--headless','--nologo','--nodefault','--nofirststartwizard','--norestore','--infilter=MS Excel 97','--convert-to','ods:calc8','--outdir',str(output.parent),str(source)]
+                      row = dict(case=case,unicode=alphabet!='a',lengths={k:len(str(v)) for k,v in locations.items()},profile_uri_length=len(profile.as_uri()))
+                      try:
+                          process = subprocess.Popen(args,cwd=locations['cwd'],env=env,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW)
+                          try:
+                              stdout,stderr=process.communicate(timeout=30)
+                          except subprocess.TimeoutExpired:
+                              subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True,timeout=10)
+                              process.kill()
+                              process.communicate(timeout=10)
+                              raise
+                          row.update(returncode=process.returncode,stdout=stdout.decode('utf-8','replace')[:4000],stderr=stderr.decode('utf-8','replace')[:4000],output=output.is_file())
+                          if output.is_file():
+                              parsed=extract_document(output.read_bytes(),'.ods',max_bytes=16*1024**2,max_chars=10000)
+                              row['text_ok']=any('RES10 synthetic diagnostic cell' in r['text'] for r in parsed['records'])
+                      except Exception as exc:
+                          row.update(error=repr(exc))
+                      row['original_unchanged']=sha256(source.read_bytes()).digest()==sha256(data).digest()
+                      rows.append(row)
+                      print(json.dumps(row,ensure_ascii=True),flush=True)
+              assert original.read_bytes()==data
+          Path('res10-office-diagnostic.json').write_text(json.dumps(rows,ensure_ascii=True,indent=2),encoding='utf-8')
+          assert len(rows)==14 and all(row['original_unchanged'] for row in rows)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic failed' }
+      - name: Native gate with short private test root
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testRoot = Join-Path $env:RUNNER_TEMP 'r10'
+          if (Test-Path -LiteralPath $testRoot) { throw 'Test root already exists' }
+          python -m pytest -ra -q -s tests/conversion/test_office_native.py --basetemp="$testRoot" --junitxml=res10-office-native-short.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Native short-path gate failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-office-native-short.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Native short-path gate skipped' }
+      - name: Native gate with standard test root
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -ra -q -s tests/conversion/test_office_native.py --junitxml=res10-office-native.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Native standard-path gate failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-office-native.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Native standard-path gate skipped' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-stable-office-native
+          path: |
+            carr-library/res10-office-diagnostic.json
+            carr-library/res10-office-native.xml
+            carr-library/res10-office-native-short.xml
+            carr-library/res10-odf-parser.xml
+            carr-library/res10-office-runtime.json
+            carr-library/res10-office-msi.log
+          if-no-files-found: warn
