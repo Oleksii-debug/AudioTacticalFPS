@@ -404,12 +404,18 @@ class MediaOverlayDialog:
                 timeout=float(self.minutes.GetValue()) * 60))
 
     def play(self, event=None):
-        if self.future is not None or self.session is None or self.close_pending or self.stop_pending:
+        if (self.closed or self.future is not None or self.session is None
+                or self.close_pending or self.stop_pending):
             return
-        session = self.session
+        session, player = self.session, self.player
+        document, native = session.document, player.native
         try:
             self.guard()
             controls, budget = self._playback_settings()
+            index = self.device.GetSelection()
+            if not 0 <= index < len(self.device_ids):
+                raise ValueError('Choose an available output device.')
+            device_id = self.device_ids[index]
         except Exception as exc:
             self._error(exc)
             return
@@ -418,16 +424,18 @@ class MediaOverlayDialog:
         serial = self.serial
         def alive():
             return (not self.closed and not self.close_pending and not self.stop_pending
-                    and self.session is session and self.serial == serial and not self.cancelled.is_set())
+                    and self.future is None and self.session is session and self.serial == serial
+                    and not self.cancelled.is_set() and self.player is player
+                    and session.player is player and session.document is document
+                    and player.native is native and self.device.GetSelection() == index
+                    and 0 <= index < len(self.device_ids) and self.device_ids[index] == device_id)
         def begin():
             if not alive():
                 return
+            self.serial += 1  # Consume this admission before calling any output code.
             try:
                 self.guard()
-                index = self.device.GetSelection()
-                if not 0 <= index < len(self.device_ids):
-                    raise ValueError('Choose an available output device.')
-                session.play(device_id=self.device_ids[index])
+                session.play(device_id=device_id)
                 self._say(self._tr('Recorded audio started. Source-time mapping: {accuracy}. {detail}',
                     accuracy=self._state(session.source_time_accuracy),
                     detail=self._tr('Text follows observed audio intervals.'
@@ -437,6 +445,8 @@ class MediaOverlayDialog:
             except Exception as exc:
                 self._error(exc)
         def pinned(_):
+            if not alive():
+                return
             if self.progress is None:
                 begin()
             else:
@@ -446,8 +456,10 @@ class MediaOverlayDialog:
             cancelled=self._stopped, progress=self._report), pinned)
 
     def pause(self, event=None):
-        if self.session is not None and self.future is None:
+        if (not self.closed and not self.close_pending and not self.stop_pending
+                and self.session is not None and self.future is None):
             try:
+                self._cancel_media()
                 self.session.pause()
                 self.where()
                 self._enable()

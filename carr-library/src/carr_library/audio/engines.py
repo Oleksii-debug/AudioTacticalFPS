@@ -718,8 +718,8 @@ class PiperEngine:
         self._verify_assets(cancelled=cancelled)
         self._speaker_labels()
         _cancelled(cancelled)
-        # Old Ukrainian PCM caches may contain silently omitted characters.
-        adapter = ('piper-pcm-gain-2' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+        # Old standalone Ukrainian PCM may also contain unqualified explicit stress.
+        adapter = ('piper-pcm-gain-3' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
                    else 'piper-pcm-gain-1')
         identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
@@ -746,7 +746,7 @@ class PiperEngine:
         if self.language.lower().replace('_', '-').split('-')[0] == 'uk':
             # Bind preparation to the same reviewed configuration as synthesis.
             # Do this before creating output or starting either CLI.
-            from .piper_module_worker import prepare_ukrainian_text_inventory
+            from .piper_module_worker import prepare_ukrainian_piper_request
             try:
                 config_data, config_digest = _read_json_snapshot(config)
             except (OSError, ValueError, RecursionError) as exc:
@@ -755,7 +755,7 @@ class PiperEngine:
                     or config_digest != dict(self.manifest.files).get(self.config)):
                 raise EngineUnavailable('The reviewed Piper model configuration is invalid or changed.')
             try:
-                text = prepare_ukrainian_text_inventory(text, config_data)
+                text = prepare_ukrainian_piper_request(text, config_data, cli=self.cli)
             except ValueError as exc:
                 # The helper's messages contain no source text or local paths.
                 raise EngineUnavailable(str(exc)) from exc
