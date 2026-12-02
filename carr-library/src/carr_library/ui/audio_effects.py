@@ -61,6 +61,7 @@ def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
     layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
     dialog.SetSizerAndFit(layout)
     dialog.SetMinSize(dialog.GetSize())
+    dialog.SetEscapeId(wx.ID_CANCEL)
     next(iter(entries.values())).SetFocus()
     try:
         if dialog.ShowModal() != wx.ID_OK:
@@ -132,7 +133,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         'Apply chain changes updates the reading draft; Cancel keeps its current script.\n'
         'Saving a preset writes a separate file immediately. Original text and audio stay unchanged.')),
         0, wx.EXPAND | wx.ALL, 8)
-    layout.Add(wx.StaticText(dialog, label=tr('Processing target')), 0, wx.LEFT | wx.TOP, 8)
+    layout.Add(wx.StaticText(dialog, label=tr('Effect chain target')), 0, wx.LEFT | wx.TOP, 8)
     role_choice = wx.Choice(dialog, choices=[tr('Role: {name}', name=name) for name in editor.roles]
                             + [tr('Master: entire programme')])
     role_choice.SetName(tr('Effect chain target'))
@@ -151,10 +152,6 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     chain.SetName(tr('Effects in processing order'))
     layout.Add(chain, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
     buttons = {}
-    status_label = wx.StaticText(dialog, label=tr('Effect editing status'))
-    status = wx.TextCtrl(dialog, value=tr('Choose a role or master and an effect to edit.'),
-                        style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
-    status.SetName(tr('Effect editing status'))
 
     def current_role():
         index = role_choice.GetSelection()
@@ -193,7 +190,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         selected()
 
     def report(message):
-        status.ChangeValue(str(message))
+        status.ChangeValue(tr(str(message)))
         status.SetFocus()
 
     def change(action):
@@ -238,7 +235,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         buttons[action] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)
-    layout.Add(wx.StaticText(dialog, label=tr('Name for a saved preset')), 0, wx.LEFT | wx.TOP, 8)
+    layout.Add(wx.StaticText(dialog, label=tr('Effect preset name')), 0, wx.LEFT | wx.TOP, 8)
     preset_name = wx.TextCtrl(dialog, value='')
     preset_name.SetName(tr('Effect preset name'))
     layout.Add(preset_name, 0, wx.EXPAND | wx.ALL, 8)
@@ -293,7 +290,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
             preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None
             picker = wx.FileDialog(dialog,
                 tr('Save a reusable effect preset' if preset else 'Load an effect preset'),
-                wildcard='Effect presets (*.json)|*.json',
+                wildcard=tr('Effect presets (*.json)|*.json'),
                 style=wx.FD_SAVE if preset else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
             try:
                 if picker.ShowModal() != wx.ID_OK:
@@ -335,6 +332,10 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     builtin_button.Bind(wx.EVT_BUTTON, lambda event: preset_action('builtin_preset'))
     buttons['builtin_preset'] = builtin_button
     layout.Add(builtin_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+    status_label = wx.StaticText(dialog, label=tr('Effect editing status'))
+    status = wx.TextCtrl(dialog, value=tr('Choose a role or master and an effect to edit.'),
+                        style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
+    status.SetName(tr('Effect editing status'))
     layout.Add(status_label, 0, wx.LEFT | wx.TOP, 8)
     layout.Add(status, 0, wx.EXPAND | wx.ALL, 8)
 
@@ -360,6 +361,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 4)
     dialog.SetSizer(layout)
     dialog.SetMinSize((750, 720))
+    dialog.SetEscapeId(wx.ID_CANCEL)
     role_choice.Bind(wx.EVT_CHOICE, lambda event: refresh())
     chain.Bind(wx.EVT_LISTBOX, selected)
     refresh()
