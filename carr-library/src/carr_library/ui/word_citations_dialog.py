@@ -21,10 +21,12 @@ def _review_pinpoint_rows(wx, parent, review):
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(dialog, label='Current source scope and references for every changed pinpoint'), 0, wx.ALL, 4)
         dialog.details = wx.TextCtrl(dialog, value=review.explanation,
                                     style=wx.TE_MULTILINE | wx.TE_READONLY)
         dialog.details.SetName('Current source scope and references for every changed pinpoint')
         layout.Add(dialog.details, 1, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(dialog, label='Pinpoints individually rechecked against their current sources'), 0, wx.ALL, 4)
         dialog.pinpoints = wx.CheckListBox(dialog, choices=list(review.labels))
         dialog.pinpoints.SetName('Pinpoints individually rechecked against their current sources')
         dialog.pinpoints.SetMinSize((-1, 160))
@@ -100,31 +102,31 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             layout.Add(self.inspect, 0, wx.ALL, 8)
             grid = wx.FlexGridSizer(rows=0, cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1)
-            self.action = wx.Choice(self, choices=[
+            def add_field(caption, factory, **kwargs):
+                grid.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
+                control = factory(self, **kwargs)
+                control.SetName(caption)
+                grid.Add(control, 1, wx.EXPAND)
+                return control
+
+            self.action = add_field('Word operation', wx.Choice, choices=[
                 'Insert a citation at the current collapsed main-text position',
                 'Edit an existing Resonance citation',
                 'Insert or regenerate the Resonance bibliography'])
             self.action.SetSelection(0)
-            self.targets = wx.Choice(self, choices=[])
-            self.references = wx.CheckListBox(self, choices=labels)
+            self.targets = add_field('Existing managed citation', wx.Choice, choices=[])
+            self.references = add_field('References to cite', wx.CheckListBox, choices=labels)
             self.references.SetMinSize((-1, 100))
-            self.locator = wx.TextCtrl(self)
-            self.locator_label = wx.Choice(self, choices=['page', 'chapter', 'section', 'paragraph', 'volume'])
+            self.locator = add_field('Verified pinpoint; one reference only', wx.TextCtrl)
+            self.locator_label = add_field('Pinpoint kind', wx.Choice,
+                                           choices=['page', 'chapter', 'section', 'paragraph', 'volume'])
             self.locator_label.SetSelection(0)
-            self.verified = wx.CheckBox(self, label='I checked this pinpoint against the source')
-            self.prefix = wx.TextCtrl(self)
-            self.suffix = wx.TextCtrl(self)
-            self.suppress_author = wx.CheckBox(self, label='Suppress author for the selected citation items')
-            for label, control in (
-                ('Word operation', self.action), ('Existing managed citation', self.targets),
-                ('References to cite', self.references), ('Verified pinpoint; one reference only', self.locator),
-                ('Pinpoint kind', self.locator_label), ('Pinpoint evidence', self.verified),
-                ('Citation prefix; one reference only', self.prefix), ('Citation suffix; one reference only', self.suffix),
-                ('Citation author presentation', self.suppress_author),
-            ):
-                control.SetName(label)
-                grid.Add(wx.StaticText(self, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
-                grid.Add(control, 1, wx.EXPAND)
+            self.verified = add_field('Pinpoint evidence', wx.CheckBox,
+                                      label='I checked this pinpoint against the source')
+            self.prefix = add_field('Citation prefix; one reference only', wx.TextCtrl)
+            self.suffix = add_field('Citation suffix; one reference only', wx.TextCtrl)
+            self.suppress_author = add_field('Citation author presentation', wx.CheckBox,
+                                             label='Suppress author for the selected citation items')
             layout.Add(grid, 0, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
             self.review_button = wx.Button(self, label='&Recheck retained pinpoints')
@@ -142,9 +144,11 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.apply_button.Bind(wx.EVT_BUTTON, self.on_apply)
             self.stop_button.Bind(wx.EVT_BUTTON, self.on_stop)
             layout.Add(buttons, 0, wx.ALL, 4)
+            layout.Add(wx.StaticText(self, label='Read-only Word inspection and change preview'), 0, wx.ALL, 4)
             self.output = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.output.SetName('Read-only Word inspection and change preview')
             layout.Add(self.output, 1, wx.EXPAND | wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label='Read-only managed Word document references'), 0, wx.ALL, 4)
             self.references_output = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.references_output.SetName('Read-only managed Word document references')
             self.references_output.SetMinSize((-1, 75))
@@ -152,6 +156,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.copy_button = wx.Button(self, label='Copy &document references as CSL JSON')
             self.copy_button.Bind(wx.EVT_BUTTON, self.on_copy_references)
             layout.Add(self.copy_button, 0, wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label='Word citation operation status'), 0, wx.ALL, 4)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName('Word citation operation status')
             self.status.SetMinSize((-1, 65))
