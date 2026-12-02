@@ -225,7 +225,12 @@ def run_native():
                 return
             if phase == 'live':
                 live = state['live']
-                check('existing playback controls unchanged', len(live.controls) == 10)
+                expected_controls = {'voices', 'language_voices', 'read', 'prepare',
+                                     'play', 'pause', 'stop', 'seek', 'resume', 'where', 'close'}
+                check('existing playback and language controls remain named',
+                      set(live.controls) == expected_controls
+                      and all(isinstance(control, wx.Button) and control.GetName()
+                              for control in live.controls.values()))
                 check('saved appearance applies to the live source reader',
                       live.appearance.snapshot.preferences.zoom_percent == 175
                       and live.text.GetValue().replace('\r\n', '\n') == source.replace('\r\n', '\n'))

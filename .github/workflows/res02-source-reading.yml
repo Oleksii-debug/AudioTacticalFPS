@@ -167,7 +167,11 @@ jobs:
             'tests/ui/test_res02_voice_status.py',
             'tests/storage/test_live_reading_backup.py',
             'tests/e2e/test_epub_reading_desk.py',
-            'tests/reader/test_historical_reader_integration.py'
+            'tests/reader/test_historical_reader_integration.py',
+            'tests/audio/test_res12_chunk_admission.py',
+            'tests/audio/test_chunk_cache_budget.py',
+            'tests/audio/test_res12_publication_json.py',
+            'tests/audio/test_res12_uncertain_receipt.py'
           )
           python -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/reader-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -269,9 +273,14 @@ jobs:
             neural_inference = 'NOT_RUN'
           }
           $outcomes | ConvertTo-Json | Tee-Object res02-source-results/outcomes.json
-          Get-ChildItem -LiteralPath res02-source-results -File | Sort-Object Name | ForEach-Object {
+          # Materialize inputs and hashes before opening the output. A streaming
+          # pipeline can otherwise discover its own locked output on Windows.
+          $hashInputs = @(Get-ChildItem -LiteralPath res02-source-results -File |
+            Where-Object { $_.Name -ne 'artifact-hashes.json' } | Sort-Object Name)
+          $hashes = @($hashInputs | ForEach-Object {
             [ordered]@{ name = $_.Name; sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
-          } | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/artifact-hashes.json
+          })
+          $hashes | ConvertTo-Json | Out-File -Encoding utf8 res02-source-results/artifact-hashes.json
 
       - name: Upload source and native evidence without PCM or runtime payloads
         if: always()
