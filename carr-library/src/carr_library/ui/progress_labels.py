@@ -2,6 +2,8 @@
 from math import ceil
 
 _UK = {
+    "Enumerating configured local voices": "Перелік налаштованих локальних голосів",
+    "Reading local language execution evidence": "Читання локальних доказів виконання для мов",
     "Reading RIS bibliography": "Читання бібліографії RIS",
     "Applying reviewed RIS metadata": "Застосування переглянутих метаданих RIS",
     "Comparing saved sources": "Порівняння збережених джерел",
