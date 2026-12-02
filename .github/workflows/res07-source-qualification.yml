@@ -31,7 +31,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -73,14 +73,29 @@ jobs:
       - name: Test speaker repeatability contracts
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_score_speaker_repeatability.py -k 'not real_video_repeatability and not video_corrupt_bytes_rejected'
-      - name: Prepare independent Linux test decoder (not the product runtime)
+      - name: Test declared fixture voice admission and transactional publication
+        run: |
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_voice_admission.py
+      - name: Prepare independent Linux test decoder and synthesizer (not the product runtime)
         if: runner.os == 'Linux'
         run: |
+          missing=()
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends ffmpeg
+            missing+=(ffmpeg)
           fi
-          dpkg-query -W ffmpeg || true
+          if ! command -v espeak >/dev/null; then
+            missing+=(espeak)
+          fi
+          if (( ${#missing[@]} )); then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+          fi
+          dpkg-query -W ffmpeg espeak || true
+      - name: Generate and verify actual synthetic English fixture audio and video
+        if: runner.os == 'Linux'
+        run: |
+          espeak --version
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_corpus.py
       - name: Test actual Linux video decoding and export comparison
         if: runner.os == 'Linux'
         run: |
