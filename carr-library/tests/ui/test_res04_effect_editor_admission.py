@@ -11,6 +11,7 @@ from carr_library.audio.effect_editing import EffectPreset, RoleEffectEditor
 from carr_library.audio.models import Effect
 from carr_library.audio.production import parse_script
 from carr_library.ui import audio_effects
+from carr_library.ui.studio_labels import studio_text
 
 
 @pytest.mark.parametrize('source', [
@@ -102,7 +103,8 @@ def preset_harness(tmp_path):
               refresh=lambda: None, report=messages.append, target_name=str,
               preset_name=name, preview=preview, buttons={'apply_preset': button},
               load_preset=load, builtin_effect_presets=builtin_effect_presets,
-              effect_summary=lambda effect: effect.kind)
+              language='en', tr=lambda message, **values: studio_text('en', message, **values),
+              effect_summary=lambda effect, language='en': effect.kind)
     exec(compile(factory, '<preset callback>', 'exec'), ns)
     return SimpleNamespace(action=ns['factory'](), editor=editor, preview=preview,
                            name=name, button=button, messages=messages, selection=selection,
