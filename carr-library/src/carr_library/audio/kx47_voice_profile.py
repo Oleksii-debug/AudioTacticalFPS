@@ -87,7 +87,8 @@ def _stopped(cancelled):
         raise InterruptedError('KX-47 voice operation cancelled.')
 
 
-def _read_wav(path, *, minimum=0, maximum=None):
+def _read_wav(path, *, minimum=0, maximum=None, cancelled=lambda: False):
+    _stopped(cancelled)
     try:
         with verified_reader(path) as source, wave.open(source, 'rb') as stream:
             rate, frames = stream.getframerate(), stream.getnframes()
@@ -117,6 +118,25 @@ def _read_wav(path, *, minimum=0, maximum=None):
             if (container.rate, container.channels, container.frames, container.data_size) != (
                     rate, stream.getnchannels(), frames, frames * frame_bytes):
                 raise ValueError('The selected WAV recording has inconsistent PCM geometry.')
+            # Integer PCM8 is unsigned; the other supported widths are signed.
+            # Inspect audio only, not nonzero RIFF headers or metadata. Bound
+            # memory and allow cancellation even for a long silent recording.
+            stream.rewind()
+            silence = b'\x80' if stream.getsampwidth() == 1 else b'\x00'
+            remaining = frames
+            while remaining:
+                _stopped(cancelled)
+                count = min(remaining, 65536)
+                block = stream.readframes(count)
+                _stopped(cancelled)
+                if len(block) != count * frame_bytes:
+                    raise ValueError('The selected WAV recording is incomplete.')
+                remaining -= count
+                if block.strip(silence):
+                    break
+            else:
+                raise ValueError('The selected WAV recording is silent.')
+            _stopped(cancelled)
     except (EOFError, wave.Error) as exc:
         raise ValueError('Choose a readable PCM WAV recording.') from exc
 
@@ -249,7 +269,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                 _check_profile(candidate)
             else:
                 _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
-                          maximum=60 if action == 'enroll' else 600)
+                          maximum=60 if action == 'enroll' else 600, cancelled=cancelled)
                 if action == 'enroll' and identity in identities:
                     raise ValueError('Select each distinct WAV reference once; duplicate recording bytes add no evidence.')
             ready.append(candidate)
@@ -275,7 +295,7 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             if action == 'enroll':
                 _check_profile(result, generated=True)
             else:
-                _read_wav(result)
+                _read_wav(result, cancelled=cancelled)
             if (digest_file(script, cancelled=cancelled, max_bytes=512 * 1024) != SCRIPT_SHA256
                     or digest_file(executable, cancelled=cancelled) != interpreter):
                 raise ValueError('The KX-47 entry files changed during the operation.')
