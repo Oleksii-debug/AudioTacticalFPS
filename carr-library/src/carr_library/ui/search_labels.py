@@ -1,6 +1,18 @@
 """Research Search Center captions; no translation of source material or IDs."""
 
 _UK = {
+    '{total} results. {counts}. Up to {limit} results per library. Results are grouped by selected library, not ranked across libraries.':
+        'Результатів: {total}. {counts}. До {limit} результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними.',
+    ' This request inspected {segments} segments in {scanned} of {selected} selected libraries. Relevance is local to each bounded source window. ':
+        ' Цей запит опрацював {segments} сегментів у {scanned} із {selected} вибраних бібліотек. Релевантність визначено в межах кожного обмеженого вікна джерела. ',
+    'Choose Next source page to continue; an empty page is not exhaustion.':
+        'Для продовження виберіть наступну сторінку джерел; порожня сторінка не означає завершення пошуку.',
+    'All selected source windows have been searched.': 'Пошук завершено в усіх вибраних вікнах джерел.',
+    ' Unverified extraction is labelled and cannot be saved as a quotation.':
+        ' Неперевірене вилучення позначено; його не можна зберегти як цитату.',
+    'Original context page {number}': 'Сторінка оригінального контексту {number}',
+    'Verified original source context': 'Перевірений контекст оригінального джерела',
+    'Unverified extracted source text': 'Неперевірений вилучений текст джерела',
     'Title': 'Назва',
     'Author': 'Автор',
     'Edition': 'Видання',
@@ -173,6 +185,17 @@ _UK = {
         'Виконується операція. Дочекайтеся завершення або виберіть скасування.',
     'The clipboard is busy. Try again.': 'Буфер обміну зайнятий. Спробуйте ще раз.',
     'The clipboard did not accept the verified text.': 'Буфер обміну не прийняв перевірений текст.',
+    'Quote copied from {library}.': 'Цитату скопійовано з бібліотеки {library}.',
+    'Citation copied from {library}.': 'Бібліографічне посилання скопійовано з бібліотеки {library}.',
+    ' Keep the application open while pasting.': ' Не закривайте застосунок, доки не вставите текст.',
+    'No active topics in {library}. Create a topic in that library before saving.': 'У бібліотеці {library} немає активних тем. Створіть тему в цій бібліотеці перед збереженням.',
+    'Save quotation to a topic': 'Зберегти цитату в темі',
+    'Choose a topic in the source library: {library}': 'Виберіть тему в бібліотеці джерела: {library}',
+    'Quotation note': 'Примітка до цитати',
+    'Optional research note for {library} / {topic}': 'Необов’язкова дослідницька примітка для {library} / {topic}',
+    'Quotation saved to {library} / {topic}.': 'Цитату збережено в {library} / {topic}.',
+    ' Cancellation arrived after saving finished.': ' Запит на скасування надійшов після завершення збереження.',
+    ' Open or refresh that topic to view it.': ' Відкрийте або оновіть цю тему для перегляду.',
     'Saving the quotation was cancelled.': 'Збереження цитати скасовано.',
     'Searching selected libraries…': 'Пошук у вибраних бібліотеках…',
     'Loading fresh source context…': 'Завантаження актуального контексту джерела…',
