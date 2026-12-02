@@ -309,10 +309,14 @@ class RejectExpectedFailures:
         if hasattr(report, 'wasxfail'):
             self.seen = True
 
+    def pytest_deselected(self, items):
+        if items and globals().get('REQUIRE_ALL_COLLECTED', False):
+            self.seen = True
+
 policy = RejectExpectedFailures()
 status = pytest.main(sys.argv[1:], plugins=[policy])
 if policy.seen:
-    print('FAIL: pytest reported XFAIL or XPASS', flush=True)
+    print('FAIL: pytest reported XFAIL or XPASS, or unexpected deselection', flush=True)
     if status == pytest.ExitCode.OK:
         status = pytest.ExitCode.TESTS_FAILED
 raise SystemExit(status)
@@ -349,12 +353,12 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         with _report_directory(suite) as tmp:
             report = Path(tmp) / 'junit.xml'
             returncode = _run_test_process([
-                sys.executable, *(['-I', '-B'] if installed else []), '-c', PYTEST_CHILD,
+                sys.executable, *(['-I', '-B'] if installed else []), '-c', 'REQUIRE_ALL_COLLECTED = True\n' + PYTEST_CHILD,
                 'numeric-loopback' if allow_loopback else 'offline',
                 'installed' if installed else 'source', str(ROOT),
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
-                '-o', 'xfail_strict=true', '-vv', '--durations=5', '--junitxml', str(report),
+                '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', str(path),
             ], env=env)
