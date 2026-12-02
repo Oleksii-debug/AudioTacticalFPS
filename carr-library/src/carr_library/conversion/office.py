@@ -217,6 +217,20 @@ def _runtime_lease(selection):
         yield
 
 
+def _stage_entry_disappeared(root, path):
+    """Confirm a missing descendant without treating unsafe ancestors as absent."""
+    current = root
+    for part in path.relative_to(root).parts:
+        current = current / part
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            return True
+        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+            return False
+    return False
+
+
 def _stage_usage(stage, maximum, deadline):
     """Bound profile, intermediates and transient files without following links."""
     from .adapters import _remaining
@@ -249,6 +263,15 @@ def _stage_usage(stage, maximum, deadline):
                     except FileNotFoundError:
                         # The owned native child can remove its transient files.
                         # Permission, enumeration and unsafe-path failures stay errors.
+                        continue
+                    except ValueError as exc:
+                        # checked_directory (also called by regular_file) reports
+                        # a vanished directory as ValueError, not FileNotFoundError.
+                        # Do not suppress other validation failures, or disappearance
+                        # through a newly substituted link/reparse point.
+                        if (str(exc) != 'The project directory does not exist.'
+                                or not _stage_entry_disappeared(root, Path(entry.path))):
+                            raise
                         continue
         except FileNotFoundError:
             if directory == root:
