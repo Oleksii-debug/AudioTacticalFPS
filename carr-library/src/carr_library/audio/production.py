@@ -918,6 +918,27 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
     return assets, asset_identities, music_models, music_identities, composer_identity
 
 
+def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
+    """Poll cancellation on every call; space expensive scans after completion."""
+    last_budget_check = None
+
+    def guarded_cancelled():
+        nonlocal last_budget_check
+        if requested_cancelled():
+            return True
+        now = clock()
+        if last_budget_check is None or now - last_budget_check >= 0.25:
+            cache.reserve(0)
+            # A large inventory may take longer than the polling interval.
+            # Starting the interval before the scan caused every subsequent
+            # PCM/hash cancellation callback to perform another full scan.
+            last_budget_check = clock()
+            return requested_cancelled()
+        return False
+
+    return guarded_cancelled
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -925,19 +946,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
                        budget_root=root)
     cache.reserve(0)
-    requested_cancelled, last_budget_check = cancelled, 0.0
-
-    def guarded_cancelled():
-        nonlocal last_budget_check
-        if requested_cancelled():
-            return True
-        now = time.monotonic()
-        if now - last_budget_check >= 0.25:
-            last_budget_check = now
-            cache.reserve(0)
-        return False
-
-    cancelled = guarded_cancelled
+    cancelled = _guard_render_budget(cache, cancelled)
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
     used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
