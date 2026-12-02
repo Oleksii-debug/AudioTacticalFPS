@@ -123,7 +123,6 @@ def test_random_small_intervals_match_independent_per_millisecond_oracle():
         assert result['reference_overlap_ms'] == sum(len(r) > 1 for r, _ in pairs)
 
 
-
 @pytest.mark.parametrize('review,interval', [(review_cue_timing, cue), (review_speaker_timing, speaker)])
 @pytest.mark.parametrize('side', ['reference', 'hypothesis'])
 @pytest.mark.parametrize('label', ['\ud800', 'speaker\udfff', '\ud83d\ude00'])
