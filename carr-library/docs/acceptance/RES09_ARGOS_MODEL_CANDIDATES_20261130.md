@@ -83,3 +83,60 @@ network observations, loaded-model evidence and runtime versions. Do not
 substitute synthetic HTTP responses for inference. Review LibreTranslate's
 AGPL obligations independently from fork, wheel, SBD and model licenses.
 No final application build or installation is required for these checks.
+
+
+## Installed pair content boundary (2026-12-02 candidate)
+
+The installed-tree auditor reuses the archive-pair selection helper from the
+standalone archive auditor. It binds each measured archive receipt to the
+initial selected SHA-256/size, re-reads both archive byte streams, and rechecks
+each installed regular file against the original member hash before returning
+the combined report. This is intentionally more expensive than a metadata-only
+rescan and is a sequential read-only check, not an atomic filesystem snapshot.
+Stop the translator and all model writers during qualification. It still
+does not attest engine-loaded bytes or approve distribution.
+
+Source regression command (synthetic files, no model setup):
+```bash
+cd carr-library
+python -m pytest -q tests/assistant/test_res09_argos_installed_evidence.py
+```
+The new negative controls simulate coalesced native timestamps, creation-time
+stat semantics, and same-length writes with restored modification time. They
+include both directions, pinned/unpinned archives and installed weights/tokenizer
+files. Actual native Windows results, model identity, inference and linguistic
+qualification must be recorded separately; this note supplies no verdict.
+
+## Native platform matrix (2026-12-02)
+
+Run 46963383986 at `69dd5994`: Linux installed-evidence 460 PASS;
+Windows 416 PASS, 44 SKIP, zero assertion failures. All 28 new byte-content
+cases passed on both. The strict generic runner correctly rejected the
+Windows skips; its policy remains unchanged. The installed-evidence suite
+now has a separate, explicitly scoped qualification command, retaining
+all 460 collected tests and requiring the expected count and all named Windows exclusion cases.
+Only named Windows filesystem limitations may be reported as exclusions:
+case aliases/reserved names (6), missing FIFO (18), case-insensitive
+directory aliases (2), POSIX byte names (2), and unsupported executable
+mode toggles (16). Unexpected skips, reasons, duplicates, missing cases,
+XFAIL/XPASS or nonzero pytest status are failures. If a previously excluded
+case executes successfully it counts as PASS, not an exclusion. Linux
+requires zero skips. The XML and text log preserve actual exclusions.
+This is not a full native Windows app or NVDA acceptance.
+
+```bash
+cd carr-library
+python scripts/ci_check.py tests/assistant/test_res09_installed_ci.py
+python scripts/res09_installed_ci.py --report installed-platform.xml
+```
+
+No new native result is claimed until this exact candidate runs.
+
+Run 46974320702 at `d0c9aae1`: the strict 14-module matrix passed
+824 tests on each OS. Linux additionally passed all 460 installed-evidence
+cases. Windows pytest passed 416 and skipped 44, but the scoped gate
+correctly refused a mismatched reason: `CON.txt` is exposed as an alias
+by that native filesystem, whereas `LPT¹` is rejected. The corrected
+allowlist binds these different reasons to the exact names/directions.
+The two new regression cases check these observed facts independently
+of the allowlist. Corrected exact-head CI remains pending.
