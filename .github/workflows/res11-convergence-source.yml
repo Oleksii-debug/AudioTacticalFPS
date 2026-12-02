@@ -89,6 +89,9 @@ jobs:
             tests/search/test_res11_thematic_source_cleanup.py \
             tests/search/test_thematic_active_locator.py \
             tests/search/test_thematic_catalog_handoff.py \
+            tests/search/test_res11_paged_source_admission.py \
+            tests/search/test_res11_cursor_bounds.py \
+            tests/search/test_source_pagination.py \
             2>&1 | tee res11-source-results/strict-source.txt
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
