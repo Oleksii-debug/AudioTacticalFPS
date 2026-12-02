@@ -223,7 +223,8 @@ def _entry(path, name, cancelled):
 
 def _manifest(value, profile=None):
     if (not isinstance(value, dict) or set(value) != {'sha256', 'mime', 'size'}
-            or not _hash(value['sha256']) or value['mime'] not in SUFFIXES
+            or not _hash(value['sha256']) or not isinstance(value['mime'], str)
+            or value['mime'] not in SUFFIXES
             or type(value['size']) is not int
             or not 0 < value['size'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
             or profile is not None and value['mime'] != profile.mime):
@@ -315,7 +316,8 @@ def _request(record, request_id, data_dir, db):
             or type(record['version']) is not int or record['version'] not in (1, 2, 3)
             or ('source_profile' in record) != (record['version'] >= 2)
             or record['request_id'] != request_id or not _id(request_id)
-            or record['data_dir'] != data_dir or record['state'] not in _REQUEST_STATES):
+            or record['data_dir'] != data_dir or not isinstance(record['state'], str)
+            or record['state'] not in _REQUEST_STATES):
         raise ValueError('Invalid pending request schema or data-directory binding.')
     _source(record['source'])
     _workspace(db, record['workspace'])
@@ -682,10 +684,12 @@ def _records(root, data_dir, db, names, *, cancelled=lambda: False, expected_fil
     return requests, batches, reviews
 
 
-def _relations(requests, batches, reviews, jobs, journal):
+def _relations(requests, batches, reviews, jobs, journal, *, cancelled=lambda: False):
+    _check(cancelled)
     from .ingest.scan_pages import validate_scan_relations
-    validate_scan_relations(batches)
+    validate_scan_relations(batches, check=lambda: _check(cancelled))
     for request in requests.values():
+        _check(cancelled)
         if 'job' in request:
             job = jobs.get(request['job'])
             if job is None or (job['workspace'], job['edition'], job['asset']) != (
@@ -696,7 +700,9 @@ def _relations(requests, batches, reviews, jobs, journal):
             if profile != expected:
                 raise ValueError('Pending request source profile differs from its exact journal.')
     for batch in batches.values():
+        _check(cancelled)
         for row in batch['rows']:
+            _check(cancelled)
             request = requests.get(row['request_id'])
             if request is None:
                 if row['state'] in ('running', 'complete', 'quarantined'):
@@ -710,6 +716,7 @@ def _relations(requests, batches, reviews, jobs, journal):
     review_fields = {'request_id', 'workspace', 'job', 'edition', 'asset_sha256', 'physical',
                      'raw_sha256', 'checkpoint_sha256', 'renderer', 'render_sha256', 'reviewer'}
     for request_id, records in reviews.items():
+        _check(cancelled)
         request = requests.get(request_id)
         if not isinstance(records, dict) or len(records) > 1000 or request is None or journal is None:
             raise ValueError('Pending reviews have no matching import request.')
@@ -717,6 +724,7 @@ def _relations(requests, batches, reviews, jobs, journal):
         if job is None:
             raise ValueError('Pending review has no matching journal job.')
         for key, review in records.items():
+            _check(cancelled)
             if (not isinstance(review, dict) or set(review) != review_fields
                     or type(review['physical']) is not int or not 1 <= review['physical'] <= job['count']
                     or key != str(review['physical'])
@@ -734,20 +742,27 @@ def _relations(requests, batches, reviews, jobs, journal):
                     or digest(payload['raw_text']) != review['raw_sha256']
                     or payload['physical_index'] != review['physical'] or payload['status'] != 'review_required'):
                 raise ValueError('Pending review differs from its extracted checkpoint.')
+    _check(cancelled)
 
 
-def _references(requests, batches):
+def _references(requests, batches, *, cancelled=lambda: False):
+    _check(cancelled)
     for identity, request in sorted(requests.items()):
+        _check(cancelled)
         yield ('import-requests/' + identity + '.json', None, request['source'], request.get('expected_manifest'),
                request.get('asset_sha256'), profile_from_value(request['source_profile']) if request['version'] >= 2 else None)
     for identity, batch in sorted(batches.items()):
+        _check(cancelled)
         for row in batch['rows']:
+            _check(cancelled)
             if row['manifest'] is not None:
                 yield 'import-batches/' + identity + '.json', row['row_id'], row['source'], row['manifest'], None, None
+    _check(cancelled)
 
 
 def _source_checkpoints(asset, original, jobs, journal, cancelled):
     """A TXT checkpoint is verifiable against original bytes without parsing."""
+    _check(cancelled)
     segments = None
     for job in jobs.values():
         _check(cancelled)
@@ -773,6 +788,7 @@ def _source_checkpoints(asset, original, jobs, journal, cancelled):
                 continue
             if segments is None:
                 raw = _read(original, MAX_BYTES, cancelled=cancelled)
+                _check(cancelled)
                 if len(raw) != asset['size_bytes'] or sha256(raw).hexdigest() != asset['sha256']:
                     raise ValueError('Pending text source checksum mismatch.')
                 segments = raw.decode('utf-8-sig').split('\f')
@@ -899,7 +915,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 files.append(entry)
             requests, batches, reviews = _records(target, str(root), catalog, before, cancelled=cancelled,
                                                    expected_files={entry['filename']: entry for entry in files})
-            _relations(requests, batches, reviews, jobs, journal)
+            _relations(requests, batches, reviews, jobs, journal, cancelled=cancelled)
 
             def retain(expected=None, known=None, source=None, profile=None):
                 wanted = known or (expected['sha256'] if expected else None)
@@ -948,7 +964,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
 
             for job in jobs.values():
                 retain(known=job['asset'], profile=profile_from_config(job['config']))
-            for name, row_id, source, expected, known, profile in _references(requests, batches):
+            for name, row_id, source, expected, known, profile in _references(requests, batches, cancelled=cancelled):
                 _check(cancelled)
                 asset_hash = retain(expected, known, source, profile)
                 bindings.append(dict(filename=name, row_id=row_id, source=source, asset_sha256=asset_hash))
@@ -1010,18 +1026,21 @@ def _profile_manifest(profiles):
     return [dict(sha256=asset, profile=profile.to_dict()) for asset, profile in sorted(profiles.items())]
 
 
-def _manifest_profiles(metadata):
+def _manifest_profiles(metadata, *, cancelled=lambda: False):
+    _check(cancelled)
     rows = metadata.get('source_profiles', [])
     if not isinstance(rows, list) or len(rows) > MAX_FILES:
         raise ValueError('Invalid streamed pending-source profile inventory.')
     profiles = {}
     for row in rows:
+        _check(cancelled)
         if (not isinstance(row, dict) or set(row) != {'sha256', 'profile'}
                 or not _hash(row['sha256']) or row['sha256'] in profiles):
             raise ValueError('Invalid streamed pending-source profile entry.')
         profiles[row['sha256']] = profile_from_value(row['profile'])
     if _profile_manifest(profiles) != rows:
         raise ValueError('Streamed pending-source profiles are not canonical.')
+    _check(cancelled)
     return profiles
 
 
@@ -1039,7 +1058,7 @@ def validate_pending(metadata, *, cancelled=lambda: False):
         raise ValueError('Invalid pending import backup manifest.')
     _source(metadata['data_dir'])
     limits = pending_capacity(metadata)
-    profiles = _manifest_profiles(metadata)
+    profiles = _manifest_profiles(metadata, cancelled=cancelled)
     if ((metadata['version'] != 4 and bool(profiles) != (metadata['version'] == 3))
             or any(is_large(profile) for profile in profiles.values()) and metadata['version'] != 4):
         raise ValueError('Streamed pending-source profiles require their versioned manifest.')
@@ -1085,7 +1104,8 @@ def validate_pending(metadata, *, cancelled=lambda: False):
         profile = (profiles.get(item.get('sha256')) if isinstance(item, dict)
                    and isinstance(item.get('sha256'), str) else None)
         if (not isinstance(item, dict) or set(item) != {'filename', 'size_bytes', 'sha256', 'mime'}
-                or not _hash(item['sha256']) or item['mime'] not in SUFFIXES
+                or not _hash(item['sha256']) or not isinstance(item['mime'], str)
+                or item['mime'] not in SUFFIXES
                 or item['filename'] != item['sha256'] + SUFFIXES[item['mime']]
                 or item['sha256'] in assets or type(item['size_bytes']) is not int
                 or not 0 < item['size_bytes'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
@@ -1103,6 +1123,7 @@ def validate_pending(metadata, *, cancelled=lambda: False):
     for item in metadata['sources']:
         _check(cancelled)
         if (not isinstance(item, dict) or set(item) != {'filename', 'row_id', 'source', 'asset_sha256'}
+                or not isinstance(item['filename'], str) or not _hash(item['asset_sha256'])
                 or item['filename'] not in files or item['asset_sha256'] not in assets
                 or not (re.fullmatch(r'import-requests/[0-9a-f]{32}\.json', item['filename']) and item['row_id'] is None
                         or re.fullmatch(r'import-batches/[0-9a-f]{32}\.json', item['filename']) and _id(item['row_id']))):
@@ -1187,7 +1208,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                 journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
             requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled,
                                                    expected_files={entry['filename']: entry for entry in metadata['files']})
-            _relations(requests, batches, reviews, jobs, journal)
+            _relations(requests, batches, reviews, jobs, journal, cancelled=cancelled)
             summaries = _scan_manifest(batches)
             if (metadata.get('scan_pages', []) != summaries
                     or metadata['version'] not in (3, 4) and bool(summaries) != (metadata['version'] == 2)):
@@ -1200,7 +1221,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                 profile = profile_from_config(job['config'])
                 if profile is not None:
                     _remember_profile(required_profiles, job['asset'], profile)
-            for name, row_id, old_source, expected, known, profile in _references(requests, batches):
+            for name, row_id, old_source, expected, known, profile in _references(requests, batches, cancelled=cancelled):
                 _check(cancelled)
                 identity = name, row_id
                 expected_bindings.add(identity)
