@@ -1,0 +1,100 @@
+name: RES10 private office profile qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-private-office-profile.yml']
+permissions:
+  contents: read
+jobs:
+  stable-office:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5457940d0c1adfdf33066f8842d7cf06f864d5c3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne '5457940d0c1adfdf33066f8842d7cf06f864d5c3') { throw 'Unexpected source SHA' }
+          git rev-parse HEAD
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+          if ($LASTEXITCODE -ne 0) { throw 'Test dependency provisioning failed' }
+          "PYTHONPATH=$((Resolve-Path src).Path)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Provision only pinned third-party office runtime on ephemeral runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi'
+          $expected = '0E6918C273EABBDBBD800EE0DACBBF130A14C13C2E4CEC861B06DD59E015BF94'
+          $msi = Join-Path $env:RUNNER_TEMP 'res10-LibreOffice-26.8.3-x64.msi'
+          $root = Join-Path $env:RUNNER_TEMP 'res10-LibreOffice-26.8.3'
+          if ((Test-Path $msi) -or (Test-Path $root)) { throw 'Runtime staging already exists' }
+          Invoke-WebRequest -Uri $url -OutFile $msi -TimeoutSec 300
+          $actual = (Get-FileHash -LiteralPath $msi -Algorithm SHA256).Hash
+          Write-Host "Installer SHA256: $actual"
+          if ($actual -ne $expected) { throw 'Installer digest mismatch' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $msi
+          Write-Host "Installer signature: $($signature.Status); signer: $($signature.SignerCertificate.Subject)"
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'The Document Foundation') { throw 'Untrusted installer signature' }
+          $log = Join-Path $PWD 'res10-office-msi.log'
+          $arguments = "/i `"$msi`" /qn /norestart INSTALLLOCATION=`"$root`" /L*v `"$log`""
+          $process = Start-Process -FilePath 'msiexec.exe' -ArgumentList $arguments -PassThru -Wait
+          if ($process.ExitCode -notin @(0,3010)) { throw "LibreOffice MSI failed: $($process.ExitCode)" }
+          $exe = Join-Path $root 'program\soffice.com'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Expected explicit installed LibreOffice CLI missing' }
+          $version = (& $exe --version | Out-String).Trim()
+          Write-Host "Runtime version: $version"
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^LibreOffice 26\.8\.3(?:\.| )') { throw 'Unexpected runtime version' }
+          $components = @('program/soffice.com','program/soffice.exe','program/soffice.bin','share/registry/main.xcd','share/registry/writer.xcd','share/registry/calc.xcd','share/registry/impress.xcd')
+          $inventory = foreach ($component in $components) {
+            $file = Join-Path $root $component
+            $item = Get-Item -LiteralPath $file
+            [pscustomobject]@{ name = $component; bytes = $item.Length; sha256 = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash }
+          }
+          $receipt = [pscustomobject]@{ source_sha = '5457940d0c1adfdf33066f8842d7cf06f864d5c3'; version = $version; installer_url = $url; installer_sha256 = $actual; signer = $signature.SignerCertificate.Subject; files = $inventory }
+          $receipt | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath res10-office-runtime.json -Encoding utf8
+          "CARR_SOFFICE=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Full source parser suite (exact candidate)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -ra -q tests/extract/test_document_formats_xml.py tests/conversion/test_office_stage_transients.py tests/conversion/test_office_profile.py --junitxml=res10-odf-parser.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Parser suite failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-odf-parser.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Parser suite skipped' }
+      - name: Native gate with short private test root
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testRoot = Join-Path $env:RUNNER_TEMP 'r10'
+          if (Test-Path -LiteralPath $testRoot) { throw 'Test root already exists' }
+          python -m pytest -ra -q -s tests/conversion/test_office_native.py --basetemp="$testRoot" --junitxml=res10-office-native-short.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Native short-path gate failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-office-native-short.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Native short-path gate skipped' }
+      - name: Native gate with standard test root
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -ra -q -s tests/conversion/test_office_native.py --junitxml=res10-office-native.xml
+          if ($LASTEXITCODE -ne 0) { throw 'Native standard-path gate failed' }
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-office-native.xml').findall('.//skipped')"
+          if ($LASTEXITCODE -ne 0) { throw 'Native standard-path gate skipped' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-private-office-profile
+          path: |
+            carr-library/res10-office-native.xml
+            carr-library/res10-office-native-short.xml
+            carr-library/res10-odf-parser.xml
+            carr-library/res10-office-runtime.json
+            carr-library/res10-office-msi.log
+          if-no-files-found: warn
