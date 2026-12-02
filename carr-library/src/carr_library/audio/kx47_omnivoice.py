@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _number, _output, _request, _run, _wave_info
 from .jobs import _json_bytes, atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
 from .kx47_voice_profile import _copy_input
-from .model_manifest import ModelManifestError, digest_file, local_path, offline_environment
+from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment
 from .models import digest, text
 
 
@@ -247,6 +247,13 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
             # Hash the intended serialization, not bytes re-read from a published path.
             manifest_sha = sha256(_json_bytes(manifest)).hexdigest()
             atomic_json(stage / 'manifest.json', manifest)
+        _cancelled(cancelled)
+        # The intended receipt covers the manifest, not just its pathname.
+        # Re-admit the entire private stage after the runtime readers settle;
+        # refuse a changed reference, transcript, manifest or extra asset.
+        prepared = LocalModelManifest.load(stage / 'manifest.json', engine=ENGINE,
+                                           expected_sha256=manifest_sha)
+        prepared.verify(require_complete=True, cancelled=cancelled)
         _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')

@@ -256,6 +256,15 @@ def _validate_reviewed_upstream_license(component, metadata, digest, notices):
 # release documents in docs/acceptance/RES14_SOURCE_LICENSE_EVIDENCE_20261202.md.
 # Only selected-wheel declaration evidence, not dependency/distribution clearance.
 _REVIEWED_EMBEDDED_LICENSES = {
+    # Reviewed wrapper/SIP/PubSub notices only. Native dependency rights remain open.
+    ("wxpython", "4.2.4",
+     "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73"): (
+        "LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause", (
+            ("wx/lib/pubsub/LICENSE_BSD_Simple.txt",
+             "42b972151ea0ca1fba614bec8a057abafba9aefca49130e1d86473aad33a2950"),
+            ("wxpython-4.2.4.dist-info/licenses/LICENSE.txt",
+             "0d5cca7fb8ee32d9313e3b1660a009846caaef4fe166e493c7ca4dfd95a0ab5c"),
+        )),
     ("defusedxml", "0.7.1",
      "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61"): (
         "PSF-2.0", (
@@ -303,9 +312,12 @@ _REVIEWED_EMBEDDED_LICENSES = {
 }
 
 
-# mmh3 and defusedxml also carry reviewed legacy License headers. Bind
+# Some reviewed embedded wheels also carry exact legacy License headers. Bind
 # the exact parser-returned UTF-8 bytes; do not normalize arbitrary prose.
 _REVIEWED_EMBEDDED_LEGACY_FIELDS = {
+    ("wxpython", "4.2.4",
+     "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73"):
+        "89643cd33e971bdf98244c8ab7060c6e26d973919d5ac4e2d7c2489013688e65",
     ("defusedxml", "0.7.1",
      "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61"):
         "0c2f49e924f843224c80690cefd02e03d44fcf8e4e21cb3a8af5ba0b4e0990e0",
@@ -362,8 +374,10 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
             or markers[0].get("value") != required_source):
         raise ValueError("SBOM reviewed wheel license source missing or substituted")
     if not markers:
-        # Legacy SBOM entries remain unverified inventory, but malformed
-        # metadata must not become acceptable by dropping a source marker.
+        # Unresolved entries may remain inventory-only. A populated license
+        # claim must not bypass exact source validation by dropping its marker.
+        if component.get("licenses", []) != []:
+            raise ValueError("SBOM license declaration requires an explicit source")
         modern = metadata.get_all("License-Expression", [])
         legacy = metadata.get_all("License", [])
         if modern and legacy:

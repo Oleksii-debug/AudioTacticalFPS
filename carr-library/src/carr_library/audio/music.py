@@ -652,7 +652,7 @@ def _fluidsynth_clock_period(sample_rate, tempo, backend):
     from fractions import Fraction
     if backend != 'library':
         return None
-    tick_rate = Fraction(str(tempo)) * 8
+    tick_rate = Fraction(480_000_000, round(60_000_000 / tempo))
     period = math.lcm(64 // math.gcd(sample_rate, 64), tick_rate.denominator)
     return period if period <= 32 else None
 
@@ -687,6 +687,14 @@ def _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction, backend)
     period = _fluidsynth_clock_period(sample_rate, tempo, backend)
     if backend != 'library' or frames <= round(4 * _bar_frame_span(sample_rate, tempo, direction)):
         return None
+    # An old nominal-BPM period could be aligned to the wrong SMF clock.
+    # Only invalidate multi-chunk library scores whose phase plan changed.
+    from fractions import Fraction
+    nominal = math.lcm(64 // math.gcd(sample_rate, 64),
+                       (Fraction(str(tempo)) * 8).denominator)
+    nominal = nominal if nominal <= 32 else None
+    if nominal != period:
+        return 5
     # Preserve the earlier one-second checkpoint contract; extended periods
     # change only previously unaligned multi-chunk library compositions.
     # Revision 4 uses the encoded MIDI tempo for the bounded fallback.

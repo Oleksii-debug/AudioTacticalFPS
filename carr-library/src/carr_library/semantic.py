@@ -101,7 +101,7 @@ class OfflineSemanticRanker:
     """Pinned FastEmbed CPU inference, with complete token coverage checks."""
     def __init__(self, directory, manifest=None, *, minimum_similarity=0.25):
         if (type(minimum_similarity) not in (int, float)
-                or not math.isfinite(minimum_similarity) or not 0 <= minimum_similarity <= 1):
+                or not 0 <= minimum_similarity <= 1):
             raise ValueError('Invalid similarity threshold.')
         with _verified_model_bundle(directory, manifest) as root:
             if importlib.metadata.version('fastembed') != '0.9.1':

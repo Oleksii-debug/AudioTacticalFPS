@@ -106,3 +106,28 @@ stat semantics, and same-length writes with restored modification time. They
 include both directions, pinned/unpinned archives and installed weights/tokenizer
 files. Actual native Windows results, model identity, inference and linguistic
 qualification must be recorded separately; this note supplies no verdict.
+
+## Native platform matrix (2026-12-02)
+
+Run 46963383986 at `69dd5994`: Linux installed-evidence 460 PASS;
+Windows 416 PASS, 44 SKIP, zero assertion failures. All 28 new byte-content
+cases passed on both. The strict generic runner correctly rejected the
+Windows skips; its policy remains unchanged. The installed-evidence suite
+now has a separate, explicitly scoped qualification command, retaining
+all 460 collected tests and requiring the exact expected inventory.
+Only named Windows filesystem limitations may be reported as exclusions:
+case aliases/reserved names (6), missing FIFO (18), case-insensitive
+directory aliases (2), POSIX byte names (2), and unsupported executable
+mode toggles (16). Unexpected skips, reasons, duplicates, missing cases,
+XFAIL/XPASS or nonzero pytest status are failures. If a previously excluded
+case executes successfully it counts as PASS, not an exclusion. Linux
+requires zero skips. The XML and text log preserve actual exclusions.
+This is not a full native Windows app or NVDA acceptance.
+
+```bash
+cd carr-library
+python scripts/ci_check.py tests/assistant/test_res09_installed_ci.py
+python scripts/res09_installed_ci.py --report installed-platform.xml
+```
+
+No new native result is claimed until this exact candidate runs.

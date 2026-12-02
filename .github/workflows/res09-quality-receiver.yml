@@ -8,6 +8,8 @@ on:
       - 'carr-library/scripts/res09_quality_cases.py'
       - 'carr-library/scripts/res09_argos_archive_evidence.py'
       - 'carr-library/scripts/res09_argos_installed_evidence.py'
+      - 'carr-library/scripts/res09_installed_ci.py'
+      - 'carr-library/tests/assistant/test_res09_installed_ci.py'
       - 'carr-library/tests/assistant/test_res09_argos_installed_evidence.py'
       - 'carr-library/tests/assistant/test_res09_archive_pair_*.py'
       - 'carr-library/tests/assistant/test_res09_observer_schema.py'
@@ -84,12 +86,16 @@ jobs:
             tests/assistant/test_res09_archive_pair_cli.py \
             tests/assistant/test_res09_archive_pair_freshness.py \
             tests/assistant/test_res09_archive_pair_content.py \
-            tests/assistant/test_res09_argos_installed_evidence.py \
+            tests/assistant/test_res09_installed_ci.py \
             tests/assistant/test_res09_probe_export_binding.py \
             tests/assistant/test_res09_literal_reconciliation.py \
             tests/assistant/test_translation_structure.py \
             tests/assistant/test_res09_section_receipts.py \
             2>&1 | tee res09-quality-results/strict-source.txt
+      - name: Qualify installed Argos evidence with explicit native platform exclusions
+        run: |
+          set -euo pipefail
+          python scripts/res09_installed_ci.py --report res09-quality-results/installed-platform.xml 2>&1 | tee res09-quality-results/installed-platform.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
