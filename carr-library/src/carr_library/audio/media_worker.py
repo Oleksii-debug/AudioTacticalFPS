@@ -531,10 +531,16 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             if row['container'] == 'flac':
                 verify_flac_extent(common, source, row['stream_index'], source_extent,
                                    cancelled=cancelled, budget=budget)
+            # FFmpeg 9.1 otherwise uses a tiny first frame as FLAC's initial
+            # block size, below its minimum of 16. The encoder permits a
+            # smaller final frame, so this never pads the selected PCM.
+            frame_options = (('-frame_size:a', '16') if preset.format == 'flac'
+                and expected_frames is not None and 0 < expected_frames < 16 else ())
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
                 '-map_metadata', '-1', '-map_chapters', '-1', '-threads', str(budget.threads),
-                *resample_options, *encoding_options(preset), '-progress', 'pipe:1', '-nostats', target]
+                *resample_options, *encoding_options(preset), *frame_options,
+                '-progress', 'pipe:1', '-nostats', target]
             _run(command, cancelled=cancelled, budget=budget, watch=(stage,), progress=progress)
             # The result is closed and the complete owned family is gone before
             # another reader or validation process can inspect it.
