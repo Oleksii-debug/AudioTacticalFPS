@@ -10,7 +10,7 @@ import math
 import re
 from time import perf_counter_ns
 
-from ..assistant.translation_literals import backtick_run_links
+from ..assistant.translation_literals import LINE_BREAK_CHARACTERS, backtick_run_links
 
 MAX_TEXT_CHARACTERS = 200_000
 MAX_STRESS_PREVIEW_CHARACTERS = 24_000
@@ -374,11 +374,16 @@ def _date(token, options):
 
 
 def _ending(text):
-    return '\r\n' if text.endswith('\r\n') else text[-1:] if text.endswith(('\r', '\n')) else ''
+    return '\r\n' if text.endswith('\r\n') else text[-1:] if text and text[-1] in LINE_BREAK_CHARACTERS else ''
+
+
+def _line_content(line):
+    ending = _ending(line)
+    return line[:-len(ending)] if ending else line
 
 
 def _table_cells(line):
-    value = line.rstrip('\r\n').strip()
+    value = _line_content(line).strip()
     if '\\|' in value or '`' in value:
         raise ValueError('Escaped pipes or inline code in a table need manual reading-copy review.')
     if value.startswith('|'):
@@ -512,7 +517,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 return token, kind
             if token[0].isupper():
                 replacement = replacement[0].upper() + replacement[1:]
-            if not following.strip() or following.lstrip(' \t').startswith(('\r', '\n')):
+            if not following.strip() or following.lstrip(' \t').startswith(tuple(LINE_BREAK_CHARACTERS)):
                 replacement += '.'
             return replacement, kind
         if kind == 'number':
@@ -580,13 +585,14 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
         while index < len(lines):
             check()
             line, first = lines[index], index
-            fence = re.match(r'^[ \t]{0,3}(`{3,}|~{3,})([^\r\n]*)', line)
+            content = _line_content(line)
+            fence = re.fullmatch(r'[ \t]{0,3}(`{3,}|~{3,})(.*)', content)
             if fence:
                 marker = fence.group(1)
                 index += 1
                 while index < len(lines):
                     check()
-                    if re.fullmatch(r'[ \t]{0,3}' + re.escape(marker[0]) + '{' + str(len(marker)) + r',}[ \t]*(?:\r\n|\r|\n)?', lines[index]):
+                    if re.fullmatch(r'[ \t]{0,3}' + re.escape(marker[0]) + '{' + str(len(marker)) + r',}[ \t]*', _line_content(lines[index])):
                         break
                     index += 1
                 closed = index < len(lines)
@@ -606,7 +612,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 continue
             is_table = False
             if '|' in line and index + 1 < len(lines) and '|' in lines[index + 1]:
-                separator = lines[index + 1].rstrip('\r\n').strip().strip('|')
+                separator = _line_content(lines[index + 1]).strip().strip('|')
                 is_table = len(separator.split('|')) >= 2 and all(re.fullmatch(r'[ \t]*:?-{3,}:?[ \t]*', cell)
                                                                     for cell in separator.split('|'))
             if is_table:
@@ -653,7 +659,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                         replacement = title + ending + ending.join(rows) + _ending(raw)
                     add(offsets[first], offsets[first] + len(raw), replacement, 'table')
                 continue
-            footnote = re.match(r'^[ \t]{0,3}\[\^([A-Za-z0-9_-]{1,64})\]:[ \t]*(.*?)(?:\r\n|\r|\n)?$', line)
+            footnote = re.fullmatch(r'[ \t]{0,3}\[\^([A-Za-z0-9_-]{1,64})\]:[ \t]*(.*?)', content)
             if footnote:
                 index += 1
                 while index < len(lines) and (lines[index].startswith('    ') or lines[index].startswith('\t')):
@@ -668,7 +674,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                         replacement = label('Footnote ', 'Примітка ') + footnote.group(1) + ': ' + plain(body)
                     add(offsets[first], offsets[first] + len(raw), replacement, 'footnote')
                 continue
-            heading = re.match(r'^[ \t]{0,3}(#{1,6})[ \t]+(.*?)(?:\r\n|\r|\n)?$', line)
+            heading = re.fullmatch(r'[ \t]{0,3}(#{1,6})[ \t]+(.*?)', content)
             if heading:
                 if options.headings != 'keep':
                     replacement = _ending(line)
