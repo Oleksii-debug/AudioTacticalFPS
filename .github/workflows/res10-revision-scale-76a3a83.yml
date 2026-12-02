@@ -30,16 +30,19 @@ jobs:
         with:
           python-version: '3.13'
       - name: Verify source and install test dependencies only
+        id: dependencies
         run: |
           test "$(git rev-parse HEAD)" = 76a3a834445d7e7845f298a90ecbba1ac0315741
           git rev-parse HEAD
           git rev-parse 'HEAD^{tree}'
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],'psutil==7.0.0'])"
+          python -c "import os; from pathlib import Path; p=Path(os.environ['GITHUB_ENV']); p.open('a', encoding='utf-8').write('PYTHONPATH='+str(Path('src').resolve())+'\n')"
       - name: Citation and catalog source contracts
         run: |
           python -m pytest -ra -q tests/citations/test_res10_same_edition_revision_snapshot.py tests/catalog/test_res10_catalog_commit_replay.py tests/catalog/test_res10_registration_recovery.py --junitxml=res10-contracts.xml
           python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-contracts.xml').findall('.//skipped')"
       - name: Actual mixed format import with process tree memory sampling
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         env:
           RES10_MIXED_PER_FORMAT: ${{ matrix.per_format }}
         run: |
