@@ -376,7 +376,9 @@ class MediaConversionService:
                 atomic_json(self.root / 'presets.json', validate_presets(dict(schema='carr-media-presets/1', presets=values)))
 
     def export(self, job_id, destination, *, cancelled=lambda: False, parent_identity=None):
+        media_worker.check(cancelled)
         job = self._job(job_id)
+        media_worker.check(cancelled)
         destination = local_path(destination)
         parent = checked_directory(destination.parent)
         if destination.is_relative_to(self.library_root):
@@ -389,9 +391,14 @@ class MediaConversionService:
                     or any(type(value) is not int for value in parent_identity)
                     or parent_identity != (before.st_dev, before.st_ino)):
                 raise ValueError('The reviewed export parent changed; choose it again.')
+        media_worker.check(cancelled)
         with project_lock(job):
+            media_worker.check(cancelled)
+            self._current()
+            media_worker.check(cancelled)
             definition = read_definition(job)
             results = verified_results(job, definition, cancelled=cancelled)
+            media_worker.check(cancelled)
             if len(results) != len(definition['inputs']):
                 raise ValueError('Finish the media batch before exporting its complete results.')
             stage = Path(tempfile.mkdtemp(prefix='.media-export-', dir=parent))
@@ -402,12 +409,16 @@ class MediaConversionService:
                     target = stage / source.name
                     publish_new(source, target, cancelled=cancelled)
                     _hash(target, receipt['output'], cancelled)
+                    media_worker.check(cancelled)
                 # Original absolute source paths stay private in definition.json.
                 atomic_json(stage / 'media-export.json', dict(schema='carr-media-export/1', job=job_id,
                     definition_sha256=digest(definition), outputs=list(results)))
+                media_worker.check(cancelled)
                 after = regular(parent, directory=True)
                 if (after.st_dev, after.st_ino) != (before.st_dev, before.st_ino):
                     raise ValueError('The selected export parent changed; choose it again.')
+                self._current()
+                media_worker.check(cancelled)
                 publish_noreplace(stage, destination, cancelled=cancelled)
             finally:
                 if optional_present(stage):
