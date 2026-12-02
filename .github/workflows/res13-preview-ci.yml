@@ -23,7 +23,7 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
       ORT_DISABLE_TELEMETRY: '1'
-      TESTED_SHA: 16f430b476f2f73f1adb2c24233ce42f39a38b2f
+      TESTED_SHA: b334c3e2b1c9123ceda72ca7df52b87599db9e1a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -65,7 +65,7 @@ jobs:
           frame.Show()
           try:
               for locale in ('en', 'uk'):
-                  title = 'Synthetic preview Ω' if locale == 'en' else 'Синтетичний перегляд Ω'
+                  title = 'Synthetic preview & Ω' if locale == 'en' else 'Синтетичний перегляд & Ω'
                   value = 'Original {title} & Ω\nSecond line'
                   errors = []
                   observations = []
@@ -80,7 +80,7 @@ jobs:
                           button = target.FindWindow(wx.ID_CANCEL)
                           checks = [
                               target.GetTitle() == title,
-                              label.GetLabel() == title,
+                              label.GetLabelText() == title,
                               children.index(label) < children.index(reader),
                               reader.GetName() == title,
                               reader.GetValue().replace('\r\n', '\n') == value,
@@ -113,6 +113,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-preview-16f430b
+          name: res13-preview-b334c3e
           path: carr-library/res13-preview-results/
           if-no-files-found: warn
