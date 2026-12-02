@@ -204,3 +204,31 @@ def test_accessible_name_keeps_literal_ampersand():
     assert publication_accessible_name('Rock && Roll (&R)') == 'Rock & Roll'
     assert publication_accessible_name('P&ause') == 'Pause'
     assert publication_accessible_name('Книга (2026)') == 'Книга (2026)'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('field,caption', [
+    ('text', 'Read-only measured publication text'),
+    ('mapping', 'Recorded source mapping; quotation approval is separate'),
+    ('status', 'Publication reading status'),
+])
+def test_readonly_publication_fields_have_native_preceding_labels(language, field, caption):
+    value = make_window(language)
+    created = []
+    def factory(kind):
+        def create(*args, **kwargs):
+            control = Control(*args, **kwargs)
+            control.parent = args[0]
+            created.append((kind, control))
+            return control
+        return create
+    value.wx.StaticText = factory('label')
+    value.wx.TextCtrl = factory('edit')
+    value._build()
+    target = getattr(value, field)
+    index = created.index(('edit', target))
+    assert index > 0
+    kind, preceding = created[index - 1]
+    assert kind == 'label' and preceding.parent is target.parent
+    assert preceding.label == target.name == publication_text(language, caption)
+    assert target.style & value.wx.TE_READONLY
