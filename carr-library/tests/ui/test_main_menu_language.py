@@ -45,7 +45,8 @@ def test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts(tmp_p
         assert labels() == original
         select(1, True)
         assert frame.ui_language == 'uk' and frame.GetTitle() == 'Резонанс'
-        assert bar.GetMenuLabel(frame._help_menu_index) == 'Довідка (&H)'
+        help_index = next(i for i, (title, _) in enumerate(original) if title.replace('&', '') == 'Help')
+        assert bar.GetMenuLabel(help_index) == 'Довідка (&H)'
         assert frame.cancel_button.GetName() == 'Скасувати поточну операцію'
         manager.refresh()
         assert set(manager.bindings) == set(command_ids)
@@ -91,11 +92,17 @@ def test_ukrainian_action_access_keys(english, ukrainian):
 
 def test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut():
     from types import SimpleNamespace
-    from carr_library.ui.menu_localization import apply_menu_language
+    from carr_library.ui.menu_localization import apply_menu_language, capture_menu_labels
 
     class Item:
         def __init__(self, label):
             self.label = label
+
+        def IsSeparator(self):
+            return False
+
+        def GetSubMenu(self):
+            return None
 
         def GetId(self):
             return 9
@@ -109,6 +116,16 @@ def test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut():
     class Bar:
         title = '&File'
 
+        def __init__(self, menu):
+            self.menu = menu
+
+        def GetMenuCount(self):
+            return 1
+
+        def GetMenu(self, index):
+            assert index == 0
+            return self.menu
+
         def GetMenuLabel(self, index):
             return self.title
 
@@ -117,10 +134,11 @@ def test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut():
 
     original = '&Save current changes'
     item = Item(original + '\tCtrl+Alt+9')
-    bar = Bar()
+    menu = SimpleNamespace(GetMenuItems=lambda: [item])
+    bar = Bar(menu)
     binding = SimpleNamespace(item=item, caption=original)
     keyboard = SimpleNamespace(bindings={'save': binding})
-    labels = (('&File', ((item, original),)),)
+    labels = capture_menu_labels(bar)
 
     apply_menu_language(bar, keyboard, labels, 'uk')
     assert item.GetItemLabel() == 'Зберегти поточні зміни (&S)\tCtrl+Alt+9'
