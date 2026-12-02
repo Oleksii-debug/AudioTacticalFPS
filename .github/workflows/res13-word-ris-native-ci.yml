@@ -52,13 +52,13 @@ jobs:
           python -m pip list --format=json | Set-Content res13-word-ris-results/dependencies.json
       - name: Source regression gate
         run: |
-          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path
           python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_word_ris_native_labels.py tests/ui/test_bibliography_import.py tests/ui/test_word_citations.py tests/ui/test_citation_styles_jobs.py 2>&1 | Tee-Object res13-word-ris-results/source-tests.txt
           if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
       - name: Observe actual Windows UIA and MSAA providers
         if: ${{ !cancelled() }}
         run: |
-          $env:PYTHONPATH = Join-Path $PWD 'src'
+          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path
           python -B tests/ui/probe_res13_word_ris_providers.py --output res13-word-ris-results/provider.json 2>&1 | Tee-Object res13-word-ris-results/provider.txt
           if ($LASTEXITCODE -ne 0) { throw 'Candidate provider observation failed' }
       - name: Retain evidence including failure
