@@ -363,7 +363,7 @@ def test_real_managed_orientation_is_separate_from_source_evidence(
             assert observation['transformed_rgb_sha256'] == sha256(expected.tobytes()).hexdigest()
             assert ' '.join(observation['raw_text'].split()) == ground_truth
             words = [row for row in csv.DictReader(StringIO(observation['raw_tsv']),
-                                                    delimiter='\\t')
+                                                    delimiter='\t')
                      if row.get('level') == '5' and row.get('text', '').strip()]
             assert words
             assert ' '.join(row['text'] for row in words) == ground_truth
