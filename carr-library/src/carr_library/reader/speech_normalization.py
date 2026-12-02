@@ -10,6 +10,8 @@ import math
 import re
 from time import perf_counter_ns
 
+from ..assistant.translation_literals import backtick_run_links
+
 MAX_TEXT_CHARACTERS = 200_000
 MAX_STRESS_PREVIEW_CHARACTERS = 24_000
 MAX_OUTPUT_CHARACTERS = 1_000_000
@@ -315,7 +317,7 @@ _SYMBOLS = {
 _TOKEN = re.compile(
     r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
     r'|(?<![\w])[+-]?[0-9]+(?:[.,][0-9]+)?[eE][+-]?[0-9]+(?!\w)'
-    r'|`+[^`\r\n]*`+)'
+    r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'
     r'|(?P<unit>(?<![\w.,])' + _NUM + r'[ \t]*(?:' + _UNIT_PATTERN + r')(?!\w))'
@@ -506,12 +508,31 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
 
     def plain(value, offset=None):
         nonlocal tokens
-        parts, end = [], 0
-        for match in _TOKEN.finditer(value):
+        linked_ends = {}
+        if '`' in value:
+            runs, following = backtick_run_links(value, check=check,
+                run_limit=MAX_TEXT_CHARACTERS, single_line=True)
+            for index, closing in enumerate(following):
+                check()
+                if closing is not None:
+                    linked_ends[runs[index][0]] = runs[closing][1]
+        parts, end, position = [], 0, 0
+        while (match := _TOKEN.search(value, position)) is not None:
             check()
+            position = match.end()
+            if match.lastgroup == 'inline_ticks':
+                closing = linked_ends.get(match.start())
+                if closing is None:
+                    continue
             tokens += 1
             if tokens > MAX_TOKENS:
                 raise ValueError('The speech token allowance is exhausted. Select a smaller passage.')
+            if match.lastgroup == 'inline_ticks':
+                # Search ordinary tokens only after the literal closing run.
+                # A URL beginning earlier still consumes its own backticks.
+                parts.extend((value[end:match.start()], value[match.start():closing]))
+                end = position = closing
+                continue
             replacement, kind = convert(match, value[match.end():])
             parts.extend((value[end:match.start()], replacement))
             if offset is not None and replacement != match.group():
