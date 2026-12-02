@@ -1,0 +1,261 @@
+name: RES-06 receiver source and pinned CPU model qualification
+on:
+  push:
+    branches: [resonance/res06-receiver-model-and-parity-ci-c688a8b]
+permissions:
+  contents: read
+jobs:
+  studio-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      CARR_RES06_SYNTHETIC_EVIDENCE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Record source identity and provision only source test dependencies
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          git rev-parse HEAD | tee res06-source-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
+          test "$(git rev-parse HEAD^)" = c688a8b541ad52b64e9bffa2ca805157c195e1b6
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          test "$(git rev-parse HEAD:carr-library)" = ae2bc2cfaa2dcabffae3ee6f19052549f12a41e8
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_real_studio_production.py)" = d5acc3204f20d79b4fdb29f814f3e3804712cbf0
+          git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
+          printf '%s\n' 'Windows SAPI and native NVDA: NOT_RUN in this test-only qualification.' > res06-source-results/platform-gates.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          # No application build or install; import exact checkout via ci_check.py.
+          dependencies = project['dependencies'] + ['pytest==9.0.2'] + project['optional-dependencies']['sync']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *dependencies])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/packages.json
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg | tee res06-source-results/ffmpeg-path.txt
+          ffmpeg -version | tee res06-source-results/ffmpeg.txt
+          dpkg-query -W ffmpeg libflite1 > res06-source-results/ffmpeg-packages.txt || true
+          ffmpeg -hide_banner -filters > res06-source-results/filters.txt 2>&1
+          grep -w flite res06-source-results/filters.txt
+      - name: Require actual local HTTP, Studio save reopen and Flite render without skips
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py 2>&1 | tee res06-source-results/loopback.txt
+      - name: Require proposal review, explicit admission and local planning regressions
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_proposal_review_source.py tests/assistant/test_res06_final_model_review.py tests/assistant/test_res06_final_review_admission.py 2>&1 | tee res06-source-results/review.txt
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py 2>&1 | tee res06-source-results/planning.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-source-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: carr-library/res06-source-results/
+          if-no-files-found: error
+          retention-days: 7
+  local-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Explicit pinned public CPU test provisioning (not application installation)
+        run: |
+          set -euo pipefail
+          mkdir -p res06-model-results
+          test "$(git rev-parse HEAD^)" = c688a8b541ad52b64e9bffa2ca805157c195e1b6
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          git rev-parse HEAD:carr-library | tee res06-model-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml','rb') as f:
+              project=tomllib.load(f)['project']
+          subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],*project['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+          mkdir -p "$RUNNER_TEMP/res06-model"
+          cd "$RUNNER_TEMP/res06-model"
+          curl --fail --location --proto '=https' --max-time 240 --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+          echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+          curl --fail --location --proto '=https' --max-time 300 --output model.gguf 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf'
+          test "$(stat -c %s model.gguf)" = 491400032
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model.gguf' | sha256sum -c -
+          unzip -q runtime.zip -d runtime
+      - name: Run actual CPU inference through production gateway (synthetic text only)
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res06-model"
+          server=$(find "$root/runtime" -type f -name llama-server -print -quit)
+          test -n "$server"
+          chmod +x "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")"
+          "$server" --version 2>&1 | tee res06-model-results/runtime.txt
+          "$server" --host 127.0.0.1 --port 18089 --model "$root/model.gguf" --alias qwen2.5-0.5b-instruct-q4_k_m --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512 > res06-model-results/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            kill -0 "$pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health
+          export PYTHONPATH=src:.
+          python - numeric-loopback <<'PY'
+          import json, pathlib, tempfile, time
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          from carr_library.application import LibraryApp
+          from carr_library.assistant import AssistantService, Plan, Scope, Step
+          from carr_library.assistant.llm import local_plan_request, propose_local_plan
+          from carr_library.assistant.proposal_review import format_model_proposal_review
+          from carr_library.assistant.production import LocalProduction
+          from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+          from carr_library.audio.models import ProductionPlan
+          from carr_library.providers import BudgetLedger, JobApproval, ProviderGateway, ProviderProfile, DirectTransport
+          from carr_library.ui.audio_studio import StudioController
+          evidence = pathlib.Path('res06-model-results').resolve()
+          class ObservedTransport(DirectTransport):
+              def post(self, profile, route, raw, headers, **options):
+                  assert profile.local and route == '/chat/completions' and not headers
+                  assert json.loads(raw)['stream'] is False
+                  body = super().post(profile, route, raw, headers, **options)
+                  (evidence / (self.label + '-raw.json')).write_bytes(body)
+                  return body
+          results=[]
+          with tempfile.TemporaryDirectory(prefix='res06-real-model-') as name:
+              root=pathlib.Path(name)
+              app=LibraryApp(root/'library')
+              output=root/'output'; output.mkdir()
+              service=AssistantService(app, production=LocalProduction(app.root))
+              profile=ProviderProfile('real-cpu', 'Pinned Qwen CPU', 'openai-compatible', 'http://127.0.0.1:18089/v1', 'qwen2.5-0.5b-instruct-q4_k_m', ('llm',), local=True)
+              ledger=BudgetLedger(app.root/'api-operations.sqlite')
+              transport=ObservedTransport()
+              gateway=ProviderGateway(ledger, transport=transport)
+              for label, sentence, instruction in [
+                  ('en','A quiet morning.','Prepare only an editable audio.plan in literal narration mode. Set arguments.text to exactly "A quiet morning." Do not choose a voice, render, or use other tools.'),
+                  ('uk','Тихий ранок.','Створи лише редагований план audio.plan як звичайний текст. arguments.text має бути точно "Тихий ранок." Не вибирай голос, не запускай виробництво та не використовуй інші інструменти.')
+              ]:
+                  transport.label=label
+                  approval=JobApproval('qwen-'+label,profile.fingerprint,(local_plan_request(instruction).fingerprint(profile),),allow_loopback=True)
+                  scope=Scope(output_root=output,max_bytes=256*1024**2)
+                  before=service.store.identities()
+                  item={'case':label,'requested_text':sentence,'inference':'NOT_RUN','plan':'NOT_RUN','handoff':'NOT_RUN','model_fidelity':'NOT_RUN','manual_correction':'NOT_NEEDED'}
+                  start=time.monotonic()
+                  try:
+                      reviewed=propose_local_plan(service,gateway,profile,instruction,scope,approval=approval,operation_id='qwen-'+label)
+                      assert service.store.identities()==before and not list(output.iterdir())
+                      item['plan']='VALIDATED'
+                      item['reviewed']=reviewed.to_dict()
+                      # A model cannot authorize execution. This synthetic test's
+                      # independent exact-intent check is the explicit approval.
+                      assert len(reviewed.steps)==1 and reviewed.steps[0].tool=='audio.plan'
+                      args=reviewed.steps[0].arguments
+                      assert isinstance(args.get('text'),str) and args.get('input_kind','narration')=='narration'
+                      assert not args.get('voice_ids')
+                      assert set(args).issubset({'text','input_kind'})
+                      item['model_fidelity']='PASS' if args['text']==sentence else 'FAIL'
+                      _, preview = format_model_proposal_review(instruction, reviewed.to_dict(), language=label, reviewed=True)
+                      warning = 'Text-fidelity warning:' if label=='en' else 'Попередження про точність тексту:'
+                      assert instruction in preview
+                      assert (warning in preview) == (args['text'] not in instruction)
+                      item['original_review_warning']=warning in preview
+                      if item['model_fidelity']=='FAIL':
+                          # Explicitly decline the original proposal; simulate a person
+                          # editing the literal text and separately reviewing the correction.
+                          assert service.store.identities()==before and not list(output.iterdir())
+                          reviewed=service.review(Plan(scope,(Step('audio.plan',{'text':sentence,'input_kind':'narration'}),)))
+                          _, corrected_preview=format_model_proposal_review(instruction,reviewed.to_dict(),language=label,reviewed=True)
+                          assert instruction in corrected_preview and warning not in corrected_preview
+                          assert service.store.identities()==before and not list(output.iterdir())
+                          item['manual_correction']='REVIEWED'
+                      identity=service.submit(reviewed)
+                      report=service.run(identity)
+                      assert report.status=='complete', report.message
+                      row=current_studio_result(service,studio_results(service.get(identity)),0)
+                      assert row['rendered'] is False
+                      controller=StudioController.from_production_plan(app.root,ProductionPlan.from_dict(row['production_plan']),studio_defaults=row.get('studio_defaults'))
+                      assert sentence in controller.script
+                      assert controller.edit_script(controller.script+' Test.')
+                      saved=controller.save(root/(label+'.json'))
+                      reopened=StudioController(private_root=app.root).open(saved)
+                      assert reopened.plan()==controller.plan() and reopened.result is None
+                      assert not list(output.iterdir())
+                      item['handoff']='PASS'
+                      if item['manual_correction']=='REVIEWED': item['manual_correction']='PASS'
+                  except Exception as exc:
+                      item['error']=type(exc).__name__+': '+str(exc)
+                      if item['plan']=='NOT_RUN': item['plan']='REJECTED_OR_TRANSPORT_FAILED'
+                  finally:
+                      raw=evidence/(label+'-raw.json')
+                      if raw.exists():
+                          item['inference']='RESPONSE_RECEIVED'
+                          try:
+                              response=json.loads(raw.read_bytes())
+                              item['raw_content']=response['choices'][0]['message']['content']
+                              item['usage']=response.get('usage')
+                              item['finish_reason']=response['choices'][0].get('finish_reason')
+                          except Exception: pass
+                      item['seconds']=round(time.monotonic()-start,3)
+                      item['ledger']=ledger.report('qwen-'+label)
+                      results.append(item)
+                      print(json.dumps(item,ensure_ascii=False,default=str))
+          (evidence/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+          if not all(x['handoff']=='PASS' and x['model_fidelity']=='PASS' for x in results):
+              raise SystemExit(1)
+          PY
+      - name: Require existing proposal and Unicode contracts after prompt change
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2
+          python scripts/ci_check.py tests/assistant/test_local_llm.py tests/assistant/test_res06_unicode_scalar_boundary.py tests/assistant/test_res06_response_envelope.py 2>&1 | tee res06-model-results/prompt-regression.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-local-model-${{ github.sha }}
+          path: carr-library/res06-model-results/
+          if-no-files-found: warn
+          retention-days: 7
