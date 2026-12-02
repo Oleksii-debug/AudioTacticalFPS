@@ -72,7 +72,7 @@ def simulate(monkeypatch):
             return ([sock] if state.now >= delay else [], [], [])
 
         monkeypatch.setattr(api.http.client, 'HTTPConnection', Connection)
-        monkeypatch.setattr(api, 'select', readable)
+        monkeypatch.setattr(api, 'select', readable, raising=False)
         if not local:
             monkeypatch.setattr(api.ssl, 'SSLContext',
                                 lambda *args: Mock(wrap_socket=Mock(return_value=sock)))
