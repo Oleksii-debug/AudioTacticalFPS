@@ -65,6 +65,10 @@ def test_preroll_keeps_bar_and_output_span(tmp_path, monkeypatch, rate, tempo, b
     ('fluidsynth', 'library', 24000, 123.5, 1, False),
     ('fluidsynth', 'library', 44100, 123.5, 12, True),
     ('fluidsynth', 'library', 24000, 123.51, 12, True),
+    ('fluidsynth', 'library', 44100, 123.51, 12, True),
+    ('fluidsynth', 'library', 24000, 123.456789, 12, True),
+    ('fluidsynth', 'library', 44100, 123.51, 1, False),
+    ('fluidsynth', 'cli', 44100, 123.51, 12, False),
     ('fluidsynth', 'cli', 24000, 123.5, 12, False),
     ('procedural', 'library', 24000, 123.5, 12, False),
     ('ace-step', 'library', 24000, 123.5, 12, False),
@@ -107,7 +111,9 @@ def test_checkpoint_revision_is_scoped(tmp_path, monkeypatch, engine, backend, r
     assert state['settings']['version'] == ('procedural-score-2' if engine in ('procedural', 'fluidsynth') else 'procedural-score-1')
     assert ('fluidsynth_preroll_revision' in state['settings']) is changed
     if changed:
-        assert state['settings'].pop('fluidsynth_preroll_revision') == (2 if rate == 44100 or tempo == 123.51 else 1)
+        fallback = (rate, tempo) in ((44100, 123.51), (24000, 123.456789))
+        expected = 3 if fallback else (2 if rate == 44100 or tempo == 123.51 else 1)
+        assert state['settings'].pop('fluidsynth_preroll_revision') == expected
     state['settings_sha256'] = hashlib.sha256(json.dumps(
         state['settings'], sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
     state_path.write_text(json.dumps(state), encoding='utf-8')
