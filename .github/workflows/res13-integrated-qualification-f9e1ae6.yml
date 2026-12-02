@@ -1,0 +1,53 @@
+name: RES-13 integrated source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res13-integrated-qualification-f9e1ae6.yml']
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  source-windows:
+    if: github.head_ref == 'resonance/res13-integrated-qualification-f9e1ae6'
+    runs-on: windows-2022
+    timeout-minutes: 16
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      TESTED_SHA: f9e1ae64290cb7a49eabe42edb034badfd1bcbe1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f9e1ae64290cb7a49eabe42edb034badfd1bcbe1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Pinned source environment and identity
+        run: |
+          New-Item -ItemType Directory -Force res13-integrated-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:TESTED_SHA) { throw 'Wrong checkout' }
+          $actual | Set-Content res13-integrated-results/source-sha.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency lock failed' }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Test lock failed' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
+      - name: Strict combined source
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_catalog_tools_locale.py tests/ui/test_res13_catalog_tools_lifecycle.py tests/ui/test_res13_main_menu_caption_coverage.py tests/ui/test_res13_catalog_locale.py tests/ui/probe_catalog_panel.py tests/ui/probe_workspace_shell.py tests/ui/test_res13_metadata_selection.py tests/ui/test_catalog_quality.py 2>&1 | Tee-Object res13-integrated-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-integrated-f9e1ae6
+          path: carr-library/res13-integrated-results/
+          if-no-files-found: warn
