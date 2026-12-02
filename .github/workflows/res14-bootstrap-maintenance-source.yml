@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           mkdir -p res14-bootstrap-results
           git rev-parse HEAD | tee res14-bootstrap-results/tested-commit.txt
-          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0 packaging==26.4
           python -m pip check
       - name: Exact source regression suite (synthetic files, no setup)
         run: |
@@ -53,7 +53,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          python -m pytest --noconftest -q tests/packaging/test_install_bytecode.py tests/packaging/test_standard_installer.py --junitxml=res14-bootstrap-results/existing.xml 2>&1 | tee res14-bootstrap-results/existing.txt
+          python -m pytest --noconftest -q tests/packaging/test_install_bytecode.py tests/packaging/test_standard_installer.py tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap --junitxml=res14-bootstrap-results/existing.xml 2>&1 | tee res14-bootstrap-results/existing.txt
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
