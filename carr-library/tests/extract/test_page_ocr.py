@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import shutil
 
 import pytest
@@ -8,6 +9,17 @@ from reportlab.lib.utils import ImageReader
 from carr_library.extract.page_ocr import Config, extract_page
 
 
+def unicode_scan_font():
+    # Use the same real Unicode fonts as test_ocr_packs on Linux and Windows.
+    for name in ('DejaVuSans.ttf', 'arial.ttf',
+                 str(Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts/arial.ttf')):
+        try:
+            return ImageFont.truetype(name, 72)
+        except OSError:
+            pass
+    raise AssertionError('A real Unicode test font is required')
+
+
 @pytest.fixture
 def mixed_pdf(tmp_path):
     path = tmp_path / 'mixed.pdf'
@@ -15,7 +27,7 @@ def mixed_pdf(tmp_path):
     c.drawString(72, 700, 'Native railway')
     c.showPage()
     image = Image.new('RGB', (1200, 300), 'white')
-    font = ImageFont.truetype('DejaVuSans.ttf', 72)
+    font = unicode_scan_font()
     ImageDraw.Draw(image).text((30, 70), 'Railway bridge', font=font, fill='black')
     c.drawImage(ImageReader(image), 50, 500, 500, 125)
     c.showPage()
@@ -51,7 +63,8 @@ def test_real_ocr_and_mixed(mixed_pdf):
 
 
 def test_missing_engine_and_limits(mixed_pdf, monkeypatch):
-    monkeypatch.setattr(shutil, 'which', lambda _: None)
+    monkeypatch.setattr('carr_library.extract.page_ocr.discover_ocr_runtime',
+                        lambda *args, **kwargs: None)
     r = extract_page(mixed_pdf, 2)
     assert r['status'] == 'review_required' and 'ocr_engine_missing' in r['warnings']
     assert 'render_limit' in extract_page(mixed_pdf, 2, Config(max_pixels=1))['warnings']
@@ -64,7 +77,7 @@ def test_ocr_timeout(mixed_pdf, monkeypatch):
     monkeypatch.setattr(shutil, 'which', lambda _: 'tesseract')
     def timeout(*args, **kwargs):
         raise subprocess.TimeoutExpired('tesseract', 1)
-    monkeypatch.setattr(subprocess, 'run', timeout)
+    monkeypatch.setattr('carr_library.extract.page_ocr.run_ocr', timeout)
     r = extract_page(mixed_pdf, 2)
     assert r['status'] == 'review_required' and 'ocr_failed_or_timed_out' in r['warnings']
 
@@ -77,7 +90,7 @@ def test_ukrainian_scan(tmp_path):
         pytest.skip('Ukrainian language data unavailable')
     p = tmp_path / 'ukr.pdf'
     image = Image.new('RGB', (1200, 300), 'white')
-    font = ImageFont.truetype('DejaVuSans.ttf', 72)
+    font = unicode_scan_font()
     ImageDraw.Draw(image).text((30, 70), 'Міст через річку', font=font, fill='black')
     c = Canvas(str(p), pagesize=(612, 792))
     c.drawImage(ImageReader(image), 50, 500, 500, 125)
@@ -98,7 +111,8 @@ def _layout_words(words):
 @pytest.mark.parametrize('raw,words', [
     ('Railway bridge', ['Railway', 'bridge']),
     ('Міст\nчерез річку\f', ['Міст', 'через', 'річку']),
-    ('日本語', ['日本', '語']),
+    ('日本語', ['日本語']),
+    ('日本 語', ['日本', '語']),
     ('A—B, C!', ['A—B,', 'C!']),
     ('', []),
     ('a\u00a0b', ['a', 'b']),
@@ -116,6 +130,7 @@ def test_layout_text_consistency(raw, words):
     ('Railway bridge', ['bridge', 'Railway']),
     ('A—B', ['A-B']),
     ('é', ['e\u0301']),
+    ('日本語', ['日本', '語']),
     ('A', []),
     ('', ['A']),
     ('A\x00', ['A']),
