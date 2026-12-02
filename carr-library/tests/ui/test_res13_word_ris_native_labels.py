@@ -20,9 +20,16 @@ def _bodies(tree):
                 yield value
 
 
+def _caption(value):
+    if (isinstance(value, ast.Call) and ast.unparse(value.func) == 'tr'
+            and len(value.args) == 1):
+        value = value.args[0]
+    return ast.unparse(value)
+
+
 def _static_label(stmt, caption):
     return any(isinstance(n, ast.Call) and ast.unparse(n.func) == 'wx.StaticText'
-               and any(k.arg == 'label' and ast.unparse(k.value) == caption
+               and any(k.arg == 'label' and _caption(k.value) == caption
                        for k in n.keywords) for n in ast.walk(stmt))
 
 
