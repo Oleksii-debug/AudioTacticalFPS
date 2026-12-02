@@ -1330,11 +1330,19 @@ class LibraryApp:
         with self.read(workspace) as db:
             load, metadata, _ = self._loaders(db, workspace, cancelled=cancelled)
             rows = SavedEvidenceStore(db, workspace, load, metadata).list_saved(topic, cancelled=cancelled)
+            if cancelled():
+                raise InterruptedError('Topic export cancelled.')
             if format in ('docx', 'html'):
                 name, = db.execute('SELECT name FROM research_topic WHERE workspace=? AND id=?',
                                    (workspace, topic)).fetchone()
-                return export_saved(workspace, topic, rows, load, format=format, title=name)
-            return export_saved(workspace, topic, rows, load, format=format)
+                content = export_saved(workspace, topic, rows, load, format=format, title=name)
+            else:
+                content = export_saved(workspace, topic, rows, load, format=format)
+            # Rendering may outlive source validation. Empty topics do not
+            # invoke a source loader at all, so check before reporting success.
+            if cancelled():
+                raise InterruptedError('Topic export cancelled.')
+            return content
 
     def export_outline(self, workspace, topic, *, cancelled=lambda: False):
         """Export this topic and its visible descendants with freshly verified evidence."""

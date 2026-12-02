@@ -232,7 +232,7 @@ class _InlineMarkup(HTMLParser):
             return
         if tag == 'div' and attributes.get('class') == 'csl-right-inline' and self.parts:
             self.parts.append(('\t', frozenset()))
-        if tag in ('i', 'em', 'b', 'strong', 'sup', 'sub'):
+        if tag in ('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'):
             self.stack.append(tag)
         elif tag == 'span':
             # Only the processor's typography is meaningful in Word.
@@ -262,7 +262,7 @@ def _safe_entry(entry):
     pieces = []
     for text, styles in _parts(entry):
         text = escape(text).replace('\n', '<br>').replace('\t', ' ')
-        for tag in ('i', 'em', 'b', 'strong', 'sup', 'sub'):
+        for tag in ('i', 'em', 'b', 'strong', 'u', 'sup', 'sub'):
             if tag in styles:
                 text = f'<{tag}>' + text + f'</{tag}>'
         if 'small-caps' in styles:
@@ -305,6 +305,7 @@ def docx_document(rendered):
             run = paragraph.add_run(text)
             run.italic = bool(styles & {'i', 'em'})
             run.bold = bool(styles & {'b', 'strong'})
+            run.underline = 'u' in styles
             run.font.superscript = 'sup' in styles
             run.font.subscript = 'sub' in styles
             run.font.small_caps = 'small-caps' in styles
