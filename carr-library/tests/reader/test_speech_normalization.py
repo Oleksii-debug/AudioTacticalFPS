@@ -297,3 +297,47 @@ def test_symbol_only_does_not_authorize_a_non_percent_quantity_edit():
     with pytest.raises(ValueError, match='not enabled'):
         validate_preview(replace(preview, options=spoken(symbols=True)))
 
+
+
+# Exact finite-number equivalence for the Unicode mathematical minus (U+2212).
+@pytest.mark.parametrize('locale', ['uk-UA', 'en-US'])
+@pytest.mark.parametrize('source,ascii_source,choices', [
+    ('−42', '-42', {}),
+    ('−0', '-0', {}),
+    ('−3.14', '-3.14', {'decimal_mark': '.'}),
+    ('−3,14', '-3,14', {'decimal_mark': ','}),
+    ('−007', '-007', {'number_style': 'digits'}),
+    ('−42 kg', '-42 kg', {'units': True}),
+    ('−1 s', '-1 s', {'units': True}),
+    ('−2−3', '-2-3', {'math': True}),
+    ('2−−3', '2--3', {'math': True}),
+    ('−2+3', '-2+3', {'math': True}),
+    ('−42%', '-42%', {'symbols': True}),
+])
+def test_typographic_sign_matches_ascii_semantics(locale, source, ascii_source, choices):
+    options = SpeechOptions(mode='speech', locale=locale, numbers=True, **choices)
+    expected = prepare_speech(ascii_source, options)
+    preview = prepare_speech(source, options)
+    assert expected.changed
+    assert preview.source == source
+    assert preview.text == expected.text
+    assert preview.notices == expected.notices
+    validate_preview(preview)
+
+
+@pytest.mark.parametrize('source', ['−1e−3', '−1e3', '1e−3', '−007', '`−42`', '−9999999999'])
+def test_unsupported_or_protected_numeric_text_remains_exact(source):
+    options = SpeechOptions(mode='speech', locale='uk-UA', numbers=True, math=True)
+    preview = prepare_speech(source, options)
+    assert preview.source == preview.text == source
+    assert not preview.edits
+    validate_preview(preview)
+
+
+@pytest.mark.parametrize('source', ['−42', '−1 kg', '−2−3', '−1e−3'])
+def test_disabled_numeric_rules_preserve_source(source):
+    for options in (SpeechOptions(), SpeechOptions(mode='speech', locale='uk-UA')):
+        preview = prepare_speech(source, options)
+        assert preview.source == preview.text == source
+        assert not preview.edits
+        validate_preview(preview)

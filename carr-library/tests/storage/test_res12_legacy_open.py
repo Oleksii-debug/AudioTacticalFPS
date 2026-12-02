@@ -90,7 +90,8 @@ def test_replacement_is_rejected_without_hang(tmp_path, phase, replacement):
     assert 'rejected' in result.stdout
 
 
-@pytest.mark.parametrize('data', [b'', b'x', 'Привіт'.encode(), b'x'*(1024*1024+17)])
+@pytest.mark.parametrize('data', [b'', b'x', 'Привіт'.encode(), b'x'*(1024*1024+17)],
+                         ids=['empty', 'single-byte', 'ukrainian', 'one-mib-plus-17'])
 def test_verified_restore_preserves_bytes(tmp_path, data):
     source = tmp_path / 'source'
     source.mkdir()

@@ -331,6 +331,17 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
     if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
         raise ValueError("invalid SBOM component properties")
     markers = [row for row in properties if row.get("name") == "carr:license-source"]
+    name = component.get("name")
+    identity = (bundle.canonicalize_name(name) if isinstance(name, str) else name,
+                component.get("version"), digest)
+    required_source = next((source for records, source in (
+        (_REVIEWED_LEGACY_LICENSE_ALIASES, "wheel-metadata:License-reviewed-alias"),
+        (_REVIEWED_UPSTREAM_LICENSES, "reviewed-upstream:LICENSE"),
+        (_REVIEWED_EMBEDDED_LICENSES, "reviewed-embedded:LICENSE"),
+    ) if identity in records), None)
+    if required_source is not None and (len(markers) != 1
+            or markers[0].get("value") != required_source):
+        raise ValueError("SBOM reviewed wheel license source missing or substituted")
     if not markers:
         return
     if len(markers) != 1:
@@ -342,6 +353,8 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
         return _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing)
     if source == "wheel-metadata:License-Expression":
         field = "License-Expression"
+        if metadata.get_all("License", []):
+            raise ValueError("modern wheel License-Expression conflicts with legacy declaration")
     elif source in ("wheel-metadata:License", "wheel-metadata:License-reviewed-alias"):
         # Legacy metadata can contain arbitrary prose. Admit only canonical SPDX
         # or a reviewed alias tied to the exact selected wheel; never infer a
