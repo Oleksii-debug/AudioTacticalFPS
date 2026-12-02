@@ -848,9 +848,14 @@ class ChunkCache:
                 if current_identity != identity:
                     raise RuntimeError('A cached audio component changed during verification; retry.')
             return audio, info
-        except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError):
-            # Stop is not evidence of corruption; do not move retained bytes.
+        except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
+            # Stop or an unreadable component is not proof of corruption.
             check_cancelled(self.cancelled)
+            # A missing receipt/payload can identify interrupted publication.
+            # Other I/O errors (sharing, permissions, device failures) must
+            # preserve the original cache and let the caller retry verification.
+            if isinstance(exc, OSError) and not isinstance(exc, FileNotFoundError):
+                raise
             quarantine = checked_directory(self.root / 'quarantine', create=True)
             for path in paths:
                 if path.exists() or path.is_symlink():
