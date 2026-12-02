@@ -454,9 +454,9 @@ class TranslationService:
                     # A second filesystem/ledger failure must not mask the first.
                     # Keep the last durable intent/receipts; do not retry a request.
                     exc.add_note('Could not settle translation checkpoint: ' + type(settlement_error).__name__)
-                    raise exc from None
-                if job['status'] == 'paused':
-                    return self._summary(job)
+                else:
+                    if job['status'] == 'paused':
+                        return self._summary(job)
                 raise
             return self._summary(job)
 
