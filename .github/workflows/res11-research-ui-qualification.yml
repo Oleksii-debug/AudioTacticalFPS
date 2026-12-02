@@ -1,0 +1,129 @@
+name: RES-11 research interface completion
+
+on:
+  push:
+    branches: [resonance/res11-ui-completion-20261202]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res11-research-ui-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  research-ui:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve committed source bytes
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind the successful source baseline and exact interface changes
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-ui-results | Out-Null
+          $baseline = '7b375bd61a8b8bbec896a1ed2bbba7ac8005b152'
+          $run = Invoke-RestMethod -Uri 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46780942655' -Headers @{Authorization="Bearer $env:GH_TOKEN"; Accept='application/vnd.github+json'}
+          if ($run.head_sha -cne $baseline -or $run.status -ne 'completed' -or $run.conclusion -ne 'success') { throw 'The exact source baseline is not qualified' }
+          @{run_id=$run.id; head_sha=$run.head_sha; conclusion=$run.conclusion; html_url=$run.html_url; scope='150 source suites and original native source probes at the baseline, not a rerun on this interface commit'} | ConvertTo-Json | Set-Content res11-ui-results/baseline-run.json
+          python -B -c "import json,pathlib,subprocess; base='$baseline'; head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(); assert head=='${{ github.sha }}'; subprocess.run(['git','merge-base','--is-ancestor',base,head],check=True); changed=subprocess.check_output(['git','diff','--name-only',base,head,'--','src'],text=True).splitlines(); expected={'carr-library/src/carr_library/ui/'+n+'.py' for n in ('academic_tools','bibliography_import','catalog_quality','literature_matrix','notebook_search')}; assert set(changed)==expected,changed; core=subprocess.check_output(['git','diff','--name-only',base,head,'--','bootstrap','packaging','scripts/evaluate_retrieval.py','scripts/verify_retrieval_receipt.py'],text=True); assert not core,core; print(json.dumps(dict(status='PASS',base_commit=base,tested_commit=head,changed_production_paths=sorted(changed),unchanged_core='All other src files, bootstrap, packaging and retrieval evaluators are unchanged'),indent=2))" | Tee-Object res11-ui-results/source-scope.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git ls-tree -r HEAD -- src tests/ui/native_academic_comparison_smoke.py | Set-Content res11-ui-results/source-blobs.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install locked dependencies and verify source imports
+        id: dependencies
+        if: steps.baseline.outcome == 'success'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-ui-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object res11-ui-results/locked-dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print(carr_library.__file__); print(bootstrap.__file__)" | Tee-Object res11-ui-results/source-path.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require affected source interface and service routes
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          $suites = @(
+            'tests/ui/test_academic_tools.py',
+            'tests/ui/test_literature_matrix.py',
+            'tests/ui/test_res11_research_dialog_language.py',
+            'tests/ui/test_notebook_search_actions.py',
+            'tests/ui/test_catalog_quality.py',
+            'tests/ui/test_bibliography_import.py',
+            'tests/ui/test_academic_actions.py',
+            'tests/ui/test_research_actions.py',
+            'tests/ui/test_desktop_handlers.py',
+            'tests/e2e/test_notebook_research_workflow.py',
+            'tests/e2e/test_catalog_insights_workflow.py'
+          )
+          $suites | Set-Content res11-ui-results/required-suites.txt
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res11-ui-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual native research routes in English and Ukrainian
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 6
+        run: |
+          $failures = @()
+          foreach ($language in @('en','uk')) {
+            & $env:CARR_SOURCE_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --source --require-windows --ui-language $language 2>&1 | Tee-Object "res11-ui-results/native-research-$language.txt"
+            if ($LASTEXITCODE -ne 0) { $failures += $language }
+          }
+          if ($failures.Count -ne 0) { throw ('Native research routes failed: ' + ($failures -join ', ')) }
+      - name: Record exact source preservation and remaining acceptance boundaries
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          git -C .. diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @{package_mode='source'; final_build='NOT_RUN'; installed_application='NOT_RUN'; manual_keyboard='NOT_RUN'; nvda_speech='NOT_RUN'; native_word_acceptance='NOT_RUN'; native_zotero_acceptance='NOT_RUN'; relevance_quality='No new ranking change or quality acceptance in this interface completion'} | ConvertTo-Json | Set-Content res11-ui-results/acceptance-boundaries.json
+      - name: Retain exact source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-research-ui-${{ github.sha }}
+          path: carr-library/res11-ui-results/
+          if-no-files-found: error
+          retention-days: 30
