@@ -72,34 +72,34 @@ class CatalogPanel(wx.Panel):
         self._after = None
         self._history = []
         self._has_next = False
-        self.filter = wx.Choice(self)
-        self.books = wx.ListBox(self, style=wx.LB_SINGLE)
         self._catalog_labels = []
         self._catalog_buttons = []
         self._catalog_status = None
+        layout = wx.BoxSizer(wx.VERTICAL)
+
+        def labeled(label, factory, proportion=0, **kwargs):
+            # Native standard controls derive accessible names from the previous
+            # static sibling in HWND creation order, not only from wx.SetName.
+            caption = wx.StaticText(self, label=self._text(label))
+            control = factory(self, **kwargs)
+            self._catalog_labels.append((caption, control, label))
+            layout.Add(caption)
+            control.SetName(self._text(label))
+            layout.Add(control, proportion, wx.EXPAND)
+            return control
+
+        self.filter = labeled('Browse collection', wx.Choice)
+        self.books = labeled('Books and editions', wx.ListBox, 1, style=wx.LB_SINGLE)
         self.previous_books = wx.Button(self, label=self._text('Previous books'))
         self.next_books = wx.Button(self, label=self._text('Next books'))
         for button, label in ((self.previous_books, 'Previous books'), (self.next_books, 'Next books')):
             button.SetName(self._text(label))
             self._catalog_buttons.append((button, label))
+            layout.Add(button)
         self.previous_books.Bind(wx.EVT_BUTTON, self.previous_page)
         self.next_books.Bind(wx.EVT_BUTTON, self.next_page)
-        self.target = wx.Choice(self)
-        self.name = wx.TextCtrl(self)
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
-        layout = wx.BoxSizer(wx.VERTICAL)
-        for label, control in [('Browse collection', self.filter),
-                               ('Books and editions', self.books),
-                               ('Membership destination', self.target),
-                               ('New collection name', self.name)]:
-            caption = wx.StaticText(self, label=self._text(label))
-            self._catalog_labels.append((caption, control, label))
-            layout.Add(caption)
-            control.SetName(self._text(label))
-            layout.Add(control, 1 if control is self.books else 0, wx.EXPAND)
-            if control is self.books:
-                layout.Add(self.previous_books)
-                layout.Add(self.next_books)
+        self.target = labeled('Membership destination', wx.Choice)
+        self.name = labeled('New collection name', wx.TextCtrl)
         for label, action in [('Create collection', self.create),
                               ('Add selected edition to collection', self.assign),
                               ('Remove selected edition from collection', self.remove),
@@ -110,8 +110,7 @@ class CatalogPanel(wx.Panel):
             self._catalog_buttons.append((button, label))
             button.Bind(wx.EVT_BUTTON, action)
             layout.Add(button)
-        self.status.SetName(self._text('Catalog operation status'))
-        layout.Add(self.status, 0, wx.EXPAND)
+        self.status = labeled('Catalog operation status', wx.TextCtrl, style=wx.TE_READONLY)
         self.SetSizer(layout)
         self.filter.Bind(wx.EVT_CHOICE, self.refresh)
         self.refresh()
@@ -154,7 +153,6 @@ class CatalogPanel(wx.Panel):
             text = self._text(label)
             button.SetLabel(text)
             button.SetName(text)
-        self.status.SetName(self._text('Catalog operation status'))
         if self.ready:
             self._relabel_items(self.filter, [self._text('All books in this library') if key is None else
                 self._text('Collection: {name}', name=self.groups[key]) for key in self.filter_ids])
