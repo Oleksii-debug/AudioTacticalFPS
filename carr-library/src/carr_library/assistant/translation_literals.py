@@ -1,11 +1,19 @@
-"""Conservative exact literal spans for explicitly marked Markdown paragraphs.
+"""Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs within a captured paragraph, not arbitrary identifiers or terminology.
+runs and a narrow uppercase underscore/number identifier form.
+It does not recognize arbitrary identifiers or terminology.
 """
 import re
 
 MAX_BACKTICK_RUNS = 20_000
+MAX_IDENTIFIER_SPANS = 10_000
+# Reuse the narrow identifier contract from PR #934; do not capture
+# general hyphenated words, paths or filenames.
+_IDENTIFIER = re.compile(
+    r"(?<![^\s(\[{\"'«“‘])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+-[0-9]+"
+    r"(?=$|[\s)\]}\"'»”’!,;?]|\.(?!\w)|:(?!/))"
+)
 
 
 def backtick_run_links(value, *, check, run_limit, single_line=False):
@@ -43,13 +51,11 @@ def inline_parts(value, *, cancelled=lambda: False):
     backslashes do not escape the matching closing run. Unmatched runs remain
     ordinary text. No placeholder is transmitted to the translation engine.
     """
-    if '`' not in value:
-        return ((False, value),)
-
     def check():
         if cancelled():
             raise InterruptedError('Translation literal capture cancelled.')
 
+    check()
     runs, following = backtick_run_links(
         value, check=check, run_limit=MAX_BACKTICK_RUNS)
     ranges = []
@@ -76,6 +82,34 @@ def inline_parts(value, *, cancelled=lambda: False):
         else:
             ranges.append((start, end))
         index = closing + 1
+    # Explicit code spans take precedence. Merge only the new literal ranges,
+    # keeping the shared backtick index and its single-line caller contract.
+    extra = []
+    covered = 0
+    for match in _IDENTIFIER.finditer(value):
+        check()
+        start, end = match.span()
+        while covered < len(ranges) and ranges[covered][1] <= start:
+            covered += 1
+        if covered < len(ranges) and ranges[covered][0] < end:
+            continue
+        if len(extra) >= MAX_IDENTIFIER_SPANS:
+            raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
+        while start and value[start - 1].isspace():
+            start -= 1
+        while end < len(value) and value[end].isspace():
+            end += 1
+        extra.append((start, end))
+    check()
+    if extra:
+        merged = []
+        for start, end in sorted(ranges + extra):
+            check()
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+            else:
+                merged.append((start, end))
+        ranges = merged
     if not ranges:
         return ((False, value),)
     result = []
