@@ -178,6 +178,20 @@ jobs:
           & $env:CARR_PYTHON -I -B scripts/windows_media_overlay_smoke.py --native 2>&1 | Tee-Object 'res02-ci-results/native-recorded-reading.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Preserve native probe diagnostics before the regression gate
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: res02-native-probes-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/res02-ci-results/native-*.json
+            carr-library/res02-ci-results/native-*.txt
+            carr-library/res02-ci-results/tested-commit.txt
+            carr-library/res02-ci-results/product-tree.txt
+            carr-library/res02-ci-results/installed-wheel.json
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Require reader and book regressions against installed package bytes
         id: regressions
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.audio.outcome == 'success' && steps.spelling.outcome == 'success' }}

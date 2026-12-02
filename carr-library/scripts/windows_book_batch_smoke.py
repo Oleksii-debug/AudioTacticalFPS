@@ -112,6 +112,26 @@ def run_native():
         def ready():
             return not view.busy and not frame.working
 
+        def report_failure():
+            details = {'status': 'FAIL', 'phase': state['phase'],
+                'busy': view.busy, 'frame_working': frame.working,
+                'closing': view.closing, 'measured': view.measured is not None,
+                'engine_calls': len(engine.calls)}
+            try:
+                details['report'] = view.report_box.GetValue()[-4000:]
+            except BaseException as error:
+                details['report_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            try:
+                details['exports'] = len(list(output.glob('*/complete.json')))
+            except BaseException as error:
+                details['exports_error'] = type(error).__name__ + ': ' + str(error)[:300]
+            try:
+                print(json.dumps(details), flush=True)
+            except BaseException:
+                # Diagnostics cannot replace the original native failure,
+                # including when a window or the output stream has closed.
+                pass
+
         def poll(event=None):
             if not state['active']:
                 return
@@ -210,6 +230,7 @@ def run_native():
                     gui.ExitMainLoop()
             except BaseException:
                 errors.append(traceback.format_exc()[-2000:])
+                report_failure()
                 hold_release.set()
                 state['active'] = False
                 timer.Stop()
