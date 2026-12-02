@@ -67,6 +67,9 @@ jobs:
       - name: Verify diarization snapshot, RTTM authority and Python audit boundary
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_res07_diarization_preflight.py scripts/qualification/res07/test_run_local_diarization.py scripts/qualification/res07/test_model_snapshot.py scripts/qualification/res07/test_local_diarization_scoring.py scripts/qualification/res07/test_rttm_observation.py
+      - name: Probe Python audit network and write boundaries in fresh processes
+        run: |
+          python -m pytest -q -rs scripts/qualification/res07/test_python_boundary.py
       - name: Test optimal word-edit trace and pinned batch arithmetic
         run: |
           python -m pytest -q -o 'pythonpath=src scripts/qualification/res07' tests/test_res07_minimum_edit_trace.py scripts/qualification/res07/test_score_batch_observations.py -k 'not real_mov_pcm_video_batch'
@@ -86,16 +89,41 @@ jobs:
           if ! command -v espeak >/dev/null; then
             missing+=(espeak)
           fi
+          if ! command -v espeak-ng >/dev/null; then
+            missing+=(espeak-ng)
+          fi
           if (( ${#missing[@]} )); then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends "${missing[@]}"
           fi
-          dpkg-query -W ffmpeg espeak || true
+          dpkg-query -W ffmpeg espeak espeak-ng || true
       - name: Generate and verify actual synthetic English fixture audio and video
         if: runner.os == 'Linux'
         run: |
           espeak --version
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_corpus.py
+      - name: Generate and verify actual Ukrainian and bilingual synthetic fixture audio
+        if: runner.os == 'Linux'
+        env:
+          RES07_FIXTURE_DESTINATION: ${{ runner.temp }}/res07-uk-evidence/корпус
+        run: |
+          set -o pipefail
+          evidence="$RUNNER_TEMP/res07-uk-evidence"
+          mkdir "$evidence"
+          printf 'source_sha=%s\n' "$RES07_SOURCE_SHA" > "$evidence/source.txt"
+          espeak-ng --version | tee -a "$evidence/source.txt"
+          espeak-ng --voices=uk | tee -a "$evidence/source.txt"
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_multilingual.py | tee "$evidence/pytest.log"
+          test -f "$RES07_FIXTURE_DESTINATION/manifest.json"
+          sha256sum "$RES07_FIXTURE_DESTINATION/manifest.json" >> "$evidence/source.txt"
+      - name: Retain the exact tested synthetic bilingual corpus and source evidence
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res07-bilingual-fixture-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/res07-uk-evidence/
+          if-no-files-found: error
+          retention-days: 14
       - name: Test actual Linux video decoding and export comparison
         if: runner.os == 'Linux'
         run: |

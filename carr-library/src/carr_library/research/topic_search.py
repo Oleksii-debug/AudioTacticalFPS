@@ -20,6 +20,24 @@ class TopicHit:
     matched_field: str
 
 
+def _close_search_resources(source_rows, index, primary):
+    # Both resources are released even if one cleanup fails. A secondary
+    # cleanup error must not replace the first search failure or interruption.
+    failure = primary
+    for resource, label in ((source_rows, 'source iterator'), (index, 'temporary index')):
+        try:
+            close = getattr(resource, 'close', None)
+            if callable(close):
+                close()
+        except BaseException as exc:
+            if failure is None:
+                failure = exc
+            else:
+                failure.add_note('Additional topic search cleanup failure: ' + label)
+    if primary is None and failure is not None:
+        raise failure
+
+
 def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
                  timeout=5.0, cancelled=lambda: False):
     """Return original verified saved evidence, never a note as a quotation.
@@ -44,11 +62,25 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
         raise ValueError('invalid query')
     deadline = monotonic() + timeout
     latched = False
+    callback_error = None
 
     def stopped():
-        nonlocal latched
-        latched = latched or bool(cancelled()) or monotonic() >= deadline
+        nonlocal latched, callback_error
+        if callback_error is not None:
+            raise callback_error
+        try:
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
+        except BaseException as exc:
+            callback_error = exc
+            raise
         return latched
+
+    def progress():
+        # SQLite converts exceptions from progress callbacks to SQLITE_INTERRUPT.
+        try:
+            return int(stopped())
+        except BaseException:
+            return 1
 
     def check():
         if stopped():
@@ -69,13 +101,14 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
     # Reuse historical verification, yielding between source reads. The fallback
     # preserves the existing caller-supplied store interface.
     stream = getattr(store, 'iter_saved', None)
-    source_rows = (stream(topic, cancelled=stopped) if callable(stream)
-                   else iter(store.list_saved(topic)))
+    source_rows = index = primary = None
     rows = []
     seen = set()
-    index = sqlite3.connect(':memory:')
     try:
-        index.set_progress_handler(lambda: int(stopped()), 1000)
+        source_rows = (stream(topic, cancelled=stopped) if callable(stream)
+                       else iter(store.list_saved(topic)))
+        index = sqlite3.connect(':memory:')
+        index.set_progress_handler(progress, 1000)
         index.execute('PRAGMA temp_store=MEMORY')
         index.execute('''CREATE VIRTUAL TABLE saved_fts USING fts5(text,
             tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'")''')
@@ -120,12 +153,17 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
                     break
         check()
         return tuple(hits)
-    except sqlite3.OperationalError as exc:
-        if getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT or stopped():
-            raise TimeoutError('topic search cancelled or timed out') from exc
+    except BaseException as exc:
+        primary = exc
+        if isinstance(exc, sqlite3.OperationalError):
+            if callback_error is not None and callback_error is not exc:
+                primary = callback_error
+                raise callback_error from exc
+            # Only a previously observed stop owns a native interruption.
+            # Never call the cancellation callback while handling SQL failure.
+            if callback_error is None and latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
+                primary = TimeoutError('topic search cancelled or timed out')
+                raise primary from exc
         raise
     finally:
-        close = getattr(source_rows, 'close', None)
-        if callable(close):
-            close()
-        index.close()
+        _close_search_resources(source_rows, index, primary)

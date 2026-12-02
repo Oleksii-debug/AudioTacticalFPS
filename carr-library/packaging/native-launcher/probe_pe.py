@@ -13,6 +13,11 @@ MAX_PE = 2 * 1024 * 1024
 def inspect_pe(path):
     with Path(path).open("rb") as stream:
         data = stream.read(MAX_PE + 1)
+    return inspect_pe_bytes(data, Path(path).name)
+
+
+def inspect_pe_bytes(data, filename):
+    """Inspect the admitted immutable bytes; never reopen a verified path."""
     if len(data) > MAX_PE or len(data) < 64 or data[:2] != b"MZ":
         raise ValueError("Expected a small native Windows PE launcher")
 
@@ -157,7 +162,7 @@ def inspect_pe(path):
                 or levels[0].get("level") != "asInvoker" or levels[0].get("uiAccess") != "false"
                 or len(paths) != 1 or (paths[0].text or "").strip() != "true"):
             raise ValueError("The expected embedded least-privilege manifest is absent")
-    return {"schema": 1, "file": Path(path).name, "bytes": len(data),
+    return {"schema": 1, "file": filename, "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(), "machine": "x86_64", "subsystem": "windows-gui",
             "aslr": True, "high_entropy_aslr": True, "dep": True, "timestamp": timestamp,
             "imports": imports, "reproducible_build_marker": reproducible_marker,

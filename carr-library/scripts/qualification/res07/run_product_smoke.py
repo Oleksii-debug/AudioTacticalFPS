@@ -40,9 +40,18 @@ def _unique_manifest_keys(pairs):
     return result
 
 
-def _read_fixture_selection(corpus, selected):
+def _reviewed_digest(value, label):
+    if type(value) is not str or len(value) != 64 or any(c not in '0123456789abcdef' for c in value):
+        raise ValueError('Provide an independently recorded ' + label + ' SHA-256.')
+    return value
+
+
+def _read_fixture_selection(corpus, selected, *, expected_manifest_sha256):
+    expected_manifest_sha256 = _reviewed_digest(expected_manifest_sha256, 'fixture manifest')
     manifest_digest, raw = read_bound(corpus / 'manifest.json', MAX_ANNOTATION,
                                      lambda: False, retain=True)
+    if manifest_digest != expected_manifest_sha256:
+        raise ValueError('Synthetic fixture manifest differs from the independently recorded digest.')
     manifest = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_manifest_keys)
     if (type(manifest) is not dict or manifest.get('schema') != 'res07-synthetic-corpus-v1'
             or type(manifest.get('fixtures')) is not list):
@@ -64,7 +73,9 @@ def _read_fixture_selection(corpus, selected):
     return manifest_digest, fixtures
 
 
-def _bind_prepared_definition(definition, selected, fixtures, settings):
+def _bind_prepared_definition(definition, selected, fixtures, settings, *, expected_runtime_sha256):
+    if definition.get('runtime_manifest_sha256') != expected_runtime_sha256:
+        raise ValueError('Retained smoke runtime differs from the independently reviewed digest.')
     expected = [(name, fixtures[name]['sha256']) for name in selected]
     actual = [(row['relative'], row['sha256']) for row in definition['inputs']]
     if actual != expected:
@@ -74,11 +85,14 @@ def _bind_prepared_definition(definition, selected, fixtures, settings):
     return hashlib.sha256(canonical(definition).encode('utf-8')).hexdigest()
 
 
-def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
+def run(runtime_manifest, corpus, destination, mode, *, expected_runtime_sha256,
+        expected_fixture_manifest_sha256, model='tiny'):
+    expected_runtime_sha256 = _reviewed_digest(expected_runtime_sha256, 'runtime manifest')
     corpus, destination = Path(corpus).resolve(strict=True), Path(destination).absolute()
     # This is explicit synthetic test input selection, not arbitrary library discovery.
     selected = SELECTIONS[mode]
-    manifest_digest, fixtures = _read_fixture_selection(corpus, selected)
+    manifest_digest, fixtures = _read_fixture_selection(
+        corpus, selected, expected_manifest_sha256=expected_fixture_manifest_sha256)
     destination.mkdir(parents=True, exist_ok=False)
     library = destination / 'library'
     library.mkdir()
@@ -88,6 +102,7 @@ def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
     report = dict(schema='res07-product-smoke/1', status='RUNNING', mode=mode,
                   started=datetime.now(timezone.utc).isoformat(), settings=settings,
                   fixture_manifest_sha256=manifest_digest,
+                  expected_runtime_manifest_sha256=expected_runtime_sha256,
                   inputs=[dict(file=name, sha256=fixtures[name]['sha256']) for name in selected],
                   progress=[], acoustic_quality='NOT_QUALIFIED', diarization='NOT_RUN',
                   listening='NOT_RUN', native_windows='NOT_RUN', nvda='NOT_RUN')
@@ -110,18 +125,23 @@ def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
         save()
         print('Preparing exact retained inputs and reviewed runtime.', flush=True)
         identity = service.prepare([corpus / name for name in selected], runtime_manifest,
-                                   settings, title='Synthetic ASR smoke: ' + mode)
+                                   settings, title='Synthetic ASR smoke: ' + mode,
+                                   expected_manifest_sha256=expected_runtime_sha256)
         report['job_id'] = identity
         save()
         definition = service.definition(identity)
-        definition_digest = _bind_prepared_definition(definition, selected, fixtures, settings)
+        definition_digest = _bind_prepared_definition(
+            definition, selected, fixtures, settings, expected_runtime_sha256=expected_runtime_sha256)
         report['job_definition_sha256'] = definition_digest
         save()
         print('Executing the actual supplied worker.', flush=True)
         completed = service.run(identity, runtime_manifest, progress=progress, timeout=1200,
                                 expected_definition_sha256=definition_digest)
+        if completed.get('runtime_manifest_sha256') != expected_runtime_sha256:
+            raise ValueError('Completed smoke runtime differs from the independently reviewed digest.')
         historical = service.completed(identity)
-        if historical['completion_sha256'] != completed['completion_sha256']:
+        if (historical['completion_sha256'] != completed['completion_sha256']
+                or historical.get('runtime_manifest_sha256') != expected_runtime_sha256):
             raise ValueError('Saved completion differs from the accepted execution.')
         exported = export_results(service, identity, destination / 'exports',
                                   formats=('txt', 'srt', 'vtt', 'json'))
@@ -165,12 +185,16 @@ def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runtime-manifest', required=True, type=Path)
+    parser.add_argument('--reviewed-sha256', required=True, help='Independently reviewed runtime manifest SHA-256')
+    parser.add_argument('--fixture-manifest-sha256', required=True, help='Independently recorded synthetic corpus manifest SHA-256')
     parser.add_argument('--corpus', required=True, type=Path)
     parser.add_argument('--destination', required=True, type=Path)
     parser.add_argument('--mode', choices=tuple(SELECTIONS), required=True)
     parser.add_argument('--model', default='tiny')
     args = parser.parse_args()
-    report = run(args.runtime_manifest, args.corpus, args.destination, args.mode, model=args.model)
+    report = run(args.runtime_manifest, args.corpus, args.destination, args.mode, model=args.model,
+                 expected_runtime_sha256=args.reviewed_sha256,
+                 expected_fixture_manifest_sha256=args.fixture_manifest_sha256)
     print(json.dumps(dict(status=report['status'], files=report['exported_files'],
                           elapsed_seconds=report['elapsed_seconds'])), flush=True)
 

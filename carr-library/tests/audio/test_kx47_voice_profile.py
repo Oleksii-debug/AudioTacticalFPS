@@ -35,17 +35,6 @@ def npy(dtype, shape, raw):
 RATE = 22050
 assert os.environ['OMP_NUM_THREADS'] == os.environ['OMP_THREAD_LIMIT'] == '1'
 
-class Signal:
-    def __mul__(self, value):
-        return self
-    def round(self):
-        return self
-    def astype(self, dtype):
-        assert dtype == '<i2'
-        return self
-    def tobytes(self):
-        return b'\\x10\\x01' * 44100
-
 class CrossLanguageVoice:
     def __init__(self, threads):
         assert threads == 1
@@ -59,7 +48,8 @@ class CrossLanguageVoice:
         app = self.engine.models / 'OpenVoiceV2'
         assert (app / 'tone_converter.deterministic.onnx').read_bytes() == b'test converter'
         assert not (app / 'tone_converter.fp32.onnx').exists()
-        return Signal()
+        import numpy as np
+        return np.full(44100, 272 / 32767, dtype=np.float32)
 
 def decode_audio(path, seconds):
     assert seconds == 600

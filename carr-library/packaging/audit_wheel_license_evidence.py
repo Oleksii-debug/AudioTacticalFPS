@@ -12,7 +12,10 @@ from pathlib import Path, PurePosixPath
 import tempfile
 import stat
 import os
+import re
 from zipfile import ZipFile
+
+from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
 
 import build_windows_bundle as bundle
 
@@ -20,11 +23,33 @@ MAX_LICENSE_BYTES = 4 * 1024 * 1024
 MAX_LICENSE_FILES = 128
 MAX_LICENSE_TOTAL = 32 * 1024 * 1024
 
+# A reviewed text encoding is not legal clearance. Bind the exception to the
+# exact selected wheel, member path, original bytes and upstream UTF-8 bytes.
+REVIEWED_NOTICE_ENCODINGS = {
+    ("pypdfium2-5.13.0-py3-none-win_amd64.whl",
+     "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/freetype.txt"): {
+        "encoding": "iso-8859-1",
+        "wheel_sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb",
+        "member_sha256": "f4b133e25df1f86ad3ffea453aa0e613f0474f34778dbbb3e437e7b2724937d8",
+        "source_utf8_sha256": "4a9a548027a2c1d37788519dea833294c9c81f1ebc280e817f41f50d0c642d78",
+        "source_commit": "a4659102e4c258ee18c661232c0f9763f6c85ad0",
+        "source": "https://github.com/pypdfium2-team/pypdfium2/blob/"
+                  "a4659102e4c258ee18c661232c0f9763f6c85ad0/BUILD_LICENSES/freetype.txt",
+    },
+}
+
 
 def _safe_notice_path(name):
-    return (bool(name) and not PurePosixPath(name).is_absolute()
-            and not any(part in ("", ".", "..") for part in name.split("/"))
-            and not any(ord(c) < 32 or ord(c) == 127 or c in "\\:" for c in name))
+    """Admit an ordinary relative path representable by Windows file APIs."""
+    if (not name or PurePosixPath(name).is_absolute()
+            or any(ord(c) < 32 or ord(c) == 127 or c in '\\:<>"|?*' for c in name)):
+        return False
+    reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    reserved.update(prefix + digit for prefix in ("COM", "LPT")
+                    for digit in "123456789¹²³")
+    return all(part not in ("", ".", "..") and not part.endswith((" ", "."))
+               and part.split(".", 1)[0].rstrip(" ").upper() not in reserved
+               for part in name.split("/"))
 
 
 def _bounded_bytes(path, maximum):
@@ -55,6 +80,39 @@ def _copy_wheel_snapshot(path, snapshot):
     return digest.hexdigest(), info.st_size
 
 
+def _notice_text_candidate(raw):
+    """Classify readable text conservatively; never infer legal clearance."""
+    # UTF-32 signatures overlap the UTF-16 little-endian signature.
+    if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+        encoding = "utf-32"
+    elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encoding = "utf-16"
+    else:
+        encoding = "utf-8-sig"
+    try:
+        text = raw.decode(encoding)
+    except UnicodeDecodeError:
+        return False
+    # Preserve hashes even for unknown encodings or opaque documents; they
+    # require human review rather than being accepted as sufficient notices.
+    return bundle.notice_text_candidate(text)
+
+
+def _reviewed_notice_encoding(path, member, raw):
+    review = REVIEWED_NOTICE_ENCODINGS.get((path.name, member))
+    if (review is None or review["encoding"] != "iso-8859-1"
+            or sha256(raw).hexdigest() != review["member_sha256"]
+            or not re.fullmatch(r"[0-9a-f]{40}", review["source_commit"])
+            or not bundle._notice_source_is_pinned(review["source"], review["source_commit"])):
+        return None
+    text = raw.decode("iso-8859-1")
+    if (not bundle.notice_text_candidate(text)
+            or sha256(text.encode("utf-8")).hexdigest() != review["source_utf8_sha256"]
+            or bundle.sha256(path) != review["wheel_sha256"]):
+        return None
+    return dict(review)
+
+
 def _license_members(path, metadata):
     prefix = "-".join(path.name.split("-")[:2]) + ".dist-info/"
     declared = metadata.get_all("License-File", [])
@@ -64,7 +122,7 @@ def _license_members(path, metadata):
             if info.is_dir():
                 continue
             name = info.filename
-            leaf = PurePosixPath(name.replace("\\", "/")).name.split(":", 1)[0].lower()
+            leaf = PurePosixPath(name.replace("\\", "/")).name.split(":", 1)[0].rstrip(" .").lower()
             # Some binary distributions keep licenses in their import package,
             # e.g. onnxruntime/LICENSE and ThirdPartyNotices.txt. Include actual
             # notice documents throughout the wheel, not executable modules.
@@ -76,7 +134,7 @@ def _license_members(path, metadata):
             recognized = (stem in forms or any(stem.startswith(value + separator)
                           for value in forms for separator in ("-", "_")))
             if name.startswith(prefix + "licenses/") or recognized:
-                if not _safe_notice_path(name):
+                if not _safe_notice_path(name) or info.orig_filename != name:
                     raise ValueError("unsafe license archive member")
                 if name in by_name:
                     raise ValueError("ambiguous license archive member")
@@ -98,12 +156,16 @@ def _license_members(path, metadata):
                 by_name[candidate] = archive.getinfo(candidate)
         if len(by_name) > MAX_LICENSE_FILES:
             raise ValueError("license inventory exceeds file-count budget")
+        bundle.reject_archive_aliases(archive, by_name, label="license")
         total = 0
         evidence = []
         for name, info in sorted(by_name.items()):
+            if info.orig_filename != name:
+                raise ValueError("unsafe license archive member")
             if info.is_dir() or info.file_size > MAX_LICENSE_BYTES:
                 raise ValueError("license member exceeds byte budget or is a directory")
-            if info.create_system == 3 and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG):
+            if (info.external_attr & 0x10 or (info.create_system == 3
+                    and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFREG))):
                 raise ValueError("expected an ordinary license document")
             total += info.file_size
             if total > MAX_LICENSE_TOTAL:
@@ -112,9 +174,51 @@ def _license_members(path, metadata):
                 raw = stream.read(info.file_size + 1)
             if len(raw) != info.file_size:
                 raise ValueError("license member length differs from its ZIP record")
-            evidence.append({"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
-                             "nonblank": bool(raw.strip())})
+            candidate = _notice_text_candidate(raw)
+            review = None if candidate else _reviewed_notice_encoding(path, name, raw)
+            entry = {"path": name, "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+                     "nonblank": bool(raw.strip()), "text_candidate": candidate or review is not None}
+            if review is not None:
+                entry["reviewed_encoding"] = review
+            evidence.append(entry)
     return declared, missing, evidence
+
+
+def _validate_wheel_license_declaration(component, metadata, digest):
+    """Check only explicit selected-wheel declarations, not reviewed legal conclusions."""
+    properties = component.get("properties", [])
+    if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
+        raise ValueError("invalid SBOM component properties")
+    markers = [row for row in properties if row.get("name") == "carr:license-source"]
+    if not markers:
+        return
+    if len(markers) != 1:
+        raise ValueError("ambiguous SBOM wheel license source")
+    source = markers[0].get("value")
+    if source == "wheel-metadata:License-Expression":
+        field = "License-Expression"
+    elif source == "wheel-metadata:License":
+        # Legacy metadata can contain arbitrary prose. Admit only an exact,
+        # canonical SPDX expression from the single legacy field, never an
+        # inferred classifier or a substitute for a modern declaration.
+        field = "License"
+        if metadata.get_all("License-Expression", []):
+            raise ValueError("legacy wheel License conflicts with modern declaration")
+    else:
+        raise ValueError("ambiguous SBOM wheel license source")
+    fields = metadata.get_all(field, [])
+    if len(fields) != 1:
+        raise ValueError(f"missing or ambiguous wheel {field}")
+    try:
+        expression = canonicalize_license_expression(fields[0])
+    except InvalidLicenseExpression as exc:
+        raise ValueError(f"invalid wheel {field}") from exc
+    if expression != fields[0] or component.get("licenses") != [{"expression": expression}]:
+        raise ValueError("SBOM wheel license expression differs from admitted metadata")
+    digests = {row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"}
+    if digests != {digest}:
+        raise ValueError("SBOM wheel license source is not bound to the exact selected digest")
 
 
 def audit(lock, sbom, wheelhouse, notices=None):
@@ -152,7 +256,8 @@ def audit(lock, sbom, wheelhouse, notices=None):
     if notices is not None:
         with tempfile.TemporaryDirectory(prefix="carr-notice-audit-") as directory:
             stage = Path(directory)
-            bundle.copy_wheel_notices(Path(notices), selected, stage)
+            bundle.copy_wheel_notices(Path(notices),
+                                      {name: str(version) for name, (_, version, _) in selected.items()}, stage)
             source = stage / "notices" / "wheels" / "SOURCES.json"
             if source.exists():
                 for entry in json.loads(source.read_text(encoding="utf-8")):
@@ -161,6 +266,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
     records = []
     for name, (path, version, metadata) in sorted(selected.items()):
         size, declared, missing, files = license_details[name]
+        _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name])
         old_license = metadata.get("License")
         legacy = None if old_license is None else str(old_license)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,
@@ -171,11 +277,16 @@ def audit(lock, sbom, wheelhouse, notices=None):
                    declared_license_files=declared, missing_declared_files=missing,
                    license_members=files, reviewed_supplemental_notices=extra_notices.get(name, []),
                    source_sbom_licenses=sbom_components[name].get('licenses', []))
-        row["notice_review_required"] = bool(missing or any(not item["nonblank"] for item in files)
+        row["notice_review_required"] = bool(missing or any(not item["text_candidate"] for item in files)
                                              or not (files or extra_notices.get(name)))
         records.append(row)
     for path, _version, _metadata in selected.values():
-        if bundle.sha256(bundle.regular(path)) != inventory[path.name]:
+        try:
+            digest = bundle.sha256(bundle.regular(path))
+        except FileNotFoundError as exc:
+            # Keep the admission error independent of OS-localized errno text.
+            raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
+        if digest != inventory[path.name]:
             raise ValueError("wheel bytes changed during the evidence audit")
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
