@@ -1,6 +1,5 @@
 """RES-13: translate presentation only; keep script and effect authority intact."""
 from types import SimpleNamespace
-import re
 from string import Formatter
 
 import pytest
@@ -52,7 +51,7 @@ def test_effect_reference_retains_canonical_codes_and_numeric_bounds(kind, langu
     lines = effect_reference(language).splitlines()
     start = lines.index(kind)
     block = lines[start + 1:]
-    block = block[:block.index('')]
+    block = block[:block.index('')] if '' in block else block
     controls = effect_controls()[kind]
     if not controls:
         assert block == (['  Використовує обмежені типові налаштування FFmpeg.']
