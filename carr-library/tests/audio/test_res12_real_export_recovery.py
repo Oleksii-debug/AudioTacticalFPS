@@ -136,7 +136,6 @@ def test_actual_export_rejects_same_size_changed_input_after_encode(
     assert source.read_bytes() == original
 
 
-
 @pytest.mark.parametrize('format', ['flac', 'aiff', 'opus'])
 def test_actual_export_stops_live_encoder_before_releasing_stage(
         tmp_path, monkeypatch, encoder, format):
