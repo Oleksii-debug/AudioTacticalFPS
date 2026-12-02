@@ -1,5 +1,9 @@
 """Actual application batch workers, two scopes and retained-source proof."""
 from hashlib import sha256
+import json
+from math import ceil
+import os
+from statistics import median
 from pathlib import Path
 from shutil import copyfile
 from time import monotonic
@@ -13,9 +17,9 @@ from carr_library.application import LibraryApp
 from tests.e2e.test_epub_import import write_epub
 
 
-def make_corpus(folder):
+def make_corpus(folder, per_format=6):
     originals = {}
-    for i in range(6):
+    for i in range(per_format):
         for kind in ('txt', 'pdf', 'docx', 'epub'):
             path = folder / f'{i:02}-{kind}-Ґанок-ž.{kind}'
             marker = f'res10marker{kind}{i:03}'
@@ -33,7 +37,7 @@ def make_corpus(folder):
             else:
                 write_epub(path, first_text=text + ' Ґанок їжак ž')
             originals[path.name] = (marker, kind, sha256(path.read_bytes()).hexdigest())
-    assert len({v[2] for v in originals.values()}) == len(originals) == 24
+    assert len({v[2] for v in originals.values()}) == len(originals) == 4 * per_format
     copyfile(folder / '00-txt-Ґанок-ž.txt', folder / 'zz-duplicate.txt')
     (folder / 'zz-corrupt.docx').write_bytes(b'PK\x03\x04broken')
     with (folder / 'zz-encrypted.pdf').open('wb') as out:
@@ -49,11 +53,57 @@ def ids(batch):
             for row in batch['rows']]
 
 
+def assert_paged_collection(app, scope, collection, expected_ids):
+    # The catalog has a 500-edition page cap and a default of 100.
+    # Check every edition identity, not merely the size of the first page.
+    found = []
+    after = None
+    while True:
+        page = app.browse(scope, collection=collection, after=after, limit=500)
+        if not page:
+            break
+        ids_on_page = [view.edition_id for view in page]
+        assert ids_on_page == sorted(set(ids_on_page))
+        assert after is None or ids_on_page[0] > after
+        found.extend(ids_on_page)
+        assert len(found) <= len(expected_ids)
+        after = ids_on_page[-1]
+    assert found == sorted(expected_ids)
+
+
+def assert_paged_search(app, scope, collection, expected_ids):
+    # The large-library search API is intentionally separate from legacy
+    # search(), whose global candidate ceiling is 500 editions.
+    cursor = None
+    seen = set()
+    seen_cursors = set()
+    while True:
+        page = app.search_page(scope, 'Synthetic railway evidence.',
+                               collection=collection, cursor=cursor,
+                               limit=100, page_budget=500)
+        assert page.scope_editions == len(expected_ids)
+        for hit in page.results:
+            assert hit.edition_id in expected_ids
+            assert hit.edition_id not in seen
+            seen.add(hit.edition_id)
+        cursor = page.next_cursor
+        if cursor is None:
+            break
+        assert cursor not in seen_cursors
+        seen_cursors.add(cursor)
+        assert len(seen_cursors) <= 2 * len(expected_ids) + 10
+    assert seen == expected_ids
+
+
 def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
     started = monotonic()
     folder = tmp_path / 'Матеріали-ž'
     folder.mkdir()
-    originals = make_corpus(folder)
+    per_format = int(os.environ.get('RES10_MIXED_PER_FORMAT', '6'))
+    assert 6 <= per_format <= 250, 'synthetic scale must be between 6 and 250 per format'
+    originals = make_corpus(folder, per_format)
+    timings = []
+    search_timings = []
     inputs = {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
     app = LibraryApp(tmp_path / 'Бібліотека')
     scopes = [app.create_workspace('Перша бібліотека'), app.create_workspace('Druhá knižnica')]
@@ -61,7 +111,10 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
                    for scope in scopes]
     n = len(originals)
     for index, (scope, cols) in enumerate(zip(scopes, collections)):
+        plan_started = monotonic()
         plan = app.plan_import_batch(scope, [folder], collections=cols)
+        plan_seconds = monotonic() - plan_started
+        import_started = monotonic()
         assert plan['counts']['duplicate'] == 1
         if index == 0:
             pause = False
@@ -74,10 +127,22 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             assert app.browse(scopes[1]) == ()
             app = LibraryApp(app.root)
         final = app.run_import_batch(scope, plan['batch_id'])
+        timings.append({'library': index + 1, 'plan_seconds': plan_seconds,
+                        'import_seconds_including_resume': monotonic() - import_started})
         assert ids(final) == ids(plan)
         assert final['counts']['complete'] == n
         assert final['counts']['duplicate'] == 1
         assert final['counts']['rejected'] + final['counts']['failed'] == 2
+        expected_ids = {row['edition_id'] for row in final['rows']
+                        if row['state'] == 'complete'}
+        assert len(expected_ids) == n
+        print(f'RES10_LIBRARY_IMPORTED library={index + 1} originals={n}', flush=True)
+        for col in cols:
+            assert_paged_collection(app, scope, col, expected_ids)
+        if n > 500:
+            with pytest.raises(ValueError, match='at most 500 editions'):
+                app.search(scope, 'Synthetic railway evidence.', collection=cols[0])
+        assert_paged_search(app, scope, cols[0], expected_ids)
         for row in final['rows']:
             if row['state'] != 'complete':
                 continue
@@ -85,7 +150,13 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             assert row['result']['isolated'] is True
             assert row['result']['verified'] is (kind == 'txt')
             assert sha256(app.assets.resolve(digest).read_bytes()).hexdigest() == digest
-            hit, = app.search(scope, marker, collection=cols[0])
+            query_started = monotonic()
+            # Keep exact marker/citation checks for every original. For large
+            # corpora, narrow legacy search by the recorded synthetic title;
+            # full-collection reachability was independently checked above.
+            filters = {'title': row['title']} if n > 500 else {}
+            hit, = app.search(scope, marker, collection=cols[0], **filters)
+            assert hit.edition_id == row['edition_id']
             assert hit.verified is (kind == 'txt')
             assert marker in app.preview(scope, hit.ref, hit.revision)
             if kind == 'txt':
@@ -93,7 +164,7 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             else:
                 with pytest.raises(ValueError, match='unverified'):
                     app.copy(scope, hit.ref, hit.revision, 'quote')
-        assert all(len(app.browse(scope, collection=col)) == n for col in cols)
+            search_timings.append(monotonic() - query_started)
         replay = app.run_import_batch(scope, plan['batch_id'])
         assert replay['rows'] == final['rows']
         with app.read(scope) as db:
@@ -106,3 +177,12 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
     assert {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()} == inputs
     print(f'Mixed corpus: {n} unique originals, {2*n} worker imports, 4 collections, '
           f'elapsed={monotonic()-started:.3f}s')
+    ordered = sorted(search_timings)
+    print('RES10_MIXED_METRICS ' + json.dumps({
+        'originals': n, 'worker_imports': 2*n, 'source_bytes': sum(p.stat().st_size for p in folder.iterdir()),
+        'library_timings': timings, 'query_preview_copy_samples': len(ordered),
+        'exact_search_title_filtered': n > 500, 'full_collection_paged_search': True,
+        'query_preview_copy_p50_seconds': median(ordered),
+        'query_preview_copy_p95_seconds': ordered[ceil(0.95 * len(ordered)) - 1],
+        'elapsed_seconds': monotonic() - started,
+    }, sort_keys=True))
