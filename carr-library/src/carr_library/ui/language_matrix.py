@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..language_qualification import build_capability_matrix, load_catalog, parse_run_evidence
-from .studio_dialog_language import accessible_caption, dialog_translator
+from .studio_dialog_language import dialog_translator
 from .language_matrix_labels import MATRIX_UK
 
 
@@ -182,10 +182,15 @@ def request_voice_inventory(frame, controller, *, completed, failed):
 def _native_dialog_type():
     import wx
 
+    def native_name(label):
+        # Windows derives the provider name from the preceding native label,
+        # including a visible Ukrainian mnemonic suffix such as "(S)".
+        return label.replace("&", "")
+
     def labelled(parent, layout, label, factory, proportion=0, **options):
         layout.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
         control = factory(parent, **options)
-        control.SetName(accessible_caption(label))
+        control.SetName(native_name(label))
         layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 7)
         return control
 
@@ -211,19 +216,19 @@ def _native_dialog_type():
             filters = wx.BoxSizer(wx.HORIZONTAL)
             filters.Add(wx.StaticText(catalog_page, label=tr("&Region filter")), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
             self.regions = wx.Choice(catalog_page, choices=[tr("All regions")] + [row.label_uk for row in controller.catalog.regions])
-            self.regions.SetName(accessible_caption(tr("&Region filter")))
+            self.regions.SetName(native_name(tr("&Region filter")))
             self.regions.SetSelection(0)
             filters.Add(self.regions, 1, wx.ALL, 5)
             filters.Add(wx.StaticText(catalog_page, label=tr("&Capability filter")), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
             self.capability_ids = tuple(row.name for row in controller.matrix.entries[0].capabilities)
             self.capabilities = wx.Choice(catalog_page, choices=[tr("All capabilities")] + [tr(CAPABILITY_LABELS[key]) for key in self.capability_ids])
-            self.capabilities.SetName(accessible_caption(tr("&Capability filter")))
+            self.capabilities.SetName(native_name(tr("&Capability filter")))
             self.capabilities.SetSelection(0)
             filters.Add(self.capabilities, 1, wx.ALL, 5)
             filters.Add(wx.StaticText(catalog_page, label=tr("Evidence s&tatus filter")), 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
             self.status_ids = tuple(STATUS_LABELS)
             self.status_filter = wx.Choice(catalog_page, choices=[tr("All statuses")] + [tr(label) for label in STATUS_LABELS.values()])
-            self.status_filter.SetName(accessible_caption(tr("Evidence s&tatus filter")))
+            self.status_filter.SetName(native_name(tr("Evidence s&tatus filter")))
             self.status_filter.SetSelection(0)
             filters.Add(self.status_filter, 1, wx.ALL, 5)
             catalog_layout.Add(filters, 0, wx.EXPAND)
