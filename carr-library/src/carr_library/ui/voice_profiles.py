@@ -9,19 +9,22 @@ from ..audio.voice_profile_exchange import export_profile, import_profile
 from ..runtime_settings import configured_voice_registry
 from .operation_progress import operation_progress_for
 from .transcription_dialog import TranscriptionSession, _error_text
+from .studio_dialog_language import accessible_caption
+from .voice_profile_labels import voice_translator, voice_status, reference_description
 
 
 class VoiceProfilesDialog:
     def __init__(self, frame, *, parent=None, store=None):
         import wx
         self.wx, self.frame = wx, frame
+        self._translate = voice_translator(frame)
         self.store = store or VoiceProfileStore(frame.library.root)
         self.rows, self.voices, self.registry = (), (), None
         self.revision, self.review, self._preview_epoch = 0, None, 0
         self._alive, self._cleanup_owner, self._content = True, None, None
-        self.dialog = wx.Dialog(parent or frame, title='Managed voice references', size=(900, 800),
+        self.dialog = wx.Dialog(parent or frame, title=self._text('Managed voice references'), size=(900, 800),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self.dialog.SetName('Managed voice references')
+        self.dialog.SetName(self._text('Managed voice references'))
         self._dialog_id = self.dialog.GetId()
         self.player = WavePlayer()
         self.progress = operation_progress_for(frame)
@@ -39,23 +42,34 @@ class VoiceProfilesDialog:
             self.dialog.Destroy()
             raise
 
+    def _text(self, message, **values):
+        translate = getattr(self, '_translate', None)
+        if translate is None:
+            translate = voice_translator(getattr(self, 'frame', None))
+        return translate(message, **values)
+
     def _build(self):
         wx = self.wx
         body = wx.ScrolledWindow(self.dialog, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
         body.SetScrollRate(0, 12)
         layout = wx.BoxSizer(wx.VERTICAL)
-        introduction = wx.StaticText(body, label=
+        introduction = wx.StaticText(body, label=self._text(
             'Prepare a consented local reference, review its audio, then save a named version. '
             'Bind a reviewed already-installed voice for Studio assignment and audition. '
-            'To create a new cloned voice from a recording, use KX-47 voice profiles in Audio Studio.')
+            'To create a new cloned voice from a recording, use KX-47 voice profiles in Audio Studio.'))
         introduction.Wrap(820)
         layout.Add(introduction, 0, wx.EXPAND | wx.ALL, 8)
         self.fields = {}
 
         def field(key, caption, constructor, **options):
+            caption = self._text(caption)
+            if 'label' in options:
+                options['label'] = self._text(options['label'])
+            if 'choices' in options:
+                options['choices'] = [self._text(value) for value in options['choices']]
             layout.Add(wx.StaticText(body, label=caption), 0, wx.TOP | wx.LEFT, 6)
             control = constructor(body, **options)
-            control.SetName(caption.replace('&', ''))
+            control.SetName(accessible_caption(options.get('label', caption)))
             layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
             self.fields[key] = control
             return control
@@ -103,8 +117,9 @@ class VoiceProfilesDialog:
         ):
             row = wx.WrapSizer(wx.HORIZONTAL)
             for key, label in actions:
+                label = self._text(label)
                 button = wx.Button(body, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
-                button.SetName(label.replace('&', '').replace('...', ''))
+                button.SetName(accessible_caption(label).replace('...', ''))
                 self.buttons[key] = button
                 row.Add(button, 0, wx.ALL, 3)
             layout.Add(row, 0, wx.EXPAND | wx.ALL, 3)
@@ -133,9 +148,13 @@ class VoiceProfilesDialog:
     def current(self):
         return self._alive and self.session.current()
 
+    def _idle(self):
+        return (not self.session.busy and not self.session.close_requested
+                and self.current() and not getattr(self, '_projecting', False))
+
     def report(self, message):
         if self._alive and not self.session.closed:
-            self.status.ChangeValue(str(message))
+            self.status.ChangeValue(voice_status(self._text, message))
             self.status.SetInsertionPoint(0)
 
     def _selected(self):
@@ -144,10 +163,18 @@ class VoiceProfilesDialog:
             raise ValueError('Choose a saved managed voice profile.')
         return self.rows[index]
 
+    def _review_matches(self, profile):
+        if self.review is None or profile['state'] != 'prepared' or not profile['versions']:
+            return False
+        row = profile['versions'][-1]
+        return (self.review.sha256 == row['reference']['sha256']
+                and self.review.size_bytes == row['reference']['size_bytes']
+                and self.review.audio == row['audio'])
+
     def controls(self):
         if not self._alive or self.session.closed:
             return
-        idle = not self.session.busy and self.current()
+        idle = self._idle()
         selected = 0 <= self.list.GetSelection() < len(self.rows)
         prepared = selected and self.rows[self.list.GetSelection()]['state'] == 'prepared'
         for control in self.fields.values():
@@ -159,24 +186,25 @@ class VoiceProfilesDialog:
         self.buttons['version'].Enable(idle and prepared and self.review is not None)
         self.buttons['preview'].Enable(idle and self.review is not None)
         self.buttons['bind'].Enable(idle and prepared and self.registry is not None
+                                   and self._review_matches(self.rows[self.list.GetSelection()])
                                    and 0 <= self.voice_choice.GetSelection() < len(self.voices))
         self.buttons['revoke'].Enable(idle and prepared)
         self.buttons['export'].Enable(idle and prepared)
         self.buttons['delete'].Enable(idle and selected)
 
     def refresh(self, event=None, *, message=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         def completed(snapshot):
             self.revision, self.rows, self.review = snapshot.revision, snapshot.profiles, None
             self.list.SetItems([
-                (row['versions'][-1]['name'] if row['versions'] else 'Deleted profile ' + row['id'][:8])
-                + ' — v' + str(row['last_version']) + ' — ' + row['state'] for row in self.rows])
+                (row['versions'][-1]['name'] if row['versions'] else self._text('Deleted profile {identity}', identity=row['id'][:8]))
+                + ' — v' + str(row['last_version']) + ' — ' + self._text(row['state']) for row in self.rows])
             self._clear_reviews()
             self.controls()
-            self.report(message or (str(len(self.rows))
-                + ' profiles. Restored or imported references require a fresh local binding.'))
-        self.session.submit('Reading managed voice profiles', self.store.snapshot, completed, kind='review')
+            self.report(message or self._text(
+                '{count} profiles. Restored or imported references require a fresh local binding.', count=len(self.rows)))
+        self.session.submit(self._text('Reading managed voice profiles'), self.store.snapshot, completed, kind='review')
 
     def _clear_reviews(self):
         for name in ('local', 'listened', 'warnings', 'languages_listened'):
@@ -184,7 +212,7 @@ class VoiceProfilesDialog:
         self.fields['output_languages'].ChangeValue('')
 
     def new_reference(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         try:
             self.stop_preview()
@@ -198,33 +226,39 @@ class VoiceProfilesDialog:
         self.fields['languages'].ChangeValue('uk')
         self.fields['export_permission'].SetValue(False)
         self._clear_reviews()
-        self.details.ChangeValue('Choose or record a local PCM16 WAV reference.')
+        self.details.ChangeValue(self._text('Choose or record a local PCM16 WAV reference.'))
         self.controls()
 
     def _reviewed(self, review):
-        self.review = review
-        self._clear_reviews()
-        info = review.audio
-        self.details.ChangeValue(
-            f'{review.source["name"]}\nSHA-256: {review.sha256}\n'
-            f'{info["duration_seconds"]:.2f} seconds; {info["sample_rate"]} Hz; '
-            f'{info["channels"]} channel(s); peak {info["peak"]:.5f}\n'
-            'Warnings: ' + (', '.join(review.warnings) or 'none measured') + '\n'
-            'These measurements do not assess speaker identity, noise or cloning quality.')
-        self.controls()
-        self.report('Reference bytes measured. Listen and complete the explicit consent and quality review.')
+        if not self._idle():
+            return
+        self.review = None
+        self._projecting = True
+        try:
+            selection, rows, revision = self.list.GetSelection(), self.rows, self.revision
+            self.controls()
+            self._clear_reviews()
+            self.details.ChangeValue(reference_description(self._text, review))
+            if (self.current() and not self.session.busy and not self.session.close_requested and self.rows is rows
+                    and self.revision == revision and self.list.GetSelection() == selection):
+                self.review = review
+        finally:
+            self._projecting = False
+            self.controls()
+        if self.review is review:
+            self.report('Reference bytes measured. Listen and complete the explicit consent and quality review.')
 
     def choose(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
-        picker = self.wx.FileDialog(self.dialog, 'Choose a PCM16 WAV reference',
-            wildcard='PCM WAV (*.wav)|*.wav', style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
+        picker = self.wx.FileDialog(self.dialog, self._text('Choose a PCM16 WAV reference'),
+            wildcard=self._text('PCM WAV (*.wav)|*.wav'), style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
         try:
-            if picker.ShowModal() == self.wx.ID_OK and self.current():
+            if picker.ShowModal() == self.wx.ID_OK and self._idle():
                 path = picker.GetPath()
                 self.stop_preview()
                 self.review = None
-                self.session.submit('Measuring selected reference PCM',
+                self.session.submit(self._text('Measuring selected reference PCM'),
                     lambda: self.store.inspect_reference(path, cancelled=self.session.stopped),
                     self._reviewed, kind='review')
         except Exception as exc:
@@ -233,16 +267,16 @@ class VoiceProfilesDialog:
             picker.Destroy()
 
     def record(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         from .recording_dialog import show_recording
         try:
             self.stop_preview()
             def selected(value):
-                if not self.current() or self.session.busy:
+                if not self._idle():
                     return
                 identity = value['id']
-                self.session.submit('Checking the saved recording receipt',
+                self.session.submit(self._text('Checking the saved recording receipt'),
                     lambda: self.store.inspect_recording(identity, cancelled=self.session.stopped),
                     self._reviewed, kind='review')
             show_recording(self.frame, on_selected=selected)
@@ -250,7 +284,7 @@ class VoiceProfilesDialog:
             self.report(_error_text(exc))
 
     def selected(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         try:
             self.stop_preview()
@@ -258,8 +292,8 @@ class VoiceProfilesDialog:
             self.review = None
             self._clear_reviews()
             if profile['state'] == 'deleted':
-                self.details.ChangeValue('Deleted identity; pending owned-copy cleanup: '
-                                         + str(len(profile['pending_delete'])))
+                self.details.ChangeValue(self._text('Deleted identity; pending owned-copy cleanup: {count}',
+                                                    count=len(profile['pending_delete'])))
                 self.controls()
                 return
             row = profile['versions'][-1]
@@ -269,14 +303,14 @@ class VoiceProfilesDialog:
             self.fields['statement'].ChangeValue(row['consent']['statement'])
             self.fields['authority'].SetSelection(0 if row['consent']['authority'] == 'self' else 1)
             self.fields['export_permission'].SetValue(row['consent']['protected_export'])
-            self.session.submit('Verifying saved reference bytes',
+            self.session.submit(self._text('Verifying saved reference bytes'),
                 lambda: self.store.reference(profile['id'], cancelled=self.session.stopped),
                 self._reviewed, kind='review')
         except Exception as exc:
             self.report(_error_text(exc))
 
     def _save(self, profile_id=None):
-        if self.session.busy or not self.current() or self.review is None:
+        if not self._idle() or self.review is None:
             return
         try:
             authority = self.fields['authority'].GetSelection()
@@ -292,7 +326,7 @@ class VoiceProfilesDialog:
                 expected_revision=self.revision, profile_id=profile_id)
             review = self.review
             self.stop_preview()
-            self.session.submit('Saving immutable voice reference version',
+            self.session.submit(self._text('Saving immutable voice reference version'),
                 lambda: self.store.prepare(review, cancelled=self.session.stopped, **settings),
                 lambda value: self._saved(value, 'Reference profile saved.'), kind='save')
         except Exception as exc:
@@ -309,10 +343,10 @@ class VoiceProfilesDialog:
 
     def _saved(self, value, message):
         self.revision = value['revision']
-        self.refresh(message=message + ' New engine-voice generation remains not configured.')
+        self.refresh(message=self._text(message) + self._text(' New engine-voice generation remains not configured.'))
 
     def refresh_voices(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         root = self.store.library_root
         def operation():
@@ -329,18 +363,20 @@ class VoiceProfilesDialog:
             self.fields['languages_listened'].SetValue(False)
             self.controls()
             self.report('Installed voices loaded. Review the selected voice in each output language before binding.')
-        self.session.submit('Reading current installed voices', operation, completed, kind='review')
+        self.session.submit(self._text('Reading current installed voices'), operation, completed, kind='review')
 
     def voice_changed(self, event=None):
-        if self.current() and not self.session.busy:
+        if self._idle():
             self.fields['languages_listened'].SetValue(False)
             self.controls()
 
     def bind_voice(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         try:
             profile = self._selected()
+            if not self._review_matches(profile):
+                raise ValueError('Select and review the exact saved voice reference before binding.')
             index = self.voice_choice.GetSelection()
             if self.registry is None or not 0 <= index < len(self.voices):
                 raise ValueError('Choose a currently installed voice.')
@@ -352,7 +388,7 @@ class VoiceProfilesDialog:
             languages = ((targets or profile['versions'][-1]['languages'])
                          if self.fields['languages_listened'].GetValue() else [])
             self.stop_preview()
-            self.session.submit('Binding the reviewed installed voice',
+            self.session.submit(self._text('Binding the reviewed installed voice'),
                 lambda: self.store.bind(profile['id'], registry, voice_id, expected_revision=revision,
                     consent_confirmed=consent, reference_reviewed=reviewed,
                     listened_languages=languages, output_languages=targets, cancelled=self.session.stopped),
@@ -362,22 +398,22 @@ class VoiceProfilesDialog:
             self.report(_error_text(exc))
 
     def _confirm(self, text, title):
-        question = self.wx.MessageDialog(self.dialog, text, title,
+        question = self.wx.MessageDialog(self.dialog, self._text(text), self._text(title),
             self.wx.YES_NO | self.wx.NO_DEFAULT | self.wx.ICON_WARNING)
         try:
-            return question.ShowModal() == self.wx.ID_YES and self.current()
+            return question.ShowModal() == self.wx.ID_YES and self._idle()
         finally:
             question.Destroy()
 
     def revoke(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         try:
             profile, revision = self._selected(), self.revision
             if not self._confirm('Revoke this managed profile for future voice use?', 'Revoke managed voice'):
                 return
             self.stop_preview()
-            self.session.submit('Saving voice-use revocation',
+            self.session.submit(self._text('Saving voice-use revocation'),
                 lambda: self.store.revoke(profile['id'], expected_revision=revision,
                     reason='Speaker permission withdrawn through the local profile manager.',
                     cancelled=self.session.stopped),
@@ -387,7 +423,7 @@ class VoiceProfilesDialog:
             self.report(_error_text(exc))
 
     def delete(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         try:
             profile, revision = self._selected(), self.revision
@@ -397,54 +433,53 @@ class VoiceProfilesDialog:
             self.stop_preview()
             def completed(value):
                 self.revision = value['revision']
-                self.refresh(message='Profile deleted. Pending owned-copy cleanup: '
-                    + str(value['pending_files']) + '.')
-            self.session.submit('Revoking and deleting owned reference copies',
+                self.refresh(message=self._text('Profile deleted. Pending owned-copy cleanup: {count}.', count=value['pending_files']))
+            self.session.submit(self._text('Revoking and deleting owned reference copies'),
                 lambda: self.store.delete(profile['id'], expected_revision=revision,
                                           cancelled=self.session.stopped), completed, kind='configure')
         except Exception as exc:
             self.report(_error_text(exc))
 
     def export(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
         try:
             profile, revision = self._selected(), self.revision
             if not self._confirm('Export the current consented reference and its passive provenance '
                                  'in an encrypted package?', 'Protected reference export'):
                 return
-            picker = self.wx.FileDialog(self.dialog, 'Choose a new protected profile file',
-                wildcard='Protected voice reference (*.carrvoice)|*.carrvoice', style=self.wx.FD_SAVE)
+            picker = self.wx.FileDialog(self.dialog, self._text('Choose a new protected profile file'),
+                wildcard=self._text('Protected voice reference (*.carrvoice)|*.carrvoice'), style=self.wx.FD_SAVE)
             try:
-                if picker.ShowModal() != self.wx.ID_OK or not self.current():
+                if picker.ShowModal() != self.wx.ID_OK or not self._idle():
                     return
                 destination = picker.GetPath()
             finally:
                 picker.Destroy()
             password = self.fields['password'].GetValue()
             self.fields['password'].ChangeValue('')
-            self.session.submit('Encrypting the selected reference profile',
+            self.session.submit(self._text('Encrypting the selected reference profile'),
                 lambda: export_profile(self.store, profile['id'], destination, password,
                     expected_revision=revision, confirm_export=True, cancelled=self.session.stopped),
-                lambda value: self.report('Protected reference exported: ' + value['path']
-                    + ('. Private staging cleanup needs attention.' if value['cleanup_warning'] else '.')),
+                lambda value: self.report(self._text('Protected reference exported: {path}', path=value['path'])
+                    + (self._text('. Private staging cleanup needs attention.') if value['cleanup_warning'] else '.')),
                 kind='export')
         except Exception as exc:
             self.report(_error_text(exc))
 
     def import_protected(self, event=None):
-        if self.session.busy or not self.current():
+        if not self._idle():
             return
-        picker = self.wx.FileDialog(self.dialog, 'Choose a protected reference profile',
-            wildcard='Protected voice reference (*.carrvoice)|*.carrvoice',
+        picker = self.wx.FileDialog(self.dialog, self._text('Choose a protected reference profile'),
+            wildcard=self._text('Protected voice reference (*.carrvoice)|*.carrvoice'),
             style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
         try:
-            if picker.ShowModal() != self.wx.ID_OK or not self.current():
+            if picker.ShowModal() != self.wx.ID_OK or not self._idle():
                 return
             source, revision = picker.GetPath(), self.revision
             password = self.fields['password'].GetValue()
             self.fields['password'].ChangeValue('')
-            self.session.submit('Authenticating and importing passive reference bytes',
+            self.session.submit(self._text('Authenticating and importing passive reference bytes'),
                 lambda: import_profile(self.store, source, password, expected_revision=revision,
                                        cancelled=self.session.stopped),
                 lambda value: self._saved(value, 'Reference imported. Review consent and bind locally before use.'),
@@ -455,7 +490,7 @@ class VoiceProfilesDialog:
             picker.Destroy()
 
     def preview(self, event=None):
-        if self.session.busy or not self.current() or self.review is None:
+        if not self._idle() or self.review is None:
             return
         if self.progress is None or self.progress.closed:
             self.report('Reference playback needs the active desktop audio progress host.')
@@ -474,7 +509,7 @@ class VoiceProfilesDialog:
             self._content = self.progress.media_action(start,
                 alive=lambda: self.current() and generation == self._preview_epoch,
                 failed=lambda exc: self.report(_error_text(exc)))
-        self.session.submit('Rechecking reference bytes before playback',
+        self.session.submit(self._text('Rechecking reference bytes before playback'),
             lambda: self.store._fresh(review, self.session.stopped), completed, kind='review')
 
     def stop_preview_clicked(self, event=None):
@@ -505,7 +540,7 @@ class VoiceProfilesDialog:
             self._content = None
         self._preview_epoch += 1
         if self._alive:
-            self.status.ChangeValue('Closing after reference playback stops.')
+            self.status.ChangeValue(self._text('Closing after reference playback stops.'))
         self._retain_player()
 
     def _player_quiet(self):

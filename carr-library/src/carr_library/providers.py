@@ -273,35 +273,53 @@ class WindowsCredentialVault:
 
     @staticmethod
     def _target(reference, binding):
-        if not re.fullmatch(r'url-api-[0-9a-f]{32}', reference) or not re.fullmatch(r'[0-9a-f]{64}', binding):
+        if (not isinstance(reference, str) or not isinstance(binding, str)
+                or not re.fullmatch(r'url-api-[0-9a-f]{32}', reference)
+                or not re.fullmatch(r'[0-9a-f]{64}', binding)):
             raise ProviderError('Invalid credential identity.')
         return 'UniversalResearchLibrary/' + reference + '/' + binding
 
+    @staticmethod
+    def _valid_secret_bytes(raw):
+        return 1 <= len(raw) <= 2400 and not any(byte < 33 for byte in raw)
+
     def put(self, reference, binding, secret):
-        if not isinstance(secret, str) or not 1 <= len(secret.encode('utf-8')) <= 2400 or any(ord(c) < 33 for c in secret):
+        target = self._target(reference, binding)
+        raw = b''
+        if isinstance(secret, str) and 1 <= len(secret) <= 2400:
+            try:
+                raw = secret.encode('utf-8')
+            except UnicodeError:
+                pass
+        if not self._valid_secret_bytes(raw):
             raise ProviderError('API key is empty, too large or contains whitespace.')
-        raw = secret.encode('utf-8')
         buffer = (ctypes.c_ubyte * len(raw)).from_buffer_copy(raw)
-        record = self.Credential(Type=1, TargetName=self._target(reference, binding),
-            CredentialBlobSize=len(raw), CredentialBlob=buffer, Persist=2,
-            UserName='Universal Research Library')
         try:
+            record = self.Credential(Type=1, TargetName=target,
+                CredentialBlobSize=len(raw), CredentialBlob=buffer, Persist=2,
+                UserName='Universal Research Library')
             if not self.api.CredWriteW(ctypes.byref(record), 0):
                 raise ProviderError('Windows could not securely save the API key.')
         finally:
             ctypes.memset(buffer, 0, len(raw))
 
     def get(self, reference, binding):
+        target = self._target(reference, binding)
         pointer = ctypes.POINTER(self.Credential)()
-        if not self.api.CredReadW(self._target(reference, binding), 1, 0, ctypes.byref(pointer)):
+        if not self.api.CredReadW(target, 1, 0, ctypes.byref(pointer)):
             raise ProviderError('Reconnect this profile: its API key is unavailable.')
+        if not pointer:
+            raise ProviderError('Reconnect this profile: its saved credential has an invalid format.')
         try:
             record = pointer.contents
-            if (record.Type != 1 or record.TargetName != self._target(reference, binding)
+            if (record.Type != 1 or record.TargetName != target
                     or not 1 <= record.CredentialBlobSize <= 2400 or not record.CredentialBlob):
                 raise ProviderError('Reconnect this profile: its saved credential has an invalid format.')
+            raw = ctypes.string_at(record.CredentialBlob, record.CredentialBlobSize)
+            if not self._valid_secret_bytes(raw):
+                raise ProviderError('Reconnect this profile: its saved credential has an invalid format.')
             try:
-                return ctypes.string_at(record.CredentialBlob, record.CredentialBlobSize).decode('utf-8')
+                return raw.decode('utf-8')
             except UnicodeError:
                 raise ProviderError('Reconnect this profile: its saved credential has an invalid format.') from None
         finally:
