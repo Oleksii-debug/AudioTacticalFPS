@@ -242,7 +242,7 @@ jobs:
         if: ${{ !cancelled() && steps.reader-audio.outcome == 'success' }}
         timeout-minutes: 5
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py 2>&1 | Tee-Object reader-ci-results/reader-source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py 2>&1 | Tee-Object reader-ci-results/reader-source-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise the actual Windows reader and SAPI from this source
         if: ${{ !cancelled() && steps.reader-audio.outcome == 'success' }}

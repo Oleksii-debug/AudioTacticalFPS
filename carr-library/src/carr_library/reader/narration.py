@@ -269,13 +269,23 @@ def _rule_key(rule):
 
 
 def validate_pronunciation_rules(rules):
-    rules = tuple(rules)
-    if (len(rules) > MAX_RULES or any(type(rule) is not PronunciationRule for rule in rules)
-            or len({_rule_key(rule) for rule in rules}) != len(rules)):
-        raise ValueError('Invalid or duplicate pronunciation phrases and scopes.')
-    if sum(len(rule.written) + len(rule.spoken) for rule in rules) > MAX_RULE_CHARACTERS:
-        raise ValueError('Pronunciation dictionary exceeds its character budget. Use a smaller project dictionary.')
-    return rules
+    try:
+        iterator = iter(rules)
+    except TypeError as exc:
+        raise ValueError('Invalid or duplicate pronunciation phrases and scopes.') from exc
+    admitted, keys, size = [], set(), 0
+    for rule in iterator:
+        if len(admitted) >= MAX_RULES or type(rule) is not PronunciationRule:
+            raise ValueError('Invalid or duplicate pronunciation phrases and scopes.')
+        key = _rule_key(rule)
+        if key in keys:
+            raise ValueError('Invalid or duplicate pronunciation phrases and scopes.')
+        size += len(rule.written) + len(rule.spoken)
+        if size > MAX_RULE_CHARACTERS:
+            raise ValueError('Pronunciation dictionary exceeds its character budget. Use a smaller project dictionary.')
+        keys.add(key)
+        admitted.append(rule)
+    return tuple(admitted)
 
 
 def _pronunciation_context(language, voice_id):
@@ -299,27 +309,35 @@ def _pattern_matches(text, selected, *, timeout, cancelled):
     """Run only reviewed package code, with pattern/text sent as bounded data."""
     from ..audio.engines import _run, EngineUnavailable
     from ..audio.model_manifest import offline_environment
+    _check_pronunciation_cancelled(cancelled)
     message = dict(version=1, text=text, rules=[
         dict(index=index, pattern=rule.written, replacement=rule.spoken,
              regex=rule.regex, ignore_case=rule.ignore_case)
         for index, rule in selected])
     raw = json.dumps(message, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode('utf-8')
+    _check_pronunciation_cancelled(cancelled)
     if len(raw) > 64 * 1024 * 1024:
         raise ValueError('Pronunciation request exceeds its byte budget.')
     try:
+        env = offline_environment()
+        _check_pronunciation_cancelled(cancelled)
         reply = _run([sys.executable, '-I', '-B', '-S',
                       str(Path(__file__).with_name('pronunciation_worker.py'))],
-                     data=raw, cancelled=cancelled, timeout=timeout, env=offline_environment())
+                     data=raw, cancelled=cancelled, timeout=timeout, env=env)
     except TimeoutError:
         raise TimeoutError('Pronunciation patterns exceeded their time budget. The reading text is unchanged.') from None
     except EngineUnavailable:
         raise ValueError('The isolated pronunciation worker could not complete. The reading text is unchanged.') from None
+    _check_pronunciation_cancelled(cancelled)
+    if type(reply) is not bytes:
+        raise ValueError('The pronunciation worker returned an invalid bounded response.')
     if len(reply) > MAX_REGEX_RESPONSE:
         raise ValueError('Pronunciation matches exceed their response budget.')
     try:
         value = json.loads(reply.decode('utf-8'), object_pairs_hook=_unique)
     except (UnicodeError, ValueError, RecursionError):
         raise ValueError('The pronunciation worker returned an invalid bounded response.') from None
+    _check_pronunciation_cancelled(cancelled)
     if type(value) is dict and set(value) == {'error'}:
         reasons = {'invalid-pattern': 'A pronunciation pattern or replacement is invalid.',
                    'work-limit': 'Pronunciation matches exceed their work or output budget.',
@@ -345,6 +363,7 @@ def _pattern_matches(text, selected, *, timeout, cancelled):
         seen.add(key)
         _body(row[2])
         rows.append(row)
+    _check_pronunciation_cancelled(cancelled)
     return rows
 
 

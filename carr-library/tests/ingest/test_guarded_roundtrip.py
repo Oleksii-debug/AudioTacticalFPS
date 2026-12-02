@@ -34,7 +34,7 @@ def search(storage, workspace, term):
         'WHERE page_fts MATCH ? AND p.workspace=? ORDER BY p.revision', (term, workspace))]
 
 
-def test_guarded_backup_restore_preserves_revision_and_scope(tmp_path):
+def test_guarded_backup_restore_preserves_revision_and_scope(tmp_path, source_child_env):
     root = tmp_path / 'Бібліотека with spaces'
     root.mkdir()
     source, restored, bundle = root / 'live.sqlite', root / 'copy.sqlite', root / 'backup'
@@ -43,10 +43,10 @@ def test_guarded_backup_restore_preserves_revision_and_scope(tmp_path):
         publish(live, 'A', 'a-old', 'Старий railway', label='iv')
         publish(live, 'A', 'a-new', 'Спільний railway')
         publish(live, 'B', 'b-new', 'Спільний railway')
-        assert subprocess.run([sys.executable, '-c', CHILD, str(root)], timeout=10).returncode == 7
+        assert subprocess.run([sys.executable, '-c', CHILD, str(root)], env=source_child_env, timeout=10).returncode == 7
         manifest = create_revision_bundle(live, bundle, include_all_workspaces=True)
         publish(live, 'A', 'a-later', 'Later change')
-    assert subprocess.run([sys.executable, '-c', CHILD, str(root)], timeout=10).returncode == 0
+    assert subprocess.run([sys.executable, '-c', CHILD, str(root)], env=source_child_env, timeout=10).returncode == 0
     with exclusive_writer(root):
         restore_revision_bundle(bundle, restored, expected_manifest_sha256=manifest)
         with closing(Storage(restored)) as copy:
@@ -63,7 +63,7 @@ def test_guarded_backup_restore_preserves_revision_and_scope(tmp_path):
         assert search(live, 'A', 'Later') == [('a-later', 'Later change')]
 
 
-def test_guarded_restore_no_clobber_and_lock_released(tmp_path):
+def test_guarded_restore_no_clobber_and_lock_released(tmp_path, source_child_env):
     source, bundle, target = tmp_path / 'live.sqlite', tmp_path / 'backup', tmp_path / 'copy.sqlite'
     with exclusive_writer(tmp_path), closing(Storage(source)) as live:
         publish(live, 'A', 'a', 'Synthetic evidence')
@@ -73,14 +73,14 @@ def test_guarded_restore_no_clobber_and_lock_released(tmp_path):
         with exclusive_writer(tmp_path):
             restore_revision_bundle(bundle, target, expected_manifest_sha256=manifest)
     assert target.read_bytes() == b'preserve existing file'
-    assert subprocess.run([sys.executable, '-c', CHILD, str(tmp_path)], timeout=10).returncode == 0
+    assert subprocess.run([sys.executable, '-c', CHILD, str(tmp_path)], env=source_child_env, timeout=10).returncode == 0
 
 
-def test_guarded_backup_requires_explicit_all_scope(tmp_path):
+def test_guarded_backup_requires_explicit_all_scope(tmp_path, source_child_env):
     bundle = tmp_path / 'backup'
     with pytest.raises(RestoreError, match='consent'):
         with exclusive_writer(tmp_path), closing(Storage(tmp_path / 'live.sqlite')) as live:
             publish(live, 'A', 'a', 'Synthetic evidence')
             create_revision_bundle(live, bundle)
     assert not bundle.exists()
-    assert subprocess.run([sys.executable, '-c', CHILD, str(tmp_path)], timeout=10).returncode == 0
+    assert subprocess.run([sys.executable, '-c', CHILD, str(tmp_path)], env=source_child_env, timeout=10).returncode == 0

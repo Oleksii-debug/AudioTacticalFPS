@@ -64,7 +64,10 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
     Required filenames are format hints; actual XML/content validity remains
     the extractor's responsibility. Only ZIP_STORED and ZIP_DEFLATED accepted.
     """
-    if suffix not in FORMATS or not 0 < max_expanded <= MAX_EXPANDED or not 0 < max_member <= MAX_MEMBER or not 0 < max_members <= MAX_MEMBERS:
+    limits = ((max_expanded, MAX_EXPANDED), (max_member, MAX_MEMBER),
+              (max_members, MAX_MEMBERS))
+    if suffix not in FORMATS or any(type(value) is not int or not 0 < value <= maximum
+                                    for value, maximum in limits):
         raise ValueError('unsupported archive or invalid limit')
     mime, required = FORMATS[suffix]
     try:
@@ -120,5 +123,7 @@ def validate_office(data: bytes, suffix: str, *, max_expanded=MAX_EXPANDED,
                 if actual != info.file_size:
                     raise ValueError('archive size mismatch')
             return mime
+    except (InterruptedError, TimeoutError):
+        raise
     except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, EOFError, zlib.error) as exc:
         raise ValueError('invalid or corrupt document archive') from exc

@@ -29,6 +29,10 @@ class _Control:
         self._alive()
         self.value = value
 
+    def GetLastPosition(self):
+        self._alive()
+        return len(self.value)
+
     def SetInsertionPoint(self, value):
         self._alive()
 

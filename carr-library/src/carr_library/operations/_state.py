@@ -37,22 +37,47 @@ def regular(path, *, directory=False):
     return info
 
 
-def read_json(path):
+def read_json(path, *, limit=MAX_JSON_BYTES):
+    if type(limit) is not int or not 1 <= limit <= MAX_JSON_BYTES:
+        raise ValueError('Invalid resource record size limit.')
     path = local_path(path, exists=True)
     regular(path)
-    return jobs.read_json(path, limit=MAX_JSON_BYTES)
+    return jobs.read_json(path, limit=limit)
 
 
 def sync_directory(path):
     return jobs._sync_directory(jobs.checked_directory(path))
 
 
-def _replace_state(stage, destination):
-    """Reuse the donor's bounded Windows sharing-error retry; never unlink."""
+def _record_identity(path):
+    """Bind retries to the original record, including its absence."""
+    try:
+        info = regular(path)
+    except FileNotFoundError:
+        return None
+    return (*jobs.file_identity(info), info.st_mode, info.st_nlink)
+
+
+def _replace_state(stage, destination, *, expected_stage_identity=None,
+                   expected_parent_identity=None, expected_target_identity=...):
+    """Use the canonical JSON publisher and retry only unchanged records."""
+    initial_stage = _record_identity(stage)
+    initial_target = _record_identity(destination)
+    if initial_stage is None:
+        raise FileNotFoundError(stage)
+    if expected_stage_identity is not None and initial_stage != expected_stage_identity:
+        raise ValueError('Resource publication stage changed before replacement.')
+    if expected_target_identity is not ... and initial_target != expected_target_identity:
+        raise ValueError('Resource publication target changed before replacement.')
     delays = iter((0.01, 0.02, 0.04, 0.08, 0.16, 0.32))
     while True:
+        if (_record_identity(stage) != initial_stage
+                or _record_identity(destination) != initial_target):
+            raise ValueError('Resource record changed before publication retry.')
         try:
-            os.replace(stage, destination)
+            jobs.replace_json_file(stage, destination, expected_stage_identity=initial_stage,
+                                   expected_parent_identity=expected_parent_identity,
+                                   expected_target_identity=initial_target)
             return
         except PermissionError as exc:
             delay = next(delays, None)
@@ -68,21 +93,31 @@ def atomic_json(path, value, *, replace=False):
         regular(path)
         if not replace:
             raise FileExistsError(path)
+    target_identity = _record_identity(path) if replace else None
     raw = jobs._json_bytes(value)
     if len(raw) > MAX_JSON_BYTES:
         raise ValueError('The resource record exceeds its JSON budget.')
+    parent_info = parent.lstat()
+    parent_identity = (parent_info.st_dev, parent_info.st_ino)
     descriptor, name = tempfile.mkstemp(prefix='.pending-', dir=parent)
     stage = Path(name)
+    owner = None
     try:
         with os.fdopen(descriptor, 'wb') as stream:
+            info = os.fstat(stream.fileno())
+            owner = (info.st_dev, info.st_ino)
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())
+        admitted = jobs._admit_json_stage(stage, owner, raw)
         if replace:
-            _replace_state(stage, path)
+            _replace_state(stage, path, expected_stage_identity=admitted,
+                           expected_parent_identity=parent_identity,
+                           expected_target_identity=target_identity)
             sync_directory(parent)
         else:
-            jobs.publish_noreplace(stage, path)
+            jobs.publish_noreplace(stage, path, expected_stage_identity=admitted,
+                                   expected_parent_identity=parent_identity)
     finally:
-        stage.unlink(missing_ok=True)
+        jobs._discard_owned_stage(stage, owner, parent_identity)
     return path

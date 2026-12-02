@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import unicodedata
 from uuid import uuid4
 
 from ..audio.engines import Voice, _request, speech_segment_limit
@@ -25,7 +26,7 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import detect_language, language_base
+from .language_routing import language_base, resolve_language
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -42,8 +43,8 @@ def text_hash(value):
 
 
 def _text(value):
-    if (not isinstance(value, str) or not value.strip() or '\x00' in value
-            or len(value) > MAX_TEXT_CHARACTERS):
+    if (not isinstance(value, str) or len(value) > MAX_TEXT_CHARACTERS
+            or not value.strip() or '\x00' in value):
         raise ValueError('Choose a nonempty reading section of at most two million characters.')
     try:
         value.encode('utf-8')
@@ -56,6 +57,41 @@ def _text(value):
 class SpeechSelection:
     start: int
     end: int
+
+    def __post_init__(self):
+        if (type(self.start) is not int or type(self.end) is not int
+                or not 0 <= self.start < self.end <= MAX_TEXT_CHARACTERS):
+            raise ValueError('Choose a nonempty bounded speech range.')
+
+
+def _paragraph_ranges(text):
+    # Keep complete separators in the following source slice. CRLF is one
+    # line break; U+2029 starts a paragraph even without a second break.
+    newline = re.compile(r'\r\n|[\r\n\x85\u2028\u2029]')
+    horizontal = re.compile(r'[ \t]*')
+    nonblank = re.compile(r'\S')
+    start, previous, separator = 0, None, None
+    readable = nonblank.search(text)
+    # Stream newline tokens without restarting a whole blank-prefix scan for
+    # every separator. Even a maximum-sized blank prefix stays linear.
+    for match in newline.finditer(text):
+        first, last = match.span()
+        if previous is not None and horizontal.fullmatch(text, previous[1], first):
+            if separator is None:
+                separator = previous[0]
+        elif separator is not None:
+            if readable is not None and readable.start() < separator:
+                yield start, separator
+                start = separator
+                readable = nonblank.search(text, start)
+            separator = None
+        if match.group() == '\u2029' and separator is None:
+            separator = first
+        previous = first, last
+    if separator is not None and readable is not None and readable.start() < separator:
+        yield start, separator
+        start = separator
+    yield start, len(text)
 
 
 def select_range(text, mode, *, cursor=0, selection=None):
@@ -76,18 +112,23 @@ def select_range(text, mode, *, cursor=0, selection=None):
     else:
         # Sentence boundaries are an explicit punctuation-based navigation aid,
         # not a linguistic claim for abbreviations or every supported language.
-        patterns = {'word': r'\S+', 'line': r'[^\r\n]+',
-                    'sentence': r'[^.!?。！？\n]+(?:[.!?。！？]+|(?=\n|$))',
-                    'paragraph': r'(?s).+?(?=\r?\n[ \t]*\r?\n|\Z)'}
+        # Retain Unicode line boundaries and closing quotation marks.
+        line_chars = r'\r\n\x85\u2028\u2029'
+        closers = r"[»”’\"')\]】」』）]*"
+        patterns = {
+            'word': r'\S+',
+            'line': r'[^' + line_chars + r']+',
+            'sentence': (r'[^.!?。！？' + line_chars + r']+'
+                         r'(?:[.!?。！？]+' + closers + r'|(?=[' + line_chars + r']|\Z))'),
+        }
         point = min(cursor, len(text) - 1)
-        found = None
-        for match in re.finditer(patterns[mode], text):
-            if match.end() > point:
-                found = match
+        ranges = (_paragraph_ranges(text) if mode == 'paragraph' else
+                  (match.span() for match in re.finditer(patterns[mode], text)))
+        for start, end in ranges:
+            if end > point and text[start:end].strip():
                 break
-        if found is None:
+        else:
             raise ValueError('There is no readable unit at this cursor.')
-        start, end = found.span()
     if not text[start:end].strip():
         raise ValueError('The selected range contains no text to speak.')
     return SpeechSelection(start, end)
@@ -95,7 +136,8 @@ def select_range(text, mode, *, cursor=0, selection=None):
 
 def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     """Return an exact bounded slice, preferring punctuation then whitespace."""
-    if (type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
+    if (not isinstance(text, str) or len(text) > MAX_TEXT_CHARACTERS
+            or type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
             or type(maximum) is not int or not 1 <= maximum <= MAX_UTTERANCE_CHARACTERS):
         raise ValueError('Invalid bounded speech range.')
     while start < end and text[start].isspace():
@@ -103,13 +145,29 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     if start == end:
         return None
     stop = min(end, start + maximum)
-    candidates = list(re.finditer(r'[.!?。！？]+(?=\s|$)|\n', text[start:stop]))
+    # Keep closing quotation marks with their sentence. CJK sentence marks
+    # do not require a following space, and retained source lines may use
+    # CR, NEL or Unicode line/paragraph separators instead of LF.
+    closers = r"[»”’\"')\]】」』）]*"
+    boundary = r'[.!?]+' + closers + r'(?=\s|$)|[。！？]+' + closers + r'|\r\n|[\r\n\x85\u2028\u2029]'
+    # Inspect one following character within the selected range so a period
+    # at the artificial size limit is not mistaken for a sentence end.
+    candidates = [match for match in re.finditer(boundary, text[start:min(end, stop + 1)])
+                  if match.end() <= stop - start]
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
         spaces = list(re.finditer(r'\s+', text[start:stop]))
         if spaces and spaces[-1].start() > 0:
             stop = start + spaces[-1].start()
+    # An automatic split must not separate an explicit stress/combining
+    # mark from its preceding character. Do not extend an explicit range
+    # or exceed the engine's hard utterance budget.
+    if stop < end and unicodedata.category(text[stop]).startswith('M'):
+        while stop > start and unicodedata.category(text[stop]).startswith('M'):
+            stop -= 1
+        if stop == start:
+            raise ValueError('A combined character exceeds the bounded speech range.')
     while stop > start and text[stop - 1].isspace():
         stop -= 1
     return SpeechSelection(start, stop)
@@ -124,14 +182,21 @@ class SpeechSettings:
     volume: float = .8
 
     def __post_init__(self):
-        if (not isinstance(self.voice, str) or ':' not in self.voice or len(self.voice) > 2048
-                or any(ord(char) < 32 for char in self.voice)):
+        if (not isinstance(self.voice, str) or len(self.voice) > 2048
+                or ':' not in self.voice or not all(part.strip() for part in self.voice.split(':', 1))
+                or any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in self.voice)):
             raise ValueError('Explicitly choose an enumerated local voice.')
         _request('Selected reading text', self.language, self.rate, self.pitch, self.volume)
 
     def check_voice(self, voice):
         if type(voice) is not Voice or voice.id != self.voice or not voice.available:
             raise ValueError('The selected local voice is unavailable; refresh and choose it explicitly.')
+        # Match the local engine base-language contract. The exact requested
+        # locale is still forwarded unchanged and the engine is final authority.
+        if (not isinstance(voice.languages, (tuple, list)) or not any(
+                isinstance(code, str) and language_base(code) == language_base(self.language)
+                for code in voice.languages)):
+            raise ValueError('The selected local voice does not advertise this language; choose a matching voice.')
         for control, value, default in (('rate', self.rate, 0), ('pitch', self.pitch, 0),
                                         ('volume', self.volume, 1)):
             if control not in voice.controls and value != default:
@@ -204,10 +269,15 @@ class SpeechPositionStore:
         row = self._read().get(_key(digest, location))
         expected = asdict(location) if location is not None else None
         if row is not None and row['text_sha256'] == digest and row['location'] == expected:
+            if row['characters'] != len(text):
+                raise ValueError('The saved live reading character count does not match its exact source.')
             return row
         return None
 
     def remember(self, text, cursor, settings, location=None, *, guard=lambda: None):
+        if not callable(guard):
+            raise ValueError('A live reading authority guard must be callable.')
+        guard()
         _text(text)
         if type(settings) is not SpeechSettings:
             raise ValueError('Validated local speech settings are required.')
@@ -221,11 +291,12 @@ class SpeechPositionStore:
         with exclusive_writer(self.root):
             guard()
             rows = self._read()
+            guard()
             rows[row['key']] = row
             value = {'schema': 'carr-live-reading/1', 'positions': list(rows.values())}
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
             guard()
-            atomic_json(self.path, value)
+            atomic_json(self.path, value, guard=guard)
         return row
 
 
@@ -250,12 +321,16 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 playback_controls=None, playback_budget=None, ffmpeg=None, language_voices=()):
+                 playback_controls=None, playback_budget=None, ffmpeg=None, language_voices=(),
+                 checkpoint_source=None):
         self.root, self.text = checked_directory(root), _text(text)
         if type(settings) is not SpeechSettings or type(selection) is not SpeechSelection:
             raise ValueError('A selected source range and speech settings are required.')
         if not 0 <= selection.start < selection.end <= len(text):
             raise ValueError('The speech range is outside its source.')
+        if (not callable(guard) or not callable(validate_source)
+                or checkpoint_source is not None and not callable(checkpoint_source)):
+            raise ValueError('Live reading requires callable source authority checks.')
         self.settings, self.selection, self.guard, self.location = settings, selection, guard, location
         self.language_voices = {}
         default_language = language_base(settings.language)
@@ -267,6 +342,7 @@ class SpeechSession:
                 raise ValueError('Choose only one voice for each language, including the default.')
             self.language_voices[code] = route
         self.validate_source = validate_source
+        self.checkpoint_source = validate_source if checkpoint_source is None else checkpoint_source
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
             raise ValueError('The selected speech text does not match its immutable source location.')
         self.playback_controls = PlaybackControls() if playback_controls is None else playback_controls
@@ -300,12 +376,14 @@ class SpeechSession:
         try:
             self._check()
             self.validate_source()
+            self._check()
             if self.current is not None or self._prepared_playback is not None:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
-            route = self._routed_utterance
-            boundary = self.selection.end if route is None else route[0]
+            routed = self._routed_utterance
+            boundary = self.selection.end if routed is None else routed[0]
             selected = next_utterance(self.text, self.cursor, boundary)
+            self._check()
             if selected is None:
                 self.cursor = self.selection.end
                 return None
@@ -313,26 +391,34 @@ class SpeechSession:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             value = self.text[selected.start:selected.end]
-            utterance_end = selected.end if route is None else route[0]
-            settings = self.settings if route is None else route[1]
-            if self.language_voices and route is None:
-                settings = self.language_voices.get(detect_language(value), self.settings)
+            utterance_end = selected.end if routed is None else routed[0]
+            settings = self.settings if routed is None else routed[1]
+            if self.language_voices and routed is None:
+                route = resolve_language(value, settings.language, self.language_voices)
+                settings = self.language_voices.get(route, settings)
+            self._check()
             voices = self.registry.voices(cancelled=self._check)
+            self._check()
             voice = next((voice for voice in voices if voice.id == settings.voice), None)
             settings.check_voice(voice)
             if settings is not self.settings and settings.language not in voice.languages:
                 raise ValueError('The automatic voice no longer declares its selected language.')
             maximum = speech_segment_limit(self.registry, settings.voice, cancelled=self._check)
-            if maximum and len(value) > maximum:
+            if maximum is not None and len(value) > maximum:
                 selected = next_utterance(self.text, selected.start, selected.end, maximum=maximum)
                 value = self.text[selected.start:selected.end]
+            self._check()
             identity = self.registry.cache_identity(settings.voice, cancelled=self._check)
+            self._check()
             if self._voice_identities.setdefault(settings.voice, identity) != identity:
                 raise ValueError('The selected voice/runtime changed. Start a new reviewed reading session.')
             if self.broker is None:
                 self.broker = ResourceBroker.for_app(self.root, cancelled=self._check)
+            self._check()
             plan = plan_narration(value, voice=settings.voice, language=settings.language)
+            self._check()
             request = production_request(plan, self.directory, self.broker.limits)
+            self._check()
             path = self.directory / (uuid4().hex + '.wav')
             try:
                 with self.broker.reserve(request, operation_id='reader:' + self.identity,
@@ -341,6 +427,7 @@ class SpeechSession:
                         self._check()
                         lease.checkpoint()
                         return False
+                    stopped()
                     self.registry.synthesize(value, path, **asdict(settings), cancelled=stopped)
                     stopped()
                     payload_identity = file_identity(regular_file(path))
@@ -385,13 +472,16 @@ class SpeechSession:
         try:
             self._check()
             self.validate_source()
+            self._check()
             excerpt = self.current
             if self.invalid_audio:
                 raise ValueError('Prepared utterance validation failed. Stop and prepare it again.')
             if excerpt is None:
                 raise ValueError('Prepare an utterance before playing it.')
             if self._playback_reader is not None:
+                self.check_playback()
                 self._pin_prepared()
+                self._check()
                 return excerpt
             owner = verified_reader(excerpt.path, expected_identity=excerpt.identity)
             stream = owner.__enter__()
@@ -415,10 +505,17 @@ class SpeechSession:
             self._playback_reader = owner
             try:
                 self._pin_prepared()
+                self._check()
             except BaseException:
                 self._unpin_playback()
                 raise
             return excerpt
+        except BaseException:
+            # A failed verification must not become an acknowledged utterance
+            # even if a caller retries completion without a successful pin.
+            if self.current is not None:
+                self.invalid_audio = True
+            raise
         finally:
             self._lock.release()
 
@@ -490,37 +587,69 @@ class SpeechSession:
 
     def check_playback(self):
         """Cheap UI handoff check while the already verified reader stays open."""
-        self._check()
-        if self.invalid_audio or self.current is None or self._playback_reader is None:
-            raise ValueError('The prepared utterance has no verified playback owner.')
-        if file_identity(regular_file(self.current.path)) != self.current.identity:
-            raise ValueError('The prepared utterance changed while waiting for playback.')
-        if self._prepared_playback is not None:
-            self._prepared_playback.ready()
+        try:
+            self._check()
+            if self.invalid_audio or self.current is None or self._playback_reader is None:
+                raise ValueError('The prepared utterance has no verified playback owner.')
+            if file_identity(regular_file(self.current.path)) != self.current.identity:
+                raise ValueError('The prepared utterance changed while waiting for playback.')
+            if self._prepared_playback is not None:
+                self._prepared_playback.ready()
+            self._check()
+        except (OSError, RuntimeError, ValueError):
+            if self.current is not None:
+                self.invalid_audio = True
+            raise
 
     def release(self, *, completed=False):
         """Call only after the existing player has released its audio handle."""
         if type(completed) is not bool:
             raise ValueError('Playback completion must be explicit.')
-        if completed and self.invalid_audio:
-            raise ValueError('A changed utterance cannot advance the saved text cursor.')
+        if not self._lock.acquire(blocking=False):
+            raise RuntimeError('Wait for the current speech operation before releasing its files.')
+        try:
+            self._release_locked(completed=completed)
+        finally:
+            self._lock.release()
+
+    def _release_locked(self, *, completed=False):
+        if completed:
+            if self.invalid_audio:
+                raise ValueError('A changed utterance cannot advance the saved text cursor.')
+            self._check()
+            self.validate_source()
+            self._check()
         self._unpin_playback()
         self._discard_prepared()
+        if completed:
+            self._check()
+            self.validate_source()
+            self._check()
         if self.current is not None:
             completed_cursor = self.current.selection.end
             self.current.path.unlink(missing_ok=True)
             self.current = None
             if completed:
+                self._check()
+                self.validate_source()
+                self._check()
                 self.cursor = completed_cursor
                 if self._routed_utterance is not None and completed_cursor >= self._routed_utterance[0]:
                     self._routed_utterance = None
 
     def checkpoint(self):
+        def authority():
+            # Stop retains the last accepted cursor. This callback checks the
+            # current source/revision, without treating Stop as revocation.
+            self.guard()
+            self.checkpoint_source()
+            self.guard()
+
         row = SpeechPositionStore(self.root).remember(self.text, self.cursor, self.settings,
-                                                      self.location, guard=self.guard)
+                                                      self.location, guard=authority)
         if self.location is not None:
             def stopped():
-                self.guard()
+                authority()
                 return False
             ReadingState(self.root).remember(self.location, cancelled=stopped)
         return row
@@ -538,7 +667,7 @@ class SpeechSession:
                 # and never advances a cursor after such a failure.
                 pass
             self._discard_prepared(validate=False)
-            self.release()
+            self._release_locked()
             self._temporary.cleanup()
             self.closed = True
         finally:

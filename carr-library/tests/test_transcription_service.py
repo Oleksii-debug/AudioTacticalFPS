@@ -40,8 +40,13 @@ def binding(path):
             or getattr(before, 'st_file_attributes', 0) & 0x400
             or before.st_size > 1024 * 1024):
         raise ValueError('Synthetic status is not a bounded independent regular file.')
-    identity = lambda info: (info.st_dev, info.st_ino, info.st_size,
-                             info.st_mtime_ns, info.st_ctime_ns, info.st_mode, info.st_nlink)
+    # Match the production identity_timestamp_ns contract. CPython 3.12+
+    # Windows can expose change time on the handle but creation time on
+    # lstat. The standalone synthetic peer still compares exact byte hashes.
+    def identity(info):
+        stamp = getattr(info, 'st_birthtime_ns', info.st_ctime_ns) if os.name == 'nt' else info.st_ctime_ns
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                stamp, info.st_mode, info.st_nlink)
     with path.open('rb') as stream:
         opened = os.fstat(stream.fileno())
         data = stream.read(1024 * 1024 + 1)
@@ -229,6 +234,22 @@ def real_protocol_child(monkeypatch):
 
     monkeypatch.setattr(service, 'review_runtime', selected)
     return calls
+
+
+def test_standalone_status_peer_matches_native_path_and_handle_binding(tmp_path):
+    from carr_library.native_file_metadata import identity_timestamp_ns
+    namespace = {}
+    exec(PROTOCOL_HELPERS, namespace)
+    status = tmp_path / 'job_status.json'
+    status.write_bytes(b'{"state":"processing"}')
+    before = status.lstat()
+    with status.open('rb') as stream:
+        opened = os.fstat(stream.fileno())
+        assert identity_timestamp_ns(before) == identity_timestamp_ns(opened)
+    original = namespace['binding'](status)
+    assert original[1] == checksum(status.read_bytes())
+    status.write_bytes(b'{"state":"processing"}'.replace(b'processing', b'finished!!'))
+    assert namespace['binding'](status)[1] != original[1]
 
 
 def test_actual_status_writer_waits_for_an_open_snapshot_without_mutating_it(

@@ -11,10 +11,13 @@ import shlex
 import shutil
 import tempfile
 import time
+import unicodedata
 import uuid
 
 from . import ffmpeg as audio
 from .engines import speech_segment_limit
+from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measurement_matches
+from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
@@ -385,8 +388,16 @@ def _edit_line_directive(script, lineno, existing, directive):
     if directive is None:
         del lines[index]
     else:
+        if directive.splitlines() != [directive]:
+            raise ValueError('A production directive must fit on one script line.')
         line = lines[index]
-        ending = line[len(line.rstrip('\r\n')):] or '\n'
+        # Match the same Unicode line boundaries as parse_script. For an
+        # unterminated final line, inherit its preceding line ending.
+        ending = line[len(line.splitlines()[0]):]
+        if not ending and index:
+            previous = lines[index - 1]
+            ending = previous[len(previous.splitlines()[0]):]
+        ending = ending or '\n'
         new_line = directive + ending
         if existing is not None:
             lines[index] = new_line
@@ -504,12 +515,80 @@ def load_plan(path):
     return ProductionPlan.from_dict(_read_json(path))
 
 
-def _timestamp(frames, rate, *, srt=False):
-    ms = round(frames * 1000 / rate)
+def _rounded_milliseconds(frames, rate):
+    whole, remainder = divmod(frames * 1000, rate)
+    # Exact integer round-to-nearest, ties-to-even (the previous round rule).
+    return whole + int(2 * remainder > rate or (2 * remainder == rate and whole % 2 == 1))
+
+
+def _timestamp_ms(ms, *, srt=False):
     hours, ms = divmod(ms, 3600000)
     minutes, ms = divmod(ms, 60000)
     seconds, ms = divmod(ms, 1000)
     return f'{hours:02}:{minutes:02}:{seconds:02}{"," if srt else "."}{ms:03}'
+
+
+def _timestamp(frames, rate, *, srt=False):
+    return _timestamp_ms(_rounded_milliseconds(frames, rate), srt=srt)
+
+
+def _srt_interval(start_frame, end_frame, rate):
+    """Keep every positive measured interval visible on the millisecond grid."""
+    if (type(start_frame) is not int or type(end_frame) is not int or type(rate) is not int
+            or rate <= 0 or start_frame < 0 or end_frame <= start_frame):
+        raise ValueError('Subtitle requires a positive measured frame interval and sample rate.')
+    start = _rounded_milliseconds(start_frame, rate)
+    end = _rounded_milliseconds(end_frame, rate)
+    if start == end:
+        # SRT cannot represent every PCM boundary. Only widen a collapsed cue,
+        # outward by less than one millisecond at either end. Adjacent very
+        # short cues can overlap; do not move the canonical frame timeline.
+        start = start_frame * 1000 // rate
+        end = (end_frame * 1000 + rate - 1) // rate
+    return f'{_timestamp_ms(start, srt=True)} --> {_timestamp_ms(end, srt=True)}'
+
+
+def _subtitle_timing_revision(plan, *, cancelled=lambda: False):
+    # Duration is not known before synthesis (and takes may be arbitrarily
+    # short). Invalidate only completed speech exports, not audio chunk keys.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line):
+                return 1
+    check_cancelled(cancelled)
+    return None
+
+
+def _srt_payload(role, text):
+    # SRT payload is a display derivative. Physical line breaks in literal
+    # source text can otherwise become new subtitle headers. The timeline
+    # retains the exact original role, text and code-point offsets.
+    return ' '.join((role + ': ' + text).splitlines())
+
+
+def _srt_document(subtitles, rate, *, cancelled=lambda: False):
+    srt = []
+    for index, item in enumerate(subtitles, 1):
+        check_cancelled(cancelled)
+        srt.extend([str(index), _srt_interval(item['start_frame'], item['end_frame'], rate),
+                    _srt_payload(item['role'], item['text']), ''])
+    check_cancelled(cancelled)
+    return '\n'.join(srt)
+
+
+def _subtitle_run_revision(plan, *, cancelled=lambda: False):
+    # Only invalidate completed exports whose serialized payload changes.
+    # Audio cache keys and ordinary single-line export identities stay intact.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line) and _srt_payload(event.role, event.text) != event.role + ': ' + event.text:
+                return 1
+    check_cancelled(cancelled)
+    return None
 
 
 def speech_segments(value, maximum=DEFAULT_SPEECH_SEGMENT_LIMIT):
@@ -529,13 +608,67 @@ def speech_segments(value, maximum=DEFAULT_SPEECH_SEGMENT_LIMIT):
             boundary = max(stops)
             if boundary >= lower:
                 end = boundary + 1
+        # Do not detach stress marks or other combining marks from the base
+        # character at a forced engine boundary. Keep the hard length limit.
+        if end < len(value) and unicodedata.category(value[end]).startswith('M'):
+            while end > start and unicodedata.category(value[end]).startswith('M'):
+                end -= 1
+            if end == start:
+                raise ValueError('A combined character exceeds the speech segment limit.')
         pieces.append(value[start:end])
         start = end
     return tuple(pieces)
 
 
+def _metadata_title(value):
+    # FFmetadata is a display derivative. The typed plan and timeline retain
+    # the exact title. Treat CRLF/CR as line breaks, not deleted characters.
+    value = str(value).replace('\r\n', '\n').replace('\r', '\n')
+    # FFmpeg's ffmetadata demuxer treats a terminal backslash as a line
+    # continuation even when doubled. An ASCII-space terminator prevents
+    # the following [CHAPTER] header from being swallowed.
+    return value + ' ' if value.endswith('\\') else value
+
+
 def _metadata_escape(value):
-    return str(value).replace('\\', '\\\\').replace('\r', '').replace('\n', '\\\n').replace('=', '\\=').replace(';', '\\;').replace('#', '\\#')
+    return _metadata_title(value).replace('\\', '\\\\').replace('\n', '\\\n').replace('=', '\\=').replace(';', '\\;').replace('#', '\\#')
+
+
+def _chapter_metadata_revision(plan, *, cancelled=lambda: False):
+    # Only affected exports receive a new completed-run identity. Keep their
+    # previous files and the existing audio chunk keys unchanged.
+    check_cancelled(cancelled)
+    if plan.output_format == 'mp3':
+        # Every historical chaptered MP3 may have an invalid ID3v2.4 table.
+        # Re-encode the listening copy from the existing PCM chunk cache.
+        return 2
+    if _metadata_title(plan.title) != plan.title.replace('\r', ''):
+        return 1
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        if _metadata_title(scene.title) != scene.title.replace('\r', ''):
+            return 1
+    check_cancelled(cancelled)
+    return None
+
+
+def _chapter_metadata_document(title, chapters, rate, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
+    metadata = [';FFMETADATA1', 'title=' + _metadata_escape(title)]
+    for chapter in chapters:
+        check_cancelled(cancelled)
+        metadata += ['[CHAPTER]', f'TIMEBASE=1/{rate}',
+            f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
+    check_cancelled(cancelled)
+    return '\n'.join(metadata) + '\n'
+
+
+def _validate_chaptered_export(plan):
+    # The current FFmpeg MP3 muxer writes one flat CTOC whose child count is
+    # one byte. Preserve larger editable projects; reject only this export.
+    if plan.output_format == 'mp3' and len(plan.scenes) > 255:
+        raise ValueError('Chaptered MP3 supports at most 255 chapters per file. '
+                         'Choose M4B or WAV, or split the project into parts.')
 
 
 def _write_text_new(path, value):
@@ -546,33 +679,58 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled):
+def _verified_output(directory, run_key, cancelled, *, plan):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
         result = _read_json(marker)
-        if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':
+        if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
+                or result['schema_version'] != 1 or result.get('run_key') != run_key
+                or result.get('status') != 'complete'):
             return None
+        expected_output = 'master.' + plan.output_format
+        if result.get('output_name') != expected_output:
+            return None
+        frames = result.get('frames')
+        duration = result.get('duration_seconds')
+        if (type(frames) is not int or frames < 0 or type(result.get('sample_rate')) is not int
+                or result['sample_rate'] != plan.sample_rate or type(duration) not in (int, float)
+                or duration != frames / plan.sample_rate):
+            return None
+        stems = result.get('stem_names')
+        records = result.get('files')
+        if (not isinstance(stems, list) or not isinstance(records, list)
+                or (not plan.export_stems and stems)
+                or stems != [f'stem-{index:03d}.wav' for index in range(1, len(stems) + 1)]):
+            return None
+        required = {expected_output, 'master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', *stems}
+        required.update(f'chapter-{index:06d}.wav' for index in range(1, len(plan.scenes) + 1))
         names = set()
-        for record in result['files']:
-            name = record['name']
-            if not isinstance(name, str) or Path(name).name != name or name in ('.', '..'):
+        for record in records:
+            if not isinstance(record, dict):
                 return None
-            path = directory / name
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
-                return None
-            if name in names:
+            name, size, checksum = record.get('name'), record.get('size'), record.get('sha256')
+            if (not isinstance(name, str) or not name or Path(name).name != name or name in ('.', '..')
+                    or any(char in name for char in ('/', '\\', ':', '\x00')) or name in names
+                    or type(size) is not int or size < 0 or not isinstance(checksum, str)
+                    or len(checksum) != 64 or any(char not in '0123456789abcdef' for char in checksum)):
                 return None
             names.add(name)
-        if result.get('output_name') not in names or not isinstance(result.get('stem_names'), list):
+        if (not required.issubset(names)
+                or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
-        if any(not isinstance(name, str) or name not in names for name in result['stem_names']):
-            return None
-        if 'subtitles.srt' not in names:
+        for record in records:
+            path = directory / record['name']
+            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
+                return None
+        if expected_output != 'master.wav' and (
+                result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
+                    result.get('encoded_measurements'), expected_output, records)
+                or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
             return None
         return result
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
 
 
@@ -614,6 +772,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
     check_cancelled(cancelled)
+    _validate_chaptered_export(plan)
     source_guard()
     root = checked_directory(project_dir, create=True)
     check_cancelled(cancelled)
@@ -652,7 +811,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             return model
 
         request = production_request(plan, root, broker.limits,
-                                     music_devices=devices, sound_seconds=sounds)
+                                     music_devices=devices, sound_seconds=sounds, cancelled=cancelled)
         identity = operation_id or 'studio:' + hashlib.sha256(str(root).encode('utf-8')).hexdigest()[:32]
         on_status('Waiting for shared local resources.')
         try:
@@ -666,6 +825,65 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                     music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
+
+
+def _auxiliary_stem_labels(role_names):
+    """Allocate stable non-dialogue labels once for the complete programme."""
+    used = set(role_names)
+    labels = []
+    for label in ('Sound effects', 'Music (dry)'):
+        while label in used:
+            label = 'Auxiliary / ' + label
+        used.add(label)
+        labels.append(label)
+    return tuple(labels)
+
+
+def _render_role_usage(plan, *, cancelled):
+    used_roles, synthesized_roles = set(), set()
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line):
+                used_roles.add(event.role)
+                if event.selected_take is None:
+                    synthesized_roles.add(event.role)
+    check_cancelled(cancelled)
+    return used_roles, synthesized_roles
+
+
+def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
+    assets, asset_identities = {}, {}
+    music_models, music_identities = {}, {}
+    composer_identity = None
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        if scene.music is not None:
+            if composer_identity is None:
+                from . import music as local_music
+                composer_identity = {'implementation_sha256': sha256_file(local_music.__file__, cancelled=cancelled),
+                                     'version': local_music.COMPOSER_VERSION}
+            if scene.music.model_manifest is not None and scene.music.model_manifest not in music_models:
+                check_cancelled(cancelled)
+                model = selected_music_model(scene.music.model_manifest, scene.music.engine)
+                check_cancelled(cancelled)
+                music_models[scene.music.model_manifest] = model
+                music_identities[scene.music.model_manifest] = model.cache_identity()
+                check_cancelled(cancelled)
+        for events in (scene.events, scene.clips):
+            for event in events:
+                check_cancelled(cancelled)
+                name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
+                if name is not None and name not in assets:
+                    asset = checked_directory(root / 'assets') / name
+                    asset_identities[name] = file_identity(regular_file(asset))
+                    check_cancelled(cancelled)
+                    audio.wav_info(asset)
+                    check_cancelled(cancelled)
+                    assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
+    check_cancelled(cancelled)
+    return assets, asset_identities, music_models, music_identities, composer_identity
 
 
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
@@ -690,11 +908,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cancelled = guarded_cancelled
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
-    used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
-    synthesized_roles = plan.synthesis_roles
+    used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
+    role_names = [r.name for r in plan.roles if r.name in used_roles]
+    sound_stem, music_stem = _auxiliary_stem_labels(role_names)
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
+        check_cancelled(cancelled)
         limit = speech_segment_limit(engine, role.voice, cancelled=cancelled)
         if limit is not None and limit < DEFAULT_SPEECH_SEGMENT_LIMIT:
             segment_limits[role.name] = limit
@@ -712,33 +932,30 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             identities[role.name] = {'unverified_engine_session': uuid.uuid4().hex}
         check_cancelled(cancelled)
     processor = audio.ffmpeg_identity(ffmpeg, cancelled=cancelled)
-    assets, asset_identities = {}, {}
-    music_models, music_identities = {}, {}
 
     def selected_music_model(reference, engine_name):
         return _production_music_manifest(root, reference, engine_name,
             resolver=music_manifest_resolver, cancelled=cancelled)
 
-    composer_identity = None
-    for scene in plan.scenes:
-        if scene.music is not None:
-            from . import music as local_music
-            composer_identity = {'implementation_sha256': sha256_file(local_music.__file__),
-                                 'version': local_music.COMPOSER_VERSION}
-            if scene.music.model_manifest is not None and scene.music.model_manifest not in music_models:
-                model = selected_music_model(scene.music.model_manifest, scene.music.engine)
-                music_models[scene.music.model_manifest] = model
-                music_identities[scene.music.model_manifest] = model.cache_identity()
-        for event in (*scene.events, *scene.clips):
-            name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
-            if name is not None and name not in assets:
-                asset = checked_directory(root / 'assets') / name
-                asset_identities[name] = file_identity(regular_file(asset))
-                audio.wav_info(asset)
-                assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
+    assets, asset_identities, music_models, music_identities, composer_identity = _render_input_inventory(
+        plan, root, cancelled=cancelled, selected_music_model=selected_music_model)
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    # Old renders may have lost samples through nominally neutral atempo.
+    # Only plans actually using such role effects need a new completion key.
+    if any(audio.neutral_timing_effect(effect)
+           for name in used_roles for effect in roles[name].effects):
+        run_settings['neutral_timing_revision'] = 1
+    run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
+    run_settings.update(audio.denoise_cache_identity(effect for role in plan.roles for effect in role.effects))
+    # The source rate/length of synthesized speech is unknown until it exists.
+    # Revisit completed runs with voice/sound events, while preserving raw
+    # synthesis and unaffected processed-chunk keys.
+    if any(isinstance(event, (Line, Sound)) for scene in plan.scenes for event in scene.events):
+        run_settings['short_voice_resample_revision'] = audio.SHORT_VOICE_RESAMPLE_REVISION
+    # A changed segment boundary changes the produced speech, even when the
+    # engine's own identity is unchanged. Keep old keys for default geometry.
     effective_limits = {
         event.role: segment_limits[event.role]
         for scene in plan.scenes for event in scene.events
@@ -747,9 +964,41 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     }
     if effective_limits:
         run_settings['speech_segment_limits'] = effective_limits
+    # Revisit long synthesized lines under the combining-mark-safe splitter.
+    # Preserve short-line and selected-take completed identities.
+    if any(isinstance(event, Line) and event.selected_take is None
+           and len(event.text) > segment_limits.get(event.role, DEFAULT_SPEECH_SEGMENT_LIMIT)
+           for scene in plan.scenes for event in scene.events):
+        run_settings['speech_segment_revision'] = 1
+    # Old completed exports with collided labels are not reusable. Individual
+    # audio chunks retain their existing content-addressed recipe identities.
+    if plan.export_stems and (sound_stem, music_stem) != ('Sound effects', 'Music (dry)'):
+        run_settings['stem_routing_revision'] = 1
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    # A completed master must not bypass a newer clip DSP recipe. Keep the
+    # legacy identity of clip-free renders and leave historical outputs intact.
+    if any(scene.clips for scene in plan.scenes):
+        from .clip_audio import CLIP_MIX_REVISION
+        run_settings['clip_revision'] = CLIP_MIX_REVISION
+    subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
+    if subtitle_revision is not None:
+        run_settings['subtitle_revision'] = subtitle_revision
+    subtitle_timing_revision = _subtitle_timing_revision(plan, cancelled=cancelled)
+    if subtitle_timing_revision is not None:
+        run_settings['subtitle_timing_revision'] = subtitle_timing_revision
+    run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
+    if plan.master_mix != 0:
+        run_settings.update(audio.limiter_cache_identity(plan.master_effects))
+        run_settings.update(audio.denoise_cache_identity(plan.master_effects))
+    metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
+    if metadata_revision is not None:
+        run_settings['chapter_metadata_revision'] = metadata_revision
+    # Version only the completed encoded export, not the reusable audio chunks.
+    if plan.output_format != 'wav':
+        run_settings['encoded_measurement_revision'] = ENCODED_MEASUREMENT_REVISION
+        run_settings['encoded_peak_guard_revision'] = 1
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -758,7 +1007,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
         if previous:
             source_guard()
             check_cancelled(cancelled)
@@ -788,7 +1037,6 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     completed = 0
     scene_audio, scene_stems, chapters, subtitles, timeline, music_companions = [], [], [], [], [], []
     position = 0
-    role_names = [r.name for r in plan.roles if r.name in used_roles]
 
     def wait_for_production():
         check_cancelled(cancelled)
@@ -860,7 +1108,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             for scene_index, scene in enumerate(plan.scenes):
                 wait_for_production()
                 on_status(f'Rendering chapter {scene_index+1} of {len(plan.scenes)}: {scene.title}')
-                segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, 'Sound effects']}
+                segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, sound_stem]}
                 local_position = 0
                 for event in scene.events:
                     check_cancelled(cancelled)
@@ -869,7 +1117,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if isinstance(event, Line):
                         role = roles[event.role]
                         spoken_language = event.language or role.language
-                        effects, gain = role.effects, 1.0
+                        # Reuse the canonical dry processing recipe, not an
+                        # old processed chunk containing nominally neutral DSP.
+                        effects = tuple(effect for effect in role.effects
+                                        if not audio.neutral_timing_effect(effect))
+                        gain = 1.0
                         if event.delivery is not None:
                             tempo, pitch, gain, pause_after = event.delivery.settings()
                             if tempo != 1:
@@ -893,6 +1145,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             take_settings = {'kind': 'selected_dialogue_take', 'source_sha256': source_hash,
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
+                            take_settings.update(audio.loudness_cache_identity(effects))
+                            take_settings.update(audio.limiter_cache_identity(effects))
+                            take_settings.update(audio.denoise_cache_identity(effects))
+                            take_settings.update(audio.short_voice_resample_cache_identity(
+                                raw_info.rate, raw_info.frames, plan.sample_rate, effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -915,6 +1172,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
+                            processing.update(audio.loudness_cache_identity(effects))
+                            processing.update(audio.limiter_cache_identity(effects))
+                            processing.update(audio.denoise_cache_identity(effects))
+                            processing.update(audio.short_voice_resample_cache_identity(
+                                raw_info['sample_rate'], raw_info['frames'], plan.sample_rate, effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -948,7 +1210,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         if source_hash != assets[event.asset]:
                             raise RuntimeError('A sound asset changed during the production. Restart to use the new version.')
                         chunk, info = cached({'kind': 'sound', 'source_sha256': source_hash,
-                            'sample_rate': plan.sample_rate, 'pan': event.pan, 'gain': event.gain, 'processor': processor},
+                            'sample_rate': plan.sample_rate, 'pan': event.pan, 'gain': event.gain, 'processor': processor,
+                            **audio.short_voice_resample_cache_identity(raw_info.rate, raw_info.frames, plan.sample_rate)},
                             lambda path, source=asset, e=event: audio.process_voice(source, path, ffmpeg=ffmpeg,
                                 sample_rate=plan.sample_rate, pan=e.pan, gain=e.gain, cancelled=cancelled,
                                 expected_identity=asset_identities[e.asset]),
@@ -957,7 +1220,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         if sha256_file(asset, cancelled=cancelled,
                             expected_identity=asset_identities[event.asset]) != source_hash:
                             raise RuntimeError('A sound asset changed while it was being rendered. Restart the production.')
-                        role_name = 'Sound effects'
+                        role_name = sound_stem
                     segments.append((chunk, info))
                     timed.append({'event_id': event.id, 'kind': type(event).__name__.lower(),
                                   'start_frame': local_position, 'frames': info['frames'], 'sha256': info['sha256']})
@@ -1111,7 +1374,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stems = {}
                 if plan.export_stems:
                     for name, parts in stem_parts.items():
-                        if name == 'Sound effects' and not any(isinstance(e, Sound) for e in scene.events):
+                        if name == sound_stem and not any(isinstance(e, Sound) for e in scene.events):
                             continue
                         stem, metadata = cached({'kind': 'scene_stem', 'parts': [i['sha256'] for _, i in parts]},
                             lambda path, p=parts: audio.concatenate([f for f, _ in p], path, cancelled=cancelled),
@@ -1124,7 +1387,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             lambda path: audio.process_voice(music_file, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                 gain=scene.music.gain, cancelled=cancelled), estimate=scene_frames * 4 + 80,
                             dependencies=((music_file, music_info),))
-                        stems['Music (dry)'] = (stem, metadata)
+                        stems[music_stem] = (stem, metadata)
                     if positioned:
                         from .clip_audio import mix_tracks, CLIP_MIX_REVISION
                         empty, empty_info = quiet(scene_frames)
@@ -1172,9 +1435,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     estimate=position * 4 + 80, dependencies=scene_audio)
                 mastered, mastered_info = cached({'kind': 'master_processing',
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
-                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION},
+                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
+                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ()),
+                    **audio.denoise_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
-                        effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled),
+                        effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
+                        reserve=cache.reserve),
                     estimate=position * 4 + 80, dependencies=((assembled, assembled_info),))
                 publish_new(mastered, master, cancelled=cancelled)
                 if (mastered_info['frames'], mastered_info['sample_rate']) != (position, plan.sample_rate):
@@ -1191,6 +1457,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 audio.concatenate([p for p, _ in scene_audio], master, cancelled=cancelled, on_status=on_status)
             measurements = audio.measure_peak(master, cancelled=cancelled)
             measurements.update(audio.measure_loudness(master, ffmpeg=ffmpeg, cancelled=cancelled))
+            if master_report is not None:
+                from .master_loudness import master_loudness_report
+                target_report = master_loudness_report(plan.master_effects, plan.master_mix, measurements)
+                if target_report is not None:
+                    master_report['loudness_target'] = target_report
             if measurements['clipped']:
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
             stem_names, stem_labels = [], {}
@@ -1215,42 +1486,54 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 for item in music_info.get('companions', ()):
                     suffix = '.mid' if item['name'].endswith('.mid') else '.music.json'
                     publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)
-            srt = []
-            for index, item in enumerate(subtitles, 1):
-                srt.extend([str(index), f"{_timestamp(item['start_frame'], plan.sample_rate, srt=True)} --> {_timestamp(item['end_frame'], plan.sample_rate, srt=True)}",
-                            item['role'] + ': ' + item['text'], ''])
-            _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
+            _write_text_new(staged_output / 'subtitles.srt',
+                            _srt_document(subtitles, plan.sample_rate, cancelled=cancelled))
             measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
                 'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
             if plan.schema_version == 4:
                 measured_timeline.update(audio_schema_version=plan.render_schema_version,
                                          markers=[asdict(marker) for marker in plan.markers])
             atomic_json(staged_output / 'timeline.json', measured_timeline)
-            metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
-            for chapter in chapters:
-                metadata += ['[CHAPTER]', f'TIMEBASE=1/{plan.sample_rate}',
-                    f"START={chapter['start_frame']}", f"END={chapter['end_frame']}", 'title=' + _metadata_escape(chapter['title'])]
-            _write_text_new(staged_output / 'chapters.ffmeta', '\n'.join(metadata) + '\n')
+            _write_text_new(staged_output / 'chapters.ffmeta',
+                            _chapter_metadata_document(plan.title, chapters, plan.sample_rate,
+                                                       cancelled=cancelled))
             output_name = 'master.wav'
+            encoded_measurements = None
+            encoded_peak_guard = None
             if plan.output_format != 'wav':
                 output_name = 'master.' + plan.output_format
-                audio.transcode(master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
-                                metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled)
+                encoded_measurements, encoded_peak_guard = encode_peak_guard(
+                    master, staged_output / output_name, ffmpeg=ffmpeg, format=plan.output_format,
+                    metadata=staged_output / 'chapters.ffmeta', cancelled=cancelled, on_status=on_status)
+                if encoded_peak_guard['status'] == 'over_full_scale':
+                    on_status('The lossless listening copy has a true peak above 0 dBTP; PCM was preserved.')
+                elif encoded_peak_guard['status'] == 'unknown':
+                    on_status('The decoded listening-copy true peak could not be measured.')
+                elif encoded_peak_guard['status'] == 'corrected':
+                    on_status(f"Listening-copy peak corrected with {encoded_peak_guard['gain_db']:.2f} dB gain; PCM master unchanged.")
             files = [{'name': path.name, 'size': regular_file(path).st_size,
                       'sha256': sha256_file(path, cancelled=cancelled)} for path in sorted(staged_output.iterdir())]
+            if encoded_measurements is not None and (not encoded_measurement_matches(
+                    encoded_measurements, output_name, files) or not peak_guard_matches(
+                        encoded_peak_guard, encoded_measurements)):
+                raise RuntimeError('The encoded output changed after its loudness measurement.')
             result = {'schema_version': 1, 'status': 'complete', 'run_key': run_key,
                       'input_kind': plan.input_kind,
                       'source_sha256': plan.source_sha256, 'plan_sha256': digest(plan.to_dict()),
                       'output_name': output_name,
                       'duration_seconds': position / plan.sample_rate, 'sample_rate': plan.sample_rate,
                       'frames': position, 'chapters': chapters, 'stem_names': stem_names, 'stem_labels': stem_labels,
-                      'measurements': measurements, 'files': files, 'engines': identities, 'processor': processor,
+                      'measurements': measurements, 'measurement_artifact': 'master.wav',
+                      'files': files, 'engines': identities, 'processor': processor,
                       'mix_revision': audio.MIX_REVISION,
                       'music_models': music_identities,
                       'limitations': ['Guided script parser; arbitrary natural-language planning is not enabled.',
                           'Line timing is measured; word alignment is unavailable.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            if encoded_measurements is not None:
+                result['encoded_measurements'] = encoded_measurements
+                result['encoded_peak_guard'] = encoded_peak_guard
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:

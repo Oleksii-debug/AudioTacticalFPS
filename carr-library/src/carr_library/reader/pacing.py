@@ -64,7 +64,7 @@ class PacedText:
 
     @staticmethod
     def _time(now):
-        if type(now) not in (int, float) or not math.isfinite(now) or not 0 <= now < 10**12:
+        if type(now) not in (int, float) or not 0 <= now < 10**12 or not math.isfinite(now):
             raise ValueError('A finite monotonic presentation time is required.')
         return float(now)
 

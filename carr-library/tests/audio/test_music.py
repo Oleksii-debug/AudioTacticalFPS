@@ -195,3 +195,45 @@ def test_actual_graph_file_handles_unicode_and_spaces_without_leaving_temporary_
     with wave.open(str(output), 'rb') as audio:
         assert audio.getnframes() == 60000 and audio.getframerate() == 48000
     assert not list(folder.rglob('*.filters'))
+
+@pytest.mark.parametrize('tempo,rate', [(91, 8000), (137, 16000), (173, 22050)])
+def test_rounded_final_music_boundary_never_creates_empty_chunk(tmp_path, ffmpeg, tempo, rate):
+    # Select the first rounded bar-window boundary. Some fractional boundaries
+    # previously produced a second zero-frame render because ceil used seconds.
+    frames = round(rate * 16 * 60 / tempo)
+    result = render_music(tmp_path / 'boundary.wav', duration=frames / rate,
+                          sample_rate=rate, tempo=tempo, ffmpeg=ffmpeg)
+    assert result['frames'] == frames
+    assert result['provenance']['chunks'] == 1
+    assert _wave_frames(result['path'])['frames'] == frames
+
+
+def test_cancel_during_checkpoint_digest_preserves_accepted_audio(tmp_path, ffmpeg, monkeypatch):
+    from carr_library.audio import music
+    target = tmp_path / 'cancelled.wav'
+    def stop(message):
+        raise InterruptedError('Stop after first accepted chunk.')
+    options = dict(duration=10, sample_rate=8000, tempo=120, seed=19, ffmpeg=ffmpeg)
+    with pytest.raises(InterruptedError):
+        render_music(target, **options, on_status=stop)
+    work = tmp_path / 'cancelled.music-work'
+    chunk = work / 'part-00000000.wav'
+    original = chunk.read_bytes()
+    state = (work / 'state.json').read_bytes()
+    original_digest = music.digest_file
+    def cancelled_digest(path, *args, **kwargs):
+        if Path(path) == chunk:
+            raise InterruptedError('Cancel while hashing accepted chunk.')
+        return original_digest(path, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(music, 'digest_file', cancelled_digest)
+        patch.setattr(music, '_render_procedural_chunk',
+                      lambda *args, **kwargs: pytest.fail('Cancelled cache must not be rerendered.'))
+        with pytest.raises(InterruptedError, match='while hashing'):
+            render_music(target, **options)
+    assert chunk.read_bytes() == original
+    assert (work / 'state.json').read_bytes() == state
+    assert not target.exists()
+    resumed = render_music(target, **options)
+    assert resumed['provenance']['reused_chunks'] == 1
+    assert resumed['frames'] == 80000
