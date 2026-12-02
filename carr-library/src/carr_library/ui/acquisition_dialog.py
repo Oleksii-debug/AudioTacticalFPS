@@ -20,23 +20,25 @@ PROVIDERS = (('crossref', 'Crossref'), ('europe_pmc', 'Europe PMC'),
              ('unpaywall', 'Unpaywall'))
 
 
-def _value(value):
-    return str(value) if value not in (None, '') else 'Not supplied'
+def _value(value, translate=None):
+    t = translate or dialog_translator(None, UK)
+    return str(value) if value not in (None, '') else t('Not supplied')
 
 
 def _downloadable(source):
     return source is not None and source.format == 'pdf' and source.reported_open_access is True
 
 
-def metadata_text(preview):
+def metadata_text(preview, *, translate=None):
     """Render provider claims separately from local source verification."""
+    t = translate or dialog_translator(None, UK)
     metadata = preview.metadata
     lines = [
-        'DOI metadata proposal',
-        f'DOI: {preview.doi}',
-        f'Retrieved at UTC: {_value(preview.fetched_utc)}',
-        'Result: ' + ('cached response' if preview.cached else 'fresh lookup'),
-        'Provider metadata does not verify quotations or grant download rights.',
+        t('DOI metadata proposal'),
+        t('DOI: {value}', value=preview.doi),
+        t('Retrieved at UTC: {value}', value=_value(preview.fetched_utc, t)),
+        t('Result: {value}', value=t('cached response' if preview.cached else 'fresh lookup')),
+        t('Provider metadata does not verify quotations or grant download rights.'),
         '',
     ]
     labels = (('title', 'Title'), ('year', 'Year'), ('item_type', 'Item type'),
@@ -44,46 +46,52 @@ def metadata_text(preview):
               ('volume', 'Volume'), ('issue', 'Issue'), ('pages', 'Publication page extent'),
               ('language', 'Language'), ('source_url', 'Metadata source URL'))
     for name, label in labels:
-        lines.append(f'{label}: {_value(getattr(metadata, name))}')
-    lines.append('Authors in provider order:')
+        lines.append(f'{t(label)}: {_value(getattr(metadata, name), t)}')
+    lines.append(t('Authors in provider order:'))
     lines.extend(f'{index}. {name}' for index, name in enumerate(metadata.authors, 1))
     if not metadata.authors:
-        lines.append('Not supplied')
-    lines.extend(('ISBN: ' + (', '.join(metadata.isbn) or 'Not supplied'),
-                  'Abstract: ' + _value(metadata.abstract), '', 'Provider provenance:'))
+        lines.append(t('Not supplied'))
+    lines.extend((t('ISBN: {value}', value=', '.join(metadata.isbn) or t('Not supplied')),
+                  t('Abstract: {value}', value=_value(metadata.abstract, t)), '', t('Provider provenance:')))
     for record in preview.provider_records:
-        lines.extend((f'Provider: {record.provider}', f'DOI: {record.doi}',
-                      f'Record title: {_value(record.title)}',
-                      f'Source URL: {_value(record.source_url)}',
-                      f'Response SHA-256: {_value(record.raw_sha256)}'))
-        lines.extend(f'Provider warning: {warning}' for warning in record.warnings)
+        lines.extend((t('Provider: {value}', value=record.provider),
+                      t('DOI: {value}', value=record.doi),
+                      t('Record title: {value}', value=_value(record.title, t)),
+                      t('Source URL: {value}', value=_value(record.source_url, t)),
+                      t('Response SHA-256: {value}', value=_value(record.raw_sha256, t))))
+        lines.extend(t('Provider warning: {value}', value=warning) for warning in record.warnings)
         lines.append('')
-    lines.append(f'Source locations reported: {len(preview.sources)}. Review the Download source tab.')
-    lines.extend(f'Warning: {warning}' for warning in preview.warnings)
+    lines.append(t('Source locations reported: {count}. Review the Download source tab.',
+                   count=len(preview.sources)))
+    lines.extend(t('Warning: {value}', value=warning) for warning in preview.warnings)
     result = '\n'.join(lines)
     if len(result) > MAX_PREVIEW_CHARACTERS:
-        raise ValueError('The complete metadata preview is too large to display. '
-                         'Look up this DOI using fewer providers.')
+        raise ValueError(t('The complete metadata preview is too large to display. '
+                           'Look up this DOI using fewer providers.'))
     return result
 
 
-def source_text(source):
-    claim = {True: 'Yes, according to the provider', False: 'No',
-             None: 'Unknown'}[source.reported_open_access]
+def source_text(source, *, translate=None):
+    t = translate or dialog_translator(None, UK)
+    claim = t({True: 'Yes, according to the provider', False: 'No',
+               None: 'Unknown'}[source.reported_open_access])
     result = '\n'.join((
-        f'Provider: {source.provider}', f'Download URL: {_value(source.url)}',
-        f'Landing page: {_value(source.landing_url)}', f'Format: {source.format}',
-        f'Version or edition: {_value(source.version)}',
-        f'License reported by the provider: {_value(source.license)}',
-        f'Reported open access: {claim}', f'Host type: {_value(source.host_type)}',
-        '', 'A URL or an open-access claim does not by itself establish permission.',
-        'Check the source, version and license before confirming your right to download.',
-        'Only provider-reported open-access PDFs can be downloaded here. The file and provenance receipt',
-        'are saved in your chosen new folder, then processed by the normal import workflow.',
-        'Imported text remains subject to the existing extraction and quotation review rules.',
+        t('Provider: {value}', value=source.provider),
+        t('Download URL: {value}', value=_value(source.url, t)),
+        t('Landing page: {value}', value=_value(source.landing_url, t)),
+        t('Format: {value}', value=source.format),
+        t('Version or edition: {value}', value=_value(source.version, t)),
+        t('License reported by the provider: {value}', value=_value(source.license, t)),
+        t('Reported open access: {value}', value=claim),
+        t('Host type: {value}', value=_value(source.host_type, t)),
+        '', t('A URL or an open-access claim does not by itself establish permission.'),
+        t('Check the source, version and license before confirming your right to download.'),
+        t('Only provider-reported open-access PDFs can be downloaded here. The file and provenance receipt'),
+        t('are saved in your chosen new folder, then processed by the normal import workflow.'),
+        t('Imported text remains subject to the existing extraction and quotation review rules.'),
     ))
     if len(result) > MAX_PREVIEW_CHARACTERS:
-        raise ValueError('The complete source information is too large to display.')
+        raise ValueError(t('The complete source information is too large to display.'))
     return result
 
 
@@ -324,7 +332,7 @@ class AcquisitionDialog(wx.Dialog):
             self.frame.cancel_event.set()
         try:
             source = self._selected_source()
-            _set_complete(self.source_preview, source_text(source))
+            _set_complete(self.source_preview, source_text(source, translate=self._t))
         except Exception as exc:
             self.sources.SetSelection(-1)
             self.source_preview.SetValue('')
@@ -428,7 +436,7 @@ class AcquisitionDialog(wx.Dialog):
         def show(preview):
             if preview.workspace != self.workspace:
                 raise ValueError('The lookup returned a preview for another library.')
-            rendered = metadata_text(preview)
+            rendered = metadata_text(preview, translate=self._t)
             _set_complete(self.metadata_preview, rendered)
             self.preview = preview
             self.sources.Set([f'{index}. {source.provider} — {source.format.upper()} — {source.host}'
@@ -475,16 +483,21 @@ class AcquisitionDialog(wx.Dialog):
                 raise ValueError('Metadata was already applied in this dialog. Close it and reopen DOI lookup to review another update.')
             current = self.selected_metadata
             proposed_title = preview.metadata.title or current.title
-            message = (f'Apply DOI {preview.doi} metadata to this exact selected book?\n\n'
-                       f'Current title: {_value(current.title)}\n'
-                       f'Proposed title: {_value(proposed_title)}\n'
-                       + ('The provider supplied no title; the current title is preserved.\n' if not preview.metadata.title else '') +
-                       'Proposed authors in order: ' + (', '.join(preview.metadata.authors) or 'Not supplied; current authors are preserved') + '\n'
-                       f'Language: {preview.metadata.language or "Current language is preserved"}\n'
-                       f'Volume: {preview.metadata.volume or "Current volume is preserved"}\n'
-                       'The current edition label is preserved.\n\n'
-                       'Title and authors are shared by editions of the same work.\n'
-                       'Original source bytes and previously saved quotations are preserved.')
+            t = self._t
+            message = (t('Apply DOI {doi} metadata to this exact selected book?', doi=preview.doi) + '\n\n'
+                       + t('Current title: {value}', value=_value(current.title, t)) + '\n'
+                       + t('Proposed title: {value}', value=_value(proposed_title, t)) + '\n'
+                       + (t('The provider supplied no title; the current title is preserved.') + '\n'
+                          if not preview.metadata.title else '')
+                       + t('Proposed authors in order: {value}', value=', '.join(preview.metadata.authors)
+                           or t('Not supplied; current authors are preserved')) + '\n'
+                       + t('Language: {value}', value=preview.metadata.language
+                           or t('Current language is preserved')) + '\n'
+                       + t('Volume: {value}', value=preview.metadata.volume
+                           or t('Current volume is preserved')) + '\n'
+                       + t('The current edition label is preserved.') + '\n\n'
+                       + t('Title and authors are shared by editions of the same work.') + '\n'
+                       + t('Original source bytes and previously saved quotations are preserved.'))
             dialog = wx.MessageDialog(self, message, self._t('Apply DOI metadata'),
                                       style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
             try:
@@ -568,11 +581,15 @@ class AcquisitionDialog(wx.Dialog):
             return False
 
         def acquired(result):
-            self._message('\n'.join((f'Import state: {result.state}', _value(result.message),
-                f'Downloaded source: {result.path}', f'Provenance receipt: {result.receipt_path}',
-                f'File SHA-256: {result.sha256}', f'Reference ID: {_value(result.reference_id)}',
-                f'Edition ID: {_value(result.edition_id)}',
-                'Use Import Center to inspect pending or quarantined imports.')))
+            t = self._t
+            self._message('\n'.join((t('Import state: {value}', value=result.state),
+                _value(result.message, t),
+                t('Downloaded source: {value}', value=result.path),
+                t('Provenance receipt: {value}', value=result.receipt_path),
+                t('File SHA-256: {value}', value=result.sha256),
+                t('Reference ID: {value}', value=_value(result.reference_id, t)),
+                t('Edition ID: {value}', value=_value(result.edition_id, t)),
+                t('Use Import Center to inspect pending or quarantined imports.'))))
 
         return self._start('Downloading and importing selected PDF', lambda cancelled:
             self.library.acquire_doi_source(self.workspace, preview, index, destination,
