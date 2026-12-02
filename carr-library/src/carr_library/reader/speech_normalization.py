@@ -235,12 +235,18 @@ def _number(token, options, *, feminine=False):
     marker = options.decimal_mark
     if marker == 'locale':
         marker = ',' if options.locale == 'uk-UA' else '.'
-    if not re.fullmatch(r'[0-9]+(?:[.,][0-9]+)?', token):
+    if not re.fullmatch(_UNSIGNED_NUM, token):
         return None
-    if len(token) > 25 or (',' in token or '.' in token) and marker not in token:
+    if (',' in token or '.' in token) and marker not in token:
         return None
     parts = token.split(marker)
     integer, fraction = parts[0], parts[1] if len(parts) == 2 else None
+    if any(separator in integer for separator in _GROUP_SEPARATORS):
+        if not re.fullmatch(_GROUPED_INTEGER, integer):
+            return None
+        integer = integer.translate(_REMOVE_GROUP_SEPARATORS)
+    if fraction is not None and not re.fullmatch(r'[0-9]+', fraction):
+        return None
     if len(integer) > (18 if options.number_style == 'digits' else 9):
         return None
     if options.number_style == 'cardinal' and len(integer) > 1 and integer.startswith('0'):
@@ -301,8 +307,22 @@ _UK_UNIT_ALIASES = dict(zip(
     ('m', 'cm', 'mm', 'km', 'kg', 'g', 'mg', 's', 'ms', 'min', 'h', 'Hz', 'kHz', 'MB', 'GB', 'l', 'ml', 'km/h', 'm/s', 'm²', 'm³')))
 _UNITS.update({alias: _UNITS[key] for alias, key in _UK_UNIT_ALIASES.items()})
 _UNIT_PATTERN = '|'.join(re.escape(key) for key in sorted(_UNITS, key=len, reverse=True))
-_NUM = r'[+−-]?[0-9]+(?:[.,][0-9]+)?'
-_QUANTITY = re.compile(r'(' + _NUM + r')([ \t]*)(' + _UNIT_PATTERN + r')')
+# Only nonbreaking spaces explicitly bind digit groups; ordinary spaces
+# remain independent values. The scanner consumes malformed groups whole
+# so the finite numeric validator can refuse rather than speak a fragment.
+_GROUP_SEPARATORS = '\u00a0\u202f'
+_REMOVE_GROUP_SEPARATORS = str.maketrans('', '', _GROUP_SEPARATORS)
+_GROUPED_INTEGER = r'[0-9]{1,3}([\u00a0\u202f])[0-9]{3}(?:\1[0-9]{3})*'
+_DIGIT_RUN = r'[0-9]+(?:[\u00a0\u202f]+[0-9]+)*'
+_UNSIGNED_NUM = _DIGIT_RUN + r'(?:[.,]' + _DIGIT_RUN + r')?'
+_NUM = r'[+−-]?' + _UNSIGNED_NUM
+_UNIT_SPACE = r'[ \t\u00a0\u202f]*'
+# Preserve numeric-looking identifiers or malformed punctuation across a
+# nonbreaking group boundary instead of converting just their first digits.
+_GROUPED_LEXEME = (r'(?:[^\W\d_][\w.-]*-[\w.-]*[0-9]|[+−-]?(?:\w+[.,])*\w*[0-9])'
+                   r'(?:[\u00a0\u202f]+[0-9]\w*(?:[.,]\w+)*)+')
+_NUMBER_END = r'(?![\w]|[.,][0-9]|[\u00a0\u202f]+[0-9])'
+_QUANTITY = re.compile(r'(' + _NUM + r')(' + _UNIT_SPACE + r')(' + _UNIT_PATTERN + r')')
 _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et cetera', 'approx.': 'approximately'}
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
 _ABBREVIATIONS = '|'.join(re.escape(key) for key in sorted(
@@ -326,16 +346,17 @@ _SYMBOLS = {
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
 _TOKEN = re.compile(
     r'(?P<protected>(?:https?://|www\.)[^\s<>]+|(?<![\w.+-])[A-Za-z0-9_.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
-    r'|(?<![\w])[+−-]?[0-9]+(?:[.,][0-9]+)?[eE][+−-]?[0-9]+(?!\w)'
+    r'|(?<![\w])' + _NUM + r'[eE][+−-]?' + _DIGIT_RUN + r'(?!\w)'
     r')|(?P<inline_ticks>`+)'
     r'|(?P<footnote>\[\^[A-Za-z0-9_-]{1,64}\])'
     r'|(?P<date>(?<!\w)[0-9]+(?:[-/.][0-9]+){2,}(?!\w))'
-    r'|(?P<unit>(?<![\w.,])' + _NUM + r'[ \t]*(?:' + _UNIT_PATTERN + r')(?!\w))'
+    r'|(?P<unit>(?<![\w.,])' + _NUM + _UNIT_SPACE + r'(?:' + _UNIT_PATTERN + r')(?!\w))'
+    r'|(?P<grouped_literal>(?<![\w.,])(?!' + _NUM + _NUMBER_END + r')' + _GROUPED_LEXEME + r')'
     r'|(?P<identifier>(?<![\w.-])(?=[\w.-]*[0-9])(?:[^\W\d_][\w.-]*|[0-9][\w.-]*[^\W\d_][\w.-]*)(?!\w)'
     r'|(?<!\w)[0-9]+(?:,[0-9]+){2,}(?!\w))'
-    r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*' + _NUM + r')+(?![\w]|[.,][0-9]))'
+    r'|(?P<math>(?<![\w.,])' + _NUM + r'(?:[ \t]*[+\-−×÷*/=<>≤≥^][ \t]*(?>' + _GROUPED_LEXEME + r'|' + _NUM + r'))+' + _NUMBER_END + r')'
     r'|(?P<abbreviation>(?<!\w)(?i:' + _ABBREVIATIONS + r')(?!\w))'
-    r'|(?P<number>(?<![\w.,])' + _NUM + r'(?![\w]|[.,][0-9]))'
+    r'|(?P<number>(?<![\w.,])' + _NUM + _NUMBER_END + r')'
     r'|(?P<symbol>[' + re.escape(''.join(_SYMBOLS)) + r'])'
 )
 _EN_MONTHS = 'January February March April May June July August September October November December'.split()
@@ -440,7 +461,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
 
     def convert(match, following):
         kind, token = match.lastgroup, match.group()
-        if kind in ('protected', 'identifier'):
+        if kind in ('protected', 'identifier', 'grouped_literal'):
             return token, kind
         if kind == 'footnote':
             if options.footnotes == 'skip':
@@ -471,7 +492,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 return token, kind
             spoken = checked if options.numbers else number
             if options.units:
-                unsigned = number.lstrip('+-−')
+                unsigned = number.lstrip('+-−').translate(_REMOVE_GROUP_SEPARATORS)
                 decimal = '.' in unsigned or ',' in unsigned
                 integer = int(re.split('[.,]', unsigned)[0])
                 noun = forms[5 if decimal else 2 + _plural(integer)] if uk else forms[0 if not decimal and integer == 1 else 1]
