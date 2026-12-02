@@ -6,6 +6,26 @@ existing Studio executor. Native choices authorize exact current input files.
 from pathlib import Path
 
 from ..audio.legacy_project import inspect_project, review_project, import_reviewed
+from .studio_dialog_language import dialog_translator
+
+
+_LABELS = {
+    "Choose a canonical Studio project or retained project JSON": "Виберіть канонічний проєкт студії або збережений JSON проєкту",
+    "Project JSON (*.json)|*.json|All files|*": "JSON проєкту (*.json)|*.json|Усі файли|*",
+    "Choose current PCM sound for {scene} / {cue}": "Виберіть поточний звук PCM для {scene} / {cue}",
+    "PCM WAV/RF64 (*.wav)|*.wav|All files|*": "PCM WAV/RF64 (*.wav)|*.wav|Усі файли|*",
+    "Keep the saved voice identifier; configure it before rendering": "Зберегти ідентифікатор голосу; налаштувати його перед рендерингом",
+    "The saved voice for {role} is not currently available.\nKeep its exact identifier or explicitly choose a local replacement.": "Збережений голос для ролі {role} зараз недоступний.\nЗбережіть його точний ідентифікатор або явно виберіть локальну заміну.",
+    "Imported role voice": "Голос імпортованої ролі",
+    "Choose a valid local voice mapping.": "Виберіть коректну відповідність локального голосу.",
+    "Reviewing the selected canonical project and sound inputs": "Перевірка вибраного канонічного проєкту та звукових матеріалів",
+    "Review imported production script": "Перегляд імпортованого виробничого сценарію",
+    "Create a new library audio project from this reviewed script?\n\nThe original JSON and source text will be retained exactly. Selected sound files will be copied independently. The original project and render jobs remain unchanged. Rendering will use the current local pipeline after you review its voices and production settings.\n\nDefault for previously unspecified voices: {voice}\nDefault for previously unspecified languages: {language}\nSelected sound inputs: {count}": "Створити новий аудіопроєкт бібліотеки з перевіреного сценарію?\n\nПочатковий JSON і текст джерела буде збережено без змін. Вибрані звукові файли буде скопійовано незалежно. Початковий проєкт і завдання рендерингу залишаться незмінними. Для рендерингу використовуватиметься поточний локальний конвеєр після перевірки голосів і виробничих налаштувань.\n\nТиповий голос для раніше не визначених голосів: {voice}\nТипова мова для раніше не визначених мов: {language}\nВибрані звукові матеріали: {count}",
+    "Import canonical Studio project": "Імпорт канонічного проєкту студії",
+    "Canonical project imported as a new library audio project. Its original JSON and script are retained. Review the production settings before rendering.": "Канонічний проєкт імпортовано як новий аудіопроєкт бібліотеки. Початковий JSON і сценарій збережено. Перевірте виробничі налаштування перед рендерингом.",
+    "Importing the reviewed canonical project": "Імпорт перевіреного канонічного проєкту",
+    "Inspecting the selected canonical Studio document": "Перевірка вибраного канонічного документа студії",
+}
 
 
 def import_canonical_project(dialog, event=None):
@@ -14,8 +34,9 @@ def import_canonical_project(dialog, event=None):
     if not dialog._stop_for_project_change():
         return
     wx = dialog.wx
-    picker = wx.FileDialog(dialog.dialog, 'Choose a canonical Studio project or retained project JSON',
-        wildcard='Project JSON (*.json)|*.json|All files|*',
+    tr = dialog_translator(getattr(dialog, 'parent', None), _LABELS)
+    picker = wx.FileDialog(dialog.dialog, tr('Choose a canonical Studio project or retained project JSON'),
+        wildcard=tr('Project JSON (*.json)|*.json|All files|*'),
         style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
         if picker.ShowModal() != wx.ID_OK:
@@ -44,8 +65,8 @@ def import_canonical_project(dialog, event=None):
                 if not current():
                     return
                 picker = wx.FileDialog(dialog.dialog,
-                    f"Choose current PCM sound for {scene['title']} / {cue['id']}",
-                    wildcard='PCM WAV/RF64 (*.wav)|*.wav|All files|*',
+                    tr('Choose current PCM sound for {scene} / {cue}', scene=scene['title'], cue=cue['id']),
+                    wildcard=tr('PCM WAV/RF64 (*.wav)|*.wav|All files|*'),
                     style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
                 try:
                     if picker.ShowModal() != wx.ID_OK:
@@ -66,25 +87,25 @@ def import_canonical_project(dialog, event=None):
         for role in source['roles']:
             if not role['voice_id'] or role['voice_id'] in known or not available:
                 continue
-            choices = ['Keep the saved voice identifier; configure it before rendering']
+            choices = [tr('Keep the saved voice identifier; configure it before rendering')]
             choices.extend(row['name'] + ' — ' + row['id'] for row in available)
             chooser = wx.SingleChoiceDialog(dialog.dialog,
-                'The saved voice for ' + role['name'] + ' is not currently available.\n'
-                'Keep its exact identifier or explicitly choose a local replacement.',
-                'Imported role voice', choices)
+                tr('The saved voice for {role} is not currently available.\n'
+                   'Keep its exact identifier or explicitly choose a local replacement.', role=role['name']),
+                tr('Imported role voice'), choices)
             try:
                 if chooser.ShowModal() != wx.ID_OK:
                     return
                 chosen = chooser.GetSelection()
                 if not 0 <= chosen < len(choices):
-                    raise ValueError('Choose a valid local voice mapping.')
+                    raise ValueError(tr('Choose a valid local voice mapping.'))
                 if chosen:
                     voices[role['id']] = available[chosen - 1]['id']
             finally:
                 chooser.Destroy()
         if not current():
             return
-        dialog._run('Reviewing the selected canonical project and sound inputs',
+        dialog._run(tr('Reviewing the selected canonical project and sound inputs'),
             lambda: review_project(path, private_root=original_root, default_voice=voice,
                 default_language=language, input_roots=tuple(sorted(roots)),
                 asset_sources=input_sources, voice_overrides=voices,
@@ -93,19 +114,20 @@ def import_canonical_project(dialog, event=None):
     def reviewed(proposal):
         if not current() or dialog.cancelled.is_set():
             return
-        dialog._show_text('Review imported production script', proposal.script)
+        dialog._show_text(tr('Review imported production script'), proposal.script)
         if not current():
             return
         question = wx.MessageDialog(dialog.dialog,
-            'Create a new library audio project from this reviewed script?\n\n'
-            'The original JSON and source text will be retained exactly. Selected sound '
-            'files will be copied independently. The original project and render jobs '
-            'remain unchanged. Rendering will use the current local pipeline after '
-            'you review its voices and production settings.\n\n'
-            f'Default for previously unspecified voices: {proposal.default_voice}\n'
-            f'Default for previously unspecified languages: {proposal.default_language}\n'
-            f'Selected sound inputs: {len(proposal.assets)}',
-            'Import canonical Studio project', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+            tr('Create a new library audio project from this reviewed script?\n\n'
+               'The original JSON and source text will be retained exactly. Selected sound '
+               'files will be copied independently. The original project and render jobs '
+               'remain unchanged. Rendering will use the current local pipeline after '
+               'you review its voices and production settings.\n\n'
+               'Default for previously unspecified voices: {voice}\n'
+               'Default for previously unspecified languages: {language}\n'
+               'Selected sound inputs: {count}', voice=proposal.default_voice,
+               language=proposal.default_language, count=len(proposal.assets)),
+            tr('Import canonical Studio project'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
         try:
             accepted = question.ShowModal() == wx.ID_YES
         finally:
@@ -128,13 +150,13 @@ def import_canonical_project(dialog, event=None):
             dialog.controller = replacement
             dialog._refresh_text()
             dialog.plan_text.ChangeValue('')
-            dialog._message('Canonical project imported as a new library audio project. '
-                            'Its original JSON and script are retained. Review the production '
-                            'settings before rendering.', focus=True)
+            dialog._message(tr('Canonical project imported as a new library audio project. '
+                               'Its original JSON and script are retained. Review the production '
+                               'settings before rendering.'), focus=True)
             dialog.script.SetFocus()
 
-        dialog._run('Importing the reviewed canonical project', publish, opened)
+        dialog._run(tr('Importing the reviewed canonical project'), publish, opened)
 
-    dialog._run('Inspecting the selected canonical Studio document',
+    dialog._run(tr('Inspecting the selected canonical Studio document'),
                 lambda: inspect_project(selected, cancelled=dialog.cancelled.is_set), inspected)
 
