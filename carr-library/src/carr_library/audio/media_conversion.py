@@ -54,6 +54,7 @@ def _hash(path, expected, cancelled):
 
 
 def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
+    media_worker.check(cancelled)
     job = local_path(job, exists=True)
     results = job / 'results'
     expected = {f"{row['index']:06d}" for row in definition['inputs']}
@@ -67,12 +68,15 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
                     raise ValueError('A media result directory contains an unregistered item.')
                 regular(Path(entry.path), directory=True)
                 names.add(entry.name)
-    answer, missing, used = [], False, metadata_reserve(definition)
+    # Every retained input occupies disk, even when its result is pending.
+    answer, missing = [], False
+    used = metadata_reserve(definition) + sum(row['bytes'] for row in definition['inputs'])
+    if used >= definition['allowance']['disk_bytes']:
+        raise ValueError('Saved media exceeds its reviewed job disk allowance.')
     for row in definition['inputs']:
         media_worker.check(cancelled)
         if verify_inputs:
             _hash(job / row['retained'], row, cancelled)
-        used += row['bytes']
         directory = results / f"{row['index']:06d}"
         if directory.name not in names:
             missing = True
@@ -83,18 +87,21 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         with os.scandir(directory) as entries:
             found = set()
             for count, entry in enumerate(entries, 1):
+                media_worker.check(cancelled)
                 if count > 2 or entry.name not in expected_files:
                     raise ValueError('A completed media item contains an unregistered file.')
                 regular(Path(entry.path))
                 found.add(entry.name)
         if found != expected_files:
             raise ValueError('A completed media item is missing its audio or receipt.')
+        media_worker.check(cancelled)
         receipt = validate_receipt(read_json(directory / 'receipt.json', limit=MAX_RECEIPT_BYTES), definition, row)
         _hash(directory / output_name(row), receipt['output'], cancelled)
         used += receipt['output']['bytes']
         if used >= definition['allowance']['disk_bytes']:
             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
         answer.append(receipt)
+    media_worker.check(cancelled)
     return tuple(answer)
 
 
@@ -288,13 +295,30 @@ class MediaConversionService:
                         return True
                 return False
             try:
-                remaining = allowance.disk_bytes - sum(row['bytes'] for row in definition['inputs']) - metadata_reserve(definition)
+                # Previously published outputs already occupy disk. Verify their
+                # inventory under a read-only lease before reserving new capacity.
+                with self._admission('media:' + job_id, cancelled=stopped) as inventory_lease:
+                    def inventory_check():
+                        inventory_lease.checkpoint()
+                        return stopped()
+                    observed = verified_results(job, definition, cancelled=inventory_check,
+                                                verify_inputs=False)
+                    if len(observed) < state['completed']:
+                        raise ValueError('A previously acknowledged media output is missing.')
+                remaining = (allowance.disk_bytes - metadata_reserve(definition)
+                             - sum(row['bytes'] for row in definition['inputs'])
+                             - sum(row['output']['bytes'] for row in observed))
+                pending = len(observed) < len(definition['inputs'])
+                disk = remaining if pending else 0
+                media_worker.check(stopped)
                 with self._admission('media:' + job_id, cancelled=stopped, cpu=allowance.threads,
-                                     disk=remaining, disk_path=job) as lease:
+                                     disk=disk, disk_path=job if disk else None) as lease:
                     def check():
                         lease.checkpoint()
                         return stopped()
                     completed = verified_results(job, definition, cancelled=check)
+                    if digest(list(completed)) != digest(list(observed)):
+                        raise ValueError('The verified media inventory changed during resource admission.')
                     if len(completed) < state['completed']:
                         raise ValueError('A previously acknowledged media output is missing.')
                     count = len(completed)
