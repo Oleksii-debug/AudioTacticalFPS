@@ -29,13 +29,32 @@ def verify_implementation_origin(*, source=False):
                and module is not None]
     if not modules:
         raise AssertionError('No application modules were imported for the native effects probe.')
+    expected = 'source checkout' if source else 'installed package'
     for name, module in modules:
+        if getattr(module, '__file__', None) is None:
+            try:
+                spec = module.__spec__
+                if spec.origin is not None:
+                    raise ValueError('A fileless ordinary module is not a namespace package.')
+                locations = (spec.submodule_search_locations, module.__path__)
+                if any(isinstance(paths, (str, bytes)) for paths in locations):
+                    raise ValueError('Namespace locations must be path collections.')
+                locations = tuple(tuple(paths) for paths in locations)
+                if not all(locations):
+                    raise ValueError('Namespace locations must not be empty.')
+                directories = tuple(Path(path).resolve(strict=True)
+                                    for paths in locations for path in paths)
+            except (AttributeError, TypeError, OSError, RuntimeError, ValueError) as error:
+                raise AssertionError(f'{name} has no verifiable implementation file or namespace directories.') from error
+            for directory in directories:
+                if not directory.is_dir() or not any(directory.is_relative_to(root) for root in roots):
+                    raise AssertionError(f'{name} namespace directory {directory} is outside the expected {expected}.')
+            continue
         try:
             origin = Path(module.__file__).resolve(strict=True)
         except (AttributeError, TypeError, OSError, RuntimeError, ValueError) as error:
             raise AssertionError(f'{name} has no verifiable implementation file.') from error
         if not origin.is_file() or not any(origin.is_relative_to(root) for root in roots):
-            expected = 'source checkout' if source else 'installed package'
             raise AssertionError(f'{name} loaded from {origin}, outside the expected {expected}.')
     return True
 

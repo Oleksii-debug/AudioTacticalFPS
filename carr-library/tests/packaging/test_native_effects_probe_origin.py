@@ -26,9 +26,15 @@ def module_file(path):
 
 def test_source_mode_accepts_actual_imports_and_default_rejects_checkout(probe):
     from carr_library.audio import models
-    from carr_library.ui import audio_effects
+    from carr_library.reader import narration_text
+    from carr_library.research import export_file
+    from carr_library.ui import audio_effects, audio_studio
 
-    assert models and audio_effects
+    assert models and narration_text and export_file and audio_effects and audio_studio
+    for name in ('carr_library.reader', 'carr_library.research'):
+        namespace = sys.modules[name]
+        assert namespace.__file__ is None
+        assert namespace.__spec__.submodule_search_locations
     assert probe.verify_implementation_origin(source=True)
     with pytest.raises(AssertionError, match='outside the expected installed package'):
         probe.verify_implementation_origin()
@@ -66,10 +72,53 @@ def test_installed_default_requires_the_interpreters_package_root(tmp_path, monk
         probe.verify_implementation_origin()
 
 
-def test_source_mode_rejects_missing_implementation_file(monkeypatch, probe):
+@pytest.mark.parametrize('source', [False, True])
+def test_missing_ordinary_implementation_file_is_rejected(monkeypatch, probe, source):
     monkeypatch.setattr(probe, 'sys', SimpleNamespace(modules={'carr_library': SimpleNamespace()}))
     with pytest.raises(AssertionError, match='no verifiable implementation file'):
-        probe.verify_implementation_origin(source=True)
+        probe.verify_implementation_origin(source=source)
+
+
+@pytest.mark.parametrize('source', [False, True])
+@pytest.mark.parametrize('mutation', [
+    None, 'foreign_path', 'foreign_spec', 'empty_path', 'empty_spec',
+    'missing_path', 'missing_spec', 'file_path', 'missing_directory',
+])
+def test_namespace_origin_requires_complete_local_directories(tmp_path, monkeypatch, probe, source, mutation):
+    checkout = tmp_path / 'checkout'
+    installed = tmp_path / 'environment/Lib/site-packages'
+    monkeypatch.setattr(probe, '__file__', str(checkout / 'scripts/probe.py'))
+    monkeypatch.setattr(probe, 'sysconfig', SimpleNamespace(get_path=lambda kind: str(installed)))
+    root = (checkout / 'src' if source else installed) / 'carr_library'
+    directory = root / 'reader'
+    directory.mkdir(parents=True)
+    namespace = SimpleNamespace(__file__=None, __path__=[str(directory)],
+        __spec__=SimpleNamespace(origin=None, submodule_search_locations=[str(directory)]))
+    if mutation in ('foreign_path', 'foreign_spec'):
+        foreign = tmp_path / 'other/carr_library/reader'
+        foreign.mkdir(parents=True)
+        if mutation == 'foreign_path':
+            namespace.__path__.append(str(foreign))
+        else:
+            namespace.__spec__.submodule_search_locations.append(str(foreign))
+    elif mutation == 'empty_path':
+        namespace.__path__ = []
+    elif mutation == 'empty_spec':
+        namespace.__spec__.submodule_search_locations = []
+    elif mutation == 'missing_path':
+        del namespace.__path__
+    elif mutation == 'missing_spec':
+        namespace.__spec__.submodule_search_locations = None
+    elif mutation == 'file_path':
+        namespace.__path__ = [module_file(directory / 'file.py').__file__]
+    elif mutation == 'missing_directory':
+        namespace.__path__ = [str(directory / 'missing')]
+    monkeypatch.setattr(probe, 'sys', SimpleNamespace(modules={'carr_library.reader': namespace}))
+    if mutation is None:
+        assert probe.verify_implementation_origin(source=source)
+    else:
+        with pytest.raises(AssertionError, match='carr_library.reader'):
+            probe.verify_implementation_origin(source=source)
 
 
 @pytest.mark.parametrize('source', [False, True])
