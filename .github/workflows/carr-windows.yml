@@ -749,6 +749,20 @@ jobs:
             'tests/e2e/test_google_translation_gateway.py',
             'tests/ui/test_translation_dialog.py'
           )
+          # Keep the canonical 600-second limit per file, including the two
+          # broad directories; one directory must not consume a single budget.
+          $expanded = [System.Collections.Generic.List[string]]::new()
+          foreach ($suite in $suites) {
+            if ($suite -in @('tests/assistant', 'tests/language_qualification')) {
+              $leaves = @(git ls-files -- $suite | Where-Object { [IO.Path]::GetFileName($_) -clike 'test_*.py' } | Sort-Object)
+              if ($LASTEXITCODE -ne 0 -or $leaves.Count -eq 0) { throw "No tracked required test files in $suite." }
+              $expanded.AddRange([string[]]$leaves)
+            } else {
+              $expanded.Add($suite)
+            }
+          }
+          $suites = $expanded.ToArray()
+          $suites | Set-Content -Encoding utf8 'ci-results/integrated-test-selection.txt'
           & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/integrated-tests.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
