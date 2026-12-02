@@ -2,6 +2,7 @@
 import errno
 import hashlib
 import json
+import sys
 import wave
 
 import pytest
@@ -108,7 +109,7 @@ def test_proven_incomplete_or_corrupt_cache_still_quarantined(tmp_path, fault):
 
 
 
-@pytest.mark.skipif(__import__('sys').platform != 'win32', reason='Native Windows file sharing contract')
+@pytest.mark.skipif(sys.platform != 'win32', reason='Native Windows file sharing contract')
 @pytest.mark.parametrize('suffix', ['.json', '.wav', '.mid', '.music.json'])
 def test_native_writer_conflict_preserves_cache(tmp_path, suffix):
     """Hold an actual Win32 writer handle; no monkeypatched I/O or fake lock."""
