@@ -520,20 +520,21 @@ class DesktopSearchPanel(PagedSearchPanel):
                 raise ValueError('Select one result in the active library.')
             topics = tuple(self.frame.library.topics(hit.workspace))
             if not topics:
-                self.status.ChangeValue('Create a research topic in Topics and Sections first.')
+                self.status.ChangeValue(self.frame._shell_text('Create a research topic in Topics and Sections first.'))
                 self.status.SetFocus()
                 return
             selected_topic = self.frame.active[1] if self.frame.active else None
             if selected_topic is None:
-                labels = scope_labels((hit.workspace, t.id, t.name) for t in topics)
-                dialog = wx.SingleChoiceDialog(self, 'Choose the research topic for this quotation.',
-                                              'Save quotation', labels)
+                tr = self.frame._shell_text
+                labels = scope_labels(((hit.workspace, t.id, t.name) for t in topics), translate=tr)
+                dialog = wx.SingleChoiceDialog(self, tr('Choose the research topic for this quotation.'),
+                                              tr('Save quotation'), labels)
                 try:
                     if dialog.ShowModal() != wx.ID_OK:
                         return
                     index = dialog.GetSelection()
                     if type(index) is not int or not 0 <= index < len(topics):
-                        raise ValueError('Choose a research topic for this quotation.')
+                        raise ValueError(tr('Choose the research topic for this quotation.'))
                     selected_topic = topics[index].id
                 finally:
                     dialog.Destroy()
@@ -602,6 +603,7 @@ class DesktopFrame(WorkspaceFrame):
         from .menu_localization import apply_menu_language
         apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
         self.ui_language = language
+        self.apply_workspace_language()
         self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
         label = 'Скасувати поточну операцію' if language == 'uk' else 'Cancel current operation'
         self.cancel_button.SetLabel(label)
