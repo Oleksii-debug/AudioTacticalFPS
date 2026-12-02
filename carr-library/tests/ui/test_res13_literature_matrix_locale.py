@@ -71,3 +71,95 @@ def test_only_missing_metadata_translated(sample, language, expected):
 
 def test_empty_summary_in_ukrainian():
     assert theme_summary((), tr=translator('uk')).startswith('У цих збережених матеріалах')
+
+
+@pytest.fixture
+def fake_wx(monkeypatch):
+    """Deterministic controller checks only; not native Windows or NVDA."""
+    import sys
+
+    class Control:
+        def __init__(self, *args, **kwargs):
+            self.label = kwargs.get('label', '')
+            self.value = kwargs.get('value', '')
+            self.items = list(kwargs.get('choices', []))
+            self.selection = -1
+            self.focused = False
+            self.enabled = True
+            self.modal = None
+
+        def SetValue(self, value): self.value = value
+        def GetValue(self): return self.value
+        def ChangeValue(self, value): self.value = value
+        def SetSelection(self, index): self.selection = index
+        def GetSelection(self): return self.selection
+        def Clear(self): self.items.clear(); self.selection = -1
+        def Append(self, text): self.items.append(text)
+        def SetFocus(self): self.focused = True
+        def Enable(self, value): self.enabled = value
+        def EndModal(self, value): self.modal = value
+        def SetName(self, value): self.name = value
+        def __getattr__(self, name): return lambda *args, **kwargs: None
+
+    constants = ('VERTICAL HORIZONTAL EXPAND ALL LEFT RIGHT BOTTOM TOP TE_READONLY '
+                 'TE_MULTILINE LB_SINGLE ID_CANCEL ID_OK EVT_BUTTON EVT_LISTBOX '
+                 'EVT_CHECKBOX EVT_CHOICE').split()
+    wx = SimpleNamespace(**{key: 1 << i for i, key in enumerate(constants)})
+    for name in ('Dialog', 'BoxSizer', 'StaticText', 'CheckBox', 'Choice',
+                 'TextCtrl', 'ListBox', 'WrapSizer', 'Button'):
+        setattr(wx, name, Control)
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    return wx
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+@pytest.mark.parametrize('invalid', [-1, 999, True])
+def test_invalid_tag_cannot_broaden_export(sample, fake_wx, language, invalid):
+    from carr_library.ui.literature_matrix import make_matrix_dialog
+    source, row = sample
+    row.locations = ('Page 1',)
+    matrix = SimpleNamespace(topic_id='root', topic_name='Topic', sections=(),
+        themes=row.tags, sources=(source,))
+    dlg = make_matrix_dialog(SimpleNamespace(ui_language=language), matrix,
+                             tag_filter=row.tags[0])
+    dlg.tags.SetSelection(invalid)
+    dlg.finish('matrix_csv')
+    assert dlg.command is None and dlg.modal is None
+    assert dlg.tags.focused
+    dlg.refilter()
+    assert dlg.source_rows == () and not dlg.open_button.enabled
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_changed_filter_requires_refresh_before_dispatch(sample, fake_wx, language):
+    from carr_library.ui.literature_matrix import make_matrix_dialog
+    source, row = sample
+    row.locations = ('Page 1',)
+    matrix = SimpleNamespace(topic_id='root', topic_name='Topic', sections=(),
+        themes=row.tags, sources=(source,))
+    dlg = make_matrix_dialog(SimpleNamespace(ui_language=language), matrix)
+    dlg.tags.SetSelection(1)
+    dlg.finish('matrix_markdown')
+    assert dlg.command is None
+    dlg.finish('matrix_markdown')
+    assert dlg.command.tag_filter == row.tags[0]
+    assert dlg.command.kind == 'matrix_markdown'
+
+
+@pytest.mark.parametrize('language', ['uk', 'en'])
+def test_stale_source_row_cannot_open_another_evidence(sample, fake_wx, language):
+    from carr_library.ui.literature_matrix import make_matrix_dialog
+    source, row = sample
+    row.locations = ('Page 1',)
+    other_row = SimpleNamespace(**{**vars(row), 'evidence_id': 'other-evidence'})
+    other_source = SimpleNamespace(**{**vars(source), 'revision_id': 'rev-2',
+                                    'evidence': (other_row,)})
+    matrix = SimpleNamespace(topic_id='root', topic_name='Topic', sections=(),
+        themes=row.tags, sources=(source, other_source))
+    dlg = make_matrix_dialog(SimpleNamespace(ui_language=language), matrix)
+    dlg.sources.SetSelection(1)
+    dlg.finish('open_evidence')
+    assert dlg.command is None
+    dlg.on_source()
+    dlg.finish('open_evidence')
+    assert dlg.command.evidence is other_row

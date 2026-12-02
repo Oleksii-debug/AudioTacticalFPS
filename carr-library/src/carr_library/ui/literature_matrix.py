@@ -47,7 +47,7 @@ _UK = {
     "Export comparison as &Markdown": "Експорт порівняння у Markdown (&M)",
     "Export research &outline": "Експорт плану дослідження (&U)",
     "&Refresh comparison": "Оновити порівняння (&R)",
-    "&Close": "Закрити (&L)",
+    "C&lose": "Закрити (&L)",
     "{number}. {title}; {author}; edition {edition}; volume {volume}; {count} saved evidence items": "{number}. {title}; {author}; видання {edition}; том {volume}; збережених матеріалів: {count}",
     "{sources} source versions; {count} saved evidence items.": "Версій джерел: {sources}; збережених матеріалів: {count}.",
     "No saved evidence matches these options.": "Немає збережених матеріалів за цими параметрами.",
@@ -191,8 +191,8 @@ def make_matrix_dialog(parent, matrix, *, include_descendants=True, tag_filter=N
                 button.SetName(accessible_caption(tr(label)))
                 button.Bind(wx.EVT_BUTTON, lambda event, kind=action: self.finish(kind))
                 buttons.Add(button, 0, wx.ALL, 4)
-            close = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
-            close.SetName(accessible_caption(tr('&Close')))
+            close = wx.Button(self, wx.ID_CANCEL, tr('C&lose'))
+            close.SetName(accessible_caption(tr('C&lose')))
             buttons.Add(close, 0, wx.ALL, 4)
             layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 4)
             self.SetSizer(layout)
@@ -211,8 +211,9 @@ def make_matrix_dialog(parent, matrix, *, include_descendants=True, tag_filter=N
 
         def refilter(self, event=None):
             tag = self.chosen_tag()
+            self.rendered_filter = (self.descendants.GetValue(), tag)
             self.source_rows = (() if tag is _INVALID_TAG else visible_sources(matrix,
-                include_descendants=self.descendants.GetValue(), tag_filter=tag))
+                include_descendants=self.rendered_filter[0], tag_filter=tag))
             self.sources.Clear()
             for number, (source, rows) in enumerate(self.source_rows, 1):
                 self.sources.Append(tr('{number}. {title}; {author}; edition {edition}; volume {volume}; {count} saved evidence items',
@@ -254,8 +255,15 @@ def make_matrix_dialog(parent, matrix, *, include_descendants=True, tag_filter=N
                 self.summary.ChangeValue(tr('Choose a valid theme or tag first.'))
                 self.tags.SetFocus()
                 return
+            if (self.descendants.GetValue(), tag) != self.rendered_filter:
+                self.refilter()
+                return
+            source_index = self.sources.GetSelection()
             selected = self.evidence.GetSelection()
-            evidence = self.evidence_rows[selected] if 0 <= selected < len(self.evidence_rows) else None
+            current_rows = (self.source_rows[source_index][1]
+                            if 0 <= source_index < len(self.source_rows) else ())
+            evidence = (current_rows[selected] if current_rows is self.evidence_rows
+                        and 0 <= selected < len(current_rows) else None)
             if kind == 'open_evidence' and evidence is None:
                 self.summary.ChangeValue(tr('Select an evidence item first.'))
                 self.summary.SetFocus()
