@@ -1,5 +1,9 @@
 """Actual application batch workers, two scopes and retained-source proof."""
 from hashlib import sha256
+import json
+from math import ceil
+import os
+from statistics import median
 from pathlib import Path
 from shutil import copyfile
 from time import monotonic
@@ -13,9 +17,9 @@ from carr_library.application import LibraryApp
 from tests.e2e.test_epub_import import write_epub
 
 
-def make_corpus(folder):
+def make_corpus(folder, per_format=6):
     originals = {}
-    for i in range(6):
+    for i in range(per_format):
         for kind in ('txt', 'pdf', 'docx', 'epub'):
             path = folder / f'{i:02}-{kind}-Ґанок-ž.{kind}'
             marker = f'res10marker{kind}{i:03}'
@@ -33,7 +37,7 @@ def make_corpus(folder):
             else:
                 write_epub(path, first_text=text + ' Ґанок їжак ž')
             originals[path.name] = (marker, kind, sha256(path.read_bytes()).hexdigest())
-    assert len({v[2] for v in originals.values()}) == len(originals) == 24
+    assert len({v[2] for v in originals.values()}) == len(originals) == 4 * per_format
     copyfile(folder / '00-txt-Ґанок-ž.txt', folder / 'zz-duplicate.txt')
     (folder / 'zz-corrupt.docx').write_bytes(b'PK\x03\x04broken')
     with (folder / 'zz-encrypted.pdf').open('wb') as out:
@@ -53,7 +57,11 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
     started = monotonic()
     folder = tmp_path / 'Матеріали-ž'
     folder.mkdir()
-    originals = make_corpus(folder)
+    per_format = int(os.environ.get('RES10_MIXED_PER_FORMAT', '6'))
+    assert 6 <= per_format <= 250, 'synthetic scale must be between 6 and 250 per format'
+    originals = make_corpus(folder, per_format)
+    timings = []
+    search_timings = []
     inputs = {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()}
     app = LibraryApp(tmp_path / 'Бібліотека')
     scopes = [app.create_workspace('Перша бібліотека'), app.create_workspace('Druhá knižnica')]
@@ -61,7 +69,10 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
                    for scope in scopes]
     n = len(originals)
     for index, (scope, cols) in enumerate(zip(scopes, collections)):
+        plan_started = monotonic()
         plan = app.plan_import_batch(scope, [folder], collections=cols)
+        plan_seconds = monotonic() - plan_started
+        import_started = monotonic()
         assert plan['counts']['duplicate'] == 1
         if index == 0:
             pause = False
@@ -74,6 +85,8 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             assert app.browse(scopes[1]) == ()
             app = LibraryApp(app.root)
         final = app.run_import_batch(scope, plan['batch_id'])
+        timings.append({'library': index + 1, 'plan_seconds': plan_seconds,
+                        'import_seconds_including_resume': monotonic() - import_started})
         assert ids(final) == ids(plan)
         assert final['counts']['complete'] == n
         assert final['counts']['duplicate'] == 1
@@ -85,6 +98,7 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             assert row['result']['isolated'] is True
             assert row['result']['verified'] is (kind == 'txt')
             assert sha256(app.assets.resolve(digest).read_bytes()).hexdigest() == digest
+            query_started = monotonic()
             hit, = app.search(scope, marker, collection=cols[0])
             assert hit.verified is (kind == 'txt')
             assert marker in app.preview(scope, hit.ref, hit.revision)
@@ -93,6 +107,7 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
             else:
                 with pytest.raises(ValueError, match='unverified'):
                     app.copy(scope, hit.ref, hit.revision, 'quote')
+            search_timings.append(monotonic() - query_started)
         assert all(len(app.browse(scope, collection=col)) == n for col in cols)
         replay = app.run_import_batch(scope, plan['batch_id'])
         assert replay['rows'] == final['rows']
@@ -106,3 +121,11 @@ def test_two_libraries_mixed_batch_pause_resume_and_exact_source(tmp_path):
     assert {p.name: sha256(p.read_bytes()).hexdigest() for p in folder.iterdir()} == inputs
     print(f'Mixed corpus: {n} unique originals, {2*n} worker imports, 4 collections, '
           f'elapsed={monotonic()-started:.3f}s')
+    ordered = sorted(search_timings)
+    print('RES10_MIXED_METRICS ' + json.dumps({
+        'originals': n, 'worker_imports': 2*n, 'source_bytes': sum(p.stat().st_size for p in folder.iterdir()),
+        'library_timings': timings, 'query_preview_copy_samples': len(ordered),
+        'query_preview_copy_p50_seconds': median(ordered),
+        'query_preview_copy_p95_seconds': ordered[ceil(0.95 * len(ordered)) - 1],
+        'elapsed_seconds': monotonic() - started,
+    }, sort_keys=True))
