@@ -107,6 +107,35 @@ def test_concurrent_stop_does_not_hide_unrelated_source_failure(scenario, error)
     assert not s.calls and not s.service.jobs.value['receipts']
 
 
+@pytest.mark.parametrize('status', ['queued', 'paused', 'running', 'attention'])
+@pytest.mark.parametrize('stop_during_check', [False, True])
+@pytest.mark.parametrize('boundary', ['inventory', 'receipt'])
+@pytest.mark.parametrize('error_type', [ValueError, PermissionError])
+def test_local_preflight_refusal_preserves_receipts_and_classifies_stop(
+        scenario, status, stop_during_check, boundary, error_type):
+    s = scenario
+    s.profile.provider = mod.LOCAL_TRANSLATION_PROVIDER
+    s.service.jobs.value.update(status=status, receipts=[{'synthetic': 'accepted'}])
+    before = deepcopy(s.service.jobs.value)
+    def reject(*args):
+        if stop_during_check:
+            s.stop.set()
+        raise error_type('local preflight rejected')
+    if boundary == 'inventory':
+        s.service._local_catalog = reject
+    else:
+        s.service._local_catalog = lambda *args: []
+        s.service._check_local_receipt_directions = reject
+    with pytest.raises(error_type, match='local preflight rejected'):
+        s.service.resume('job', cancelled=s.stop.is_set)
+    expected = deepcopy(before)
+    if stop_during_check:
+        expected['status'] = 'attention'
+    assert s.service.jobs.value == expected
+    assert len(s.service.jobs.history) == int(stop_during_check and status != 'attention')
+    assert not s.calls and not s.operations
+
+
 def test_concurrent_stop_does_not_hide_changed_local_inventory(scenario):
     s = scenario
     s.profile.provider = mod.LOCAL_TRANSLATION_PROVIDER

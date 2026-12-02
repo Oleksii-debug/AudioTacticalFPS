@@ -680,11 +680,21 @@ def _write_text_new(path, value):
 
 
 def _verified_output(directory, run_key, cancelled, *, plan):
+    # Stop takes precedence over an ordinary invalid/missing completion receipt.
+    # In particular, do not treat a cancelled check as permission to quarantine.
+    check_cancelled(cancelled)
+    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan)
+    check_cancelled(cancelled)
+    return result
+
+
+def _inspect_verified_output(directory, run_key, cancelled, *, plan):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
         result = _read_json(marker)
+        check_cancelled(cancelled)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -708,6 +718,7 @@ def _verified_output(directory, run_key, cancelled, *, plan):
         required.update(f'chapter-{index:06d}.wav' for index in range(1, len(plan.scenes) + 1))
         names = set()
         for record in records:
+            check_cancelled(cancelled)
             if not isinstance(record, dict):
                 return None
             name, size, checksum = record.get('name'), record.get('size'), record.get('sha256')
@@ -721,8 +732,13 @@ def _verified_output(directory, run_key, cancelled, *, plan):
                 or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
         for record in records:
+            check_cancelled(cancelled)
             path = directory / record['name']
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
+            if regular_file(path).st_size != record['size']:
+                return None
+            checksum = sha256_file(path, cancelled=cancelled)
+            check_cancelled(cancelled)
+            if checksum != record['sha256']:
                 return None
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
@@ -730,6 +746,8 @@ def _verified_output(directory, run_key, cancelled, *, plan):
                 or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
             return None
         return result
+    except InterruptedError:
+        raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
 
@@ -1022,7 +1040,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 'message': 'Verified previously published production.'})
             on_status('This exact production is already complete; verified its output checksums.')
             return _public_result(previous, output_dir)
+        check_cancelled(cancelled)
         quarantine = checked_directory(root / 'quarantine', create=True)
+        check_cancelled(cancelled)
         output_dir.rename(quarantine / (run_key + '.' + uuid.uuid4().hex))
     journal = root / 'render-journal.json'
     atomic_json(root / ('plan-' + run_key + '.json'), plan.to_dict())

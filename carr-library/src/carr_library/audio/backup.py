@@ -259,6 +259,7 @@ def _input_assets_from_projects(project, recovery, project_dir, *, strict, file_
     if project_dir is None:
         if required:
             raise ValueError('Choose the audio project folder to include its referenced sound inputs.')
+        check_cancelled(cancelled)
         return {}
     from ..backup_files import optional_present
     from .clip_consolidation import retained_receipts
