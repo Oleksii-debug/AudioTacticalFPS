@@ -9,6 +9,8 @@ from pathlib import Path
 import argparse
 import json
 import tarfile
+from zipfile import ZipFile
+import stat
 
 ARCHIVE_SHA256 = "55329d5cb5de8a379a2fc563106492d7f385a1f795d18970922c71f708f9fbb4"
 WHEEL_SHA256 = "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb"
@@ -21,6 +23,7 @@ MAX_EVIDENCE = 4 * 1024 * 1024
 MAX_ARCHIVE = 8 * 1024 * 1024
 MAX_MEMBER = 128 * 1024
 MAX_MEMBERS = 1024
+MAX_DLL = 64 * 1024 * 1024
 
 
 def digest(raw):
@@ -66,6 +69,46 @@ def compare_native(raw, expected_sha, expected):
             for name in sorted(expected)}
 
 
+def compare_native_binary(archive_raw, wheel_raw, archive_sha=ARCHIVE_SHA256, wheel_sha=WHEEL_SHA256):
+    if len(archive_raw) > MAX_ARCHIVE or digest(archive_raw) != archive_sha:
+        raise ValueError("native archive identity differs")
+    if len(wheel_raw) > MAX_ARCHIVE or digest(wheel_raw) != wheel_sha:
+        raise ValueError("wheel identity differs")
+    native = None
+    with tarfile.open(fileobj=BytesIO(archive_raw), mode="r:gz") as archive:
+        for index, member in enumerate(archive):
+            if index >= MAX_MEMBERS:
+                raise ValueError("too many native archive members")
+            path = member.name.removeprefix("./")
+            if path not in ("bin/pdfium.dll", "lib/pdfium.dll"):
+                continue
+            if native is not None or not member.isfile() or not 0 < member.size <= MAX_DLL:
+                raise ValueError("invalid or duplicate native PDFium DLL")
+            with archive.extractfile(member) as stream:
+                raw = stream.read(MAX_DLL + 1)
+            if len(raw) != member.size:
+                raise ValueError("incomplete native PDFium DLL")
+            native = {"path": path, "bytes": len(raw), "sha256": digest(raw)}
+    with ZipFile(BytesIO(wheel_raw)) as wheel:
+        members = [member for member in wheel.infolist()
+                   if member.filename == "pypdfium2_raw/pdfium.dll"]
+        if len(members) != 1:
+            raise ValueError("missing or duplicate wheel PDFium DLL")
+        member = members[0]
+        kind = stat.S_IFMT(member.external_attr >> 16)
+        if member.is_dir() or kind not in (0, stat.S_IFREG) or not 0 < member.file_size <= MAX_DLL:
+            raise ValueError("invalid wheel PDFium DLL")
+        with wheel.open(member) as stream:
+            raw = stream.read(MAX_DLL + 1)
+        if len(raw) != member.file_size:
+            raise ValueError("incomplete wheel PDFium DLL")
+        packaged = {"path": member.filename, "bytes": len(raw), "sha256": digest(raw)}
+    if native is None:
+        raise ValueError("missing native PDFium DLL")
+    return {"native": native, "wheel": packaged,
+            "exact": (native["bytes"], native["sha256"]) == (packaged["bytes"], packaged["sha256"])}
+
+
 def read_expected(raw):
     if len(raw) > MAX_EVIDENCE or digest(raw) not in EVIDENCE_SHA256:
         raise ValueError("wheel evidence bytes differ from reviewed artifact")
@@ -85,15 +128,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("wheel_evidence", type=Path)
+    parser.add_argument("--wheel", type=Path)
     args = parser.parse_args()
     with args.wheel_evidence.open("rb") as stream:
         expected = read_expected(stream.read(MAX_EVIDENCE + 1))
     with args.archive.open("rb") as stream:
         raw = stream.read(MAX_ARCHIVE + 1)
     results = compare_native(raw, ARCHIVE_SHA256, expected)
-    print(json.dumps({"archive_sha256": ARCHIVE_SHA256, "wheel_sha256": WHEEL_SHA256,
-                      "redistribution_clearance": "NOT_ESTABLISHED", "results": results}, indent=2))
-    return 0 if all(row["match"] for row in results.values()) else 1
+    report = {"archive_sha256": ARCHIVE_SHA256, "wheel_sha256": WHEEL_SHA256,
+              "redistribution_clearance": "NOT_ESTABLISHED", "results": results}
+    if args.wheel is not None:
+        with args.wheel.open("rb") as stream:
+            report["native_binary"] = compare_native_binary(raw, stream.read(MAX_ARCHIVE + 1))
+    print(json.dumps(report, indent=2))
+    return 0 if (all(row["match"] for row in results.values())
+                 and report.get("native_binary", {"exact": True})["exact"]) else 1
 
 
 if __name__ == "__main__":
