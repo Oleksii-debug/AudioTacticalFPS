@@ -127,6 +127,10 @@ class CatalogQualityDialog(wx.Dialog):
         self.rows = ()
         self.visible = ()
         layout = wx.BoxSizer(wx.VERTICAL)
+        # Native MSAA/UIA associate standard controls with the preceding
+        # sibling label in creation order; wx.SetName alone is not exported.
+        layout.Add(wx.StaticText(self, label=tr('Catalog quality summary and limitations')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.summary = wx.TextCtrl(self, value=self._summary_text(),
                                    style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.summary.SetName(tr('Catalog quality summary and limitations'))
@@ -134,21 +138,23 @@ class CatalogQualityDialog(wx.Dialog):
         layout.Add(self.summary, 0, wx.EXPAND | wx.ALL, 8)
 
         self.collection_ids = [None, *(identity for identity, _ in snapshot.collections)]
+        layout.Add(wx.StaticText(self, label=tr('Collection to check')), 0, wx.LEFT | wx.RIGHT, 8)
         self.collection = wx.Choice(self, choices=[tr('All books in this library'),
             *(tr('Collection: {name}; ID {identity}', name=name, identity=identity) for identity, name in snapshot.collections)])
         self.collection.SetName(tr('Collection to check'))
         self.collection.SetSelection(self.collection_ids.index(snapshot.collection))
-        layout.Add(wx.StaticText(self, label=tr('Collection to check')), 0, wx.LEFT | wx.RIGHT, 8)
         layout.Add(self.collection, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         self.category_ids = [None, *(kind for kind, _ in ISSUE_LABELS)]
+        layout.Add(wx.StaticText(self, label=tr('Catalog issue filter')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.filter = wx.Choice(self, choices=[tr('All issues'), *(tr(label) for _, label in ISSUE_LABELS)])
         self.filter.SetName(tr('Catalog issue filter'))
         self.filter.SetSelection(0)
         self.filter.Bind(wx.EVT_CHOICE, self.on_filter)
-        layout.Add(wx.StaticText(self, label=tr('Catalog issue filter')), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         layout.Add(self.filter, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
+        layout.Add(wx.StaticText(self, label=tr('Editions requiring catalog review')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.results = wx.ListBox(self, style=wx.LB_SINGLE)
         self.results.SetName(tr('Editions requiring catalog review'))
         self.results.Bind(wx.EVT_LISTBOX, self.on_selection)
@@ -164,22 +170,26 @@ class CatalogQualityDialog(wx.Dialog):
         pages.Add(self.next)
         layout.Add(pages, 0, wx.LEFT | wx.RIGHT, 8)
 
+        layout.Add(wx.StaticText(self, label=tr('Selected edition issues and related edition identities')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.details.SetName(tr('Selected edition issues and related edition identities'))
         layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(self, label=tr('Catalog quality status')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
         self.status.SetName(tr('Catalog quality status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        refresh = wx.Button(self, label=tr('&Check selected collection'))
-        refresh.SetName(tr('Check selected collection again'))
-        refresh.Bind(wx.EVT_BUTTON, self.on_refresh)
+        self.refresh = wx.Button(self, label=tr('&Check selected collection'))
+        self.refresh.SetName(tr('Check selected collection again'))
+        self.refresh.Bind(wx.EVT_BUTTON, self.on_refresh)
         self.edit = wx.Button(self, label=tr('&Edit selected edition metadata'))
         self.edit.SetName(tr('Edit metadata for the selected edition'))
         self.edit.Bind(wx.EVT_BUTTON, self.on_edit)
-        close = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
-        close.SetName(accessible_caption(tr('&Close')))
-        for control in (refresh, self.edit, close):
+        self.close_button = wx.Button(self, wx.ID_CANCEL, tr('&Close'))
+        self.close_button.SetName(accessible_caption(tr('&Close')))
+        for control in (self.refresh, self.edit, self.close_button):
             buttons.Add(control, 0, wx.ALL, 8)
         layout.Add(buttons, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
