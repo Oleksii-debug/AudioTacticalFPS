@@ -71,6 +71,7 @@ jobs:
                   for multiple, accepted in ((False, True), (True, True), (False, False)):
                       errors = []
                       observed = []
+                      watchdogs = []
                       def inspect():
                           dialogs = [w for w in wx.GetTopLevelWindows()
                                      if isinstance(w, wx.Dialog) and w.IsModal()]
@@ -85,23 +86,29 @@ jobs:
                               observed.extend([target.GetTitle() == title,
                                                [control.GetString(i) for i in range(control.GetCount())] == labels])
                               if multiple:
-                                  target.SetSelections([0, 1])
+                                  control.Check(0, True)
+                                  control.Check(1, True)
                               else:
-                                  target.SetSelection(0)
+                                  control.SetSelection(0)
                               button = target.FindWindow(wx.ID_OK if accepted else wx.ID_CANCEL)
                               event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
                               event.SetEventObject(button)
-                              button.GetEventHandler().ProcessEvent(event)
+                              target.GetEventHandler().ProcessEvent(event)
+                              def watchdog():
+                                  if target.IsModal():
+                                      errors.append('Stock dialog handler did not exit modal loop within 1 second')
+                                      target.EndModal(wx.ID_CANCEL)
+                              watchdogs.append(wx.CallLater(1000, watchdog))
                           except BaseException as exc:
                               errors.append(repr(exc))
-                          finally:
-                              for target in dialogs:
-                                  if target.IsModal():
-                                      errors.append('Stock button event did not close dialog')
-                                      target.EndModal(wx.ID_CANCEL)
+                              for dialog in dialogs:
+                                  if dialog.IsModal():
+                                      dialog.EndModal(wx.ID_CANCEL)
                       wx.CallAfter(inspect)
                       before = len(guards)
                       result = _choice(view, title, explanation, labels, multiple=multiple)
+                      for timer in watchdogs:
+                          timer.Stop()
                       assert not errors, errors
                       assert len(observed) == 2 and all(observed), (language, multiple, accepted, observed, result)
                       assert (result == ((0, 1) if multiple else 0) if accepted else result is None), (language, multiple, accepted, result)
@@ -116,6 +123,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-historical-native-r2-11aaab7
+          name: res13-historical-native-r3-11aaab7
           path: carr-library/res13-preview-results/
           if-no-files-found: warn
