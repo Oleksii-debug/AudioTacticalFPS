@@ -114,7 +114,7 @@ Windows 416 PASS, 44 SKIP, zero assertion failures. All 28 new byte-content
 cases passed on both. The strict generic runner correctly rejected the
 Windows skips; its policy remains unchanged. The installed-evidence suite
 now has a separate, explicitly scoped qualification command, retaining
-all 460 collected tests and requiring the exact expected inventory.
+all 460 collected tests and requiring the expected count and all named Windows exclusion cases.
 Only named Windows filesystem limitations may be reported as exclusions:
 case aliases/reserved names (6), missing FIFO (18), case-insensitive
 directory aliases (2), POSIX byte names (2), and unsupported executable
@@ -131,3 +131,12 @@ python scripts/res09_installed_ci.py --report installed-platform.xml
 ```
 
 No new native result is claimed until this exact candidate runs.
+
+Run 46974320702 at `d0c9aae1`: the strict 14-module matrix passed
+824 tests on each OS. Linux additionally passed all 460 installed-evidence
+cases. Windows pytest passed 416 and skipped 44, but the scoped gate
+correctly refused a mismatched reason: `CON.txt` is exposed as an alias
+by that native filesystem, whereas `LPT¹` is rejected. The corrected
+allowlist binds these different reasons to the exact names/directions.
+The two new regression cases check these observed facts independently
+of the allowlist. Corrected exact-head CI remains pending.

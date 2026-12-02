@@ -22,7 +22,7 @@ def windows_exclusions():
     for direction in ('en-uk', 'uk-en'):
         for name, reason in (
                 ('README.MD', 'Filesystem aliases this name.'),
-                ('model/CON.txt', 'Filesystem rejects this name.'),
+                ('model/CON.txt', 'Filesystem aliases this name.'),
                 (r'model/LPT\xb9', 'Filesystem rejects this name.')):
             allowed[f'test_extra_file[{name}-{direction}]'] = reason
         allowed[f'test_fifo[{direction}]'] = 'FIFO not available on this platform.'

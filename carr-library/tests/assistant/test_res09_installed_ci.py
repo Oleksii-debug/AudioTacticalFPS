@@ -62,3 +62,16 @@ def test_partial_native_exclusion_is_not_counted_as_pass():
     cases[0].remove(cases[0].find('skipped'))
     passed, exclusions = policy.verify_cases(cases, windows=True)
     assert passed == 417 and len(exclusions) == 43
+
+
+@pytest.mark.parametrize('direction', ('en-uk', 'uk-en'))
+def test_observed_windows_device_name_reasons(direction):
+    # Independently transcribed from the exact-head Windows CI report.
+    allowed = policy.windows_exclusions()
+    assert allowed[f'test_extra_file[model/CON.txt-{direction}]'] == 'Filesystem aliases this name.'
+    assert allowed[fr'test_extra_file[model/LPT\xb9-{direction}]'] == 'Filesystem rejects this name.'
+    cases = fixture()
+    con = next(c for c in cases if c.get('name') == f'test_extra_file[model/CON.txt-{direction}]')
+    con.find('skipped').set('message', 'Filesystem rejects this name.')
+    with pytest.raises(ValueError, match='Unexpected installed-evidence exclusion'):
+        policy.verify_cases(cases, windows=True)
