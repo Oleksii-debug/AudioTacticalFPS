@@ -1,0 +1,394 @@
+{
+  "schema": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 46785007406,
+  "job_id": 143132608180,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46785007406",
+  "conclusion": "failure",
+  "event": "pull_request",
+  "source_commit": "b697538e1c38eabc72948c299e70a89e5bf03917",
+  "source_tree": "e132b94f0cdd63a82148495a7b598f3dc1501501",
+  "source_identity_evidence": "Artifact tested-commit.txt matches artifact workflow_run.head_sha; source tree independently verified through the GitHub Git commit API.",
+  "artifact": {
+    "id": 15559425820,
+    "name": "res02-source-reading-b697538e1c38eabc72948c299e70a89e5bf03917-1",
+    "file": "res10-b697-reader-windows-failed.zip",
+    "bytes": 52901,
+    "sha256": "3a67e092428dbf395031b4408361c01ac56d6d4590fa689875eb632981d18dc6",
+    "github_reported_sha256_verified": true
+  },
+  "workflow_provenance_file": "res10-b697-pr-workflow-provenance.json",
+  "workflow_provenance_sha256": "5543ed3344f63bde1acd7da175e87fb5a402d644d01afc5856ad51ab163e9b03",
+  "failure_reason": "PR merge workflows include newer base tests and reader pull_request trigger, but explicitly check out the pull-request head. The b697 head does not contain those newer required suites.",
+  "qualifies_as_successful_gate": false,
+  "executed_pytest": {
+    "modules": 37,
+    "passed": 1456,
+    "failed": 0,
+    "skipped": 0,
+    "groups": {
+      "reader-contracts.txt": {
+        "executed_modules": 24,
+        "passed_cases": 696,
+        "failed_cases": 0,
+        "skipped_cases": 0,
+        "missing_required_modules": [
+          "tests/ui/test_res02_discovery_handoff.py",
+          "tests/audio/test_pcm_windows_source.py",
+          "tests/audio/test_pcm_read_cancellation.py"
+        ]
+      },
+      "paced-contracts.txt": {
+        "executed_modules": 10,
+        "passed_cases": 748,
+        "failed_cases": 0,
+        "skipped_cases": 0,
+        "missing_required_modules": []
+      },
+      "playback-contracts.txt": {
+        "executed_modules": 2,
+        "passed_cases": 11,
+        "failed_cases": 0,
+        "skipped_cases": 0,
+        "missing_required_modules": []
+      },
+      "flite-e2e.txt": {
+        "executed_modules": 1,
+        "passed_cases": 1,
+        "failed_cases": 0,
+        "skipped_cases": 0,
+        "missing_required_modules": []
+      }
+    }
+  },
+  "missing_required_modules": [
+    "tests/ui/test_res02_discovery_handoff.py",
+    "tests/audio/test_pcm_windows_source.py",
+    "tests/audio/test_pcm_read_cancellation.py"
+  ],
+  "suites": [
+    {
+      "path": "tests/reader/test_res02_publication_commit_guard.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_speech_commit_guard.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_checkpoint_source_commit.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_unicode_units.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_navigation_admission.py",
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_live_source_boundaries.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_native_newlines.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_live_reading.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_live_speech.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_live_transport.py",
+      "passed": 216,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_reader_command_dispatch.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res02_voice_status.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_reader_lifecycle.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_dictionary_admission.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res02_voice_inventory.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res02_completion_worker.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/e2e/test_epub_reading_desk.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/storage/test_live_reading_backup.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res12_chunk_admission.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_historical_reader_integration.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res12_publication_json.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_res12_uncertain_receipt.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_chunk_cache_budget.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/audio/test_engines.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_pacing.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_res02_pacing_matrix.py",
+      "passed": 204,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_paced_reading.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_paced_reader_hooks.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_res02_paced_authority.py",
+      "passed": 295,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_speech_normalization.py",
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_reader_appearance.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_speech_preparation_hooks.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_appearance.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_speech_preparation.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ui/test_reader_playback_controls.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/reader/test_live_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/e2e/test_reader_local_speech_resume.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "internal_artifact_hashes_verified": 20,
+  "outcomes": {
+    "commit": "b697538e1c38eabc72948c299e70a89e5bf03917",
+    "dependencies": "success",
+    "pinned_ffmpeg": "success",
+    "source_reader_contracts": "failure",
+    "source_paced_contracts": "success",
+    "source_playback_contracts": "success",
+    "optional_real_flite_e2e": "success",
+    "native_reader_and_sapi": "success",
+    "native_appearance": "success",
+    "native_preparation": "success",
+    "application_installation": "NOT_RUN",
+    "release_build": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "neural_inference": "NOT_RUN"
+  },
+  "native_checks": {
+    "native-live-reading.txt": {
+      "status": "PASS",
+      "checks": 31,
+      "actual_sapi_pcm": {
+        "frames": 59988,
+        "sample_rate": 24000,
+        "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+        "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+        "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+        "controlled_frames": 39992
+      },
+      "native_controls": "EXECUTED",
+      "physical_playback": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "word_alignment": "NOT_CLAIMED",
+      "language_quality": "NOT_CLAIMED"
+    },
+    "native-reader-appearance.txt": {
+      "checks": 64,
+      "high_contrast": false,
+      "nvda": "NOT_RUN",
+      "os_picker_interaction": "NOT_RUN",
+      "package_mode": "source",
+      "speech_or_audio": "NOT_RUN",
+      "status": "PASS"
+    },
+    "native-speech-preparation.txt": {
+      "status": "PASS",
+      "checks": 48,
+      "native_profile": "uk-UA",
+      "package_mode": "source",
+      "speech_or_voice": "NOT_RUN",
+      "physical_keys": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    }
+  },
+  "not_run_boundaries": [
+    "application_installation",
+    "release_build",
+    "physical_playback",
+    "physical_keyboard",
+    "nvda",
+    "neural_inference"
+  ]
+}

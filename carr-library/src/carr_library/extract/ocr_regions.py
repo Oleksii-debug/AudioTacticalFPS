@@ -6,6 +6,7 @@ whole-page second pass may replace the displayed OCR candidate; all baseline
 bytes and the unverified review state remain explicit.
 """
 from hashlib import sha256
+import csv
 import json
 import subprocess
 import time
@@ -151,8 +152,11 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
                     languages=model, psm=6, maximum=MAX_SECOND_PASS_BYTES, budget=extra_remaining)
                 # Validate all boxes before presenting any regional coordinates.
                 candidate_blocks = _matching_ocr_blocks(candidate_tsv, crop.size, candidate_raw)
-                observation.update(status='ocr_candidate', raw_text=candidate_raw,
-                                   raw_tsv=candidate_tsv, blocks=candidate_blocks)
+                observation.update(status='ocr_candidate' if candidate_blocks else 'empty_region_candidate',
+                                   raw_text=candidate_raw, raw_tsv=candidate_tsv, blocks=candidate_blocks)
+                if not candidate_blocks:
+                    # No recognized words cannot establish a complete regional inventory.
+                    deferred = True
             if not append_observation(observation):
                 return result, None
         result['regional_pixels'] = total_pixels
@@ -166,8 +170,11 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
                 and config.languages != chosen):
             candidate_raw, candidate_tsv = recognize(image, 'language-page',
                 languages=chosen, psm=3, maximum=MAX_SECOND_PASS_BYTES, budget=extra_remaining)
-            _matching_ocr_blocks(candidate_tsv, image.size, candidate_raw)
+            candidate_blocks = _matching_ocr_blocks(candidate_tsv, image.size, candidate_raw)
             extra_remaining()
+            if not candidate_blocks:
+                result['status'] = 'empty_page_candidate'
+                return result, None
             if _bytes({**result, 'first_pass_raw_text': raw, 'first_pass_raw_tsv': tsv,
                        'candidate_raw_text': candidate_raw, 'candidate_raw_tsv': candidate_tsv}) > MAX_EVIDENCE_BYTES:
                 result['status'] = 'whole_page_evidence_budget'
@@ -181,6 +188,6 @@ def language_candidates(image, raw, tsv, config, remaining, recognize):
         raise
     except DetectorUnavailable as exc:
         result.update(status='detector_unavailable', detail=str(exc)[:500])
-    except (ImportError, OSError, RuntimeError, ValueError, UnicodeError, subprocess.SubprocessError) as exc:
+    except (ImportError, OSError, RuntimeError, ValueError, UnicodeError, csv.Error, subprocess.SubprocessError) as exc:
         result.update(status='language_review_failed_or_timed_out', detail=str(exc)[:500])
     return result, None

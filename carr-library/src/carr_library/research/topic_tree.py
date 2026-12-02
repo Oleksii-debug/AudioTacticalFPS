@@ -97,7 +97,19 @@ class TopicTree:
 
     def list_topics(self, *, include_archived=False):
         self._ready()
-        fields = 'SELECT id,parent,name,position,archived FROM research_topic WHERE workspace=? '
+        # Keep malformed or oversized stored text out of the Python projection.
+        # An integer sentinel is deliberately rejected by the existing validators;
+        # NULL remains reserved for a genuine root parent.
+        fields = """SELECT
+            CASE WHEN typeof(id)='text' AND length(CAST(id AS BLOB))<=1024 THEN id ELSE 0 END,
+            CASE WHEN parent IS NULL THEN NULL
+                 WHEN typeof(parent)='text' AND length(CAST(parent AS BLOB))<=1024 THEN parent ELSE 0 END,
+            CASE WHEN typeof(name)='text' AND length(CAST(name AS BLOB))<=2048 THEN name ELSE 0 END,
+            CASE WHEN typeof(position)='integer' AND position BETWEEN 0 AND 2147483647
+                 THEN position ELSE NULL END,
+            CASE WHEN typeof(archived)='integer' AND archived IN (0,1)
+                 THEN archived ELSE NULL END
+            FROM research_topic WHERE workspace=? """
         order = 'ORDER BY parent IS NOT NULL,parent,position,id'
         if type(include_archived) is not bool:
             raise ValueError('explicit archive flag required')
@@ -106,4 +118,11 @@ class TopicTree:
         else:
             rows = self.db.execute(_VISIBLE + fields + 'AND id IN (SELECT id FROM visible) ' + order,
                                    (self.workspace, self.workspace, self.workspace))
-        return tuple(Topic(r[0], r[1], r[2], r[3], bool(r[4])) for r in rows)
+        def admitted(row):
+            topic, parent, name, position, archived = row
+            if type(archived) is not int or archived not in (0, 1):
+                raise ValueError('invalid topic archive state')
+            return Topic(_id(topic), None if parent is None else _id(parent),
+                         _name(name), _position(position), bool(archived))
+
+        return tuple(admitted(row) for row in rows)

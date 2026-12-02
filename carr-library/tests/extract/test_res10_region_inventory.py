@@ -106,7 +106,10 @@ def test_truncated_inventory_retains_baseline_and_complete_admitted_crops(region
         assert observation['first_pass_text'] == f'{script}-{i}-0 {script}-{i}-5'
         assert observation['bbox'] == [10, i * 4, 12, 3]
         assert observation['word_inventory_truncated'] is False
-        assert observation['status'] == 'ocr_candidate'
+        # This fixture deliberately recognizes no second-pass words.  It
+        # remains independent evidence and cannot authorize a page replacement.
+        assert observation['status'] == 'empty_region_candidate'
+        assert observation['raw_text'] == '' and observation['blocks'] == []
     assert all(name.startswith('language-region-') for name, _ in calls)
 
 

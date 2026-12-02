@@ -23,6 +23,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+FIXTURE_WHEEL = 'wheelhouse/universal_research_library-1.0-py3-none-any.whl'
 
 INSTALL_HARNESS = r'''
 import collections, hashlib, importlib.machinery, importlib.util, json
@@ -132,15 +133,23 @@ def launcher_flags(name):
     return commands
 
 
+def write_install_lock(root):
+    # Match the canonical exact-pin fixture in test_res14_offline_install_plan.
+    wheel_hash = hashlib.sha256((root / FIXTURE_WHEEL).read_bytes()).hexdigest()
+    (root / 'install.lock').write_bytes(
+        f'universal-research-library==1.0 --hash=sha256:{wheel_hash}\n'.encode('ascii'))
+
+
 def fixture(root):
     root.mkdir()
     for name in ('install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd',
                  'CheckInstallation.cmd'):
         (root / name).write_bytes((ROOT / 'packaging' / name).read_bytes())
-    for name in ('install.lock', 'README.txt', 'wheelhouse/fixture.whl', 'runtime/python.exe'):
+    for name in ('install.lock', 'README.txt', FIXTURE_WHEEL, 'runtime/python.exe'):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b'synthetic bundle file')
+    write_install_lock(root)
     source = root / 'runtime' / 'Lib' / 'venv' / '__init__.py'
     source.parent.mkdir(parents=True)
     source.write_bytes(Path(importlib.util.find_spec('venv').origin).read_bytes())
@@ -175,7 +184,7 @@ class InstallBytecodeTests(unittest.TestCase):
             records = [json.loads(line) for line in
                        (root / 'child-processes.jsonl').read_text().splitlines()]
             self.assertEqual([row['stage'] for row in records],
-                             ['bootstrap_runtime_probe', 'pip_runtime_probe',
+                             ['bootstrap_runtime_probe', 'pip_runtime_probe', 'pip_runtime_probe',
                               'native_runtime_probe', 'application_runtime_probe'])
             self.assertTrue(all(row['dont_write'] for row in records), records)
             self.assertFalse(list((root / 'runtime').rglob('*.pyc')))
@@ -201,7 +210,8 @@ class InstallBytecodeTests(unittest.TestCase):
             records = [json.loads(line) for line in
                        (root / 'child-processes.jsonl').read_text().splitlines()]
             self.assertEqual([row['stage'] for row in records],
-                             ['bootstrap_runtime_probe', 'pip_runtime_probe', 'native_runtime_probe'])
+                             ['bootstrap_runtime_probe', 'pip_runtime_probe', 'pip_runtime_probe',
+                              'native_runtime_probe'])
             installer_module().verify(root)
 
     def test_application_and_diagnostic_launchers_do_not_modify_runtime(self):
@@ -269,18 +279,19 @@ def test_install_completion_lifecycle(tmp_path, fail_stage):
     sentinel = data / 'private.sqlite'
     sentinel.write_bytes(b'private synthetic research')
     for name in ['install.lock', 'install_windows.py', 'Install.cmd', 'ResearchLibrary.cmd',
-                 'CheckInstallation.cmd', 'README.txt', 'wheelhouse/fixture.whl']:
+                 'CheckInstallation.cmd', 'README.txt', FIXTURE_WHEEL]:
         file = root / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(source.read_bytes() if name == 'install_windows.py' else b'fixture')
+    write_install_lock(root)
     files = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
              for p in root.rglob('*') if p.is_file()}
     (root / 'bundle-manifest.json').write_text(json.dumps({'schema': 1, 'files': files}))
     spec = importlib.util.spec_from_file_location('installer', root / 'install_windows.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.os = types.SimpleNamespace(name='nt', environ={**os.environ, 'LOCALAPPDATA': str(data.parent)},
-                                      path=os.path, walk=os.walk)
+    module.os = types.SimpleNamespace(**{**vars(os), 'name': 'nt',
+        'environ': {**os.environ, 'LOCALAPPDATA': str(data.parent)}})
     module.sys = types.SimpleNamespace(version_info=(3, 11, 18))
     module.platform = types.SimpleNamespace(architecture=lambda: ('64bit', ''))
     dest = root / '.venv'
@@ -312,7 +323,7 @@ def test_install_completion_lifecycle(tmp_path, fail_stage):
     else:
         assert module.main() == 0
         assert marker.is_file()
-        assert calls == ['ensurepip', 'pip', 'carr_library.native_checks', 'carr_library']
+        assert calls == ['ensurepip', 'pip', 'pip', 'carr_library.native_checks', 'carr_library']
     assert (dest / 'Scripts/python.exe').exists()
     with pytest.raises(RuntimeError, match='already has an environment'):
         module.main()

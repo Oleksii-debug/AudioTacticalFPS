@@ -1,0 +1,160 @@
+{
+  "schema": "resonance-audio-preflight-failure/1",
+  "commit": "63be51848fd9501c71c72862656faf1f4f95b7e5",
+  "run_id": 46815752271,
+  "job_id": 143236817380,
+  "status": "FAILURE",
+  "failed_step": 4,
+  "observed_failure": "Require the exact reviewed publication fix and unchanged build inputs: <stdin> line24 AssertionError.",
+  "cause": "Guard counted only423 src Python files while asserting438 runtime Python files; pyproject also includes15 bootstrap files. Root is correcting workflow guard only.",
+  "product_tests": "NOT_RUN",
+  "skipped_product_steps": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "artifact": "NOT_CREATED: upload-artifact reports no audio-ci-results files",
+  "steps": {
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Require the exact reviewed publication fix and unchanged build inputs",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 4
+      },
+      {
+        "name": "Install pinned desktop and separately verified test audio runtime",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 5
+      },
+      {
+        "name": "Require installed original collision and publication regressions without skips",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 6
+      },
+      {
+        "name": "Require native MP3 decoded boundaries before the full audio selection",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 7
+      },
+      {
+        "name": "Verify real offline SAPI output, native controls and OS credential vault",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 8
+      },
+      {
+        "name": "Check native player controls or record the unavailable audio device",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 9
+      },
+      {
+        "name": "Exercise the installed native effect parameter dialogs",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 10
+      },
+      {
+        "name": "Exercise installed native capture, clip and audiobook controls",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 11
+      },
+      {
+        "name": "Require recording state and native-control contracts without skips",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 12
+      },
+      {
+        "name": "Require exact installed backup receipt integrity without skips",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 13
+      },
+      {
+        "name": "Exercise installed book, structured translation and schedule windows",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 14
+      },
+      {
+        "name": "Require actual numeric-loopback translation transport",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 15
+      },
+      {
+        "name": "Run provider safety, source integrity and audio recovery regressions",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 16
+      },
+      {
+        "name": "Verify the installed library still works",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 17
+      },
+      {
+        "name": "Preserve audio evidence without recordings or runtime payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 35
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 36
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 37
+      }
+    ]
+  },
+  "raw_log": "/workspace/scratch/cf45c4b417be/review-inputs/res02-63be-audio-source-guard.log",
+  "log_normalization": "CRLF normalized to LF; full decoded tool response retained",
+  "next": "Fresh workflow-only corrected head/run required. No native result from this failed preflight is transferred."
+}

@@ -174,6 +174,7 @@ jobs:
             'tests/operations/test_facade.py',
             'tests/operations/test_policy.py',
             'tests/ui/test_operations_dialog.py',
+            'tests/ui/test_operations_dialog_native.py',
             'tests/e2e/test_operations_cli.py',
             'tests/storage/test_publication_migration.py',
             'tests/ingest/test_canonical_publication_binding.py',
@@ -234,6 +235,23 @@ jobs:
           )
           & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/v3-shared-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the sealed local FFmpeg runtime before audio regressions
+        timeout-minutes: 8
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & $env:CARR_PYTHON -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & $env:CARR_PYTHON packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-results/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Require the actual local HTTP planning fixture within numeric loopback
         timeout-minutes: 3
@@ -305,7 +323,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==55 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the verified OCR engine before its required source regression
@@ -338,23 +356,6 @@ jobs:
             $env:CARR_OCR_DIR = $previousOcr
             $env:TESSDATA_PREFIX = $previousTessdata
           }
-
-      - name: Prepare the sealed local FFmpeg runtime before audio regressions
-        timeout-minutes: 8
-        run: |
-          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
-          New-Item -ItemType Directory -Force $audioRoot | Out-Null
-          $pin = & $env:CARR_PYTHON -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
-          Invoke-WebRequest -Uri $pin.url -OutFile $archive
-          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
-          $audioBin = Join-Path $audioRoot 'audio-runtime'
-          & $env:CARR_PYTHON packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-results/audio-runtime.json'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Require actual capture, clip rendering and synchronized publication recovery
         timeout-minutes: 10
@@ -498,6 +499,14 @@ jobs:
           & $env:CARR_PYTHON -I tests/ui/probe_catalog_insights_native.py 2>&1 | Tee-Object 'ci-results/native-catalog-insights.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require assistant modules with exact native and local-network scopes
+        timeout-minutes: 20
+        run: |
+          & $env:CARR_PYTHON scripts/ci_check.py tests/packaging/test_ci_assistant_check.py 2>&1 | Tee-Object 'ci-results/assistant-policy-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON scripts/ci_assistant_check.py --output ci-results/assistant-required 2>&1 | Tee-Object 'ci-results/assistant-required.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run required integrated source workflows
         timeout-minutes: 30
         run: |
@@ -508,7 +517,6 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
-            'tests/assistant',
             'tests/audio/test_audio_runtime.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
@@ -847,7 +855,7 @@ jobs:
           & $env:CARR_PYTHON packaging/add_native_runtime.py --bundle $baseBundle --native-runtime $nativeRuntime --output $bundle | Tee-Object 'ci-results/full-bundle-native-runtime.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $manifest = Join-Path $bundle 'bundle-manifest.json'
-          # The selected spelling wheel extends the unchanged 54-pin source SBOM.
+          # The selected spelling wheel extends the 55-pin source SBOM.
           $baseSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath 'packaging/windows-semantic-sbom.cdx.json').Hash.ToLowerInvariant()
           $deriveSbom = @'
           import hashlib, importlib.util, json, pathlib, sys
@@ -859,7 +867,7 @@ jobs:
           pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
           actual = {(builder.canonicalize_name(row['name']), row['version']) for row in base['components']}
           assert base['bomFormat'] == 'CycloneDX' and base['specVersion'] == '1.5'
-          assert len(pins) == len(base['components']) == len(actual) == 54
+          assert len(pins) == len(base['components']) == len(actual) == 55
           assert actual == {(name, version) for name, (version, _hashes) in pins.items()}
           spelling = builder.spellcheck_snapshot(pathlib.Path(sys.argv[1]))
           expected = builder.spellcheck_sbom_bytes(base, spelling)
@@ -873,7 +881,7 @@ jobs:
           $actualSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath $sealedSbom).Hash.ToLowerInvariant()
           $sbomManifest = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
           if ($actualSbom -ne $expectedSbom -or $sbomManifest.files.'runtime-sbom.cdx.json' -ne $expectedSbom) { throw 'SBOM seal mismatch' }
-          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=54; optional_component='spylls==0.1.7+carr.1'; sealed_components=55 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'
+          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=55; optional_component='spylls==0.1.7+carr.1'; sealed_components=56 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'
           $manifestBefore = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
           $bundledPython = Join-Path $bundle 'runtime/python.exe'
           $installedPython = Join-Path $bundle '.venv/Scripts/python.exe'
@@ -1650,6 +1658,10 @@ jobs:
             tests/ui/test_incremental_backup_dialog.py \
             tests/sync/test_vault.py \
             tests/sync/test_service_commit_boundaries.py \
+            tests/sync/test_crypto.py \
+            tests/sync/test_res12_crypto_ownership.py \
+            tests/sync/test_res12_portable_archive.py \
+            tests/sync/test_res12_vault_native_recovery.py \
             tests/spelling/test_component.py \
             tests/spelling/test_spellcheck.py \
             tests/spelling/test_session.py \
@@ -1771,6 +1783,12 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+      - name: Require the complete assistant platform-mixed modules on Linux
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/packaging/test_ci_assistant_check.py 2>&1 | tee portable-shared-results/assistant-policy-contracts.txt
+          python scripts/ci_assistant_check.py --mixed-only --output portable-shared-results/assistant-platform 2>&1 | tee portable-shared-results/assistant-platform.txt
       - name: Preserve portable source evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

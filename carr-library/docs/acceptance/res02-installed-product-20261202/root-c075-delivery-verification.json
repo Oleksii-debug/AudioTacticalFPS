@@ -1,0 +1,73 @@
+{
+  "schema": "res02-independent-single-delivery-verification/1",
+  "status": "PASS",
+  "reviewer": "root",
+  "source_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "source_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+  "single_archive_path": "/home/agent/resonance-final-c0759e30-20261202/single/Universal-Research-Library-Windows-c0759e30f018.zip",
+  "single_archive": {
+    "bytes": 451450808,
+    "sha256": "786ecfa8450c44cf8fb4446232d16bfb9d0625bf0e7fb7ad64a1e62d431e2d34",
+    "entries": 4322,
+    "payload_bytes": 529369949
+  },
+  "canonical_archives": {
+    "application": {
+      "bytes": 139855896,
+      "sha256": "395da9afa005a48c24345ed6264e14dca9c20db82de4a809134ad49ab5100a77",
+      "entries": 4321,
+      "payload_bytes": 217654109
+    },
+    "sources": {
+      "bytes": 311594934,
+      "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243",
+      "entries": 1,
+      "payload_bytes": 311715840
+    }
+  },
+  "manifest_sha256": "289bfe6750138bce38bae5080a19da4772ed6215216af1d759a762ea986b5189",
+  "manifest_payload_files": 4321,
+  "canonical_receipt_sha256": "fb96810785352c5326d1cbf0704699e741e442ffb79026cd495d8e71bd4d5020",
+  "single_receipt_sha256": "cf10ba628339f22c6ea6d0ed7153a03ee7ed117346894891475fa1e3d5458fd9",
+  "windows_artifact_id": 15567454944,
+  "windows_artifact_sha256": "076efa533f398d5bc89d812175c10ff599b338156496dbce1635f677c456df0c",
+  "windows_run_id": 46805378005,
+  "windows_job_id": 143201964776,
+  "windows_qualification": {
+    "schema": 1,
+    "status": "PASS",
+    "platform": "win32",
+    "source_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+    "manifest_sha256": "289bfe6750138bce38bae5080a19da4772ed6215216af1d759a762ea986b5189",
+    "scope": "private OCR and document library",
+    "full_dependency_count": 55,
+    "offline_install": "PASS",
+    "production_native_checks": "PASS",
+    "shipped_launchers": "PASS",
+    "installed_desktop": "PASS",
+    "installed_contracts": "PASS",
+    "native_ocr_controls": "PASS",
+    "installed_payload_integrity": "PASS",
+    "nvda": "NOT_RUN",
+    "signed_release": "NOT_RUN"
+  },
+  "checked": [
+    "Actual Windows artifact hash and size",
+    "Exact source commit and tree",
+    "All seven actual native qualification gates",
+    "Actual Windows manifest unchanged",
+    "Actual first-party Windows wheel hash",
+    "Every ZIP member streamed with bounded memory and CRC validation",
+    "Every manifest SHA256 and measured uncompressed size; manifest format declares hashes only",
+    "Exact disjoint canonical union",
+    "No extra, missing, duplicate, aliased, traversing or symlink entries",
+    "Retained archive descriptors and file identity before/after"
+  ],
+  "boundaries": {
+    "repack_native_execution": "NOT_RUN",
+    "native_execution_reference": "Original exact Windows qualification above",
+    "manual_nvda": "NOT_RUN",
+    "signed_release": "NOT_RUN",
+    "private_profile_only": true
+  }
+}

@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
-Дата звірення: 2026-12-01 UTC. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
+Дата звірення: 2026-12-01 UTC / 2026-12-02 local. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний кандидат source+test SHA: `ec154b3d3920dd61e3a6acd4d98b15e28c4ce704`, product tree `8aba5063082e7494aa741bf0225400ddac3b46ca` (повторний CI NOT_RUN; frozen predecessor CI окремо). Історичний receipt fix `ae4314ab07a2d189c44696264d79c99680bb5848` — 15 PASS. Попередній фактично перевірений source `2b620c25925670caa906abcef3497f0ae66ce757`, product tree `29da9d74f76b23fc8392b1b0fdeb026d6ddb2ce0`. Історичний source: `5580be9dbb109e3850e1b26705938471392c3f88` (cue preflight, native lock validation and prior integrated boundaries). Initial tested source: `c30df914a03d97a3c354f9f86eaf3565e65f3349`. Попередній PE/OCR/backup source: `12fe5f3c0a975e392fc3151da53824d01bc51b2e`. Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Попередній product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (історичне кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
+Поточний source+diagnostic SHA: `5000f6cad9390d4607f4ee2ee8bdb29f27b9ab6e` (topic projection 132 локальні PASS; повний CI NOT_RUN). Попередній кандидат source+test SHA: `ec154b3d3920dd61e3a6acd4d98b15e28c4ce704`, product tree `8aba5063082e7494aa741bf0225400ddac3b46ca` (повторний CI NOT_RUN; frozen predecessor CI окремо). Історичний receipt fix `ae4314ab07a2d189c44696264d79c99680bb5848` — 15 PASS. Попередній фактично перевірений source `2b620c25925670caa906abcef3497f0ae66ce757`, product tree `29da9d74f76b23fc8392b1b0fdeb026d6ddb2ce0`. Історичний source: `5580be9dbb109e3850e1b26705938471392c3f88` (cue preflight, native lock validation and prior integrated boundaries). Initial tested source: `c30df914a03d97a3c354f9f86eaf3565e65f3349`. Попередній PE/OCR/backup source: `12fe5f3c0a975e392fc3151da53824d01bc51b2e`. Попередній складений source SHA після чотирьох виправлень тестів: `47ea78549415e1d4cd4af35da38138aabfad33e4`; початковий складений source SHA: `0af2e85c9b4a8c79c9f543240169e29ec251e8c2` (окрема гілка RES-15, два батьківські коміти: свіжий робочий HEAD та #778). Попередній product source tree перевірено через повний Git tree `72d692a3ab7e7d6076b95c86100449ecea9bbc15` (історичне кореневе дерево). #251 `ecdeadb24d25ef7d42c1f2215d4950a466dd2afb` залишається окремим кандидатом. Історичні докази залишаються прив'язаними до власних SHA. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
 [приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
@@ -11,6 +11,60 @@ PR чи історичний лог не переносить PASS на інши
 
 
 
+
+
+## Цикл 2026-12-01 UTC / 2026-12-02 local — SQLite projection, точна MP3 геометрія, CI
+
+Робочий HEAD `cd79a68cb738df8bef50d9c039be424cb25c9f7f` підтверджено двічі. Попередній інтеграційний кандидат #864 `36f70229af5492a998b5ba102cf2c6eb605357dc` є нащадком робочого HEAD (301 ahead, 0 behind до цього циклу; compare обмежений 300 файлами, не повний tree audit). Окрема гілка `resonance/res15-topic-projection-36f7022`. Перевірено статуси #99, #152, #173, #199–202, #251, #847, #848, #845, #856, #861, #866, #867. Кореневий AGENTS і WORK_STATUS отримано; сім обов'язкових документів отримані, частина довгих відповідей обрізана, тому повне повторне читання не заявляємо. #99 merged; історичний dev2 #152 не накладати. #848 CI-only, не merge. #861 точний preimage engine_settings.py; #866 має іншу preimage media_worker.py, потребує контекстного узгодження. Обидва не накладено, як і #867.
+
+### Фактичні підсумки цільового CI
+
+[46760483272](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46760483272), job 143047435283, frozen source `e9816ea0923ef005defc3227931eb3e72bbd2df6`, diagnostic `4dfd57955739ba9f3e73a48f8332be635c126dd3`. Прямий журнал: 14 наборів, 13 успішних, 1 неуспішний, exit 1. 1077 PASS, 5 FAIL, 0 SKIP; підсумки по тестових файлах:
+
+| Файл | PASS | FAIL |
+|---|---:|---:|
+| tests/extract/test_runtime_identity.py | 14 | 0 |
+| tests/ui/test_desktop_query_jobs.py | 15 | 0 |
+| tests/extract/test_res10_region_inventory.py | 877 | 0 |
+| tests/audio/test_res12_written_snapshot.py | 40 | 0 |
+| tests/storage/test_res12_pending_written_bytes.py | 22 | 0 |
+| tests/audio/test_res03_export_receipt_identity.py | 15 | 0 |
+| tests/storage/test_res12_sidecar_publication_digest.py | 10 | 0 |
+| tests/storage/test_res12_catalog_publication_digest.py | 15 | 5 |
+| tests/e2e/test_academic_workflow.py | 6 | 0 |
+| tests/e2e/test_academic_workflows.py | 4 | 0 |
+| tests/storage/test_backup_pending_integration.py | 16 | 0 |
+| tests/e2e/test_audio_cli.py | 6 | 0 |
+| tests/e2e/test_research_workflows.py | 5 | 0 |
+| tests/audio/test_production.py | 32 | 0 |
+
+DONE для вузьких OCR fingerprint, saved query, region inventory та MP3 receipt контрактів на frozen source; обидва синтетичні E2E маршрути (15 + 38 = 53 PASS). Не переносити на новий SHA. Артефакт 15546699072, SHA256 із CI `219aaea5393c1f75855f2ad8caefe025dcf93a8af477c326284635f0e5545d8e`.
+
+П'ять FAIL restore fault-injection: database-flip, database-truncate (SQLite DatabaseError у pending_backup.py:252–253), original-flip/truncate/append (pending_backup.py:1324 ValueError про конфлікт оригіналу, але тест очікує staged payload). Усі п'ять — відмови, а не підтверджений допуск пошкодженого файлу. Старий тест ін'єктує збій одразу після _verify_contents, до pending typed validation. Пізніший #847 4af6d54 змінив тест на _sync_file(INCOMPLETE), після typed validation і перед публікацією. Новий test blob у #864 `62362ff1ca2ac2d2661ee6b0ad45644601cea39c`, production library_backup.py `1556fbee69550a7d6b6eaf5a2cefe17f05827f30`, тотожний #847 branch. Не послаблювати захист і не підміняти стару помилку PASS; рання відмова й нормалізація типу помилки окремі контракти.
+
+[RES12 46760576541](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46760576541), source `4af6d54f34f4646a248517baec132c3050277ec1`: actual Windows targeted job 143047756479 — 245 PASS/0 FAIL, 279.04s; Linux targeted 143047757026 — 245 PASS/0 FAIL, 63.01s; Linux storage 143047757050 — 1486 PASS/0 FAIL, 70.01s. Windows storage 143047757000 CANCELLED, log 404. Ці 1976 виконань перекриваються, не є 1976 унікальними сценаріями. Команда targeted: `python -m pytest -ra -q tests/storage/test_res12_pending_written_bytes.py tests/storage/test_res12_catalog_publication_digest.py tests/storage/test_res12_sidecar_publication_digest.py tests/storage/test_pending_backup.py tests/storage/test_backup_pending_integration.py tests/storage/test_res12_real_complete_graph.py tests/storage/test_backup_reading_state.py tests/storage/test_backup_unified_audio.py tests/storage/test_transcription_backup.py`. Це донорське точне приймання, не повний Windows/NVDA і не PASS нового кандидата.
+
+### DONE: #856 read-side TopicTree, контекстна інтеграція (напрями 11/13)
+
+Не замінювати цілий donor topic_tree.py: він не містить Unicode surrogate guard уже інтегрованого #300. Збережено точний prefix приймального файлу `fe0f18bb481f3eadcc9981fedf6545429d2c176c`, перенесено лише `TopicTree.list_topics` з #856 `a8ba1db29b50d8f0500c27141a7525b9afe72e6b`. Виправлений blob `102aee14899423a65ef932cb76a1372b48190b9d` підтверджений GitHub і git hash-object. SQL projection обмежує передачу великих некоректних TEXT/BLOB; не обіцяє повну межу пам'яті SQLite. Збережено транзакцію, workspace isolation, root NULL, архівне дерево, _id/_name Unicode guards. Donor test blob `023ea1c5f34fd2444dddd9ba55faf712474e8498`, додаткові 90 незалежних сценаріїв `bca73cc8958119ac449fb6b48a9423a793b42019`. Ідентичний test SQL `3799fc4425bb5867e89e22e7ec192fe48032f083` і старі тести `0244c46e53b4010236de95ada18edd2e4e27c54c`. Реальний SQLite 3.46.1/Python 3.13.5 на локальних синтетичних БД UTF-8/UTF-16LE/UTF-16BE, українські, CJK, emoji, максимальні ID/name, oversized rows, invalid numeric/archive, сурогати, ізоляція. 90 нових: before 57 FAIL/33 PASS; after 90 PASS. Всі 132 (90 new + 34 donor + 8 old): before 91 FAIL/41 PASS, exit 1; after 132 PASS/0 FAIL, exit 0. Не сумувати повтори. Локальний повний модуль і точна SQL fixture, не весь застосунок. Джерельний коміт `329fa1676b5a34f9e43f987e0bb80d2c05cd81f7`. Команда з product root: `PYTHONPATH=src python -m pytest -q tests/reader/test_topic_tree.py tests/reader/test_res11_topic_tree_read_admission.py tests/reader/test_res15_topic_projection.py`. Локальна команда: `cd /mnt/data/res15-topic-convergence && PYTHONPATH=src python -m pytest -q -p no:cacheprovider --tb=no tests`. combined-after.log SHA256 `998d22a4296e223d578b9001b04bf15a034c5eaed86d253751a3987d2cd1e109`. Full desktop, production catalog migration, native NVDA NOT_RUN.
+
+### MP3: окремий нативний доказ та експериментальна альтернатива (напрями 3/4/8)
+
+Наявні локальні FFmpeg/FFprobe 7.1.5, LAME CLI 3.100 SHA256 `09b4b5c27915c767d9ad6591671e0d54705970ea694cfc4de0cb4df4c2133829`. Не додано runtime dependency, не змінено пін FFmpeg, не інсталював пакет. 216 комбінацій = 6 sample rates 8/16/22.05/24/44.1/48 kHz, mono/stereo, 18 коротких довжин 2304+offset; однаковий бітрейт для порівняння 64/128 kbps. Незмінний синтетичний PCM. Декодер FFmpeg і вимір WAV кадрів в усіх трьох режимах. 648 виходів:
+
+| Режим | Точний PCM extent | Невідповідність |
+|---|---:|---:|
+| FFmpeg/libmp3lame | 124 | 92 |
+| LAME CLI -T (без remux) | 216 | 0 |
+| LAME CLI + FFmpeg -c:a copy, chapter | 124 | 92 |
+
+FFmpeg remux відтворює ту саму групу +1…46 кадрів, хоча LAME output без remux точний. 648/648 вихідних WAV незмінні; заявлена кількість глав і sample format збережені. Це ізолює проблему до тракту формування MP3 gapless metadata/muxing, не доводить конкретну upstream функцію. Підтверджує окрему перспективу: зберігати оригінальний LAME Info/Xing і весь MPEG payload при додаванні глав.
+
+Друга незалежна конфігурація: взято лише синтетичний ID3v2.3 prefix з FFmpeg remux, додано до незмінного LAME MPEG payload, без редагування delay/padding або підрізання/доповнення PCM. 216/216 exact decoded frames, 432/432 глави з точними українською/англійською назвами, максимум відхилення межі 0.5 ms (формат ID3 — мілісекунди), 216/216 byte-identical MPEG payload, 216/216 unchanged WAV. 864 незалежні виходи у чотирьох режимах: 680 exact / 184 mismatch. Не плутати з тестами програмного адаптера або перцептивною якістю MP3 (lossy).
+
+Скрипти `scripts/res15_mp3_probe/qualify_lame.py` blob `78200dd0a1ff08fb6fe07ebd5ac0dbae549be6c2` і `scripts/res15_mp3_probe/preserve_mpeg_chapters.py` blob `bd8480f123cd437b6e87db5a705a9948b19172ba` exact readback. Команди: `python scripts/res15_mp3_probe/qualify_lame.py --output results.json --workers 4` (exit 1 як очікуваний діагностичний FAIL) і `python scripts/res15_mp3_probe/preserve_mpeg_chapters.py --output chapter-results.json --workers 4` (exit 0). Локальні докази `/mnt/data/res15-lame-diagnostic/`, results.json SHA256 `4c2dee26e014ebe3619c4061ededc5a2806ab143e10e107f2d9b82b51f2cda4b`, chapter-results.json SHA256 `75386af64da38e83f30e07ec0e3ba848f81ff987f7f702c1aad78a073ac263e9`. Це diagnostic-only, не переносити експериментальний parser у продукт без bounded streaming, validated ID3/metadata/seek, rights, pinned Windows LAME, independent decoder, multi-hour tests, CBR/VBR, other bitrates and full receipt publication. Windows FFmpeg 9.1 +529 frames FAIL не закрито.
+
+Source+diagnostic head `5000f6cad9390d4607f4ee2ee8bdb29f27b9ab6e`: compare до #864 7 ahead/0 behind, рівно п'ять файлів, один production modified, чотири additions. Новий повний CI та обидва E2E на цьому head NOT_RUN; синтетичні E2E вище належать frozen e9816ea. Усі 18 напрямів, 8 окремих мовних можливостей, real voice inference/listening, NVDA, signature and rollback: фінальні gates OPEN. Не merge main/carr-library, не компілювати та не інсталювати фінальний застосунок.
 
 ## Цикл 2026-12-01 — OCR, збережений пошук, backup convergence та ізоляція MP3
 

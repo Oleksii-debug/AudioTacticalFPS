@@ -5,6 +5,8 @@ introduce a second job store or weaken the existing local path checks.
 """
 import os
 from pathlib import Path
+import stat
+import sys
 import tempfile
 import time
 
@@ -32,6 +34,19 @@ def regular(path, *, directory=False):
     if directory:
         return jobs.checked_directory(path).lstat()
     info = jobs.regular_file(path)
+    if sys.platform == 'win32' and (info.st_dev, info.st_ino, info.st_nlink) == (0, 0, 0):
+        # CPython can fall back to directory-entry attributes when its Windows
+        # metadata open conflicts with another handle. Those zero identities
+        # are unverified, not proof of an alias or an absent file. Reuse the
+        # shared, non-following attribute handle before applying the same checks.
+        descriptor = jobs._windows_descriptor(path, 0x80)  # FILE_READ_ATTRIBUTES
+        try:
+            info = os.fstat(descriptor)
+            if (not stat.S_ISREG(info.st_mode)
+                    or getattr(info, 'st_file_attributes', 0) & 0x400):
+                raise ValueError('Expected a regular local resource file without reparse points.')
+        finally:
+            os.close(descriptor)
     if info.st_nlink != 1:
         raise ValueError('Resource records must not have hard-link aliases.')
     return info

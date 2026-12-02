@@ -167,16 +167,29 @@ def test_natural_completion_releases_buffers_and_reports_exact_position(tmp_path
 
 def test_mutated_source_stops_and_cleans_up_without_rewriting_it(tmp_path):
     path = source(tmp_path / "changed.wav")
+    original = path.read_bytes()
     player, devices = player_fixture()
     try:
         player.play(path)
         wait(player, lambda status: status.state == "playing")
-        with path.open("r+b") as stream:
-            stream.truncate(64)
-        result = wait(player, lambda status: status.state == "error")
-        assert "changed" in result.error
-        assert devices[0].closed
-        assert path.stat().st_size == 64
+        if sys.platform == "win32":
+            with pytest.raises(PermissionError) as denied:
+                with path.open("r+b") as stream:
+                    stream.truncate(64)
+            assert denied.value.filename == str(path)
+            assert path.read_bytes() == original
+            assert player.status().state == "playing"
+            player.stop()
+            assert player.status().state == "stopped"
+            with path.open("r+b") as stream:
+                assert stream.read() == original
+        else:
+            with path.open("r+b") as stream:
+                stream.truncate(64)
+            result = wait(player, lambda status: status.state == "error")
+            assert "changed" in result.error
+            assert path.stat().st_size == 64
+        assert devices[0].closed and not devices[0].active
     finally:
         player.close()
 

@@ -3,6 +3,7 @@
 No provider, socket, real credential or paid service is used by these tests.
 The TLS-context test uses the real verifying stdlib context without a handshake.
 """
+from email.message import Message
 from unittest.mock import Mock
 import ssl
 
@@ -139,6 +140,8 @@ def connection_double(monkeypatch, *, remote=False):
     connection = Mock()
     response = connection.getresponse.return_value
     response.status = 200
+    response.headers = Message()
+    response.headers['Content-Length'] = '9'
     response.getheader.return_value = '9'
     response.read.side_effect = [b'synthetic', b'']
     monkeypatch.setattr(api.http.client, 'HTTPConnection', Mock(return_value=connection))

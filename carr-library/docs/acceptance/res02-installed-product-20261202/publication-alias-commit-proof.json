@@ -1,0 +1,109 @@
+{
+  "schema": "resonance-publication-alias-fix/1",
+  "base": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+  "commit": "262bd2907bec204595bcb5a596df73283341a699",
+  "tree": "3064e3e98a03450837e188284d8ab2a8636a1904",
+  "src_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "8e8f4b6e00b8367693733bf6d131ec74b9c0b08d"
+    },
+    {
+      "path": "carr-library/tests/audio/test_publication_alias.py",
+      "blob": "753ae0bdcbba6906e37d556a07323675c373cb09"
+    }
+  ],
+  "failure_origin": {
+    "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+    "run_id": 46805378053,
+    "job_id": 143201965505,
+    "artifact_id": 15570969255,
+    "failed_nodes": [
+      "tests/audio/test_res05_receipt_guard.py::test_preexisting_hardlink_is_not_owned_by_failed_publish[first]",
+      "tests/audio/test_res05_receipt_guard.py::test_preexisting_hardlink_is_not_owned_by_failed_publish[second]"
+    ],
+    "message": "DID NOT RAISE FileExistsError"
+  },
+  "production_path": "music._publish_wave_and_receipts -> jobs.publish_noreplace for each companion. Final WAV additionally goes through engines._publish/_output, whose existing-target refusal explains the passing final collision case.",
+  "fix": "Reject existing destination names initially and after the final cancellation/fsync boundary; validate parent identity before final child lookup and stage identity afterwards. Native rename remains atomic for ordinary distinct targets. Refuse native no-op only if the admitted source inode still occupies the source name. Never unlink either name as part of detection.",
+  "ownership_regression": "A modeled native source-removing same-file success followed by a distinct companion collision caused the unchanged real music rollback to delete the preexisting alias before the fix; the fixed initial admission keeps both names and bytes intact.",
+  "verification": [
+    {
+      "name": "publication-alias-before",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/publication-alias-before.xml",
+      "sha256": "eb644bf0c8967df626b5344f584e7490f08154cf97c61f6fd1c49339e87afb47",
+      "counts": {
+        "passed": 1,
+        "failed": 9,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suite": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "9",
+        "skipped": "0",
+        "tests": "10",
+        "time": "0.268",
+        "timestamp": "2026-12-02T05:09:18.950644+00:00",
+        "hostname": "24e0d42214c4"
+      }
+    },
+    {
+      "name": "publication-alias-review-before",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/publication-alias-review-before.xml",
+      "sha256": "e3abfed91927a3b8dd839983a7f8d57441381039358aeb5351808bd5491cbe4a",
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suite": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "1",
+        "time": "0.145",
+        "timestamp": "2026-12-02T05:11:25.588913+00:00",
+        "hostname": "24e0d42214c4"
+      }
+    },
+    {
+      "name": "publication-alias-final",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/publication-alias-final.xml",
+      "sha256": "ba553b6edf9e08338cbb6b9edffda82b0aedbc09fdef3a9933e26ef47f252b13",
+      "counts": {
+        "passed": 224,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "suite": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "224",
+        "time": "36.054",
+        "timestamp": "2026-12-02T05:11:29.113760+00:00",
+        "hostname": "24e0d42214c4"
+      }
+    }
+  ],
+  "command": "/workspace/scratch/cf45c4b417be/test-env/bin/python -m pytest -q tests/audio/test_publication_alias.py tests/audio/test_job_integrity.py tests/audio/test_publication_fsync.py tests/audio/test_res12_publication_admission.py tests/audio/test_res05_receipt_guard.py tests/audio/test_res05_publication_flush.py tests/audio/test_res05_cue_crash_recovery.py --junitxml=/workspace/scratch/cf45c4b417be/review-inputs/publication-alias-final.xml",
+  "independent_review": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/publication-alias-final-independent-review.json",
+    "sha256": "6e2d7e80b7ca68cb3710193f66f4300ae52e59d20e84f112b432d5b6bb197964",
+    "verdict": "APPROVED exact source/test blobs before unchanged commit"
+  },
+  "limits": [
+    "Local source execution is Linux with explicitly modeled native same-file rename behaviors; actual original Windows failures remain separate.",
+    "Fresh native original regression/installed gates and a rebuilt private package are required; native after NOT_RUN at commit time.",
+    "This fix covers preexisting and final-callback-visible aliases and detectable native no-op. It does not claim to eliminate adversarial same-inode alias creation between last admission and a source-removing native rename.",
+    "Original existing tests, dependencies, locks, packaging and bootstrap bytes are unchanged."
+  ],
+  "status": "SOURCE FIX AND INDEPENDENT REVIEW DONE; FRESH NATIVE/PACKAGE QUALIFICATION REQUIRED"
+}

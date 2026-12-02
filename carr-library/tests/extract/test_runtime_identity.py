@@ -46,13 +46,22 @@ def test_real_default_model_change_and_pinned_rejection(tmp_path, monkeypatch):
     exe = shutil.which('tesseract')
     if not exe:
         pytest.skip('Tesseract unavailable')
+    selected_runtime = ri.ocr_runtime.discover_ocr_runtime('eng')
     report = subprocess.check_output([exe, '--list-langs'], text=True)
     origin = Path(re.search(r'^List of available languages in "([^"\r\n]+)"', report, re.M)[1])
+    original_model = ri._hash(origin / 'eng.traineddata')
     dest = tmp_path / 'models'
     dest.mkdir()
     shutil.copyfile(origin / 'eng.traineddata', dest / 'eng.traineddata')
     monkeypatch.setenv('TESSDATA_PREFIX', str(dest))
+    # This case exercises PATH/default-model identity. An explicitly selected
+    # portable runtime correctly ignores TESSDATA_PREFIX, so choose the real
+    # executable's unbundled route without changing production discovery or
+    # any bytes in the selected portable installation.
+    unbundled = ri.ocr_runtime.OcrRuntime(exe)
+    monkeypatch.setattr(ri.ocr_runtime, 'discover_ocr_runtime', lambda *a, **k: unbundled)
     a = ri.runtime_identity(Config())
+    assert 'portable' not in a['ocr']
     assert a['ocr']['model_sha256']['eng'] == MODELS['eng'][1]
     with (dest / 'eng.traineddata').open('ab') as f:
         f.write(b'synthetic change')
@@ -63,6 +72,9 @@ def test_real_default_model_change_and_pinned_rejection(tmp_path, monkeypatch):
     (dest / 'eng.traineddata').unlink()
     with pytest.raises(ri.IdentityError):
         ri.runtime_identity(Config())
+    assert ri._hash(origin / 'eng.traineddata') == original_model
+    assert selected_runtime is not None
+    selected_runtime.assert_unchanged()
 
 
 def test_missing_engine_and_source_change(source_fixture):

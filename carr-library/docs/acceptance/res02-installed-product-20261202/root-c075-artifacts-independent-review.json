@@ -1,0 +1,1146 @@
+{
+  "schema": "res02-current-artifacts-independent-review/1",
+  "status": "PASS",
+  "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "source_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+  "product_tree": "83788bd5a902c0bfd1513f2d13ba1e9cc87d0e0f",
+  "src_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+  "reviewed_inputs_sha256": {
+    "/workspace/scratch/cf45c4b417be/review-inputs/root-c075-inner-identity.json": "97278a914dc3d7dd7069bac6a64cc3ed7c53e37ea71c74efd9c6d13c1fef26d6",
+    "/workspace/scratch/cf45c4b417be/review-inputs/root-c075-artifacts.json": "2620f26b71ec37503b128d7c4de005b67dbb07df193ff25c8060f7094d4d1414",
+    "/workspace/scratch/cf45c4b417be/review-inputs/verify_root_c075_artifacts.py": "da0a8bc3adc0bdf5372c5f2fcf4c61c0ef0c2fdaa332c3c751491cb1897983b2"
+  },
+  "artifact_count": 11,
+  "artifacts": [
+    {
+      "lane": "reader",
+      "artifact_id": 15568283964,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568283964.zip",
+      "sha256": "4e9c3dac946593806f732900be6cfc6b1ba35f372d90ba37e140f4426bb10057",
+      "bytes": 53745,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 21,
+      "strict_suites": [
+        {
+          "file": "flite-e2e.txt",
+          "modules": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/e2e/test_reader_local_speech_resume.py"
+          ],
+          "workflow": ".github/workflows/res02-source-reading.yml"
+        },
+        {
+          "file": "paced-contracts.txt",
+          "modules": 10,
+          "passed": 748,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/reader/test_res02_pacing_matrix.py",
+            "tests/ui/test_res02_paced_authority.py",
+            "tests/reader/test_pacing.py",
+            "tests/ui/test_paced_reading.py",
+            "tests/ui/test_paced_reader_hooks.py",
+            "tests/reader/test_appearance.py",
+            "tests/ui/test_reader_appearance.py",
+            "tests/reader/test_speech_normalization.py",
+            "tests/ui/test_speech_preparation.py",
+            "tests/ui/test_speech_preparation_hooks.py"
+          ],
+          "workflow": ".github/workflows/res02-source-reading.yml"
+        },
+        {
+          "file": "playback-contracts.txt",
+          "modules": 2,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/reader/test_live_playback_controls.py",
+            "tests/ui/test_reader_playback_controls.py"
+          ],
+          "workflow": ".github/workflows/res02-source-reading.yml"
+        },
+        {
+          "file": "reader-contracts.txt",
+          "modules": 27,
+          "passed": 736,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/reader/test_res02_speech_commit_guard.py",
+            "tests/reader/test_res02_checkpoint_source_commit.py",
+            "tests/reader/test_res02_publication_commit_guard.py",
+            "tests/reader/test_res02_live_transport.py",
+            "tests/reader/test_res02_navigation_admission.py",
+            "tests/reader/test_res02_unicode_units.py",
+            "tests/reader/test_res02_live_source_boundaries.py",
+            "tests/reader/test_res02_native_newlines.py",
+            "tests/reader/test_live_speech.py",
+            "tests/ui/test_live_reading.py",
+            "tests/ui/test_reader_command_dispatch.py",
+            "tests/ui/test_res02_discovery_handoff.py",
+            "tests/ui/test_res02_completion_worker.py",
+            "tests/ui/test_res02_voice_status.py",
+            "tests/reader/test_res02_reader_lifecycle.py",
+            "tests/reader/test_res02_dictionary_admission.py",
+            "tests/audio/test_res02_voice_inventory.py",
+            "tests/audio/test_engines.py",
+            "tests/audio/test_pcm_windows_source.py",
+            "tests/audio/test_pcm_read_cancellation.py",
+            "tests/storage/test_live_reading_backup.py",
+            "tests/e2e/test_epub_reading_desk.py",
+            "tests/reader/test_historical_reader_integration.py",
+            "tests/audio/test_res12_chunk_admission.py",
+            "tests/audio/test_chunk_cache_budget.py",
+            "tests/audio/test_res12_publication_json.py",
+            "tests/audio/test_res12_uncertain_receipt.py"
+          ],
+          "workflow": ".github/workflows/res02-source-reading.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 12,
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.audio.jobs",
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "sha256": "1b74c60af7a92464bcd71c44d0bb3e69d2b926e1351ea0f37b4b41a708b28e5b"
+        },
+        {
+          "module": "carr_library.audio.engines",
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd"
+        },
+        {
+          "module": "carr_library.audio.playback",
+          "path": "carr-library/src/carr_library/audio/playback.py",
+          "sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59"
+        },
+        {
+          "module": "carr_library.reader.live_speech",
+          "path": "carr-library/src/carr_library/reader/live_speech.py",
+          "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+        },
+        {
+          "module": "carr_library.reader.publication_state",
+          "path": "carr-library/src/carr_library/reader/publication_state.py",
+          "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+        },
+        {
+          "module": "carr_library.reader.pacing",
+          "path": "carr-library/src/carr_library/reader/pacing.py",
+          "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+        },
+        {
+          "module": "carr_library.reader.speech_normalization",
+          "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+          "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1"
+        },
+        {
+          "module": "carr_library.ui.live_reading",
+          "path": "carr-library/src/carr_library/ui/live_reading.py",
+          "sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d"
+        },
+        {
+          "module": "carr_library.ui.reading_desk",
+          "path": "carr-library/src/carr_library/ui/reading_desk.py",
+          "sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d"
+        },
+        {
+          "module": "carr_library.ui.paced_reading",
+          "path": "carr-library/src/carr_library/ui/paced_reading.py",
+          "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec"
+        },
+        {
+          "module": "carr_library.ui.speech_preparation",
+          "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+          "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133"
+        }
+      ],
+      "native_and_self_test_reports": [
+        {
+          "file": "native-live-reading.txt",
+          "reported_checks": 31,
+          "status": "PASS",
+          "limits": {
+            "physical_playback": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "language_quality": "NOT_CLAIMED"
+          }
+        },
+        {
+          "file": "native-reader-appearance.txt",
+          "reported_checks": 64,
+          "status": "PASS",
+          "limits": {
+            "nvda": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-speech-preparation.json",
+          "reported_checks": 48,
+          "status": "PASS",
+          "limits": {
+            "physical_keys": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-speech-preparation.txt",
+          "reported_checks": 48,
+          "status": "PASS",
+          "limits": {
+            "physical_keys": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "source",
+      "artifact_id": 15568811986,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568811986.zip",
+      "sha256": "df86d19912f1db9b242f6ecb0f794b186310b1d4d6996456a382bfb5a6db57d3",
+      "bytes": 15047,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 7,
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 24,
+          "passed": 641,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/assistant/test_res09_capture_cancellation.py",
+            "tests/assistant/test_res09_capture_deadline.py",
+            "tests/assistant/test_res09_structured_export_cancellation.py",
+            "tests/assistant/test_res09_inline_literals.py",
+            "tests/assistant/test_res09_resume_admission.py",
+            "tests/assistant/test_res09_export_folder_binding.py",
+            "tests/assistant/test_res09_snapshot_cancel.py",
+            "tests/assistant/test_translation_markdown_boundaries.py",
+            "tests/assistant/test_translation_retained_page_fences.py",
+            "tests/assistant/test_translation.py",
+            "tests/assistant/test_translation_advanced.py",
+            "tests/assistant/test_translation_structure.py",
+            "tests/assistant/test_translation_local_wire.py",
+            "tests/assistant/test_res12_translation_preflight.py",
+            "tests/ui/test_translation_dialog.py",
+            "tests/ui/test_translation_advanced.py",
+            "tests/ui/test_translation_structure.py",
+            "tests/storage/test_translation_structure_backup.py",
+            "tests/e2e/test_google_translation_gateway.py",
+            "tests/e2e/test_google_translation_v3.py",
+            "tests/assistant/test_res09_structure_job_compatibility.py",
+            "tests/assistant/test_res09_structure_admission.py",
+            "tests/assistant/test_res09_section_receipts.py",
+            "tests/assistant/test_res09_fence_boundaries.py"
+          ],
+          "workflow": ".github/workflows/resonance-source-runtime.yml"
+        }
+      ],
+      "junit": [
+        {
+          "file": "source-cli.xml",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "actual_unique_testcases": 10
+        }
+      ],
+      "module_hash_checks_against_immutable_git": 7,
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "native_and_self_test_reports": []
+    },
+    {
+      "lane": "source",
+      "artifact_id": 15568368990,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568368990.zip",
+      "sha256": "efb25768245500c56408067f49c432ab1681aa08a3a2b509019c0a332b5e9801",
+      "bytes": 12043,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 6,
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 14,
+          "passed": 433,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/acquisition/test_acquisition_cli.py",
+            "tests/acquisition/test_acquisition_security.py",
+            "tests/acquisition/test_acquisition_workflow.py",
+            "tests/acquisition/test_providers.py",
+            "tests/sync/test_res12_portable_restore_copy.py",
+            "tests/sync/test_res12_portable_pending_binding.py",
+            "tests/sync/test_service_commit_boundaries.py",
+            "tests/sync/test_archive.py",
+            "tests/sync/test_res12_portable_tree_admission.py",
+            "tests/sync/test_res12_portable_zip_boundary.py",
+            "tests/sync/test_service.py",
+            "tests/sync/test_complete_state.py",
+            "tests/sync/test_crypto.py",
+            "tests/sync/test_cli.py"
+          ],
+          "workflow": ".github/workflows/resonance-source-runtime.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 7,
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "native_and_self_test_reports": [
+        {
+          "file": "self-test.json",
+          "reported_checks": 9,
+          "status": "PASS",
+          "limits": {
+            "windows_nvda": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "source",
+      "artifact_id": 15568246736,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568246736.zip",
+      "sha256": "3d4a5e12592da7c60d8c1c8baf75564039b614d2ab7cad1da8192b1a29eaeeb3",
+      "bytes": 11902,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 6,
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 14,
+          "passed": 433,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/acquisition/test_acquisition_cli.py",
+            "tests/acquisition/test_acquisition_security.py",
+            "tests/acquisition/test_acquisition_workflow.py",
+            "tests/acquisition/test_providers.py",
+            "tests/sync/test_res12_portable_restore_copy.py",
+            "tests/sync/test_res12_portable_pending_binding.py",
+            "tests/sync/test_service_commit_boundaries.py",
+            "tests/sync/test_archive.py",
+            "tests/sync/test_res12_portable_tree_admission.py",
+            "tests/sync/test_res12_portable_zip_boundary.py",
+            "tests/sync/test_service.py",
+            "tests/sync/test_complete_state.py",
+            "tests/sync/test_crypto.py",
+            "tests/sync/test_cli.py"
+          ],
+          "workflow": ".github/workflows/resonance-source-runtime.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 7,
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "native_and_self_test_reports": [
+        {
+          "file": "self-test.json",
+          "reported_checks": 9,
+          "status": "PASS",
+          "limits": {
+            "windows_nvda": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "source",
+      "artifact_id": 15567294895,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15567294895.zip",
+      "sha256": "a82a89fed4f0cf79159830ef04740d9e6820773efb502bfff4b5b21e8116ab2e",
+      "bytes": 14870,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 7,
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 24,
+          "passed": 641,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/assistant/test_res09_capture_cancellation.py",
+            "tests/assistant/test_res09_capture_deadline.py",
+            "tests/assistant/test_res09_structured_export_cancellation.py",
+            "tests/assistant/test_res09_inline_literals.py",
+            "tests/assistant/test_res09_resume_admission.py",
+            "tests/assistant/test_res09_export_folder_binding.py",
+            "tests/assistant/test_res09_snapshot_cancel.py",
+            "tests/assistant/test_translation_markdown_boundaries.py",
+            "tests/assistant/test_translation_retained_page_fences.py",
+            "tests/assistant/test_translation.py",
+            "tests/assistant/test_translation_advanced.py",
+            "tests/assistant/test_translation_structure.py",
+            "tests/assistant/test_translation_local_wire.py",
+            "tests/assistant/test_res12_translation_preflight.py",
+            "tests/ui/test_translation_dialog.py",
+            "tests/ui/test_translation_advanced.py",
+            "tests/ui/test_translation_structure.py",
+            "tests/storage/test_translation_structure_backup.py",
+            "tests/e2e/test_google_translation_gateway.py",
+            "tests/e2e/test_google_translation_v3.py",
+            "tests/assistant/test_res09_structure_job_compatibility.py",
+            "tests/assistant/test_res09_structure_admission.py",
+            "tests/assistant/test_res09_section_receipts.py",
+            "tests/assistant/test_res09_fence_boundaries.py"
+          ],
+          "workflow": ".github/workflows/resonance-source-runtime.yml"
+        }
+      ],
+      "junit": [
+        {
+          "file": "source-cli.xml",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "actual_unique_testcases": 10
+        }
+      ],
+      "module_hash_checks_against_immutable_git": 7,
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "native_and_self_test_reports": []
+    },
+    {
+      "lane": "publication",
+      "artifact_id": 15568513106,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568513106.zip",
+      "sha256": "84eefded8c53923c29a433539416771919eae05547c7c2d3f3dd6b09e2448754",
+      "bytes": 13742,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 14,
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 1,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/audio/test_publication_acceptance.py"
+          ],
+          "workflow": ".github/workflows/carr-publication.yml"
+        }
+      ],
+      "junit": [
+        {
+          "file": "strict-installed.xml",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "actual_unique_testcases": 13
+        }
+      ],
+      "module_hash_checks_against_immutable_git": 14,
+      "module_identity": [
+        {
+          "module": "carr_library.audio.clips",
+          "path": "carr-library/src/carr_library/audio/clips.py",
+          "sha256": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.production",
+          "path": "carr-library/src/carr_library/audio/production.py",
+          "sha256": "04f2e8057580b44adebf04eb08d12cca9610982b9148d20bc1c3b17dfb7d7a91"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.clips",
+          "path": "carr-library/src/carr_library/audio/clips.py",
+          "sha256": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.production",
+          "path": "carr-library/src/carr_library/audio/production.py",
+          "sha256": "04f2e8057580b44adebf04eb08d12cca9610982b9148d20bc1c3b17dfb7d7a91"
+        }
+      ],
+      "native_and_self_test_reports": []
+    },
+    {
+      "lane": "trust",
+      "artifact_id": 15567723583,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15567723583.zip",
+      "sha256": "e25dae3fac4baf9d7a9fd528e9d4a662a4b77fa79edf02b9c7b1ea1f8c78ea1e",
+      "bytes": 9379,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 7,
+      "strict_suites": [
+        {
+          "file": "strict-contracts.txt",
+          "modules": 11,
+          "passed": 225,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/security/test_anchor_locking.py",
+            "tests/security/test_canonical_boundary.py",
+            "tests/security/test_controller.py",
+            "tests/security/test_entitlements.py",
+            "tests/security/test_idle_renewal.py",
+            "tests/security/test_independent_review_boundaries.py",
+            "tests/security/test_installation.py",
+            "tests/security/test_publication_integrity.py",
+            "tests/security/test_refresh.py",
+            "tests/security/test_updates.py",
+            "tests/ui/test_desktop_handlers.py"
+          ],
+          "workflow": ".github/workflows/carr-trusted-client.yml"
+        },
+        {
+          "file": "windows-vault.txt",
+          "modules": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/security/test_windows_vault.py"
+          ],
+          "workflow": ".github/workflows/carr-trusted-client.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 0,
+      "module_identity": [],
+      "native_and_self_test_reports": [
+        {
+          "file": "native-trust-status.txt",
+          "reported_checks": 10,
+          "status": "PASS",
+          "limits": {
+            "nvda": "NOT_RUN",
+            "production_authority": "NOT_CONFIGURED",
+            "production_installer_upgrade": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "trust",
+      "artifact_id": 15567658549,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15567658549.zip",
+      "sha256": "b9af26bc344183cb2773b6f47a5ac6b3a0b38994379c0bf50b14956aef07a57c",
+      "bytes": 7910,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 5,
+      "strict_suites": [
+        {
+          "file": "strict-contracts.txt",
+          "modules": 11,
+          "passed": 225,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/security/test_anchor_locking.py",
+            "tests/security/test_canonical_boundary.py",
+            "tests/security/test_controller.py",
+            "tests/security/test_entitlements.py",
+            "tests/security/test_idle_renewal.py",
+            "tests/security/test_independent_review_boundaries.py",
+            "tests/security/test_installation.py",
+            "tests/security/test_publication_integrity.py",
+            "tests/security/test_refresh.py",
+            "tests/security/test_updates.py",
+            "tests/ui/test_desktop_handlers.py"
+          ],
+          "workflow": ".github/workflows/carr-trusted-client.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 0,
+      "module_identity": [],
+      "native_and_self_test_reports": []
+    },
+    {
+      "lane": "studio",
+      "artifact_id": 15568463807,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568463807.zip",
+      "sha256": "9dfaf7adc9e3c84f003c1617744fee99deadc7fe58bdeb10a8d58b1cfc157eff",
+      "bytes": 24821,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 11,
+      "strict_suites": [
+        {
+          "file": "strict-converter.txt",
+          "modules": 4,
+          "passed": 553,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/audio/test_res08_lossless_source_frames.py",
+            "tests/audio/test_res08_short_lossless_resampling.py",
+            "tests/audio/test_res08_converter_owner_roundtrip.py",
+            "tests/audio/test_res08_aiff_short_extent.py"
+          ],
+          "workflow": ".github/workflows/res04-studio-source.yml"
+        },
+        {
+          "file": "strict-dsp.txt",
+          "modules": 8,
+          "passed": 889,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/audio/test_res04_denoise_alignment.py",
+            "tests/audio/test_res04_limiter_file_native.py",
+            "tests/audio/test_res04_master_blend.py",
+            "tests/audio/test_res04_master_delayed_blend.py",
+            "tests/audio/test_res04_short_voice_resample.py",
+            "tests/audio/test_res04_dsp_cache_convergence.py",
+            "tests/audio/test_master_cache_loudness.py",
+            "tests/audio/test_res04_scene_native.py"
+          ],
+          "workflow": ".github/workflows/res04-studio-source.yml"
+        },
+        {
+          "file": "strict-studio.txt",
+          "modules": 9,
+          "passed": 283,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/packaging/test_native_effects_probe_origin.py",
+            "tests/audio/test_studio_clip_output_settings.py",
+            "tests/audio/test_res03_clip_scope.py",
+            "tests/audio/test_recording_native_input.py",
+            "tests/audio/test_res04_strict_completion_stop.py",
+            "tests/audio/test_project_backup.py",
+            "tests/audio/test_clips.py",
+            "tests/ui/test_audio_clips.py",
+            "tests/ui/test_res04_managed_controller_roundtrip.py"
+          ],
+          "workflow": ".github/workflows/res04-studio-source.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 0,
+      "module_identity": [],
+      "native_and_self_test_reports": [
+        {
+          "file": "native-clips.txt",
+          "reported_checks": 29,
+          "status": "PASS",
+          "limits": {
+            "manual_nvda": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-effects.txt",
+          "reported_checks": 152,
+          "status": "PASS",
+          "limits": {
+            "nvda": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "ocr",
+      "artifact_id": 15568424783,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15568424783.zip",
+      "sha256": "83893209f93dc66c0755d64935da86e7ad2c62a1a11cc59522875db8f3da7f2e",
+      "bytes": 35359,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 17,
+      "strict_suites": [
+        {
+          "file": "installed.txt",
+          "modules": 12,
+          "passed": 476,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/test_res10_ocr_empty_candidates.py",
+            "tests/extract/test_runtime_identity.py",
+            "tests/extract/test_ocr_language_regions.py",
+            "tests/extract/test_res10_runtime_control_signals.py",
+            "tests/extract/test_automatic_ocr_native.py",
+            "tests/extract/test_ocr_evidence_fidelity.py",
+            "tests/e2e/test_managed_ocr_import.py",
+            "tests/e2e/test_import_worker_publication.py",
+            "tests/e2e/test_import_batches_ocr.py",
+            "tests/storage/test_pending_backup_ocr.py",
+            "tests/ingest/test_automatic_ocr_persistence.py",
+            "tests/storage/test_res12_catalog_publication_digest.py"
+          ],
+          "workflow": ".github/workflows/res10-product-qualification.yml"
+        },
+        {
+          "file": "source.txt",
+          "modules": 16,
+          "passed": 1380,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/test_res10_ocr_empty_candidates.py",
+            "tests/extract/test_res10_region_inventory.py",
+            "tests/extract/test_runtime_identity.py",
+            "tests/extract/test_ocr_language_regions.py",
+            "tests/extract/test_res10_runtime_control_signals.py",
+            "tests/extract/test_automatic_ocr_native.py",
+            "tests/extract/test_ocr_evidence_fidelity.py",
+            "tests/e2e/test_managed_ocr_import.py",
+            "tests/e2e/test_import_worker_publication.py",
+            "tests/e2e/test_import_batches_ocr.py",
+            "tests/storage/test_pending_backup_ocr.py",
+            "tests/ingest/test_automatic_ocr_persistence.py",
+            "tests/storage/test_res12_catalog_publication_digest.py",
+            "tests/packaging/test_ocr_packaged_resources.py",
+            "tests/packaging/test_ocr_language_detector_inventory.py",
+            "tests/packaging/test_windows_bundle.py"
+          ],
+          "workflow": ".github/workflows/res10-product-qualification.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 12,
+      "module_identity": [
+        {
+          "module": "carr_library.extract.language_detection",
+          "path": "carr-library/src/carr_library/extract/language_detection.py",
+          "sha256": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6"
+        },
+        {
+          "module": "carr_library.extract.ocr_languages",
+          "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+          "sha256": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56"
+        },
+        {
+          "module": "carr_library.extract.ocr_regions",
+          "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+          "sha256": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e"
+        },
+        {
+          "module": "carr_library.extract.page_ocr",
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "sha256": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581"
+        },
+        {
+          "module": "carr_library.ui.ocr_language_dialog",
+          "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+          "sha256": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+        },
+        {
+          "module": "carr_library.ui.ocr_options",
+          "path": "carr-library/src/carr_library/ui/ocr_options.py",
+          "sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+        },
+        {
+          "module": "carr_library.extract.language_detection",
+          "path": "carr-library/src/carr_library/extract/language_detection.py",
+          "sha256": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6"
+        },
+        {
+          "module": "carr_library.extract.ocr_languages",
+          "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+          "sha256": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56"
+        },
+        {
+          "module": "carr_library.extract.ocr_regions",
+          "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+          "sha256": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e"
+        },
+        {
+          "module": "carr_library.extract.page_ocr",
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "sha256": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581"
+        },
+        {
+          "module": "carr_library.ui.ocr_language_dialog",
+          "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+          "sha256": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+        },
+        {
+          "module": "carr_library.ui.ocr_options",
+          "path": "carr-library/src/carr_library/ui/ocr_options.py",
+          "sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+        }
+      ],
+      "native_and_self_test_reports": [
+        {
+          "file": "native-installed.json",
+          "reported_checks": 26,
+          "status": "PASS",
+          "limits": {
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-installed.txt",
+          "reported_checks": 26,
+          "status": "PASS",
+          "limits": {
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-source.json",
+          "reported_checks": 28,
+          "status": "PASS",
+          "limits": {
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-source.txt",
+          "reported_checks": 28,
+          "status": "PASS",
+          "limits": {
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "bibliography",
+      "artifact_id": 15567718897,
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-c075-15567718897.zip",
+      "sha256": "24a68272702a92918e0090344b5aae826316663cd7722b12f56a50bc4e41d225",
+      "bytes": 29850,
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "member_count": 6,
+      "strict_suites": [
+        {
+          "file": "strict-acceptance.txt",
+          "modules": 27,
+          "passed": 1062,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "module_paths": [
+            "tests/research/test_bibtex_import.py",
+            "tests/research/test_academic_library.py",
+            "tests/research/test_csl_author_boundaries.py",
+            "tests/citations/test_csl.py",
+            "tests/citations/test_custom_csl.py",
+            "tests/citations/test_bibliography_workbench.py",
+            "tests/citations/test_custom_workbench.py",
+            "tests/ui/test_citation_styles_jobs.py",
+            "tests/ui/test_academic_library_dialog.py",
+            "tests/ui/test_academic_actions.py",
+            "tests/ui/test_academic_export_handler.py",
+            "tests/catalog/test_bibliography.py",
+            "tests/catalog/test_reference_exchange.py",
+            "tests/ingest/test_import_replay_identity.py",
+            "tests/ingest/test_txt_replay_registration.py",
+            "tests/reader/test_export_no_clobber.py",
+            "tests/reader/test_file_export.py",
+            "tests/reader/test_export_change_time.py",
+            "tests/reader/test_binary_file_export.py",
+            "tests/reader/test_academic_documents.py",
+            "tests/reader/test_bibliographic_locators.py",
+            "tests/reader/test_evidence_export.py",
+            "tests/storage/test_academic_migration.py",
+            "tests/e2e/test_academic_workflow.py",
+            "tests/e2e/test_academic_workflows.py",
+            "tests/e2e/test_academic_document_export.py",
+            "tests/e2e/test_export_destination.py"
+          ],
+          "workflow": ".github/workflows/carr-bibliography.yml"
+        }
+      ],
+      "junit": [],
+      "module_hash_checks_against_immutable_git": 5,
+      "module_identity": [
+        {
+          "module": "carr_library.citations.bibliography_workbench",
+          "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+          "sha256": "790f81a2957dcc1f7a88f9b27bde09232895c796ca900acbfd9443a0f8fbbd3e"
+        },
+        {
+          "module": "carr_library.citations.csl",
+          "path": "carr-library/src/carr_library/citations/csl.py",
+          "sha256": "7c8c3fe218e9587a1dbf990a78d9b5019b87b6e8e45724bde8b32779969ff214"
+        },
+        {
+          "module": "carr_library.research.bibtex_import",
+          "path": "carr-library/src/carr_library/research/bibtex_import.py",
+          "sha256": "496067c38a59684b148d095a66c42a5e7854e1a9c4a4e4800eacf05a72a56472"
+        },
+        {
+          "module": "carr_library.ui.academic_library_dialog",
+          "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+          "sha256": "ba4c4894a1d58a02ee4507291c41a40c59f42b05ae8104675c54749ae020a5a6"
+        },
+        {
+          "module": "carr_library.ui.citation_styles_dialog",
+          "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+          "sha256": "eb594822dce664f339e296f26d4479093c80bb5819f9b431b9767df69e0f6d82"
+        }
+      ],
+      "native_and_self_test_reports": [
+        {
+          "file": "native-citation-styles.txt",
+          "reported_checks": 108,
+          "status": "PASS",
+          "limits": {
+            "manual_keyboard": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        }
+      ]
+    }
+  ],
+  "workflow_sha256": {
+    ".github/workflows/res02-source-reading.yml": "ef4aef3efe4c98863311bdd26f37faff216f79775bbfba34fa8f039e0ddc74dd",
+    ".github/workflows/resonance-source-runtime.yml": "566bcf6cd0d5547e49a86885c3aa444b6e4af12af36072e7e05b90645c9fd123",
+    ".github/workflows/carr-publication.yml": "22d4e50f39c587ba13c1389f2c065fd8767f5041485a09395b6c5506c5ecb6c1",
+    ".github/workflows/carr-trusted-client.yml": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec",
+    ".github/workflows/res04-studio-source.yml": "67e1ed2f2818c4bbc590a7d467674f4f9fe73c7cdd41550b1d304f5b2a4e484d",
+    ".github/workflows/res10-product-qualification.yml": "e720881ae2444a49f686098a9ce60951041fb8975fbcb3a162893813b4fe0e08",
+    ".github/workflows/carr-bibliography.yml": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee"
+  },
+  "module_identity_checks": 71,
+  "review_method": [
+    "Rehashed all retained ZIP bytes and every member independently of the root parser.",
+    "Verified tested commits and source/product trees against immutable Git objects.",
+    "Compared every strict module path to the exact committed workflow, rejected duplicate/missing paths, and recalculated PASS counts.",
+    "Checked JUnit attributes against actual unique testcase elements with no failure, error or skip children.",
+    "Compared every reported production module SHA to immutable Git blobs, not mutable working-tree files.",
+    "Checked native/self-test result status, check counts, error fields and explicit NVDA boundaries."
+  ],
+  "parser_review": {
+    "current_artifacts": "PASS; the exact current data support the root proof.",
+    "standalone_gate_limit": "The root parser is a receipt summarizer rather than a general adversarial admission gate: it does not itself enforce the expected suite path inventory, immutable Git byte comparison, actual testcase cardinality, or every structured native-result status. This independent review checked those conditions for all eleven current artifacts.",
+    "mutation": "None; original parser and proof remained byte-identical during review."
+  },
+  "scope_limits": [
+    "No tests rerun.",
+    "ZIP digest reference is the retained root-c075-artifacts.json manifest; no fresh GitHub metadata claim is added.",
+    "Source, installed, native and OS scopes overlap; no combined unique-test total is claimed.",
+    "Repeated JSON/text reports for one native execution are retained as separate evidence files, not counted as additional executions.",
+    "Manual NVDA, physical keyboard/audio, model quality and production signing are not established by these reports.",
+    "Wheel-source reports are checked as attestations; wheel payload bytes are not included in these eleven ZIP artifacts."
+  ]
+}

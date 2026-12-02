@@ -6,7 +6,7 @@ import sys
 import pytest
 from carr_library.audio import kx47_omnivoice as omni
 from carr_library.runtime_settings import EngineProfileStore
-from test_speech_pcm_container_contract import fmt, chunk, riff, make_pcm
+from tests.audio.test_speech_pcm_container_contract import fmt, chunk, riff, make_pcm
 
 BAD = ['duplicate-data', 'duplicate-format', 'partial-frame', 'bad-align',
        'bad-byte-rate', 'tail-outside-riff', 'truncated-tail-chunk', 'oversized-riff']

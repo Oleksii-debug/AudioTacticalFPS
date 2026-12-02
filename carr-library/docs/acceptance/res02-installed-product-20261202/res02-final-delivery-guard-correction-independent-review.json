@@ -1,0 +1,76 @@
+{
+  "schema": "res02-final-delivery-guard-correction-independent-review/1",
+  "status": "APPROVED_NARROW_WORKFLOW_CORRECTION",
+  "previous_commit": "63be51848fd9501c71c72862656faf1f4f95b7e5",
+  "previous_native_run": 46815752271,
+  "previous_failure_preserved": "Runtime inventory guard failed before product execution; 423 src files had incorrectly been compared with the 438 declared-runtime total.",
+  "workflow": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/res02-final-delivery.yml",
+    "bytes": 34227,
+    "sha256": "831d458782473e22a43a341380079d85411677f87d09f3ccd558462ed627111c",
+    "previous_sha256": "cecdd8b3f90347b07fb6b903befb3d32f1b5c0372f1ac7ff7c21e5e9cc1863da",
+    "changed_steps_only": [
+      {
+        "job": "private-product",
+        "step": 3,
+        "name": "Require the exact reviewed publication fix and unchanged build inputs"
+      },
+      {
+        "job": "complete-audio",
+        "step": 3,
+        "name": "Require the exact reviewed publication fix and unchanged build inputs"
+      },
+      {
+        "job": "complete-audio",
+        "step": 15,
+        "name": "Run provider safety, source integrity and audio recovery regressions"
+      }
+    ]
+  },
+  "source_and_tests_unchanged": {
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "sha256": "2e70f0dbbfcbf43eaa55fc83d191900476d91218c13c219bfb9c68809a2b4254",
+      "bytes": 42220,
+      "git_blob": "8e8f4b6e00b8367693733bf6d131ec74b9c0b08d"
+    },
+    "carr-library/tests/audio/test_publication_alias.py": {
+      "sha256": "c90c622e7918c6502ee81fd28ad12763d9ad1c757efb68a4500c9bfb2e30ab17",
+      "bytes": 7131,
+      "git_blob": "753ae0bdcbba6906e37d556a07323675c373cb09"
+    }
+  },
+  "guard": {
+    "both_jobs_identical": true,
+    "exact_embedded_sha256": "6aa5dec5d3076d55a6ac935edafe57c33ba987d54c1aaf5138b4c01930cefcdf",
+    "without_final_whitespace_sha256": "344a3184d354d462096d3367dd6512931c29565f97331dcce8f761f7e80e17b2",
+    "local_full_execution_reviewed": true,
+    "local_execution_platform": "linux",
+    "local_execution_proof_file": "res02-final-delivery-guard-local-proof.json",
+    "local_execution_proof_sha256": "b57d5f9f2678c0fef217c9cf139376f18bd2d20be41772243bace634621ab33f",
+    "local_stdout_sha256": "d17991cc0b9307f89333ab8f6dbc8c863778dc4d9047ba71b070070c5912d720",
+    "inventory_file": "res02-final-delivery-guard-local-inventory.json",
+    "inventory_sha256": "d17991cc0b9307f89333ab8f6dbc8c863778dc4d9047ba71b070070c5912d720",
+    "declared_runtime_files": 438,
+    "src_files": 423,
+    "bootstrap_files": 15,
+    "unchanged_runtime_files": 437,
+    "changed_runtime_files": [
+      "carr-library/src/carr_library/audio/jobs.py"
+    ],
+    "every_inventory_sha256_independently_compared_with_immutable_git": true,
+    "declared_package_inventory_independently_derived_from_pyproject": true
+  },
+  "terminal_capture": {
+    "placeholder": "FINAL_SUMMARY_NOT_CAPTURED",
+    "maximum_summary_characters": 4096,
+    "maximum_utf8_payload_bytes_bound": 16384,
+    "summary_file": "audio-ci-results/audio-source-summary.txt",
+    "exit_file": "audio-ci-results/audio-source-exit-code.txt",
+    "pytest_argv_case_markers_output_forwarding_and_nonzero_exit_preserved": true,
+    "all_other_workflow_steps_defaults_timeouts_and_uploads_unchanged": true,
+    "pinned_pytest_summary_separator_logic_reviewed": "pytest 9.0.2 TerminalReporter.summary_stats and TerminalWriter.sep; existing -vv uses separator summary even at narrow terminal widths"
+  },
+  "tests_rerun_by_reviewer": false,
+  "native_windows_after_correction": "NOT_RUN at review time",
+  "reviewer_edits": "This review script and JSON only; no product/test/workflow/remote changes."
+}

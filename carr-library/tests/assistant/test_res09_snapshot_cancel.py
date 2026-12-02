@@ -135,7 +135,7 @@ def test_historical_lineage_cancel(tmp_path, monkeypatch, stage):
     stopped = stage == 'before'
     calls = []
 
-    def validate_document(document):
+    def validate_document(document, *, cancelled=lambda: False):
         calls.append('document')
         return document
 

@@ -21,8 +21,10 @@ from uuid import uuid4
 from ..data_paths import guard_data_directory
 from ..ingest.writer_guard import _regular_if_present
 from ..library_backup import create_backup, restore_backup
+from ..native_file_metadata import stream_change_time
 from .archive import (INVENTORY, cancelled_check, hash_file, local_path, pack_directory,
-                      read_json, unpack_archive, write_json, _open_regular, _verified_blocks)
+                      read_json, unpack_archive, write_json, _open_regular, _verified_blocks,
+                      _identity, _scan_tree, _verify_packed_tree)
 
 
 STATE = 'portable-sync-state.json'
@@ -65,7 +67,7 @@ def _atomic_json(path, value):
     _regular_if_present(path)
     temporary = path.with_name('.' + path.name + '-' + uuid4().hex)
     try:
-        write_json(temporary, value)
+        checksum = write_json(temporary, value)
         _regular_if_present(path)
         os.replace(temporary, path)
         if os.name != 'nt':
@@ -74,6 +76,7 @@ def _atomic_json(path, value):
                 os.fsync(fd)
             finally:
                 os.close(fd)
+        return checksum
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -108,7 +111,11 @@ def _transfer_metadata(unpacked):
 
 
 def _copy_verified_tree(source, destination, cancelled):
-    """Copy a privately verified restore in bounded, cancellable blocks."""
+    """Copy a privately verified restore and retain source-byte identities.
+
+    The receiving filesystem is read back before the service publishes the
+    copied library; a successful write/flush alone is not that verification.
+    """
     cancelled_check(cancelled)
     source = local_path(source, exists=True, directory=True)
     destination = local_path(destination)
@@ -116,6 +123,7 @@ def _copy_verified_tree(source, destination, cancelled):
         raise ValueError('The restored stage must be outside its source directory.')
     cancelled_check(cancelled)
     destination.mkdir(mode=0o700)
+    directories, native_pins = set(), {}
     def unreadable(error):
         raise error
     for directory, subdirs, names in os.walk(source, followlinks=False, onerror=unreadable):
@@ -126,17 +134,26 @@ def _copy_verified_tree(source, destination, cancelled):
             cancelled_check(cancelled)
             local_path(directory / name, exists=True, directory=True)
             (destination / relative / name).mkdir(mode=0o700)
+            directories.add((relative / name).as_posix())
         for name in names:
             cancelled_check(cancelled)
             source_file = directory / name
             incoming, before = _open_regular(source_file)
             target = destination / relative / name
+            digest = sha256()
             with incoming, target.open('xb') as outgoing:
                 os.chmod(target, 0o600)
                 for block in _verified_blocks(source_file, incoming, before, cancelled):
+                    digest.update(block)
                     outgoing.write(block)
                 outgoing.flush()
                 os.fsync(outgoing.fileno())
+            # Reopen after closing the writer: Windows can finalize last-write
+            # metadata on close. The expected digest still comes from source.
+            copied, admitted = _open_regular(target)
+            with copied:
+                native_pins[target] = (_identity(admitted), stream_change_time(copied),
+                                       digest.hexdigest())
             cancelled_check(cancelled)
         if os.name != 'nt':
             fd = os.open(destination / relative, os.O_RDONLY | os.O_DIRECTORY)
@@ -145,6 +162,19 @@ def _copy_verified_tree(source, destination, cancelled):
             finally:
                 os.close(fd)
     cancelled_check(cancelled)
+    return directories, native_pins
+
+
+def _verify_restored_copy(destination, directories, native_pins, cancelled):
+    """Reuse bounded archive readback for the final library, without its envelope."""
+    root_identity, entries, _, _ = _scan_tree(destination, cancelled, require_inventory=False)
+    if ({relative for relative, _, is_directory, _ in entries if is_directory} != directories
+            or {path for _, path, is_directory, _ in entries if not is_directory} != set(native_pins)):
+        raise ValueError('The copied library contents changed before publication.')
+    # A restored data folder has no outer carr-transfer.json. Its namespace and
+    # exact bytes come from the verified copy, including the new local history.
+    _verify_packed_tree(destination, root_identity, entries, native_pins, cancelled,
+                        require_inventory=False)
 
 
 def _pending_exists(job, cancelled):
@@ -514,11 +544,16 @@ class SyncService:
                             state = {'kind': 'carr-portable-state', 'version': 1,
                                 'family_id': metadata['family_id'],
                                 'vaults': {self._vault_key(vault_path): {'head': token, 'label': metadata['label']}}}
-                            _copy_verified_tree(verified, prepared, cancelled)
-                            _atomic_json(prepared / STATE, state)
+                            directories, native_pins = _copy_verified_tree(verified, prepared, cancelled)
+                            history = prepared / STATE
+                            history_checksum = _atomic_json(history, state)
+                            stream, before = _open_regular(history)
+                            with stream:
+                                native_pins[history] = (_identity(before), stream_change_time(stream),
+                                                        history_checksum)
                         # Authenticated staging is closed before the commit. The
                         # internal observer records rename success before fsync.
-                        cancelled_check(cancelled)
+                        _verify_restored_copy(prepared, directories, native_pins, cancelled)
                         _publish_directory(prepared, destination, _committed=committed)
                         durable = True
                 except Exception as exc:

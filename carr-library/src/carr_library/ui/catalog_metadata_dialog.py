@@ -72,13 +72,7 @@ class MetadataDialog(wx.Dialog):
     def __init__(self, parent, current, *, save, executor):
         tr = dialog_translator(parent, _UK)
         super().__init__(parent, title=tr('Edit book metadata'), size=(620, 650))
-        self.tr = tr
-        self.save = save
-        self.executor = executor
-        self.pending = False
-        self._save_token = None
-        self._closing = False
-        self.fields = {}
+        self._initialize_metadata_state(parent, save=save, executor=executor)
         layout = wx.BoxSizer(wx.VERTICAL)
         explanation = wx.StaticText(self, label=self.tr(
             'Title and authors apply to every edition of this work.\n'
@@ -119,6 +113,16 @@ class MetadataDialog(wx.Dialog):
         self.SetMinSize((520, 590))
         self.Bind(wx.EVT_CLOSE, self.on_close)
         self.fields['title'].SetFocus()
+
+    def _initialize_metadata_state(self, parent, *, save, executor):
+        """Share save ownership with dialogs that build their own metadata form."""
+        self.tr = dialog_translator(parent, _UK)
+        self.save = save
+        self.executor = executor
+        self.pending = False
+        self._save_token = None
+        self._closing = False
+        self.fields = {}
 
     def _enabled(self, enabled):
         for control in (*self.fields.values(), self.save_button, self.cancel_button):

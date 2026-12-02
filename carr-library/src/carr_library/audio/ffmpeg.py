@@ -22,6 +22,7 @@ import time
 from .jobs import (checked_directory, check_cancelled, file_identity, publish_noreplace,
                    regular_file, sha256_file, verified_reader)
 from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
+from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
@@ -31,6 +32,14 @@ from .capture_process import native_audio_environment, start_owned_process, stop
 MIX_REVISION = 2
 
 
+def limiter_cache_identity(effects):
+    """Version only chains which may use the sub-frame lookahead correction."""
+    return {'limiter_revision': 1} if any(
+        effect.enabled and effect.kind == 'limiter'
+        and dict(effect.parameters).get('attack_ms', 5) < 0.125
+        for effect in effects) else {}
+
+
 # Cache only the DSP steps affected by the loudnorm finite-sample correction.
 LOUDNESS_REVISION = 1
 
@@ -38,6 +47,17 @@ LOUDNESS_REVISION = 1
 def loudness_cache_identity(effects):
     return {'loudness_revision': LOUDNESS_REVISION} if any(
         effect.enabled and effect.kind == 'loudness' for effect in effects) else {}
+
+
+def denoise_cache_identity(effects):
+    """Invalidate only rendered chains with active FFT denoising."""
+    return {'denoise_revision': 1} if any(
+        effect.enabled and effect.kind == 'denoise' for effect in effects) else {}
+
+
+def mp3_gapless_cache_identity(format, sample_rate):
+    """Revisit affected completed exports while retaining all synthesis chunks."""
+    return {'mp3_gapless_revision': 1} if format == 'mp3' and sample_rate < 32000 else {}
 
 
 @dataclass(frozen=True)
@@ -246,8 +266,12 @@ def _extended_effect(effect, sample_rate):
         return [f'{name}=f={v["frequency"]:.8f}:t=q:w={v["q"]:.8f}:g={v["gain_db"]:.8f}']
     if kind == 'limiter':
         ceiling = 10 ** (v['ceiling_db'] / 20)
+        # FFmpeg rejects a lookahead shorter than one input frame. Round the
+        # minimum upward to the precision used in the filter string.
+        minimum_attack = math.ceil(1000 * 10**8 / sample_rate) / 10**8
+        attack = max(v['attack_ms'], minimum_attack)
         return [f'alimiter=limit={ceiling:.10f}:level=0:latency=1'
-                f':attack={v["attack_ms"]:.8f}:release={v["release_ms"]:.8f}']
+                f':attack={attack:.8f}:release={v["release_ms"]:.8f}']
     if kind in ('declick', 'declip'):
         return ['adeclick' if kind == 'declick' else 'adeclip']
     if kind == 'deesser':
@@ -344,7 +368,12 @@ def effect_filters(effects, *, sample_rate=48000):
             selected = f"afftdn=nr={p.get('reduction_db', 10):.8f}"
             if 'floor_db' in p:
                 selected += f":nf={p['floor_db']:.8f}"
-            filters.append(selected)
+            # afftdn has two analysis hops of latency; flush the real tail
+            # before dropping that latency so short clips do not become silence.
+            # Pin the rate after earlier rate-changing filters (e.g. loudnorm).
+            delay = 2 * (sample_rate // 80)
+            filters.extend((f'aresample={sample_rate}', f'apad=pad_len={delay}',
+                            selected, f'atrim=start_sample={delay}', 'asetpts=PTS-STARTPTS'))
         else:
             filters.extend(_extended_effect(effect, sample_rate))
     return filters
@@ -361,6 +390,38 @@ def _destination(path):
 
 def _wav_arguments(output, rate):
     return ['-ar', str(rate), '-ac', '2', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(output)]
+
+
+SHORT_VOICE_RESAMPLE_REVISION = 1
+
+
+def _resample_minimum(source_rate, sample_rate):
+    return 64 * ((source_rate + sample_rate - 1) // sample_rate)
+
+
+def exact_resample_filters(source_rate, frames, sample_rate, output_frames):
+    """Flush a selected interval with silence, never adjacent source material."""
+    filters = []
+    if source_rate != sample_rate and frames < _resample_minimum(source_rate, sample_rate):
+        filters.append(f'apad=whole_len={_resample_minimum(source_rate, sample_rate)}')
+    filters.extend((f'aresample={sample_rate}', f'apad=whole_len={output_frames}',
+                    f'atrim=end_sample={output_frames}'))
+    return filters
+
+
+def short_voice_resample_frames(source_rate, frames, sample_rate, effects=()):
+    # Only chains with an established fixed timeline/rate may use the exact
+    # source-derived output geometry. Tempo, pitch, echo, loudnorm etc. keep
+    # their existing measured native output duration.
+    if (source_rate == sample_rate or frames >= _resample_minimum(source_rate, sample_rate)
+            or any(e.enabled and e.kind not in ('gain', 'denoise') for e in effects)):
+        return None
+    return max(1, round(frames * sample_rate / source_rate))
+
+
+def short_voice_resample_cache_identity(source_rate, frames, sample_rate, effects=()):
+    return ({'short_voice_resample_revision': SHORT_VOICE_RESAMPLE_REVISION}
+            if short_voice_resample_frames(source_rate, frames, sample_rate, effects) is not None else {})
 
 
 def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.0,
@@ -396,6 +457,10 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
                 # Existing projects keep their previous mono-effects-then-pan graph.
                 graph.extend((*selected_filters, placement))
             graph.append('alimiter=limit=0.95:level=0:latency=1')
+            expected_frames = short_voice_resample_frames(source_info.rate, source_info.frames, sample_rate, effects)
+            if expected_frames is not None:
+                graph.extend(exact_resample_filters(source_info.rate, source_info.frames,
+                                                    sample_rate, expected_frames))
             check_cancelled(cancelled)
             output = _destination(output)
             check_cancelled(cancelled)
@@ -407,7 +472,8 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
             check_cancelled(cancelled)
             result = wav_info(target)
             check_cancelled(cancelled)
-            if result.channels != 2 or result.rate != sample_rate or result.frames <= 0:
+            if (result.channels != 2 or result.rate != sample_rate or result.frames <= 0
+                    or expected_frames is not None and result.frames != expected_frames):
                 raise RuntimeError('The voice processor returned an invalid waveform.')
             if file_identity(regular_file(source)) != identity:
                 raise RuntimeError('An audio input changed during processing. Restart the production.')
@@ -618,7 +684,7 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
         target = Path(temp) / ('master.' + format)
         with ExitStack() as readers:
             source = _retain_dsp_input(readers, source, cancelled)
-            wav_info(source)
+            info = wav_info(source)
             check_cancelled(cancelled)
             codecs = {'flac': ('flac', 'flac'), 'mp3': ('libmp3lame', 'mp3'),
                       'opus': ('libopus', 'opus'), 'm4a': ('aac', 'ipod'),
@@ -651,6 +717,10 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
             check_cancelled(cancelled)
             if regular_file(target).st_size == 0:
                 raise RuntimeError('The encoder produced no audio.')
+            if format == 'mp3':
+                correct_ffmpeg_mp3_delay(target, expected_rate=info.rate,
+                    expected_channels=info.channels, expected_frames=info.frames,
+                    check=lambda: check_cancelled(cancelled))
             check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)

@@ -1,0 +1,2282 @@
+{
+  "schema": "res02-root-current-artifact-verification/1",
+  "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "source_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+  "product_tree": "83788bd5a902c0bfd1513f2d13ba1e9cc87d0e0f",
+  "src_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+  "status": "PASS",
+  "artifacts": [
+    {
+      "lane": "reader",
+      "id": 15568283964,
+      "name": "res02-source-reading-c0759e30f018fadd64e82f1ef4ae1bd273bd3483-1",
+      "size": 53745,
+      "sha256": "4e9c3dac946593806f732900be6cfc6b1ba35f372d90ba37e140f4426bb10057",
+      "members": [
+        {
+          "path": "artifact-hashes.json",
+          "bytes": 2613,
+          "sha256": "da21b971915e5276430a67277b82eda256ab7e2ebcbf2b879368724778723650"
+        },
+        {
+          "path": "dependency-check.txt",
+          "bytes": 31,
+          "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+        },
+        {
+          "path": "dependency-install.txt",
+          "bytes": 3534,
+          "sha256": "e470193491c03ea56335a3b1679f69673cb11ccec559d70854a9541f8df4f34f"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 1112,
+          "sha256": "9469554a5d237d8c95113fee3d21b80e67a29c67428d220b2c14f5ad0acaae55"
+        },
+        {
+          "path": "ffmpeg-filters.txt",
+          "bytes": 42425,
+          "sha256": "fe24bacb3c8b6b91289391a401b62755aef7e946ecfce33f5a8fb338a5cccdc0"
+        },
+        {
+          "path": "ffmpeg-pin.json",
+          "bytes": 194,
+          "sha256": "ae6f634678379947fd295fb6ec35ef991dcd72f8c173724ddcb6595cead91c79"
+        },
+        {
+          "path": "ffmpeg-preparation.txt",
+          "bytes": 7477,
+          "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+        },
+        {
+          "path": "ffmpeg-version.txt",
+          "bytes": 2400,
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+        },
+        {
+          "path": "flite-e2e.txt",
+          "bytes": 1371,
+          "sha256": "36b9d41fbc92ace871543741cbe24b53467a8ebd924d07d2afb12f09b83ea9b2"
+        },
+        {
+          "path": "native-live-reading.txt",
+          "bytes": 3768,
+          "sha256": "40a7641c1e19fa9c84376ccdbbd28d8a61daa8257cdb0c4d86a289a37dc67746"
+        },
+        {
+          "path": "native-reader-appearance.txt",
+          "bytes": 3289,
+          "sha256": "383675d886e9289e66790ca775314ffc4660d2e3141f9dd78e9c7d4eda3c5b21"
+        },
+        {
+          "path": "native-speech-preparation.json",
+          "bytes": 524,
+          "sha256": "0a2cdbb5ba79bfed2b0ea19e33b546ff9a5e40c702f37f59df096509f5f9e84d"
+        },
+        {
+          "path": "outcomes.json",
+          "bytes": 598,
+          "sha256": "e7477992f584e46e125d9a9ec8824cb106323125b6e904d0fcb9b79ae834c651"
+        },
+        {
+          "path": "native-speech-preparation.txt",
+          "bytes": 2604,
+          "sha256": "6ddb0db1dcfa9ec44aa6a6da04f5a6bbf209b0a59b2367c6f9200780ef5c5c48"
+        },
+        {
+          "path": "paced-contracts.txt",
+          "bytes": 125887,
+          "sha256": "1fab12c044b0bd7aca25522b1b6a16f96ced69f3c927acd21154a19f6417d3d0"
+        },
+        {
+          "path": "playback-contracts.txt",
+          "bytes": 4629,
+          "sha256": "15973c4d4d9c63f2c4a0027ff1d0bb12cf81a59983ae74f22ffebcbe7a841f07"
+        },
+        {
+          "path": "reader-contracts.txt",
+          "bytes": 176977,
+          "sha256": "4280710d260b876012188b652778b3473da3aedabf4fc85b2ae190a18fedb9b5"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 3404,
+          "sha256": "be81a54fe4816a19841567246ba6283a67ba9d7e0991ad90eb018a686beab8cc"
+        },
+        {
+          "path": "source-identity.txt",
+          "bytes": 3404,
+          "sha256": "be81a54fe4816a19841567246ba6283a67ba9d7e0991ad90eb018a686beab8cc"
+        },
+        {
+          "path": "test-runner-install.txt",
+          "bytes": 1260,
+          "sha256": "287120fdd68e0f4a4062cc76cddaae50e73b09a67c89960634ecac11607d43c8"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "9dae0b7423a0eef154570f3ce076a2d6547f7de4b1587f8d30dcc5a416b093e8"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "flite-e2e.txt",
+          "modules": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "paced-contracts.txt",
+          "modules": 10,
+          "passed": 748,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "playback-contracts.txt",
+          "modules": 2,
+          "passed": 11,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "reader-contracts.txt",
+          "modules": 27,
+          "passed": 736,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [
+        {
+          "file": "native-live-reading.txt",
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "named read-only native source control",
+              "required live reading actions are present and all buttons have native names",
+              "native emoji and newline selection identifies exact source",
+              "native Unicode cursor roundtrip 0",
+              "native Unicode cursor roundtrip 7",
+              "native Unicode cursor roundtrip 8",
+              "native Unicode cursor roundtrip 11",
+              "native Unicode cursor roundtrip 38",
+              "native Unicode cursor roundtrip 78",
+              "native reading range includes whole book",
+              "actual installed English SAPI voice enumerated",
+              "voice enumeration requires explicit selection",
+              "unsupported SAPI pitch control stays disabled",
+              "independent playback pitch remains available for SAPI",
+              "actual native keyboard focus reaches selected voice",
+              "actual SAPI utterance became prepared PCM",
+              "measured PCM and exact spoken source digest",
+              "prepared excerpt highlights exact native source range",
+              "preparing does not start a device or advance cursor",
+              "actual SAPI PCM receives independent FFmpeg playback controls",
+              "stretched reader labels original-time mapping as estimated",
+              "preparation retains controlled PCM and keeps exact original source",
+              "stop retains only the last completed text cursor",
+              "stop releases private utterance PCM",
+              "stop releases independent playback PCM",
+              "book resume is exact source-bound",
+              "speech resource reservation is released",
+              "restored cursor uses exact native character position",
+              "where-am-I is exposed through named native status",
+              "native modal exits only after reader owners settle",
+              "immutable source remains byte-identical after the native workflow"
+            ],
+            "actual_sapi_pcm": {
+              "frames": 59988,
+              "sample_rate": 24000,
+              "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+              "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+              "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+              "controlled_frames": 39992
+            },
+            "native_controls": "EXECUTED",
+            "physical_playback": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "word_alignment": "NOT_CLAIMED",
+            "language_quality": "NOT_CLAIMED"
+          }
+        },
+        {
+          "file": "native-reader-appearance.txt",
+          "report": {
+            "checks": 64,
+            "high_contrast": false,
+            "module_origins": {
+              "carr_library.reader.appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\appearance.py",
+              "carr_library.ui.paced_reading": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\paced_reading.py",
+              "carr_library.ui.reader_appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\reader_appearance.py"
+            },
+            "nvda": "NOT_RUN",
+            "os_picker_interaction": "NOT_RUN",
+            "package_mode": "source",
+            "speech_or_audio": "NOT_RUN",
+            "status": "PASS"
+          }
+        },
+        {
+          "file": "native-speech-preparation.txt",
+          "report": {
+            "status": "PASS",
+            "checks": 48,
+            "native_profile": "uk-UA",
+            "package_mode": "source",
+            "module_origins": {
+              "carr_library.reader.speech_normalization": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\speech_normalization.py",
+              "carr_library.ui.speech_preparation": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\speech_preparation.py"
+            },
+            "speech_or_voice": "NOT_RUN",
+            "physical_keys": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        }
+      ],
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.audio.jobs",
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "sha256": "1b74c60af7a92464bcd71c44d0bb3e69d2b926e1351ea0f37b4b41a708b28e5b"
+        },
+        {
+          "module": "carr_library.audio.engines",
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd"
+        },
+        {
+          "module": "carr_library.audio.playback",
+          "path": "carr-library/src/carr_library/audio/playback.py",
+          "sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59"
+        },
+        {
+          "module": "carr_library.reader.live_speech",
+          "path": "carr-library/src/carr_library/reader/live_speech.py",
+          "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+        },
+        {
+          "module": "carr_library.reader.publication_state",
+          "path": "carr-library/src/carr_library/reader/publication_state.py",
+          "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+        },
+        {
+          "module": "carr_library.reader.pacing",
+          "path": "carr-library/src/carr_library/reader/pacing.py",
+          "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+        },
+        {
+          "module": "carr_library.reader.speech_normalization",
+          "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+          "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1"
+        },
+        {
+          "module": "carr_library.ui.live_reading",
+          "path": "carr-library/src/carr_library/ui/live_reading.py",
+          "sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d"
+        },
+        {
+          "module": "carr_library.ui.reading_desk",
+          "path": "carr-library/src/carr_library/ui/reading_desk.py",
+          "sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d"
+        },
+        {
+          "module": "carr_library.ui.paced_reading",
+          "path": "carr-library/src/carr_library/ui/paced_reading.py",
+          "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec"
+        },
+        {
+          "module": "carr_library.ui.speech_preparation",
+          "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+          "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133"
+        }
+      ],
+      "source_identity": [
+        {
+          "schema": "res02-source-identity/1",
+          "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "product_tree": "83788bd5a902c0bfd1513f2d13ba1e9cc87d0e0f",
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "platform": "Windows-10-10.0.20348-SP0",
+          "modules": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "carr_library.audio.jobs": {
+              "path": "src/carr_library/audio/jobs.py",
+              "sha256": "1b74c60af7a92464bcd71c44d0bb3e69d2b926e1351ea0f37b4b41a708b28e5b"
+            },
+            "carr_library.audio.engines": {
+              "path": "src/carr_library/audio/engines.py",
+              "sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd"
+            },
+            "carr_library.audio.playback": {
+              "path": "src/carr_library/audio/playback.py",
+              "sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59"
+            },
+            "carr_library.reader.live_speech": {
+              "path": "src/carr_library/reader/live_speech.py",
+              "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+            },
+            "carr_library.reader.publication_state": {
+              "path": "src/carr_library/reader/publication_state.py",
+              "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+            },
+            "carr_library.reader.pacing": {
+              "path": "src/carr_library/reader/pacing.py",
+              "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+            },
+            "carr_library.reader.speech_normalization": {
+              "path": "src/carr_library/reader/speech_normalization.py",
+              "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1"
+            },
+            "carr_library.ui.live_reading": {
+              "path": "src/carr_library/ui/live_reading.py",
+              "sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d"
+            },
+            "carr_library.ui.reading_desk": {
+              "path": "src/carr_library/ui/reading_desk.py",
+              "sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d"
+            },
+            "carr_library.ui.paced_reading": {
+              "path": "src/carr_library/ui/paced_reading.py",
+              "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec"
+            },
+            "carr_library.ui.speech_preparation": {
+              "path": "src/carr_library/ui/speech_preparation.py",
+              "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133"
+            }
+          },
+          "dependency_lock_sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+          "locked_versions": {
+            "comtypes": "1.5.0",
+            "defusedxml": "0.7.1",
+            "filelock": "3.29.0",
+            "lxml": "6.1.3",
+            "numpy": "2.4.6",
+            "pillow": "13.0.0",
+            "platformdirs": "4.10.0",
+            "pypdf": "7.1.1",
+            "pypdfium2": "5.13.0",
+            "python-docx": "1.2.0",
+            "typing-extensions": "4.16.0",
+            "wxpython": "4.2.4",
+            "bibtexparser": "2.1.0",
+            "pylatexenc": "2.11",
+            "quickjs-ng": "0.18.0.2",
+            "cryptography": "50.0.2",
+            "cffi": "2.1.1",
+            "pycparser": "3.12"
+          },
+          "pytest": "9.0.2",
+          "application_installation": "NOT_RUN",
+          "release_build": "NOT_RUN",
+          "physical_playback": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "neural_inference": "NOT_RUN"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "outcomes": {
+        "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+        "dependencies": "success",
+        "pinned_ffmpeg": "success",
+        "source_reader_contracts": "success",
+        "source_paced_contracts": "success",
+        "source_playback_contracts": "success",
+        "optional_real_flite_e2e": "success",
+        "native_reader_and_sapi": "success",
+        "native_appearance": "success",
+        "native_preparation": "success",
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "physical_playback": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "neural_inference": "NOT_RUN"
+      }
+    },
+    {
+      "lane": "source",
+      "id": 15568811986,
+      "name": "resonance-source-runtime-windows-2022-translation-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 15047,
+      "sha256": "df86d19912f1db9b242f6ecb0f794b186310b1d4d6996456a382bfb5a6db57d3",
+      "members": [
+        {
+          "path": "required-suites.txt",
+          "bytes": 1164,
+          "sha256": "2fa0a3f77e74b3915938af808cbfcf8352ca831f869b46d6e5dfda1bae6b40b6"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 2506,
+          "sha256": "d7ad49ca292fceb294d67fd1787cb623c7d862f6b2a6db900a82fd34b2faf307"
+        },
+        {
+          "path": "installed-identity.txt",
+          "bytes": 97,
+          "sha256": "90a8a3fa43511172ebb5017fabdd7ff48d8a4a53bb6cfc21557e184d9ac22f79"
+        },
+        {
+          "path": "source-cli.xml",
+          "bytes": 1723,
+          "sha256": "1da4091497fe68299395498e301a82334e2b6770c87e694ac73419d71e3b9f24"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1809,
+          "sha256": "2639720e9ca323d89c1606b23508f3dcd6e578019aa519639c154b97b3f688bd"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "7d32ea3a8aba2cdb9ac4f81ddf934ba23e2fee4a58387fabd83d1f88919b4f80"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 116171,
+          "sha256": "fe0342a015358a7c8286345d2c073fcd7654765cd52947a5dc92e2b80010011c"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 24,
+          "passed": 641,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [
+        {
+          "file": "source-cli.xml",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "native_reports": [],
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "source_identity": [
+        {
+          "schema": "resonance-source-runtime/1",
+          "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "source_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "platform": "Windows-10-10.0.20348-SP0",
+          "modules": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "carr_library.acquisition.service": {
+              "path": "src/carr_library/acquisition/service.py",
+              "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+            },
+            "carr_library.acquisition.transport": {
+              "path": "src/carr_library/acquisition/transport.py",
+              "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+            },
+            "carr_library.assistant.translation": {
+              "path": "src/carr_library/assistant/translation.py",
+              "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+            },
+            "carr_library.assistant.translation_structure": {
+              "path": "src/carr_library/assistant/translation_structure.py",
+              "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+            },
+            "carr_library.sync.archive": {
+              "path": "src/carr_library/sync/archive.py",
+              "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+            },
+            "carr_library.sync.service": {
+              "path": "src/carr_library/sync/service.py",
+              "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+            }
+          },
+          "application_installation": "NOT_RUN",
+          "release_build": "NOT_RUN",
+          "native_gui": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "real_translator": "NOT_RUN"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483"
+    },
+    {
+      "lane": "source",
+      "id": 15568368990,
+      "name": "resonance-source-runtime-windows-2022-acquisition-sync-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 12043,
+      "sha256": "efb25768245500c56408067f49c432ab1681aa08a3a2b509019c0a332b5e9801",
+      "members": [
+        {
+          "path": "dependencies.json",
+          "bytes": 2506,
+          "sha256": "d7ad49ca292fceb294d67fd1787cb623c7d862f6b2a6db900a82fd34b2faf307"
+        },
+        {
+          "path": "required-suites.txt",
+          "bytes": 561,
+          "sha256": "883fc0dadeff486b271ca7653af23e7274a1beb8ecf2812a51ab5c980d4295d0"
+        },
+        {
+          "path": "self-test.json",
+          "bytes": 272,
+          "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1809,
+          "sha256": "2639720e9ca323d89c1606b23508f3dcd6e578019aa519639c154b97b3f688bd"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 76612,
+          "sha256": "e6bc2652bbabd9db6c69b5c312c5a3c88b5625f0d94aeb704f1dd75f92658ee0"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "7d32ea3a8aba2cdb9ac4f81ddf934ba23e2fee4a58387fabd83d1f88919b4f80"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 14,
+          "passed": 433,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [],
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "source_identity": [
+        {
+          "schema": "resonance-source-runtime/1",
+          "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "source_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "platform": "Windows-10-10.0.20348-SP0",
+          "modules": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "carr_library.acquisition.service": {
+              "path": "src/carr_library/acquisition/service.py",
+              "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+            },
+            "carr_library.acquisition.transport": {
+              "path": "src/carr_library/acquisition/transport.py",
+              "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+            },
+            "carr_library.assistant.translation": {
+              "path": "src/carr_library/assistant/translation.py",
+              "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+            },
+            "carr_library.assistant.translation_structure": {
+              "path": "src/carr_library/assistant/translation_structure.py",
+              "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+            },
+            "carr_library.sync.archive": {
+              "path": "src/carr_library/sync/archive.py",
+              "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+            },
+            "carr_library.sync.service": {
+              "path": "src/carr_library/sync/service.py",
+              "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+            }
+          },
+          "application_installation": "NOT_RUN",
+          "release_build": "NOT_RUN",
+          "native_gui": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "real_translator": "NOT_RUN"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "structured_reports": [
+        {
+          "file": "self-test.json",
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "original import",
+              "scoped search",
+              "exact quotation",
+              "workspace isolation",
+              "saved research",
+              "reopen persistence",
+              "academic reading list",
+              "bibliography export",
+              "backup and restore"
+            ],
+            "native_gui": "NOT_RUN",
+            "windows_nvda": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "source",
+      "id": 15568246736,
+      "name": "resonance-source-runtime-ubuntu-24.04-acquisition-sync-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 11902,
+      "sha256": "3d4a5e12592da7c60d8c1c8baf75564039b614d2ab7cad1da8192b1a29eaeeb3",
+      "members": [
+        {
+          "path": "dependencies.json",
+          "bytes": 2463,
+          "sha256": "78444cb5453342285db508ddd98b395ad247b97cdec46a4befea91f66e8e7432"
+        },
+        {
+          "path": "required-suites.txt",
+          "bytes": 547,
+          "sha256": "a9dee457023d1ed4cbd0cdf9fd659e9d8b20e562d475816a1d900c774e3d7c6c"
+        },
+        {
+          "path": "self-test.json",
+          "bytes": 271,
+          "sha256": "a0779b8129d9eff9a5f3ce82f4a15ac4f4081faa9f8832f1aeba9e8dd29961ae"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1756,
+          "sha256": "44cf3f7c0c70ca266bbbf71b5969d8769aa36efddc44031af9486443e6052b2a"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 76052,
+          "sha256": "7627fc2f2cd1435e4826c932e079a02ae096e6f170abdc7a9788a10626733e4d"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "7d32ea3a8aba2cdb9ac4f81ddf934ba23e2fee4a58387fabd83d1f88919b4f80"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 14,
+          "passed": 433,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [],
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "source_identity": [
+        {
+          "schema": "resonance-source-runtime/1",
+          "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "source_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+          "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+          "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "modules": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "carr_library.acquisition.service": {
+              "path": "src/carr_library/acquisition/service.py",
+              "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+            },
+            "carr_library.acquisition.transport": {
+              "path": "src/carr_library/acquisition/transport.py",
+              "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+            },
+            "carr_library.assistant.translation": {
+              "path": "src/carr_library/assistant/translation.py",
+              "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+            },
+            "carr_library.assistant.translation_structure": {
+              "path": "src/carr_library/assistant/translation_structure.py",
+              "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+            },
+            "carr_library.sync.archive": {
+              "path": "src/carr_library/sync/archive.py",
+              "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+            },
+            "carr_library.sync.service": {
+              "path": "src/carr_library/sync/service.py",
+              "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+            }
+          },
+          "application_installation": "NOT_RUN",
+          "release_build": "NOT_RUN",
+          "native_gui": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "real_translator": "NOT_RUN"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "structured_reports": [
+        {
+          "file": "self-test.json",
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "original import",
+              "scoped search",
+              "exact quotation",
+              "workspace isolation",
+              "saved research",
+              "reopen persistence",
+              "academic reading list",
+              "bibliography export",
+              "backup and restore"
+            ],
+            "native_gui": "NOT_RUN",
+            "windows_nvda": "NOT_RUN"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "source",
+      "id": 15567294895,
+      "name": "resonance-source-runtime-ubuntu-24.04-translation-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 14870,
+      "sha256": "a82a89fed4f0cf79159830ef04740d9e6820773efb502bfff4b5b21e8116ab2e",
+      "members": [
+        {
+          "path": "installed-identity.txt",
+          "bytes": 96,
+          "sha256": "4686751f59acec4dc2fc36f5bb6bbf0d8b40db74c2e308c23b7fe274c95b0b30"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 2463,
+          "sha256": "78444cb5453342285db508ddd98b395ad247b97cdec46a4befea91f66e8e7432"
+        },
+        {
+          "path": "required-suites.txt",
+          "bytes": 1140,
+          "sha256": "bfd49ba1f241b067448d41e87b7209460413f56b60a6ca6af7ad9658896cca8c"
+        },
+        {
+          "path": "source-cli.xml",
+          "bytes": 1723,
+          "sha256": "6c28e578fc99c83d5b3367e2f2f69d02f8f64d01fc8af7c7d90265bd5e7c85d0"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1756,
+          "sha256": "44cf3f7c0c70ca266bbbf71b5969d8769aa36efddc44031af9486443e6052b2a"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 115318,
+          "sha256": "f4dbc35ac0921e239f97d86f89303057df9644c12aaf6d65ca57244aa301939a"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "7d32ea3a8aba2cdb9ac4f81ddf934ba23e2fee4a58387fabd83d1f88919b4f80"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 24,
+          "passed": 641,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [
+        {
+          "file": "source-cli.xml",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "native_reports": [],
+      "module_identity": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+        }
+      ],
+      "source_identity": [
+        {
+          "schema": "resonance-source-runtime/1",
+          "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "source_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+          "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+          "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+          "modules": {
+            "carr_library": {
+              "path": "src/carr_library/__init__.py",
+              "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+            },
+            "carr_library.acquisition.service": {
+              "path": "src/carr_library/acquisition/service.py",
+              "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+            },
+            "carr_library.acquisition.transport": {
+              "path": "src/carr_library/acquisition/transport.py",
+              "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+            },
+            "carr_library.assistant.translation": {
+              "path": "src/carr_library/assistant/translation.py",
+              "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+            },
+            "carr_library.assistant.translation_structure": {
+              "path": "src/carr_library/assistant/translation_structure.py",
+              "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+            },
+            "carr_library.sync.archive": {
+              "path": "src/carr_library/sync/archive.py",
+              "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+            },
+            "carr_library.sync.service": {
+              "path": "src/carr_library/sync/service.py",
+              "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+            }
+          },
+          "application_installation": "NOT_RUN",
+          "release_build": "NOT_RUN",
+          "native_gui": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "real_translator": "NOT_RUN"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483"
+    },
+    {
+      "lane": "publication",
+      "id": 15568513106,
+      "name": "carr-publication-c0759e30f018fadd64e82f1ef4ae1bd273bd3483-1",
+      "size": 13742,
+      "sha256": "84eefded8c53923c29a433539416771919eae05547c7c2d3f3dd6b09e2448754",
+      "members": [
+        {
+          "path": "daisy-dtd.json",
+          "bytes": 5890,
+          "sha256": "9cbcc95339d811c62a40ae622bac00713943ca4ea615b4a938735a78ba126a1d"
+        },
+        {
+          "path": "audio-runtime.json",
+          "bytes": 7477,
+          "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+        },
+        {
+          "path": "daisy-dtd.txt",
+          "bytes": 6058,
+          "sha256": "2e290a694f415110a657e4fe9789ece0a7fac4e5e39daf5e9fba6b150eae8b8f"
+        },
+        {
+          "path": "epubcheck.json",
+          "bytes": 3236,
+          "sha256": "29e1a65c766bebd018f1a42e7e6b63c9b0a0e713f4b5eecc420b3a87ad32f24e"
+        },
+        {
+          "path": "epubcheck.txt",
+          "bytes": 3338,
+          "sha256": "43afe1d9f8645b0f7d5468fad05db78125c0c11ea9a6dc0fcc0c7489bf7e69e5"
+        },
+        {
+          "path": "java-sha256.txt",
+          "bytes": 66,
+          "sha256": "5e1e79e45160497cb8c1b3f7fa75e66529492d4177388dd0e748b3d66ac14dcd"
+        },
+        {
+          "path": "java-version.txt",
+          "bytes": 196,
+          "sha256": "48586c8798d75632b9b20f642fe6af15350372ac6aebc171d5f84ce4da752b9a"
+        },
+        {
+          "path": "runtime-55-pins-after-test-tools.json",
+          "bytes": 1237,
+          "sha256": "43fbe1c6627a6290053535e4528c676b565bfe680e360c9b40ff3a545ecd3518"
+        },
+        {
+          "path": "runtime-55-pins.json",
+          "bytes": 1237,
+          "sha256": "43fbe1c6627a6290053535e4528c676b565bfe680e360c9b40ff3a545ecd3518"
+        },
+        {
+          "path": "source-commit.txt",
+          "bytes": 42,
+          "sha256": "9dae0b7423a0eef154570f3ce076a2d6547f7de4b1587f8d30dcc5a416b093e8"
+        },
+        {
+          "path": "source-wheel.json",
+          "bytes": 338,
+          "sha256": "64c7baab1792a9138dddd35f3c2c27288087023e9c456a4c5f4a32ac983f6590"
+        },
+        {
+          "path": "strict-installed.txt",
+          "bytes": 639,
+          "sha256": "1f39dd66f156646ecdb6a3081a40405541e0b11ad3d7c1e6dcdacde507f26a8a"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 3218,
+          "sha256": "440c31fec33c7299e09194e3e658bfe9b0be99f1138d1f78d04d127cbc8a13df"
+        },
+        {
+          "path": "strict-installed.xml",
+          "bytes": 2262,
+          "sha256": "a07c8b08247f727cbc592f79a622daaae6266efdc3884a88935d9d2029ab4ee8"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-source.txt",
+          "modules": 1,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [
+        {
+          "file": "strict-installed.xml",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "native_reports": [],
+      "module_identity": [
+        {
+          "module": "carr_library.audio.clips",
+          "path": "carr-library/src/carr_library/audio/clips.py",
+          "sha256": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.production",
+          "path": "carr-library/src/carr_library/audio/production.py",
+          "sha256": "04f2e8057580b44adebf04eb08d12cca9610982b9148d20bc1c3b17dfb7d7a91"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.clips",
+          "path": "carr-library/src/carr_library/audio/clips.py",
+          "sha256": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9"
+        },
+        {
+          "module": "carr_library.audio.daisy",
+          "path": "carr-library/src/carr_library/audio/daisy.py",
+          "sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2"
+        },
+        {
+          "module": "carr_library.audio.publishing",
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533"
+        },
+        {
+          "module": "carr_library.audio.production",
+          "path": "carr-library/src/carr_library/audio/production.py",
+          "sha256": "04f2e8057580b44adebf04eb08d12cca9610982b9148d20bc1c3b17dfb7d7a91"
+        }
+      ],
+      "source_identity": [
+        {
+          "payload_files": 509,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev3",
+          "required_runtime_files": 438,
+          "source_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "source_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+          "wheel_sha256": "6067349412353eafa014bea03b1e5a16b4f3b105758624e98f76c81aeeb32b50"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "structured_reports": [
+        {
+          "file": "daisy-dtd.json",
+          "report": {
+            "schema": 1,
+            "status": "PASS",
+            "publications": [
+              {
+                "schema": 1,
+                "status": "PASS",
+                "publication_sha256": "aa187398ca05fc56c025f0c9391b5b69d5885aabbda073c51f09491f649fa160",
+                "publisher_module_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+                "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+                "lxml_version": [
+                  6,
+                  1,
+                  3,
+                  0
+                ],
+                "libxml_version": [
+                  2,
+                  11,
+                  9
+                ],
+                "schema_sha256": {
+                  "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+                  "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+                  "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+                  "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+                  "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+                },
+                "documents": [
+                  {
+                    "file": "ncc.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "content.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "source.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "book.smil",
+                    "dtd_valid": true
+                  }
+                ],
+                "invalid_xhtml_rejected": true,
+                "original_script_sha256": "09d50ae047965d3e8c3f44c67fd09bb9e75a3111f558bd895db8e7b10d23d343",
+                "full_daisy_rule_conformance": "NOT_RUN",
+                "reader_interoperability": "NOT_RUN",
+                "nvda": "NOT_RUN",
+                "case": "narrated-from-wav"
+              },
+              {
+                "schema": 1,
+                "status": "PASS",
+                "publication_sha256": "0a58ffb3d44d9ef66f45a2de9b156cdcc49dfce9819591bb86e5f2a953263ad2",
+                "publisher_module_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+                "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+                "lxml_version": [
+                  6,
+                  1,
+                  3,
+                  0
+                ],
+                "libxml_version": [
+                  2,
+                  11,
+                  9
+                ],
+                "schema_sha256": {
+                  "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+                  "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+                  "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+                  "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+                  "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+                },
+                "documents": [
+                  {
+                    "file": "ncc.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "content.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "source.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "book.smil",
+                    "dtd_valid": true
+                  }
+                ],
+                "invalid_xhtml_rejected": true,
+                "original_script_sha256": "09d50ae047965d3e8c3f44c67fd09bb9e75a3111f558bd895db8e7b10d23d343",
+                "full_daisy_rule_conformance": "NOT_RUN",
+                "reader_interoperability": "NOT_RUN",
+                "nvda": "NOT_RUN",
+                "case": "narrated-from-mp3-render"
+              },
+              {
+                "schema": 1,
+                "status": "PASS",
+                "publication_sha256": "4c7f1ca6add68f1e32e2b39ce690df211d2a40a23d033a9f4dc0ebe4a4eccb14",
+                "publisher_module_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+                "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+                "lxml_version": [
+                  6,
+                  1,
+                  3,
+                  0
+                ],
+                "libxml_version": [
+                  2,
+                  11,
+                  9
+                ],
+                "schema_sha256": {
+                  "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+                  "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+                  "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+                  "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+                  "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+                },
+                "documents": [
+                  {
+                    "file": "ncc.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "content.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "source.html",
+                    "dtd_valid": true
+                  },
+                  {
+                    "file": "book.smil",
+                    "dtd_valid": true
+                  }
+                ],
+                "invalid_xhtml_rejected": true,
+                "original_script_sha256": "c7764224fe34efd1c5b1e4d9c826b7745dc9c64f4d2a4e6791d6cdb4f850179f",
+                "full_daisy_rule_conformance": "NOT_RUN",
+                "reader_interoperability": "NOT_RUN",
+                "nvda": "NOT_RUN",
+                "case": "untranscribed-retained-clip"
+              }
+            ],
+            "application_module_sha256": {
+              "carr_library.audio.clips": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9",
+              "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+              "carr_library.audio.publishing": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+              "carr_library.audio.production": "04f2e8057580b44adebf04eb08d12cca9610982b9148d20bc1c3b17dfb7d7a91"
+            },
+            "audio_runtime": {
+              "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+              "path": "D:\\a\\_temp\\carr-publication-46805378017-1\\audio-runtime\\ffmpeg.exe"
+            },
+            "audio_fixture": "Synthetic PCM tones through actual current production and FFmpeg",
+            "full_daisy_rule_conformance": "NOT_RUN",
+            "reader_interoperability": "NOT_RUN",
+            "speech_quality": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        },
+        {
+          "file": "epubcheck.json",
+          "report": {
+            "schema": 1,
+            "status": "PASS",
+            "epub_specification": "3.3",
+            "validator_version": "5.3.0",
+            "validator_archive_sha256": "6c07e68584b2e2ce2f89fe06e1246dfead3eb36b46b340e7d93524f29dcff6c5",
+            "application_module_sha256": {
+              "carr_library.audio.clips": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9",
+              "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+              "carr_library.audio.publishing": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+              "carr_library.audio.production": "04f2e8057580b44adebf04eb08d12cca9610982b9148d20bc1c3b17dfb7d7a91"
+            },
+            "audio_runtime": {
+              "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+              "path": "D:\\a\\_temp\\carr-publication-46805378017-1\\audio-runtime\\ffmpeg.exe"
+            },
+            "publications": [
+              {
+                "file": "narrated-from-wav.epub",
+                "sha256": "d779256cd19858e12aaa7d98bccff64760a982676160cbd393c0983cbfeef750",
+                "checker_version": "5.3.0",
+                "exit_code": 0,
+                "counts": {
+                  "nFatal": 0,
+                  "nError": 0,
+                  "nWarning": 0,
+                  "nUsage": 0
+                },
+                "expected_valid": true,
+                "messages": [],
+                "case": "narrated-from-wav"
+              },
+              {
+                "file": "narrated-from-mp3-render.epub",
+                "sha256": "c56fccfd98307eb6f3dcf64d8be4f1ca3ffc9ae0d9b6fbd63f47ab58e7a52ad1",
+                "checker_version": "5.3.0",
+                "exit_code": 0,
+                "counts": {
+                  "nFatal": 0,
+                  "nError": 0,
+                  "nWarning": 0,
+                  "nUsage": 0
+                },
+                "expected_valid": true,
+                "messages": [],
+                "case": "narrated-from-mp3-render"
+              },
+              {
+                "file": "untranscribed-retained-clip.epub",
+                "sha256": "1bd1f9afa6be69dccb5138d5c20ade99dad62113a79920055f4b2732f5209c66",
+                "checker_version": "5.3.0",
+                "exit_code": 0,
+                "counts": {
+                  "nFatal": 0,
+                  "nError": 0,
+                  "nWarning": 0,
+                  "nUsage": 0
+                },
+                "expected_valid": true,
+                "messages": [],
+                "case": "untranscribed-retained-clip"
+              }
+            ],
+            "deliberately_invalid_rejected": {
+              "file": "deliberately-invalid.epub",
+              "sha256": "543448da779cb4c9bb31f577606b020bef2c7cd4a0cf1a242c5b003f25138fca",
+              "checker_version": "5.3.0",
+              "exit_code": 1,
+              "counts": {
+                "nFatal": 0,
+                "nError": 1,
+                "nWarning": 0,
+                "nUsage": 0
+              },
+              "expected_valid": false,
+              "messages": [
+                {
+                  "ID": "PKG-007",
+                  "severity": "ERROR",
+                  "message": "Mimetype file should only contain the string \"application/epub+zip\" and should not be compressed.",
+                  "additionalLocations": 0,
+                  "locations": [
+                    {
+                      "url": {
+                        "opaque": false,
+                        "hierarchical": true
+                      },
+                      "path": "/C:/Users/runneradmin/AppData/Local/Temp/resonance-epubcheck-sggvbxbc/deliberately-invalid.epub",
+                      "line": -1,
+                      "column": -1,
+                      "context": null
+                    }
+                  ],
+                  "suggestion": null
+                }
+              ]
+            },
+            "audio_fixture": "Synthetic PCM tones through actual current production and FFmpeg",
+            "reader_interoperability": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "wcag_conformance": "NOT_CLAIMED"
+          }
+        }
+      ]
+    },
+    {
+      "lane": "trust",
+      "id": 15567723583,
+      "name": "trusted-client-windows-2022-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 9379,
+      "sha256": "e25dae3fac4baf9d7a9fd528e9d4a662a4b77fa79edf02b9c7b1ea1f8c78ea1e",
+      "members": [
+        {
+          "path": "installed-packages.json",
+          "bytes": 2699,
+          "sha256": "914b3e34af2a4f440a5b1ab7263ca881468797e0be8d4c9b25d222b001b18e61"
+        },
+        {
+          "path": "installed-private-status.txt",
+          "bytes": 344,
+          "sha256": "6a07bc3cadfa23700056269efee07da583aabf9e9444d85c036ba0ae14e2e75a"
+        },
+        {
+          "path": "installed-trust-profile.txt",
+          "bytes": 131,
+          "sha256": "1f8fd7b665d0e4c01ee2b5be8b89e2cbbefa435ac28e7623f624de44dcc74356"
+        },
+        {
+          "path": "native-trust-status.txt",
+          "bytes": 1435,
+          "sha256": "03c3f7f6a78c5e0856dc68b11d1409f3c38d7c6818a9b4a84bdfe1a6d3982cb1"
+        },
+        {
+          "path": "strict-contracts.txt",
+          "bytes": 43272,
+          "sha256": "4ed9e5cd82e74a1c1647f979bfe5e50690c6a794bbeb30ffe2771ad6c477acca"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "7d32ea3a8aba2cdb9ac4f81ddf934ba23e2fee4a58387fabd83d1f88919b4f80"
+        },
+        {
+          "path": "windows-vault.txt",
+          "bytes": 1209,
+          "sha256": "08ecb5d9dd700af1b638abba7a421cd465f05032a6eb7ede46d7320d5747725b"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-contracts.txt",
+          "modules": 11,
+          "passed": 225,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "windows-vault.txt",
+          "modules": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [
+        {
+          "file": "native-trust-status.txt",
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "Actual desktop Help exposes the signed client status",
+              "Signed status uses the existing configurable keyboard registry",
+              "Repeated module installation does not duplicate the Help command",
+              "Native Help event reaches the status action",
+              "Default status is a named native read-only multiline control",
+              "Private default shows perpetual operation and no fake authority actions",
+              "Terms and profile are readable before accepting",
+              "Import requires explicit native checkbox acceptance",
+              "Native acceptance event enables import",
+              "Reviewed signed grant is durably verified"
+            ],
+            "nvda": "NOT_RUN",
+            "production_authority": "NOT_CONFIGURED",
+            "production_installer_upgrade": "NOT_RUN",
+            "ui_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\trust_status.py"
+          }
+        }
+      ],
+      "module_identity": [],
+      "source_identity": [],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483"
+    },
+    {
+      "lane": "trust",
+      "id": 15567658549,
+      "name": "trusted-client-ubuntu-24.04-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 7910,
+      "sha256": "b9af26bc344183cb2773b6f47a5ac6b3a0b38994379c0bf50b14956aef07a57c",
+      "members": [
+        {
+          "path": "installed-packages.json",
+          "bytes": 2656,
+          "sha256": "1a0e208eb576ee4c15b9562a799e360844d36e2cf62ff70e79b25ce7074f22fe"
+        },
+        {
+          "path": "installed-trust-profile.txt",
+          "bytes": 130,
+          "sha256": "f76e50d8ca2e16abd8aac49d57c0b93dcd7b24de8af231975d53bf4d155fba1b"
+        },
+        {
+          "path": "installed-private-status.txt",
+          "bytes": 339,
+          "sha256": "7b86c6383171d6ab597c374d444963a9fb04750e4483d9ec5a63cf295d4d3b64"
+        },
+        {
+          "path": "strict-contracts.txt",
+          "bytes": 42798,
+          "sha256": "ee4000dd2b9fe6187b8e8c4dbff132b68985b1ae9f2bfd08f887a62a8ffa2923"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "7d32ea3a8aba2cdb9ac4f81ddf934ba23e2fee4a58387fabd83d1f88919b4f80"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-contracts.txt",
+          "modules": 11,
+          "passed": 225,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [],
+      "module_identity": [],
+      "source_identity": [],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483"
+    },
+    {
+      "lane": "studio",
+      "id": 15568463807,
+      "name": "res04-studio-source-c0759e30f018fadd64e82f1ef4ae1bd273bd3483-1",
+      "size": 24821,
+      "sha256": "9dfaf7adc9e3c84f003c1617744fee99deadc7fe58bdeb10a8d58b1cfc157eff",
+      "members": [
+        {
+          "path": "ffmpeg-version.txt",
+          "bytes": 2400,
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 1152,
+          "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b"
+        },
+        {
+          "path": "native-clips.txt",
+          "bytes": 2256,
+          "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+        },
+        {
+          "path": "ffmpeg-runtime.json",
+          "bytes": 8718,
+          "sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661"
+        },
+        {
+          "path": "native-effects.txt",
+          "bytes": 7278,
+          "sha256": "cece2be8edb8f56b7e91ddf2e324c5cd2240a38e96ffc4045160f57c5106a8ae"
+        },
+        {
+          "path": "native-environment.json",
+          "bytes": 182,
+          "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3"
+        },
+        {
+          "path": "selected-ffmpeg.txt",
+          "bytes": 128,
+          "sha256": "5cbd74701a35a17841c8603e3ca6b8c6fdb97a323e4da5bb8fd35d88ab483e1c"
+        },
+        {
+          "path": "strict-converter.txt",
+          "bytes": 73329,
+          "sha256": "0f2395973a93aa63bf500b39dc87c3733e4ffcf5d4c06e16d06916e9a8bfa4da"
+        },
+        {
+          "path": "strict-dsp.txt",
+          "bytes": 118946,
+          "sha256": "6c5e9e2cdc8f0fd9b13d5168ddca92d5e6acba13a030b9fada1b58e275749ce7"
+        },
+        {
+          "path": "strict-studio.txt",
+          "bytes": 47212,
+          "sha256": "ad5f12d3e59278535f3bd641c6a86c5878649651618274661016f3635f92e083"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "9dae0b7423a0eef154570f3ce076a2d6547f7de4b1587f8d30dcc5a416b093e8"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-converter.txt",
+          "modules": 4,
+          "passed": 553,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "strict-dsp.txt",
+          "modules": 8,
+          "passed": 889,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "strict-studio.txt",
+          "modules": 9,
+          "passed": 283,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [
+        {
+          "file": "native-clips.txt",
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "edit: named controls in shown owned modal",
+              "invalid duration retains owned modal",
+              "numeric field retains native focus on the next event turn",
+              "native edit",
+              "move: named controls in shown owned modal",
+              "native move",
+              "duration: named controls in shown owned modal",
+              "native duration",
+              "remove: named controls in shown owned modal",
+              "native remove",
+              "preview: named controls in shown owned modal",
+              "native preview",
+              "copy: named controls in shown owned modal",
+              "native copy",
+              "cut: named controls in shown owned modal",
+              "native cut",
+              "paste: named controls in shown owned modal",
+              "native paste",
+              "split: named controls in shown owned modal",
+              "native split",
+              "join: named controls in shown owned modal",
+              "native join",
+              "consolidate: named controls in shown owned modal",
+              "native consolidate",
+              "crossfade: named controls in shown owned modal",
+              "invalid crossfade duration retains owned modal",
+              "native crossfade",
+              "cancel: named controls in shown owned modal",
+              "native cancel"
+            ],
+            "actual_pcm_processing": "SEPARATE_STRICT_SUITE",
+            "native_file_picker": "NOT_RUN",
+            "manual_nvda": "NOT_RUN",
+            "playback_device_acceptance": "NOT_RUN"
+          }
+        },
+        {
+          "file": "native-effects.txt",
+          "report": {
+            "cancellation": "PASS",
+            "checks": 152,
+            "implementation": "source",
+            "master_chain": "PASS",
+            "master_mix": "PASS",
+            "native_controls": "PASS",
+            "nvda": "NOT_RUN",
+            "preset_file_roundtrip": "PASS",
+            "preset_native_picker": "NOT_RUN",
+            "role_chain": "PASS",
+            "signal_rendering": "NOT_RUN",
+            "status": "PASS",
+            "typed_parameters": "PASS",
+            "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+          }
+        }
+      ],
+      "module_identity": [],
+      "source_identity": [],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483"
+    },
+    {
+      "lane": "ocr",
+      "id": 15568424783,
+      "name": "res10-windows-qualification-c0759e30f018fadd64e82f1ef4ae1bd273bd3483-1",
+      "size": 35359,
+      "sha256": "83893209f93dc66c0755d64935da86e7ad2c62a1a11cc59522875db8f3da7f2e",
+      "members": [
+        {
+          "path": "detector-identity.json",
+          "bytes": 290,
+          "sha256": "e94e3fa6c6b2355f99bd79dd36d1e56359a8b4e50639dade11569db4df02c7cc"
+        },
+        {
+          "path": "installed.txt",
+          "bytes": 78264,
+          "sha256": "b12ac8bf1f025a16fa6c8c0f395dc1e8899705c803ab6251d5d3b7faa2e26a3c"
+        },
+        {
+          "path": "native-installed.json",
+          "bytes": 2401,
+          "sha256": "4af3b3d33a8884a0dbedae81945e0ff6cac3a2b5b9cb0488c981485abf84d24d"
+        },
+        {
+          "path": "installed-packages.json",
+          "bytes": 2650,
+          "sha256": "359baafce6788c21bc8e8b4967dd5f9ed60e758cd7490fd6552cbaee7a270acc"
+        },
+        {
+          "path": "native-installed.txt",
+          "bytes": 3711,
+          "sha256": "d494fc9f2da690bf0928d014885325330024dfcb47664d58baa3800569a56d67"
+        },
+        {
+          "path": "native-python.json",
+          "bytes": 241,
+          "sha256": "210b798cb541640c241b7b61a85109ef8ae3f205f445c66935aa8e5f849d69ba"
+        },
+        {
+          "path": "native-source.json",
+          "bytes": 2483,
+          "sha256": "6a60c9df56c38056b66676ffd32dfea72339d0197a894aa45620f1b4ddcfd6ba"
+        },
+        {
+          "path": "native-source.txt",
+          "bytes": 3863,
+          "sha256": "2cac8ffc33c7d53970d5d988dcf32d195abab019f0cda78e19cd50b75e1bb338"
+        },
+        {
+          "path": "ocr-preparation.txt",
+          "bytes": 221,
+          "sha256": "a42014ba215e057c2f3fa3e7ff1280da06187a88c970647a79037b1d9219d31b"
+        },
+        {
+          "path": "ocr-runtime-identity.json",
+          "bytes": 22156,
+          "sha256": "210e30e79a209d0379bc3eded193232bc3b2ca7a3f64d81b9cd36bc96ebe90a3"
+        },
+        {
+          "path": "outcomes.json",
+          "bytes": 316,
+          "sha256": "620f97bb21ce369c1920d99db38a74b88c400889bc2244362459054a9eea5816"
+        },
+        {
+          "path": "pip-check.txt",
+          "bytes": 31,
+          "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+        },
+        {
+          "path": "product-tree.txt",
+          "bytes": 42,
+          "sha256": "29ba0b7ae480175050ad2b91f64ed3c36d2e7e0047d3e287f139051c55f168a5"
+        },
+        {
+          "path": "required-installed-suites.txt",
+          "bytes": 535,
+          "sha256": "e387201eb388f31ef8265147b4bca0e3bf88e3458446d3304e5a44279660cf15"
+        },
+        {
+          "path": "required-source-suites.txt",
+          "bytes": 726,
+          "sha256": "9b8a66b0a7c58d001c6907b2189e8c5789342350c24f0f5d7651561c0841f2f3"
+        },
+        {
+          "path": "source.txt",
+          "bytes": 196729,
+          "sha256": "460b0e7103603db1371443bf2a29e7865d274623a19596d3fa14000223ac02df"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "9dae0b7423a0eef154570f3ce076a2d6547f7de4b1587f8d30dcc5a416b093e8"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "installed.txt",
+          "modules": 12,
+          "passed": 476,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "file": "source.txt",
+          "modules": 16,
+          "passed": 1380,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [
+        {
+          "file": "native-installed.txt",
+          "report": {
+            "result": "PASS",
+            "failed_stage": null,
+            "checks": [
+              "exact module origin: carr_library.extract.page_ocr",
+              "exact candidate module: carr_library.extract.page_ocr",
+              "exact module origin: carr_library.extract.language_detection",
+              "exact candidate module: carr_library.extract.language_detection",
+              "exact module origin: carr_library.extract.ocr_regions",
+              "exact candidate module: carr_library.extract.ocr_regions",
+              "exact module origin: carr_library.extract.ocr_languages",
+              "exact candidate module: carr_library.extract.ocr_languages",
+              "exact module origin: carr_library.ui.ocr_options",
+              "exact candidate module: carr_library.ui.ocr_options",
+              "exact module origin: carr_library.ui.ocr_language_dialog",
+              "exact candidate module: carr_library.ui.ocr_language_dialog",
+              "packaged detector provenance: ocr-language-detector.json",
+              "packaged detector provenance: PY3LANGID_LICENSE",
+              "actual wxMSW controls",
+              "actual pinned offline detector",
+              "actual English installed OCR inventory",
+              "full ordered language and script controls remain available",
+              "named native automatic-language checkbox",
+              "explicit automatic option is restored into the next dialog",
+              "keyboard toggle changes the current setting",
+              "keyboard opt-in returns automatic config",
+              "opt-in preserves explicit selected model and limits",
+              "choosing OCR settings does not silently persist a preset",
+              "keyboard manual override preserves exact model choice",
+              "Escape discards an unaccepted automatic choice"
+            ],
+            "errors": [],
+            "source_sha256": {
+              "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581",
+              "carr_library.extract.language_detection": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6",
+              "carr_library.extract.ocr_regions": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e",
+              "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56",
+              "carr_library.ui.ocr_options": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a",
+              "carr_library.ui.ocr_language_dialog": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+            },
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN",
+            "check_count": 26
+          }
+        },
+        {
+          "file": "native-source.txt",
+          "report": {
+            "result": "PASS",
+            "failed_stage": null,
+            "checks": [
+              "explicit source root matches this candidate",
+              "actual source package",
+              "exact module origin: carr_library.extract.page_ocr",
+              "exact candidate module: carr_library.extract.page_ocr",
+              "exact module origin: carr_library.extract.language_detection",
+              "exact candidate module: carr_library.extract.language_detection",
+              "exact module origin: carr_library.extract.ocr_regions",
+              "exact candidate module: carr_library.extract.ocr_regions",
+              "exact module origin: carr_library.extract.ocr_languages",
+              "exact candidate module: carr_library.extract.ocr_languages",
+              "exact module origin: carr_library.ui.ocr_options",
+              "exact candidate module: carr_library.ui.ocr_options",
+              "exact module origin: carr_library.ui.ocr_language_dialog",
+              "exact candidate module: carr_library.ui.ocr_language_dialog",
+              "packaged detector provenance: ocr-language-detector.json",
+              "packaged detector provenance: PY3LANGID_LICENSE",
+              "actual wxMSW controls",
+              "actual pinned offline detector",
+              "actual English installed OCR inventory",
+              "full ordered language and script controls remain available",
+              "named native automatic-language checkbox",
+              "explicit automatic option is restored into the next dialog",
+              "keyboard toggle changes the current setting",
+              "keyboard opt-in returns automatic config",
+              "opt-in preserves explicit selected model and limits",
+              "choosing OCR settings does not silently persist a preset",
+              "keyboard manual override preserves exact model choice",
+              "Escape discards an unaccepted automatic choice"
+            ],
+            "errors": [],
+            "source_sha256": {
+              "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581",
+              "carr_library.extract.language_detection": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6",
+              "carr_library.extract.ocr_regions": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e",
+              "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56",
+              "carr_library.ui.ocr_options": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a",
+              "carr_library.ui.ocr_language_dialog": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+            },
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN",
+            "check_count": 28
+          }
+        }
+      ],
+      "module_identity": [
+        {
+          "module": "carr_library.extract.language_detection",
+          "path": "carr-library/src/carr_library/extract/language_detection.py",
+          "sha256": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6"
+        },
+        {
+          "module": "carr_library.extract.ocr_languages",
+          "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+          "sha256": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56"
+        },
+        {
+          "module": "carr_library.extract.ocr_regions",
+          "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+          "sha256": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e"
+        },
+        {
+          "module": "carr_library.extract.page_ocr",
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "sha256": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581"
+        },
+        {
+          "module": "carr_library.ui.ocr_language_dialog",
+          "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+          "sha256": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+        },
+        {
+          "module": "carr_library.ui.ocr_options",
+          "path": "carr-library/src/carr_library/ui/ocr_options.py",
+          "sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+        },
+        {
+          "module": "carr_library.extract.language_detection",
+          "path": "carr-library/src/carr_library/extract/language_detection.py",
+          "sha256": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6"
+        },
+        {
+          "module": "carr_library.extract.ocr_languages",
+          "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+          "sha256": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56"
+        },
+        {
+          "module": "carr_library.extract.ocr_regions",
+          "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+          "sha256": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e"
+        },
+        {
+          "module": "carr_library.extract.page_ocr",
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "sha256": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581"
+        },
+        {
+          "module": "carr_library.ui.ocr_language_dialog",
+          "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+          "sha256": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+        },
+        {
+          "module": "carr_library.ui.ocr_options",
+          "path": "carr-library/src/carr_library/ui/ocr_options.py",
+          "sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+        }
+      ],
+      "source_identity": [],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "structured_reports": [
+        {
+          "file": "native-installed.json",
+          "report": {
+            "check_count": 26,
+            "checks": [
+              "exact module origin: carr_library.extract.page_ocr",
+              "exact candidate module: carr_library.extract.page_ocr",
+              "exact module origin: carr_library.extract.language_detection",
+              "exact candidate module: carr_library.extract.language_detection",
+              "exact module origin: carr_library.extract.ocr_regions",
+              "exact candidate module: carr_library.extract.ocr_regions",
+              "exact module origin: carr_library.extract.ocr_languages",
+              "exact candidate module: carr_library.extract.ocr_languages",
+              "exact module origin: carr_library.ui.ocr_options",
+              "exact candidate module: carr_library.ui.ocr_options",
+              "exact module origin: carr_library.ui.ocr_language_dialog",
+              "exact candidate module: carr_library.ui.ocr_language_dialog",
+              "packaged detector provenance: ocr-language-detector.json",
+              "packaged detector provenance: PY3LANGID_LICENSE",
+              "actual wxMSW controls",
+              "actual pinned offline detector",
+              "actual English installed OCR inventory",
+              "full ordered language and script controls remain available",
+              "named native automatic-language checkbox",
+              "explicit automatic option is restored into the next dialog",
+              "keyboard toggle changes the current setting",
+              "keyboard opt-in returns automatic config",
+              "opt-in preserves explicit selected model and limits",
+              "choosing OCR settings does not silently persist a preset",
+              "keyboard manual override preserves exact model choice",
+              "Escape discards an unaccepted automatic choice"
+            ],
+            "errors": [],
+            "failed_stage": null,
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN",
+            "result": "PASS",
+            "source_sha256": {
+              "carr_library.extract.language_detection": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6",
+              "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56",
+              "carr_library.extract.ocr_regions": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e",
+              "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581",
+              "carr_library.ui.ocr_language_dialog": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b",
+              "carr_library.ui.ocr_options": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+            }
+          }
+        },
+        {
+          "file": "native-source.json",
+          "report": {
+            "check_count": 28,
+            "checks": [
+              "explicit source root matches this candidate",
+              "actual source package",
+              "exact module origin: carr_library.extract.page_ocr",
+              "exact candidate module: carr_library.extract.page_ocr",
+              "exact module origin: carr_library.extract.language_detection",
+              "exact candidate module: carr_library.extract.language_detection",
+              "exact module origin: carr_library.extract.ocr_regions",
+              "exact candidate module: carr_library.extract.ocr_regions",
+              "exact module origin: carr_library.extract.ocr_languages",
+              "exact candidate module: carr_library.extract.ocr_languages",
+              "exact module origin: carr_library.ui.ocr_options",
+              "exact candidate module: carr_library.ui.ocr_options",
+              "exact module origin: carr_library.ui.ocr_language_dialog",
+              "exact candidate module: carr_library.ui.ocr_language_dialog",
+              "packaged detector provenance: ocr-language-detector.json",
+              "packaged detector provenance: PY3LANGID_LICENSE",
+              "actual wxMSW controls",
+              "actual pinned offline detector",
+              "actual English installed OCR inventory",
+              "full ordered language and script controls remain available",
+              "named native automatic-language checkbox",
+              "explicit automatic option is restored into the next dialog",
+              "keyboard toggle changes the current setting",
+              "keyboard opt-in returns automatic config",
+              "opt-in preserves explicit selected model and limits",
+              "choosing OCR settings does not silently persist a preset",
+              "keyboard manual override preserves exact model choice",
+              "Escape discards an unaccepted automatic choice"
+            ],
+            "errors": [],
+            "failed_stage": null,
+            "manual_nvda": "NOT_RUN",
+            "ocr_accuracy_qualification": "NOT_RUN",
+            "result": "PASS",
+            "source_sha256": {
+              "carr_library.extract.language_detection": "ee86f57017dd0315ff0b9d0a432d13c05c89fefda793ce6c38d4ecda941af9d6",
+              "carr_library.extract.ocr_languages": "97046979f7f2ace58c15e53f15680cb444f250b98afa40f6b90abbc8cff21d56",
+              "carr_library.extract.ocr_regions": "1af7707779ace78b2cd113595c9e147bf6ebe5bc89ce9e969647ff063298826e",
+              "carr_library.extract.page_ocr": "6d30a3d18995af368d73fddbabda9a5c56adbaa7f246c0d507320a13ccbdf581",
+              "carr_library.ui.ocr_language_dialog": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b",
+              "carr_library.ui.ocr_options": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+            }
+          }
+        }
+      ],
+      "outcomes": {
+        "source_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+        "runtime": "success",
+        "ocr_runtime": "success",
+        "source_tests": "success",
+        "installed_tests": "success",
+        "native_source": "success",
+        "native_installed": "success",
+        "manual_nvda": "NOT_RUN",
+        "final_distribution": "NOT_RUN"
+      }
+    },
+    {
+      "lane": "bibliography",
+      "id": 15567718897,
+      "name": "bibliography-windows-c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "size": 29850,
+      "sha256": "24a68272702a92918e0090344b5aae826316663cd7722b12f56a50bc4e41d225",
+      "members": [
+        {
+          "path": "installed-packages.json",
+          "bytes": 1272,
+          "sha256": "dec059e5286c12bb66cae3fdffd9437081adbd0bfebee9efdb8f3e3e4209c73c"
+        },
+        {
+          "path": "native-citation-styles.txt",
+          "bytes": 124224,
+          "sha256": "79bafa7270278502da91739f4576071c939741c38caac2dfb7b581c35afc2cf2"
+        },
+        {
+          "path": "native-runtime.json",
+          "bytes": 201,
+          "sha256": "64281eeb3711297f6bd32a6778396ab3ad7ff4ea689a9a34c070916f16b0d182"
+        },
+        {
+          "path": "strict-acceptance.txt",
+          "bytes": 191177,
+          "sha256": "f480f34b897adcc59630bd3231b3da88655b313ddb05a16dd3026538fd1a5f3d"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "9dae0b7423a0eef154570f3ce076a2d6547f7de4b1587f8d30dcc5a416b093e8"
+        },
+        {
+          "path": "wheel-source-proof.json",
+          "bytes": 338,
+          "sha256": "d722ff34556b7bae0cf303550dd13f0b8c8f49909b4b2706bc1cf310039e472d"
+        }
+      ],
+      "strict_suites": [
+        {
+          "file": "strict-acceptance.txt",
+          "modules": 27,
+          "passed": 1062,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "junit": [],
+      "native_reports": [
+        {
+          "file": "native-citation-styles.txt",
+          "report": {
+            "checks": 108,
+            "custom_style_file_choice": "controlled path only",
+            "export_file_choice": "controlled temporary paths only",
+            "installed_modules": {
+              "carr_library.citations.bibliography_workbench": "790f81a2957dcc1f7a88f9b27bde09232895c796ca900acbfd9443a0f8fbbd3e",
+              "carr_library.citations.csl": "7c8c3fe218e9587a1dbf990a78d9b5019b87b6e8e45724bde8b32779969ff214",
+              "carr_library.research.bibtex_import": "496067c38a59684b148d095a66c42a5e7854e1a9c4a4e4800eacf05a72a56472",
+              "carr_library.ui.academic_library_dialog": "ba4c4894a1d58a02ee4507291c41a40c59f42b05ae8104675c54749ae020a5a6",
+              "carr_library.ui.citation_styles_dialog": "eb594822dce664f339e296f26d4479093c80bb5819f9b431b9767df69e0f6d82"
+            },
+            "installer": "NOT_RUN",
+            "manual_keyboard": "NOT_RUN",
+            "native_clipboard": "PASS",
+            "native_custom_style": "PASS",
+            "native_export_format": "PASS",
+            "native_file_pickers": "NOT_RUN",
+            "native_keyboard": "PASS",
+            "native_overwrite_accessible_focus": "NOT_RUN",
+            "native_overwrite_confirmation": "PASS",
+            "nvda": "NOT_RUN",
+            "platform": "Windows-10-10.0.20348-SP0",
+            "python": "3.11.9",
+            "result": "PASS",
+            "service_exports": [
+              "text",
+              "html",
+              "docx"
+            ],
+            "style": "harvard",
+            "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+          }
+        }
+      ],
+      "module_identity": [
+        {
+          "module": "carr_library.citations.bibliography_workbench",
+          "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+          "sha256": "790f81a2957dcc1f7a88f9b27bde09232895c796ca900acbfd9443a0f8fbbd3e"
+        },
+        {
+          "module": "carr_library.citations.csl",
+          "path": "carr-library/src/carr_library/citations/csl.py",
+          "sha256": "7c8c3fe218e9587a1dbf990a78d9b5019b87b6e8e45724bde8b32779969ff214"
+        },
+        {
+          "module": "carr_library.research.bibtex_import",
+          "path": "carr-library/src/carr_library/research/bibtex_import.py",
+          "sha256": "496067c38a59684b148d095a66c42a5e7854e1a9c4a4e4800eacf05a72a56472"
+        },
+        {
+          "module": "carr_library.ui.academic_library_dialog",
+          "path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+          "sha256": "ba4c4894a1d58a02ee4507291c41a40c59f42b05ae8104675c54749ae020a5a6"
+        },
+        {
+          "module": "carr_library.ui.citation_styles_dialog",
+          "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+          "sha256": "eb594822dce664f339e296f26d4479093c80bb5819f9b431b9767df69e0f6d82"
+        }
+      ],
+      "source_identity": [
+        {
+          "payload_files": 509,
+          "project_name": "universal-research-library",
+          "project_version": "0.2.0.dev3",
+          "required_runtime_files": 438,
+          "source_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+          "source_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+          "wheel_sha256": "9efb1df1c940ae95240ff2a97c766227f65ef3e2bbfb6a942a43365ed6d77697"
+        }
+      ],
+      "tested_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483"
+    }
+  ],
+  "counts_note": "Separate source, installed, native and operating-system scopes overlap and are not added into a unique total.",
+  "limitations": "No manual NVDA, physical audio, production signing or model-quality claims are derived from these artifacts."
+}

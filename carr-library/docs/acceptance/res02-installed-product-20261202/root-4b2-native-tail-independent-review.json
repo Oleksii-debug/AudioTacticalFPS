@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "status": "PASS_SCOPED_NATIVE_TAIL_REVIEW",
+  "reviewer": "root",
+  "source_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+  "candidate_source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+  "artifact_sha256": "c2dd3d66076d734c317cc0a08a75964c1a3e044e3b0141dacbe0330427fffc74",
+  "artifact_bytes": 3038599,
+  "actual_runtime_git_sha_checks": 438,
+  "runtime_paths_changed_at_candidate": [
+    "carr-library/src/carr_library/audio/jobs.py"
+  ],
+  "installed_unique_cases": 5056,
+  "installed_failure_error_skip_counts": [
+    0,
+    0,
+    0
+  ],
+  "terminal": "5056 passed in 2606.52s",
+  "junit_reported_tests": null,
+  "native_installer": {
+    "schema": 1,
+    "status": "PASS",
+    "source_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+    "setup_sha256": "08c72f40de9a9cc1aa32c4a63b73133112346cf19e9429182cfa177cc84c7f05",
+    "bundle_manifest_sha256": "7b2b590c5e3b31ed692ba0a714f38c9cb26f979fa891f2a179270171fee120cb",
+    "actual_inno_install": true,
+    "actual_offline_runtime_bootstrap": true,
+    "per_user_start_menu": true,
+    "per_user_repair_uninstall_registration": true,
+    "fresh_shortcut_collision_refused": true,
+    "uninstaller_wrapper_removed": true,
+    "native_launcher_prelaunch_lease": true,
+    "live_job_preserved": true,
+    "repair_retains_modified_and_foreign_files": true,
+    "actual_repair": true,
+    "actual_uninstall": true,
+    "populated_library_bytes_preserved": true,
+    "authenticode_verified": false,
+    "nvda_verified": false,
+    "unprivileged_account_qualification": "NOT_RUN",
+    "native_network_trace": "NOT_RUN",
+    "release_status": "unsigned-private-candidate"
+  },
+  "setup_bytes": 898549636,
+  "qualified_native_full_profile_includes": [
+    "model",
+    "ocr",
+    "private_native_runtime",
+    "audio_runtime"
+  ],
+  "firewall_blocked_programs": 8,
+  "native_wheel_sha256": "83841570cb9b2a03917115d554ad8977306f944ea345ecfce999c8e71e7f332b",
+  "receipts": {
+    "standard-installer/result.json": "bc443aea3f5ca7299f197a6df11981fb6a4d41bd33069ad81f3406db99183f1d",
+    "standard-installer/setup-build.json": "c4870750c58696a8f9662073e27a972129e5fad27e7dda8dcdd2dafe6388c160",
+    "full-bundle-workflows.json": "95b3f0745b523cf47bfe481ec440a346d27d87eb7d9e5d550214b24794b1b078",
+    "full-bundle-workflows.xml": "088664282291152e29842d4802234ff1dbd4ef6ad0bc21a7a8045ec3afa0715a",
+    "full-bundle-workflows.txt": "7eb7ce29995857eb4e6d4d46b284613bc2006a893ae6b09913189beb7820e120",
+    "full-bundle-verified.json": "564fb408057ec01ecb751451e279031c8bf6bd5a7496229af673caf1a5ae6891",
+    "full-bundle-firewall.json": "46ed04dbc429b292275a2a40247343579f8ba6c9957345e9369338dbee439c08",
+    "source-wheel-proof.json": "625244ea60ff4d60d99e6c80eecb873a8c2689fa01712affacb58c7eaaf0321d",
+    "c075-helper-tail-identity.json": "16f3c5912b649fe85695278790b9b5210e20dd7a2cd869e6a85fe01ccfb43bd0"
+  },
+  "boundaries": [
+    "The full profile and setup were executed at 4b2; they are not the delivered a4c private ZIP",
+    "The sole changed a4c runtime module is covered by separate current-revision gates",
+    "No new execution or download was performed by this review",
+    "This review does not reparse the separate assistant or integrated selections",
+    "Assembly BUILT_NOT_INSTALLED/NOT_RUN records retain their phase; later actual execution is separately recorded",
+    "No physical device, manual NVDA, Authenticode, network-trace or unprivileged-account qualification is inferred"
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "schema": "res02-a4c-audio-independent-review/1",
+  "status": "APPROVED_WITH_RECORDED_LIMITS",
+  "source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+  "source_tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+  "run_id": 46816627537,
+  "job_id": 143239755424,
+  "reviewed_report": {
+    "path": "res02-a4c-audio-final.json",
+    "bytes": 404858,
+    "sha256": "959c9e17afa16f316906425dff619bd7ce82234c8c1d35accd1b1114a6835fec"
+  },
+  "original_artifact": {
+    "path": "res02-a4c-audio-evidence.zip",
+    "id": 15577915807,
+    "bytes": 252463,
+    "sha256": "f7c2e5b9a2bacf9dfea5fd3a347f12fd192e6e038d14ad289bbbefe73c079cc1",
+    "members": 39
+  },
+  "source_binding": {
+    "exact_git_tree": true,
+    "runtime_hashes_independently_compared_with_git": 438,
+    "reviewed_source_and_test_blobs_match": true,
+    "exact_three_path_delta": true,
+    "guard_bytes_identical_to_qualified_a4c_private_artifact": true
+  },
+  "broad_result": {
+    "collected": 14052,
+    "unique_testcases": 14052,
+    "passed": 13499,
+    "skipped": 553,
+    "failed": 0,
+    "errors": 0,
+    "xfail": 0,
+    "xpass": 0,
+    "deselected": 0,
+    "passing_subtests_separate": 34,
+    "junit_aggregate_tests": 14086,
+    "exit_code": 0,
+    "actual_terminal_summary": "= 13499 passed, 553 skipped, 4 warnings, 34 subtests passed in 3149.36s (0:52:29) =",
+    "junit_sha256": "a33687c4f92acb4558a5e5c525420e4b8b464dba5f086fd56e2d00e321d6701d",
+    "last_case_started_and_finished": true
+  },
+  "former_failure_replay": {
+    "original_c075_proof_sha256": "2e9d80698b0452577b5319e07eb5fb95db77e850d704ac93bee2306b5f70d952",
+    "old_failed_ids": 17,
+    "all_exact_ids_actual_new_pass": true,
+    "argos_ids": 15,
+    "publication_alias_ids": 2
+  },
+  "skips": {
+    "all_have_pytest_skip_type": true,
+    "exact553_identity_type_reason_tuples_unchanged_from_c075": true,
+    "unchanged_categories": {
+      "platform_or_filesystem_applicability": 538,
+      "explicit_native_qualification_not_executed": 3,
+      "reviewed_fluidsynth_soundfont_fixture_unavailable": 2,
+      "audio_output_hardware_unavailable": 1,
+      "missing_optional_test_parser_mido": 9
+    },
+    "not_counted_as_pass": true
+  },
+  "strict_groups": [
+    {
+      "member": "publication-alias-installed.txt",
+      "sha256": "c1d0808bee95d6ddda133b920b07982ba66e2549e25897717e3ba4cb6307fa3c",
+      "suite_count": 5,
+      "passed": 88,
+      "failed": 0,
+      "skipped": 0,
+      "installed": true,
+      "loopback": false
+    },
+    {
+      "member": "native-mp3-boundaries.txt",
+      "sha256": "21096fb1960e804f294d1608f8918d3fec071decc94cb287f0c3d52ef8dd309f",
+      "suite_count": 3,
+      "passed": 720,
+      "failed": 0,
+      "skipped": 0,
+      "installed": false,
+      "loopback": false
+    },
+    {
+      "member": "strict-recording-controls.txt",
+      "sha256": "51bc6d99f8682f2659169ac792368ede2830b120eb2759347d9fc42e9d5e3968",
+      "suite_count": 81,
+      "passed": 1664,
+      "failed": 0,
+      "skipped": 0,
+      "installed": false,
+      "loopback": false
+    },
+    {
+      "member": "receipt-installed.txt",
+      "sha256": "86f5b71c76c8608ff5cd7acfe9485dc44e523b939ff19a0eb85893667e5b3f70",
+      "suite_count": 1,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "installed": true,
+      "loopback": false
+    },
+    {
+      "member": "local-translation-http.txt",
+      "sha256": "a1898329eec11352b715932558992e89c63424bc97dbbee3d05651421361f2c0",
+      "suite_count": 1,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "installed": true,
+      "loopback": true
+    }
+  ],
+  "native_reports": [
+    {
+      "member": "native-audio.txt",
+      "status": "PASS",
+      "checks": 17,
+      "sha256": "f22fa4c0606c042e06871b96ec9fcc6cd73d688953a9102990e9313a6920ed60"
+    },
+    {
+      "member": "native-audiobook-metadata.txt",
+      "status": "PASS",
+      "checks": 11,
+      "sha256": "cdbf7de79610ea4f9a6a8d87bef11ee66bbd64042c5a2b1002b647107033a011"
+    },
+    {
+      "member": "native-book-batch.txt",
+      "status": "PASS",
+      "checks": 51,
+      "sha256": "62682668925624380244ba25ac53f363c292bc79ecfd4702eba77f9fcabde3e3"
+    },
+    {
+      "member": "native-clip-editor.txt",
+      "status": "PASS",
+      "checks": 29,
+      "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+    },
+    {
+      "member": "native-effect-controls.txt",
+      "status": "PASS",
+      "checks": 152,
+      "sha256": "e1e4eb720e865b95764708aa9cddfaa5c45445b17cde76ad975a6dfb03523ac5"
+    },
+    {
+      "member": "native-large-source.txt",
+      "status": "PASS",
+      "checks": 9,
+      "sha256": "137edf441a5856b272c1f5cbe77c4e1158ab902c95b17d7971c5aa0b43b3fe59"
+    },
+    {
+      "member": "native-legacy-queue.json",
+      "status": "PASS",
+      "checks": 12,
+      "sha256": "0ee3965f1b27af85f97cac7d828d1121240c870738775bb993149fa746ee7410"
+    },
+    {
+      "member": "native-live-reading.txt",
+      "status": "PASS",
+      "checks": 31,
+      "sha256": "40a7641c1e19fa9c84376ccdbbd28d8a61daa8257cdb0c4d86a289a37dc67746"
+    },
+    {
+      "member": "native-local-translation.json",
+      "status": "PASS",
+      "checks": null,
+      "sha256": "a028e242f58135fdd14b8047e8de518a0b1fc21e9a5a223f229354f3cb7e05fa"
+    },
+    {
+      "member": "native-managed-queue.json",
+      "status": "PASS",
+      "checks": 12,
+      "sha256": "65e8cb296f63b5508c0f1336f573f1881678914fced8da77dad3b1f63b6b802f"
+    },
+    {
+      "member": "native-media-conversion.txt",
+      "status": "PASS",
+      "checks": 30,
+      "sha256": "c2865d5a69acc09617a54b651cf573311548a530bad493f88b145ac8cab144cc"
+    },
+    {
+      "member": "native-playback-controls.txt",
+      "status": "PASS",
+      "checks": 19,
+      "sha256": "8bcb94a5114b789e8ab5dc03462b04908f4fb5d2391d3195eb1767643ab5482d"
+    },
+    {
+      "member": "native-playback.txt",
+      "status": "UNAVAILABLE",
+      "checks": null,
+      "sha256": "3270d446e1ca4d0c3faff5799a764a5980b105d01cb1c99120a9007a7485999d"
+    },
+    {
+      "member": "native-reader-appearance.txt",
+      "status": "PASS",
+      "checks": 64,
+      "sha256": "7f3f002b276b9f580ce8fafabe19c5d935984a45f0876b330c5e320f3ed8fbd7"
+    },
+    {
+      "member": "native-recorded-reading.txt",
+      "status": "PASS",
+      "checks": 45,
+      "sha256": "7cc271b662f46575d813ea5deb2797af9eb5a3ef20745c9dee89f55c49b8f7f9"
+    },
+    {
+      "member": "native-recording.txt",
+      "status": "PASS",
+      "checks": 49,
+      "sha256": "a52b43fb942507aab0c6bc329747fcd89d3c1cc97493859c13355195e5b59bfe"
+    },
+    {
+      "member": "native-schedule.json",
+      "status": "PASS",
+      "checks": null,
+      "sha256": "9ffce029012463be30dd1ebb2488f8f5b7bf0b47f2e377eef0b4375a51c72b1a"
+    },
+    {
+      "member": "native-speech-preparation.json",
+      "status": "PASS",
+      "checks": 48,
+      "sha256": "6d781c3486a3c31202848530455866be54bcbb31908059a58362bb44c790a9c3"
+    },
+    {
+      "member": "native-templates.json",
+      "status": "PASS",
+      "checks": null,
+      "sha256": "87e74692b429c23c783745749cb3b416d48e87e7dfe0a6c996c6aa09ecae7458"
+    },
+    {
+      "member": "native-translation.json",
+      "status": "PASS",
+      "checks": null,
+      "sha256": "0c84f3c5db82c42d5a0aef4990c78845e67481197acd2b2f48b446dff7effc57"
+    }
+  ],
+  "native_files": 27,
+  "unique_native_reports": 20,
+  "duplicate_json_txt_pairs": 7,
+  "native_audio": {
+    "actual_sapi_voices": 2,
+    "duration_seconds": 11.133,
+    "measured_clipping": false
+  },
+  "post_suite_installed_self_test": "Step17 SUCCESS in retained job metadata; no retained self-test check count is invented",
+  "limits": [
+    "The553 broad skips remain skips; strict zero-skip scopes are separate and overlap with the broad run.",
+    "Seven JSON/TXT native report pairs are duplicate evidence; native results are not added to test totals.",
+    "Physical output unavailable; microphone, monitoring, listening and manual NVDA NOT_RUN.",
+    "Native effects report typed controls, with signal_rendering NOT_RUN in that probe; DSP has separate tests.",
+    "Native translation uses recorded synthetic responses; actual loopback transport is separately tested and real translator/model inference is NOT_RUN.",
+    "Native speech-preparation uk-UA controls do not claim speech execution; Ukrainian/Slovak voice quality and neural music NOT_RUN.",
+    "This review performs no new execution, download, product edit, publication or overall18-direction closure."
+  ],
+  "tests_rerun": false,
+  "downloads": 0,
+  "product_edits": false
+}

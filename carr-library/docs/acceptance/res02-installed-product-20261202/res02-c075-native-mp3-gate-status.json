@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "status": "GATE_SUCCESS_LOG_COUNTS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "git_tree": "6295d1edaf14f534810c622301011b0f4bdc43ef",
+  "run_id": 46805378053,
+  "job_id": 143201965505,
+  "step": {
+    "name": "Require native MP3 decoded boundaries before the full audio selection",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 5,
+    "started_at": "2026-12-02T03:50:31Z",
+    "completed_at": "2026-12-02T03:51:11Z"
+  },
+  "elapsed_seconds": 40,
+  "execution_scope": "actual Windows source regression after the pinned FFmpeg runtime setup",
+  "required_command": "python scripts/ci_check.py --jobs 3 tests/audio/test_res04_mp3_gapless.py tests/audio/test_res04_mp3_boundary.py tests/audio/test_res03_chapter_metadata.py",
+  "expected_case_inventory": {
+    "gapless": 39,
+    "boundary": 186,
+    "chapter_metadata": 495
+  },
+  "observed_junit_counts": null,
+  "logs_status": "GitHub job log blob is unavailable while the complete audio job is running.",
+  "aggregate_limit_minutes": 15,
+  "per_child_limit_seconds": 600,
+  "previous_diagnostic_is_separate": true
+}

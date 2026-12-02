@@ -140,3 +140,42 @@ def test_stable_corruption_remains_quarantined(tmp_path):
     assert all(not p.exists() for p in paths)
     assert sorted(p.read_bytes() for p in (cache.root / 'quarantine').iterdir()) == payloads
     assert cache.get(KEY) is None
+
+
+@pytest.mark.parametrize('point', ['receipt', 'audio', 'midi', 'music'])
+@pytest.mark.parametrize('error', [False, True])
+def test_stop_during_final_component_identity_preserves_cache(tmp_path, monkeypatch, point, error):
+    cache, state, paths, info = fixture_cache(tmp_path)
+    audio, meta, midi, music = paths
+    target = dict(receipt=meta, audio=audio, midi=midi, music=music)[point]
+    before = [(p.stat().st_ino, p.stat().st_mtime_ns, p.read_bytes()) for p in paths]
+    real_hash, real_regular = jobs.sha256_file, jobs.regular_file
+    final_admission = False
+
+    def hashing(path, **kwargs):
+        nonlocal final_admission
+        result = real_hash(path, **kwargs)
+        if path == music:
+            final_admission = True
+        return result
+
+    def inspect(path):
+        result = real_regular(path)
+        if final_admission and path == target:
+            state['stop'] = True
+            if error:
+                raise OSError('controlled Stop during final identity read')
+        return result
+
+    monkeypatch.setattr(jobs, 'sha256_file', hashing)
+    monkeypatch.setattr(jobs, 'regular_file', inspect)
+    with pytest.raises(jobs.RenderCancelled):
+        cache.get(KEY)
+    assert state['stop']
+    assert [(p.stat().st_ino, p.stat().st_mtime_ns, p.read_bytes()) for p in paths] == before
+    assert not (cache.root / 'quarantine').exists()
+    state['stop'] = False
+    monkeypatch.setattr(jobs, 'sha256_file', real_hash)
+    monkeypatch.setattr(jobs, 'regular_file', real_regular)
+    assert cache.get(KEY) == (audio, info)
+    assert [(p.stat().st_ino, p.stat().st_mtime_ns, p.read_bytes()) for p in paths] == before

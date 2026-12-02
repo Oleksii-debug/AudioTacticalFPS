@@ -1086,6 +1086,10 @@ class PublicationService:
                     audio.run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(pcm),
                         '-map', '0:a:0', '-af', f'aresample={rate},apad=pad_len=1', '-ac', '2',
                         '-c:a', 'libmp3lame', '-b:a', '192k', '-f', 'mp3', '-n', str(encoded)], cancelled=stopping)
+                    audio.correct_ffmpeg_mp3_delay(encoded, expected_rate=rate,
+                        expected_channels=2,
+                        expected_frames=info.frames + 1 if rate == info.rate else None,
+                        check=check)
                     check()
                     pcm.unlink()
                     progress('Decoding the packaged MP3 to verify actual duration and format')
