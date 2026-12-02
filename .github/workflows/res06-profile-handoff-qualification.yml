@@ -1,0 +1,65 @@
+name: RES-06 exact local model and profile source qualification
+on:
+  push:
+    branches: [resonance/res06-profile-ci-ab7562c]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Exact source and test-only provisioning
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = b6b9fc392b9932ec9ad00a530e4bb7a8b2d60bc1
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          mkdir -p res06-profile-results
+          git rev-parse HEAD | tee res06-profile-results/commit.txt
+          git rev-parse HEAD:carr-library | tee res06-profile-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *project['dependencies'], 'pytest==9.0.2', *project['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | tee res06-profile-results/ffmpeg.txt
+          python -m pip list --format=json > res06-profile-results/packages.json
+      - name: Require exact profile and local model response handoff
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_registered_profile_handoff.py tests/audio/test_res01_omnivoice_acceptance_probe.py tests/assistant/test_res06_json_object_planning.py tests/assistant/test_res06_real_studio_production.py 2>&1 | tee res06-profile-results/qualification.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-profile-fixture-${{ github.sha }}-${{ matrix.python }}
+          path: carr-library/res06-profile-results/
+          if-no-files-found: error
+          retention-days: 7
