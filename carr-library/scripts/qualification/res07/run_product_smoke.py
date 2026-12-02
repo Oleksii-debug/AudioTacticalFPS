@@ -12,6 +12,8 @@ from pathlib import Path
 import time
 
 from carr_library.audio.jobs import atomic_json
+from carr_library.audio.models import canonical
+from score_observation import MAX_ANNOTATION, MAX_MEDIA, read_bound
 from carr_library.transcription_exports import export_results
 from carr_library.transcription_quality import review_recognized_words
 from carr_library.transcription_receipt import DEFAULT_SETTINGS
@@ -29,18 +31,54 @@ SELECTIONS = {
 }
 
 
+def _unique_manifest_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('Duplicate synthetic fixture manifest key.')
+        result[key] = value
+    return result
+
+
+def _read_fixture_selection(corpus, selected):
+    manifest_digest, raw = read_bound(corpus / 'manifest.json', MAX_ANNOTATION,
+                                     lambda: False, retain=True)
+    manifest = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique_manifest_keys)
+    if (type(manifest) is not dict or manifest.get('schema') != 'res07-synthetic-corpus-v1'
+            or type(manifest.get('fixtures')) is not list):
+        raise ValueError('Choose the generated synthetic fixture corpus.')
+    fixtures = {}
+    for row in manifest['fixtures']:
+        if type(row) is not dict or type(row.get('file')) is not str:
+            raise ValueError('Invalid synthetic fixture row.')
+        name = row['file']
+        if name in fixtures:
+            raise ValueError('Duplicate synthetic fixture name.')
+        fixtures[name] = row
+    if any(name not in fixtures for name in selected):
+        raise ValueError('A selected synthetic fixture is absent from the manifest.')
+    for name in selected:
+        observed, _ = read_bound(corpus / name, MAX_MEDIA, lambda: False)
+        if observed != fixtures[name].get('sha256'):
+            raise ValueError('A selected synthetic fixture differs from its manifest.')
+    return manifest_digest, fixtures
+
+
+def _bind_prepared_definition(definition, selected, fixtures, settings):
+    expected = [(name, fixtures[name]['sha256']) for name in selected]
+    actual = [(row['relative'], row['sha256']) for row in definition['inputs']]
+    if actual != expected:
+        raise ValueError('Retained synthetic inputs differ from the selected fixture inventory.')
+    if definition['settings'] != settings:
+        raise ValueError('Retained smoke settings differ from the selected settings.')
+    return hashlib.sha256(canonical(definition).encode('utf-8')).hexdigest()
+
+
 def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
     corpus, destination = Path(corpus).resolve(strict=True), Path(destination).absolute()
     # This is explicit synthetic test input selection, not arbitrary library discovery.
-    raw = (corpus / 'manifest.json').read_bytes()
-    manifest = json.loads(raw)
-    if manifest.get('schema') != 'res07-synthetic-corpus-v1':
-        raise ValueError('Choose the generated synthetic fixture corpus.')
-    fixtures = {row['file']: row for row in manifest['fixtures']}
     selected = SELECTIONS[mode]
-    for name in selected:
-        if hashlib.sha256((corpus / name).read_bytes()).hexdigest() != fixtures[name]['sha256']:
-            raise ValueError('A selected synthetic fixture differs from its manifest.')
+    manifest_digest, fixtures = _read_fixture_selection(corpus, selected)
     destination.mkdir(parents=True, exist_ok=False)
     library = destination / 'library'
     library.mkdir()
@@ -49,7 +87,7 @@ def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
                     output_txt=True, output_srt=True, output_vtt=True, output_json=True)
     report = dict(schema='res07-product-smoke/1', status='RUNNING', mode=mode,
                   started=datetime.now(timezone.utc).isoformat(), settings=settings,
-                  fixture_manifest_sha256=hashlib.sha256(raw).hexdigest(),
+                  fixture_manifest_sha256=manifest_digest,
                   inputs=[dict(file=name, sha256=fixtures[name]['sha256']) for name in selected],
                   progress=[], acoustic_quality='NOT_QUALIFIED', diarization='NOT_RUN',
                   listening='NOT_RUN', native_windows='NOT_RUN', nvda='NOT_RUN')
@@ -75,8 +113,13 @@ def run(runtime_manifest, corpus, destination, mode, *, model='tiny'):
                                    settings, title='Synthetic ASR smoke: ' + mode)
         report['job_id'] = identity
         save()
+        definition = service.definition(identity)
+        definition_digest = _bind_prepared_definition(definition, selected, fixtures, settings)
+        report['job_definition_sha256'] = definition_digest
+        save()
         print('Executing the actual supplied worker.', flush=True)
-        completed = service.run(identity, runtime_manifest, progress=progress, timeout=1200)
+        completed = service.run(identity, runtime_manifest, progress=progress, timeout=1200,
+                                expected_definition_sha256=definition_digest)
         historical = service.completed(identity)
         if historical['completion_sha256'] != completed['completion_sha256']:
             raise ValueError('Saved completion differs from the accepted execution.')
