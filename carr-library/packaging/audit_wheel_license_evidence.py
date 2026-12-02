@@ -184,6 +184,23 @@ def _license_members(path, metadata):
     return declared, missing, evidence
 
 
+# Reviewed short legacy declaration aliases for exact Windows x64 CP311 wheels.
+# Evidence: Actions run 46818948946, artifact 15575155224, source e8960105.
+# These are package declarations, not native dependency or redistribution clearance.
+_REVIEWED_LEGACY_LICENSE_ALIASES = {
+    ("flatbuffers", "25.12.19",
+     "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"): ("Apache 2.0", "Apache-2.0"),
+    ("onnxruntime", "1.32.0",
+     "d7e0c45cc5f456ad7805e6dd256a7662736cda9c2fd17becae194eb3c2f6df72"): ("MIT License", "MIT"),
+    ("protobuf", "7.36.2",
+     "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353"): ("3-Clause BSD License", "BSD-3-Clause"),
+    ("shellingham", "1.5.4",
+     "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"): ("ISC License", "ISC"),
+    ("win32-setctime", "1.2.1",
+     "a9edc685b35414bec69392c866ed82456ad125ac4a6a4b703ec1d8b462d4f477"): ("MIT license", "MIT"),
+}
+
+
 def _validate_wheel_license_declaration(component, metadata, digest):
     """Check only explicit selected-wheel declarations, not reviewed legal conclusions."""
     properties = component.get("properties", [])
@@ -197,10 +214,10 @@ def _validate_wheel_license_declaration(component, metadata, digest):
     source = markers[0].get("value")
     if source == "wheel-metadata:License-Expression":
         field = "License-Expression"
-    elif source == "wheel-metadata:License":
-        # Legacy metadata can contain arbitrary prose. Admit only an exact,
-        # canonical SPDX expression from the single legacy field, never an
-        # inferred classifier or a substitute for a modern declaration.
+    elif source in ("wheel-metadata:License", "wheel-metadata:License-reviewed-alias"):
+        # Legacy metadata can contain arbitrary prose. Admit only canonical SPDX
+        # or a reviewed alias tied to the exact selected wheel; never infer a
+        # classifier or substitute for a modern declaration.
         field = "License"
         if metadata.get_all("License-Expression", []):
             raise ValueError("legacy wheel License conflicts with modern declaration")
@@ -209,11 +226,20 @@ def _validate_wheel_license_declaration(component, metadata, digest):
     fields = metadata.get_all(field, [])
     if len(fields) != 1:
         raise ValueError(f"missing or ambiguous wheel {field}")
-    try:
-        expression = canonicalize_license_expression(fields[0])
-    except InvalidLicenseExpression as exc:
-        raise ValueError(f"invalid wheel {field}") from exc
-    if expression != fields[0] or component.get("licenses") != [{"expression": expression}]:
+    if source == "wheel-metadata:License-reviewed-alias":
+        identity = (component.get("name"), component.get("version"), digest)
+        reviewed = _REVIEWED_LEGACY_LICENSE_ALIASES.get(identity)
+        if reviewed is None or fields[0] != reviewed[0]:
+            raise ValueError("unreviewed legacy wheel license alias")
+        expression = reviewed[1]
+    else:
+        try:
+            expression = canonicalize_license_expression(fields[0])
+        except InvalidLicenseExpression as exc:
+            raise ValueError(f"invalid wheel {field}") from exc
+        if expression != fields[0]:
+            raise ValueError("SBOM wheel license expression differs from admitted metadata")
+    if component.get("licenses") != [{"expression": expression}]:
         raise ValueError("SBOM wheel license expression differs from admitted metadata")
     digests = {row["content"].lower() for row in component.get("hashes", [])
                if row["alg"] == "SHA-256"}
