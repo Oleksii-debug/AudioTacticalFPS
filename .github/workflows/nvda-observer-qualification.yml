@@ -1,0 +1,175 @@
+name: Resonance actual NVDA keyboard observation
+
+on:
+  push:
+    branches: [resonance/nvda-observer-qualification-20261202]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-nvda-observer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actual-nvda:
+    name: Windows / actual NVDA / unchanged native keyboard probe
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      EXPECTED_SOURCE: 55fa284d2e128e41dbbec7fbfc45359e9c4a897d
+      EXPECTED_SOURCE_TREE: 04697126825110e85624e70deac7c60135726777
+      OBSERVER_PLUGIN_SHA256: 162cb100b85d4643dc8121d2e87ecc905051ea0ec179c0b715d09d138a56d2a2
+      OBSERVER_WRAPPER_SHA256: c418dc3d66f9a5f434e3fe354a30d2bb993a1f0583937f999dbf66a6501fe9dc
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARR_CI_ALLOW_NETWORK: '0'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out only the exact diagnostic tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - name: Check out the frozen application source separately
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 55fa284d2e128e41dbbec7fbfc45359e9c4a897d
+          path: candidate
+          persist-credentials: false
+      - name: Set up pinned native x64 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: 3.11.9
+          architecture: x64
+      - name: Install only the existing hashlocked core dependencies
+        timeout-minutes: 4
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $results = Join-Path $env:GITHUB_WORKSPACE 'nvda-results'
+          if (Test-Path -LiteralPath $results) { throw 'Evidence destination already exists.' }
+          New-Item -ItemType Directory -Path $results | Out-Null
+          $project = Join-Path $env:GITHUB_WORKSPACE 'candidate/carr-library'
+          $environment = Join-Path $env:RUNNER_TEMP "nvda-core-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          if (Test-Path -LiteralPath $environment) { throw 'Dependency environment already exists.' }
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $environment 'Scripts/python.exe'
+          & $python -m pip install --require-hashes -r (Join-Path $project 'packaging/windows-cp311.lock') 2>&1 | Tee-Object (Join-Path $results 'dependency-install.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          @'
+          import importlib.metadata as metadata
+          import json, os, pathlib, platform, subprocess, sys
+          import wx
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          project = root / 'candidate/carr-library'
+          assert sys.version_info[:3] == (3, 11, 9)
+          assert sys.platform == 'win32' and wx.__version__ == '4.2.4'
+          expected = json.loads((project / 'packaging/windows-sbom.cdx.json').read_text())['components']
+          assert len(expected) == 18
+          observed = {item['name']: metadata.version(item['name']) for item in expected}
+          assert all(observed[item['name']] == item['version'] for item in expected)
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise RuntimeError('Application installation is outside this source diagnostic.')
+          result = {'platform': platform.platform(), 'python': sys.version, 'wx': wx.version(),
+                    'source_only': True, 'core_dependencies': observed,
+                    'all_installed_distributions': sorted((item.metadata['Name'], item.version) for item in metadata.distributions())}
+          (root / 'nvda-results/dependencies.json').write_bytes((json.dumps(result, indent=2, sort_keys=True) + '\n').encode())
+          for checkout, expected_commit in [('candidate', os.environ['EXPECTED_SOURCE']), ('diagnostic', os.environ['GITHUB_SHA'])]:
+              head = subprocess.check_output(['git', '-C', str(root / checkout), 'rev-parse', 'HEAD'], text=True).strip()
+              assert head == expected_commit
+              assert not subprocess.check_output(['git', '-C', str(root / checkout), 'status', '--porcelain', '--untracked-files=no']).strip()
+          print(json.dumps({'status': 'PASS', 'locked_core_dependencies': len(observed), 'application_installed': False}))
+          '@ | & $python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Acquire only the pinned official NVDA portable installer
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @'
+          import hashlib, json, os, pathlib, urllib.request
+          url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.1/nvda_2026.3.1.exe'
+          expected_size = 69896584
+          expected_sha = '6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052'
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          directory = pathlib.Path(os.environ['RUNNER_TEMP']) / ('nvda-asset-' + os.environ['GITHUB_RUN_ID'] + '-' + os.environ['GITHUB_RUN_ATTEMPT'])
+          directory.mkdir(exist_ok=False)
+          destination = directory / 'nvda_2026.3.1.exe'
+          value, total = hashlib.sha256(), 0
+          with urllib.request.urlopen(url, timeout=60) as response, destination.open('xb') as output:
+              while True:
+                  chunk = response.read(min(1024 * 1024, expected_size + 1 - total))
+                  if not chunk:
+                      break
+                  total += len(chunk)
+                  if total > expected_size:
+                      raise RuntimeError('Official NVDA asset exceeded its pinned size.')
+                  value.update(chunk)
+                  output.write(chunk)
+          assert total == expected_size and value.hexdigest() == expected_sha
+          receipt = {'url': url, 'github_asset_id': 725848855, 'release': 'release-2026.3.1',
+                     'bytes': total, 'sha256': value.hexdigest(), 'executable_run_yet': False}
+          (root / 'nvda-results/nvda-asset.json').write_bytes((json.dumps(receipt, indent=2) + '\n').encode())
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8', newline='\n') as stream:
+              stream.write('NVDA_PINNED_INSTALLER=' + str(destination) + '\n')
+          print(json.dumps(receipt))
+          '@ | & $env:CARR_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Observe actual NVDA focus and queued speech without altering the application
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tools = Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/diagnostics/nvda'
+          $wrapper = Join-Path $tools 'run_nvda_observer.py'
+          $plugin = Join-Path $tools 'nvda_observer_plugin.py'
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $wrapper).Hash.ToLowerInvariant() -ne $env:OBSERVER_WRAPPER_SHA256) { throw 'Diagnostic wrapper bytes differ from the reviewed version.' }
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $plugin).Hash.ToLowerInvariant() -ne $env:OBSERVER_PLUGIN_SHA256) { throw 'Observer plugin bytes differ from the reviewed version.' }
+          $source = Join-Path $env:GITHUB_WORKSPACE 'candidate/carr-library'
+          $output = Join-Path $env:GITHUB_WORKSPACE 'nvda-results/observer'
+          $work = Join-Path $env:RUNNER_TEMP "nvda-observer-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          & $env:CARR_PYTHON -I -B $wrapper --source $source --plugin $plugin --installer $env:NVDA_PINNED_INSTALLER --output $output --work $work 2>&1 | Tee-Object (Join-Path $env:GITHUB_WORKSPACE 'nvda-results/observer-console.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          directory = root / 'nvda-results/observer'
+          receipt = json.loads((directory / 'qualification.json').read_text(encoding='utf-8'))
+          assert receipt['status'] == 'PASS'
+          assert receipt['source_commit'] == os.environ['EXPECTED_SOURCE']
+          assert receipt['source_tree'] == os.environ['EXPECTED_SOURCE_TREE']
+          assert receipt['observer_plugin_sha256'] == os.environ['OBSERVER_PLUGIN_SHA256']
+          assert receipt['wrapper_sha256'] == os.environ['OBSERVER_WRAPPER_SHA256']
+          assert receipt['canonical_native_result']['checks'] == 34
+          assert receipt['actual_nvda_observation']['required_phrase_event_sequences']['Keyboard shortcuts']
+          assert receipt['actual_nvda_observation']['required_phrase_event_sequences']['Find a command']
+          assert {'EDITABLETEXT', 'BUTTON'} <= set(receipt['actual_nvda_observation']['actual_accessibility_roles'])
+          assert receipt['owned_nvda_graceful_exit'] and receipt['owned_private_directories_removed']
+          assert receipt['screen_reader_flag_before'] == receipt['screen_reader_flag_after']
+          assert receipt['manual_nvda'] == receipt['physical_keyboard'] == receipt['listening_quality'] == 'NOT_RUN'
+          for relative, expected in receipt['evidence'].items():
+              data = (directory / relative).read_bytes()
+              assert len(data) == expected['bytes'] and hashlib.sha256(data).hexdigest() == expected['sha256']
+          assert not subprocess.check_output(['git', '-C', str(root / 'candidate'), 'status', '--porcelain', '--untracked-files=no']).strip()
+          print(json.dumps({'status': 'PASS', 'native_observations': 34, 'actual_nvda': receipt['actual_nvda_observation'],
+                            'manual_nvda': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'listening_quality': 'NOT_RUN'}))
+          '@ | & $env:CARR_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve text evidence including failure receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nvda-observer-evidence-55fa284d2e12-${{ github.run_id }}
+          path: nvda-results/
+          if-no-files-found: error
+          retention-days: 14
