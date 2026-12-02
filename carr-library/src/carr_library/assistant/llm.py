@@ -57,10 +57,10 @@ If a voice ID was explicitly selected for a role, its voice= option is REQUIRED;
 copy the exact ID including any colon. Never omit or substitute it. For each
 role declare all requested language and pan settings once before speaking.
 Leave voice_ids and role voice options absent when no voice was selected.
-For a requested output format, sample rate or stems setting, put an [output
-format=wav sample_rate=24000 stems=true] directive FIRST, using the requested
-values, not defaults. Do not omit it in a structured scene when output settings
-were requested. Declare roles before they speak. Put chapter music before the first event.
+For a requested output format, sample rate or stems setting, put the output
+directive FIRST on its own line, using the requested values, not defaults:
+[output format=wav sample_rate=24000 stems=true]
+Do not omit it in a structured scene when output settings were requested. Declare roles before they speak. Put chapter music before the first event.
 Delivery profiles are statement, question, exclamation, dry and ironic.
 Music moods are calm, suspense, bright, sad, neutral, energetic and dark.
 Pause durations are seconds. A delivery or language directive applies to the
