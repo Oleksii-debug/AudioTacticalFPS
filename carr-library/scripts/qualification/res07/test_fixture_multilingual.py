@@ -2,6 +2,8 @@
 import hashlib
 import json
 import math
+import os
+from pathlib import Path
 
 import pytest
 
@@ -11,7 +13,8 @@ from test_fixture_corpus import pcm
 
 @pytest.fixture(scope="module")
 def bilingual(tmp_path_factory):
-    root = tmp_path_factory.mktemp("res07-uk") / "корпус"
+    destination = os.environ.get("RES07_FIXTURE_DESTINATION")
+    root = Path(destination) if destination else tmp_path_factory.mktemp("res07-uk") / "корпус"
     generate(root, "espeak-ng", "ffmpeg", "en-us", "en-gb", "uk")
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     return root, manifest, {r["file"]: r for r in manifest["fixtures"]}

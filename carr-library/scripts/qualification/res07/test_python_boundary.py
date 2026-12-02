@@ -31,6 +31,10 @@ probes = {
     "connect": lambda: sock(socket.SOCK_STREAM, lambda s: s.connect(("127.0.0.1", 9))),
     "connect_ex": lambda: sock(socket.SOCK_STREAM, lambda s: s.connect_ex(("127.0.0.1", 9))),
     "dns": lambda: socket.getaddrinfo("localhost", 9),
+    "gethostbyname": lambda: socket.gethostbyname("localhost"),
+    "gethostbyname_ex": lambda: socket.gethostbyname_ex("localhost"),
+    "gethostbyaddr": lambda: socket.gethostbyaddr("127.0.0.1"),
+    "getnameinfo": lambda: socket.getnameinfo(("127.0.0.1", 9), 0),
     "bind": lambda: sock(socket.SOCK_STREAM, lambda s: s.bind(("127.0.0.1", 0))),
     "sendto": lambda: sock(socket.SOCK_DGRAM, lambda s: s.sendto(b"test", ("127.0.0.1", 9))),
     "urllib": lambda: urllib.request.urlopen("http://127.0.0.1:9", timeout=1),
@@ -55,7 +59,7 @@ assert source.read_bytes() == config.read_bytes() == (job / "job.json").read_byt
 '''
 
 
-@pytest.mark.parametrize("case", ["connect", "connect_ex", "dns", "bind", "sendto", "urllib", "child", "system", "outside", "source", "config", "definition"])
+@pytest.mark.parametrize("case", ["connect", "connect_ex", "dns", "gethostbyname", "gethostbyname_ex", "gethostbyaddr", "getnameinfo", "bind", "sendto", "urllib", "child", "system", "outside", "source", "config", "definition"])
 def test_denied(tmp_path, case):
     result = subprocess.run([sys.executable, "-I", "-c", CHILD, str(BRIDGE), str(tmp_path), case], capture_output=True, text=True, timeout=10, check=True)
     assert result.stdout.strip() == "DENIED_BY_BRIDGE"
