@@ -1,0 +1,307 @@
+{
+  "schema": "carr-retrieval-gold/1",
+  "documents": [
+    {
+      "id": "obs-uk-a",
+      "text": "Видання 1884: журнал обсерваторії повідомляє, що у 1881 році меридіанне коло мало діаметр 32 сантиметри."
+    },
+    {
+      "id": "obs-en-b",
+      "text": "Edition 1881: observatory inventory records a 19-centimetre meridian circle, installed in 1879."
+    },
+    {
+      "id": "obs-sk-c",
+      "text": "Vydanie 1884: inventár observatória uvádza meno správcu Pavla, ale priemer meridiánového kruhu nie je uvedený."
+    },
+    {
+      "id": "obs-en-d",
+      "text": "Edition 1887: the observatory log describes a meridian circle repaired in 1884; no diameter was recorded."
+    },
+    {
+      "id": "obs-sk-e",
+      "text": "Pozorovací denník observatória: v roku 1884 bola nameraná odchýlka štyri sekundy; rok vydania nie je známy."
+    },
+    {
+      "id": "bridge-en-a",
+      "text": "Edition 1924: the bridge load trial of 1921 used a mass of 73 tonnes. The northern span was tested."
+    },
+    {
+      "id": "bridge-sk-b",
+      "text": "Vydanie 1921: skúška zaťaženia mosta použila 51 ton; výsledok je z roku 1920."
+    },
+    {
+      "id": "bridge-uk-c",
+      "text": "Видання 1924: протокол мосту описує опори та інженера Ліду, але масу випробувального вантажу не зазначено."
+    },
+    {
+      "id": "bridge-sk-d",
+      "text": "Vydanie 1927: most bol opravený v roku 1924; cena opravy nie je uvedená."
+    },
+    {
+      "id": "bridge-uk-e",
+      "text": "Звіт про міст: у 1924 році спостерігали прогин у дев'ять міліметрів; рік видання невідомий."
+    },
+    {
+      "id": "herb-sk-a",
+      "text": "Vydanie 1964: herbár prijal v roku 1961 zbierku 86 exemplárov od botaničky Niny."
+    },
+    {
+      "id": "herb-uk-b",
+      "text": "Видання 1961: гербарій отримав 47 зразків у 1960 році від ботаніка Марка."
+    },
+    {
+      "id": "herb-en-c",
+      "text": "Edition 1964: the herbarium catalogue gives the storage cabinet number 12, but does not state the number of specimens."
+    },
+    {
+      "id": "herb-uk-d",
+      "text": "Видання 1967: гербарій перенесли у 1964 році, місце попереднього зберігання не вказано."
+    },
+    {
+      "id": "herb-en-e",
+      "text": "Herbarium register: in 1964 three cabinets were inspected; publication year unknown."
+    },
+    {
+      "id": "other-uk",
+      "text": "Видання 1884: щоденник хлібопекарні містить відомості про температуру печі."
+    },
+    {
+      "id": "other-en",
+      "text": "Edition 1924: the textile workshop ledger lists the number of looms."
+    },
+    {
+      "id": "other-sk",
+      "text": "Vydanie 1964: hudobný archív katalogizuje partitúry pre sláčikové kvarteto."
+    }
+  ],
+  "queries": [
+    {
+      "language": "uk",
+      "text": "Який діаметр меридіанного кола у виданні 1884 року?",
+      "relevant": [
+        "obs-uk-a",
+        "obs-en-b",
+        "obs-sk-c",
+        "obs-en-d",
+        "obs-sk-e"
+      ]
+    },
+    {
+      "language": "uk",
+      "text": "Яку масу вантажу подає видання 1924 року про випробування мосту?",
+      "relevant": [
+        "bridge-en-a",
+        "bridge-sk-b",
+        "bridge-uk-c",
+        "bridge-sk-d",
+        "bridge-uk-e"
+      ]
+    },
+    {
+      "language": "uk",
+      "text": "Скільки зразків гербарій отримав у 1961 році?",
+      "relevant": [
+        "herb-sk-a",
+        "herb-uk-b",
+        "herb-en-c",
+        "herb-uk-d",
+        "herb-en-e"
+      ]
+    },
+    {
+      "language": "uk",
+      "text": "Який діаметр кола у виданні 1881 року, встановленого 1879 року?",
+      "relevant": [
+        "obs-uk-a",
+        "obs-en-b",
+        "obs-sk-c",
+        "obs-en-d",
+        "obs-sk-e"
+      ]
+    },
+    {
+      "language": "uk",
+      "text": "Яка ціна ремонту мосту у виданні 1927 року?",
+      "relevant": [
+        "bridge-en-a",
+        "bridge-sk-b",
+        "bridge-uk-c",
+        "bridge-sk-d",
+        "bridge-uk-e"
+      ]
+    },
+    {
+      "language": "uk",
+      "text": "Де раніше зберігали гербарій у виданні 1967 року?",
+      "relevant": [
+        "herb-sk-a",
+        "herb-uk-b",
+        "herb-en-c",
+        "herb-uk-d",
+        "herb-en-e"
+      ]
+    },
+    {
+      "language": "uk",
+      "text": "Яка відстань від Землі до Юпітера?",
+      "relevant": []
+    },
+    {
+      "language": "uk",
+      "text": "Хімічна формула аспірину",
+      "relevant": []
+    },
+    {
+      "language": "en",
+      "text": "What load mass is reported in the 1921 edition of the bridge trial?",
+      "relevant": [
+        "bridge-en-a",
+        "bridge-sk-b",
+        "bridge-uk-c",
+        "bridge-sk-d",
+        "bridge-uk-e"
+      ]
+    },
+    {
+      "language": "en",
+      "text": "How many specimens does the 1964 edition of the herbarium register report receiving?",
+      "relevant": [
+        "herb-sk-a",
+        "herb-uk-b",
+        "herb-en-c",
+        "herb-uk-d",
+        "herb-en-e"
+      ]
+    },
+    {
+      "language": "en",
+      "text": "What diameter did the observatory report for the meridian circle in 1881?",
+      "relevant": [
+        "obs-uk-a",
+        "obs-en-b",
+        "obs-sk-c",
+        "obs-en-d",
+        "obs-sk-e"
+      ]
+    },
+    {
+      "language": "en",
+      "text": "What mass was used in the 1921 trial according to the 1924 edition of the bridge report?",
+      "relevant": [
+        "bridge-en-a",
+        "bridge-sk-b",
+        "bridge-uk-c",
+        "bridge-sk-d",
+        "bridge-uk-e"
+      ]
+    },
+    {
+      "language": "en",
+      "text": "What diameter is specified in the 1887 edition of the observatory log?",
+      "relevant": [
+        "obs-uk-a",
+        "obs-en-b",
+        "obs-sk-c",
+        "obs-en-d",
+        "obs-sk-e"
+      ]
+    },
+    {
+      "language": "en",
+      "text": "What insurance premium did the herbarium pay?",
+      "relevant": [
+        "herb-sk-a",
+        "herb-uk-b",
+        "herb-en-c",
+        "herb-uk-d",
+        "herb-en-e"
+      ]
+    },
+    {
+      "language": "en",
+      "text": "Who won the 2002 football world cup?",
+      "relevant": []
+    },
+    {
+      "language": "en",
+      "text": "What is the molar mass of sodium chloride?",
+      "relevant": []
+    },
+    {
+      "language": "sk",
+      "text": "Koľko exemplárov prijal herbár podľa vydania 1961?",
+      "relevant": [
+        "herb-sk-a",
+        "herb-uk-b",
+        "herb-en-c",
+        "herb-uk-d",
+        "herb-en-e"
+      ]
+    },
+    {
+      "language": "sk",
+      "text": "Aký priemer meridiánového kruhu uvádza vydanie 1881?",
+      "relevant": [
+        "obs-uk-a",
+        "obs-en-b",
+        "obs-sk-c",
+        "obs-en-d",
+        "obs-sk-e"
+      ]
+    },
+    {
+      "language": "sk",
+      "text": "Aký priehyb mosta namerali v roku 1924?",
+      "relevant": [
+        "bridge-en-a",
+        "bridge-sk-b",
+        "bridge-uk-c",
+        "bridge-sk-d",
+        "bridge-uk-e"
+      ]
+    },
+    {
+      "language": "sk",
+      "text": "Koľko exemplárov dostal herbár v roku 1961 podľa vydania 1964?",
+      "relevant": [
+        "herb-sk-a",
+        "herb-uk-b",
+        "herb-en-c",
+        "herb-uk-d",
+        "herb-en-e"
+      ]
+    },
+    {
+      "language": "sk",
+      "text": "Kto financoval opravu meridiánového kruhu vo vydaní 1887?",
+      "relevant": [
+        "obs-uk-a",
+        "obs-en-b",
+        "obs-sk-c",
+        "obs-en-d",
+        "obs-sk-e"
+      ]
+    },
+    {
+      "language": "sk",
+      "text": "Aká bola cena opravy mosta z roku 1924?",
+      "relevant": [
+        "bridge-en-a",
+        "bridge-sk-b",
+        "bridge-uk-c",
+        "bridge-sk-d",
+        "bridge-uk-e"
+      ]
+    },
+    {
+      "language": "sk",
+      "text": "Kedy sa narodil autor symfónie číslo päť?",
+      "relevant": []
+    },
+    {
+      "language": "sk",
+      "text": "Aká je najvyššia hora v Himalájach?",
+      "relevant": []
+    }
+  ]
+}
