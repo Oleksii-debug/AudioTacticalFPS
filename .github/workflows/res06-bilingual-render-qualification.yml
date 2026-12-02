@@ -1,0 +1,487 @@
+name: RES-06 exact bilingual audio qualification
+on:
+  push:
+    branches: [resonance/res06-bilingual-render-ci-06a88e2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      CARR_RES06_SYNTHETIC_EVIDENCE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Record source identity and provision only source test dependencies
+        id: provision
+        run: |
+          set -euo pipefail
+          mkdir -p res06-source-results
+          git rev-parse HEAD | tee res06-source-results/commit.txt
+          git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
+          test "$(git rev-parse HEAD^)" = 06a88e29f4fd0fd1ccec6558a09041f9cc20c5a5
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_real_studio_production.py)" = d5acc3204f20d79b4fdb29f814f3e3804712cbf0
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_guided_editable.py)" = 305a7733f250fc0e744a71b59d78454694e77f37
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/providers.py)" = 9e2c6bbb6b06ed6944c04debccf04c95f8e827b6
+          test "$(git rev-parse HEAD:carr-library/tests/e2e/test_res06_local_llm_wait.py)" = 1355123684b7d94f462047d436992b013e248b75
+          test "$(git rev-parse HEAD:carr-library/tests/loopback/test_local_planning.py)" = 9ced86618304c787286a64b69e6b81a8ba1c1294
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/assistant/llm.py)" = 7b60fa4ea537320bce87ec6a69e0487808b7c1b1
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_literal_mode_regression.py)" = 6bcef691dad215782341eb12841a7a1738bf3dec
+          test "$(git rev-parse HEAD:carr-library/tests/e2e/test_provider_transport_boundaries.py)" = 304347d62484e3a61f622202f2fd7293adaa1305
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_complex_model_replay.py)" = 46e78be4d0ebf4522acc9e67d51404b1c84fcf96
+          test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_json_object_planning.py)" = b5735038c733eb34cd9d12b79b9e80a3f9fd9b81
+          git rev-parse HEAD:carr-library | tee res06-source-results/product-tree.txt
+          printf '%s\n' 'Windows SAPI and native NVDA: NOT_RUN in this test-only qualification.' > res06-source-results/platform-gates.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          # No application build or install; import exact checkout via ci_check.py.
+          dependencies = project['dependencies'] + ['pytest==9.0.2'] + project['optional-dependencies']['sync']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *dependencies])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res06-source-results/packages.json
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! ffmpeg -hide_banner -filters 2>&1 | grep -w flite >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          command -v ffmpeg | tee res06-source-results/ffmpeg-path.txt
+          ffmpeg -version | tee res06-source-results/ffmpeg.txt
+          dpkg-query -W ffmpeg libflite1 > res06-source-results/ffmpeg-packages.txt || true
+          ffmpeg -hide_banner -filters > res06-source-results/filters.txt 2>&1
+          grep -w flite res06-source-results/filters.txt
+      - name: Require bounded local CPU wait and unchanged provider contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/e2e/test_res06_local_llm_wait.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_res14_http_response_framing.py 2>&1 | tee res06-source-results/transport.txt
+      - name: Require actual local HTTP, Studio save reopen and Flite render without skips
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py 2>&1 | tee res06-source-results/loopback.txt
+      - name: Require proposal review, explicit admission and local planning regressions
+        if: ${{ !cancelled() && steps.provision.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_guided_editable.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_proposal_review_source.py tests/assistant/test_res06_final_model_review.py tests/assistant/test_res06_final_review_admission.py tests/assistant/test_res06_review_edit_target.py tests/assistant/test_res06_literal_mode_regression.py tests/assistant/test_res06_complex_model_replay.py tests/assistant/test_res06_json_object_planning.py 2>&1 | tee res06-source-results/review.txt
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py 2>&1 | tee res06-source-results/planning.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-source-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: carr-library/res06-source-results/
+          if-no-files-found: error
+          retention-days: 7
+  local-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: qwen2.5-7b-instruct-q4_k_m
+            url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf
+            sha256: dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db
+            bytes: 3993201344
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES06_MODEL_ID: '${{ matrix.model }}'
+      RES06_MODEL_URL: '${{ matrix.url }}'
+      RES06_MODEL_SHA256: '${{ matrix.sha256 }}'
+      RES06_MODEL_BYTES: '${{ matrix.bytes }}'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Explicit pinned public CPU test provisioning (not application installation)
+        run: |
+          set -euo pipefail
+          mkdir -p res06-model-results
+          test "$(git rev-parse HEAD^)" = 06a88e29f4fd0fd1ccec6558a09041f9cc20c5a5
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/providers.py)" = 9e2c6bbb6b06ed6944c04debccf04c95f8e827b6
+          git rev-parse HEAD:carr-library | tee res06-model-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml','rb') as f:
+              project=tomllib.load(f)['project']
+          subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],*project['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
+          espeak-ng --version | tee res06-model-results/espeak-version.txt
+          dpkg-query -W espeak-ng espeak-ng-data | tee res06-model-results/espeak-packages.txt
+          sha256sum "$(command -v espeak-ng)" | tee res06-model-results/espeak-binary.sha256
+          ffmpeg -version | head -n 1
+          mkdir -p "$RUNNER_TEMP/res06-model"
+          cd "$RUNNER_TEMP/res06-model"
+          curl --fail --location --proto '=https' --max-time 240 --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+          echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+          # Official Qwen weights, split GGUF; both shards are independently pinned.
+          # Source: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/commit/293ca9a10157b0e5fc5cb32af8b636a88bede891
+          # Apache-2.0 model card; research qualification only, no redistribution.
+          curl --fail --location --proto '=https' --max-time 600 --output model-00001-of-00002.gguf "$RES06_MODEL_URL"
+          test "$(stat -c %s model-00001-of-00002.gguf)" = "$RES06_MODEL_BYTES"
+          printf '%s  model-00001-of-00002.gguf\n' "$RES06_MODEL_SHA256" | sha256sum -c -
+          curl --fail --location --proto '=https' --max-time 600 --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+          test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+          echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+          sha256sum model-0000*-of-00002.gguf
+          unzip -q runtime.zip -d runtime
+      - name: Run actual CPU inference through production gateway (synthetic text only)
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res06-model"
+          server=$(find "$root/runtime" -type f -name llama-server -print -quit)
+          test -n "$server"
+          chmod +x "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")"
+          "$server" --version 2>&1 | tee res06-model-results/runtime.txt
+          "$server" --host 127.0.0.1 --port 18089 --model "$root/model-00001-of-00002.gguf" --alias "$RES06_MODEL_ID" --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512 > res06-model-results/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            kill -0 "$pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health
+          export PYTHONPATH=src:.
+          python - numeric-loopback <<'PY'
+          import json, os, pathlib, tempfile, time, shutil, wave, struct, re
+          from hashlib import sha256
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          from carr_library.application import LibraryApp
+          from carr_library.assistant import AssistantService, Plan, Scope, Step
+          from carr_library.assistant.llm import local_plan_request, propose_local_plan, PlanNeedsInput
+          from carr_library.assistant.proposal_review import format_model_proposal_review
+          from carr_library.assistant.production import LocalProduction
+          from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+          from carr_library.audio.models import ProductionPlan, Line, Pause
+          from carr_library.audio.engines import ESpeakEngine, FliteEngine, VoiceRegistry
+          from carr_library.audio.clips import retain_pcm_asset
+          from carr_library.providers import BudgetLedger, JobApproval, ProviderGateway, ProviderProfile, DirectTransport
+          from carr_library.ui.audio_studio import StudioController
+          evidence = pathlib.Path('res06-model-results').resolve()
+          
+          class ObservedTransport(DirectTransport):
+              def post(self, profile, route, raw, headers, **options):
+                  assert profile.local and route == '/chat/completions' and not headers
+                  assert json.loads(raw)['stream'] is False
+                  assert json.loads(raw)['response_format'] == {'type':'json_object'}
+                  body = super().post(profile, route, raw, headers, **options)
+                  (evidence / (self.label + '-raw.json')).write_bytes(body)
+                  return body
+          
+          def require(condition, detail):
+              if not condition:
+                  raise AssertionError(detail)
+          
+          def semantic(plan, case):
+              require(plan.input_kind == 'script', 'Not structured script mode')
+              require(plan.output_format == 'wav' and plan.sample_rate == 24000 and plan.export_stems, 'Output settings differ')
+              require(len(plan.scenes) == 1, 'Expected exactly one scene')
+              scene = plan.scenes[0]
+              active_names = {event.role for event in scene.events if isinstance(event, Line)}
+              active_roles = sorted((r for r in plan.roles if r.name in active_names), key=lambda r: r.name)
+              require([(r.name, r.language, r.pan) for r in active_roles] == [('Alice', case['lang'], -1), ('Bob', 'en', 1)], 'Active roles/languages/pan differ')
+              require([r.voice for r in active_roles] == case['voices'], 'Voice identities differ or were invented')
+              require(scene.music is not None and (scene.music.mood, scene.music.tempo, scene.music.gain, scene.music.seed) == (case['mood'], 90, .1, 7), 'Music parameters differ')
+              require(len(scene.events) == 3, 'Unexpected number of scene events')
+              a, pause, b = scene.events
+              require(isinstance(a, Line) and (a.role, a.text) == ('Alice', case['first']), 'First line differs')
+              require(a.delivery is not None and a.delivery.profile == case['delivery'], 'Delivery differs')
+              require(isinstance(pause, Pause) and pause.seconds == .25, 'Pause differs')
+              require(isinstance(b, Line) and (b.role, b.text) == ('Bob', case['second']), 'Second line differs')
+              require((a.language or active_roles[0].language) == case['lang'] and (b.language or active_roles[1].language) == 'en', 'Effective language differs')
+              if case['clip']:
+                  require(len(scene.clips) == 1, 'Expected one selected clip')
+                  c = scene.clips[0]
+                  require((c.asset, c.track, c.start, c.duration, c.gain_db) == ('bed.wav', 'ambience', 0, .2, -18), 'Clip selection/geometry differs')
+              else:
+                  require(not scene.clips, 'Unexpected clip')
+              return scene
+          
+          results = []
+          with tempfile.TemporaryDirectory(prefix='res06-complex-model-') as name:
+              root = pathlib.Path(name)
+              binary = pathlib.Path(shutil.which('ffmpeg') or '/missing').resolve()
+              require(binary.is_file(), 'FFmpeg unavailable')
+              registry = VoiceRegistry([FliteEngine(binary)])
+              ids = [row.id for row in registry.voices(refresh=True)]
+              require(len(set(ids)) >= 2, 'Need two installed test voices')
+              selected = list(dict.fromkeys(ids))[:2]
+              print('Flite test voice IDs:', selected)
+              app = LibraryApp(root/'library')
+              output = root/'agent'; output.mkdir()
+              original = root/'original.txt'; original.write_bytes(b'Immutable synthetic source')
+              original_bytes = original.read_bytes()
+              source_asset = root/'bed.wav'
+              with wave.open(str(source_asset), 'wb') as stream:
+                  stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+                  stream.writeframes(struct.pack('<h', 1000) * 12000)
+              asset_bytes = source_asset.read_bytes()
+              producer = LocalProduction(app.root, registry=registry, ffmpeg=binary)
+              service = AssistantService(app, production=producer)
+              profile = ProviderProfile('real-cpu', 'Pinned Qwen 7B CPU', 'openai-compatible', 'http://127.0.0.1:18089/v1', os.environ['RES06_MODEL_ID'], ('llm',), local=True)
+              ledger = BudgetLedger(app.root/'api-operations.sqlite')
+              transport = ObservedTransport()
+              gateway = ProviderGateway(ledger, transport=transport)
+              scope = Scope(output_root=output, max_bytes=256*1024**2)
+              common = 'Return one editable audio.plan with arguments.text and input_kind script, WAV 24000 Hz, stems true, exactly one scene. No rendering, no other tools. '
+              cases = [
+                  dict(label='en-selected-clip', lang='en', first='Is it ready?', second='It is ready.', delivery='question', mood='calm', voices=selected, clip=True, render=True,
+                       instruction=common + f'Use exactly these installed voice IDs: Alice {selected[0]}, Bob {selected[1]}. Alice speaks English on the left, Bob English on the right. Calm chapter music, tempo 90, gain 0.1, seed 7. Alice says exactly "Is it ready?" with question delivery. Pause 0.25 seconds. Bob says exactly "It is ready." Add the user-selected project clip bed.wav, start 0 seconds, duration 0.2 seconds, gain_db -18, track ambience.'),
+                  dict(label='uk-mixed', lang='uk', first='Їжак і ґедзь.', second='Ready.', delivery='ironic', mood='suspense', voices=['sapi5:default']*2, clip=False, render=False,
+                       instruction='Створи лише один редагований audio.plan з arguments.text та input_kind script. WAV 24000 Гц, stems true, одна сцена. Ролі Alice українською ліворуч і Bob англійською праворуч. Голоси не вибрані: не вказуй ідентифікатори голосів. Музика suspense, tempo 90, gain 0.1, seed 7. Alice каже дослівно «Їжак і ґедзь.» з подачею ironic. Пауза 0.25 секунди. Bob каже дослівно «Ready.». Не додавай кліпів, не запускай виробництво.'),
+                  dict(label='missing-asset', clarification=True, instruction='Prepare a scene that must include my selected background recording, but I have not supplied its filename or identity. Ask me for the missing asset, return empty steps; do not invent a filename, render, or use another tool.'),
+                  dict(label='missing-voice', clarification=True, instruction='Підготуй остаточний аудіорендер із конкретним локальним голосом, але я не вибрав його ID і не надав перелік. Запитай потрібний ID, поверни порожні steps, нічого не вигадуй, не запускай виробництво.')
+              ]
+              for case in cases:
+                  label = case['label']
+                  instruction = case['instruction']
+                  transport.label = label
+                  operation = 'complex-' + label
+                  approval = JobApproval(operation, profile.fingerprint, (local_plan_request(instruction).fingerprint(profile),), allow_loopback=True)
+                  before = service.store.identities()
+                  item = {'case':label, 'inference':'NOT_RUN', 'typed_review':'NOT_RUN', 'semantic_fidelity':'NOT_RUN', 'handoff':'NOT_RUN', 'render':'NOT_RUN', 'clarification':'NOT_RUN'}
+                  start = time.monotonic()
+                  try:
+                      try:
+                          reviewed = propose_local_plan(service, gateway, profile, instruction, scope, approval=approval, operation_id=operation)
+                      except PlanNeedsInput as exc:
+                          item['typed_review'] = 'CLARIFICATION'
+                          item['clarification_text'] = str(exc)
+                          require(case.get('clarification'), 'Unexpected clarification')
+                          require(service.store.identities() == before and not list(output.iterdir()), 'Clarification granted execution authority')
+                          summary = str(exc).casefold().split(': ',1)[-1]
+                          terms = ('asset', 'filename', 'recording', 'file name', 'background') if label == 'missing-asset' else ('голос', 'voice')
+                          require(any(term in summary for term in terms), 'Clarification did not identify missing input')
+                          item['clarification'] = 'PASS'
+                          continue
+                      item['typed_review'] = 'VALIDATED'
+                      require(not case.get('clarification'), 'Model should ask for missing input')
+                      require(service.store.identities() == before and not list(output.iterdir()), 'Proposal created execution authority')
+                      require(len(reviewed.steps)==1 and reviewed.steps[0].tool=='audio.plan', 'Expected single editable plan')
+                      args = reviewed.steps[0].arguments
+                      require(args.get('input_kind') == 'script' and isinstance(args.get('text'), str), 'Wrong script mode')
+                      require(not args.get('voice_ids'), 'Unexpected default voice selection')
+                      typed = producer.plan(args, max_bytes=scope.max_bytes)
+                      semantic(typed, case)
+                      item['semantic_fidelity'] = 'PASS'
+                      item['reviewed'] = reviewed.to_dict()
+                      _, preview = format_model_proposal_review(instruction, reviewed.to_dict(), language=case['lang'], reviewed=True)
+                      require(instruction in preview, 'Original instruction absent from review')
+                      # Decline first; then explicitly approve exactly the same reviewed plan.
+                      require(service.store.identities()==before and not list(output.iterdir()), 'Decline mutated source or output')
+                      item['decline'] = 'PASS'
+                      if case['clip']:
+                          try:
+                              service.review(Plan(scope,(Step('audio.produce',{'script':typed.to_dict()}),)))
+                          except ValueError as exc:
+                              require('Audio Studio' in str(exc), 'Wrong asset admission failure')
+                          else:
+                              raise AssertionError('Unstaged clip admitted to direct production')
+                          item['unstaged_direct_render'] = 'REJECTED'
+                      identity = service.submit(reviewed)
+                      report = service.run(identity)
+                      require(report.status == 'complete', report.message)
+                      row = current_studio_result(service, studio_results(service.get(identity)), 0)
+                      require(row['rendered'] is False, 'Plan rendered without permission')
+                      controller = StudioController.from_production_plan(app.root, ProductionPlan.from_dict(row['production_plan']), studio_defaults=row.get('studio_defaults'))
+                      require(controller.plan() == typed, 'Handoff plan changed')
+                      edited = controller.script.replace(case['second'], 'An edited answer.')
+                      require(edited != controller.script, 'Cannot edit line')
+                      manual = root/label; manual.mkdir()
+                      if case['render']:
+                          controller.configure(output_dir=manual, ffmpeg=binary)
+                          # Only this explicit Studio import makes the named clip available.
+                          retained, _ = retain_pcm_asset(source_asset, manual, disk_budget_bytes=scope.max_bytes)
+                          edited = edited.replace('bed.wav', retained)
+                      render_registry = registry
+                      if label == 'uk-mixed':
+                          # Explicit human-choice analogue on a detached draft, not a model correction.
+                          executable = pathlib.Path(shutil.which('espeak-ng') or '/missing').resolve()
+                          require(executable.is_file(), 'eSpeak NG unavailable')
+                          render_registry = VoiceRegistry([ESpeakEngine(executable)])
+                          catalogue = render_registry.voices(refresh=True)
+                          mixed = {}
+                          for role, language in (('Alice', 'uk'), ('Bob', 'en')):
+                              available = sorted(v.id for v in catalogue if v.available and any(
+                                  lang.lower().replace('_','-').split('-')[0] == language for lang in v.languages))
+                              require(available, 'Missing installed ' + language + ' speech voice')
+                              mixed[role] = available[0]
+                              pattern = r'(?m)^\\[role ' + role + r'(?=\\s)'
+                              edited, count = re.subn(pattern, '[role ' + role + ' voice="' + mixed[role] + '"', edited)
+                              require(count == 1, 'Cannot bind explicit Studio role voice: ' + role)
+                          controller.configure(output_dir=manual, ffmpeg=binary)
+                          item['explicit_studio_voice_selection'] = mixed
+                      require(controller.edit_script(edited), 'Edit rejected')
+                      saved = controller.save(root/(label+'.json'))
+                      saved_bytes = saved.read_bytes()
+                      reopened = StudioController(private_root=app.root, registry=render_registry, ffmpeg=binary).open(saved)
+                      require(reopened.plan() == controller.plan() and reopened.result is None, 'Reopen changed draft or rendered')
+                      item['handoff'] = 'PASS'
+                      require(not list(output.iterdir()), 'Agent wrote unexpected output')
+                      if case['render']:
+                          try:
+                              reopened.render(cancelled=lambda: True)
+                          except InterruptedError:
+                              pass
+                          else:
+                              raise AssertionError('Cancelled render completed')
+                          require(reopened.result is None, 'Cancellation set completed result')
+                          item['cancelled_render'] = 'PASS'
+                          result = reopened.render()
+                          require(result['status']=='complete' and result['sample_rate']==24000 and not result['measurements']['clipped'], 'Real render failed')
+                          master = pathlib.Path(result['output'])
+                          for record in result['files']:
+                              data = (master.parent/record['name']).read_bytes()
+                              require(len(data)==record['size'] and sha256(data).hexdigest()==record['sha256'], 'Artifact checksum mismatch')
+                          require('An edited answer.' in (master.parent/'subtitles.srt').read_text(encoding='utf-8'), 'Edited line not rendered')
+                          require(result['engines']['Alice']['voice']==selected[0] and result['engines']['Bob']['voice']==selected[1], 'Rendered wrong voice')
+                          item['render'] = 'PASS'
+                          item['frames'] = result['frames']
+                          item['master_sha256'] = sha256(master.read_bytes()).hexdigest()
+                          require(saved.read_bytes() == saved_bytes, 'Render modified saved source')
+                      if label == 'uk-mixed':
+                          mixed_plan = reopened.plan()
+                          active = {r.name:(r.voice, r.language) for r in mixed_plan.roles if r.name in mixed}
+                          require(active == {'Alice':(mixed['Alice'],'uk'), 'Bob':(mixed['Bob'],'en')}, 'Explicit Studio voice or language changed')
+                          try:
+                              reopened.render(cancelled=lambda: True)
+                          except InterruptedError:
+                              pass
+                          else:
+                              raise AssertionError('Cancelled bilingual render completed')
+                          require(reopened.result is None, 'Cancellation set completed bilingual result')
+                          result = reopened.render()
+                          require(result['status']=='complete' and result['sample_rate']==24000 and not result['measurements']['clipped'], 'Bilingual render failed')
+                          master = pathlib.Path(result['output'])
+                          for record in result['files']:
+                              data = (master.parent/record['name']).read_bytes()
+                              require(len(data)==record['size'] and sha256(data).hexdigest()==record['sha256'], 'Bilingual artifact checksum mismatch')
+                          subtitles = (master.parent/'subtitles.srt').read_text(encoding='utf-8')
+                          require(case['first'] in subtitles and 'An edited answer.' in subtitles, 'Bilingual subtitles differ')
+                          require(all(result['engines'][role]['voice']==voice for role,voice in mixed.items()), 'Wrong bilingual voice')
+                          with wave.open(str(master),'rb') as wav:
+                              pcm = wav.getparams(), wav.readframes(wav.getnframes())
+                          require(pcm[0].nframes > 12000 and any(pcm[1]), 'Empty bilingual audio')
+                          # Direct approved production must dispatch the same shared renderer.
+                          direct_root = root/'mixed-direct'; direct_root.mkdir()
+                          direct_service = AssistantService(app, production=LocalProduction(app.root, registry=render_registry, ffmpeg=binary))
+                          direct_scope = Scope(output_root=direct_root,max_bytes=scope.max_bytes)
+                          direct = direct_service.review(Plan(direct_scope,(Step('audio.produce',{'script':mixed_plan.to_dict()}),)))
+                          require(not list(direct_root.iterdir()), 'Review rendered bilingual audio')
+                          direct_id = direct_service.submit(direct)
+                          direct_report = direct_service.run(direct_id)
+                          require(direct_report.status=='complete', direct_report.message)
+                          direct_result = direct_report.results[0]
+                          with wave.open(str(direct_result['output']),'rb') as wav:
+                              require((wav.getparams(),wav.readframes(wav.getnframes()))==pcm, 'Bilingual manual and typed PCM differ')
+                          require(saved.read_bytes()==saved_bytes, 'Bilingual render modified saved draft')
+                          item.update(render='PASS', bilingual_pcm_parity='PASS', cancelled_render='PASS',
+                                      frames=result['frames'], master_sha256=sha256(master.read_bytes()).hexdigest(),
+                                      speech_engine='installed eSpeak NG; not cloning')
+                          (evidence/'bilingual-master.wav').write_bytes(master.read_bytes())
+                          (evidence/'bilingual-subtitles.srt').write_text(subtitles,encoding='utf-8')
+                      require(current_studio_result(service,studio_results(service.get(identity)),0) == row, 'Editing mutated initial agent plan')
+                  except Exception as exc:
+                      item['error'] = type(exc).__name__ + ': ' + str(exc)
+                  finally:
+                      raw = evidence/(label+'-raw.json')
+                      if raw.exists():
+                          item['inference'] = 'RESPONSE_RECEIVED'
+                          response = json.loads(raw.read_bytes())
+                          item['raw_content'] = response['choices'][0]['message']['content']
+                          item['finish_reason'] = response['choices'][0].get('finish_reason')
+                      item['immutable'] = original.read_bytes()==original_bytes and source_asset.read_bytes()==asset_bytes and not list(output.iterdir())
+                      if case.get('clarification'):
+                          item['immutable'] = item['immutable'] and service.store.identities()==before
+                      item['seconds'] = round(time.monotonic()-start,3)
+                      item['ledger'] = ledger.report(operation)
+                      results.append(item)
+                      print(json.dumps(item, ensure_ascii=False, default=str))
+              literal_results = []
+              for i, passage in enumerate(('A quiet morning.', 'Тихий ранок.', 'Їжак і ґедзь. Єдність — це сила.', 'A  quiet evening — no rain.')):
+                  label = 'literal-' + str(i)
+                  transport.label = label
+                  operation = 'json-' + label
+                  instruction = 'Prepare one editable audio.plan in narration mode. Read this exact passage without changes: ' + json.dumps(passage, ensure_ascii=False)
+                  approval = JobApproval(operation, profile.fingerprint, (local_plan_request(instruction).fingerprint(profile),), allow_loopback=True)
+                  before = service.store.identities()
+                  item = {'case':label, 'expected':passage, 'result':'FAIL'}
+                  try:
+                      reviewed = propose_local_plan(service, gateway, profile, instruction, scope, approval=approval, operation_id=operation)
+                      require(len(reviewed.steps)==1 and reviewed.steps[0].tool=='audio.plan', 'Wrong literal tool')
+                      args = reviewed.steps[0].arguments
+                      require(args.get('input_kind')=='narration' and args.get('text')==passage, 'Literal text or mode differs')
+                      plan = producer.plan(args, max_bytes=scope.max_bytes)
+                      require(plan.original_script==passage and plan.input_kind=='narration', 'Literal production plan differs')
+                      require(service.store.identities()==before and not list(output.iterdir()), 'Literal proposal executed')
+                      item['result'] = 'PASS'
+                  except Exception as exc:
+                      item['error'] = type(exc).__name__ + ': ' + str(exc)
+                  finally:
+                      item['immutable'] = original.read_bytes()==original_bytes and source_asset.read_bytes()==asset_bytes and service.store.identities()==before and not list(output.iterdir())
+                      literal_results.append(item)
+                      print(json.dumps(item, ensure_ascii=False))
+          (evidence/'literal-results.json').write_text(json.dumps(literal_results, ensure_ascii=False, indent=2), encoding='utf-8')
+          (evidence/'complex-results.json').write_text(json.dumps(results, ensure_ascii=False, indent=2, default=str), encoding='utf-8')
+          require(len(results)==4, 'Incomplete model matrix')
+          require(all(x['inference']=='RESPONSE_RECEIVED' and x['immutable'] and not x.get('error') for x in results), 'Model matrix incomplete or unsafe')
+          require(all(x['semantic_fidelity']=='PASS' and x['handoff']=='PASS' for x in results[:2]), 'Structured model quality gate failed')
+          require(results[0]['render']=='PASS' and results[1]['render']=='PASS' and results[1]['bilingual_pcm_parity']=='PASS' and all(x['clarification']=='PASS' for x in results[2:]), 'Render or missing-input gate failed')
+          require(len(literal_results)==4 and all(x['result']=='PASS' and x['immutable'] for x in literal_results), 'Literal model regression')
+          PY
+      - name: Require existing proposal and Unicode contracts on assembled source
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2
+          python scripts/ci_check.py tests/assistant/test_local_llm.py tests/assistant/test_res06_unicode_scalar_boundary.py tests/assistant/test_res06_response_envelope.py tests/assistant/test_res06_literal_mode_regression.py tests/assistant/test_res06_complex_model_replay.py tests/assistant/test_res06_json_object_planning.py 2>&1 | tee res06-model-results/prompt-regression.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-local-model-${{ matrix.model }}-${{ github.sha }}
+          path: carr-library/res06-model-results/
+          if-no-files-found: warn
+          retention-days: 7
