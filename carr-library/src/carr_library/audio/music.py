@@ -675,6 +675,16 @@ def _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction, backend)
     return 3 if period is None else (1 if period == 1 else 2)
 
 
+def _validate_fluidsynth_cli_version(report, expected):
+    """The executable and its dynamically linked runtime have independent identities."""
+    lines = report.splitlines()
+    for component in ('runtime', 'executable'):
+        prefix = f'FluidSynth {component} version '
+        versions = [line[len(prefix):] for line in lines if line.startswith(prefix)]
+        if versions != [expected]:
+            raise ModelManifestError('The FluidSynth CLI version differs from its reviewed profile.')
+
+
 def _validate_fluidsynth_cli_output(raw, *, frames, sample_rate):
     """The CLI must render its requested rate and full score; a release tail is allowed."""
     from .ffmpeg import wav_info
@@ -707,8 +717,7 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
             executable = _binary(manifest.asset(options['executable']))
             report = _run([executable, '--version'], timeout=15, cancelled=check,
                           env=offline_environment()).decode('utf-8', 'replace')
-            if not re.search(r'\b' + re.escape(options['runtime_version']) + r'\b', report):
-                raise ModelManifestError('The FluidSynth CLI version differs from its reviewed profile.')
+            _validate_fluidsynth_cli_version(report, options['runtime_version'])
             _run([executable, '-f', config, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
                   '-o', 'synth.cpu-cores=1', '-r', str(sample_rate), '-F', raw,
                   '-T', 'wav', '-O', 's16', soundfont, midi],
@@ -985,6 +994,8 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
         settings['fluidsynth_cli_config_revision'] = 1
         # Do not reuse CLI chunks that could have been silently padded or resampled.
         settings['fluidsynth_cli_pcm_revision'] = 1
+        # Never reuse chunks admitted by the former ambiguous version-token check.
+        settings['fluidsynth_cli_version_revision'] = 1
     if engine == 'fluidsynth':
         revision = _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction,
                                                model.settings.get('backend', 'cli'))
