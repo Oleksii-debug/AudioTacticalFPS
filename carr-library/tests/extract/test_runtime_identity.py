@@ -1,5 +1,5 @@
 """Real local CLI/model tests; source fixtures isolate fingerprint boundary."""
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 import json
 import re
@@ -9,15 +9,8 @@ from unittest.mock import patch
 
 import pytest
 from carr_library.extract import runtime_identity as ri
+from carr_library.extract.page_ocr import Config as Settings
 from carr_library.extract.pinned_tessdata import MODELS, OSD_MODEL, POLICY
-
-
-@dataclass(frozen=True)
-class Settings:
-    languages: str = 'eng'
-    timeout: int = 30
-    orientation: bool = False
-    model_policy: str = 'default'
 
 
 @pytest.fixture(autouse=True)
@@ -98,7 +91,7 @@ def test_model_identifier_rules_are_bound_to_resume_identity(source_fixture, mod
 def test_unsafe_model_identifiers_fail_before_engine_discovery(languages):
     with patch.object(ri.ocr_runtime, 'discover_ocr_runtime',
                       side_effect=AssertionError('invalid settings must not discover a runtime')):
-        with pytest.raises(ri.IdentityError):
+        with pytest.raises(ValueError):
             ri.runtime_identity(Settings(languages=languages))
 
 
@@ -107,7 +100,7 @@ def test_engine_version_change_detected():
     with patch.object(ri, '_hash', return_value='a'*64), \
          patch.object(ri.shutil, 'which', return_value='trusted-fixture'):
         def result(version):
-            with patch.object(ri.subprocess, 'run', side_effect=[
+            with patch.object(ri, 'run_ocr', side_effect=[
                 subprocess.CompletedProcess([], 0, stdout=version.encode()),
                 subprocess.CompletedProcess([], 0, stdout=b'List of available languages in "fixture" (1):\neng\n')]):
                 return ri.runtime_identity(Settings())
