@@ -75,7 +75,7 @@ jobs:
           $sourceAPath = Join-Path $env:GITHUB_WORKSPACE 'source-a/carr-library'
           $sourceA = (git -C $sourceAPath rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceA -ne $env:CARR_MANAGED_SOURCE_A -or $sourceA -eq $sourceB) { throw 'A/B source selection is not exact and distinct.' }
-          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; current optional 54-wheel semantic profile unchanged'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
+          @{ source_a=$sourceA; source_b=$sourceB; version_policy='Use exact committed versions; protected synthetic build advances 1 to 2'; runtime_profile='A: 17 pinned core wheels; B: 18 pinned core wheels; current optional 55-wheel semantic/OCR profile'; audio_transfer_payload=$false } | ConvertTo-Json | Set-Content (Join-Path $report 'source-identities.json')
           $private = Join-Path $env:RUNNER_TEMP 'carr-managed-upgrade-private'
           New-Item -ItemType Directory $private | Out-Null
           python -m venv (Join-Path $private 'host')
