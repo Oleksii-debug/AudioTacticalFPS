@@ -78,12 +78,18 @@ def _directory(snapshot, kind, check):
 
 
 def _document(archive, name, check, *, doctype=None):
+    check()
     if archive.getinfo(name).file_size > MAX_XML_BYTES:
         raise ValueError('Publication text exceeds its metadata budget.')
     chunks, size = [], 0
+    check()
     with archive.open(name) as source:
-        while block := source.read(1024**2):
+        while True:
             check()
+            block = source.read(1024**2)
+            check()
+            if not block:
+                break
             size += len(block)
             if size > MAX_XML_BYTES:
                 raise ValueError('Publication text exceeds its metadata budget.')
@@ -93,24 +99,49 @@ def _document(archive, name, check, *, doctype=None):
         if raw.count(doctype) != 1:
             raise ValueError('The DAISY text type declaration changed.')
         raw = raw.replace(doctype, b'', 1)
-    return SafeET.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    check()
+    document = SafeET.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    check()
+    return document
 
 
 def _navigation(archive, provenance, kind, check):
     content = _document(archive, 'EPUB/content.xhtml' if kind == 'epub' else 'content.html',
                         check, doctype=None if kind == 'epub' else HTML_DTD)
-    nodes = {node.get('id'): ''.join(node.itertext()) for node in content.iter() if node.get('id')}
     intervals = provenance['intervals']
     if type(intervals) is not list or not 1 <= len(intervals) <= 201000:
         raise ValueError('Publication reading requires bounded measured intervals.')
+    wanted = set()
+    for row in intervals:
+        check()
+        wanted.add(row['id'])
+    nodes = {}
+    for node in content.iter():
+        check()
+        identity = node.get('id')
+        if identity in wanted:
+            if identity in nodes:
+                raise ValueError('Duplicate measured publication interval identity.')
+            nodes[identity] = node
+    if nodes.keys() != wanted:
+        raise ValueError('A measured publication interval is missing from the text.')
+    texts = {}
     starts, chapters, names = {}, [], set()
     for index, row in enumerate(intervals):
         check()
         starts.setdefault(row['chapter'], index)
-        if sha256(nodes[row['id']].encode('utf-8')).hexdigest() != row['text_sha256']:
+        identity = row['id']
+        if identity not in texts:
+            parts, length = [], 0
+            for part in nodes[identity].itertext():
+                check()
+                length += len(part)
+                if length > 2_000_000:
+                    raise ValueError('Split this publication into bounded reading intervals before opening it.')
+                parts.append(part)
+            texts[identity] = ''.join(parts)
+        if sha256(texts[identity].encode('utf-8')).hexdigest() != row['text_sha256']:
             raise ValueError('Publication text differs from its measured interval.')
-        if len(nodes[row['id']]) > 2_000_000:
-            raise ValueError('Split this publication into bounded reading intervals before opening it.')
     tag = 'section' if kind == 'epub' else 'div'
     for section in content.findall('.//{' + XHTML + '}' + tag):
         check()
@@ -130,7 +161,12 @@ def _navigation(archive, provenance, kind, check):
         title = ''.join(node.itertext()) if node is not None else 'Synchronized publication'
     else:
         title = provenance['title']
-    return title, tuple(chapters), tuple({**row, 'text': nodes[row['id']]} for row in intervals)
+    resolved = []
+    for row in intervals:
+        check()
+        resolved.append({**row, 'text': texts[row['id']]})
+    check()
+    return title, tuple(chapters), tuple(resolved)
 
 
 @dataclass

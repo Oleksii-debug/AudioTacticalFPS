@@ -9,15 +9,30 @@ from carr_library.ui import paced_reading as ui
 
 @pytest.fixture
 def paced(view, monkeypatch):
-    clock = [0.0]
+    clock, focus = [0.0], [None]
+    class FocusButton(Widget):
+        def SetFocus(self):
+            self.native()
+            assert self.IsEnabled(), 'Focus moved to a disabled button.'
+            focus[0] = self
+        def HasFocus(self):
+            self.native()
+            return focus[0] is self
+        def Enable(self, enabled=True):
+            super().Enable(enabled)
+            if not enabled and focus[0] is self:
+                focus[0] = None
+    view.wx.Button = FocusButton
     monkeypatch.setattr(ui, 'monotonic', lambda: clock[0])
     class Timer:
         def __init__(self, owner):
             self.owner, self.running, self.stops = owner, False, 0
+            self.start_allowed = True
         def Start(self, milliseconds):
             self.owner.native()
             assert milliseconds == 25
-            self.running = True
+            self.running = self.start_allowed
+            return self.running
         def Stop(self):
             self.running = False
             self.stops += 1
@@ -41,7 +56,8 @@ def paced(view, monkeypatch):
         current_text=lambda: current[0], highlight=highlight, restore_selection=restore,
         guard=guard, wx_module=view.wx)
     result = SimpleNamespace(view=view, dialog=dialog, clock=clock, source=source,
-        current=current, ranges=ranges, restored=restored, revoked=revoked, initial=initial)
+        current=current, ranges=ranges, restored=restored, revoked=revoked, initial=initial,
+        focus=focus)
     try:
         yield result
     finally:
@@ -126,3 +142,86 @@ def test_whole_range_is_an_explicit_selection_and_source_copy_stays_byte_exact(p
     dialog.on_tick()
     assert dialog.preview.GetValue() == 'second  e\u0301'
     assert paced.current[0].encode('utf-8') == paced.source.encode('utf-8')
+
+
+
+def test_start_pause_resume_moves_focus_before_disabling_focused_button(paced):
+    dialog = paced.dialog
+    assert paced.focus[0] is dialog.buttons['start']
+    dialog.on_start()
+    assert paced.focus[0] is dialog.buttons['pause'] and not dialog.buttons['start'].IsEnabled()
+    dialog.on_pause()
+    assert paced.focus[0] is dialog.buttons['start'] and not dialog.buttons['pause'].IsEnabled()
+    dialog.on_start()
+    assert paced.focus[0] is dialog.buttons['pause']
+
+
+def test_completion_returns_focused_pause_to_start_without_skipping(paced):
+    dialog = paced.dialog
+    dialog.on_start()
+    dialog.buttons['pause'].SetFocus()
+    for value in (100, 200, 300, 400):
+        paced.clock[0] = value
+        dialog.on_tick()
+    assert dialog.model.state == 'complete' and not dialog.timer.running
+    assert paced.focus[0] is dialog.buttons['start']
+    assert len(paced.ranges) == 4
+
+
+def test_timer_start_failure_pauses_and_keeps_retry_reachable(paced):
+    dialog = paced.dialog
+    dialog.timer.start_allowed = False
+    dialog.on_start()
+    assert dialog.model.state == 'paused' and not dialog.timer.running
+    assert 'timer could not start' in dialog.status.GetValue()
+    assert paced.focus[0] is dialog.buttons['start'] and dialog.buttons['start'].IsEnabled()
+    assert dialog.preview.GetValue() == 'first'
+    dialog.timer.start_allowed = True
+    dialog.on_start()
+    assert dialog.timer.running and dialog.preview.GetValue() == 'first'
+
+
+@pytest.mark.parametrize('action', ['stop', 'settings'])
+def test_reset_clears_previous_group_and_restores_exact_selection(paced, action):
+    dialog = paced.dialog
+    dialog.on_start()
+    assert dialog.preview.GetValue() == 'first'
+    if action == 'stop':
+        dialog.buttons['stop'].SetFocus()
+        dialog.on_stop()
+        assert paced.focus[0] is dialog.buttons['start']
+    else:
+        paced.focus[0] = dialog.rate
+        dialog.on_change()
+        assert paced.focus[0] is dialog.rate
+    assert dialog.preview.GetValue() == 'Press Start or Next.'
+    assert dialog.model is None and not dialog.timer.running
+    assert paced.view.control.selection == paced.initial
+
+
+@pytest.mark.parametrize('action', ['tick', 'stop'])
+def test_revoked_scope_clears_stale_preview_and_keeps_close_reachable(paced, action):
+    dialog = paced.dialog
+    dialog.on_start()
+    paced.revoked[0] = True
+    if action == 'tick':
+        dialog.buttons['pause'].SetFocus()
+        paced.clock[0] = 100
+        dialog.on_tick()
+    else:
+        dialog.buttons['stop'].SetFocus()
+        dialog.on_stop()
+    assert dialog.invalid and not dialog.timer.running
+    assert dialog.preview.GetValue() == 'Reopen paced reading for the current source.'
+    assert paced.focus[0] is dialog.buttons['close']
+    assert not paced.restored
+
+
+def test_preview_focus_is_not_stolen_on_pause_or_tick(paced):
+    dialog = paced.dialog
+    dialog.on_start()
+    paced.focus[0] = dialog.preview
+    paced.clock[0] = 100
+    dialog.on_tick()
+    dialog.on_pause()
+    assert paced.focus[0] is dialog.preview
