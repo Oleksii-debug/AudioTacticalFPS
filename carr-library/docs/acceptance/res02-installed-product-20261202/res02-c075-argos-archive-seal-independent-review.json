@@ -1,0 +1,101 @@
+{
+  "schema": "res02-independent-source-review/1",
+  "reviewer": "reader-discovery independent review",
+  "status": "APPROVED_SOURCE_REVIEW_AND_LOCAL_EVIDENCE",
+  "base_commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "reviewed_commit": "10ea9a438899f3817869bec99e35854bac36d5bb",
+  "reviewed_tree": "82005b3f83c76d39db1179c93c33faf9e2b5adec",
+  "runtime_src_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+  "packaging_tree": "1edf145a536c1bb106f4d14e24b582a654afa3d0",
+  "changed_files": [
+    {
+      "path": "carr-library/scripts/res09_argos_installed_evidence.py",
+      "bytes": 9547,
+      "sha256": "f895d5731a8481241ad74d04df238a7f7436eaa9ab3c98d87cda51bb3517f6a0",
+      "git_blob": "deb198fbcb40aefbcdcd4f033e80548cde8cc44b"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "bytes": 19140,
+      "sha256": "ff32039f3a1be53003826c71b0d434e259ae19c1c708c88220dad9b7ea52c07e",
+      "git_blob": "fd241feb1730c78735b8760eb15fc50346ff8114"
+    }
+  ],
+  "diff_sha256": "ffb634cf07eddc585483a0e3b75a042569f22d4c2fe1a63de2eb5218a271863d",
+  "failure_evidence": {
+    "run_id": 46805378031,
+    "job_id": 143201965825,
+    "step": 42,
+    "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+    "actual_result": "357 passed / 15 failed / 0 skipped; 44 reviewed Windows cases deselected",
+    "failure_cluster": "Same-size archive writes with restored mtime escape cross-phase stat checks on Windows CPython 3.11 where ctime is creation time."
+  },
+  "checks": {
+    "both_archive_initial_content_seals_precede_first_inspection": true,
+    "each_inspect_receipt_bound_to_initial_sha256_and_byte_count": true,
+    "final_content_rehash_precedes_combined_report": true,
+    "original_path_descriptor_identity_and_stat_checks_retained": true,
+    "existing_MAX_ARCHIVE_and_bounded_file_digest_reused": true,
+    "no_new_nonstdlib_dependency_or_runtime_import": true,
+    "original_mutation_assertion_and_io_reused_for_16_modeled_regressions": true,
+    "original_test_file_unchanged_as_exact_prefix": true,
+    "model_stabilizes_only_final_ctime_identity_field": true,
+    "windows_exclusion_policy_unchanged": true,
+    "git_diff_check_clean_and_worktree_clean": true,
+    "setuptools_wheel_inventory_excludes_scripts_and_tests": true,
+    "runtime_packaging_bootstrap_pyproject_and_locks_unchanged": true
+  },
+  "local_author_tests_independently_parsed": {
+    "before": {
+      "path": "argos-archive-seal-before.xml",
+      "sha256": "cdbafec46087a488838818e9bd17cbacfc37463bb45006b699a0bca9bebc0965",
+      "counts": {
+        "failure": 15,
+        "error": 0,
+        "skipped": 0,
+        "tests": 16,
+        "passed": 1
+      },
+      "log": {
+        "path": "argos-archive-seal-before.log",
+        "sha256": "dbeb6f4307470d1378bb0264ed59eacffb34ded78d35c557d110557bcbbf69b1"
+      }
+    },
+    "regression": {
+      "path": "argos-archive-seal-regression.xml",
+      "sha256": "7cb376a36edfd30b2aba3dd9f49ace2a29afda3c0dd2c6b3bb42789bd3e40210",
+      "counts": {
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "tests": 16,
+        "passed": 16
+      },
+      "log": {
+        "path": "argos-archive-seal-regression.log",
+        "sha256": "d8801bae6559019a0a1679a355f602b67dbf530166df2374d6890fc2d1117341"
+      }
+    },
+    "full": {
+      "path": "argos-archive-seal-full.xml",
+      "sha256": "38c6a8d7d0127b9208b0f2886d7f0c836a3f85bde9dad53b4a0e58b521c97929",
+      "counts": {
+        "failure": 0,
+        "error": 0,
+        "skipped": 0,
+        "tests": 601,
+        "passed": 601
+      },
+      "log": {
+        "path": "argos-archive-seal-full.log",
+        "sha256": "b97519d0eaf565da790263ebb027ebede4dc7b0ab11912fa45bd457089412fff"
+      }
+    }
+  },
+  "review_execution": "Read-only immutable source, production inventory and actual existing XML/log evidence review. No payload execution or duplicate tests by reviewer.",
+  "qualification_boundaries": [
+    "Fresh native Windows audit replay is required; current after results are Linux with modeled creation-time semantics.",
+    "This is read-only file evidence, not a transactional filesystem snapshot or runtime loaded-weights attestation.",
+    "Existing c075 product artifacts and native receipts keep their original exact source identity; no package rebuild or result relabeling is implied."
+  ]
+}

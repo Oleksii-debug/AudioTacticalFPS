@@ -1,0 +1,128 @@
+{
+  "schema": "res02-final-docs-independent-review/1",
+  "status": "APPROVED_SCOPED_FINAL_DOCS",
+  "reviewer": "repository_discovery",
+  "inputs": [
+    {
+      "name": "final-docs/manifest.json",
+      "bytes": 25842,
+      "sha256": "7f6ca5c3967a3b60bca612cd6c4652f26077185d5a6682b5d212b5eae5227e38"
+    },
+    {
+      "name": "final-docs/WORK_STATUS_UK.md",
+      "bytes": 75634,
+      "sha256": "92de497e89d23cbd88e0fd26447ac9b42c45847dfab2ca7c5b6fc551a0c2fbc8"
+    },
+    {
+      "name": "final-docs/CLOUD_HANDOFF_UK.md",
+      "bytes": 36543,
+      "sha256": "b4a7cfcdf4e7774a0fd47119fd60c4886eec217f80760f6c64c74dac6a8488b2"
+    },
+    {
+      "name": "res02-final-code-integration.json",
+      "bytes": 1280,
+      "sha256": "6d32e43a5e2b90218236bb2825eaca6117a55cfa3b257864d9cd78ddbbb810bf"
+    },
+    {
+      "name": "pr991-merge-api-receipt.json",
+      "bytes": 410,
+      "sha256": "6841e609eeef585c8272596cbda482c355577d56f84d3a8e2cea5a52c4796c89"
+    }
+  ],
+  "scope": "Final two documentation copies only; main report and qualification are independently reviewed by reader_accessibility_audit.",
+  "findings": [],
+  "preservation": {
+    "base_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+    "work_base_blob": "fa417a5011ab822cdd18415352dbd6879527ed1c",
+    "cloud_base_blob": "b5e6b88944e6998e65fb1bf55ea01182b1b57276",
+    "total_done_rows": 53,
+    "new_scoped_done_rows": 17,
+    "original_done_rows_preserved_exactly": 36,
+    "original_xls_blocked_row_preserved_exactly": 1,
+    "work_historical_prefix_bytes_preserved_exactly": 32164,
+    "cloud_numbered_rows_preserved_exactly": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      12,
+      14,
+      18
+    ],
+    "cloud_other_changes_confined_to": "New current acceptance section; scope rows 10, 11, 13, 15, 16, 17; updated final acceptance statement in the control-commit paragraph.",
+    "historical_5k_60k_and_xls_failure_retained": true,
+    "historical_c075_failures_not_relabelled": true,
+    "pending_tokens": [],
+    "full_and_incremental_diff_hashes_match_manifest": true
+  },
+  "references": {
+    "proof_files": 33,
+    "all_local_bytes_and_sha256_match_manifest": true,
+    "proof_href_inventory_exact": true,
+    "unresolved_proof_refs": [],
+    "proof_inventory_sha256": "9bed9f45c50a1e97633de329b59a26335dab9d9ca1eae0269b12bd320cf7269c",
+    "new_explicit_sha256_values": 7,
+    "all_bound_to_referenced_evidence": true,
+    "github_links": "Run/job IDs checked against retained receipts and root-c075-completed-jobs.json; commit/merge identities checked in local Git. No new network requests.",
+    "additional_run_map": {
+      "name": "root-c075-completed-jobs.json",
+      "bytes": 52834,
+      "sha256": "ffb06e8d34985ef0e80c85c638c993dfde1fb378a319de8f39c90b9bb3b42148"
+    },
+    "acceptance_report_relative_target": "acceptance/RES02_INSTALLED_PRODUCT_20261202_UK.md",
+    "acceptance_report_local_input": {
+      "name": "RES02_INSTALLED_PRODUCT_20261202_UK.md",
+      "bytes": 56365,
+      "sha256": "36b7d8855e54e1c40b32971a96e37085ee1acb94be0abd25ef59105c1078d627"
+    },
+    "publication_boundary": "References map to the exact local inputs prepared for the documented repository destinations; this review does not claim the documentation copies are already published."
+  },
+  "integration": {
+    "pr": 991,
+    "merge_commit": "da32023018261ef741fce65bbca4ad2a6b8fe393",
+    "parents": [
+      "66fa78aa12c65e67ceb5a05e48e3b949c6b0915d",
+      "a4c26768438776d0bd01ed75efa249454dece504"
+    ],
+    "qualified_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+    "full_tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+    "product_tree": "e5cbede2a9638358328db1e2dc920e5332cfdf26",
+    "runtime_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+    "raw_local_git_matches_receipt": true,
+    "changed_paths_from_qualified_commit": [],
+    "pr922": "Closed/merged in retained API readback as incorporated through PR991; no separate merge operation.",
+    "new_execution_on_merge_commit_claimed": false
+  },
+  "semantic_scope_review": {
+    "a4c_private": "Seven native gates PASS; 336 installed tests; 438 Python identities; separate desktop 8, OCR 26, CMD 4. Exact 451450914-byte ZIP and guide hashes retained.",
+    "a4c_audio": "14052 unique cases = 13499 PASS + 553 SKIP; 0 FAIL/ERROR/XFAIL/XPASS/deselected. 34 passing subtests separate; all 17 former failure IDs PASS. Step 17 self-test SUCCESS is not a count of checks.",
+    "a4c_strict_groups": "Installed publication 5/88, source MP3 3/720, source recording-controls 81/1664, installed receipt 1/30, installed numeric-loopback translation 1/40; no overlapping totals added. Installed loopback origin assertion confirmed in retained artifact text.",
+    "native_4b2": "99 assistant modules: 4181 PASS and 55 reviewed deselections, separate policy 26. Integrated 238 selections = 237 Python paths plus one directory: 5886 PASS. Installed 5056 unique PASS; separate embedded 5, loopback 40, sync 383 with 15 reviewed deselections. 36 PASS reports plus one physical-output UNAVAILABLE.",
+    "full_setup_4b2": "898549636 bytes; exact receipt SHA retained; actual Inno install/repair/uninstall PASS. Runner-local EXE was not downloaded. This full model/audio CI profile remains separate from delivered a4c OCR/documents ZIP.",
+    "source_jobs": "Six current a4c source jobs retain their exact inventories, counts, native limits and per-import attestation boundaries; no installed translation-node or model-quality inference.",
+    "managed_and_capacity": "Actual managed A-to-B execution stays on c075; actual capacity execution stays on 002 with only ten measured modules and harness reused by byte identity.",
+    "warnings": "All four terminal warnings disclosed; text/categories NOT_RETAINED; severity not inferred and absence of unhandled-thread/unraisable warnings NOT_VERIFIED.",
+    "boundaries_retained": [
+      "No blanket completion of all 18 directions",
+      "No manual NVDA or physical microphone/listening qualification",
+      "No production Authenticode or public signed release claim",
+      "No new native execution of the convenience ZIP",
+      "No new a4c managed update or capacity execution",
+      "No claim that the late same-inode source-removing rename race is fully eliminated"
+    ]
+  },
+  "reviewer_actions": {
+    "new_tests": false,
+    "ci_runs": false,
+    "downloads": false,
+    "remote_writes": false,
+    "product_edits": false,
+    "document_copy_edits": false,
+    "created_only": "final-docs-final-independent-review.json"
+  }
+}

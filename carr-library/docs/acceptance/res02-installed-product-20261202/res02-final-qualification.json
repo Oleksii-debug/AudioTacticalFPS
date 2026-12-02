@@ -1,0 +1,231 @@
+{
+  "schema": "resonance-delivered-private-product-qualification/1",
+  "status": "QUALIFIED_PRIVATE_PRODUCT",
+  "source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+  "source_tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+  "runtime_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+  "profile": "Private Windows x64 document and OCR library with separately configured audio/model runtimes",
+  "archive": {
+    "name": "Universal-Research-Library-Windows-a4c267684387.zip",
+    "bytes": 451450914,
+    "sha256": "fd16dfb5e8e2103de3a284cfaf5233901b575f04099da8569b1eaec89d92621e",
+    "entries": 4322,
+    "payload_bytes": 529370102
+  },
+  "manifest_sha256": "cff175c6b87fb86cf67b1a7e5202d5b19f80a150fbbaa5fbcacc201ae1f27a23",
+  "application_wheel_sha256": "0ed5d2d6b4117270f89ed778081415248349e14aa3444cf23d4b0bd405f72cda",
+  "windows_private": {
+    "run_id": 46816627537,
+    "job_id": 143239755133,
+    "status": "PASS",
+    "gates": 7,
+    "installed_suites": 10,
+    "installed_passed": 336,
+    "installed_runtime_identities": 438,
+    "desktop_checks": 8,
+    "native_ocr_checks": 26,
+    "launcher_checks": 4
+  },
+  "current_source_workflows": {
+    "status": "PASS",
+    "jobs": 6,
+    "observed_import_sha_checks": 40,
+    "all_source_only": true,
+    "source_commit": "a4c26768438776d0bd01ed75efa249454dece504"
+  },
+  "current_audio": {
+    "status": "COMPLETE_PASS_WITH_RECORDED_LIMITS",
+    "run_id": 46816627537,
+    "job_id": 143239755424,
+    "source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+    "unique_cases": 14052,
+    "outcomes": {
+      "PASS": 13499,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 553,
+      "XFAIL": 0,
+      "XPASS": 0,
+      "DESELECTED": 0
+    },
+    "passing_subtests_separate": 34,
+    "prior_failure_ids_all_pass": 17,
+    "exit_code": 0,
+    "final_case_completed": 14052,
+    "installed_self_test_step": 17,
+    "installed_self_test_status": "SUCCESS",
+    "strict_groups_separate": [
+      {
+        "artifact_member": "publication-alias-installed.txt",
+        "modules": 5,
+        "passed": 88,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "native-mp3-boundaries.txt",
+        "modules": 3,
+        "passed": 720,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "strict-recording-controls.txt",
+        "modules": 81,
+        "passed": 1664,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "receipt-installed.txt",
+        "modules": 1,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "artifact_member": "local-translation-http.txt",
+        "modules": 1,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "artifact": {
+      "id": 15577915807,
+      "bytes": 252463,
+      "sha256": "f7c2e5b9a2bacf9dfea5fd3a347f12fd192e6e038d14ad289bbbefe73c079cc1"
+    },
+    "junit_sha256": "a33687c4f92acb4558a5e5c525420e4b8b464dba5f086fd56e2d00e321d6701d",
+    "warnings": {
+      "count": 4,
+      "texts": "NOT_RETAINED",
+      "full_log_retrieval": "Transport closed",
+      "severity_assessed": false
+    }
+  },
+  "native_continuation": {
+    "source_commit": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+    "source_tree": "bfa7d23e77d39517098ca8a57457350febc4beb2",
+    "run_id": 46810682727,
+    "job_id": 143219811756,
+    "status": "PASS_SCOPED_ACTUAL_WINDOWS_CONTINUATION",
+    "assistant_passed": 4181,
+    "assistant_modules": 99,
+    "assistant_platform_deselections": 55,
+    "integrated_selections": 238,
+    "integrated_passed": 5886,
+    "installed_unique_passed": 5056,
+    "native_reports_passed": 36,
+    "physical_playback": "UNAVAILABLE",
+    "standard_installer_status": "PASS",
+    "different_full_profile_from_delivered_private_zip": true
+  },
+  "capacity": {
+    "execution_commit": "002bc631b79bc6218c578ad1724609769687de49",
+    "current_revision_claim": "SCOPED_SOURCE_IDENTITY_ONLY",
+    "measured_modules": 10,
+    "harness_identity_matched": true,
+    "new_capacity_execution_at_delivery_commit": false
+  },
+  "code_integration": {
+    "status": "PASS_MERGED_EXACT_QUALIFIED_TREE",
+    "pr": 991,
+    "target_branch": "resonance/res15-topic-projection-36f7022",
+    "merge_commit": "da32023018261ef741fce65bbca4ad2a6b8fe393",
+    "parents": [
+      "66fa78aa12c65e67ceb5a05e48e3b949c6b0915d",
+      "a4c26768438776d0bd01ed75efa249454dece504"
+    ],
+    "qualified_source_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+    "qualified_full_tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+    "tree_identical_to_qualified_commit": true,
+    "runtime_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+    "pr922": {
+      "state": "closed",
+      "merged": true,
+      "head": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+      "closed_as": "incorporated into PR991",
+      "incorporated_head_is_ancestor": true,
+      "separate_merge_operation_performed": false
+    }
+  },
+  "proofs": {
+    "res02-product-a4c26768-private.json": {
+      "sha256": "daba2eee4760568585625dd991e661ef3908b969308507b0ff2e3eb3895f8172",
+      "bytes": 24310
+    },
+    "root-a4c-delivery-verification.json": {
+      "sha256": "9b3d6c8d35c55b88b16e14d502bb6e1406f5ec86df32a38669d88b3a80e0c24a",
+      "bytes": 3123
+    },
+    "root-a4c-current-source-workflows.json": {
+      "sha256": "ccac51018acb3cb9b9c6e06c1e98c1cbe312f25af5d585fc4d10e0c2332088b6",
+      "bytes": 135028
+    },
+    "res02-final-native-tail-proof.json": {
+      "sha256": "169f3ccc61e66821b7665f5402b7826ce241679e70c7c04f52341013c426ebfb",
+      "bytes": 172704
+    },
+    "root-4b2-native-tail-independent-review.json": {
+      "sha256": "a05d70bab6aad9d0d947089b09447a93c499859daac88e8430632f6d0e39c328",
+      "bytes": 3488
+    },
+    "res02-argos-15-final-native-match.json": {
+      "sha256": "9f6d61c51240b6554012593e5a647f4d2232ac032fbd152ccc8a5caae0eb0322",
+      "bytes": 5842
+    },
+    "publication-alias-commit-proof.json": {
+      "sha256": "ef4c849e9ed37aaea44c0382a440bb9653817901467da233b2d909860f62320e",
+      "bytes": 5260
+    },
+    "publication-alias-final-independent-review.json": {
+      "sha256": "6e2d7e80b7ca68cb3710193f66f4300ae52e59d20e84f112b432d5b6bb197964",
+      "bytes": 5490
+    },
+    "capacity-a4c-source-reuse-proof.json": {
+      "sha256": "5cac65796d5214b93ef214c6770f71eb2bbc48e17b6da140ae31f3a3ebe70a81",
+      "bytes": 8329
+    },
+    "res02-a4c-guide-independent-review.json": {
+      "sha256": "c1e787151b87f2c126e1e6173000049d60b4bcee4d86667d4f3327ed6a63447d",
+      "bytes": 1401
+    },
+    "res02-a4c-guide-accessibility-review.json": {
+      "sha256": "6990213810c4b1333bc0d1b0813870635c5a7522b5972496fe1bd7ea2fa5974d",
+      "bytes": 3084
+    },
+    "res02-a4c-audio-final.json": {
+      "sha256": "959c9e17afa16f316906425dff619bd7ce82234c8c1d35accd1b1114a6835fec",
+      "bytes": 404858
+    },
+    "res02-a4c-audio-independent-review.json": {
+      "sha256": "3ec019c9017dc4bb036a6c56332f854588693d7f459693276a9ae321fb43c3f6",
+      "bytes": 8576
+    },
+    "res02-a4c-audio-warning-evidence.json": {
+      "sha256": "1fa8aa483718ea560cc34c0e37c14de51e9e7368c6c6f482ca53fbd0c2708981",
+      "bytes": 1402
+    },
+    "res02-final-code-integration.json": {
+      "sha256": "6d32e43a5e2b90218236bb2825eaca6117a55cfa3b257864d9cd78ddbbb810bf",
+      "bytes": 1280
+    },
+    "RES02_INSTALLED_PRODUCT_20261202_UK.md": {
+      "sha256": "36b7d8855e54e1c40b32971a96e37085ee1acb94be0abd25ef59105c1078d627",
+      "bytes": 56365
+    }
+  },
+  "boundaries": {
+    "all_v3_requirements": "NOT_CLAIMED",
+    "manual_nvda_braille": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "signed_release": "NOT_RUN",
+    "production_authority": "NOT_CONFIGURED",
+    "real_neural_voice_asr_translation_llm_music_quality": "NOT_CLAIMED",
+    "ffmpeg_and_semantic_models_bundled_in_delivery": false,
+    "native_execution_after_local_repacking": "NOT_RUN",
+    "overlapping_counts_summed": false,
+    "historical_failures_relabelled_as_pass": false
+  }
+}

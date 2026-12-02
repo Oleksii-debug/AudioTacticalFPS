@@ -1,0 +1,113 @@
+{
+  "schema": "res02-publication-final-independent-review/1",
+  "status": "APPROVED_SCOPED_SOURCE_AND_WORKFLOW",
+  "source_base": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+  "source_worktree_head": "4b2ef85fc02a60503f5991ec2155f3071792010e",
+  "reviewed_source_files": {
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "blob_sha1": "8e8f4b6e00b8367693733bf6d131ec74b9c0b08d",
+      "sha256": "2e70f0dbbfcbf43eaa55fc83d191900476d91218c13c219bfb9c68809a2b4254",
+      "bytes": 42220
+    },
+    "carr-library/tests/audio/test_publication_alias.py": {
+      "blob_sha1": "753ae0bdcbba6906e37d556a07323675c373cb09",
+      "sha256": "c90c622e7918c6502ee81fd28ad12763d9ad1c757efb68a4500c9bfb2e30ab17",
+      "bytes": 7131
+    }
+  },
+  "workflow": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/res02-final-delivery.yml",
+    "sha256": "cecdd8b3f90347b07fb6b903befb3d32f1b5c0372f1ac7ff7c21e5e9cc1863da",
+    "bytes": 31788,
+    "static_proof_sha256": "3cb7114c4cbe13aeec4ca841f784a116993294d526e245f75dac72d0ed43288e",
+    "jobs": [
+      {
+        "job": "private-product",
+        "original_workflow": ".github/workflows/res10-private-package-qualification.yml",
+        "original_workflow_sha256": "7c60379fccfd84c2ae0926ff9f8936f15b4f5380b99036b322d64bb5ad26d8f1",
+        "original_steps": 6,
+        "actual_steps": 8,
+        "original_sequence_and_commands_preserved": true,
+        "checkout_change": "fetch-depth:0 only",
+        "original_environment_defaults_timeouts_and_artifact_upload_preserved": true,
+        "job_timeout_minutes": 65,
+        "guard_program_sha256": "5d5b53b79f480522a2a40db04951336c676e189134bda448a48273fa1081c44c"
+      },
+      {
+        "job": "complete-audio",
+        "original_workflow": ".github/workflows/carr-audio.yml",
+        "original_workflow_sha256": "804f0b6b4d4e93e57104c37c3db3d3ff467cb699060bad166990769393bba372",
+        "original_steps": 15,
+        "actual_steps": 17,
+        "original_sequence_and_commands_preserved": true,
+        "checkout_change": "fetch-depth:0 only",
+        "original_environment_defaults_timeouts_and_artifact_upload_preserved": true,
+        "job_timeout_minutes": 90,
+        "guard_program_sha256": "5d5b53b79f480522a2a40db04951336c676e189134bda448a48273fa1081c44c"
+      }
+    ]
+  },
+  "original_regression_files_unchanged": true,
+  "actual_prior_execution_receipts_read_without_rerun": [
+    {
+      "file": "publication-alias-before.xml",
+      "sha256": "eb644bf0c8967df626b5344f584e7490f08154cf97c61f6fd1c49339e87afb47",
+      "cases": 10,
+      "passed": 1,
+      "failures": 9,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "publication-alias-review-before.xml",
+      "sha256": "e3abfed91927a3b8dd839983a7f8d57441381039358aeb5351808bd5491cbe4a",
+      "cases": 1,
+      "passed": 0,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "publication-alias-final.xml",
+      "sha256": "ba553b6edf9e08338cbb6b9edffda82b0aedbc09fdef3a9933e26ef47f252b13",
+      "cases": 224,
+      "passed": 224,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "modules": [
+        "tests.audio.test_job_integrity",
+        "tests.audio.test_publication_alias",
+        "tests.audio.test_publication_fsync",
+        "tests.audio.test_res05_cue_crash_recovery",
+        "tests.audio.test_res05_publication_flush",
+        "tests.audio.test_res05_receipt_guard",
+        "tests.audio.test_res12_publication_admission"
+      ],
+      "seconds": 36.054,
+      "new_case_count": 11
+    }
+  ],
+  "accepted_properties": [
+    "Known destination entries are refused before mutation and after the last cancellation callback.",
+    "Both parent paths are checked again before the final child destination lookup; stage identity follows.",
+    "No new cancellation call occurs after commit; Linux RENAME_NOREPLACE and native distinct-target rename remain unchanged.",
+    "Windows same-inode source-name persistence is refused without deleting either name.",
+    "A fresh unrelated source file after an actual move is preserved and no longer converts successful publication into rollback.",
+    "The original four native collision oracles and post-rename fsync/rollback assertions are retained.",
+    "Both original private/audio step sequences remain byte-identical in parsed command strings, except checkout history depth.",
+    "The additional installed gate uses all five declared modules, installed import isolation, and the unchanged strict no-skip runner."
+  ],
+  "limits": [
+    "The final external same-inode alias creation race between admission and a source-removing native rename is not claimed solved.",
+    "No stronger share-mode/FFI assumption is introduced; FILE_LINK_INFORMATION does not require source DELETE access.",
+    "Fresh actual Windows qualification and rebuilt private artifact are still required; this review did not rerun tests.",
+    "The saved c075 ZIP is historical and cannot be presented as containing the new jobs.py bytes.",
+    "No physical-device or manual NVDA result is claimed."
+  ],
+  "primary_semantics_sources": [
+    "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/87f86c9b-6c2a-4803-84b7-131a74a434fa",
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_link_information"
+  ],
+  "reviewer_mutations": "Only this read-only review program and its JSON receipt under review-inputs; no source, tests, workflow or remote changes."
+}
