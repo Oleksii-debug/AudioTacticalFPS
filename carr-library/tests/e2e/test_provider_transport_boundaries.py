@@ -187,6 +187,11 @@ def test_inherited_tls_key_logging_is_disabled_without_weakening_verification(tm
 @pytest.mark.parametrize('remote,elapsed', [(False, 301.0), (True, 121.0)])
 def test_streaming_response_cannot_extend_total_elapsed_time_forever(monkeypatch, remote, elapsed):
     profile, connection = connection_double(monkeypatch, remote=remote)
+    if remote:
+        # No real TLS handshake in this synthetic elapsed-time contract.
+        context = Mock()
+        context.wrap_socket.return_value = connection.sock
+        monkeypatch.setattr(api.ssl, 'SSLContext', Mock(return_value=context))
     current = [0.0]
     monkeypatch.setattr(api, 'monotonic', lambda: current[0])
 
