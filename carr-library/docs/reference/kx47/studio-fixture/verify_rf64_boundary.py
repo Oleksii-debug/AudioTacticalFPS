@@ -65,7 +65,18 @@ def native_probe(ffprobe, path, frames):
             'Native duration or format mismatch: ' + str(stream))
 
 
-def validate(output, frames, kind, expected_hash, markers, ffprobe):
+def native_decode(ffmpeg, path, expected_hash):
+    # Decode the actual assembled file, not a separately manufactured header.
+    # Hash in FFmpeg to avoid storing another 4 GiB PCM copy.
+    result = subprocess.run(
+        [str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-i', str(path),
+         '-map', '0:a:0', '-c:a', 'pcm_s16le', '-f', 'hash', '-hash', 'sha256', '-'],
+        capture_output=True, text=True, check=True, timeout=300)
+    require(result.stdout.strip() == 'SHA256=' + expected_hash,
+            'Native decoded PCM hash mismatch')
+
+
+def validate(output, frames, kind, expected_hash, markers, ffprobe, ffmpeg):
     info = wav_info(output)
     offset = 44 if kind == 'RIFF' else 80
     size = frames * ALIGN
@@ -89,14 +100,17 @@ def validate(output, frames, kind, expected_hash, markers, ffprobe):
             require(stream.read(ALIGN) == expected, 'PCM marker mismatch')
     require(payload_hash([output]) == expected_hash, 'Complete PCM payload changed')
     native_probe(ffprobe, output, frames)
+    native_decode(ffmpeg, output, expected_hash)
     return {'container': kind, 'frames': frames, 'bytes': output.stat().st_size,
-            'pcm_sha256': expected_hash, 'ffprobe_geometry': 'PASS'}
+            'pcm_sha256': expected_hash, 'ffprobe_geometry': 'PASS',
+            'full_native_decode': 'PASS'}
 
 
 def main():
-    if len(sys.argv) != 4:
-        raise SystemExit('usage: verify_rf64_boundary.py ROOT FFPROBE SOURCE_SHA')
+    if len(sys.argv) not in (4, 5):
+        raise SystemExit('usage: verify_rf64_boundary.py ROOT FFPROBE SOURCE_SHA [FFMPEG]')
     root, ffprobe = (Path(value).resolve() for value in sys.argv[1:3])
+    ffmpeg = Path(sys.argv[4]).resolve() if len(sys.argv) == 5 else ffprobe.with_name('ffmpeg')
     root.mkdir(exist_ok=False)
     require(shutil.disk_usage(root).free >= 16 * 1024**3,
             'Need 16 GiB free for real large PCM assembly')
@@ -129,12 +143,12 @@ def main():
             'Cancelled assembly leaked a published or staged file')
     riff = root / 'last-riff.wav'
     concatenate([left, right], riff)
-    riff_result = validate(riff, RIFF_MAX, 'RIFF', expected_riff, markers, ffprobe)
+    riff_result = validate(riff, RIFF_MAX, 'RIFF', expected_riff, markers, ffprobe, ffmpeg)
     riff.unlink()
     rf64 = root / 'first-rf64.wav'
     concatenate([left, right, tail], rf64)
     rf64_result = validate(rf64, RIFF_MAX + 1, 'RF64', expected_rf64,
-                           markers + [(RIFF_MAX, e)], ffprobe)
+                           markers + [(RIFF_MAX, e)], ffprobe, ffmpeg)
     try:
         concatenate([tail], rf64)
     except FileExistsError:
@@ -163,7 +177,7 @@ def main():
                'cancelled_checks': checks, 'cancel_cleanup': 'PASS',
                'no_replace': 'PASS', 'truncated_rf64': 'REJECTED',
                'source_unchanged': 'PASS', 'seconds': time.monotonic() - start,
-               'full_native_decode': 'NOT_RUN', 'full_production': 'NOT_RUN',
+               'full_native_decode': 'PASS', 'full_production': 'NOT_RUN',
                'real_voice': 'NOT_RUN', 'NVDA': 'NOT_RUN'}
     (root / 'rf64-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n',
                                            encoding='utf-8')
