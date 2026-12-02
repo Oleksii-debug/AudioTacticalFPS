@@ -88,3 +88,28 @@ def test_snapshot_integrity(field, value):
     setattr(asset, field, value)
     with pytest.raises(MetadataUnavailable, match="invalid asset snapshot"):
         preview_metadata(asset)
+
+
+@pytest.mark.parametrize("mime", [PDF, DOCX], ids=["pdf", "docx"])
+@pytest.mark.parametrize("failure_type", [InterruptedError, TimeoutError])
+def test_parser_interruption_preserves_original_failure_and_source(monkeypatch, mime, failure_type):
+    """The actual preview boundary must not convert cancellation to missing hints."""
+    import docx as docx_parser
+    import pypdf
+
+    data = pdf({"/Title": "Exact source"}) if mime == PDF else docx("Точне джерело", "Автор", "uk")
+    asset = snapshot(data, mime)
+    marker = failure_type("synthetic parser interruption")
+    observed = []
+
+    def interrupted(stream, **kwargs):
+        observed.append(stream.getvalue())
+        raise marker
+
+    monkeypatch.setattr(pypdf if mime == PDF else docx_parser,
+                        "PdfReader" if mime == PDF else "Document", interrupted)
+    with pytest.raises(failure_type) as caught:
+        preview_metadata(asset)
+    assert caught.value is marker
+    assert observed == [data]
+    assert asset.data == data and asset.digest == sha256(data).hexdigest()

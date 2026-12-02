@@ -61,6 +61,8 @@ EXPECTED_UK = {
     'Saved research note (read only)': 'Збережена дослідницька примітка (лише читання)',
     'Saved research search status': 'Стан пошуку збережених досліджень',
     '&Search saved research': 'Шукати збережені дослідження (&S)',
+    'Search options changed. Choose Search saved research.':
+        'Умови пошуку змінено. Натисніть «Шукати збережені дослідження».',
     'Open topic and evidence': 'Відкрити тему й джерельний запис',
     'Catalog quality': 'Якість каталогу',
     'Catalog quality summary and limitations': 'Підсумок перевірки каталогу та обмеження',
@@ -87,6 +89,11 @@ EXPECTED_UK = {
 
 
 def main():
+    # Isolated Python ignores PYTHONIOENCODING; native Ukrainian names must still
+    # survive a redirected Windows console whose default encoding is cp1252.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8')
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--require-windows', action='store_true')
     parser.add_argument('--source', action='store_true',
@@ -199,9 +206,9 @@ def _run_probe(args, source_root):
         if required and not handled:
             raise AssertionError('Native event was not handled: ' + control.GetName())
 
-    def choose(control, index, kind=wx.EVT_CHOICE):
+    def choose(control, index, kind=wx.EVT_CHOICE, *, required=True):
         control.SetSelection(index)
-        event(control, kind, value=index)
+        event(control, kind, value=index, required=required)
 
     def tick(control, value):
         control.SetValue(value)
@@ -447,7 +454,14 @@ def _run_probe(args, source_root):
                     ('Quotations and notes', 'Quotations only', 'Notes only')]
                   and dialog.search.GetLabel() == caption('&Search saved research')
                   and dialog.open.GetLabel() == caption('Open topic and evidence'))
-            choose(dialog.field, 2)
+            # on_options deliberately calls event.Skip() after invalidating its
+            # results. Verify its observable result rather than consumption.
+            choose(dialog.field, 2, required=False)
+            check('native notebook choice invalidates results and reports changed options',
+                  dialog.field.GetStringSelection() == caption('Notes only')
+                  and dialog.status.GetValue()
+                      == caption('Search options changed. Choose Search saved research.')
+                  and not dialog.hits and not dialog.open.IsEnabled())
             dialog.query.SetValue('зберегти')
             dialog.tag.SetValue('Method')
             click(dialog.search)
@@ -575,7 +589,7 @@ def _run_probe(args, source_root):
                 (dialog.record, 'Unverified RIS record'),
                 (dialog.details, 'Current edition metadata and unverified RIS identifiers'),
                 (dialog.status, 'RIS review status')))
-            field_names = (dict(title='назва', authors='автори в порядку ris', language='мова',
+            field_names = (dict(title='назва', authors='автори в порядку RIS', language='мова',
                                 edition='видання', volume='том') if args.ui_language == 'uk'
                            else dict(title='title', authors='authors, in ris order', language='language',
                                      edition='edition', volume='volume'))

@@ -214,9 +214,23 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
     source = store.db.execute(prefix + 'SELECT ' + _bounded_text('e.topic', 256) + ',' +
         _bounded_text('e.id', 256) + where + ' ORDER BY e.topic,e.id', params)
     index = None
+    callback_error = None
+
+    def progress():
+        # SQLite converts exceptions from progress callbacks into SQLITE_INTERRUPT.
+        # Retain the original failure so it cannot be reported as user cancellation.
+        nonlocal callback_error
+        if callback_error is not None:
+            return 1
+        try:
+            return int(budget.stopped())
+        except BaseException as exc:
+            callback_error = exc
+            return 1
+
     try:
         index = sqlite3.connect(':memory:')
-        index.set_progress_handler(lambda: int(budget.stopped()), 1000)
+        index.set_progress_handler(progress, 1000)
         index.execute('PRAGMA temp_store=MEMORY')
         index.execute('''CREATE VIRTUAL TABLE saved_fts USING fts5(text,
             tokenize="unicode61 remove_diacritics 0 categories 'L* N* Co M*'")''')
@@ -264,6 +278,8 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
         budget.check()
         return NotebookSearchResult(tuple(hits), len(found), count, topic_count, len(found) > limit)
     except sqlite3.OperationalError as exc:
+        if callback_error is not None:
+            raise callback_error from exc
         if getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT or budget.stopped():
             raise TimeoutError('notebook search cancelled or timed out') from exc
         raise

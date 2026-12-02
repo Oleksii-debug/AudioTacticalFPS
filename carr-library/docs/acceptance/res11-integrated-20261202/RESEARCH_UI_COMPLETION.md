@@ -18,7 +18,7 @@ translation template.
 ## Source qualification
 
 The implementation is based on `7b375bd61a8b8bbec896a1ed2bbba7ac8005b152`.
-Only these production modules change:
+Five interface modules change:
 
 - `ui/academic_tools.py`
 - `ui/bibliography_import.py`
@@ -26,22 +26,33 @@ Only these production modules change:
 - `ui/literature_matrix.py`
 - `ui/notebook_search.py`
 
+Reconciliation with the concurrent #898 integration also retains two concrete
+cancellation fixes: metadata preview now propagates cancellation and timeout
+instead of classifying them as unavailable metadata, and notebook search retains
+the original exception from a SQLite progress callback. The exact eight real
+SQLite regressions and focused parser interruption regressions are included.
+Those changes are confined to `catalog/metadata_preview.py` and
+`research/notebook_search.py`.
+
 All other application source files, bootstrap, packaging and retrieval evaluators
 retain the baseline bytes. The separate workflow
 `.github/workflows/res11-research-ui-qualification.yml` requires the exact
 baseline's integrated run `46780942655` to have succeeded before qualifying the
-changed interface. It records that dependency explicitly; it does not claim that
-the baseline's 150 suites were rerun on the interface commit.
+seven changed production modules. It records that dependency explicitly; it does
+not claim that the baseline's 150 suites were rerun on the interface commit.
 
-Local strict qualification completed with **297 passed cases across 11 suites,
+Local strict interface qualification completed with **297 passed cases across 11 suites,
 zero failures and zero skips**. Before/after hashes confirm the tested source
 did not change during that run. The tests use actual application services with
 controlled UI objects. They cover both languages, saving/cancellation, exact
 selection, source preservation, archived evidence, scopes, tag identity and
-language changes between commands.
+language changes between commands. The four focused concurrent-cancellation
+suites passed another **322 cases with zero failures or skips**. Their inputs and
+assertions are independent of the interface suite count.
 
-The same 11 suites and the actual native Windows comparison/import/catalog,
-saved research search and outline dialogs are required by the Windows workflow.
+The Windows gate requires those 11 suites, four adjacent cancellation/admission
+suites, and the actual native Windows comparison/import/catalog, saved research
+search and outline dialogs.
 The native probe runs separately in English and Ukrainian. At this source
 checkpoint, those final Windows results are **PENDING**.
 
