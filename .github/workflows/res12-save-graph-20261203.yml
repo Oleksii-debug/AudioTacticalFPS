@@ -1,4 +1,4 @@
-name: RES12 Save All and restoration graph exact-source qualification
+name: RES12 owned stage failure exact-source qualification
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        group: [saveall, library-graph, audio-asr]
+        group: [jobs-resource, snapshots]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     defaults:
@@ -21,23 +21,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 28963f0399c3b4ae65223b5479458bcd0fc7d9b0
+          ref: f549b5923c808f27fd0963df543ae0f7e7a2c6e8
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
       - name: Verify source and install test dependencies only
         run: |
-          test "$(git rev-parse HEAD)" = 28963f0399c3b4ae65223b5479458bcd0fc7d9b0
+          test "$(git rev-parse HEAD)" = f549b5923c808f27fd0963df543ae0f7e7a2c6e8
           git rev-parse HEAD
           git rev-parse 'HEAD^{tree}'
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
       - name: Run existing source contracts and new regression
         run: |
           case "${{ matrix.group }}" in
-            saveall) args=(tests/ui/test_res12_dirty_predicate_boundary.py tests/ui/test_res12_save_final_stop.py tests/ui/test_res12_save_generation.py tests/ui/test_res12_save_admission.py tests/ui/test_save_all_receipt_delivery.py) ;;
-            library-graph) args=(tests/storage/test_library_backup.py tests/storage/test_pending_backup.py tests/storage/test_crash_backup.py) ;;
-            audio-asr) args=(tests/audio/test_project_backup.py tests/storage/test_transcription_backup.py) ;;
+            jobs-resource) args=(tests/audio/test_res12_owned_stage_cleanup.py tests/audio/test_res12_owned_stage_stream.py tests/operations tests/test_res12_resource_boundaries.py) ;;
+            snapshots) args=(tests/audio/test_res12_snapshot_stage_cleanup.py tests/audio/test_res12_snapshot_stage_ownership.py tests/audio/test_res12_snapshot_native_stamp.py tests/audio/test_project_backup.py) ;;
             *) exit 2 ;;
           esac
           printf '%s\n' "${args[@]}"
