@@ -18,6 +18,29 @@ _LETTERS = frozenset('аеєиіїоуюя')
 _VOWELS = frozenset('aɑɐeɛəɪiɨoɔuʊæʌɜøœ')
 _STRESS = frozenset(('ˈ', 'ˌ'))
 
+# Ukrainian ї and й can arrive as base letters plus combining diaeresis or
+# breve. Canonicalize only marked Ukrainian words, not the retained source,
+# unmarked text, foreign accents, or already authored IPA blocks.
+_DECOMPOSED_WORD = re.compile(r"[а-яіїєґ][а-яіїєґ\u0301\u0306\u0308’ʼ']*", re.IGNORECASE)
+_UKRAINIAN_LETTER_PAIR = re.compile(r'[іІ]\u0308|[иИ]\u0306')
+
+
+def _canonical_ukrainian_stress_spelling(text):
+    if _ACUTE not in text:
+        return text
+
+    def marked_word(match):
+        word = match.group()
+        if _ACUTE not in word:
+            return word
+        return _UKRAINIAN_LETTER_PAIR.sub(
+            lambda pair: unicodedata.normalize('NFC', pair.group()), word)
+
+    parts = _PHONEME_BLOCK.split(text)
+    for index in range(0, len(parts), 2):
+        parts[index] = _DECOMPOSED_WORD.sub(marked_word, parts[index])
+    return ''.join(parts)
+
 
 def _marked_word_parts(word):
     before, _, after = word.partition(_ACUTE)
@@ -28,6 +51,7 @@ def _marked_word_parts(word):
 
 def apply_ukrainian_stress(text, phonemize):
     """Feed explicit stress to Piper as IPA while preserving the other phones."""
+    text = _canonical_ukrainian_stress_spelling(text)
     def marked_word(match):
         word = match.group()
         if _ACUTE not in word:
@@ -88,6 +112,7 @@ def _read_stress_config(arguments):
 
 def prepare_ukrainian_stress(text, config, phonemize):
     """Use the selected model's text or eSpeak front end, never substitute IPA for text."""
+    text = _canonical_ukrainian_stress_spelling(text)
     words = _marked_ukrainian_words(text)
     if not words:
         return text
@@ -152,7 +177,7 @@ def prepare_ukrainian_text_inventory(text, config):
 
 def prepare_ukrainian_piper_request(text, config, *, cli):
     """Admit explicit stress only on a front end with a defined stress route."""
-    prepared = prepare_ukrainian_text_inventory(text, config)
+    prepared = _canonical_ukrainian_stress_spelling(prepare_ukrainian_text_inventory(text, config))
     words = _marked_ukrainian_words(prepared)
     if not words:
         return prepared
@@ -186,7 +211,7 @@ def main():
 
     language = sys.argv.pop(1)
     if language.lower().replace('_', '-').split('-')[0] == 'uk':
-        text = sys.stdin.read()
+        text = _canonical_ukrainian_stress_spelling(sys.stdin.read())
         if _marked_ukrainian_words(text):
             config = _read_stress_config(sys.argv[1:])
 
