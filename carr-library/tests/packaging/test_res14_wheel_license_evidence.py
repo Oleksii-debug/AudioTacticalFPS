@@ -192,5 +192,74 @@ def test_reviewed_windows_wheel_license_declarations_are_bound_to_lock(prefix, c
         assert item["version"] == version
         assert digest in permitted
         expression = item["licenses"][0]["expression"]
-        metadata = BytesParser().parsebytes(f"License-Expression: {expression}\n\n".encode())
+        source, = [p["value"] for p in item["properties"] if p["name"] == "carr:license-source"]
+        field = {"wheel-metadata:License-Expression": "License-Expression",
+                 "wheel-metadata:License": "License"}[source]
+        metadata = BytesParser().parsebytes(f"{field}: {expression}\n\n".encode())
         audit._validate_wheel_license_declaration(item, metadata, digest)
+
+
+@pytest.mark.parametrize("header, expression, digest_match, accepted", [
+    ("License: MIT\n", "MIT", True, True),
+    ("License: BSD-3-Clause\n", "BSD-3-Clause", True, True),
+    ("License: MPL-2.0 AND MIT\n", "MPL-2.0 AND MIT", True, True),
+    ("License: Apache-2.0\n", "Apache-2.0", True, True),
+    ("License: mit\n", "mit", True, False),
+    ("License: Apache 2.0\n", "Apache-2.0", True, False),
+    ("License: MIT License\n", "MIT", True, False),
+    ("License: MIT\nLicense: MIT\n", "MIT", True, False),
+    ("License: MIT\nLicense-Expression: MIT\n", "MIT", True, False),
+    ("License: MIT\nLicense-Expression: Apache-2.0\n", "MIT", True, False),
+    ("License-Expression: MIT\n", "MIT", True, False),
+    ("Classifier: License :: OSI Approved :: MIT License\n", "MIT", True, False),
+    ("License: MIT\n", "BSD-3-Clause", True, False),
+    ("License: MIT\n", "MIT", False, False),
+    ("License: BSD-3-Clause, Apache-2.0, dependency licenses\n", "BSD-3-Clause", True, False),
+])
+def test_exact_legacy_license_field_is_not_classification_or_clearance(header, expression, digest_match, accepted):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    component = {"properties": [{"name": "carr:license-source", "value": "wheel-metadata:License"}],
+                 "licenses": [{"expression": expression}],
+                 "hashes": [{"alg": "SHA-256", "content": digest if digest_match else "b" * 64}]}
+    metadata = BytesParser().parsebytes((header + "\n").encode())
+    if accepted:
+        audit._validate_wheel_license_declaration(component, metadata, digest)
+    else:
+        with pytest.raises(ValueError):
+            audit._validate_wheel_license_declaration(component, metadata, digest)
+
+
+def test_legacy_license_selected_wheel_audit_preserves_clearance_boundary(fixture):
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/METADATA",
+                         "Metadata-Version: 2.1\nName: example-fixture\nVersion: 1.0\nLicense: MIT\n\n")
+        archive.writestr("example_fixture-1.0.dist-info/LICENSE", b"Synthetic notice bytes")
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    component = data["components"][0]
+    component["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    component["properties"] = [{"name": "carr:license-source", "value": "wheel-metadata:License"}]
+    component["licenses"] = [{"expression": "MIT"}]
+    sbom.write_text(json.dumps(data))
+    result = audit.audit(lock, sbom, wheels)
+    row, = result["components"]
+    assert row["legacy_license"] == "MIT"
+    assert row["license_expression"] is None
+    assert row["sha256"] == digest
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+    component["licenses"] = [{"expression": "BSD-3-Clause"}]
+    sbom.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="license expression differs"):
+        audit.audit(lock, sbom, wheels)
+
+
+@pytest.mark.parametrize("prefix, count", [("windows", 2), ("windows-semantic", 11)])
+def test_legacy_wheel_declarations_are_explicit_and_counted(prefix, count):
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
+    marked = [item for item in bom["components"] if
+              {"name": "carr:license-source", "value": "wheel-metadata:License"} in item.get("properties", [])]
+    assert len(marked) == count

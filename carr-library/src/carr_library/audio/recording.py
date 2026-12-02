@@ -873,21 +873,30 @@ class RecordingService:
             check()
             # Count zero-frame pauses without claiming an original. Nonempty
             # segments additionally pass the strict complete RIFF/RF64 validator.
-            with verified_reader(segment_path) as stream, wave.open(stream, 'rb') as reader:
-                count = reader.getnframes()
-                if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
-                        or reader.getframerate() != options.sample_rate
-                        or reader.getnchannels() != options.channels or count > remaining):
-                    raise ValueError('A recording segment differs from the selected PCM frame allowance.')
-            ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
-                        else 'paused' if pause_seen else 'device-ended')
+            # Keep the same immutable segment through header admission and the
+            # full PCM/hash validation. Otherwise a replacement can be accepted
+            # under the previous frame count and advance the capture timeline.
+            with verified_reader(segment_path) as stream:
+                with wave.open(stream, 'rb') as reader:
+                    count = reader.getnframes()
+                    if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
+                            or reader.getframerate() != options.sample_rate
+                            or reader.getnchannels() != options.channels or count > remaining):
+                        raise ValueError('A recording segment differs from the selected PCM frame allowance.')
+                check()
+                ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
+                            else 'paused' if pause_seen else 'device-ended')
+                if count:
+                    audio = self._audio(segment_path, options, cancelled)
+                    if audio['frames'] != count:
+                        raise ValueError('A recording segment changed its admitted frame count.')
+                elif regular(segment_path).st_size > 4096:
+                    raise ValueError('An empty recording segment exceeds its header allowance.')
+            check()
             if count:
-                audio = self._audio(segment_path, options, cancelled)
                 parts.append((segment_path, audio, ended_by))
                 frames += count
             else:
-                if regular(segment_path).st_size > 4096:
-                    raise ValueError('An empty recording segment exceeds its header allowance.')
                 segment_path.unlink()
             if monitoring['submitted_frames'] + monitoring['dropped_frames'] > frames:
                 raise ValueError('Monitoring observed frames outside the finalized recording.')

@@ -25,11 +25,15 @@ class QueryManager:
     def __init__(self, library, workspace, topic):
         self.library = library
         self.workspace, self.topic = _id(workspace), _id(topic)
-        self._location = (library.root, library.database)
+        self._location = (library.root, library.database, self.workspace, self.topic)
+
+    def _is_bound(self):
+        return (self.library.root, self.library.database,
+                self.workspace, self.topic) == self._location
 
     def _bound(self):
-        if (self.library.root, self.library.database) != self._location:
-            raise ValueError('The library location changed. Open saved searches again.')
+        if not self._is_bound():
+            raise ValueError('The library location changed or the topic scope changed. Open saved searches again.')
 
     def _queries(self, db, cancelled=lambda: False):
         load, metadata, _ = self.library._loaders(db, self.workspace, cancelled=cancelled)
@@ -136,10 +140,22 @@ class QueryManager:
 
     def run(self, expected, *, timeout=60.0, cancelled=lambda: False):
         self._bound()
-        with self.library._search_read(self.workspace, timeout, cancelled) as (db, budget):
+        if not callable(cancelled):
+            raise ValueError('Invalid search operation budget.')
+
+        def stopped():
+            # Cancellation callbacks may reenter the host and change its scope.
+            # Return a stop signal rather than raising inside SQLite progress.
+            return not self._is_bound() or bool(cancelled()) or not self._is_bound()
+
+        with self.library._search_read(self.workspace, timeout, stopped) as (db, budget):
+            self._bound()
             queries = self._queries(db, budget.stopped)
             current = self._expected(queries, expected)
             if current.archived:
                 raise ValueError('Restore this saved search before running it.')
-            return queries.run(self.topic, current.id, timeout=budget.remaining(),
-                               cancelled=budget.stopped)
+            result = queries.run(self.topic, current.id, timeout=budget.remaining(),
+                                 cancelled=budget.stopped)
+            self._bound()
+        self._bound()
+        return result

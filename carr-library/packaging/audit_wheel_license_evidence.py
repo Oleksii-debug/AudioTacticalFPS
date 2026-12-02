@@ -192,15 +192,27 @@ def _validate_wheel_license_declaration(component, metadata, digest):
     markers = [row for row in properties if row.get("name") == "carr:license-source"]
     if not markers:
         return
-    if len(markers) != 1 or markers[0].get("value") != "wheel-metadata:License-Expression":
+    if len(markers) != 1:
         raise ValueError("ambiguous SBOM wheel license source")
-    fields = metadata.get_all("License-Expression", [])
+    source = markers[0].get("value")
+    if source == "wheel-metadata:License-Expression":
+        field = "License-Expression"
+    elif source == "wheel-metadata:License":
+        # Legacy metadata can contain arbitrary prose. Admit only an exact,
+        # canonical SPDX expression from the single legacy field, never an
+        # inferred classifier or a substitute for a modern declaration.
+        field = "License"
+        if metadata.get_all("License-Expression", []):
+            raise ValueError("legacy wheel License conflicts with modern declaration")
+    else:
+        raise ValueError("ambiguous SBOM wheel license source")
+    fields = metadata.get_all(field, [])
     if len(fields) != 1:
-        raise ValueError("missing or ambiguous wheel License-Expression")
+        raise ValueError(f"missing or ambiguous wheel {field}")
     try:
         expression = canonicalize_license_expression(fields[0])
     except InvalidLicenseExpression as exc:
-        raise ValueError("invalid wheel License-Expression") from exc
+        raise ValueError(f"invalid wheel {field}") from exc
     if expression != fields[0] or component.get("licenses") != [{"expression": expression}]:
         raise ValueError("SBOM wheel license expression differs from admitted metadata")
     digests = {row["content"].lower() for row in component.get("hashes", [])
