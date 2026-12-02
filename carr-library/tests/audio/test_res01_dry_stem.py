@@ -8,6 +8,8 @@ import wave
 
 import pytest
 
+from carr_library.audio.mp3_gapless import correct_ffmpeg_mp3_delay
+
 spec = importlib.util.spec_from_file_location(
     'res01_omnivoice_acceptance', Path(__file__).resolve().parents[2] / 'scripts' / 'res01_omnivoice_acceptance.py')
 probe = importlib.util.module_from_spec(spec)
@@ -73,7 +75,7 @@ def test_actual_stem_reconstruction(tmp_path, frames, level, fault):
 @pytest.mark.parametrize('frames,gain_db,fault', [
     (12000, 0, None), (12000, -3, None), (48023, 0, None), (48023, -3, None),
     (48023, 0, 'unrelated'), (48023, 0, 'inverted'), (48023, 0, 'swapped'),
-    (48023, 0, 'zero-channel'), (48023, 0, 'silent'), (48023, 0, 'short'),
+    (48023, 0, 'zero-channel'), (48023, 0, 'silent'), (48023, 0, 'short'), (48023, 0, 'long'),
     (48023, 0, 'mono'), (48023, 0, 'rate'), (48023, 0, 'missing-guard'),
     (48023, 0, 'invalid-gain'), (48023, 0, 'corrupt'),
 ])
@@ -92,15 +94,24 @@ def test_actual_listening_copy(tmp_path, frames, gain_db, fault):
     if fault == 'zero-channel': data = b''.join(struct.pack('<hh', a,0) for a,b in struct.iter_unpack('<hh', data))
     if fault == 'silent': data = bytes(len(data))
     if fault == 'short': data = data[:-4000]
+    if fault == 'long': data += samples(1000, 211, 10000)
     pcm(source, data)
     output = folder/'master.mp3'
     if fault == 'corrupt':
         output.write_bytes(b'not an MP3')
     else:
-        command = [FFMPEG, '-nostdin', '-v', 'error', '-i', str(source), '-af', f'volume={gain_db}dB', '-b:a', '128k']
+        # Match the production encoder and its private-output gapless repair.
+        # FFmpeg 9.1 otherwise emits a split-delay tag at 24 kHz. Bind the repair
+        # to the actual fixture, never to the expected master: wrong geometry
+        # must still reach and fail the independent listening-copy verifier.
+        command = [FFMPEG, '-nostdin', '-v', 'error', '-i', str(source),
+                   '-af', f'volume={gain_db}dB', '-c:a', 'libmp3lame', '-b:a', '192k']
         if fault == 'mono': command += ['-ac', '1']
         if fault == 'rate': command += ['-ar', '16000']
         subprocess.run([*command, str(output)], check=True, timeout=30, capture_output=True)
+        correct_ffmpeg_mp3_delay(output, expected_rate=16000 if fault == 'rate' else 24000,
+            expected_channels=1 if fault == 'mono' else 2,
+            expected_frames=None if fault == 'rate' else len(data)//4)
     (folder/'timeline.json').write_text(json.dumps({'lines': [
         {'start_frame': 0, 'end_frame': frames//2},
         {'start_frame': frames//2, 'end_frame': frames}]}), encoding='utf-8')
