@@ -135,53 +135,57 @@ def selected_row(rows, index):
     return rows[index]
 
 
-def reference_labels(rows, *, offset=0):
+def reference_labels(rows, *, offset=0, translate=None):
     """Numbers distinguish equal titles without exposing internal identifiers."""
+    t = translate or dialog_translator(None, UK)
     status_names = dict(READING_STATUSES)
     result = []
     for number, row in enumerate(rows, offset + 1):
-        authors = '; '.join(row.authors) or 'Unknown author'
-        year = row.year or 'Unknown year'
-        state = 'Archived' if row.archived else status_names[row.reading_status]
+        authors = '; '.join(row.authors) or t('Unknown author')
+        year = row.year or t('Unknown year')
+        state = t('Archived' if row.archived else status_names[row.reading_status])
         result.append(f'{number}. {row.title} — {authors}; {year}; {state}')
     return result
 
 
-def book_link_labels(rows):
-    """Expose edition metadata when choosing between similarly named books."""
-    return [f'{number}. {row.title or "Untitled"} — {"; ".join(row.authors) or "Unknown author"}; '
-            f'Edition: {row.edition or "unknown"}; Volume: {row.volume or "unknown"}; '
-            f'Language: {row.language or "unknown"}'
+def book_link_labels(rows, *, translate=None):
+    """Expose edition metadata without translating source values."""
+    t = translate or dialog_translator(None, UK)
+    return [f'{number}. {row.title or t("Untitled")} — {"; ".join(row.authors) or t("Unknown author")}; '
+            f'{t("Edition")}: {row.edition or t("unknown")}; {t("Volume")}: {row.volume or t("unknown")}; '
+            f'{t("Language")}: {row.language or t("unknown")}'
             for number, row in enumerate(rows, 1)]
 
 
-def reference_details(row):
+def reference_details(row, *, translate=None):
+    t = translate or dialog_translator(None, UK)
     values = (
-        ('Title', row.title), ('Authors', '\n'.join(row.authors) or 'Unknown'),
-        ('Type', dict(ITEM_TYPES)[row.item_type]),
-        ('Year', row.year or 'Unknown'),
+        ('Title', row.title), ('Authors', '\n'.join(row.authors) or t('Unknown')),
+        ('Type', t(dict(ITEM_TYPES)[row.item_type])),
+        ('Year', row.year or t('Unknown')),
         ('Journal or container', row.container_title), ('Publisher', row.publisher),
         ('Volume', row.volume), ('Issue', row.issue), ('Pages', row.pages),
         ('DOI', row.doi), ('ISBN', row.isbn), ('URL', row.url), ('Abstract', row.abstract),
-        ('Reading status', dict(READING_STATUSES)[row.reading_status]),
-        ('Priority', dict(PRIORITIES)[row.priority]),
-        ('Rating', f'{row.rating} of 5' if row.rating else 'Not rated'),
+        ('Reading status', t(dict(READING_STATUSES)[row.reading_status])),
+        ('Priority', t(dict(PRIORITIES)[row.priority])),
+        ('Rating', t('{rating} of 5', rating=row.rating) if row.rating else t('Not rated')),
         ('Reading progress', f'{row.progress}%'), ('Tags', '\n'.join(row.tags)),
         ('Personal research notes', row.notes),
-        ('Local book', 'Linked to an imported book' if row.edition_id else 'No linked local book'),
-        ('Archive state', 'Archived' if row.archived else 'Active'),
+        ('Local book', t('Linked to an imported book' if row.edition_id else 'No linked local book')),
+        ('Archive state', t('Archived' if row.archived else 'Active')),
     )
-    return '\n\n'.join(f'{label}:\n{value or "Not entered"}' for label, value in values)
+    return '\n\n'.join(f'{t(label)}:\n{value or t("Not entered")}' for label, value in values)
 
 
-def statistics_text(values):
+def statistics_text(values, *, translate=None):
+    t = translate or dialog_translator(None, UK)
     names = (('active', 'Active references'), ('archived', 'Archived references'),
              ('unread', 'Unread'), ('reading', 'Currently reading'), ('read', 'Read'),
              ('on_hold', 'On hold'), ('high_priority', 'High priority'),
              ('linked', 'Linked to local books'), ('unlinked', 'Without a linked local book'),
              ('missing_identifier', 'Without DOI or ISBN'), ('missing_author', 'Without an author'),
              ('missing_year', 'Without a publication year'))
-    return '\n'.join(f'{label}: {values[key]}' for key, label in names)
+    return '\n'.join(f'{t(label)}: {values[key]}' for key, label in names)
 
 
 def initial_fields(reference=None, initial=None):
@@ -196,30 +200,31 @@ def initial_fields(reference=None, initial=None):
     return values
 
 
-def form_values(raw):
+def form_values(raw, *, translate=None):
     """Parse user input without coercing a fraction, missing choice or bad range."""
+    t = translate or dialog_translator(None, UK)
     values = dict(raw)
     for field, label, minimum, maximum in (('progress', 'Reading progress', 0, 100),
                                           ('rating', 'Rating', 0, 5)):
         text = str(values.get(field, '')).strip()
         if not text.isdecimal() or not minimum <= int(text) <= maximum:
-            raise ValueError(f'{label} must be a whole number from {minimum} to {maximum}.')
+            raise ValueError(t('{label} must be a whole number from {minimum} to {maximum}.', label=t(label), minimum=minimum, maximum=maximum))
         else:
             values[field] = int(text)
     if not isinstance(values['year'], str):
-        raise ValueError('Enter the publication year as printed, or leave it empty if unknown.')
+        raise ValueError(t('Enter the publication year as printed, or leave it empty if unknown.'))
     for field in ('authors', 'tags'):
         text = values[field]
         if not isinstance(text, str):
-            raise ValueError(f'Enter {field}, one per line.')
+            raise ValueError(t('Enter {field}, one per line.', field=t(field)))
         names = tuple(line.strip() for line in text.splitlines() if line.strip())
         values[field] = tuple(dict.fromkeys(names)) if field == 'tags' else names
     if not isinstance(values['title'], str) or not values['title'].strip():
-        raise ValueError('Enter a title. Your other edits remain in this form.')
+        raise ValueError(t('Enter a title. Your other edits remain in this form.'))
     for field, options in (('item_type', ITEM_TYPES), ('reading_status', READING_STATUSES),
                            ('priority', PRIORITIES)):
         if values[field] not in dict(options):
-            raise ValueError(f'Choose a valid {field.replace("_", " ")}.')
+            raise ValueError(t('Choose a valid {field}.', field=t(field.replace('_', ' '))))
     return values
 
 
@@ -248,7 +253,7 @@ def _native_types():
             layout = wx.BoxSizer(wx.VERTICAL)
             reader = label_control(dialog, layout, title,
                 lambda: wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE), 1)
-            layout.Add(wx.Button(dialog, wx.ID_CANCEL, '&Close'), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
+            layout.Add(wx.Button(dialog, wx.ID_CANCEL, dialog_translator(parent, UK)('&Close')), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
             dialog.SetSizer(layout)
             dialog.SetEscapeId(wx.ID_CANCEL)
             reader.SetInsertionPoint(0)
@@ -259,12 +264,13 @@ def _native_types():
 
     class ReferenceEditor(wx.Dialog):
         def _t(self, message, **values):
-            return dialog_translator(self, UK)(message, **values)
+            return (getattr(self, '_translate', None) or dialog_translator(self, UK))(message, **values)
 
         def __init__(self, parent, *, save, books=(), reference=None, initial=None,
                      executor=None, confirm_discard=None):
             super().__init__(parent, title=dialog_translator(parent, UK)('Edit academic reference') if reference else dialog_translator(parent, UK)('New academic reference'),
                              size=(780, 740), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._translate = dialog_translator(parent, UK)
             t = self._t
             self._window_alive = True
             self.save, self.executor = save, executor
@@ -315,7 +321,7 @@ def _native_types():
                                  ('doi', 'DOI'), ('isbn', 'ISBN'), ('url', self._t('Web address'))):
                 text(bibliography, key, caption)
             linked = [(None, self._t('No linked local book'))]
-            for row, label in zip(books, book_link_labels(books)):
+            for row, label in zip(books, book_link_labels(books, translate=self._t)):
                 linked.append((row.edition_id, label))
             if values['edition_id'] is not None and values['edition_id'] not in {key for key, _ in linked}:
                 linked.append((values['edition_id'], self._t('Keep existing local book link')))
@@ -393,7 +399,7 @@ def _native_types():
             if not self._window_alive or self.pending:
                 return
             try:
-                values = form_values(self.raw_values())
+                values = form_values(self.raw_values(), translate=self._t)
             except Exception as exc:
                 report(self.status, str(exc))
                 return
@@ -464,11 +470,12 @@ def _native_types():
 
     class ImportPreviewDialog(wx.Dialog):
         def _t(self, message, **values):
-            return dialog_translator(self, UK)(message, **values)
+            return (getattr(self, '_translate', None) or dialog_translator(self, UK))(message, **values)
 
         def __init__(self, parent, controller, preview):
             super().__init__(parent, title=dialog_translator(parent, UK)('Review bibliographic import'), size=(820, 700),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._translate = dialog_translator(parent, UK)
             t = self._t
             self.controller, self.preview = controller, preview
             self.result = None
@@ -538,11 +545,11 @@ def _native_types():
                     display = '\n'.join(value) if isinstance(value, (tuple, list)) else str(value)
                     lines.append(key.replace('_', ' ').capitalize() + ':\n' + display)
             if entry.duplicate_ids:
-                lines.append(f'Possible duplicates already in this library: {len(entry.duplicate_ids)}.')
+                lines.append(self._t('Possible duplicates already in this library: {count}.', count=len(entry.duplicate_ids)))
             if entry.duplicate_indices:
-                lines.append('Possible duplicates in this import: ' + ', '.join(str(i + 1) for i in entry.duplicate_indices) + '.')
+                lines.append(self._t('Possible duplicates in this import: {entries}.', entries=', '.join(str(i + 1) for i in entry.duplicate_indices)))
             if entry.warnings:
-                lines.append('Warnings:\n' + '\n'.join(entry.warnings))
+                lines.append(self._t('Warnings:') + '\n' + '\n'.join(entry.warnings))
             report(self.details, '\n\n'.join(lines), focus=False)
 
         def on_import(self, event=None):
@@ -570,11 +577,12 @@ def create_academic_dialog(parent, controller, *, executor=None):
 
     class AcademicDialog(wx.Dialog):
         def _t(self, message, **values):
-            return dialog_translator(self, UK)(message, **values)
+            return (getattr(self, '_translate', None) or dialog_translator(self, UK))(message, **values)
 
         def __init__(self):
             super().__init__(parent, title=dialog_translator(parent, UK)('Academic library'), size=(960, 820),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._translate = dialog_translator(parent, UK)
             t = self._t
             self._window_alive = True
             self.controller, self.executor = controller, executor
@@ -792,7 +800,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 candidates = self.controller.list(**self.filters(), limit=PAGE_SIZE + 1, offset=self.offset)
                 self.has_more = len(candidates) > PAGE_SIZE
                 self.rows = tuple(candidates[:PAGE_SIZE])
-                self.references.Set(reference_labels(self.rows, offset=self.offset))
+                self.references.Set(reference_labels(self.rows, offset=self.offset, translate=self._t))
                 if self.rows:
                     ids = [row.id for row in self.rows]
                     self.references.SetSelection(ids.index(selected_id) if selected_id in ids else 0)
@@ -839,7 +847,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
 
         def on_selected(self, event=None):
             try:
-                text = reference_details(self.selected())
+                text = reference_details(self.selected(), translate=self._t)
             except ValueError:
                 text = self._t('Select a reference to read its bibliography and personal reading notes.')
             report(self.details, text, focus=False)
@@ -862,7 +870,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             try:
                 self._edit()
             except Exception as exc:
-                report(self.status, f'New reference could not be opened: {exc}')
+                report(self.status, self._t('New reference could not be opened: {error}', error=exc))
 
         def on_edit(self, event=None):
             try:
@@ -871,15 +879,15 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     raise ValueError(self._t('Restore this archived reference before editing it.'))
                 self._edit(row)
             except Exception as exc:
-                report(self.status, f'Reference could not be edited: {exc}')
+                report(self.status, self._t('Reference could not be edited: {error}', error=exc))
 
         def on_archive(self, event=None):
             try:
                 row = self.selected()
-                action = 'Restore' if row.archived else 'Archive'
-                explanation = ('It will appear among active references.' if row.archived else
+                action = self._t('Restore' if row.archived else 'Archive')
+                explanation = self._t('It will appear among active references.' if row.archived else
                                'It will be preserved and can be restored by selecting Include archived references.')
-                if wx.MessageBox(f'{action} "{row.title}"?\n{explanation}', action + ' reference',
+                if wx.MessageBox(self._t('{action} "{title}"?\n{explanation}', action=action, title=row.title, explanation=explanation), self._t('Restore reference' if row.archived else 'Archive reference'),
                                  wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     self.references.SetFocus()
                     return
@@ -888,14 +896,14 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 report(self.status, self._t('Reference restored.') if row.archived else
                        self._t('Reference archived. Select Include archived references and Apply filters to restore it.'))
             except Exception as exc:
-                report(self.status, f'Reference state not changed: {exc}')
+                report(self.status, self._t('Reference state not changed: {error}', error=exc))
 
         def on_statistics(self, event=None):
             try:
-                readable(self, self._t('Academic reading overview'), statistics_text(self.controller.statistics()))
+                readable(self, self._t('Academic reading overview'), statistics_text(self.controller.statistics(), translate=self._t))
                 self.references.SetFocus()
             except Exception as exc:
-                report(self.status, f'Reading overview unavailable: {exc}')
+                report(self.status, self._t('Reading overview unavailable: {error}', error=exc))
 
         def on_duplicates(self, event=None):
             def done(text):
@@ -920,7 +928,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 self._run(self._t('Opening linked document'),
                     lambda: self.controller.prepare_document(reference, cancelled=self.cancel_event.is_set), ready)
             except Exception as exc:
-                report(self.status, f'Linked document not opened: {exc}')
+                report(self.status, self._t('Linked document not opened: {error}', error=exc))
 
         def on_copy(self, event=None):
             try:
@@ -935,7 +943,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     wx.TheClipboard.Close()
                 report(self.status, self._t('Bibliography copied. Personal notes were not included.'))
             except Exception as exc:
-                report(self.status, f'Bibliography not copied: {exc}')
+                report(self.status, self._t('Bibliography not copied: {error}', error=exc))
 
         def on_import(self, event=None):
             chooser = wx.FileDialog(self, self._t('Choose a RIS, BibTeX or CSL JSON bibliography'),
@@ -959,14 +967,13 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     if dialog.ShowModal() == wx.ID_OK:
                         result = dialog.result
                         self.refresh(selected_id=next(iter(result.imported_ids), None))
-                        report(self.status, f'Imported {len(result.imported_ids)} references; '
-                               f'skipped {len(result.skipped_indices)}. Current filters are retained.')
+                        report(self.status, self._t('Imported {imported} references; skipped {skipped}. Current filters are retained.', imported=len(result.imported_ids), skipped=len(result.skipped_indices)))
                     else:
                         self.references.SetFocus()
                 finally:
                     dialog.Destroy()
             except Exception as exc:
-                report(self.status, f'Bibliography import not completed: {exc}')
+                report(self.status, self._t('Bibliography import not completed: {error}', error=exc))
 
         def on_styles(self, event=None):
             dialog = None
@@ -981,7 +988,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 dialog.ShowModal()
                 self.references.SetFocus()
             except Exception as exc:
-                report(self.status, f'Citation styles could not be opened: {exc}')
+                report(self.status, self._t('Citation styles could not be opened: {error}', error=exc))
             finally:
                 if dialog is not None:
                     dialog.Destroy()
@@ -1017,7 +1024,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
         def export_to(self, path, *, format='text', identity=None, include_notes=False, approval=None):
             content, receipt = self.controller.export_result(path, identity=identity, format=format,
                 include_notes=include_notes, approval=approval)
-            message = (f'Bibliography exported to {path}. '
+            message = (self._t('Bibliography exported to {path}. ', path=path)
                        + (self._t('Personal notes were included.') if include_notes else self._t('Personal notes were not included.')))
             report(self.status, export_completion(message, receipt))
             return content
@@ -1044,7 +1051,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 self.export_to(path, format=format, identity=identity, include_notes=include_notes,
                                approval=approval)
             except Exception as exc:
-                report(self.status, f'Bibliography not exported: {exc}')
+                report(self.status, self._t('Bibliography not exported: {error}', error=exc))
 
     return AcademicDialog()
 
