@@ -65,7 +65,6 @@ def test_progress_cannot_substitute_staged_input(toolkit,tmp_path,monkeypatch,ac
     assert not list(tmp_path.glob('.kx47-*'))
 
 
-@pytest.mark.skipif(os.name == 'nt',reason='Windows verified readers prevent the injected write itself')
 @pytest.mark.parametrize('action,member', [('enroll','1.wav'),('transfer','1.wav'),('transfer','2.npz')])
 @pytest.mark.parametrize('restore',[False,True])
 def test_staged_input_mutation_inside_child_blocks_publication(toolkit,tmp_path,monkeypatch,action,member,restore):
@@ -78,12 +77,16 @@ def test_staged_input_mutation_inside_child_blocks_publication(toolkit,tmp_path,
         worker(action,output)
     monkeypatch.setattr(adapter,'run_engine',child)
     call,out,recording,source = operation(toolkit,tmp_path,action)
-    with pytest.raises(RuntimeError,match='changed'):
-        call()
+    if os.name == 'nt':
+        with pytest.raises(PermissionError) as denied:
+            call()
+        assert Path(denied.value.filename).name == member
+    else:
+        with pytest.raises(RuntimeError,match='changed'):
+            call()
     assert not out.exists() and not list(tmp_path.glob('.kx47-*'))
 
 
-@pytest.mark.skipif(os.name == 'nt',reason='Windows verified readers prevent the injected write itself')
 @pytest.mark.parametrize('action',['enroll','transfer'])
 @pytest.mark.parametrize('mutation',['replace','rewrite','restore'])
 def test_result_cannot_change_between_review_and_receipt(toolkit,tmp_path,monkeypatch,action,mutation):
@@ -110,8 +113,14 @@ def test_result_cannot_change_between_review_and_receipt(toolkit,tmp_path,monkey
         return digest(path,**kwargs)
     monkeypatch.setattr(adapter,'digest_file',substitute)
     call,out,_,_=operation(toolkit,tmp_path,action)
-    with pytest.raises(RuntimeError,match='changed'):
-        call()
+    if os.name == 'nt':
+        with pytest.raises(PermissionError) as denied:
+            call()
+        expected = 'result.npz' if action == 'enroll' else 'result.wav'
+        assert expected in {Path(p).name for p in (denied.value.filename, denied.value.filename2) if p}
+    else:
+        with pytest.raises(RuntimeError,match='changed'):
+            call()
     assert changed and not out.exists() and not list(tmp_path.glob('.kx47-*'))
 
 
