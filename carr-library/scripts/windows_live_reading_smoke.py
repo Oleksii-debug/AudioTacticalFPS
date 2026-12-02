@@ -13,6 +13,29 @@ from time import monotonic
 import traceback
 
 
+def _english_sapi_selection(rows):
+    """Select an English locale from the exact available SAPI 5 voice."""
+    for index, voice in enumerate(rows):
+        if not voice.available or voice.engine != 'sapi5':
+            continue
+        for code in voice.languages:
+            if isinstance(code, str) and code.lower().split('-')[0] == 'en':
+                return index, code
+    return None
+
+
+def _qualified_voice_identity(voice, language, settings, excerpt):
+    """Attest the selected voice and language after actual PCM preparation."""
+    if (not voice.available or voice.engine != 'sapi5'
+            or not voice.id.startswith('sapi5:') or language not in voice.languages
+            or language.lower().split('-')[0] != 'en'
+            or settings.voice != voice.id or settings.language != language
+            or excerpt.language != language):
+        raise AssertionError('Prepared SAPI PCM does not match the selected English voice and locale.')
+    return {'engine': voice.engine, 'voice_id': voice.id, 'voice_name': voice.name,
+            'language': language, 'advertised_languages': list(voice.languages)}
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
@@ -112,14 +135,14 @@ def main():
                     if window.future is not None:
                         schedule()
                         return
-                    eligible = [index for index, voice in enumerate(window.voice_rows)
-                                if voice.available and any(code.lower().split('-')[0] == 'en'
-                                                           for code in voice.languages)]
-                    check('actual installed English SAPI voice enumerated', bool(eligible))
+                    selection = _english_sapi_selection(window.voice_rows)
+                    check('actual installed English SAPI voice enumerated', selection is not None)
                     check('voice enumeration requires explicit selection', window.voice.GetSelection() == wx.NOT_FOUND)
-                    index = eligible[0]
+                    index, language = selection
+                    state['selected_voice'] = window.voice_rows[index]
+                    state['selected_language'] = language
                     window.voice.SetSelection(index)
-                    window.language.ChangeValue(window.voice_rows[index].languages[0])
+                    window.language.ChangeValue(language)
                     event = wx.CommandEvent(wx.EVT_CHOICE.typeId, window.voice.GetId())
                     event.SetEventObject(window.voice)
                     window.voice.GetEventHandler().ProcessEvent(event)
@@ -147,6 +170,9 @@ def main():
                     check('actual SAPI utterance became prepared PCM', window.session is not None
                           and window.session.current is not None)
                     excerpt = window.session.current
+                    metrics['voice'] = _qualified_voice_identity(
+                        state['selected_voice'], state['selected_language'], window.session.settings, excerpt)
+                    check('actual prepared SAPI voice and requested English locale agree', True)
                     info = wav_info(excerpt.path)
                     metrics.update(frames=info.frames, sample_rate=info.rate,
                                    pcm_sha256=sha256_file(excerpt.path), source_sha256=before)
@@ -229,7 +255,7 @@ def main():
         print('\n'.join(failures), flush=True)
     result = {'status': 'PASS' if state['done'] and not failures else 'FAIL',
               'checks': checks, 'actual_sapi_pcm': metrics, 'native_controls': 'EXECUTED',
-              'physical_playback': 'NOT_RUN', 'nvda': 'NOT_RUN',
+              'physical_playback': 'NOT_RUN', 'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN',
               'word_alignment': 'NOT_CLAIMED', 'language_quality': 'NOT_CLAIMED'}
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return 0 if result['status'] == 'PASS' else 1
