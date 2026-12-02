@@ -3,7 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import re
 
-from ..audio.engines import _invoke
+from ..audio.engines import _cancelled, _invoke
 from ..audio.jobs import regular_file, sha256_file
 from ..audio.models import ProductionPlan
 from ..audio.production import parse_script, plan_narration, render_project
@@ -28,9 +28,13 @@ class LocalProduction:
         return self.registry
 
     def voices(self, *, cancelled=None):
-        return _invoke(self._registry().voices, cancelled=self.cancelled if cancelled is None else cancelled)
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
+        return _invoke(self._registry().voices, cancelled=cancelled)
 
     def plan(self, arguments, *, max_bytes, cancelled=None):
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
         if type(max_bytes) is not int or max_bytes < 1024 ** 2:
             raise ValueError('Audio production needs an explicit disk budget of at least one MiB.')
         if 'script' in arguments:
@@ -50,8 +54,10 @@ class LocalProduction:
             if kind not in ('narration', 'script'):
                 raise ValueError('Choose literal narration or an explicit structured script.')
             parser = plan_narration if kind == 'narration' else parse_script
+            _cancelled(cancelled)
             plan = parser(arguments['text'], title=arguments.get('title', 'Assistant narration'),
                           voice=voice, language=language)
+        _cancelled(cancelled)
         overrides = {'disk_budget_bytes': min(plan.disk_budget_bytes, max_bytes)
                      if 'script' in arguments else max_bytes}
         if 'format' in arguments:
@@ -60,7 +66,9 @@ class LocalProduction:
             overrides['export_stems'] = arguments['stems']
         if 'title' in arguments:
             overrides['title'] = arguments['title']
-        return replace(plan, **overrides)
+        plan = replace(plan, **overrides)
+        _cancelled(cancelled)
+        return plan
 
     def __call__(self, arguments, output_directory, cancelled, progress):
         identity = arguments.get('operation_id')

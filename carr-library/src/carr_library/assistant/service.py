@@ -16,7 +16,7 @@ from .backup_receipt import capture_backup_receipt, verify_backup_receipt
 
 
 from .validation import validate_arguments as _check_arguments
-from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_admission, execute as execute_local
+from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_admission, plan_production, execute as execute_local
 
 
 def _hash_file(path, cancelled=lambda: False):
@@ -86,7 +86,7 @@ class AssistantService:
                     and step.tool not in INDEPENDENT_TOOLS and not workspace):
                 raise PermissionError('Choose a library before this operation.')
             if step.tool in LOCAL_TOOLS:
-                validate_admission(self, step, plan.scope)
+                validate_admission(self, step, plan.scope, cancelled=self.validation_cancelled)
             if step.tool == 'audio.transcribe':
                 from .transcription import validate_admission as validate_transcription
                 validate_transcription(self, step, plan.scope)
@@ -106,7 +106,8 @@ class AssistantService:
                 if self.production is None:
                     raise RuntimeError('The audio production runtime is not configured.')
                 if callable(getattr(self.production, 'plan', None)):
-                    self.production.plan(step.arguments, max_bytes=plan.scope.max_bytes)
+                    plan_production(self, step.arguments, plan.scope,
+                                    cancelled=self.validation_cancelled)
         if self.validation_cancelled():
             raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         return plan
