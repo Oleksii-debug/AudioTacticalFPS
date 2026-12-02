@@ -47,7 +47,7 @@ jobs:
       - name: Run existing and received OmniVoice source contracts
         run: |
           set -euo pipefail
-          python -m pytest -q -rs tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+          python -m pytest -q -rs tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_omnivoice_silence.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
