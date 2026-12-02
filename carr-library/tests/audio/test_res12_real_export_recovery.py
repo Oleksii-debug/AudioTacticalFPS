@@ -134,3 +134,50 @@ def test_actual_export_rejects_same_size_changed_input_after_encode(
     assert ffmpeg.transcode(source, output, ffmpeg=encoder, format=format) == output
     assert len(_decode(encoder, output)) == 9600
     assert source.read_bytes() == original
+
+
+
+@pytest.mark.parametrize('format', ['flac', 'aiff', 'opus'])
+def test_actual_export_stops_live_encoder_before_releasing_stage(
+        tmp_path, monkeypatch, encoder, format):
+    import time
+    source = tmp_path / 'вхід.wav'
+    expected_pcm = _source(source)
+    original = source.read_bytes()
+    output = tmp_path / ('результат.' + format)
+    start, encode = ffmpeg.start_owned_process, ffmpeg.run_ffmpeg
+    children = []
+    cancel_seen = []
+    started = None
+    def observe(*args, **kwargs):
+        nonlocal started
+        child = start(*args, **kwargs)
+        children.append(child)
+        started = time.monotonic()
+        return child
+    def throttled(binary, arguments, **kwargs):
+        # Slow down the real encoder's input rather than substituting a fake.
+        return encode(binary, ['-re', *arguments], **kwargs)
+    def cancelled():
+        if started is not None and time.monotonic() - started >= 0.035:
+            if children[-1].poll() is None:
+                cancel_seen.append(True)
+                return True
+        return False
+    with monkeypatch.context() as patch:
+        patch.setattr(ffmpeg, 'start_owned_process', observe)
+        patch.setattr(ffmpeg, 'run_ffmpeg', throttled)
+        with pytest.raises(jobs.RenderCancelled):
+            ffmpeg.transcode(source, output, ffmpeg=encoder, format=format,
+                              cancelled=cancelled)
+    assert cancel_seen and len(children) == 1
+    assert children[0].poll() is not None
+    assert children[0]._carr_family_quiescent is True
+    assert not output.exists() and not list(tmp_path.glob('.encode-*'))
+    assert source.read_bytes() == original
+    assert ffmpeg.transcode(source, output, ffmpeg=encoder, format=format) == output
+    actual = _decode(encoder, output)
+    assert len(actual) == len(expected_pcm) and any(actual)
+    if format in ('flac', 'aiff'):
+        assert actual == expected_pcm
+    assert source.read_bytes() == original
