@@ -8,7 +8,6 @@ from contextlib import ExitStack, contextmanager
 import hashlib
 import importlib.metadata
 from itertools import islice
-import json
 import math
 import os
 from pathlib import Path
@@ -52,14 +51,13 @@ def verify_model_bundle(directory, manifest=None):
 
 @contextmanager
 def _verified_model_bundle(directory, manifest):
-    from .audio.jobs import file_identity, verified_reader
+    from .audio.jobs import file_identity, read_json, verified_reader
 
     if manifest is not None:
         if isinstance(manifest, (str, Path)):
-            path = Path(manifest)
-            if path.stat().st_size > 64_000:
-                raise ValueError('Model manifest is too large.')
-            manifest = json.loads(path.read_text(encoding='utf-8'))
+            # Reuse the bounded local JSON snapshot reader: reject linked or
+            # nonregular inputs and ambiguous keys before admitting any model.
+            manifest = read_json(manifest, limit=64_000)
         if manifest != APPROVED_MANIFEST:
             raise ValueError('The model manifest is not the approved MiniLM revision.')
     root = Path(directory).absolute()
