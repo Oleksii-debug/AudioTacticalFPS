@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import shutil
 
 import pytest
@@ -8,6 +9,17 @@ from reportlab.lib.utils import ImageReader
 from carr_library.extract.page_ocr import Config, extract_page
 
 
+def unicode_scan_font():
+    # Use the same real Unicode fonts as test_ocr_packs on Linux and Windows.
+    for name in ('DejaVuSans.ttf', 'arial.ttf',
+                 str(Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts/arial.ttf')):
+        try:
+            return ImageFont.truetype(name, 72)
+        except OSError:
+            pass
+    raise AssertionError('A real Unicode test font is required')
+
+
 @pytest.fixture
 def mixed_pdf(tmp_path):
     path = tmp_path / 'mixed.pdf'
@@ -15,7 +27,7 @@ def mixed_pdf(tmp_path):
     c.drawString(72, 700, 'Native railway')
     c.showPage()
     image = Image.new('RGB', (1200, 300), 'white')
-    font = ImageFont.truetype('DejaVuSans.ttf', 72)
+    font = unicode_scan_font()
     ImageDraw.Draw(image).text((30, 70), 'Railway bridge', font=font, fill='black')
     c.drawImage(ImageReader(image), 50, 500, 500, 125)
     c.showPage()
@@ -77,7 +89,7 @@ def test_ukrainian_scan(tmp_path):
         pytest.skip('Ukrainian language data unavailable')
     p = tmp_path / 'ukr.pdf'
     image = Image.new('RGB', (1200, 300), 'white')
-    font = ImageFont.truetype('DejaVuSans.ttf', 72)
+    font = unicode_scan_font()
     ImageDraw.Draw(image).text((30, 70), 'Міст через річку', font=font, fill='black')
     c = Canvas(str(p), pagesize=(612, 792))
     c.drawImage(ImageReader(image), 50, 500, 500, 125)
