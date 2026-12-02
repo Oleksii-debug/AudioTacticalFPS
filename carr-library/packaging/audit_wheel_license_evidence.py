@@ -252,6 +252,18 @@ def _validate_reviewed_upstream_license(component, metadata, digest, notices):
 # release documents in docs/acceptance/RES14_SOURCE_LICENSE_EVIDENCE_20261202.md.
 # Only selected-wheel declaration evidence, not dependency/distribution clearance.
 _REVIEWED_EMBEDDED_LICENSES = {
+    ("mmh3", "5.3.1",
+     "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817"): (
+        "MIT", (
+            ("mmh3-5.3.1.dist-info/licenses/LICENSE",
+             "3bb6a905a54b7e1fbcaf21f60c35cbec5d19355e0ad428666e8e24017c2e52cd"),
+        )),
+    ("py-rust-stemmers", "0.1.8",
+     "13b25ce65509ff7e37725bd38c62704f32ae0604ac0899f43c8cce41d5543212"): (
+        "MIT", (
+            ("py_rust_stemmers-0.1.8.dist-info/licenses/LICENSE",
+             "9449057776c984e88e29ea1ee135caeba2347756d0c74480f7afc4f16f636f68"),
+        )),
     ("colorama", "0.4.6",
      "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"): (
         "BSD-3-Clause", (
@@ -275,14 +287,30 @@ _REVIEWED_EMBEDDED_LICENSES = {
 }
 
 
+# mmh3's selected wheel also carries the full legacy License header. Bind
+# the exact parser-returned UTF-8 bytes; do not normalize arbitrary prose.
+_REVIEWED_EMBEDDED_LEGACY_FIELDS = {
+    ("mmh3", "5.3.1",
+     "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817"):
+        "bf21099c0467d62bec84c722f876b30dee1d1def307e3cd6778ec31636872925",
+}
+
+
 def _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing):
-    reviewed = _REVIEWED_EMBEDDED_LICENSES.get(
-        (component.get("name"), component.get("version"), digest))
+    identity = (component.get("name"), component.get("version"), digest)
+    reviewed = _REVIEWED_EMBEDDED_LICENSES.get(identity)
     if reviewed is None:
         raise ValueError("unreviewed embedded license identity")
     expression, expected = reviewed
-    if metadata.get_all("License", []) or metadata.get_all("License-Expression", []):
+    legacy = metadata.get_all("License", [])
+    expected_legacy = _REVIEWED_EMBEDDED_LEGACY_FIELDS.get(identity)
+    if metadata.get_all("License-Expression", []):
         raise ValueError("embedded license source conflicts with wheel declaration")
+    if expected_legacy is None:
+        if legacy:
+            raise ValueError("embedded license source conflicts with wheel declaration")
+    elif len(legacy) != 1 or sha256(str(legacy[0]).encode("utf-8")).hexdigest() != expected_legacy:
+        raise ValueError("embedded license legacy declaration differs from reviewed source")
     if notices or missing or files is None:
         raise ValueError("embedded license notice inventory is incomplete or conflicting")
     actual = tuple((row["path"], row["sha256"]) for row in files
