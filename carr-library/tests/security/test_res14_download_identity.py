@@ -146,6 +146,34 @@ def test_publication_final_flush_does_not_admit_substituted_stage(client, monkey
         run()
     assert count == 2
     assert not destination.exists()
+    assert not list(destination.parent.glob('.download-*'))
+
+
+@pytest.mark.parametrize('fault', ['integrity', 'trust', 'cancel', 'destination-exists'])
+def test_publication_error_boundary_retains_cleanup_and_retry(client, monkeypatch, fault):
+    state, destination, run = client
+    error = {
+        'integrity': ValueError('Synthetic publication identity failure.'),
+        'trust': TrustError('Synthetic trust rejection.'),
+        'cancel': updates.UpdateCancelled('Synthetic update cancellation.'),
+        'destination-exists': FileExistsError('Synthetic destination reservation.'),
+    }[fault]
+
+    def failed_publish(*args, **kwargs):
+        raise error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, 'publish_noreplace', failed_publish)
+        with pytest.raises(TrustError if fault == 'integrity' else type(error)) as raised:
+            run()
+    if fault == 'integrity':
+        assert raised.value.__cause__ is error
+    else:
+        assert raised.value is error
+    assert not destination.exists()
+    assert not list(destination.parent.glob('.download-*'))
+    assert run().path == destination
+    assert destination.read_bytes() == PAYLOAD
 
 
 def test_no_receipt_for_changed_published_bytes(client, monkeypatch):

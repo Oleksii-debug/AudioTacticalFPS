@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import time
 from typing import Protocol
+import unicodedata
 import uuid
 import zipfile
 
@@ -116,6 +117,11 @@ def _central_budget(stream, max_files, *, cancelled=lambda: False):
         raise TrustError('Update archive central directory count mismatch.')
 
 
+def _path_key(parts):
+    # Compare canonical Unicode aliases without rewriting authenticated names.
+    return unicodedata.normalize('NFC', '/'.join(parts)).casefold()
+
+
 def unpack(package, destination, policy, *, cancelled=lambda: False):
     """Bounded extraction of a TUF-verified ZIP into a new local directory."""
     require_verified_package(package)
@@ -146,10 +152,10 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
                 parts = relative_path(name)
                 for end in range(1, len(parts) + 1):
                     spelling = '/'.join(parts[:end])
-                    prior = spellings.setdefault(spelling.casefold(), spelling)
+                    prior = spellings.setdefault(_path_key(parts[:end]), spelling)
                     if prior != spelling:
                         raise TrustError('Update archive aliases a directory or file spelling.')
-                key = '/'.join(parts).casefold()
+                key = _path_key(parts)
                 if key in seen:
                     raise TrustError('Update archive contains duplicate or aliased paths.')
                 seen.add(key)
@@ -161,14 +167,14 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
                 if parts[0].casefold() == '.venv':
                     raise TrustError('A bundle cannot inject an already installed environment.')
                 for end in range(1, len(parts)):
-                    directories.add('/'.join(parts[:end]).casefold())
+                    directories.add(_path_key(parts[:end]))
                 if info.is_dir():
                     directories.add(key)
                 total += info.file_size
                 if info.file_size < 0 or total > policy.max_unpacked_bytes:
                     raise TrustError('Update archive exceeds its unpacked-byte budget.')
                 members.append((info, parts))
-            files = {('/'.join(parts)).casefold() for info, parts in members if not info.is_dir()}
+            files = {_path_key(parts) for info, parts in members if not info.is_dir()}
             if files & directories:
                 raise TrustError('Update archive aliases a file with a directory.')
             if shutil.disk_usage(destination.parent).free < total + 16 * 1024**2:
