@@ -171,6 +171,9 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                                     tempo=tempo, mood=mood, seed=seed, total_frames=end_frame, **direction_options)
             events = []
             for note in notes:
+                # MIDI treats velocity-zero Note On as Note Off; omit the silent pair.
+                if note.velocity == 0:
+                    continue
                 begin = max(0, round((note.start - start_frame) / sample_rate * tempo / 60 * ticks))
                 end = max(begin + 1, round((note.end - start_frame) / sample_rate * tempo / 60 * ticks))
                 events.extend(((begin, 1, bytes((0x90 + note.channel, note.pitch, note.velocity))),
@@ -737,6 +740,11 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         settings['description'] = description
     if direction is not None:
         settings.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION)
+        # Chord velocity is the minimum possible velocity in this composer.
+        # Only scores that could contain zero-velocity MIDI events need a new
+        # identity. Keep unaffected checkpoints (including neural ones) valid.
+        if engine in ('procedural', 'fluidsynth') and round((44 if mood == 'calm' else 50) * direction.intensity) == 0:
+            settings['midi_velocity_revision'] = 1
     prompt_arguments = {'description': description} if description else {}
     settings_hash = hashlib.sha256(json.dumps(settings, sort_keys=True, separators=(',', ':'),
                                               allow_nan=False).encode('utf-8')).hexdigest()
