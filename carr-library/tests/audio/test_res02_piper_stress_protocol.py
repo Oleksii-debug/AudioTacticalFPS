@@ -129,12 +129,15 @@ class Fake:
 espeak.EspeakPhonemizer = Fake
 sys.modules['piper.phonemize_espeak'] = espeak
 def execute(name, run_name):
-    print(json.dumps([name, run_name, sys.argv[1:], sys.stdin.read(), seen], ensure_ascii=False))
+    # Windows redirected stdout may use a legacy code page; the diagnostic
+    # JSON envelope must round-trip Unicode independently of that encoding.
+    sys.stdout.reconfigure(encoding='ascii', errors='strict')
+    print(json.dumps([name, run_name, sys.argv[1:], sys.stdin.read(), seen], ensure_ascii=True))
 worker.runpy.run_module = execute
 worker.main()
 '''
     result = subprocess.run([sys.executable, '-I', '-c', script, str(root), language, source],
-                            capture_output=True, text=True, timeout=15, check=True)
+                            capture_output=True, encoding='utf-8', timeout=15, check=True)
     name, run_name, args, rendered, seen = json.loads(result.stdout)
     assert (name, run_name, args, rendered) == ('piper', '__main__', ['--model', 'fixture.onnx'], expected)
     assert seen[0] == 'telemetry-disabled'
