@@ -207,6 +207,27 @@ def verify_requested_timeline(result, plan):
             'Unexpected unassigned programme audio or dialogue.')
 
 
+def verify_chapter_metadata(result, plan):
+    """Independently verify the fixed probe's chapter navigation receipt (#699)."""
+    folder = Path(result['output']).parent
+    path = folder / 'chapters.ffmeta'
+    require(path.is_file() and path.resolve(strict=True) == path,
+            'Redirected or missing chapter metadata.')
+    chapters = read_json(folder / 'timeline.json').get('chapters')
+    require(isinstance(chapters, list) and len(chapters) == len(plan.scenes) == 2,
+            'Unexpected planned chapter count.')
+    require(plan.title == 'Local OmniVoice acceptance', 'Unexpected probe programme title.')
+    metadata = [';FFMETADATA1', 'title=Local OmniVoice acceptance']
+    for chapter, scene, title in zip(chapters, plan.scenes, ('First chapter', 'Second chapter')):
+        require(chapter.get('id') == scene.id and chapter.get('title') == scene.title == title
+                and chapter.get('sample_rate') == 24000,
+                'Chapter identity differs from requested plan.')
+        metadata.extend(['[CHAPTER]', 'TIMEBASE=1/24000', f"START={chapter['start_frame']}",
+                         f"END={chapter['end_frame']}", 'title=' + title])
+    require(path.read_bytes() == ('\n'.join(metadata) + '\n').encode('utf-8'),
+            'FFmetadata does not describe the requested chapters.')
+
+
 def verify_pcm_correspondence(master, decoded, frames, gain_db):
     """Coarse, gain-aware waveform check; not a perceptual quality metric."""
     from array import array
@@ -499,6 +520,7 @@ def run(args):
     first = render()
     old = verify_render(first, expected)
     verify_requested_timeline(first, studio.plan())
+    verify_chapter_metadata(first, studio.plan())
     verify_dry_stem(first, ffmpeg, project)
     verify_listening_copy(first, ffmpeg, project)
     pieces = [expected[1]]
@@ -514,6 +536,7 @@ def run(args):
     second = render()
     new = verify_render(second, expected)
     verify_requested_timeline(second, studio.plan())
+    verify_chapter_metadata(second, studio.plan())
     verify_dry_stem(second, ffmpeg, project)
     verify_listening_copy(second, ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
@@ -522,6 +545,7 @@ def run(args):
             'Selective PCM reuse failed.')
     replay = render()
     verify_requested_timeline(replay, studio.plan())
+    verify_chapter_metadata(replay, studio.plan())
     verify_dry_stem(replay, ffmpeg, project)
     require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
     verify_listening_copy(replay, ffmpeg, project)
@@ -538,6 +562,7 @@ def run(args):
         'profile_reopened': True, 'checkpoint_cancelled': True, 'first_chapter_calls': 1,
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
+        'chapter_metadata_correspondence': 'PASS',
         'dry_stem_correspondence': 'PASS',
         'decoded_mp3_geometry_and_signal': 'PASS',
         'decoded_mp3_waveform_correspondence': 'PASS',

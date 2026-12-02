@@ -183,3 +183,40 @@ def test_redirected_timeline(tmp_path):
         pytest.skip('Symlink privilege unavailable.')
     with pytest.raises(ValueError):
         probe.verify_requested_timeline(result, plan)
+
+
+@pytest.mark.parametrize('fault', [None, 'missing', 'empty', 'wrong-programme', 'wrong-title',
+    'wrong-start', 'wrong-end', 'wrong-timebase', 'extra-chapter', 'timeline-title',
+    'timeline-id', 'timeline-rate', 'wrong-plan-title', 'wrong-plan-scene', 'crlf'])
+def test_exact_chapter_metadata(tmp_path, fault):
+    titles = ('First chapter', 'Second chapter')
+    scenes = [SimpleNamespace(id=f'scene-{i}', title=title) for i, title in enumerate(titles)]
+    plan = SimpleNamespace(title='Local OmniVoice acceptance', scenes=scenes)
+    chapters = [{'id': scene.id, 'title': scene.title, 'sample_rate': 24000,
+                 'start_frame': i * 12000, 'end_frame': (i + 1) * 12000}
+                for i, scene in enumerate(scenes)]
+    text = (';FFMETADATA1\ntitle=Local OmniVoice acceptance\n'
+            '[CHAPTER]\nTIMEBASE=1/24000\nSTART=0\nEND=12000\ntitle=First chapter\n'
+            '[CHAPTER]\nTIMEBASE=1/24000\nSTART=12000\nEND=24000\ntitle=Second chapter\n')
+    path = tmp_path / 'chapters.ffmeta'
+    if fault == 'empty': text = ''
+    if fault == 'wrong-programme': text = text.replace('Local OmniVoice acceptance', 'Other')
+    if fault == 'wrong-title': text = text.replace('First chapter', 'Other')
+    if fault == 'wrong-start': text = text.replace('START=12000', 'START=12001')
+    if fault == 'wrong-end': text = text.replace('END=24000', 'END=23999')
+    if fault == 'wrong-timebase': text = text.replace('TIMEBASE=1/24000', 'TIMEBASE=1/1000')
+    if fault == 'extra-chapter': text += '[CHAPTER]\nTIMEBASE=1/24000\nSTART=24000\nEND=25000\ntitle=Other\n'
+    if fault == 'timeline-title': chapters[0]['title'] = 'Other'
+    if fault == 'timeline-id': chapters[0]['id'] = 'other'
+    if fault == 'timeline-rate': chapters[0]['sample_rate'] = 48000
+    if fault == 'wrong-plan-title': plan.title = 'Other'
+    if fault == 'wrong-plan-scene': scenes[0].title = 'Other'
+    if fault == 'crlf': text = text.replace('\n', '\r\n')
+    if fault != 'missing': path.write_bytes(text.encode('utf-8'))
+    (tmp_path / 'timeline.json').write_text(json.dumps({'chapters': chapters}), encoding='utf-8')
+    result = {'output': str(tmp_path / 'master.mp3'), 'frames': 24000}
+    if fault is None:
+        probe.verify_chapter_metadata(result, plan)
+    else:
+        with pytest.raises(ValueError):
+            probe.verify_chapter_metadata(result, plan)
