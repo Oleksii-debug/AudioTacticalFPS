@@ -78,7 +78,27 @@ def line_events(timeline):
             if event['kind'] == 'line']
 
 
-def verify_output(result, expected_text, ffmpeg, *, chapter_count=2):
+SHORT_PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic')
+SHORT_LANGUAGES = ('en', 'uk', 'uk', 'uk', 'en')
+# Independent fixture expectations, not values derived from the production code.
+PAUSE_FRAMES = {'question': 1280, 'statement': 0, 'dry': 1840,
+                'exclamation': 960, 'ironic': 1600}
+
+
+def verify_delivery_events(events, profiles, languages):
+    require(len(events) == len(profiles) == len(languages),
+            'Delivery fixture expectation count mismatch')
+    require([event['delivery']['profile'] for event in events] == list(profiles),
+            'Delivery preset identity changed during production')
+    require([event['pause_after_frames'] for event in events] ==
+            [PAUSE_FRAMES[profile] for profile in profiles],
+            'Delivery pauses do not match the requested sample boundaries')
+    require([event['language'] for event in events] == list(languages),
+            'Line language routing changed during production')
+
+
+def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
+                  profiles=SHORT_PROFILES, languages=SHORT_LANGUAGES):
     folder = Path(result['output']).parent
     require(result['status'] == 'complete', 'Production did not complete')
     require(Path(result['output']).name == 'master.mp3', 'MP3 was not selected')
@@ -116,6 +136,7 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2):
     srt = (folder / 'subtitles.srt').read_text(encoding='utf-8')
     require(srt.count(' --> ') == len(lines), 'SRT cue count mismatch')
     require(all(text in srt for text in expected_text), 'SRT omitted spoken text')
+    verify_delivery_events(line_events(timeline), profiles, languages)
     require(len(timeline['scenes'][0]['clips']) == 1, 'Reaction clip missing')
     require(timeline['scenes'][0]['clips'][0]['source_sha256'] ==
             sha(folder.parent.parent / 'assets' / 'reaction.wav'), 'Reaction source hash mismatch')
@@ -215,6 +236,53 @@ def main():
     same = render()
     require(same['run_key'] == fourth['run_key'] and len(engine.calls) == 6,
             'Exact replay did not reuse completed production')
+    # Edit the pronunciation copy, not the immutable original. This is a
+    # manually supplied combining stress mark, not a dictionary/quality claim.
+    stressed = 'Почні\u0301мо переві\u0301рку.'
+    require(studio.script.count(expected[1]) == 1, 'Ambiguous stress edit')
+    studio.edit_script(studio.script.replace(expected[1], stressed),
+                       reason='Reviewed synthetic stress fixture')
+    studio.save()
+    studio = StudioController(private_root=private, ffmpeg=ffmpeg)
+    studio.open(saved)
+    require(stressed in studio.script and studio.draft.source_text == SCRIPT,
+            'Stress copy did not survive reopen independently of the original')
+    expected[1] = stressed
+    fifth = render()
+    stressed_timeline = verify_output(fifth, expected, ffmpeg)
+    stressed_events = line_events(stressed_timeline)
+    require(len(engine.calls) == 7 and engine.calls[-1] ==
+            ('fixture:guide', 'uk', stressed), 'Stress edit lost or repeated synthesis input')
+    require(stressed_events[1]['sha256'] != b[1]['sha256'],
+            'Text-keyed fixture did not change for reviewed stress')
+    require(all(stressed_events[i]['sha256'] == b[i]['sha256'] for i in (0, 2, 3, 4)),
+            'Stress edit invalidated unrelated processed dialogue')
+    require(stressed_events[2]['selected_take'] == b[2]['selected_take'],
+            'Stress edit changed retained recording identity')
+    require(fifth['run_key'] != fourth['run_key'] and sha(source) == original_sha,
+            'Stress edit reused stale production or modified original bytes')
+
+    # Change processing only; raw synthesis must remain reusable.
+    studio.edit_script(studio.script.replace('[delivery profile=ironic]',
+                                             '[delivery profile=ironic gain=0.25]'))
+    studio.save()
+    studio = StudioController(private_root=private, ffmpeg=ffmpeg)
+    studio.open(saved)
+    sixth = render()
+    delivery_timeline = verify_output(sixth, expected, ffmpeg)
+    delivery_events = line_events(delivery_timeline)
+    require(len(engine.calls) == 7, 'Delivery-only edit resynthesized speech')
+    require(delivery_events[4]['delivery']['gain'] == 0.25 and
+            delivery_events[4]['sha256'] != stressed_events[4]['sha256'],
+            'Delivery gain edit was not applied')
+    require(all(delivery_events[i]['sha256'] == stressed_events[i]['sha256']
+                for i in (0, 1, 2, 3)), 'Delivery edit changed unrelated audio')
+    require(sixth['run_key'] != fifth['run_key'], 'Delivery edit reused stale production')
+    replay = render()
+    require(replay['run_key'] == sixth['run_key'] and len(engine.calls) == 7,
+            'Final edited production did not reuse cache')
+    require(studio.draft.source_text == SCRIPT and sha(source) == original_sha,
+            'Final edits modified the immutable source')
     receipt = {
         'source_commit_argument': source_sha,
         'status': 'PASS', 'speech': 'synthetic PCM only',
@@ -224,9 +292,12 @@ def main():
         'text_edit_new_requests': 1, 'text_edit_unchanged_lines': 4,
         'take_selection_and_replacement_new_requests': 0,
         'take_replacement_unchanged_lines': 4, 'exact_replay_new_requests': 0,
-        'source_sha256': original_sha, 'final_frames': fourth['frames'],
-        'run_keys': [item['run_key'] for item in (first, second, third, fourth)],
-        'final_manifest_sha256': sha(Path(fourth['manifest'])),
+        'stress_edit_new_requests': 1, 'stress_edit_unchanged_lines': 4,
+        'stress_copy_reopened': True, 'delivery_only_new_requests': 0,
+        'delivery_edit_unchanged_lines': 4, 'delivery_presets_verified': 5,
+        'source_sha256': original_sha, 'final_frames': sixth['frames'],
+        'run_keys': [item['run_key'] for item in (first, second, third, fourth, fifth, sixth)],
+        'final_manifest_sha256': sha(Path(sixth['manifest'])),
         'real_voice': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'listening_quality': 'NOT_RUN', 'long_duration': 'NOT_RUN',
     }

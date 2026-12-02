@@ -46,6 +46,8 @@ def main():
     tone(assets / 'take-a.wav', 710)
     tone(assets / 'take-b.wav', 930)
     script, expected = fixture()
+    profiles = tuple(PROFILES[i % len(PROFILES)] for i in range(CHAPTERS * 2))
+    languages = ('en', 'uk') * CHAPTERS
     original = root / 'original.txt'
     original.write_bytes(script.encode('utf-8'))
     original_hash = sha(original)
@@ -80,7 +82,8 @@ def main():
     studio = StudioController(private_root=private, ffmpeg=ffmpeg)
     studio.open(saved)
     first = render()
-    before = verify_output(first, expected, ffmpeg, chapter_count=CHAPTERS)
+    before = verify_output(first, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, languages=languages)
     require(len(engine.calls) == CHAPTERS*2, 'Resume did not reuse the completed six chapters')
     require(len(set(engine.calls)) == len(engine.calls), 'Repeated synthesis request')
     resumed_count = len(engine.calls) - cancelled_count
@@ -101,7 +104,8 @@ def main():
     studio.open(saved)
     expected[edited_index] = edited
     second = render()
-    after = verify_output(second, expected, ffmpeg, chapter_count=CHAPTERS)
+    after = verify_output(second, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, languages=languages)
     require(len(engine.calls) == CHAPTERS*2 + 1 and engine.calls[-1][2] == edited,
             'Text edit did not make exactly one synthesis request')
     old, new = line_events(before), line_events(after)
@@ -118,9 +122,11 @@ def main():
         return render()
 
     third = take('take-a.wav')
-    selected = verify_output(third, expected, ffmpeg, chapter_count=CHAPTERS)
+    selected = verify_output(third, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, languages=languages)
     fourth = take('take-b.wav')
-    replaced = verify_output(fourth, expected, ffmpeg, chapter_count=CHAPTERS)
+    replaced = verify_output(fourth, expected, ffmpeg, chapter_count=CHAPTERS,
+                           profiles=profiles, languages=languages)
     a, b = line_events(selected), line_events(replaced)
     require(len(engine.calls) == CHAPTERS*2+1, 'Selected take triggered synthesis')
     require(a[edited_index]['sha256'] != b[edited_index]['sha256'], 'Changed take kept old PCM')

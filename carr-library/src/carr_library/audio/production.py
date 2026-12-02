@@ -25,6 +25,7 @@ from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
+from .production_markers import playback_markers, retained_markers_match
 
 
 # Version 1 could seal a step before detecting a changed external input.
@@ -824,6 +825,9 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
         check_cancelled(cancelled)
         # Geometry reads belong inside the same verified file-set snapshot.
         if not _completed_stem_geometry_matches(directory, result, plan.sample_rate, cancelled=cancelled):
+            return None
+        check_cancelled(cancelled)
+        if not retained_markers_match(directory, plan, result, cancelled):
             return None
         check_cancelled(cancelled)
         # A previously hashed file or the receipt may have changed while a
@@ -1760,14 +1764,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             if master_report is not None:
                 result['master_processing'] = master_report
             if plan.markers:
-                boundaries = {row['id']: (row['start_frame'], row['end_frame']) for row in chapters}
-                playback_markers = []
-                for marker in plan.markers:
-                    start, end = boundaries[marker.scene_id]
-                    frame = start + round(marker.position * plan.sample_rate)
-                    if frame < end:
-                        playback_markers.append({'frame': frame, 'label': marker.label})
-                result['playback_markers'] = playback_markers
+                result['playback_markers'] = playback_markers(plan, chapters, position, cancelled)
             if not _fluid_midi_publication_names(plan, cancelled).issubset({item['name'] for item in files}):
                 raise RuntimeError('The completed FluidSynth score is missing its original MIDI or provenance.')
             # New receipts must obey the same independent typed-plan and
