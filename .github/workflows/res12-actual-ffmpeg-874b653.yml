@@ -1,0 +1,70 @@
+name: RES12 actual FFmpeg recovery 874b653
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-actual-ffmpeg-874b653.yml']
+permissions:
+  contents: read
+jobs:
+  ffmpeg-recovery:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 874b6538aef014f592975e36bdc0f27ff42f29ac
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install only test dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "874b6538aef014f592975e36bdc0f27ff42f29ac"
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Supply local FFmpeg for source tests only (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Supply local FFmpeg for source tests only (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress --version=7.1.1
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $bin = Join-Path $env:ChocolateyInstall 'bin'
+            Add-Content -Path $env:GITHUB_PATH -Value $bin
+          }
+      - name: Record actual runtime identity
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          ffmpeg -version | tee res12-ffmpeg-version.txt
+          python -c "import hashlib,shutil,pathlib; p=pathlib.Path(shutil.which('ffmpeg')).resolve(); print(p,hashlib.file_digest(p.open('rb'),'sha256').hexdigest())" | tee res12-ffmpeg-sha.txt
+      - name: Real DSP, restored inputs and cached rendering (no skipped case accepted)
+        run: |
+          set -euo pipefail
+          python -m pytest -vv -ra tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets --junitxml=res12-ffmpeg.xml
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('res12-ffmpeg.xml').findall('.//testcase'); assert len(cases)==3 and all(not list(c) or all(x.tag not in ('skipped','failure','error') for x in c) for c in cases),[(c.attrib, [x.tag for x in c]) for c in cases]"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-real-ffmpeg-${{ matrix.os }}
+          path: |
+            carr-library/res12-ffmpeg*.txt
+            carr-library/res12-ffmpeg.xml
+          if-no-files-found: warn
