@@ -10,6 +10,30 @@ from ..citations.anchors import format_citation
 from .scope_bindings import scope_labels
 
 
+_LIBRARY_EDIT_UK = {
+    'Rename or describe library': 'Перейменувати бібліотеку або змінити опис',
+    'Library name': 'Назва бібліотеки',
+    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+    'Edit library description': 'Редагувати опис бібліотеки',
+    'Library description': 'Опис бібліотеки',
+    'Library edit cancelled.': 'Редагування бібліотеки скасовано.',
+    'The library is no longer active.': 'Бібліотека більше не активна.',
+    'The library changed while the dialog was open. Review it and try again.':
+        'Бібліотека змінилася, поки діалог був відкритий. Перевірте дані й повторіть спробу.',
+    'The active topic changed. Open the library again after saving your note.':
+        'Активна тема змінилася. Збережіть нотатку й відкрийте бібліотеку знову.',
+    'Library name and description saved.': 'Назву й опис бібліотеки збережено.',
+    'Library description saved.': 'Опис бібліотеки збережено.',
+    'Library details saved; refresh its list when ready':
+        'Дані бібліотеки збережено; оновіть список, коли будете готові',
+    'Library edit not completed': 'Редагування бібліотеки не завершено',
+    'library only': 'лише бібліотека',
+    'topic {topic}': 'тема {topic}',
+    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
+    '{original} (choice {number})': '{original} (варіант {number})',
+}
+
+
 _DIALOG_UK = {
     '&OK': 'Гаразд (&O)',
     '&Cancel': 'Скасувати (&C)',
@@ -253,27 +277,29 @@ class ResearchActions:
 
     def _edit_library(self, *, include_name):
         saved = False
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self.frame, _LIBRARY_EDIT_UK)
         try:
             scope = self._scope()
             current = next((row for row in scope.library.workspaces() if row.id == scope.workspace), None)
             if current is None:
-                raise ValueError('The library is no longer active.')
+                raise ValueError(tr('The library is no longer active.'))
             if include_name:
-                values = self.dialogs.fields(self.frame, 'Rename or describe library', (
-                    ('name', 'Library name', current.name, False),
-                    ('description', 'Library description (optional)', current.description, True),
+                values = self.dialogs.fields(self.frame, tr('Rename or describe library'), (
+                    ('name', tr('Library name'), current.name, False),
+                    ('description', tr('Library description (optional)'), current.description, True),
                 ))
             else:
-                value = self.dialogs.text(self.frame, 'Edit library description',
-                    'Library description', current.description, multiline=True)
+                value = self.dialogs.text(self.frame, tr('Edit library description'),
+                    tr('Library description'), current.description, multiline=True)
                 values = None if value is None else {'name': current.name, 'description': value}
             if values is None:
-                self._cancelled('Library edit cancelled.', self.frame.choice, scope)
+                self._cancelled(tr('Library edit cancelled.'), self.frame.choice, scope)
                 return
             self._same_scope(scope)
             fresh = next((row for row in scope.library.workspaces() if row.id == scope.workspace), None)
             if fresh != current:
-                raise ValueError('The library changed while the dialog was open. Review it and try again.')
+                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
             scope.library.rename_workspace(scope.workspace, values['name'], values['description'])
             saved = True
             self._same_scope(scope)
@@ -283,14 +309,17 @@ class ResearchActions:
                 rows, ids = self.frame._load_scopes()
                 self._same_scope(scope)
                 if scope.ids not in ids:
-                    raise ValueError('The active topic changed. Open the library again after saving your note.')
-                self.frame.choice.SetItems(scope_labels(rows))
+                    raise ValueError(tr('The active topic changed. Open the library again after saving your note.'))
+                rows = tuple(rows)
+                scope_text = getattr(self.frame, '_shell_text', tr)
+                self.frame.choice.SetItems(scope_labels(rows, translate=scope_text))
                 self.frame.scopes = ids
+                self.frame._shell_rows = rows
                 self.frame.choice.SetSelection(ids.index(scope.ids))
-            self.frame.report('Library name and description saved.' if include_name else 'Library description saved.')
+            self.frame.report(tr('Library name and description saved.') if include_name else tr('Library description saved.'))
             self._focus(self.frame.choice, scope)
         except Exception as exc:
-            prefix = 'Library details saved; refresh its list when ready' if saved else 'Library edit not completed'
+            prefix = tr('Library details saved; refresh its list when ready') if saved else tr('Library edit not completed')
             self.frame.report(f'{prefix}: {exc}')
 
     def resume_import(self, event=None):

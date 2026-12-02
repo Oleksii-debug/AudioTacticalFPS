@@ -417,7 +417,11 @@ class LocalRepositoryClient:
 
                 def before_publication():
                     _cancel(cancelled)
-                    _require_target_stamp(candidate, release, admitted)
+                    # The shared publisher calls this again after its final
+                    # flush. Windows may defer last-write timestamps until all
+                    # handles close; an unchanged stat is not proof of bytes.
+                    # Re-read the signed target before exposing the cache name.
+                    _verify_download_bytes(candidate, release, cancelled, expected=admitted)
                     return False
 
                 try:
