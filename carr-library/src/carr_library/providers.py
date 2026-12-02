@@ -22,6 +22,7 @@ import math
 import os
 from pathlib import Path
 import re
+from select import select
 import socket
 import sqlite3
 import ssl
@@ -36,6 +37,10 @@ MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
 # Local chat proposals are text, not binary audio. Bound them before JSON decoding.
 MAX_LOCAL_LLM_RESPONSE = 4 * 1024 * 1024
+# CPU-only local models may need minutes before sending a non-streaming reply.
+# Keep this budget separate from remote and translation transports.
+LOCAL_LLM_TOTAL_SECONDS = 300
+_LOCAL_LLM_HEADER_POLL = 0.2
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
@@ -1006,6 +1011,19 @@ def _response_budget(profile, route):
     return MAX_RESPONSE
 
 
+def _await_local_llm_headers(sock, active):
+    """Poll only for the first response bytes; never resend an accepted POST."""
+    while True:
+        remaining = active()
+        if isinstance(sock, ssl.SSLSocket) and sock.pending():
+            active()
+            return
+        readable, _, _ = select([sock], [], [], min(_LOCAL_LLM_HEADER_POLL, remaining))
+        if readable:
+            active()
+            return
+
+
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
     def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
@@ -1041,7 +1059,9 @@ class DirectTransport:
             raise ProviderError('Invalid adapter route.')
         maximum = _response_budget(profile, route)
         host = parts.hostname
-        deadline = monotonic() + 120
+        local_llm = (profile.local and profile.provider == 'openai-compatible'
+                     and route == '/chat/completions')
+        deadline = monotonic() + (LOCAL_LLM_TOTAL_SECONDS if local_llm else 120)
         sent = False
 
         def active(connection=None):
@@ -1084,6 +1104,12 @@ class DirectTransport:
                          'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
+            if local_llm and isinstance(connection.sock, socket.socket):
+                # Preserve the ordinary 30-second connect/header/body I/O cap.
+                # Only the quiet interval before the first response bytes is
+                # longer; check cancellation and the total budget while waiting.
+                _await_local_llm_headers(connection.sock, active)
+                active(connection)
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
