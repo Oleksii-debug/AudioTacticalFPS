@@ -152,31 +152,42 @@ def _output(path):
 
 
 def _wave_info(path, *, cancelled=lambda: False):
+    # Use the same complete-container admission as the downstream Studio mixer.
+    # Keep one verified payload reader alive through both header and PCM reads.
+    from .ffmpeg import wav_info
+    from .jobs import verified_reader
+
     _cancelled(cancelled)
     path = local_path(path)
-    info = path.stat()
-    if not stat.S_ISREG(info.st_mode):
-        raise ValueError('A speech engine did not return a regular WAV file.')
-    if info.st_size > MAX_PCM_BYTES + 4096:
-        raise ValueError('A speech segment exceeds the configured PCM budget.')
-    with wave.open(str(path), 'rb') as audio:
-        if (audio.getnchannels() not in (1, 2) or audio.getsampwidth() != 2 or
-                not 8000 <= audio.getframerate() <= 192000 or audio.getcomptype() != 'NONE' or
-                audio.getnframes() < 1):
-            raise ValueError('A speech engine did not return valid PCM16 audio.')
-        frames = audio.getnframes()
-        remaining = frames * audio.getnchannels() * 2
-        if remaining > MAX_PCM_BYTES:
+    with verified_reader(path) as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError('A speech engine did not return a regular WAV file.')
+        if info.st_size > MAX_PCM_BYTES + 4096:
             raise ValueError('A speech segment exceeds the configured PCM budget.')
-        while remaining:
-            _cancelled(cancelled)
-            block = audio.readframes(min(65536, math.ceil(remaining / (2 * audio.getnchannels()))))
-            if not block or len(block) > remaining or len(block) % (2 * audio.getnchannels()):
-                raise ValueError('A speech engine returned a truncated WAV file.')
-            remaining -= len(block)
+        container = wav_info(path)
         _cancelled(cancelled)
-        return {'frames': frames, 'sample_rate': audio.getframerate(),
-                'channels': audio.getnchannels(), 'sample_width': 2}
+        with wave.open(stream, 'rb') as audio:
+            if (audio.getnchannels() not in (1, 2) or audio.getsampwidth() != 2 or
+                    not 8000 <= audio.getframerate() <= 192000 or audio.getcomptype() != 'NONE' or
+                    audio.getnframes() < 1):
+                raise ValueError('A speech engine did not return valid PCM16 audio.')
+            frames = audio.getnframes()
+            if (frames, audio.getframerate(), audio.getnchannels()) != (
+                    container.frames, container.rate, container.channels):
+                raise ValueError('Speech WAV geometry differs from the verified PCM container.')
+            remaining = frames * audio.getnchannels() * 2
+            if remaining > MAX_PCM_BYTES:
+                raise ValueError('A speech segment exceeds the configured PCM budget.')
+            while remaining:
+                _cancelled(cancelled)
+                block = audio.readframes(min(65536, math.ceil(remaining / (2 * audio.getnchannels()))))
+                if not block or len(block) > remaining or len(block) % (2 * audio.getnchannels()):
+                    raise ValueError('A speech engine returned a truncated WAV file.')
+                remaining -= len(block)
+            _cancelled(cancelled)
+            return {'frames': frames, 'sample_rate': audio.getframerate(),
+                    'channels': audio.getnchannels(), 'sample_width': 2}
 
 
 def _apply_pcm16_gain(source, target, volume, cancelled):
