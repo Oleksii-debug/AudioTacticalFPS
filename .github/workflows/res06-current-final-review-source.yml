@@ -1,0 +1,66 @@
+name: RES-06 current final review source qualification
+on:
+  push:
+    branches: [resonance/res06-final-review-ci-b54f9f6]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '${{ matrix.python }}'
+      - name: Verify unchanged product tree and provision source test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res06-review-results
+          git rev-parse HEAD | tee res06-review-results/commit.txt
+          test "$(git rev-parse HEAD^)" = b54f9f6b61db8bbb469ba1458c85504f306346c1
+          test "$(git rev-parse HEAD:carr-library)" = a4ca8cb37785fa4619d99400336cd4989b66bab1
+          git rev-parse HEAD:carr-library | tee res06-review-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          deps = project['dependencies'] + ['pytest==9.0.2'] + project['optional-dependencies']['sync']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          PY
+          python -m pip check
+          python -m pip list --format=json > res06-review-results/packages.json
+      - name: Require offline protocol, typed script and final review regressions
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/assistant/test_res06_final_model_review.py tests/assistant/test_res06_final_review_admission.py tests/assistant/test_res06_local_envelope_budget.py tests/assistant/test_res06_prompt_studio_contract.py tests/assistant/test_res06_proposal_review_source.py tests/assistant/test_res06_response_envelope.py tests/assistant/test_res06_unicode_scalar_boundary.py 2>&1 | tee res06-review-results/source.txt
+      - name: Require existing numeric-loopback HTTP planning fixture
+        if: always()
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py 2>&1 | tee res06-review-results/loopback.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-review-${{ github.sha }}-${{ matrix.python }}-${{ github.run_attempt }}
+          path: carr-library/res06-review-results/
+          if-no-files-found: error
+          retention-days: 7
