@@ -74,14 +74,17 @@ class SearchPanel(wx.Panel):
             hit = self.selected()
             from carr_library.ui.search_result_notices import (
                 edition_display, factual_support_notice, source_verification_notice)
+            from carr_library.ui.search_labels import search_caption
             language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
+            def label(text):
+                return search_caption(text, language)
             reason = getattr(hit, 'reason', '')
             self.details.ChangeValue(
                 source_verification_notice(getattr(hit, 'verified', None), language) + '\n' +
                 factual_support_notice(language) + '\n\n' +
-                f'Title: {hit.title}\nAuthor: {hit.author}\nEdition: {edition_display(hit.edition, language)}\nPage: {hit.page}'
-                f'\nCitation: {hit.citation}\n\nQuotation:\n{hit.quote}' +
-                ('\n\nRetrieval information:\n' + reason if reason else ''))
+                f"{label('Title')}: {hit.title}\n{label('Author')}: {hit.author}\n{label('Edition')}: {edition_display(hit.edition, language)}\n{label('Page')}: {hit.page}"
+                f"\n{label('Citation')}: {hit.citation}\n\n{label('Quotation')}:\n{hit.quote}" +
+                ('\n\n' + label('Retrieval information') + ':\n' + reason if reason else ''))
             self.details.SetInsertionPoint(0)
         except ValueError:
             self.details.ChangeValue('')
