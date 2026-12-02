@@ -169,7 +169,7 @@ def _owned_output(path, admitted):
             and os.path.samestat(current, admitted))
 
 
-def _scan_tree(source, cancelled):
+def _scan_tree(source, cancelled, *, require_inventory=True):
     root_identity = _identity(local_path(source, exists=True, directory=True).lstat())
     entries, aliases, file_aliases, total = [], set(), set(), 0
     directory_bytes = 0
@@ -206,8 +206,8 @@ def _scan_tree(source, cancelled):
                 raise ValueError('Snapshot archive directory exceeds the resource budget.')
             if len(entries) > MAX_FILES or total > MAX_TOTAL:
                 raise ValueError('Snapshot exceeds the portable archive resource budget.')
-    if not any(relative == INVENTORY and not is_directory
-               for relative, _, is_directory, _ in entries):
+    if require_inventory and not any(relative == INVENTORY and not is_directory
+                                     for relative, _, is_directory, _ in entries):
         raise ValueError('Portable snapshot metadata is missing.')
     _check_parent_aliases(file_aliases, (entry[0] for entry in entries), cancelled)
     cancelled_check(cancelled)
@@ -221,9 +221,9 @@ def _tree_identities(entries):
             for relative, _, is_directory, admitted in entries}
 
 
-def _verify_packed_tree(source, root_identity, entries, native_pins, cancelled):
+def _verify_packed_tree(source, root_identity, entries, native_pins, cancelled, *, require_inventory=True):
     """Reject late source changes without reopening an unbounded inventory."""
-    current_root, current, _, _ = _scan_tree(source, cancelled)
+    current_root, current, _, _ = _scan_tree(source, cancelled, require_inventory=require_inventory)
     if current_root != root_identity or _tree_identities(current) != _tree_identities(entries):
         raise ValueError('Snapshot source tree changed after inventory.')
     # Reuse the bounded reader to authenticate the exact bytes that entered
