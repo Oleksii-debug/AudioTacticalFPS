@@ -120,7 +120,7 @@ jobs:
                           row.update(returncode=process.returncode,stdout=stdout.decode('utf-8','replace')[:4000],stderr=stderr.decode('utf-8','replace')[:4000],output=output.is_file())
                           if output.is_file():
                               parsed=extract_document(output.read_bytes(),'.ods',max_bytes=16*1024**2,max_chars=10000)
-                              row['text_ok']=any('RES10 synthetic diagnostic cell' in r['text'] for r in parsed['records'])
+                              row['text_ok']=any('RES10 synthetic diagnostic cell' in r['raw_text'] for r in parsed['records'])
                       except Exception as exc:
                           row.update(error=repr(exc))
                       row['original_unchanged']=sha256(source.read_bytes()).digest()==sha256(data).digest()
