@@ -22,14 +22,19 @@ def _local_path(path, label):
     raw = os.fspath(path)
     if not isinstance(raw, str) or not raw or raw.startswith(('\\\\', '//', '\\??\\')):
         raise ValueError(f'Choose a local {label} file, without a network or device path.')
+    # pathlib discards terminal separators and dot components. Win32 also
+    # trims trailing spaces and dots, potentially selecting another file.
+    if raw.replace('\\', '/').rsplit('/', 1)[-1] in ('', '.', '..'):
+        raise ValueError(f'Choose a local {label} filename, not a folder or alias.')
     windows = PureWindowsPath(raw)
     parts = [part for part in windows.parts if part != windows.anchor]
     if (windows.drive and (len(windows.drive) != 2 or windows.drive[1] != ':'
                           or not windows.drive[0].isalpha() or not windows.root)
             or any(PureWindowsPath(part).is_reserved() or ':' in part
+                   or (part != '..' and part.rstrip(' .') != part)
                    or any(char in '<>"|?*' or ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF
                           for char in part) for part in parts)):
-        raise ValueError(f'Choose a local {label} filename without Windows devices or alternate streams.')
+        raise ValueError(f'Choose a local {label} filename without Windows devices, alternate streams or trailing dots/spaces.')
     requested = Path(raw).absolute()
     if os.name == 'nt':
         import ctypes
@@ -62,35 +67,39 @@ def read_local_metadata_file(path, *, max_bytes, label, size_message):
     flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) |
              getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_NOFOLLOW', 0))
     descriptor = os.open(requested, flags)
-    with os.fdopen(descriptor, 'rb') as source:
-        info = os.fstat(source.fileno())
-        if _linked(info) or _state(info) != _state(before):
-            raise ValueError(f'The {label} file changed before reading. Choose it again.')
-        native_before = stream_change_time(source)
-        data = source.read(before.st_size + 1)
-        if len(data) > max_bytes:
-            raise ValueError(size_message)
-        if (len(data) != before.st_size or _state(os.fstat(source.fileno())) != _state(before)
-                or stream_change_time(source) != native_before):
-            raise ValueError(f'The {label} file changed while reading. Choose it again.')
-        # Windows timestamps (including native change time) may not distinguish
-        # a rapid same-size rewrite. Compare a second bounded observation on the
-        # same descriptor, bypassing the first read's buffered data. No reopen.
-        os.lseek(source.fileno(), 0, os.SEEK_SET)
-        expected = memoryview(data)
-        offset = 0
-        while offset < len(expected):
-            chunk = os.read(source.fileno(), min(65536, len(expected) - offset))
-            if not chunk or chunk != expected[offset:offset + len(chunk)]:
+    # Keep descriptor ownership explicit even if the buffered wrapper fails.
+    try:
+        with os.fdopen(descriptor, 'rb', closefd=False) as source:
+            info = os.fstat(source.fileno())
+            if _linked(info) or _state(info) != _state(before):
+                raise ValueError(f'The {label} file changed before reading. Choose it again.')
+            native_before = stream_change_time(source)
+            data = source.read(before.st_size + 1)
+            if len(data) > max_bytes:
+                raise ValueError(size_message)
+            if (len(data) != before.st_size or _state(os.fstat(source.fileno())) != _state(before)
+                    or stream_change_time(source) != native_before):
                 raise ValueError(f'The {label} file changed while reading. Choose it again.')
-            offset += len(chunk)
-        if (os.read(source.fileno(), 1)
-                or _state(os.fstat(source.fileno())) != _state(before)
-                or stream_change_time(source) != native_before):
-            raise ValueError(f'The {label} file changed while reading. Choose it again.')
-        after = requested.lstat()
-        if _linked(after) or _state(after) != _state(before):
-            raise ValueError(f'The {label} file changed while reading. Choose it again.')
+            # Windows timestamps (including native change time) may not distinguish
+            # a rapid same-size rewrite. Compare a second bounded observation on the
+            # same descriptor, bypassing the first read's buffered data. No reopen.
+            os.lseek(source.fileno(), 0, os.SEEK_SET)
+            expected = memoryview(data)
+            offset = 0
+            while offset < len(expected):
+                chunk = os.read(source.fileno(), min(65536, len(expected) - offset))
+                if not chunk or chunk != expected[offset:offset + len(chunk)]:
+                    raise ValueError(f'The {label} file changed while reading. Choose it again.')
+                offset += len(chunk)
+            if (os.read(source.fileno(), 1)
+                    or _state(os.fstat(source.fileno())) != _state(before)
+                    or stream_change_time(source) != native_before):
+                raise ValueError(f'The {label} file changed while reading. Choose it again.')
+            after = requested.lstat()
+            if _linked(after) or _state(after) != _state(before):
+                raise ValueError(f'The {label} file changed while reading. Choose it again.')
+    finally:
+        os.close(descriptor)
     return data
 
 
