@@ -14,7 +14,7 @@ import time
 from ..backup_files import local_path, regular
 from .capture_process import run_process, wait_for_cleanup
 from .capture_types import AudioBudget, AudioCleanupPending, AudioError
-from .ffmpeg import wav_info
+from .ffmpeg import exact_resample_filters, short_voice_resample_frames, wav_info
 from .jobs import file_identity, verified_reader
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
                           MAX_SNAPSHOT_BYTES, output_name)
@@ -466,6 +466,33 @@ def check_mp3_extent(stream, *, cancelled):
         stream.seek(position)
 
 
+def lossless_pcm_recipe(source, row, preset, *, cancelled):
+    """Return exact expected frames and a fixed internal filter, when qualified.
+
+    Reuse the studio's short-interval resampling contract. For a strict PCM16
+    WAV/RF64 source and a lossless target, an unchanged rate preserves frames;
+    very short rate-changing inputs need a bounded zero-tail flush. Longer
+    resampling, other encodings and lossy targets retain existing validation.
+    """
+    if (row['container'] != 'wav' or row['stream_index'] != 0
+            or preset.format not in ('wav', 'aiff', 'flac')):
+        return None, ()
+    check(cancelled)
+    try:
+        info = wav_info(source)
+    except ValueError:
+        check(cancelled)
+        return None, ()
+    check(cancelled)
+    if info.rate == preset.sample_rate:
+        return info.frames, ()
+    frames = short_voice_resample_frames(info.rate, info.frames, preset.sample_rate)
+    if frames is None:
+        return None, ()
+    graph = exact_resample_filters(info.rate, info.frames, preset.sample_rate, frames)
+    return frames, ('-af', ','.join(graph))
+
+
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
     started = time.perf_counter_ns()
     duration_ns = int(budget.timeout * 1_000_000_000)
@@ -495,6 +522,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 check_ogg_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'mp3':
                 check_mp3_extent(incoming, cancelled=cancelled)
+            expected_frames, resample_options = lossless_pcm_recipe(source, row, preset, cancelled=cancelled)
             # FFmpeg can otherwise return success after reporting corrupt packets,
             # publishing a shortened output as a verified complete conversion.
             # Apply fail-fast decoding to both the source and the verification PCM.
@@ -506,7 +534,7 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
                 '-map_metadata', '-1', '-map_chapters', '-1', '-threads', str(budget.threads),
-                *encoding_options(preset), '-progress', 'pipe:1', '-nostats', target]
+                *resample_options, *encoding_options(preset), '-progress', 'pipe:1', '-nostats', target]
             _run(command, cancelled=cancelled, budget=budget, watch=(stage,), progress=progress)
             # The result is closed and the complete owned family is gone before
             # another reader or validation process can inspect it.
@@ -531,6 +559,8 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 pcm = wav_info(verified)
                 if pcm.rate != preset.sample_rate or pcm.channels != preset.channels:
                     raise ValueError('Decoded audio does not match the selected sample format.')
+                if expected_frames is not None and pcm.frames != expected_frames:
+                    raise ValueError('Decoded lossless audio differs from the expected PCM frame count.')
                 if output_extent is not None and (pcm.rate, pcm.frames) != output_extent:
                     raise AudioError('Local audio worker failed: decoded FLAC differs from its declared frame count.')
                 result = {'path': target.name, 'bytes': os.fstat(output.fileno()).st_size,
