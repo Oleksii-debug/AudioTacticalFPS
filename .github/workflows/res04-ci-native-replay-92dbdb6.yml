@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 22df5ecc80f43c5cc58a3aa3e1145bb4ea1cc10f
+          ref: 89d142cf8310088ec013b4be852f9c3fcb7ad1c4
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -34,7 +34,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
-          if ($head -ne '22df5ecc80f43c5cc58a3aa3e1145bb4ea1cc10f') { throw 'Wrong source SHA' }
+          if ($head -ne '89d142cf8310088ec013b4be852f9c3fcb7ad1c4') { throw 'Wrong source SHA' }
           $head | Out-File res04-ci-results/source.txt
           git rev-parse 'HEAD^{tree}' | Out-File res04-ci-results/source.txt -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 22df5ecc80f43c5cc58a3aa3e1145bb4ea1cc10f
+          ref: 89d142cf8310088ec013b4be852f9c3fcb7ad1c4
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res04-ci-results
-          test "$(git rev-parse HEAD)" = "22df5ecc80f43c5cc58a3aa3e1145bb4ea1cc10f"
+          test "$(git rev-parse HEAD)" = "89d142cf8310088ec013b4be852f9c3fcb7ad1c4"
           git rev-parse HEAD HEAD^{tree} | tee res04-ci-results/source.txt
           python -c "import tomllib, subprocess, sys; d=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*d['project']['dependencies'],'pytest==9.0.2'])"
           sudo apt-get update -q
