@@ -1,0 +1,3064 @@
+{
+  "schema": "res02-a4c-current-source-workflows-review/1",
+  "status": "PASS_SCOPED_ACTUAL_SOURCE_AND_NATIVE_EVIDENCE",
+  "tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+  "tree": "c4c7e2565982c6510bf1deb1b9a06a67b92de01a",
+  "product_tree": "e5cbede2a9638358328db1e2dc920e5332cfdf26",
+  "src_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+  "input_index": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/root-a4c-artifacts.json",
+    "sha256": "ca8c29ee6cbd4f6b9f6fe987cbbbbc45979e426a0317b674e30125945d57bde5"
+  },
+  "verification_script": {
+    "path": "/workspace/scratch/cf45c4b417be/review-inputs/verify_a4c_current_source_workflows.py",
+    "sha256": "8fb91fac38dfd0a9835f535c8c73112fa81242630921fbfc525a45653afdb3a8"
+  },
+  "exact_workflows": {
+    "reader": {
+      "path": ".github/workflows/res02-source-reading.yml",
+      "git_blob_sha1": "4a5f1e29b87832000351d0f0d0834ec7c4be7aac",
+      "sha256": "ef4aef3efe4c98863311bdd26f37faff216f79775bbfba34fa8f039e0ddc74dd",
+      "bytes": 16949,
+      "job": "windows-source-reading",
+      "selected_source_steps": [
+        {
+          "name": "Require reader transactions, exact navigation and cursor authority without skips",
+          "run_sha256": "23b350e4b1e8b8f72b5bf8331a00b044b5aec4285b2e81d583d3f22a9bc94376",
+          "run": "$suites = @(\n  'tests/reader/test_res02_speech_commit_guard.py',\n  'tests/reader/test_res02_checkpoint_source_commit.py',\n  'tests/reader/test_res02_publication_commit_guard.py',\n  'tests/reader/test_res02_live_transport.py',\n  'tests/reader/test_res02_navigation_admission.py',\n  'tests/reader/test_res02_unicode_units.py',\n  'tests/reader/test_res02_live_source_boundaries.py',\n  'tests/reader/test_res02_native_newlines.py',\n  'tests/reader/test_live_speech.py',\n  'tests/ui/test_live_reading.py',\n  'tests/ui/test_reader_command_dispatch.py',\n  'tests/ui/test_res02_discovery_handoff.py',\n  'tests/ui/test_res02_completion_worker.py',\n  'tests/ui/test_res02_voice_status.py',\n  'tests/reader/test_res02_reader_lifecycle.py',\n  'tests/reader/test_res02_dictionary_admission.py',\n  'tests/audio/test_res02_voice_inventory.py',\n  'tests/audio/test_engines.py',\n  'tests/audio/test_pcm_windows_source.py',\n  'tests/audio/test_pcm_read_cancellation.py',\n  'tests/storage/test_live_reading_backup.py',\n  'tests/e2e/test_epub_reading_desk.py',\n  'tests/reader/test_historical_reader_integration.py',\n  'tests/audio/test_res12_chunk_admission.py',\n  'tests/audio/test_chunk_cache_budget.py',\n  'tests/audio/test_res12_publication_json.py',\n  'tests/audio/test_res12_uncertain_receipt.py'\n)\npython -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/reader-contracts.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        },
+        {
+          "name": "Require paced reading and speech preparation without skips",
+          "run_sha256": "9f124f411b4effec8ee53f42d589a0571480659c14a16cbc80548742b5c792d6",
+          "run": "$suites = @(\n  'tests/reader/test_res02_pacing_matrix.py',\n  'tests/ui/test_res02_paced_authority.py',\n  'tests/reader/test_pacing.py',\n  'tests/ui/test_paced_reading.py',\n  'tests/ui/test_paced_reader_hooks.py',\n  'tests/reader/test_appearance.py',\n  'tests/ui/test_reader_appearance.py',\n  'tests/reader/test_speech_normalization.py',\n  'tests/ui/test_speech_preparation.py',\n  'tests/ui/test_speech_preparation_hooks.py'\n)\npython -B scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object res02-source-results/paced-contracts.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        },
+        {
+          "name": "Require actual pinned playback processing without skips",
+          "run_sha256": "e8972b329c15cd5da7c617086bc9bbf294a4175b3af1b9d86e136e632d0a6b3a",
+          "run": "python -B scripts/ci_check.py --jobs 2 tests/reader/test_live_playback_controls.py tests/ui/test_reader_playback_controls.py 2>&1 | Tee-Object res02-source-results/playback-contracts.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        },
+        {
+          "name": "Require source import and real Flite speech resume when the pinned filter exists",
+          "run_sha256": "a7d5350d67bb695c79bf9980ff2470fe7f70b7e67e95e57edcc95907bd10ab2e",
+          "run": "python -B scripts/ci_check.py --jobs 1 tests/e2e/test_reader_local_speech_resume.py 2>&1 | Tee-Object res02-source-results/flite-e2e.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        }
+      ]
+    },
+    "studio": {
+      "path": ".github/workflows/res04-studio-source.yml",
+      "git_blob_sha1": "6df0673ac5a8d4a1df3a70e1c20fe29aba0930d9",
+      "sha256": "67e1ed2f2818c4bbc590a7d467674f4f9fe73c7cdd41550b1d304f5b2a4e484d",
+      "bytes": 8052,
+      "job": "windows-source",
+      "selected_source_steps": [
+        {
+          "name": "Require actual clip settings, deferred controls and recording contracts",
+          "run_sha256": "7fb718c5bbc0824e584d155d0bef9283444465dd1ae528bacf401c9dcecbbeb8",
+          "run": "python -c \"from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); observed=file_sha256(p); assert observed==FFMPEG_WINDOWS_SHA256; print(p,observed)\" 2>&1 | Tee-Object studio-source-results/selected-ffmpeg.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\npython scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        },
+        {
+          "name": "Require native DSP and selective cache invalidation",
+          "run_sha256": "afd3c5b9b59036e248d780be64cd2450eddd9b83586beb78c731d031d1f448d2",
+          "run": "python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        },
+        {
+          "name": "Require exact-frame lossless conversion and actual processor ownership",
+          "run_sha256": "401e6385501d28c899eb60d81b84b19a5bb6bfcc536417063042b7afb4fc37fa",
+          "run": "python scripts/ci_check.py --jobs 2 tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py 2>&1 | Tee-Object studio-source-results/strict-converter.txt\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        }
+      ]
+    },
+    "source-runtime": {
+      "path": ".github/workflows/resonance-source-runtime.yml",
+      "git_blob_sha1": "2cbdae5b0a887519428616b4a655a6340904d9a6",
+      "sha256": "566bcf6cd0d5547e49a86885c3aa444b6e4af12af36072e7e05b90645c9fd123",
+      "bytes": 11776,
+      "job": "source-runtime",
+      "selected_source_steps": [
+        {
+          "name": "Require actual module contracts in isolated offline processes",
+          "run_sha256": "21274833ca533f86cb83ed59e01b469ba6a4987b677a1e3e0cc19bf6a0134403",
+          "run": "set -euo pipefail\npython - <<'PY'\nimport os\nfrom pathlib import Path\nimport subprocess\nimport sys\ngroups = {\n    'acquisition-sync': [\n        'tests/acquisition/test_acquisition_cli.py',\n        'tests/acquisition/test_acquisition_security.py',\n        'tests/acquisition/test_acquisition_workflow.py',\n        'tests/acquisition/test_providers.py',\n        'tests/sync/test_res12_portable_restore_copy.py',\n        'tests/sync/test_res12_portable_pending_binding.py',\n        'tests/sync/test_service_commit_boundaries.py',\n        'tests/sync/test_archive.py',\n        'tests/sync/test_res12_portable_tree_admission.py',\n        'tests/sync/test_res12_portable_zip_boundary.py',\n        'tests/sync/test_service.py',\n        'tests/sync/test_complete_state.py',\n        'tests/sync/test_crypto.py',\n        'tests/sync/test_cli.py',\n    ],\n    'translation': [\n        'tests/assistant/test_res09_capture_cancellation.py',\n        'tests/assistant/test_res09_capture_deadline.py',\n        'tests/assistant/test_res09_structured_export_cancellation.py',\n        'tests/assistant/test_res09_inline_literals.py',\n        'tests/assistant/test_res09_resume_admission.py',\n        'tests/assistant/test_res09_export_folder_binding.py',\n        'tests/assistant/test_res09_snapshot_cancel.py',\n        'tests/assistant/test_translation_markdown_boundaries.py',\n        'tests/assistant/test_translation_retained_page_fences.py',\n        'tests/assistant/test_translation.py',\n        'tests/assistant/test_translation_advanced.py',\n        'tests/assistant/test_translation_structure.py',\n        'tests/assistant/test_translation_local_wire.py',\n        'tests/assistant/test_res12_translation_preflight.py',\n        'tests/ui/test_translation_dialog.py',\n        'tests/ui/test_translation_advanced.py',\n        'tests/ui/test_translation_structure.py',\n        'tests/storage/test_translation_structure_backup.py',\n        'tests/e2e/test_google_translation_gateway.py',\n        'tests/e2e/test_google_translation_v3.py',\n        'tests/assistant/test_res09_structure_job_compatibility.py',\n        'tests/assistant/test_res09_structure_admission.py',\n        'tests/assistant/test_res09_section_receipts.py',\n        'tests/assistant/test_res09_fence_boundaries.py',\n    ],\n}\nsuites = groups[os.environ['RUNTIME_SCOPE']]\nPath('source-runtime-results/required-suites.txt').write_text('\\n'.join(suites) + '\\n', encoding='utf-8')\nwith open('source-runtime-results/strict-source.txt', 'w', encoding='utf-8') as log:\n    result = subprocess.run([sys.executable, '-B', 'scripts/ci_check.py', '--jobs', '2', *suites],\n                            stdout=log, stderr=subprocess.STDOUT)\nprint(Path('source-runtime-results/strict-source.txt').read_text(encoding='utf-8'))\nraise SystemExit(result.returncode)\nPY\n"
+        }
+      ]
+    }
+  },
+  "strict_runner": {
+    "path": "carr-library/scripts/ci_check.py",
+    "git_blob_sha1": "e06f016b4cf92eeedb8d236c6e8f81e52ca48138",
+    "sha256": "1ffee1887d703a74814378aafeaba1d62968f066aaa5f779cd476c751ff99a59",
+    "bytes": 17649,
+    "runtime_and_collection_skips_fatal": true,
+    "xfail_xpass_fatal": true,
+    "nonzero_exit_fatal": true,
+    "all_child_results_required": true,
+    "evidence_review_reruns_tests": false
+  },
+  "artifacts": [
+    {
+      "id": 15574036412,
+      "name": "res02-source-reading-a4c26768438776d0bd01ed75efa249454dece504-1",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-a4c-15574036412.zip",
+      "bytes": 53966,
+      "sha256": "764ad0861e0280a36d98550783ef78374769d74cd8bf0f867bced4bc6d8ffc90",
+      "api_digest": "sha256:764ad0861e0280a36d98550783ef78374769d74cd8bf0f867bced4bc6d8ffc90",
+      "run_id": 46816633785,
+      "job_id": 143239776642,
+      "job_mapping_provenance": "Exact parent GitHub job readback; artifact API metadata directly binds run/head, not job id",
+      "head_sha": "a4c26768438776d0bd01ed75efa249454dece504",
+      "scope": "reader",
+      "workflow": ".github/workflows/res02-source-reading.yml",
+      "members": [
+        {
+          "path": "artifact-hashes.json",
+          "bytes": 2613,
+          "sha256": "73c7adeea8dae1c9c6a67bbcd8dc64ec1a924f05a92aa629e011554e85005b78"
+        },
+        {
+          "path": "dependency-check.txt",
+          "bytes": 31,
+          "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 1112,
+          "sha256": "9469554a5d237d8c95113fee3d21b80e67a29c67428d220b2c14f5ad0acaae55"
+        },
+        {
+          "path": "dependency-install.txt",
+          "bytes": 3534,
+          "sha256": "d291fb5f5cfda5748c07225a5031030dfb0407f9015284aa712a56f620f23ee4"
+        },
+        {
+          "path": "ffmpeg-filters.txt",
+          "bytes": 42425,
+          "sha256": "fe24bacb3c8b6b91289391a401b62755aef7e946ecfce33f5a8fb338a5cccdc0"
+        },
+        {
+          "path": "ffmpeg-preparation.txt",
+          "bytes": 7477,
+          "sha256": "f76d2fb77e1d341b254c32615e4c669c8b077534a135f694d74fca3160078870"
+        },
+        {
+          "path": "ffmpeg-pin.json",
+          "bytes": 194,
+          "sha256": "ae6f634678379947fd295fb6ec35ef991dcd72f8c173724ddcb6595cead91c79"
+        },
+        {
+          "path": "ffmpeg-version.txt",
+          "bytes": 2400,
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+        },
+        {
+          "path": "flite-e2e.txt",
+          "bytes": 1371,
+          "sha256": "4b907b080d1fb1563343080deb019da62a9c05fc5de70938c0600d2da52225db"
+        },
+        {
+          "path": "native-live-reading.txt",
+          "bytes": 3768,
+          "sha256": "40a7641c1e19fa9c84376ccdbbd28d8a61daa8257cdb0c4d86a289a37dc67746"
+        },
+        {
+          "path": "native-speech-preparation.json",
+          "bytes": 524,
+          "sha256": "0a2cdbb5ba79bfed2b0ea19e33b546ff9a5e40c702f37f59df096509f5f9e84d"
+        },
+        {
+          "path": "native-reader-appearance.txt",
+          "bytes": 3289,
+          "sha256": "383675d886e9289e66790ca775314ffc4660d2e3141f9dd78e9c7d4eda3c5b21"
+        },
+        {
+          "path": "outcomes.json",
+          "bytes": 598,
+          "sha256": "8f0aac7cc8cfcaf8547010b7107c1426c06a445457729b303c3eb528e4161af5"
+        },
+        {
+          "path": "playback-contracts.txt",
+          "bytes": 4633,
+          "sha256": "3a77964c089b8121439d3c0abf7bf7d22d616d7dcb7bce74f9aee49c51963294"
+        },
+        {
+          "path": "paced-contracts.txt",
+          "bytes": 125953,
+          "sha256": "c9a1f66f5b8f9395762f5962b3adfec9a1f66c1b1f6df6a168d8625d6ead34aa"
+        },
+        {
+          "path": "native-speech-preparation.txt",
+          "bytes": 2604,
+          "sha256": "6ddb0db1dcfa9ec44aa6a6da04f5a6bbf209b0a59b2367c6f9200780ef5c5c48"
+        },
+        {
+          "path": "source-identity.txt",
+          "bytes": 3404,
+          "sha256": "7f2a19a8fae7b82655ec06fe5d69794232a160f6ab930c8f93982b705b29a08f"
+        },
+        {
+          "path": "reader-contracts.txt",
+          "bytes": 176774,
+          "sha256": "70f8fa863bdb4e1af8287ea4c9cf09215187a71d1f5d788477df20f5c003b8f4"
+        },
+        {
+          "path": "test-runner-install.txt",
+          "bytes": 1260,
+          "sha256": "a84952a9e6700e6d77882c3aaa4d4145d62a970e13159fad6b9c1a60f453b1c7"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 3404,
+          "sha256": "7f2a19a8fae7b82655ec06fe5d69794232a160f6ab930c8f93982b705b29a08f"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "b3224fedcbfb846f55d743a37826bbebd7f440d3faa036a43d7837709f6e0329"
+        }
+      ],
+      "strict_groups": [
+        {
+          "member": "reader-contracts.txt",
+          "member_sha256": "70f8fa863bdb4e1af8287ea4c9cf09215187a71d1f5d788477df20f5c003b8f4",
+          "execution_mode": "source",
+          "modules": 27,
+          "junit_passed": 736,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/reader/test_res02_speech_commit_guard.py",
+            "tests/reader/test_res02_checkpoint_source_commit.py",
+            "tests/reader/test_res02_publication_commit_guard.py",
+            "tests/reader/test_res02_live_transport.py",
+            "tests/reader/test_res02_navigation_admission.py",
+            "tests/reader/test_res02_unicode_units.py",
+            "tests/reader/test_res02_live_source_boundaries.py",
+            "tests/reader/test_res02_native_newlines.py",
+            "tests/reader/test_live_speech.py",
+            "tests/ui/test_live_reading.py",
+            "tests/ui/test_reader_command_dispatch.py",
+            "tests/ui/test_res02_discovery_handoff.py",
+            "tests/ui/test_res02_completion_worker.py",
+            "tests/ui/test_res02_voice_status.py",
+            "tests/reader/test_res02_reader_lifecycle.py",
+            "tests/reader/test_res02_dictionary_admission.py",
+            "tests/audio/test_res02_voice_inventory.py",
+            "tests/audio/test_engines.py",
+            "tests/audio/test_pcm_windows_source.py",
+            "tests/audio/test_pcm_read_cancellation.py",
+            "tests/storage/test_live_reading_backup.py",
+            "tests/e2e/test_epub_reading_desk.py",
+            "tests/reader/test_historical_reader_integration.py",
+            "tests/audio/test_res12_chunk_admission.py",
+            "tests/audio/test_chunk_cache_budget.py",
+            "tests/audio/test_res12_publication_json.py",
+            "tests/audio/test_res12_uncertain_receipt.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/reader/test_res02_publication_commit_guard.py",
+              "junit_passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.14
+            },
+            {
+              "module": "tests/reader/test_res02_speech_commit_guard.py",
+              "junit_passed": 24,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.3
+            },
+            {
+              "module": "tests/reader/test_res02_navigation_admission.py",
+              "junit_passed": 75,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.16
+            },
+            {
+              "module": "tests/reader/test_res02_checkpoint_source_commit.py",
+              "junit_passed": 7,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.56
+            },
+            {
+              "module": "tests/reader/test_res02_unicode_units.py",
+              "junit_passed": 31,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.74
+            },
+            {
+              "module": "tests/reader/test_res02_live_source_boundaries.py",
+              "junit_passed": 20,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.7
+            },
+            {
+              "module": "tests/reader/test_res02_native_newlines.py",
+              "junit_passed": 16,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.7
+            },
+            {
+              "module": "tests/ui/test_live_reading.py",
+              "junit_passed": 38,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 10.38
+            },
+            {
+              "module": "tests/reader/test_res02_live_transport.py",
+              "junit_passed": 216,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 15.52
+            },
+            {
+              "module": "tests/ui/test_res02_discovery_handoff.py",
+              "junit_passed": 3,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.81
+            },
+            {
+              "module": "tests/reader/test_live_speech.py",
+              "junit_passed": 50,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 12.36
+            },
+            {
+              "module": "tests/ui/test_res02_voice_status.py",
+              "junit_passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.75
+            },
+            {
+              "module": "tests/reader/test_res02_reader_lifecycle.py",
+              "junit_passed": 34,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.64
+            },
+            {
+              "module": "tests/reader/test_res02_dictionary_admission.py",
+              "junit_passed": 26,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.5
+            },
+            {
+              "module": "tests/audio/test_res02_voice_inventory.py",
+              "junit_passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.48
+            },
+            {
+              "module": "tests/ui/test_res02_completion_worker.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 18.09
+            },
+            {
+              "module": "tests/audio/test_pcm_windows_source.py",
+              "junit_passed": 18,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.44
+            },
+            {
+              "module": "tests/audio/test_pcm_read_cancellation.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.8
+            },
+            {
+              "module": "tests/ui/test_reader_command_dispatch.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 30.38
+            },
+            {
+              "module": "tests/e2e/test_epub_reading_desk.py",
+              "junit_passed": 1,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.53
+            },
+            {
+              "module": "tests/storage/test_live_reading_backup.py",
+              "junit_passed": 7,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 19.72
+            },
+            {
+              "module": "tests/reader/test_historical_reader_integration.py",
+              "junit_passed": 9,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 6.44
+            },
+            {
+              "module": "tests/audio/test_res12_chunk_admission.py",
+              "junit_passed": 18,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.84
+            },
+            {
+              "module": "tests/audio/test_res12_publication_json.py",
+              "junit_passed": 16,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.31
+            },
+            {
+              "module": "tests/audio/test_res12_uncertain_receipt.py",
+              "junit_passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.53
+            },
+            {
+              "module": "tests/audio/test_chunk_cache_budget.py",
+              "junit_passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.67
+            },
+            {
+              "module": "tests/audio/test_engines.py",
+              "junit_passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 43.8
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        },
+        {
+          "member": "paced-contracts.txt",
+          "member_sha256": "c9a1f66f5b8f9395762f5962b3adfec9a1f66c1b1f6df6a168d8625d6ead34aa",
+          "execution_mode": "source",
+          "modules": 10,
+          "junit_passed": 748,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/reader/test_res02_pacing_matrix.py",
+            "tests/ui/test_res02_paced_authority.py",
+            "tests/reader/test_pacing.py",
+            "tests/ui/test_paced_reading.py",
+            "tests/ui/test_paced_reader_hooks.py",
+            "tests/reader/test_appearance.py",
+            "tests/ui/test_reader_appearance.py",
+            "tests/reader/test_speech_normalization.py",
+            "tests/ui/test_speech_preparation.py",
+            "tests/ui/test_speech_preparation_hooks.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/reader/test_pacing.py",
+              "junit_passed": 31,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.66
+            },
+            {
+              "module": "tests/reader/test_res02_pacing_matrix.py",
+              "junit_passed": 204,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.83
+            },
+            {
+              "module": "tests/ui/test_paced_reading.py",
+              "junit_passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.41
+            },
+            {
+              "module": "tests/ui/test_paced_reader_hooks.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.81
+            },
+            {
+              "module": "tests/ui/test_res02_paced_authority.py",
+              "junit_passed": 295,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.14
+            },
+            {
+              "module": "tests/reader/test_speech_normalization.py",
+              "junit_passed": 85,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.91
+            },
+            {
+              "module": "tests/ui/test_reader_appearance.py",
+              "junit_passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.8
+            },
+            {
+              "module": "tests/ui/test_speech_preparation_hooks.py",
+              "junit_passed": 13,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.05
+            },
+            {
+              "module": "tests/ui/test_speech_preparation.py",
+              "junit_passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.41
+            },
+            {
+              "module": "tests/reader/test_appearance.py",
+              "junit_passed": 50,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.47
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        },
+        {
+          "member": "playback-contracts.txt",
+          "member_sha256": "3a77964c089b8121439d3c0abf7bf7d22d616d7dcb7bce74f9aee49c51963294",
+          "execution_mode": "source",
+          "modules": 2,
+          "junit_passed": 11,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/reader/test_live_playback_controls.py",
+            "tests/ui/test_reader_playback_controls.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/ui/test_reader_playback_controls.py",
+              "junit_passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.17
+            },
+            {
+              "module": "tests/reader/test_live_playback_controls.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 6.42
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        },
+        {
+          "member": "flite-e2e.txt",
+          "member_sha256": "4b907b080d1fb1563343080deb019da62a9c05fc5de70938c0600d2da52225db",
+          "execution_mode": "source",
+          "modules": 1,
+          "junit_passed": 1,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/e2e/test_reader_local_speech_resume.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/e2e/test_reader_local_speech_resume.py",
+              "junit_passed": 1,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 21.47
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        }
+      ],
+      "module_identity_checks": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "git_blob_sha1": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "bytes": 181,
+          "observed_import_sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "match": true
+        },
+        {
+          "module": "carr_library.audio.jobs",
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "git_blob_sha1": "8e8f4b6e00b8367693733bf6d131ec74b9c0b08d",
+          "sha256": "2e70f0dbbfcbf43eaa55fc83d191900476d91218c13c219bfb9c68809a2b4254",
+          "bytes": 42220,
+          "observed_import_sha256": "2e70f0dbbfcbf43eaa55fc83d191900476d91218c13c219bfb9c68809a2b4254",
+          "match": true
+        },
+        {
+          "module": "carr_library.audio.engines",
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "git_blob_sha1": "081e807cbef3da00ad9bc309570fd9c5bfb266ce",
+          "sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd",
+          "bytes": 57357,
+          "observed_import_sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd",
+          "match": true
+        },
+        {
+          "module": "carr_library.audio.playback",
+          "path": "carr-library/src/carr_library/audio/playback.py",
+          "git_blob_sha1": "d471fd69ccaf2b016cc42270c35f13751830e608",
+          "sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59",
+          "bytes": 26209,
+          "observed_import_sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59",
+          "match": true
+        },
+        {
+          "module": "carr_library.reader.live_speech",
+          "path": "carr-library/src/carr_library/reader/live_speech.py",
+          "git_blob_sha1": "46fcb034b08d6fe2a478645eb85513b8a7a370bf",
+          "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8",
+          "bytes": 32492,
+          "observed_import_sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8",
+          "match": true
+        },
+        {
+          "module": "carr_library.reader.publication_state",
+          "path": "carr-library/src/carr_library/reader/publication_state.py",
+          "git_blob_sha1": "f3c3c12cc0434a2fc7071557311839c211d79e09",
+          "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815",
+          "bytes": 4276,
+          "observed_import_sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815",
+          "match": true
+        },
+        {
+          "module": "carr_library.reader.pacing",
+          "path": "carr-library/src/carr_library/reader/pacing.py",
+          "git_blob_sha1": "ab4b8be8420c45890b4ca966bbfe5306b7f832b0",
+          "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557",
+          "bytes": 4641,
+          "observed_import_sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557",
+          "match": true
+        },
+        {
+          "module": "carr_library.reader.speech_normalization",
+          "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+          "git_blob_sha1": "b20089694c61d64ba990d0cdfd42dead12c7f712",
+          "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1",
+          "bytes": 36254,
+          "observed_import_sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1",
+          "match": true
+        },
+        {
+          "module": "carr_library.ui.live_reading",
+          "path": "carr-library/src/carr_library/ui/live_reading.py",
+          "git_blob_sha1": "a3dad9443a6bd2a182f80ab198b6e4ce75301bff",
+          "sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d",
+          "bytes": 42775,
+          "observed_import_sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d",
+          "match": true
+        },
+        {
+          "module": "carr_library.ui.reading_desk",
+          "path": "carr-library/src/carr_library/ui/reading_desk.py",
+          "git_blob_sha1": "113a28ee550840a5b42bea223ea48488ace8b709",
+          "sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d",
+          "bytes": 32388,
+          "observed_import_sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d",
+          "match": true
+        },
+        {
+          "module": "carr_library.ui.paced_reading",
+          "path": "carr-library/src/carr_library/ui/paced_reading.py",
+          "git_blob_sha1": "88e711c00fc75a8703c9b59d9569ad5b17e5771c",
+          "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec",
+          "bytes": 13988,
+          "observed_import_sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec",
+          "match": true
+        },
+        {
+          "module": "carr_library.ui.speech_preparation",
+          "path": "carr-library/src/carr_library/ui/speech_preparation.py",
+          "git_blob_sha1": "bdad194ac55cf9b59f47e8356bbabbddde8dd47b",
+          "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133",
+          "bytes": 22044,
+          "observed_import_sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133",
+          "match": true
+        }
+      ],
+      "native_reports": [
+        {
+          "member": "native-live-reading.txt",
+          "execution_mode": "source",
+          "check_count": 31,
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "named read-only native source control",
+              "required live reading actions are present and all buttons have native names",
+              "native emoji and newline selection identifies exact source",
+              "native Unicode cursor roundtrip 0",
+              "native Unicode cursor roundtrip 7",
+              "native Unicode cursor roundtrip 8",
+              "native Unicode cursor roundtrip 11",
+              "native Unicode cursor roundtrip 38",
+              "native Unicode cursor roundtrip 78",
+              "native reading range includes whole book",
+              "actual installed English SAPI voice enumerated",
+              "voice enumeration requires explicit selection",
+              "unsupported SAPI pitch control stays disabled",
+              "independent playback pitch remains available for SAPI",
+              "actual native keyboard focus reaches selected voice",
+              "actual SAPI utterance became prepared PCM",
+              "measured PCM and exact spoken source digest",
+              "prepared excerpt highlights exact native source range",
+              "preparing does not start a device or advance cursor",
+              "actual SAPI PCM receives independent FFmpeg playback controls",
+              "stretched reader labels original-time mapping as estimated",
+              "preparation retains controlled PCM and keeps exact original source",
+              "stop retains only the last completed text cursor",
+              "stop releases private utterance PCM",
+              "stop releases independent playback PCM",
+              "book resume is exact source-bound",
+              "speech resource reservation is released",
+              "restored cursor uses exact native character position",
+              "where-am-I is exposed through named native status",
+              "native modal exits only after reader owners settle",
+              "immutable source remains byte-identical after the native workflow"
+            ],
+            "actual_sapi_pcm": {
+              "frames": 59988,
+              "sample_rate": 24000,
+              "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+              "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+              "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+              "controlled_frames": 39992
+            },
+            "native_controls": "EXECUTED",
+            "physical_playback": "NOT_RUN",
+            "nvda": "NOT_RUN",
+            "word_alignment": "NOT_CLAIMED",
+            "language_quality": "NOT_CLAIMED"
+          }
+        },
+        {
+          "member": "native-reader-appearance.txt",
+          "execution_mode": "source",
+          "check_count": 64,
+          "report": {
+            "checks": 64,
+            "high_contrast": false,
+            "module_origins": {
+              "carr_library.reader.appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\appearance.py",
+              "carr_library.ui.paced_reading": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\paced_reading.py",
+              "carr_library.ui.reader_appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\reader_appearance.py"
+            },
+            "nvda": "NOT_RUN",
+            "os_picker_interaction": "NOT_RUN",
+            "package_mode": "source",
+            "speech_or_audio": "NOT_RUN",
+            "status": "PASS"
+          }
+        },
+        {
+          "member": "native-speech-preparation.txt",
+          "execution_mode": "source",
+          "check_count": 48,
+          "report": {
+            "status": "PASS",
+            "checks": 48,
+            "native_profile": "uk-UA",
+            "package_mode": "source",
+            "module_origins": {
+              "carr_library.reader.speech_normalization": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\speech_normalization.py",
+              "carr_library.ui.speech_preparation": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\speech_preparation.py"
+            },
+            "speech_or_voice": "NOT_RUN",
+            "physical_keys": "NOT_RUN",
+            "nvda": "NOT_RUN"
+          }
+        }
+      ],
+      "junit": [],
+      "installed_application_acceptance": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "inner_tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "dependency_inventory_contains_application": false,
+      "dependency_inventory_sha256": "9469554a5d237d8c95113fee3d21b80e67a29c67428d220b2c14f5ad0acaae55",
+      "observed_fallback_contract_test_nodes": [
+        "tests/audio/test_engines.py::test_native_sapi_fallback_keeps_normal_token_identity_and_renders_exact_voice",
+        "tests/audio/test_res02_voice_inventory.py::test_invalid_fallback_inventory_does_not_switch_backend[None-response0]",
+        "tests/audio/test_res02_voice_inventory.py::test_invalid_fallback_inventory_does_not_switch_backend[None-response1]",
+        "tests/audio/test_res02_voice_inventory.py::test_invalid_fallback_inventory_does_not_switch_backend[invalid0-response0]",
+        "tests/audio/test_res02_voice_inventory.py::test_invalid_fallback_inventory_does_not_switch_backend[invalid0-response1]",
+        "tests/audio/test_res02_voice_inventory.py::test_invalid_fallback_inventory_does_not_switch_backend[invalid1-response0]",
+        "tests/audio/test_res02_voice_inventory.py::test_invalid_fallback_inventory_does_not_switch_backend[invalid1-response1]",
+        "tests/audio/test_res02_voice_inventory.py::test_successful_fallback_commits_voice_and_backend[response0]",
+        "tests/audio/test_res02_voice_inventory.py::test_successful_fallback_commits_voice_and_backend[response1]",
+        "tests/reader/test_live_speech.py::test_missing_voice_control_is_rejected_without_silent_fallback[pitch]",
+        "tests/reader/test_live_speech.py::test_missing_voice_control_is_rejected_without_silent_fallback[rate]",
+        "tests/reader/test_live_speech.py::test_missing_voice_control_is_rejected_without_silent_fallback[volume]"
+      ],
+      "fallback_limit": "These are source contract scenarios, not evidence of unrecorded real model/backend fallback. Explicit native evidence and NOT_RUN fields below retain their original scopes.",
+      "source_identity": {
+        "schema": "res02-source-identity/1",
+        "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+        "product_tree": "e5cbede2a9638358328db1e2dc920e5332cfdf26",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "modules": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "carr_library.audio.jobs": {
+            "path": "src/carr_library/audio/jobs.py",
+            "sha256": "2e70f0dbbfcbf43eaa55fc83d191900476d91218c13c219bfb9c68809a2b4254"
+          },
+          "carr_library.audio.engines": {
+            "path": "src/carr_library/audio/engines.py",
+            "sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd"
+          },
+          "carr_library.audio.playback": {
+            "path": "src/carr_library/audio/playback.py",
+            "sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59"
+          },
+          "carr_library.reader.live_speech": {
+            "path": "src/carr_library/reader/live_speech.py",
+            "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+          },
+          "carr_library.reader.publication_state": {
+            "path": "src/carr_library/reader/publication_state.py",
+            "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+          },
+          "carr_library.reader.pacing": {
+            "path": "src/carr_library/reader/pacing.py",
+            "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+          },
+          "carr_library.reader.speech_normalization": {
+            "path": "src/carr_library/reader/speech_normalization.py",
+            "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1"
+          },
+          "carr_library.ui.live_reading": {
+            "path": "src/carr_library/ui/live_reading.py",
+            "sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d"
+          },
+          "carr_library.ui.reading_desk": {
+            "path": "src/carr_library/ui/reading_desk.py",
+            "sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d"
+          },
+          "carr_library.ui.paced_reading": {
+            "path": "src/carr_library/ui/paced_reading.py",
+            "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec"
+          },
+          "carr_library.ui.speech_preparation": {
+            "path": "src/carr_library/ui/speech_preparation.py",
+            "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133"
+          }
+        },
+        "dependency_lock_sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+        "locked_versions": {
+          "comtypes": "1.5.0",
+          "defusedxml": "0.7.1",
+          "filelock": "3.29.0",
+          "lxml": "6.1.3",
+          "numpy": "2.4.6",
+          "pillow": "13.0.0",
+          "platformdirs": "4.10.0",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "python-docx": "1.2.0",
+          "typing-extensions": "4.16.0",
+          "wxpython": "4.2.4",
+          "bibtexparser": "2.1.0",
+          "pylatexenc": "2.11",
+          "quickjs-ng": "0.18.0.2",
+          "cryptography": "50.0.2",
+          "cffi": "2.1.1",
+          "pycparser": "3.12"
+        },
+        "pytest": "9.0.2",
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "physical_playback": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "neural_inference": "NOT_RUN"
+      },
+      "dependency_lock_verification": {
+        "path": "carr-library/packaging/windows-cp311.lock",
+        "git_blob_sha1": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+        "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+        "bytes": 34447,
+        "exact_versions_verified": 18
+      },
+      "actual_step_outcomes": {
+        "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+        "dependencies": "success",
+        "pinned_ffmpeg": "success",
+        "source_reader_contracts": "success",
+        "source_paced_contracts": "success",
+        "source_playback_contracts": "success",
+        "optional_real_flite_e2e": "success",
+        "native_reader_and_sapi": "success",
+        "native_appearance": "success",
+        "native_preparation": "success",
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "physical_playback": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "neural_inference": "NOT_RUN"
+      },
+      "internal_artifact_hash_manifest": {
+        "entries": 20,
+        "all_matched": true
+      },
+      "real_flite_e2e": "EXECUTED_AND_PASSED; optional missing-filter fallback branch was not used",
+      "ffmpeg_pin": {
+        "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+        "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "size": 264268459
+      },
+      "strict_module_count": 40,
+      "strict_junit_passed": 1496
+    },
+    {
+      "id": 15572833357,
+      "name": "res04-studio-source-a4c26768438776d0bd01ed75efa249454dece504-1",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-a4c-15572833357.zip",
+      "bytes": 24818,
+      "sha256": "53dd884301b8bea2dfb88dc75d88971694e5d564abc9f4115803eea18aec6d39",
+      "api_digest": "sha256:53dd884301b8bea2dfb88dc75d88971694e5d564abc9f4115803eea18aec6d39",
+      "run_id": 46816633801,
+      "job_id": 143239776407,
+      "job_mapping_provenance": "Exact parent GitHub job readback; artifact API metadata directly binds run/head, not job id",
+      "head_sha": "a4c26768438776d0bd01ed75efa249454dece504",
+      "scope": "studio",
+      "workflow": ".github/workflows/res04-studio-source.yml",
+      "members": [
+        {
+          "path": "dependencies.json",
+          "bytes": 1152,
+          "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b"
+        },
+        {
+          "path": "ffmpeg-runtime.json",
+          "bytes": 8718,
+          "sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661"
+        },
+        {
+          "path": "ffmpeg-version.txt",
+          "bytes": 2400,
+          "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+        },
+        {
+          "path": "native-clips.txt",
+          "bytes": 2256,
+          "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+        },
+        {
+          "path": "native-effects.txt",
+          "bytes": 7278,
+          "sha256": "cece2be8edb8f56b7e91ddf2e324c5cd2240a38e96ffc4045160f57c5106a8ae"
+        },
+        {
+          "path": "native-environment.json",
+          "bytes": 182,
+          "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3"
+        },
+        {
+          "path": "selected-ffmpeg.txt",
+          "bytes": 128,
+          "sha256": "5cbd74701a35a17841c8603e3ca6b8c6fdb97a323e4da5bb8fd35d88ab483e1c"
+        },
+        {
+          "path": "strict-converter.txt",
+          "bytes": 73296,
+          "sha256": "daf59d0933a8de9aeb71b6b2f3d0105521090003131887f3788292ef3eeb033a"
+        },
+        {
+          "path": "strict-dsp.txt",
+          "bytes": 118978,
+          "sha256": "b5ac55be820c7501980a8717aad6f865f42220a26910eb1928d176d17d950380"
+        },
+        {
+          "path": "strict-studio.txt",
+          "bytes": 47245,
+          "sha256": "4b5631e9656ac1c2a0cc6a551d7c3c038dbbfaf05663d2f7160d8343be50da28"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 42,
+          "sha256": "b3224fedcbfb846f55d743a37826bbebd7f440d3faa036a43d7837709f6e0329"
+        }
+      ],
+      "strict_groups": [
+        {
+          "member": "strict-studio.txt",
+          "member_sha256": "4b5631e9656ac1c2a0cc6a551d7c3c038dbbfaf05663d2f7160d8343be50da28",
+          "execution_mode": "source",
+          "modules": 9,
+          "junit_passed": 283,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/packaging/test_native_effects_probe_origin.py",
+            "tests/audio/test_studio_clip_output_settings.py",
+            "tests/audio/test_res03_clip_scope.py",
+            "tests/audio/test_recording_native_input.py",
+            "tests/audio/test_res04_strict_completion_stop.py",
+            "tests/audio/test_project_backup.py",
+            "tests/audio/test_clips.py",
+            "tests/ui/test_audio_clips.py",
+            "tests/ui/test_res04_managed_controller_roundtrip.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/packaging/test_native_effects_probe_origin.py",
+              "junit_passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.8
+            },
+            {
+              "module": "tests/audio/test_res03_clip_scope.py",
+              "junit_passed": 34,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.02
+            },
+            {
+              "module": "tests/audio/test_studio_clip_output_settings.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.67
+            },
+            {
+              "module": "tests/audio/test_recording_native_input.py",
+              "junit_passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.2
+            },
+            {
+              "module": "tests/audio/test_project_backup.py",
+              "junit_passed": 34,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 9.77
+            },
+            {
+              "module": "tests/audio/test_res04_strict_completion_stop.py",
+              "junit_passed": 104,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 16.0
+            },
+            {
+              "module": "tests/audio/test_clips.py",
+              "junit_passed": 43,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.7
+            },
+            {
+              "module": "tests/ui/test_res04_managed_controller_roundtrip.py",
+              "junit_passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.28
+            },
+            {
+              "module": "tests/ui/test_audio_clips.py",
+              "junit_passed": 9,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.06
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        },
+        {
+          "member": "strict-dsp.txt",
+          "member_sha256": "b5ac55be820c7501980a8717aad6f865f42220a26910eb1928d176d17d950380",
+          "execution_mode": "source",
+          "modules": 8,
+          "junit_passed": 889,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/audio/test_res04_denoise_alignment.py",
+            "tests/audio/test_res04_limiter_file_native.py",
+            "tests/audio/test_res04_master_blend.py",
+            "tests/audio/test_res04_master_delayed_blend.py",
+            "tests/audio/test_res04_short_voice_resample.py",
+            "tests/audio/test_res04_dsp_cache_convergence.py",
+            "tests/audio/test_master_cache_loudness.py",
+            "tests/audio/test_res04_scene_native.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/audio/test_res04_limiter_file_native.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.33
+            },
+            {
+              "module": "tests/audio/test_res04_master_blend.py",
+              "junit_passed": 224,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 25.86
+            },
+            {
+              "module": "tests/audio/test_res04_denoise_alignment.py",
+              "junit_passed": 219,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 57.47
+            },
+            {
+              "module": "tests/audio/test_res04_master_delayed_blend.py",
+              "junit_passed": 252,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 57.5
+            },
+            {
+              "module": "tests/audio/test_res04_short_voice_resample.py",
+              "junit_passed": 172,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 34.22
+            },
+            {
+              "module": "tests/audio/test_master_cache_loudness.py",
+              "junit_passed": 2,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.8
+            },
+            {
+              "module": "tests/audio/test_res04_dsp_cache_convergence.py",
+              "junit_passed": 3,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 13.19
+            },
+            {
+              "module": "tests/audio/test_res04_scene_native.py",
+              "junit_passed": 11,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 10.77
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        },
+        {
+          "member": "strict-converter.txt",
+          "member_sha256": "daf59d0933a8de9aeb71b6b2f3d0105521090003131887f3788292ef3eeb033a",
+          "execution_mode": "source",
+          "modules": 4,
+          "junit_passed": 553,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/audio/test_res08_lossless_source_frames.py",
+            "tests/audio/test_res08_short_lossless_resampling.py",
+            "tests/audio/test_res08_converter_owner_roundtrip.py",
+            "tests/audio/test_res08_aiff_short_extent.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/audio/test_res08_lossless_source_frames.py",
+              "junit_passed": 229,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 35.92
+            },
+            {
+              "module": "tests/audio/test_res08_short_lossless_resampling.py",
+              "junit_passed": 250,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 50.69
+            },
+            {
+              "module": "tests/audio/test_res08_aiff_short_extent.py",
+              "junit_passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 16.09
+            },
+            {
+              "module": "tests/audio/test_res08_converter_owner_roundtrip.py",
+              "junit_passed": 55,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 42.91
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        }
+      ],
+      "module_identity_checks": [],
+      "native_reports": [
+        {
+          "member": "native-clips.txt",
+          "execution_mode": "source",
+          "check_count": 29,
+          "report": {
+            "status": "PASS",
+            "checks": [
+              "edit: named controls in shown owned modal",
+              "invalid duration retains owned modal",
+              "numeric field retains native focus on the next event turn",
+              "native edit",
+              "move: named controls in shown owned modal",
+              "native move",
+              "duration: named controls in shown owned modal",
+              "native duration",
+              "remove: named controls in shown owned modal",
+              "native remove",
+              "preview: named controls in shown owned modal",
+              "native preview",
+              "copy: named controls in shown owned modal",
+              "native copy",
+              "cut: named controls in shown owned modal",
+              "native cut",
+              "paste: named controls in shown owned modal",
+              "native paste",
+              "split: named controls in shown owned modal",
+              "native split",
+              "join: named controls in shown owned modal",
+              "native join",
+              "consolidate: named controls in shown owned modal",
+              "native consolidate",
+              "crossfade: named controls in shown owned modal",
+              "invalid crossfade duration retains owned modal",
+              "native crossfade",
+              "cancel: named controls in shown owned modal",
+              "native cancel"
+            ],
+            "actual_pcm_processing": "SEPARATE_STRICT_SUITE",
+            "native_file_picker": "NOT_RUN",
+            "manual_nvda": "NOT_RUN",
+            "playback_device_acceptance": "NOT_RUN"
+          }
+        },
+        {
+          "member": "native-effects.txt",
+          "execution_mode": "source",
+          "check_count": 152,
+          "report": {
+            "cancellation": "PASS",
+            "checks": 152,
+            "implementation": "source",
+            "master_chain": "PASS",
+            "master_mix": "PASS",
+            "native_controls": "PASS",
+            "nvda": "NOT_RUN",
+            "preset_file_roundtrip": "PASS",
+            "preset_native_picker": "NOT_RUN",
+            "role_chain": "PASS",
+            "signal_rendering": "NOT_RUN",
+            "status": "PASS",
+            "typed_parameters": "PASS",
+            "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+          }
+        }
+      ],
+      "junit": [],
+      "installed_application_acceptance": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "inner_tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "dependency_inventory_contains_application": false,
+      "dependency_inventory_sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b",
+      "observed_fallback_contract_test_nodes": [],
+      "fallback_limit": "These are source contract scenarios, not evidence of unrecorded real model/backend fallback. Explicit native evidence and NOT_RUN fields below retain their original scopes.",
+      "ffmpeg_runtime": {
+        "version": "9.1",
+        "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "binary_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+        "retained_manifest_members_verified_against_exact_git_inventory": 45,
+        "native_validation": {
+          "filter_count": 586,
+          "helpers": {
+            "ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers",
+            "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+          },
+          "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n",
+          "platform": "Windows",
+          "required_filters": [
+            "aresample",
+            "atrim",
+            "asetpts",
+            "volume",
+            "highpass",
+            "lowpass",
+            "equalizer",
+            "acompressor",
+            "agate",
+            "afftdn",
+            "aecho",
+            "pan",
+            "aformat",
+            "afade",
+            "anullsrc",
+            "concat",
+            "apad",
+            "amix",
+            "asplit",
+            "anull",
+            "sidechaincompress",
+            "alimiter",
+            "sine",
+            "adelay",
+            "loudnorm",
+            "asetnsamples",
+            "flite"
+          ],
+          "status": "PASS",
+          "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+        }
+      },
+      "dependency_locks": [
+        {
+          "path": "carr-library/packaging/windows-cp311.lock",
+          "git_blob_sha1": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+          "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+          "bytes": 34447,
+          "exact_versions_verified": 18
+        },
+        {
+          "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+          "git_blob_sha1": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+          "sha256": "ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc",
+          "bytes": 961,
+          "exact_versions_verified": 8
+        }
+      ],
+      "source_identity_limit": "The retained studio ZIP binds tested-commit to a4c and reports native source-origin assertions; it does not include a per-import Python SHA manifest. No equivalent to reader's 12 observed import hashes or whole installed-package identity is claimed.",
+      "strict_module_count": 21,
+      "strict_junit_passed": 1725
+    },
+    {
+      "id": 15573936466,
+      "name": "resonance-source-runtime-ubuntu-24.04-translation-a4c26768438776d0bd01ed75efa249454dece504",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-a4c-15573936466.zip",
+      "bytes": 14844,
+      "sha256": "aeb1055c2d9813ecb91ac1326a0cb0c140a32c70892227104c1c48673e8a6946",
+      "api_digest": "sha256:aeb1055c2d9813ecb91ac1326a0cb0c140a32c70892227104c1c48673e8a6946",
+      "run_id": 46816633905,
+      "job_id": 143239777353,
+      "job_mapping_provenance": "Exact parent GitHub job readback; artifact API metadata directly binds run/head, not job id",
+      "head_sha": "a4c26768438776d0bd01ed75efa249454dece504",
+      "scope": "source-runtime",
+      "workflow": ".github/workflows/resonance-source-runtime.yml",
+      "members": [
+        {
+          "path": "dependencies.json",
+          "bytes": 2463,
+          "sha256": "78444cb5453342285db508ddd98b395ad247b97cdec46a4befea91f66e8e7432"
+        },
+        {
+          "path": "installed-identity.txt",
+          "bytes": 96,
+          "sha256": "4686751f59acec4dc2fc36f5bb6bbf0d8b40db74c2e308c23b7fe274c95b0b30"
+        },
+        {
+          "path": "required-suites.txt",
+          "bytes": 1140,
+          "sha256": "bfd49ba1f241b067448d41e87b7209460413f56b60a6ca6af7ad9658896cca8c"
+        },
+        {
+          "path": "source-cli.xml",
+          "bytes": 1723,
+          "sha256": "96bf09390af65e63d7cbc1a5a8d95abd5cab044d4695160d3cd256f829c08be0"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1756,
+          "sha256": "10f219ccd8705a1650912ff638945bf99796380c1b2b48e51ee5a6d8189d9393"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 115155,
+          "sha256": "8339d74bd7ad9a1101a5f454ead594e023c62b8c4be18d6fa0b61a9c39a49035"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "8d35542e231a83b654aa448222bf226e79a5b277f3cfb18499b074be17471349"
+        }
+      ],
+      "strict_groups": [
+        {
+          "member": "strict-source.txt",
+          "member_sha256": "8339d74bd7ad9a1101a5f454ead594e023c62b8c4be18d6fa0b61a9c39a49035",
+          "execution_mode": "source",
+          "modules": 24,
+          "junit_passed": 641,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/assistant/test_res09_capture_cancellation.py",
+            "tests/assistant/test_res09_capture_deadline.py",
+            "tests/assistant/test_res09_structured_export_cancellation.py",
+            "tests/assistant/test_res09_inline_literals.py",
+            "tests/assistant/test_res09_resume_admission.py",
+            "tests/assistant/test_res09_export_folder_binding.py",
+            "tests/assistant/test_res09_snapshot_cancel.py",
+            "tests/assistant/test_translation_markdown_boundaries.py",
+            "tests/assistant/test_translation_retained_page_fences.py",
+            "tests/assistant/test_translation.py",
+            "tests/assistant/test_translation_advanced.py",
+            "tests/assistant/test_translation_structure.py",
+            "tests/assistant/test_translation_local_wire.py",
+            "tests/assistant/test_res12_translation_preflight.py",
+            "tests/ui/test_translation_dialog.py",
+            "tests/ui/test_translation_advanced.py",
+            "tests/ui/test_translation_structure.py",
+            "tests/storage/test_translation_structure_backup.py",
+            "tests/e2e/test_google_translation_gateway.py",
+            "tests/e2e/test_google_translation_v3.py",
+            "tests/assistant/test_res09_structure_job_compatibility.py",
+            "tests/assistant/test_res09_structure_admission.py",
+            "tests/assistant/test_res09_section_receipts.py",
+            "tests/assistant/test_res09_fence_boundaries.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/assistant/test_res09_capture_deadline.py",
+              "junit_passed": 25,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.52
+            },
+            {
+              "module": "tests/assistant/test_res09_capture_cancellation.py",
+              "junit_passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.6
+            },
+            {
+              "module": "tests/assistant/test_res09_structured_export_cancellation.py",
+              "junit_passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.37
+            },
+            {
+              "module": "tests/assistant/test_res09_inline_literals.py",
+              "junit_passed": 30,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.38
+            },
+            {
+              "module": "tests/assistant/test_res09_resume_admission.py",
+              "junit_passed": 49,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.43
+            },
+            {
+              "module": "tests/assistant/test_res09_snapshot_cancel.py",
+              "junit_passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.46
+            },
+            {
+              "module": "tests/assistant/test_res09_export_folder_binding.py",
+              "junit_passed": 20,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.81
+            },
+            {
+              "module": "tests/assistant/test_translation_markdown_boundaries.py",
+              "junit_passed": 49,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.38
+            },
+            {
+              "module": "tests/assistant/test_translation_retained_page_fences.py",
+              "junit_passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.42
+            },
+            {
+              "module": "tests/assistant/test_translation.py",
+              "junit_passed": 38,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.04
+            },
+            {
+              "module": "tests/assistant/test_translation_advanced.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.09
+            },
+            {
+              "module": "tests/assistant/test_translation_local_wire.py",
+              "junit_passed": 34,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.4
+            },
+            {
+              "module": "tests/assistant/test_res12_translation_preflight.py",
+              "junit_passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.4
+            },
+            {
+              "module": "tests/ui/test_translation_dialog.py",
+              "junit_passed": 16,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.5
+            },
+            {
+              "module": "tests/ui/test_translation_advanced.py",
+              "junit_passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.51
+            },
+            {
+              "module": "tests/assistant/test_translation_structure.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.4
+            },
+            {
+              "module": "tests/ui/test_translation_structure.py",
+              "junit_passed": 9,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.96
+            },
+            {
+              "module": "tests/storage/test_translation_structure_backup.py",
+              "junit_passed": 3,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.95
+            },
+            {
+              "module": "tests/e2e/test_google_translation_gateway.py",
+              "junit_passed": 45,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.62
+            },
+            {
+              "module": "tests/e2e/test_google_translation_v3.py",
+              "junit_passed": 57,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.6
+            },
+            {
+              "module": "tests/assistant/test_res09_structure_admission.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.4
+            },
+            {
+              "module": "tests/assistant/test_res09_structure_job_compatibility.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.92
+            },
+            {
+              "module": "tests/assistant/test_res09_section_receipts.py",
+              "junit_passed": 28,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.37
+            },
+            {
+              "module": "tests/assistant/test_res09_fence_boundaries.py",
+              "junit_passed": 68,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.37
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        }
+      ],
+      "module_identity_checks": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "git_blob_sha1": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "bytes": 181,
+          "observed_import_sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "git_blob_sha1": "9a112088eebf3e20a9b261c31933440e98f2786d",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "bytes": 26704,
+          "observed_import_sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "git_blob_sha1": "469a0d4f43f64836423a1a68f564df698e70247d",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "bytes": 21903,
+          "observed_import_sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "git_blob_sha1": "c336ffb81a151c45c243f5170653fae3fd218e6b",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "bytes": 33402,
+          "observed_import_sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "git_blob_sha1": "b80ef26f790470c7028c19505dafe94fd01fcc82",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "bytes": 23987,
+          "observed_import_sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "git_blob_sha1": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "bytes": 25148,
+          "observed_import_sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "git_blob_sha1": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "bytes": 31707,
+          "observed_import_sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "match": true
+        }
+      ],
+      "native_reports": [],
+      "junit": [
+        {
+          "member": "source-cli.xml",
+          "member_sha256": "96bf09390af65e63d7cbc1a5a8d95abd5cab044d4695160d3cd256f829c08be0",
+          "execution_mode": "source",
+          "unique_testcases": 10,
+          "passed_junit_records": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "identities": [
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[source]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[title]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[profile]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[budget]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_language_refresh_requires_exact_separate_consent_and_no_text"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_committed_cli_queue_identity_survives_following_inspection_failure"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_top_level_translation_route_preserves_existing_dispatch"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_unicode_json_receipt_survives_actual_cp1252_output"
+            }
+          ]
+        }
+      ],
+      "installed_application_acceptance": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "inner_tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "dependency_inventory_contains_application": false,
+      "dependency_inventory_sha256": "78444cb5453342285db508ddd98b395ad247b97cdec46a4befea91f66e8e7432",
+      "observed_fallback_contract_test_nodes": [
+        "tests/e2e/test_google_translation_gateway.py::test_profile_pins_official_v2_authority[fallback-model]"
+      ],
+      "fallback_limit": "These are source contract scenarios, not evidence of unrecorded real model/backend fallback. Explicit native evidence and NOT_RUN fields below retain their original scopes.",
+      "runtime_scope": "translation",
+      "os": "Linux",
+      "source_identity": {
+        "schema": "resonance-source-runtime/1",
+        "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+        "source_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+        "modules": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "carr_library.acquisition.service": {
+            "path": "src/carr_library/acquisition/service.py",
+            "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+          },
+          "carr_library.acquisition.transport": {
+            "path": "src/carr_library/acquisition/transport.py",
+            "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+          },
+          "carr_library.assistant.translation": {
+            "path": "src/carr_library/assistant/translation.py",
+            "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+          },
+          "carr_library.assistant.translation_structure": {
+            "path": "src/carr_library/assistant/translation_structure.py",
+            "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+          },
+          "carr_library.sync.archive": {
+            "path": "src/carr_library/sync/archive.py",
+            "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+          },
+          "carr_library.sync.service": {
+            "path": "src/carr_library/sync/service.py",
+            "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+          }
+        },
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "native_gui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "real_translator": "NOT_RUN"
+      },
+      "installed_origin_node": {
+        "status": "NOT_RUN",
+        "node": "tests/test_translation_cli.py::test_isolated_installed_translation_origin_matches_exact_source",
+        "reason": "NOT_RUN: the dedicated installed-origin node requires a separately installed exact application."
+      },
+      "strict_module_count": 24,
+      "strict_junit_passed": 641
+    },
+    {
+      "id": 15573243542,
+      "name": "resonance-source-runtime-windows-2022-acquisition-sync-a4c26768438776d0bd01ed75efa249454dece504",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-a4c-15573243542.zip",
+      "bytes": 12023,
+      "sha256": "c9e0812c3c75487389a58161b4ea3d531d67d9a7614490583d9d736000f1a1e6",
+      "api_digest": "sha256:c9e0812c3c75487389a58161b4ea3d531d67d9a7614490583d9d736000f1a1e6",
+      "run_id": 46816633905,
+      "job_id": 143239777311,
+      "job_mapping_provenance": "Exact parent GitHub job readback; artifact API metadata directly binds run/head, not job id",
+      "head_sha": "a4c26768438776d0bd01ed75efa249454dece504",
+      "scope": "source-runtime",
+      "workflow": ".github/workflows/resonance-source-runtime.yml",
+      "members": [
+        {
+          "path": "dependencies.json",
+          "bytes": 2506,
+          "sha256": "d7ad49ca292fceb294d67fd1787cb623c7d862f6b2a6db900a82fd34b2faf307"
+        },
+        {
+          "path": "required-suites.txt",
+          "bytes": 561,
+          "sha256": "883fc0dadeff486b271ca7653af23e7274a1beb8ecf2812a51ab5c980d4295d0"
+        },
+        {
+          "path": "self-test.json",
+          "bytes": 272,
+          "sha256": "20e78b8dd6e565795b5678bb6d31130401207540cf16b20b77ab1d58b02c97bc"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1809,
+          "sha256": "7d3ec17f612dcc652f300c28a431e86958568fa274e3b50f9918abfa5ec516e6"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 76686,
+          "sha256": "95554371786819fec853708f99cd9b6bc421f0203553924d2f54f6bf05627ec2"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "8d35542e231a83b654aa448222bf226e79a5b277f3cfb18499b074be17471349"
+        }
+      ],
+      "strict_groups": [
+        {
+          "member": "strict-source.txt",
+          "member_sha256": "95554371786819fec853708f99cd9b6bc421f0203553924d2f54f6bf05627ec2",
+          "execution_mode": "source",
+          "modules": 14,
+          "junit_passed": 433,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/acquisition/test_acquisition_cli.py",
+            "tests/acquisition/test_acquisition_security.py",
+            "tests/acquisition/test_acquisition_workflow.py",
+            "tests/acquisition/test_providers.py",
+            "tests/sync/test_res12_portable_restore_copy.py",
+            "tests/sync/test_res12_portable_pending_binding.py",
+            "tests/sync/test_service_commit_boundaries.py",
+            "tests/sync/test_archive.py",
+            "tests/sync/test_res12_portable_tree_admission.py",
+            "tests/sync/test_res12_portable_zip_boundary.py",
+            "tests/sync/test_service.py",
+            "tests/sync/test_complete_state.py",
+            "tests/sync/test_crypto.py",
+            "tests/sync/test_cli.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/acquisition/test_acquisition_cli.py",
+              "junit_passed": 18,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.11
+            },
+            {
+              "module": "tests/acquisition/test_acquisition_security.py",
+              "junit_passed": 77,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 6.11
+            },
+            {
+              "module": "tests/acquisition/test_providers.py",
+              "junit_passed": 95,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.74
+            },
+            {
+              "module": "tests/acquisition/test_acquisition_workflow.py",
+              "junit_passed": 31,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 15.11
+            },
+            {
+              "module": "tests/sync/test_res12_portable_restore_copy.py",
+              "junit_passed": 9,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 28.86
+            },
+            {
+              "module": "tests/sync/test_res12_portable_pending_binding.py",
+              "junit_passed": 11,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 40.91
+            },
+            {
+              "module": "tests/sync/test_archive.py",
+              "junit_passed": 25,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.34
+            },
+            {
+              "module": "tests/sync/test_res12_portable_tree_admission.py",
+              "junit_passed": 35,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.33
+            },
+            {
+              "module": "tests/sync/test_service_commit_boundaries.py",
+              "junit_passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 28.08
+            },
+            {
+              "module": "tests/sync/test_res12_portable_zip_boundary.py",
+              "junit_passed": 35,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.66
+            },
+            {
+              "module": "tests/sync/test_complete_state.py",
+              "junit_passed": 2,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 11.86
+            },
+            {
+              "module": "tests/sync/test_crypto.py",
+              "junit_passed": 57,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 14.75
+            },
+            {
+              "module": "tests/sync/test_service.py",
+              "junit_passed": 18,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 38.91
+            },
+            {
+              "module": "tests/sync/test_cli.py",
+              "junit_passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 14.09
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        }
+      ],
+      "module_identity_checks": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "git_blob_sha1": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "bytes": 181,
+          "observed_import_sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "git_blob_sha1": "9a112088eebf3e20a9b261c31933440e98f2786d",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "bytes": 26704,
+          "observed_import_sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "git_blob_sha1": "469a0d4f43f64836423a1a68f564df698e70247d",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "bytes": 21903,
+          "observed_import_sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "git_blob_sha1": "c336ffb81a151c45c243f5170653fae3fd218e6b",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "bytes": 33402,
+          "observed_import_sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "git_blob_sha1": "b80ef26f790470c7028c19505dafe94fd01fcc82",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "bytes": 23987,
+          "observed_import_sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "git_blob_sha1": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "bytes": 25148,
+          "observed_import_sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "git_blob_sha1": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "bytes": 31707,
+          "observed_import_sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "match": true
+        }
+      ],
+      "native_reports": [],
+      "junit": [],
+      "installed_application_acceptance": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "inner_tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "dependency_inventory_contains_application": false,
+      "dependency_inventory_sha256": "d7ad49ca292fceb294d67fd1787cb623c7d862f6b2a6db900a82fd34b2faf307",
+      "observed_fallback_contract_test_nodes": [
+        "tests/acquisition/test_acquisition_workflow.py::test_copy_publication_fallback_never_overwrites_and_cancels_cleanly"
+      ],
+      "fallback_limit": "These are source contract scenarios, not evidence of unrecorded real model/backend fallback. Explicit native evidence and NOT_RUN fields below retain their original scopes.",
+      "runtime_scope": "acquisition-sync",
+      "os": "Windows",
+      "source_identity": {
+        "schema": "resonance-source-runtime/1",
+        "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+        "source_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "modules": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "carr_library.acquisition.service": {
+            "path": "src/carr_library/acquisition/service.py",
+            "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+          },
+          "carr_library.acquisition.transport": {
+            "path": "src/carr_library/acquisition/transport.py",
+            "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+          },
+          "carr_library.assistant.translation": {
+            "path": "src/carr_library/assistant/translation.py",
+            "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+          },
+          "carr_library.assistant.translation_structure": {
+            "path": "src/carr_library/assistant/translation_structure.py",
+            "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+          },
+          "carr_library.sync.archive": {
+            "path": "src/carr_library/sync/archive.py",
+            "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+          },
+          "carr_library.sync.service": {
+            "path": "src/carr_library/sync/service.py",
+            "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+          }
+        },
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "native_gui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "real_translator": "NOT_RUN"
+      },
+      "self_test": {
+        "member": "self-test.json",
+        "check_count": 9,
+        "execution_mode": "source",
+        "report": {
+          "status": "PASS",
+          "checks": [
+            "original import",
+            "scoped search",
+            "exact quotation",
+            "workspace isolation",
+            "saved research",
+            "reopen persistence",
+            "academic reading list",
+            "bibliography export",
+            "backup and restore"
+          ],
+          "native_gui": "NOT_RUN",
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      "strict_module_count": 14,
+      "strict_junit_passed": 433
+    },
+    {
+      "id": 15572693672,
+      "name": "resonance-source-runtime-ubuntu-24.04-acquisition-sync-a4c26768438776d0bd01ed75efa249454dece504",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-a4c-15572693672.zip",
+      "bytes": 11842,
+      "sha256": "735181412e43ee87c67157c6f43b98842d29e3a8a4597676b217896cf568e698",
+      "api_digest": "sha256:735181412e43ee87c67157c6f43b98842d29e3a8a4597676b217896cf568e698",
+      "run_id": 46816633905,
+      "job_id": 143239776820,
+      "job_mapping_provenance": "Exact parent GitHub job readback; artifact API metadata directly binds run/head, not job id",
+      "head_sha": "a4c26768438776d0bd01ed75efa249454dece504",
+      "scope": "source-runtime",
+      "workflow": ".github/workflows/resonance-source-runtime.yml",
+      "members": [
+        {
+          "path": "dependencies.json",
+          "bytes": 2463,
+          "sha256": "78444cb5453342285db508ddd98b395ad247b97cdec46a4befea91f66e8e7432"
+        },
+        {
+          "path": "self-test.json",
+          "bytes": 271,
+          "sha256": "a0779b8129d9eff9a5f3ce82f4a15ac4f4081faa9f8832f1aeba9e8dd29961ae"
+        },
+        {
+          "path": "required-suites.txt",
+          "bytes": 547,
+          "sha256": "a9dee457023d1ed4cbd0cdf9fd659e9d8b20e562d475816a1d900c774e3d7c6c"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1754,
+          "sha256": "61df7a228baa5a754860df9fa60813a97ef6f59f3d3ba6ca04bffa169535909c"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 76039,
+          "sha256": "caf60e82152f1fafc2a0a2a7f404b14af29dcfb2ec4f839ce59d0793ba8d59c7"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "8d35542e231a83b654aa448222bf226e79a5b277f3cfb18499b074be17471349"
+        }
+      ],
+      "strict_groups": [
+        {
+          "member": "strict-source.txt",
+          "member_sha256": "caf60e82152f1fafc2a0a2a7f404b14af29dcfb2ec4f839ce59d0793ba8d59c7",
+          "execution_mode": "source",
+          "modules": 14,
+          "junit_passed": 433,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/acquisition/test_acquisition_cli.py",
+            "tests/acquisition/test_acquisition_security.py",
+            "tests/acquisition/test_acquisition_workflow.py",
+            "tests/acquisition/test_providers.py",
+            "tests/sync/test_res12_portable_restore_copy.py",
+            "tests/sync/test_res12_portable_pending_binding.py",
+            "tests/sync/test_service_commit_boundaries.py",
+            "tests/sync/test_archive.py",
+            "tests/sync/test_res12_portable_tree_admission.py",
+            "tests/sync/test_res12_portable_zip_boundary.py",
+            "tests/sync/test_service.py",
+            "tests/sync/test_complete_state.py",
+            "tests/sync/test_crypto.py",
+            "tests/sync/test_cli.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/acquisition/test_acquisition_cli.py",
+              "junit_passed": 18,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.82
+            },
+            {
+              "module": "tests/acquisition/test_acquisition_security.py",
+              "junit_passed": 77,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.58
+            },
+            {
+              "module": "tests/acquisition/test_providers.py",
+              "junit_passed": 95,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.33
+            },
+            {
+              "module": "tests/acquisition/test_acquisition_workflow.py",
+              "junit_passed": 31,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.2
+            },
+            {
+              "module": "tests/sync/test_res12_portable_restore_copy.py",
+              "junit_passed": 9,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.36
+            },
+            {
+              "module": "tests/sync/test_service_commit_boundaries.py",
+              "junit_passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.21
+            },
+            {
+              "module": "tests/sync/test_archive.py",
+              "junit_passed": 25,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.36
+            },
+            {
+              "module": "tests/sync/test_res12_portable_tree_admission.py",
+              "junit_passed": 35,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.39
+            },
+            {
+              "module": "tests/sync/test_res12_portable_zip_boundary.py",
+              "junit_passed": 35,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.54
+            },
+            {
+              "module": "tests/sync/test_res12_portable_pending_binding.py",
+              "junit_passed": 11,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 7.22
+            },
+            {
+              "module": "tests/sync/test_complete_state.py",
+              "junit_passed": 2,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.09
+            },
+            {
+              "module": "tests/sync/test_service.py",
+              "junit_passed": 18,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.47
+            },
+            {
+              "module": "tests/sync/test_cli.py",
+              "junit_passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.62
+            },
+            {
+              "module": "tests/sync/test_crypto.py",
+              "junit_passed": 57,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 9.23
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        }
+      ],
+      "module_identity_checks": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "git_blob_sha1": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "bytes": 181,
+          "observed_import_sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "git_blob_sha1": "9a112088eebf3e20a9b261c31933440e98f2786d",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "bytes": 26704,
+          "observed_import_sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "git_blob_sha1": "469a0d4f43f64836423a1a68f564df698e70247d",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "bytes": 21903,
+          "observed_import_sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "git_blob_sha1": "c336ffb81a151c45c243f5170653fae3fd218e6b",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "bytes": 33402,
+          "observed_import_sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "git_blob_sha1": "b80ef26f790470c7028c19505dafe94fd01fcc82",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "bytes": 23987,
+          "observed_import_sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "git_blob_sha1": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "bytes": 25148,
+          "observed_import_sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "git_blob_sha1": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "bytes": 31707,
+          "observed_import_sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "match": true
+        }
+      ],
+      "native_reports": [],
+      "junit": [],
+      "installed_application_acceptance": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "inner_tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "dependency_inventory_contains_application": false,
+      "dependency_inventory_sha256": "78444cb5453342285db508ddd98b395ad247b97cdec46a4befea91f66e8e7432",
+      "observed_fallback_contract_test_nodes": [
+        "tests/acquisition/test_acquisition_workflow.py::test_copy_publication_fallback_never_overwrites_and_cancels_cleanly"
+      ],
+      "fallback_limit": "These are source contract scenarios, not evidence of unrecorded real model/backend fallback. Explicit native evidence and NOT_RUN fields below retain their original scopes.",
+      "runtime_scope": "acquisition-sync",
+      "os": "Linux",
+      "source_identity": {
+        "schema": "resonance-source-runtime/1",
+        "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+        "source_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+        "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+        "modules": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "carr_library.acquisition.service": {
+            "path": "src/carr_library/acquisition/service.py",
+            "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+          },
+          "carr_library.acquisition.transport": {
+            "path": "src/carr_library/acquisition/transport.py",
+            "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+          },
+          "carr_library.assistant.translation": {
+            "path": "src/carr_library/assistant/translation.py",
+            "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+          },
+          "carr_library.assistant.translation_structure": {
+            "path": "src/carr_library/assistant/translation_structure.py",
+            "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+          },
+          "carr_library.sync.archive": {
+            "path": "src/carr_library/sync/archive.py",
+            "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+          },
+          "carr_library.sync.service": {
+            "path": "src/carr_library/sync/service.py",
+            "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+          }
+        },
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "native_gui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "real_translator": "NOT_RUN"
+      },
+      "self_test": {
+        "member": "self-test.json",
+        "check_count": 9,
+        "execution_mode": "source",
+        "report": {
+          "status": "PASS",
+          "checks": [
+            "original import",
+            "scoped search",
+            "exact quotation",
+            "workspace isolation",
+            "saved research",
+            "reopen persistence",
+            "academic reading list",
+            "bibliography export",
+            "backup and restore"
+          ],
+          "native_gui": "NOT_RUN",
+          "windows_nvda": "NOT_RUN"
+        }
+      },
+      "strict_module_count": 14,
+      "strict_junit_passed": 433
+    },
+    {
+      "id": 15572569246,
+      "name": "resonance-source-runtime-windows-2022-translation-a4c26768438776d0bd01ed75efa249454dece504",
+      "path": "/workspace/scratch/cf45c4b417be/review-inputs/artifact-a4c-15572569246.zip",
+      "bytes": 15036,
+      "sha256": "149377f95fad9ac21e4673972e55e1580023f854d9ad33e0fce9a6476bb21668",
+      "api_digest": "sha256:149377f95fad9ac21e4673972e55e1580023f854d9ad33e0fce9a6476bb21668",
+      "run_id": 46816633905,
+      "job_id": 143239777313,
+      "job_mapping_provenance": "Exact parent GitHub job readback; artifact API metadata directly binds run/head, not job id",
+      "head_sha": "a4c26768438776d0bd01ed75efa249454dece504",
+      "scope": "source-runtime",
+      "workflow": ".github/workflows/resonance-source-runtime.yml",
+      "members": [
+        {
+          "path": "required-suites.txt",
+          "bytes": 1164,
+          "sha256": "2fa0a3f77e74b3915938af808cbfcf8352ca831f869b46d6e5dfda1bae6b40b6"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 2506,
+          "sha256": "d7ad49ca292fceb294d67fd1787cb623c7d862f6b2a6db900a82fd34b2faf307"
+        },
+        {
+          "path": "source-cli.xml",
+          "bytes": 1723,
+          "sha256": "d622531380ad369aca5ab2248620c7897a6289d298619174b89730542b782d17"
+        },
+        {
+          "path": "installed-identity.txt",
+          "bytes": 97,
+          "sha256": "90a8a3fa43511172ebb5017fabdd7ff48d8a4a53bb6cfc21557e184d9ac22f79"
+        },
+        {
+          "path": "source-identity.json",
+          "bytes": 1809,
+          "sha256": "7d3ec17f612dcc652f300c28a431e86958568fa274e3b50f9918abfa5ec516e6"
+        },
+        {
+          "path": "tested-commit.txt",
+          "bytes": 41,
+          "sha256": "8d35542e231a83b654aa448222bf226e79a5b277f3cfb18499b074be17471349"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 116214,
+          "sha256": "574dd37c464cf8ad3d461c96906594152c9aaf4c7c4534a6149096915b57c35b"
+        }
+      ],
+      "strict_groups": [
+        {
+          "member": "strict-source.txt",
+          "member_sha256": "574dd37c464cf8ad3d461c96906594152c9aaf4c7c4534a6149096915b57c35b",
+          "execution_mode": "source",
+          "modules": 24,
+          "junit_passed": 641,
+          "failed_or_error": 0,
+          "skipped": 0,
+          "xfail_or_xpass": 0,
+          "required_modules_from_exact_workflow": [
+            "tests/assistant/test_res09_capture_cancellation.py",
+            "tests/assistant/test_res09_capture_deadline.py",
+            "tests/assistant/test_res09_structured_export_cancellation.py",
+            "tests/assistant/test_res09_inline_literals.py",
+            "tests/assistant/test_res09_resume_admission.py",
+            "tests/assistant/test_res09_export_folder_binding.py",
+            "tests/assistant/test_res09_snapshot_cancel.py",
+            "tests/assistant/test_translation_markdown_boundaries.py",
+            "tests/assistant/test_translation_retained_page_fences.py",
+            "tests/assistant/test_translation.py",
+            "tests/assistant/test_translation_advanced.py",
+            "tests/assistant/test_translation_structure.py",
+            "tests/assistant/test_translation_local_wire.py",
+            "tests/assistant/test_res12_translation_preflight.py",
+            "tests/ui/test_translation_dialog.py",
+            "tests/ui/test_translation_advanced.py",
+            "tests/ui/test_translation_structure.py",
+            "tests/storage/test_translation_structure_backup.py",
+            "tests/e2e/test_google_translation_gateway.py",
+            "tests/e2e/test_google_translation_v3.py",
+            "tests/assistant/test_res09_structure_job_compatibility.py",
+            "tests/assistant/test_res09_structure_admission.py",
+            "tests/assistant/test_res09_section_receipts.py",
+            "tests/assistant/test_res09_fence_boundaries.py"
+          ],
+          "actual_pass_rows": [
+            {
+              "module": "tests/assistant/test_res09_capture_deadline.py",
+              "junit_passed": 25,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.75
+            },
+            {
+              "module": "tests/assistant/test_res09_structured_export_cancellation.py",
+              "junit_passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.36
+            },
+            {
+              "module": "tests/assistant/test_res09_capture_cancellation.py",
+              "junit_passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.23
+            },
+            {
+              "module": "tests/assistant/test_res09_inline_literals.py",
+              "junit_passed": 30,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.7
+            },
+            {
+              "module": "tests/assistant/test_res09_resume_admission.py",
+              "junit_passed": 49,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.78
+            },
+            {
+              "module": "tests/assistant/test_res09_snapshot_cancel.py",
+              "junit_passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.44
+            },
+            {
+              "module": "tests/assistant/test_res09_export_folder_binding.py",
+              "junit_passed": 20,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.67
+            },
+            {
+              "module": "tests/assistant/test_translation_markdown_boundaries.py",
+              "junit_passed": 49,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.67
+            },
+            {
+              "module": "tests/assistant/test_translation_retained_page_fences.py",
+              "junit_passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.67
+            },
+            {
+              "module": "tests/assistant/test_translation_advanced.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 14.97
+            },
+            {
+              "module": "tests/assistant/test_translation.py",
+              "junit_passed": 38,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 17.25
+            },
+            {
+              "module": "tests/assistant/test_translation_local_wire.py",
+              "junit_passed": 34,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.58
+            },
+            {
+              "module": "tests/assistant/test_res12_translation_preflight.py",
+              "junit_passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.62
+            },
+            {
+              "module": "tests/ui/test_translation_dialog.py",
+              "junit_passed": 16,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.72
+            },
+            {
+              "module": "tests/ui/test_translation_advanced.py",
+              "junit_passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.89
+            },
+            {
+              "module": "tests/assistant/test_translation_structure.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 21.81
+            },
+            {
+              "module": "tests/ui/test_translation_structure.py",
+              "junit_passed": 9,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 25.27
+            },
+            {
+              "module": "tests/storage/test_translation_structure_backup.py",
+              "junit_passed": 3,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 8.59
+            },
+            {
+              "module": "tests/e2e/test_google_translation_v3.py",
+              "junit_passed": 57,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.84
+            },
+            {
+              "module": "tests/e2e/test_google_translation_gateway.py",
+              "junit_passed": 45,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.95
+            },
+            {
+              "module": "tests/assistant/test_res09_structure_admission.py",
+              "junit_passed": 17,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.59
+            },
+            {
+              "module": "tests/assistant/test_res09_section_receipts.py",
+              "junit_passed": 28,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.61
+            },
+            {
+              "module": "tests/assistant/test_res09_fence_boundaries.py",
+              "junit_passed": 68,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.64
+            },
+            {
+              "module": "tests/assistant/test_res09_structure_job_compatibility.py",
+              "junit_passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 5.75
+            }
+          ],
+          "selection_match": "EXACT_WITH_NO_DUPLICATES_OR_MISSING_MODULES",
+          "evidence_kind": "Actual ci_check per-child JUnit verdict and final completion log; child XML is temporary and not included in this ZIP"
+        }
+      ],
+      "module_identity_checks": [
+        {
+          "module": "carr_library",
+          "path": "carr-library/src/carr_library/__init__.py",
+          "git_blob_sha1": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "bytes": 181,
+          "observed_import_sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.service",
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "git_blob_sha1": "9a112088eebf3e20a9b261c31933440e98f2786d",
+          "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "bytes": 26704,
+          "observed_import_sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09",
+          "match": true
+        },
+        {
+          "module": "carr_library.acquisition.transport",
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "git_blob_sha1": "469a0d4f43f64836423a1a68f564df698e70247d",
+          "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "bytes": 21903,
+          "observed_import_sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation",
+          "path": "carr-library/src/carr_library/assistant/translation.py",
+          "git_blob_sha1": "c336ffb81a151c45c243f5170653fae3fd218e6b",
+          "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "bytes": 33402,
+          "observed_import_sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876",
+          "match": true
+        },
+        {
+          "module": "carr_library.assistant.translation_structure",
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "git_blob_sha1": "b80ef26f790470c7028c19505dafe94fd01fcc82",
+          "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "bytes": 23987,
+          "observed_import_sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.archive",
+          "path": "carr-library/src/carr_library/sync/archive.py",
+          "git_blob_sha1": "9300084b1f2f66e38c79491efee07a99b2404fd1",
+          "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "bytes": 25148,
+          "observed_import_sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d",
+          "match": true
+        },
+        {
+          "module": "carr_library.sync.service",
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "git_blob_sha1": "c95ded73de4d3090f41cb544772a9938c13f08bd",
+          "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "bytes": 31707,
+          "observed_import_sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd",
+          "match": true
+        }
+      ],
+      "native_reports": [],
+      "junit": [
+        {
+          "member": "source-cli.xml",
+          "member_sha256": "d622531380ad369aca5ab2248620c7897a6289d298619174b89730542b782d17",
+          "execution_mode": "source",
+          "unique_testcases": 10,
+          "passed_junit_records": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "identities": [
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[source]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[title]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[profile]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_changed_cli_review_cannot_queue_even_when_remote_language_pair_is_unchanged[budget]"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_language_refresh_requires_exact_separate_consent_and_no_text"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_committed_cli_queue_identity_survives_following_inspection_failure"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_top_level_translation_route_preserves_existing_dispatch"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text"
+            },
+            {
+              "classname": "tests.test_translation_cli",
+              "name": "test_unicode_json_receipt_survives_actual_cp1252_output"
+            }
+          ]
+        }
+      ],
+      "installed_application_acceptance": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "inner_tested_commit": "a4c26768438776d0bd01ed75efa249454dece504",
+      "dependency_inventory_contains_application": false,
+      "dependency_inventory_sha256": "d7ad49ca292fceb294d67fd1787cb623c7d862f6b2a6db900a82fd34b2faf307",
+      "observed_fallback_contract_test_nodes": [
+        "tests/e2e/test_google_translation_gateway.py::test_profile_pins_official_v2_authority[fallback-model]"
+      ],
+      "fallback_limit": "These are source contract scenarios, not evidence of unrecorded real model/backend fallback. Explicit native evidence and NOT_RUN fields below retain their original scopes.",
+      "runtime_scope": "translation",
+      "os": "Windows",
+      "source_identity": {
+        "schema": "resonance-source-runtime/1",
+        "commit": "a4c26768438776d0bd01ed75efa249454dece504",
+        "source_tree": "c699668540e3f3e1a60c62c86cece437e71c066d",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "platform": "Windows-10-10.0.20348-SP0",
+        "modules": {
+          "carr_library": {
+            "path": "src/carr_library/__init__.py",
+            "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+          },
+          "carr_library.acquisition.service": {
+            "path": "src/carr_library/acquisition/service.py",
+            "sha256": "54843a030e87cab5defc042b0cc1173424454c99119860e0e8f154d967e3df09"
+          },
+          "carr_library.acquisition.transport": {
+            "path": "src/carr_library/acquisition/transport.py",
+            "sha256": "181d640523ddf1241ab6efa733a9f483a4aea1dd3866f5c5e6fe96dc049fb545"
+          },
+          "carr_library.assistant.translation": {
+            "path": "src/carr_library/assistant/translation.py",
+            "sha256": "4fb06f7681a73c2a7d20c199fb7af79ca489ca2fb074be5f72c25fa34134e876"
+          },
+          "carr_library.assistant.translation_structure": {
+            "path": "src/carr_library/assistant/translation_structure.py",
+            "sha256": "ce7d0d74efd930a514a6eaa5a06c88f2dc7a6c3c8dd727bfcbcacc9746f086d3"
+          },
+          "carr_library.sync.archive": {
+            "path": "src/carr_library/sync/archive.py",
+            "sha256": "89e03251b830ec17f01f2660753161676983dccefad4fe10ca86317a0f2e8f8d"
+          },
+          "carr_library.sync.service": {
+            "path": "src/carr_library/sync/service.py",
+            "sha256": "ca033523369ac4668ec26854e11b2ab27ed98204d0bdfca6d2d41e8c418b52bd"
+          }
+        },
+        "application_installation": "NOT_RUN",
+        "release_build": "NOT_RUN",
+        "native_gui": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "real_translator": "NOT_RUN"
+      },
+      "installed_origin_node": {
+        "status": "NOT_RUN",
+        "node": "tests/test_translation_cli.py::test_isolated_installed_translation_origin_matches_exact_source",
+        "reason": "NOT_RUN: the dedicated installed-origin node requires a separately installed exact application."
+      },
+      "strict_module_count": 24,
+      "strict_junit_passed": 641
+    }
+  ],
+  "artifact_count": 6,
+  "observed_import_sha_checks": 40,
+  "counts_note": "Report source groups, CLI, native and operating systems separately. Repeated/overlapping scopes are not added into a unique platform total.",
+  "limits": [
+    "All six lanes are source workflows. Application installation and release build are NOT_RUN in these artifacts.",
+    "Reader executes real OS-installed English SAPI to PCM and real Flite; this does not mean the application package was installed.",
+    "Physical playback/listening, physical keyboard/device acceptance, manual NVDA and native OS picker interaction remain NOT_RUN as recorded.",
+    "The appearance probe reports high_contrast=false; it is not qualification of a high-contrast desktop.",
+    "Speech-preparation native checks use uk-UA controls; speech/voice execution is NOT_RUN in that specific probe.",
+    "Studio native effects prove typed native controls; signal_rendering is NOT_RUN in that probe and actual PCM/DSP has separate strict suites.",
+    "Studio has no retained per-import Python SHA manifest; commit/workflow/source-origin evidence is retained without inflating it into that stronger claim.",
+    "Source translation explicitly excludes its installed-origin node and records NOT_RUN. Real translator/model quality and neural inference are not qualified here.",
+    "Fallback contract cases retain their modeled/control scope; no additional real backend fallback is inferred.",
+    "These source receipts do not close the independent whole-audio job or new private-package publication acceptance."
+  ],
+  "reviewer_actions": {
+    "new_network_downloads": false,
+    "new_tests": false,
+    "ci_polls": false,
+    "repository_code_or_docs_edits": false
+  }
+}
