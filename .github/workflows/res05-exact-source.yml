@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   windows-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-fluid-midi-874b653')
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-midi-accessible-a9d31de')
     name: Windows / pinned FFmpeg / music source and recovery
     runs-on: windows-2022
     timeout-minutes: 30
@@ -108,7 +108,7 @@ jobs:
           retention-days: 7
 
   linux-source:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-fluid-midi-874b653')
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-midi-accessible-a9d31de')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -197,7 +197,7 @@ jobs:
 
 
   linux-native-fluidsynth:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-fluid-midi-874b653')
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'resonance/res05-midi-accessible-a9d31de')
     name: Linux / real offline FluidSynth CLI and library
     runs-on: ubuntu-24.04
     timeout-minutes: 20
