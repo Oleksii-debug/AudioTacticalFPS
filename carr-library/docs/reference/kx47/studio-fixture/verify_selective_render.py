@@ -78,7 +78,27 @@ def line_events(timeline):
             if event['kind'] == 'line']
 
 
-def verify_output(result, expected_text, ffmpeg, *, chapter_count=2):
+SHORT_PROFILES = ('question', 'statement', 'dry', 'exclamation', 'ironic')
+SHORT_LANGUAGES = ('en', 'uk', 'uk', 'uk', 'en')
+# Independent fixture expectations, not values derived from the production code.
+PAUSE_FRAMES = {'question': 1280, 'statement': 0, 'dry': 1840,
+                'exclamation': 960, 'ironic': 1600}
+
+
+def verify_delivery_events(events, profiles, languages):
+    require(len(events) == len(profiles) == len(languages),
+            'Delivery fixture expectation count mismatch')
+    require([event['delivery']['profile'] for event in events] == list(profiles),
+            'Delivery preset identity changed during production')
+    require([event['pause_after_frames'] for event in events] ==
+            [PAUSE_FRAMES[profile] for profile in profiles],
+            'Delivery pauses do not match the requested sample boundaries')
+    require([event['language'] for event in events] == list(languages),
+            'Line language routing changed during production')
+
+
+def verify_output(result, expected_text, ffmpeg, *, chapter_count=2,
+                  profiles=SHORT_PROFILES, languages=SHORT_LANGUAGES):
     folder = Path(result['output']).parent
     require(result['status'] == 'complete', 'Production did not complete')
     require(Path(result['output']).name == 'master.mp3', 'MP3 was not selected')
@@ -116,14 +136,7 @@ def verify_output(result, expected_text, ffmpeg, *, chapter_count=2):
     srt = (folder / 'subtitles.srt').read_text(encoding='utf-8')
     require(srt.count(' --> ') == len(lines), 'SRT cue count mismatch')
     require(all(text in srt for text in expected_text), 'SRT omitted spoken text')
-    events = line_events(timeline)
-    require([event['delivery']['profile'] for event in events] ==
-            ['question', 'statement', 'dry', 'exclamation', 'ironic'],
-            'Delivery preset identity changed during production')
-    require([event['pause_after_frames'] for event in events] ==
-            [1280, 0, 1840, 960, 1600],
-            'Delivery pauses do not match the requested sample boundaries')
-    require(events[1]['language'] == 'uk', 'Explicit line language was lost')
+    verify_delivery_events(line_events(timeline), profiles, languages)
     require(len(timeline['scenes'][0]['clips']) == 1, 'Reaction clip missing')
     require(timeline['scenes'][0]['clips'][0]['source_sha256'] ==
             sha(folder.parent.parent / 'assets' / 'reaction.wav'), 'Reaction source hash mismatch')
