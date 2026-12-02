@@ -49,7 +49,16 @@ def _directory(path):
     return path.resolve(strict=True)
 
 
-def _copy(source, target, limit, remaining, expected=None):
+def _remove_owned(path, key):
+    # Identity fencing is not an atomic compare-and-unlink guarantee.
+    try:
+        if file_identity(path.lstat())[:2] == key:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _copy(source, target, limit, remaining, expected=None, *, owned=None):
     """Stream stable bytes, then read back the private copy before native use."""
     remaining()
     _directory(source.parent)
@@ -110,16 +119,13 @@ def _copy(source, target, limit, remaining, expected=None):
                     or file_identity(_regular(target)) != target_identity
                     or saved.hexdigest() != value):
                 raise OcrRuntimeError('OCR staging copy could not be verified.')
+        if owned is not None:
+            owned.append((target, target_identity, target_native))
         return count
 
     except BaseException:
-        # Do not intentionally remove a different object installed at this path.
         if created_key is not None:
-            try:
-                if file_identity(target.lstat())[:2] == created_key:
-                    target.unlink(missing_ok=True)
-            except OSError:
-                pass
+            _remove_owned(target, created_key)
         raise
 
 
@@ -375,11 +381,23 @@ def run_ocr(runtime, argv, *, remaining):
                 for product in products:
                     target = Path(str(destination) + product.suffix)
                     _directory(target.parent)
-                    _copy(product, target, _MAX_OUTPUT, remaining)
-                    copied.append(target)
+                    _copy(product, target, _MAX_OUTPUT, remaining, owned=copied)
+                # Earlier products must still be the verified objects when the
+                # final cancellation/admission boundary is reached.
+                for target, identity, native in copied:
+                    remaining()
+                    if file_identity(_regular(target)) != identity:
+                        raise OcrRuntimeError('OCR output changed before admission.')
+                    with target.open('rb') as stream:
+                        if (file_identity(os.fstat(stream.fileno())) != identity
+                                or stream_change_time(stream) != native
+                                or file_identity(_regular(target)) != identity):
+                            raise OcrRuntimeError('OCR output changed before admission.')
+                remaining()
             except BaseException:
-                for target in copied:
-                    target.unlink(missing_ok=True)
+                for target, identity, _ in copied:
+                    _remove_owned(target, identity[:2])
                 raise
-        remaining()
+        else:
+            remaining()
         return result
