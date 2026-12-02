@@ -19,7 +19,7 @@ from uuid import uuid4
 from ..reader.narration_text import NarrationDraft, decode_json, read_document, text_digest
 from ..research.export_file import ExportDestination, write_export, capture_export_destination, _destination, _filename
 from .export_destination import approve_export_destination
-from .studio_labels import studio_text
+from .studio_labels import SCRIPT_HELP, studio_text
 from ..audio.jobs import checked_directory, publish_noreplace
 from ..audio.runtime import resolve_ffmpeg
 from ..audio.managed import ManagedProjects
@@ -788,37 +788,6 @@ class StudioController:
 
 # Preserve the desktop import name while every caller shares one playback adapter.
 from ..audio.player import WavePlayer as LocalPlayback
-
-SCRIPT_HELP = (
-    'Literal narration reads all entered text using the selected voice. Headings, speaker-like '
-    'labels and bracketed text stay spoken text. Source page separators become chapter boundaries.\n'
-    'Choose Structured production script explicitly to interpret the following directions:\n'
-    'Example directives:\n'
-    '[role Narrator voice=sapi5:default pan=center language=en]\n'
-    '# Chapter one\n'
-    'Narrator: The door was closed.\n'
-    '[pause 2]\n\n'
-    'Put a music directive before the first spoken line of its chapter, for example '
-    '[music mood=calm tempo=90 gain=0.12 seed=0].\n\n'
-    'Use installed voice identifiers from the voice list. Unknown directions are rejected. '
-    'Natural language directions are read as text unless represented by a supported directive. '
-    'Local music capabilities depend on the configured engine. No models download automatically.\n'
-    'Register installed manifests in Local engine profiles. For optional music use the saved '
-    'model_manifest=profiles/<profile-id>.json reference shown there. A project cannot select an executable.\n\n'
-    'Ctrl+S: Save project. Ctrl+Shift+S: Save project as. Ctrl+O: Open project. '
-    'F6: move to Production. Ctrl+Enter: Preview plan. '
-    'Ctrl+Alt+P: pause or resume playback. Ctrl+Alt+Left/Right: seek ten seconds. '
-    'Ctrl+Alt+T: read the current playback position and device. '
-    'Tab and Shift+Tab: named native controls. Escape: close, with unsaved-change protection. '
-    'Use your normal text editing shortcuts in Script. '
-    'The Preparation page applies explicit literal replacements and has separate undo/redo buttons. '
-    'The original is read-only. Use Output format and stems in Production to choose a format and whether to keep WAV stems. '
-    'Use Edit scene markers in Production to name positions for the playback list. '
-    'Place the script cursor in a dialogue line and use Role voice at script cursor to assign an installed voice. '
-    'Save the project before rendering to keep resumable work. '
-    'Named projects keep an automatic recovery draft while edited; Recover draft restores it explicitly.'
-)
-
 
 def _studio_text(studio, message, **values):
     language = getattr(getattr(studio, 'parent', None), 'ui_language', 'en')
@@ -1740,7 +1709,8 @@ class AudioStudioDialog:
     def help(self, event=None):
         from .audio_effects import effect_reference
         self._show_text(_studio_text(self, 'Audio Studio script and keyboard guide'),
-                        SCRIPT_HELP + '\n\n' + effect_reference())
+                        _studio_text(self, SCRIPT_HELP) + '\n\n' + effect_reference(
+                            getattr(getattr(self, 'parent', None), 'ui_language', 'en')))
 
     def edit_markers(self, event=None):
         try:
@@ -1846,7 +1816,7 @@ class AudioStudioDialog:
             self._capture()
             controller = self.controller
             if controller.input_kind != 'script':
-                raise ValueError('Choose Structured production script before editing role or master effects.')
+                raise ValueError(_studio_text(self, 'Choose Structured production script before editing role or master effects.'))
             from ..audio.effect_editing import RoleEffectEditor
             from ..reader.narration import protect_original_path
             from .audio_effects import show_effect_editor
@@ -1862,17 +1832,18 @@ class AudioStudioDialog:
                     protect_original_path(str(recovery), destination)
 
             updated = show_effect_editor(self.dialog, editor, private_root=controller.private_root,
-                                         protect_destination=protect)
+                                         protect_destination=protect,
+                                         language=getattr(getattr(self, 'parent', None), 'ui_language', 'en'))
             if updated is None:
                 return
             if (self.closed or self.controller is not controller or controller.draft is not draft
                     or controller.script != editor.original_script
                     or (controller.project_id, controller.voice, controller.language, controller.input_kind) != binding):
-                raise ValueError('The project changed while effect settings were open. Review its current chain again.')
+                raise ValueError(_studio_text(self, 'The project changed while effect settings were open. Review its current chain again.'))
             controller.edit_script(updated)
             self._refresh_text()
             self.script.SetFocus()
-            self._message('Role and master effects updated in the draft. Save and preview before rendering.', focus=True)
+            self._message(_studio_text(self, 'Role and master effects updated in the draft. Save and preview before rendering.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
