@@ -1,0 +1,262 @@
+{
+  "verdict": "Supports narrow source-integration acceptance, conditional on pending required source qualification; does not qualify full product or answer verification",
+  "source_commit": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "source_tree": "b69470f3035dce4581bb48e6c67a7beea9b6890c",
+  "frozen_runtime_binding": {
+    "checked_files": 555,
+    "checked_bytes": 8998289,
+    "mismatches": [],
+    "directories": [
+      "carr-library/src",
+      "carr-library/bootstrap",
+      "carr-library/scripts",
+      "carr-library/tests/search/fixtures"
+    ]
+  },
+  "source_intent_fixture_sha256": "b13699eab7de20c31818e001e9faa1f5c91eb78c5f944b064ac38cd4c4100023",
+  "exact_projection_checks": {
+    "topic": {
+      "exact_bytes": true,
+      "sha256": "e6cd17de3ebb42f4ee7ab85826af03b578a2c662d85a52f48f46e75fda784cd7",
+      "categories": {
+        "uk": {
+          "answer": 3,
+          "topic_only": 3,
+          "off_topic": 3
+        },
+        "en": {
+          "answer": 3,
+          "topic_only": 3,
+          "off_topic": 3
+        },
+        "sk": {
+          "answer": 3,
+          "topic_only": 3,
+          "off_topic": 3
+        }
+      }
+    },
+    "answer": {
+      "exact_bytes": true,
+      "sha256": "e8cc49c1fc59b0203510fea25a53e85037d7e440764c9aefe59bdb8faffb04b1",
+      "categories": {
+        "uk": {
+          "answer": 3,
+          "topic_only": 3,
+          "off_topic": 3
+        },
+        "en": {
+          "answer": 3,
+          "topic_only": 3,
+          "off_topic": 3
+        },
+        "sk": {
+          "answer": 3,
+          "topic_only": 3,
+          "off_topic": 3
+        }
+      }
+    }
+  },
+  "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "model_revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0",
+  "default_profile": {
+    "requested_provider": "CPUExecutionProvider",
+    "gpu_qualification": "NOT_RUN",
+    "threads": 2,
+    "minimum_similarity": 0.25,
+    "diagnostic_threshold_override": false,
+    "minimum_prominence": null
+  },
+  "report_identity_and_metrics": "All reported source/harness hashes, fixture bytes, per-case/aggregate ranking receipts, and independent ranking arithmetic match",
+  "fixture_results": [
+    {
+      "name": "gold",
+      "fixture_sha256": "fcec3da96b0c744a10ca81f49f6737b077a4e1567e405037330e5a64c9389217",
+      "report_sha256": "234ae08bcdb249ebbec8480f7f7c4199dc3644692d21cf26e89f08bd57380090",
+      "documents": 24,
+      "queries": 24,
+      "semantic_metrics": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "precision": 0.6,
+        "ndcg": 1.0,
+        "negative_false_positive_rate": 0.6666666666666666,
+        "p50_ms": 45.23700999993707,
+        "p95_ms": 73.03466600023967
+      },
+      "semantic_false_positive_counts": {
+        "retrieved": 4,
+        "queries": 6
+      },
+      "semantic_relevant_matches_at_5": 54,
+      "semantic_relevant_count": 54,
+      "thematic_metrics": {
+        "positive_queries": 18,
+        "negative_queries": 6,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 4.259569999703672,
+        "p95_ms": 5.778574000032677
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "NOT_EXERCISED",
+          "verified_hits": 0,
+          "cases_with_hits": 0
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 144,
+          "cases_with_hits": 22
+        }
+      },
+      "aggregate_source_checks": "NOT_EXERCISED",
+      "elapsed_seconds": 14.11,
+      "child_high_water_rss_kib": 956776,
+      "child_high_water_rss_mib": 934.3515625
+    },
+    {
+      "name": "holdout-topic",
+      "fixture_sha256": "e6cd17de3ebb42f4ee7ab85826af03b578a2c662d85a52f48f46e75fda784cd7",
+      "report_sha256": "825d35c576252850bde2209748ca0eb171520ac6187afc5249f0ad9fec22181f",
+      "documents": 27,
+      "queries": 27,
+      "semantic_metrics": {
+        "positive_queries": 18,
+        "negative_queries": 9,
+        "recall": 0.9814814814814815,
+        "mrr": 0.9722222222222222,
+        "precision": 0.5888888888888889,
+        "ndcg": 0.9603362827503005,
+        "negative_false_positive_rate": 0.3333333333333333,
+        "p50_ms": 67.59680000004664,
+        "p95_ms": 419.2119589997674
+      },
+      "semantic_false_positive_counts": {
+        "retrieved": 3,
+        "queries": 9
+      },
+      "semantic_relevant_matches_at_5": 53,
+      "semantic_relevant_count": 54,
+      "thematic_metrics": {
+        "positive_queries": 18,
+        "negative_queries": 9,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 5.063565000000381,
+        "p95_ms": 29.797632000281737
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "NOT_EXERCISED",
+          "verified_hits": 0,
+          "cases_with_hits": 0
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 173,
+          "cases_with_hits": 21
+        }
+      },
+      "aggregate_source_checks": "NOT_EXERCISED",
+      "elapsed_seconds": 16.06,
+      "child_high_water_rss_kib": 973204,
+      "child_high_water_rss_mib": 950.39453125
+    },
+    {
+      "name": "holdout-answer",
+      "fixture_sha256": "e8cc49c1fc59b0203510fea25a53e85037d7e440764c9aefe59bdb8faffb04b1",
+      "report_sha256": "669739c7db442c6de72544c693b88ab521bf2f2861817e14bd7898118d70fa66",
+      "documents": 27,
+      "queries": 27,
+      "semantic_metrics": {
+        "positive_queries": 9,
+        "negative_queries": 18,
+        "recall": 0.9444444444444444,
+        "mrr": 0.8333333333333334,
+        "precision": 0.3777777777777778,
+        "ndcg": 0.8459052436406065,
+        "negative_false_positive_rate": 0.6666666666666666,
+        "p50_ms": 112.25825700012138,
+        "p95_ms": 355.9968559998197
+      },
+      "semantic_false_positive_counts": {
+        "retrieved": 12,
+        "queries": 18
+      },
+      "semantic_relevant_matches_at_5": 17,
+      "semantic_relevant_count": 18,
+      "thematic_metrics": {
+        "positive_queries": 9,
+        "negative_queries": 18,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "precision": 0.0,
+        "ndcg": 0.0,
+        "negative_false_positive_rate": 0,
+        "p50_ms": 6.798857999910979,
+        "p95_ms": 24.601125000117463
+      },
+      "source_evidence": {
+        "thematic": {
+          "status": "NOT_EXERCISED",
+          "verified_hits": 0,
+          "cases_with_hits": 0
+        },
+        "semantic": {
+          "status": "PASS",
+          "verified_hits": 173,
+          "cases_with_hits": 21
+        }
+      },
+      "aggregate_source_checks": "NOT_EXERCISED",
+      "elapsed_seconds": 15.31,
+      "child_high_water_rss_kib": 973204,
+      "child_high_water_rss_mib": 950.39453125
+    }
+  ],
+  "holdout_rank_identity": {
+    "different_rank_ordinals": {
+      "thematic": [],
+      "semantic": []
+    },
+    "same_documents_and_query_order": true,
+    "same_model_harness_modules_versions_profile": true
+  },
+  "holdout_semantic_retrieval_by_intent": {
+    "answer": {
+      "queries": 9,
+      "retrieved": 9
+    },
+    "topic_only": {
+      "queries": 9,
+      "retrieved": 9
+    },
+    "off_topic": {
+      "queries": 9,
+      "retrieved": 3
+    }
+  },
+  "source_verification_scope": "Existing frozen evaluator reopens every returned semantic hit from synthetic single-segment UTF-8 sources, verifies workspace/edition/revision/digest, exact source/quote/offset/locator/citation/title, and exact copy result. This is source-integrity evidence only.",
+  "memory_interpretation": "Linux getrusage(RUSAGE_CHILDREN).ru_maxrss is the maximum completed-child resident high-water mark seen so far, not a sum, not concurrent system RSS, and not a separately isolated per-fixture measurement. Gold956776KiB=934.3515625MiB; later high-water973204KiB=950.39453125MiB. Equal topic/answer values do not prove equal individual memory consumption. No general memory limit or Windows budget qualified.",
+  "acceptance_bounds": [
+    "Thematic produced0hits on all3fixtures: source status NOT_EXERCISED and recall0; aggregate source_checks NOT_EXERCISED remains truthful.",
+    "Answer-negative retrieval12/18 includes9/9topic-only queries and3/9off-topic queries. Semantic retrieval is not answer/claim entailment verification.",
+    "Both holdout axes use the same27queries/documents and identical rankings; changed metrics reflect label criteria, not different retrieval performance.",
+    "Gold independence not established by harness; small synthetic fixtures and unqualified negative filtering cannot establish broad model quality.",
+    "Python sockets blocked; native egress NOT_MEASURED. Linux CPU only; Windows/native/NVDA/manual/full-product gates remain open.",
+    "Latency excludes model loading and fresh context/copy verification, uses sequential potentially warm queries and small sample nearest-rank percentiles.",
+    "Full165-suite source qualification remains pending as reported by parent; supplemental73test-only passes do not replace it."
+  ],
+  "model_only_workflow": "res11-model-evaluation.yml",
+  "review_mode": "Read-only reports/source review and lightweight receipt/arithmetic verification; no model execution or heavy tests"
+}

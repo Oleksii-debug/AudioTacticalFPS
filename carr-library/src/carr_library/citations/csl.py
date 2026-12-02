@@ -500,7 +500,7 @@ def _safe_url(value):
         url = urlsplit(value)
         if (url.scheme not in ('http', 'https') or not url.hostname
                 or url.username is not None or url.password is not None
-                or any(char.isspace() for char in value)):
+                or '\\' in value or any(char.isspace() for char in value)):
             raise ValueError
         _ = url.port
     except ValueError as exc:
@@ -523,7 +523,7 @@ def _name(value):
             result[key] = item
         else:
             result[key] = _text(item, 'creator name', 4096)
-    if not any(result.get(key) for key in ('literal', 'family', 'given')):
+    if not any(result.get(key, '').strip() for key in ('literal', 'family', 'given')):
         raise ValueError('A CSL creator must have a literal or personal name.')
     return result
 
@@ -588,8 +588,8 @@ def _records(records, budget):
                 row[key] = [_name(item) for item in value]
             elif key in _DATES:
                 row[key] = _date(value)
-            elif key == 'URL' and value:
-                row[key] = _safe_url(value)
+            elif key == 'URL':
+                row[key] = '' if value == '' else _safe_url(value)
             elif type(value) is int:
                 if not -10**12 <= value <= 10**12:
                     raise ValueError('A bibliographic numeric field is outside supported ranges.')

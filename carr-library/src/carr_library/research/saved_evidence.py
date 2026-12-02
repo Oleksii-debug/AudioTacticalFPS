@@ -20,6 +20,26 @@ def _decode(payload):
     return Anchor(**data)
 
 
+# Reject damaged oversized rows in SQLite before copying their fields into
+# Python. SQLite length(TEXT) counts characters and stops at NUL.
+_READABLE = (
+    "typeof(payload)='text' AND length(CAST(payload AS BLOB)) BETWEEN 1 AND "
+    + str(MAX_PAYLOAD) +
+    " AND typeof(checksum)='text' AND length(CAST(checksum AS BLOB))=64"
+    " AND typeof(note)='text' AND length(CAST(note AS BLOB))<=400000"
+)
+_READ_COLUMNS = ','.join(
+    f'CASE WHEN {_READABLE} THEN {column} END'
+    for column in ('payload', 'checksum', 'note')
+)
+
+
+def _checked_fields(payload, checksum, note):
+    if payload is None or checksum is None or note is None:
+        raise ValueError('invalid evidence snapshot size')
+    return payload, checksum, _note(note)
+
+
 def _note(value):
     if not isinstance(value, str) or len(value) > 100000 or '\x00' in value:
         raise ValueError('invalid note')
@@ -98,17 +118,12 @@ class SavedEvidenceStore:
         _id(topic)
         _id(evidence)
         scope = (self.workspace, topic, evidence)
-        sizes = self.db.execute('SELECT length(CAST(payload AS BLOB)), length(checksum), '
-            'length(CAST(note AS BLOB)) '
-            'FROM research_evidence WHERE workspace=? AND topic=? AND id=?', scope).fetchone()
-        check()
-        if sizes is None:
-            raise ValueError('unknown evidence in this topic')
-        if not 0 < sizes[0] <= MAX_PAYLOAD or sizes[1] != 64 or sizes[2] > 4 * 100000:
-            raise ValueError('invalid evidence snapshot size')
-        payload, checksum, note = self.db.execute('SELECT payload,checksum,note FROM research_evidence '
+        row = self.db.execute('SELECT ' + _READ_COLUMNS + ' FROM research_evidence '
             'WHERE workspace=? AND topic=? AND id=?', scope).fetchone()
         check()
+        if row is None:
+            raise ValueError('unknown evidence in this topic')
+        payload, checksum, note = _checked_fields(*row)
         anchors = restore_anchors(self.workspace, payload, checksum, guarded(self.load_page),
                                   guarded(self.attest_metadata))
         check()
@@ -149,11 +164,14 @@ class SavedEvidenceStore:
                                (self.workspace, topic)).fetchone():
             raise ValueError('unknown topic')
         cursor = self.db.execute(
-                'SELECT id,payload,checksum,note FROM research_evidence WHERE workspace=? AND topic=? ORDER BY id',
+                'SELECT id,' + _READ_COLUMNS +
+                ' FROM research_evidence WHERE workspace=? AND topic=? ORDER BY id',
                 (self.workspace, topic))
         try:
             for evidence, payload, checksum, note in cursor:
                 check()
+                evidence = _id(evidence)
+                payload, checksum, note = _checked_fields(payload, checksum, note)
                 anchors = restore_anchors(self.workspace, payload, checksum, load_page,
                                           attest_metadata)
                 check()
