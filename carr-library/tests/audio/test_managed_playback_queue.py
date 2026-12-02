@@ -144,10 +144,10 @@ def test_failed_replacement_preserves_prior_state_and_never_reports_success(proj
     reviewed = store.append(paths)
     before = store.path.read_bytes()
     real_replace = module.replace_json_file
-    def refuse(source, destination):
+    def refuse(source, destination, **kwargs):
         if destination == store.path:
             raise OSError('Synthetic disk commit failure')
-        return real_replace(source, destination)
+        return real_replace(source, destination, **kwargs)
     monkeypatch.setattr(module, 'replace_json_file', refuse)
     with pytest.raises(OSError, match='commit failure'):
         store.checkpoint(reviewed, index=0, frame=900, accuracy='completed_buffers')
