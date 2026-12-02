@@ -2,7 +2,8 @@
 import sys
 from types import SimpleNamespace
 import pytest
-from carr_library.audio.models import Marker, ProductionPlan
+from carr_library.audio.models import Clip, Marker, ProductionPlan
+from carr_library.ui.audio_clips import show_clip_editor, FIELDS
 from carr_library.ui.audio_markers import show_marker_editor
 from carr_library.ui.audio_publication import show_publication_options
 
@@ -26,6 +27,8 @@ class Widget:
     def GetValue(self): return self.value
     def SetMaxLength(self, value): self.maximum = value
     def SetSizer(self, value): self.sizer = value
+    def SetScrollRate(self, *args): pass
+    def FitInside(self): pass
     def Enable(self, value): self.enabled = value
     def SetFocus(self): self.focused = True
     def SetEscapeId(self, value): self.escape = value
@@ -65,12 +68,12 @@ wx = SimpleNamespace()
 @pytest.fixture(autouse=True)
 def fake_wx(monkeypatch):
     wx.pending = []
-    for key in ('Dialog', 'StaticText', 'Choice', 'TextCtrl', 'Button'):
+    for key in ('Dialog', 'StaticText', 'Choice', 'TextCtrl', 'Button', 'ScrolledWindow'):
         setattr(wx, key, Widget)
     wx.BoxSizer = wx.FlexGridSizer = Sizer
     for i, key in enumerate(('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
                               'EXPAND', 'ALL', 'ALIGN_CENTER_VERTICAL', 'TE_READONLY', 'TE_MULTILINE',
-                              'ALIGN_RIGHT', 'OK', 'CANCEL')):
+                              'ALIGN_RIGHT', 'OK', 'CANCEL', 'VSCROLL', 'LEFT', 'RIGHT')):
         setattr(wx, key, 1 << i)
     wx.ID_OK, wx.ID_CANCEL = 100, 101
     wx.EVT_BUTTON, wx.EVT_CHOICE, wx.EVT_SHOW = 'button', 'choice', 'show'
@@ -200,3 +203,76 @@ def test_parent_chain_cycle_or_missing_language_falls_back_to_english():
         seen = []
         show_publication_options(p, 'epub', on_ready=lambda d, *_: seen.append(d.title))
         assert seen == ['Synchronized audiobook metadata']
+
+
+def assert_native_creation_order(control):
+    """The fake records construction, not sizer order or OS accessibility."""
+    children = control.parent.children
+    index = children.index(control)
+    assert index > 0
+    assert control.name
+    assert children[index - 1].label == control.name, (control.name, children[index - 1].label)
+
+
+def clip_plan():
+    clip = Clip('clip-one', 'retained.wav', title='Мікрофон {A}&', duration=.5)
+    return SimpleNamespace(scenes=(SimpleNamespace(
+        id='scene-a', title='Глава {A}&', clips=(clip,), minimum_duration=1),))
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('kind', ['clip', 'marker', 'epub', 'daisy-2.02'])
+def test_res13_native_label_creation_order_and_status(language, kind):
+    seen = []
+    def ready(dialog, controls, *tail):
+        status = tail[-1]
+        seen.append(dialog)
+        for control in controls.values():
+            assert_native_creation_order(control)
+        assert_native_creation_order(status)
+        assert dialog.escape == wx.ID_CANCEL
+        assert status.value
+    if kind == 'clip':
+        result = show_clip_editor(owner(language), clip_plan(),
+                                  selected_id='clip-one', on_ready=ready)
+    elif kind == 'marker':
+        result = show_marker_editor(owner(language), marker_plan(),
+                                    selected_id='marker-a', on_ready=ready)
+    else:
+        result = show_publication_options(owner(language), kind, on_ready=ready)
+    assert result is None and seen[0].destroyed
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_res13_clip_fields_and_mnemonics_keep_canonical_edit(language):
+    plan = clip_plan()
+    seen = []
+    def ready(dialog, controls, buttons, status):
+        seen.append(dialog)
+        assert len(controls) == 9 + len(FIELDS)
+        assert controls['scene'].focused
+        assert controls['title'].value == 'Мікрофон {A}&'
+        assert controls['scene'].items == ['Глава {A}&']
+        expected = dict(zip(
+            ('add', 'edit', 'remove', 'move', 'duration', 'preview', 'copy',
+             'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade'),
+            'ASRMDPCTLIJNF'))
+        assert set(buttons) == set(expected)
+        for action, mnemonic in expected.items():
+            caption = buttons[action].label
+            assert caption.count('&') == 1
+            assert caption[caption.index('&') + 1].upper() == mnemonic
+            assert '&' not in buttons[action].name
+        assert not buttons['paste'].enabled
+        controls['title'].ChangeValue('Нова {назва}&')
+        controls['gain_db'].ChangeValue('-6')
+        buttons['edit'].click()
+    result = show_clip_editor(owner(language), plan, selected_id='clip-one',
+                              on_ready=ready)
+    assert result['action'] == 'edit' and result['clip_id'] == 'clip-one'
+    assert result['scene_id'] == 'scene-a'
+    assert result['values']['title'] == 'Нова {назва}&'
+    assert result['values']['gain_db'] == -6
+    assert result['values']['track'] == 'sfx'
+    assert plan.scenes[0].clips[0].title == 'Мікрофон {A}&'
+    assert seen[0].destroyed
