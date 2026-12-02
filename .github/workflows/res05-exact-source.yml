@@ -1,7 +1,7 @@
 name: RES-05 exact source qualification
 on:
   push:
-    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8']
+    branches: ['resonance/res05-cross-runtime-faac2ec', 'resonance/res05-context-cli-70fff03', 'resonance/res05-cli-pcm-accce43', 'resonance/res05-cli-version-60b53b7', 'resonance/res05-midi-ci-af32622', 'resonance/res05-midi-wire-phase-48b5bd3', 'resonance/res05-midi-absolute-wire-06a88e2', 'resonance/res05-wire-period-0772eb8', 'resonance/res05-wire-matrix-3cf38d7']
   pull_request:
     branches: ['resonance/cloud-handoff']
     paths:
@@ -92,7 +92,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | Tee-Object res05-windows-results/donor.txt
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | Tee-Object res05-windows-results/donor.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify existing recovery, publication, and neural transport contracts
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -181,7 +181,7 @@ jobs:
         timeout-minutes: 12
         run: |
           set -o pipefail
-          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | tee res05-linux-results/donor.txt
+          python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-linux-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | tee res05-linux-results/donor.txt
       - name: Verify existing recovery, publication, and neural transport contracts
         if: ${{ !cancelled() && steps.source.outcome == 'success' }}
         timeout-minutes: 15
