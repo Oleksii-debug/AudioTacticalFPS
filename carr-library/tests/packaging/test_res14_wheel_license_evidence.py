@@ -480,11 +480,18 @@ def _embedded_metadata(name, header=None):
     from email.parser import BytesParser
     if header is None:
         header = ("License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3"
-                  else "License: PSFL\r\n" if name == "defusedxml" else "")
+                  else "License: PSFL\r\n" if name == "defusedxml"
+                  else "License: wxWindows Library License (https://opensource.org/licenses/wxwindows.php)\r\n"
+                  if name == "wxpython" else "")
     return BytesParser().parsebytes((header + "\r\n").encode("utf-8"))
 
 
 _EMBEDDED_CASES = [
+    ("wxpython", "4.2.4", "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73",
+     "LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause", (
+        ("wx/lib/pubsub/LICENSE_BSD_Simple.txt", "42b972151ea0ca1fba614bec8a057abafba9aefca49130e1d86473aad33a2950"),
+        ("wxpython-4.2.4.dist-info/licenses/LICENSE.txt", "0d5cca7fb8ee32d9313e3b1660a009846caaef4fe166e493c7ca4dfd95a0ab5c"),
+    )),
     ("defusedxml", "0.7.1", "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", "PSF-2.0", (
         ("defusedxml-0.7.1.dist-info/LICENSE", "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8"),
     )),
@@ -609,7 +616,7 @@ def test_reviewed_embedded_declarations_match_semantic_lock_and_sbom():
         expected = {
             (name, version, digest): [{"expression": expression}]
             for name, version, digest, expression, _ in _EMBEDDED_CASES
-            if prefix != "windows" or name in {"defusedxml", "quickjs-ng"}
+            if prefix != "windows" or name in {"defusedxml", "quickjs-ng", "wxpython"}
         }
         assert actual == expected
 
