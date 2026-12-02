@@ -1,0 +1,120 @@
+name: RES10 stable Debian Linux office source gate 689ffad
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-linux-office-native-689ffad.yml']
+permissions:
+  contents: read
+jobs:
+  stable-linux-office:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 689ffadf108175c0b2dab7d6ebefdc0767493cf4
+          persist-credentials: false
+      - name: Verify exact source and provision third-party dependencies only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 689ffadf108175c0b2dab7d6ebefdc0767493cf4
+          mkdir "$RUNNER_TEMP/res10-linux-office-evidence"
+          git rev-parse HEAD > "$RUNNER_TEMP/res10-linux-office-evidence/source-sha.txt"
+          context=$(mktemp -d "$RUNNER_TEMP/res10-office-build-XXXXXX")
+          cp carr-library/pyproject.toml "$context/pyproject.toml"
+          cat > "$context/Dockerfile" <<'DOCKER'
+          FROM debian:13
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates python3 python3-venv libreoffice-calc libreoffice-writer libreoffice-impress fonts-dejavu-core fonts-liberation && rm -rf /var/lib/apt/lists/*
+          COPY pyproject.toml /tmp/res10-pyproject.toml
+          RUN python3 -m venv /opt/res10-venv && /opt/res10-venv/bin/python -c "import sys, subprocess, tomllib; p=tomllib.load(open('/tmp/res10-pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test']])"
+          ENV PATH=/opt/res10-venv/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 OMP_THREAD_LIMIT=1 OPENBLAS_NUM_THREADS=1
+          DOCKER
+          docker pull debian:13
+          docker image inspect debian:13 --format '{{json .RepoDigests}}' > "$RUNNER_TEMP/res10-linux-office-evidence/base-image-digest.json"
+          docker build --pull=false -t res10-linux-office-native:local "$context"
+          docker image inspect res10-linux-office-native:local --format '{{.Id}}' > "$RUNNER_TEMP/res10-linux-office-evidence/test-image-id.txt"
+      - name: Run existing production source gates with network disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -i --network=none --cpus=2 --memory=6g \
+            -v "$GITHUB_WORKSPACE:/source:ro" \
+            -v "$RUNNER_TEMP/res10-linux-office-evidence:/evidence" \
+            -w /source/carr-library -e PYTHONPATH=/source/carr-library/src \
+            res10-linux-office-native:local bash -s <<'SH'
+          set -euo pipefail
+          dpkg-query -W -f='${Package} ${Version}\n' libreoffice-core libreoffice-calc libreoffice-writer libreoffice-impress > /evidence/packages.txt
+          /usr/lib/libreoffice/program/soffice --version | tee /evidence/original-version.txt
+          ! grep -Eiq 'alpha|beta|dev' /evidence/original-version.txt
+          root=$(mktemp -d /tmp/res10-office-runtime-XXXXXX)
+          trap 'rm -rf -- "$root"' EXIT
+          cp -a /usr/lib/libreoffice "$root/lo"
+          # The Debian package has an expected system registry symlink and a fixed
+          # BRAND_BASE_DIR. Materialize only the trusted registry in a private copy.
+          # The selected production adapter remains unchanged and link rejection
+          # remains enforced. Never rewrite the host/distro installation.
+          original=/usr/lib/libreoffice/share/registry/main.xcd
+          copied="$root/lo/share/registry/main.xcd"
+          if test -L "$original"; then
+            test "$(readlink "$original")" = /etc/libreoffice/registry/main.xcd
+            test ! -L /etc/libreoffice/registry/main.xcd
+            test "$(stat -c '%u' /etc/libreoffice/registry/main.xcd)" = 0
+            test -f /etc/libreoffice/registry/main.xcd
+            rm -- "$copied"
+            cp -- /etc/libreoffice/registry/main.xcd "$copied"
+          fi
+          cmp "$original" "$copied"
+          test ! -L "$copied"
+          python - "$root/lo" <<'PY'
+          from pathlib import Path
+          import sys
+          root = Path(sys.argv[1])
+          file = root / 'program/fundamentalrc'
+          text = file.read_bytes()
+          old = b'BRAND_BASE_DIR=file:///usr/lib/libreoffice'
+          assert text.count(old) == 1, 'Unexpected Debian bootstrap format'
+          new = b'BRAND_BASE_DIR=' + root.as_uri().encode('ascii')
+          file.write_bytes(text.replace(old, new))
+          PY
+          export CARR_SOFFICE="$root/lo/program/soffice"
+          "$CARR_SOFFICE" --version | tee /evidence/selected-version.txt
+          cmp /evidence/original-version.txt /evidence/selected-version.txt
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from carr_library.conversion.office import OfficeSelection
+          selected = OfficeSelection.capture(os.environ['CARR_SOFFICE'])
+          snapshot = selected.snapshot()
+          for row in snapshot['files']:
+              original = Path('/usr/lib/libreoffice') / row['name']
+              from hashlib import sha256
+              assert sha256(original.read_bytes()).hexdigest() == row['sha256']
+          Path('/evidence/selection.json').write_text(json.dumps(snapshot, indent=2), encoding='utf-8')
+          print(json.dumps(snapshot))
+          PY
+          set +e
+          python -B -m pytest -p no:cacheprovider -ra -q tests/extract/test_document_formats_xml.py tests/conversion/test_office_stage_transients.py tests/conversion/test_office_profile.py --junitxml=/evidence/parser.xml 2>&1 | tee /evidence/parser.log
+          parser=${PIPESTATUS[0]}
+          python -B -m pytest -p no:cacheprovider -ra -q -s tests/conversion/test_office_native.py --junitxml=/evidence/native.xml 2>&1 | tee /evidence/native.log
+          native=${PIPESTATUS[0]}
+          set -e
+          printf 'parser=%s\nnative=%s\n' "$parser" "$native" > /evidence/exit-codes.txt
+          test "$parser" = 0
+          test "$native" = 0
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          for name in ('parser', 'native'):
+              root = ET.parse(Path('/evidence') / (name + '.xml'))
+              assert not root.findall('.//skipped'), name + ' skipped'
+              assert root.findall('.//testcase'), name + ' empty'
+              print(name, len(root.findall('.//testcase')))
+          PY
+          SH
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-linux-office-native-689ffad
+          path: ${{ runner.temp }}/res10-linux-office-evidence/
+          if-no-files-found: warn
