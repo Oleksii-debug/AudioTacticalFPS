@@ -1,4 +1,4 @@
-"""Compare two PCM-bound diarization observations, not speaker identities or accuracy.
+"""Compare two media-bound diarization observations, not speaker identities or accuracy.
 
 Both inputs are hypothesis annotations. Anonymous label alignment uses the
 existing overlap-aware scorer; literal label agreement is reported separately.
@@ -13,6 +13,7 @@ import re
 from carr_library.transcription_timing import review_speaker_timing
 from score_observation import annotation, check, read_bound, MAX_ANNOTATION, MAX_MEDIA
 from verify_pcm_observation import verify_pcm_observation
+from score_video_observation import MAX_FIXTURE, probe_snapshot
 
 
 def _union_by_label(rows, cancelled):
@@ -90,10 +91,14 @@ def _digest(value):
 
 def score_repeatability(media, first, second, *, expected_media_sha256,
                         expected_first_sha256, expected_second_sha256,
-                        cancelled=lambda: False):
+                        ffprobe=None, ffmpeg=None, cancelled=lambda: False):
     media_hash = _digest(expected_media_sha256)
     first_hash = _digest(expected_first_sha256)
     second_hash = _digest(expected_second_sha256)
+    suffix = Path(media).suffix.lower()
+    video = suffix in ('.mov', '.mp4')
+    if video and (ffprobe is None or ffmpeg is None):
+        raise ValueError('Video repeatability requires both FFprobe and FFmpeg.')
     if Path(first).samefile(second):
         raise ValueError('Supply two separate observation files, not aliases.')
     a_hash, a = annotation(first, 'hypothesis', media_hash, cancelled)
@@ -104,11 +109,23 @@ def score_repeatability(media, first, second, *, expected_media_sha256,
         raise ValueError('Observation durations differ.')
     if a['speakers'] is None or b['speakers'] is None:
         raise ValueError('Both observations must explicitly supply speaker intervals.')
-    verified = verify_pcm_observation(media, media_hash, a['duration_ms'], cancelled=cancelled)
+    if video:
+        actual, raw = read_bound(media, MAX_FIXTURE, cancelled, retain=True)
+        if actual != media_hash:
+            raise ValueError('Media SHA-256 mismatch.')
+        verified = probe_snapshot(raw, ffprobe, cancelled, ffmpeg)
+        if verified['decoded_sample_duration'] != 'MEASURED_PCM_FRAMES':
+            raise ValueError('Video repeatability requires actual PCM decoding.')
+        if verified['duration_ms'] != a['duration_ms']:
+            raise ValueError('Observation duration differs from audio stream timeline.')
+        verification = dict(video_verification=verified)
+    else:
+        verification = dict(pcm_verification=verify_pcm_observation(
+            media, media_hash, a['duration_ms'], cancelled=cancelled))
     result = compare_speakers(a['speakers'], b['speakers'], duration_ms=a['duration_ms'],
                               cancelled=cancelled)
     # Detect ordinary edits during evaluation; not a system-level race guarantee.
-    for path, digest, limit in ((media, media_hash, MAX_MEDIA),
+    for path, digest, limit in ((media, media_hash, MAX_FIXTURE if video else MAX_MEDIA),
                                 (first, first_hash, MAX_ANNOTATION),
                                 (second, second_hash, MAX_ANNOTATION)):
         actual, _ = read_bound(path, limit, cancelled)
@@ -119,7 +136,7 @@ def score_repeatability(media, first, second, *, expected_media_sha256,
                 first_sha256=first_hash, second_sha256=second_hash,
                 first_origin=a['origin'], second_origin=b['origin'],
                 observation_bytes_identical=first_hash == second_hash,
-                pcm_verification=verified, comparison=result,
+                **verification, comparison=result,
                 independent_runs='NOT_VERIFIED', accuracy='NOT_MEASURED',
                 inference='NOT_RUN', acceptance='NOT_CERTIFIED')
 
@@ -130,11 +147,14 @@ def main():
         parser.add_argument(name, type=Path)
     for name in ('media', 'first', 'second'):
         parser.add_argument('--' + name + '-sha256', required=True)
+    parser.add_argument('--ffprobe', type=Path)
+    parser.add_argument('--ffmpeg', type=Path)
     args = parser.parse_args()
     result = score_repeatability(args.media, args.first, args.second,
                                  expected_media_sha256=args.media_sha256,
                                  expected_first_sha256=args.first_sha256,
-                                 expected_second_sha256=args.second_sha256)
+                                 expected_second_sha256=args.second_sha256,
+                                 ffprobe=args.ffprobe, ffmpeg=args.ffmpeg)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2))
 
 

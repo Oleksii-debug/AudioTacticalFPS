@@ -1,10 +1,12 @@
 """Synthetic archives and actual filesystem receipts; no model inference."""
+from contextlib import contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 import zipfile
 
 import pytest
@@ -54,6 +56,34 @@ def test_exact_tree(tmp_path, direction, compression, pinned):
     assert audit.scan(root) == before
     assert {row['path']: row['sha256'] for row in report['member_evidence']} == {
         k: hashlib.sha256(v).hexdigest() for k, v in files.items()}
+
+
+@pytest.mark.parametrize('direction', CANDIDATES)
+def test_exact_tree_with_windows_directory_entry_metadata(tmp_path, monkeypatch, direction):
+    archive, root, files = package(tmp_path, direction)
+    original_scandir = os.scandir
+
+    @contextmanager
+    def windows_scandir(folder):
+        with original_scandir(folder) as entries:
+            wrapped = []
+            for entry in entries:
+                actual = entry.stat(follow_symlinks=False)
+                fields = {name: getattr(actual, name) for name in dir(actual)
+                          if name.startswith('st_')}
+                # Windows DirEntry.stat omits these identities even though
+                # lstat/fstat expose them for the same unchanged files.
+                fields.update(st_dev=0, st_ino=0, st_nlink=0)
+                cached = SimpleNamespace(**fields)
+                wrapped.append(SimpleNamespace(path=entry.path,
+                    stat=lambda *, follow_symlinks=True, value=cached: value))
+            yield wrapped
+
+    monkeypatch.setattr(audit.os, 'scandir', windows_scandir)
+    report, (_, nodes) = audit.verify_tree(root, inspect_archive(archive, direction))
+    assert report['status'] == 'SELECTED_TREE_MATCH'
+    assert report['files'] == len(files)
+    assert nodes == {path: audit.identity(path.lstat()) for path in nodes}
 
 
 @pytest.mark.parametrize('direction', CANDIDATES)
@@ -415,3 +445,29 @@ def test_archive_changes_before_combined_report(tmp_path, monkeypatch, which, st
     monkeypatch.setattr(audit, 'verify_tree', verify)
     with pytest.raises((OSError, ValueError, zipfile.BadZipFile)):
         audit.run(en, uk, er, ur, *pins)
+
+
+@pytest.mark.parametrize('which', (0, 1))
+@pytest.mark.parametrize('stage', ('first_archive', 'second_archive', 'first_tree', 'second_tree'))
+@pytest.mark.parametrize('pinned', (False, True))
+def test_restored_mtime_rejected_with_windows_stat_semantics(tmp_path, monkeypatch,
+                                                          which, stage, pinned):
+    # CPython 3.11 Windows stat exposes creation time as ctime. Keep that
+    # metadata stable while a separate native query observes the real write.
+    original_identity = audit.identity
+    creation_times = {}
+    def windows_identity(info):
+        value = original_identity(info)
+        created = creation_times.setdefault(value[:2], value[-1])
+        return (*value[:-1], created)
+    native_query = getattr(getattr(audit, '_native_metadata', None),
+                           'stream_change_time', lambda stream: None)
+    def change_time(stream):
+        return (native_query(stream) if os.name == 'nt'
+                else os.fstat(stream.fileno()).st_ctime_ns)
+    monkeypatch.setattr(audit, 'identity', windows_identity)
+    monkeypatch.setattr(audit, '_native_metadata',
+                        SimpleNamespace(stream_change_time=change_time), raising=False)
+    # Reuse the unchanged real archive mutation and all pin/stage assertions.
+    test_archive_changes_before_combined_report(tmp_path, monkeypatch, which,
+                                               stage, 'restore_mtime', pinned)

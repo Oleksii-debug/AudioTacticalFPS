@@ -69,6 +69,7 @@ def test_equal_metadata_content_change_cannot_publish_a_complete_backup(tmp_path
         assert blocked == []
         assert modified and source.read_bytes() == replacement
     assert not destination.exists()
+    assert not list(tmp_path.glob('.carr-library-backup-*'))
 
 
 def test_final_byte_verification_obeys_cancellation_before_publication(tmp_path, monkeypatch):

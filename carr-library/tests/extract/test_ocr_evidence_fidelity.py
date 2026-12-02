@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
-from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageFont
 import pytest
@@ -12,7 +11,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 from carr_library.extract.page_ocr import extract_page
-from carr_library.extract import ocr_runtime, page_ocr
+from carr_library.extract import ocr_process, ocr_runtime, page_ocr
 
 
 def scanned_page(tmp_path, text, *, color="black"):
@@ -107,15 +106,16 @@ def test_invalid_layout_preserves_raw_text_without_partial_blocks(
         tmp_path, monkeypatch, invalid_row, synthetic_ocr_runtime):
     path = scanned_page(tmp_path, "Railway bridge")
     tsv = TSV_HEADER + "5\t1\t1\t1\t1\t1\t20\t20\t100\t30\t90\tRailway\n" + invalid_row
-    def output(args, **kwargs):
+    def output(args, cwd, remaining):
+        remaining()
         if "--version" in args:
-            return SimpleNamespace(stdout=b"tesseract 5.5.0\n")
-        base = simulated_output_prefix(args, cwd=kwargs.get('cwd'))
+            return subprocess.CompletedProcess(args, 0, stdout=b"tesseract 5.5.0\n", stderr=b"")
+        base = simulated_output_prefix(args, cwd=cwd)
         base.with_suffix(".txt").write_bytes(b"Railway bridge\n")
         base.with_suffix(".tsv").write_bytes(tsv.encode("utf-8"))
-        return SimpleNamespace(stdout=b"")
+        return subprocess.CompletedProcess(args, 0, stdout=b"", stderr=b"")
 
-    monkeypatch.setattr(subprocess, "run", output)
+    monkeypatch.setattr(ocr_process, "_execute", output)
     result = extract_page(path, 1)
     assert result["status"] == "review_required"
     assert result["raw_text"] == result["provenance"]["ocr_text"] == "Railway bridge\n"
@@ -126,16 +126,17 @@ def test_invalid_layout_preserves_raw_text_without_partial_blocks(
 
 def test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch, synthetic_ocr_runtime):
     path = scanned_page(tmp_path, "Railway bridge")
-    def output(args, **kwargs):
+    def output(args, cwd, remaining):
+        remaining()
         if "--version" in args:
-            return SimpleNamespace(stdout=b"tesseract 5.5.0\n")
-        base = simulated_output_prefix(args, cwd=kwargs.get('cwd'))
+            return subprocess.CompletedProcess(args, 0, stdout=b"tesseract 5.5.0\n", stderr=b"")
+        base = simulated_output_prefix(args, cwd=cwd)
         base.with_suffix(".txt").write_bytes(b"Railway bridge\n")
         with base.with_suffix(".tsv").open("wb") as stream:
             stream.truncate(16 * 1024 * 1024 + 1)
-        return SimpleNamespace(stdout=b"")
+        return subprocess.CompletedProcess(args, 0, stdout=b"", stderr=b"")
 
-    monkeypatch.setattr(subprocess, "run", output)
+    monkeypatch.setattr(ocr_process, "_execute", output)
     result = extract_page(path, 1)
     assert result["status"] == "review_required"
     assert "ocr_output_limit" in result["warnings"]

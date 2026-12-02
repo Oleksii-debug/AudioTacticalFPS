@@ -22,6 +22,7 @@ import time
 from .jobs import (checked_directory, check_cancelled, file_identity, publish_noreplace,
                    regular_file, sha256_file, verified_reader)
 from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
+from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .paths import filename_component
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
@@ -52,6 +53,11 @@ def denoise_cache_identity(effects):
     """Invalidate only rendered chains with active FFT denoising."""
     return {'denoise_revision': 1} if any(
         effect.enabled and effect.kind == 'denoise' for effect in effects) else {}
+
+
+def mp3_gapless_cache_identity(format, sample_rate):
+    """Revisit affected completed exports while retaining all synthesis chunks."""
+    return {'mp3_gapless_revision': 1} if format == 'mp3' and sample_rate < 32000 else {}
 
 
 @dataclass(frozen=True)
@@ -707,7 +713,7 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
         target = Path(temp) / ('master.' + format)
         with ExitStack() as readers:
             source = _retain_dsp_input(readers, source, cancelled)
-            wav_info(source)
+            info = wav_info(source)
             check_cancelled(cancelled)
             codecs = {'flac': ('flac', 'flac'), 'mp3': ('libmp3lame', 'mp3'),
                       'opus': ('libopus', 'opus'), 'm4a': ('aac', 'ipod'),
@@ -740,6 +746,10 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
             check_cancelled(cancelled)
             if regular_file(target).st_size == 0:
                 raise RuntimeError('The encoder produced no audio.')
+            if format == 'mp3':
+                correct_ffmpeg_mp3_delay(target, expected_rate=info.rate,
+                    expected_channels=info.channels, expected_frames=info.frames,
+                    check=lambda: check_cancelled(cancelled))
             check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)

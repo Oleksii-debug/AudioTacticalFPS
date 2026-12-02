@@ -232,7 +232,8 @@ def test_prepared_manifest_rejects_replaced_profile(tmp_path, field):
         probe.prepared_manifest_sha(path, engine='kx47-omnivoice', files=files, settings=settings)
 
 
-@pytest.mark.parametrize('raw', [b'', b' ' * 65537, b'[]', b'null', b'{'])
+@pytest.mark.parametrize('raw', [b'', b' ' * 65537, b'[]', b'null', b'{'],
+                         ids=['empty', 'oversized-whitespace', 'array', 'null', 'truncated-object'])
 def test_prepared_manifest_rejects_malformed_input(tmp_path, raw):
     files, settings = prepared_fixture(tmp_path)
     path = tmp_path / 'manifest.json'

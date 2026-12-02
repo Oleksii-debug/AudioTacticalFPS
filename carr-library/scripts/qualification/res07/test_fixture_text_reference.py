@@ -82,3 +82,31 @@ def test_cancelled(fixture):
     manifest, media, *_ = fixture
     with pytest.raises(InterruptedError):
         fixture_reference(manifest, media, cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('which', ['manifest', 'media'])
+@pytest.mark.parametrize('mutation', ['delete', 'append', 'same_size', 'replace'])
+def test_source_changes_after_pcm_validation(fixture, monkeypatch, which, mutation):
+    import fixture_text_reference as subject
+    manifest, media, *_ = fixture
+    path = manifest if which == 'manifest' else media
+    original = subject.verify_pcm_observation
+
+    def verify(*args, **kwargs):
+        result = original(*args, **kwargs)
+        data = path.read_bytes()
+        if mutation == 'delete':
+            path.unlink()
+        elif mutation == 'append':
+            path.write_bytes(data + b' ')
+        elif mutation == 'same_size':
+            path.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+        else:
+            other = path.with_suffix('.replacement')
+            other.write_bytes(bytes([data[0] ^ 1]) + data[1:])
+            other.replace(path)
+        return result
+
+    monkeypatch.setattr(subject, 'verify_pcm_observation', verify)
+    with pytest.raises((ValueError, FileNotFoundError)):
+        fixture_reference(manifest, media)

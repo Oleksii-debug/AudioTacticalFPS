@@ -65,35 +65,67 @@ def _words(text):
     return tuple(words)
 
 
-def _word_error_counts(reference, transcript, *, cancelled=lambda: False):
-    """Minimum unit-cost word edits; ties prefer diagonal, deletion, insertion.
+def _word_error_alignment(reference, transcript, *, cancelled=lambda: False):
+    """Minimum unit-cost word edits and their trace; diagonal, delete, insert ties.
 
-    Only two rows are retained, bounded by the existing word limit.
+    Keep two cost rows and one byte per cell for backtracking. The existing
+    2,000-word caps bound the trace to at most 4,004,001 bytes.
     """
     _check_cancelled(cancelled)
-    previous = [(j, 0, 0, j) for j in range(len(transcript) + 1)]
+    width = len(transcript) + 1
+    trace = bytearray((len(reference) + 1) * width)
+    trace[1:width] = b'\x03' * (width - 1)
+    previous = list(range(width))
     for i, expected in enumerate(reference, 1):
         _check_cancelled(cancelled)
-        current = [(i, 0, i, 0)]
+        offset = i * width
+        trace[offset] = 2
+        current = [i]
         for j, recognized in enumerate(transcript, 1):
-            cost, substitutions, deletions, insertions = previous[j - 1]
             if expected == recognized:
                 current.append(previous[j - 1])
                 continue
-            diagonal = (cost + 1, substitutions + 1, deletions, insertions)
-            cost, substitutions, deletions, insertions = previous[j]
-            deletion = (cost + 1, substitutions, deletions + 1, insertions)
-            cost, substitutions, deletions, insertions = current[j - 1]
-            insertion = (cost + 1, substitutions, deletions, insertions + 1)
-            current.append(min((diagonal, deletion, insertion), key=lambda row: row[0]))
+            diagonal = previous[j - 1] + 1
+            deletion = previous[j] + 1
+            insertion = current[j - 1] + 1
+            if diagonal <= deletion and diagonal <= insertion:
+                cost, action = diagonal, 1
+            elif deletion <= insertion:
+                cost, action = deletion, 2
+            else:
+                cost, action = insertion, 3
+            current.append(cost)
+            trace[offset + j] = action
         previous = current
+    distance = previous[-1]
+    i, j = len(reference), len(transcript)
+    reverse = []
+    counts = [0, 0, 0, 0]
+    while i or j:
+        _check_cancelled(cancelled)
+        action = trace[i * width + j]
+        a, b = i - (action != 3), j - (action != 2)
+        if action:
+            counts[action] += 1
+            # Coalesce adjacent edits of the same kind while walking backward.
+            if reverse and reverse[-1][0] == action and reverse[-1][1:3] == (i, j):
+                _, _, _, end_i, end_j = reverse[-1]
+                reverse[-1] = (action, a, b, end_i, end_j)
+            else:
+                reverse.append((action, a, b, i, j))
+        i, j = a, b
     _check_cancelled(cancelled)
-    return previous[-1]
+    return (distance, *counts[1:]), tuple(reversed(reverse))
 
 
 def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
                             allow_empty_reference=False):
-    """Review words; explicit empty reference permits scoring known silence only."""
+    """Review words; explicit empty reference permits scoring known silence only.
+
+    ``differences`` remains the existing reading-order aid. The separate
+    ``minimum_edit_differences`` is the exact trace used for S/D/I and WER.
+    Neither report is a timestamp alignment or acoustic-quality certification.
+    """
     _check_cancelled(cancelled)
     reference = _words(expected)
     _check_cancelled(cancelled)
@@ -103,8 +135,16 @@ def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
         raise ValueError('Enter the exact words that should have been spoken.')
     normalized_reference = tuple(word.casefold() for word in reference)
     normalized_transcript = tuple(word.casefold() for word in transcript)
-    distance, substitutions, deletions, insertions = _word_error_counts(
+    counts, alignment = _word_error_alignment(
         normalized_reference, normalized_transcript, cancelled=cancelled)
+    distance, substitutions, deletions, insertions = counts
+    exact_edits = []
+    for action, ref_start, text_start, ref_end, text_end in alignment:
+        _check_cancelled(cancelled)
+        exact_edits.append({'kind': ('replace', 'delete', 'insert')[action - 1],
+                            'expected_position': ref_start + 1,
+                            'expected': ' '.join(reference[ref_start:ref_end]),
+                            'recognized': ' '.join(transcript[text_start:text_end])})
     match = _CancellableMatcher(normalized_reference, normalized_transcript, cancelled)
     _check_cancelled(cancelled)
     edits = []
@@ -117,6 +157,8 @@ def review_recognized_words(expected, recognized, *, cancelled=lambda: False,
     _check_cancelled(cancelled)
     return {'reference_words': len(reference), 'recognized_words': len(transcript),
             'matches': not edits, 'differences': tuple(edits),
+            'differences_semantics': 'reading_aid_not_minimum_edit_alignment',
+            'minimum_edit_differences': tuple(exact_edits),
             'word_errors': distance, 'substitutions': substitutions,
             'deletions': deletions, 'insertions': insertions,
             'word_error_rate': distance / len(reference) if reference else None}

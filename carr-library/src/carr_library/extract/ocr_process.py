@@ -7,6 +7,7 @@ stable inputs/models to a private temporary directory. No short-name, shell,
 global cwd/environment, executable replacement, or model fallback is used.
 """
 from hashlib import sha256
+import math
 import os
 from pathlib import Path
 import re
@@ -15,6 +16,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 from ..audio.jobs import file_identity
 from ..native_file_metadata import stream_change_time
@@ -170,10 +172,64 @@ def _ascii_path(path, cwd):
 
 
 def _execute(command, cwd, remaining):
-    return subprocess.run(command, check=True, capture_output=True,
-                          timeout=remaining(), cwd=cwd,
-                          creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    """Keep native diagnostics out of unbounded in-memory pipe captures."""
+    def budget():
+        value = remaining()
+        try:
+            valid = type(value) in (int, float) and math.isfinite(value) and value > 0
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise OcrRuntimeError('Invalid OCR execution time budget.')
+        return value
 
+    initial = budget()
+    deadline = time.monotonic() + initial
+
+    def seconds_left():
+        seconds = min(budget(), deadline - time.monotonic())
+        if seconds <= 0:
+            raise subprocess.TimeoutExpired(command, initial)
+        return seconds
+
+    def check_output(streams):
+        if any(os.fstat(stream.fileno()).st_size > _MAX_OUTPUT for stream in streams):
+            raise OcrRuntimeError('The OCR engine exceeded its output limit.')
+
+    # Like the language-inventory probe, use file-backed stdout and stderr.
+    # Poll both sizes before and after the child exits; read only bounded bytes.
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+        streams = (output, errors)
+        seconds_left()
+        with subprocess.Popen(command, stdout=output, stderr=errors, cwd=cwd,
+                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as process:
+            try:
+                while True:
+                    seconds = seconds_left()
+                    check_output(streams)
+                    try:
+                        code = process.wait(timeout=min(seconds, 0.05))
+                    except subprocess.TimeoutExpired:
+                        continue
+                    break
+                seconds_left()
+                check_output(streams)
+                captured = []
+                for stream in streams:
+                    stream.seek(0)
+                    data = stream.read(_MAX_OUTPUT + 1)
+                    if len(data) > _MAX_OUTPUT:
+                        raise OcrRuntimeError('The OCR engine exceeded its output limit.')
+                    captured.append(data)
+                seconds_left()
+                result = subprocess.CompletedProcess(command, code, *captured)
+                result.check_returncode()
+                return result
+            except BaseException:
+                if process.poll() is None:
+                    process.kill()
+                process.wait()
+                raise
 
 def normalize_ocr_query_output(data, directory):
     """Map only the real engine's validated relative header to its source."""

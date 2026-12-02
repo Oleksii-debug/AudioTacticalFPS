@@ -499,6 +499,14 @@ jobs:
           & $env:CARR_PYTHON -I tests/ui/probe_catalog_insights_native.py 2>&1 | Tee-Object 'ci-results/native-catalog-insights.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Require assistant modules with exact native and local-network scopes
+        timeout-minutes: 20
+        run: |
+          & $env:CARR_PYTHON scripts/ci_check.py tests/packaging/test_ci_assistant_check.py 2>&1 | Tee-Object 'ci-results/assistant-policy-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_PYTHON scripts/ci_assistant_check.py --output ci-results/assistant-required 2>&1 | Tee-Object 'ci-results/assistant-required.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run required integrated source workflows
         timeout-minutes: 30
         run: |
@@ -509,7 +517,6 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import os,pathlib; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(pathlib.Path(os.environ['CARR_CI_OCR_DIR'])); runtime.require_languages('eng+ukr+slk',orientation=True); print('Verified prepared OCR runtime admitted for strict native source cases.')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $suites = @(
-            'tests/assistant',
             'tests/audio/test_audio_runtime.py',
             'tests/audio/test_playback.py',
             'tests/audio/test_player.py',
@@ -749,6 +756,20 @@ jobs:
             'tests/e2e/test_google_translation_gateway.py',
             'tests/ui/test_translation_dialog.py'
           )
+          # Keep the canonical 600-second limit per file for directory selectors.
+          # Assistant modules have their separate exact platform-policy gate above.
+          $expanded = [System.Collections.Generic.List[string]]::new()
+          foreach ($suite in $suites) {
+            if ($suite -eq 'tests/language_qualification') {
+              $leaves = @(git ls-files -- $suite | Where-Object { [IO.Path]::GetFileName($_) -clike 'test_*.py' } | Sort-Object)
+              if ($LASTEXITCODE -ne 0 -or $leaves.Count -eq 0) { throw "No tracked required test files in $suite." }
+              $expanded.AddRange([string[]]$leaves)
+            } else {
+              $expanded.Add($suite)
+            }
+          }
+          $suites = $expanded.ToArray()
+          $suites | Set-Content -Encoding utf8 'ci-results/integrated-test-selection.txt'
           & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/integrated-tests.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -1776,6 +1797,12 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+      - name: Require the complete assistant platform-mixed modules on Linux
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/packaging/test_ci_assistant_check.py 2>&1 | tee portable-shared-results/assistant-policy-contracts.txt
+          python scripts/ci_assistant_check.py --mixed-only --output portable-shared-results/assistant-platform 2>&1 | tee portable-shared-results/assistant-platform.txt
       - name: Preserve portable source evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

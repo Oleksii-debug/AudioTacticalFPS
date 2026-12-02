@@ -66,6 +66,7 @@ def test_broken_explicit_runtime_does_not_fall_back_or_claim_models(monkeypatch)
 def test_missing_engine_is_explicit_and_does_not_run_a_process(monkeypatch):
     monkeypatch.setattr(ocr_runtime, 'discover_ocr_runtime', lambda **kwargs: None)
     monkeypatch.setattr(subprocess, 'run', Mock(side_effect=AssertionError('No process allowed')))
+    monkeypatch.setattr(subprocess, 'Popen', Mock(side_effect=AssertionError('No process allowed')))
     catalog = models.discover_languages()
     assert catalog.codes == () and catalog.integrity == 'unavailable'
 

@@ -102,3 +102,20 @@ def test_prompt_grammar_review_is_inert_and_preserves_user_choices(tmp_path, pro
         assert not scene.clips and len(scene.events) == 3
     assert service.store.identities() == () and not list(output.iterdir())
     assert source.read_bytes() == original
+
+
+def test_exact_json_example_is_typed_but_not_approved():
+    raw, = [line for line in llm.SYSTEM.splitlines() if line.startswith('{"schema":')]
+    scope = Scope()
+    plan = llm.parse_local_proposal(raw, scope)
+    assert plan.scope is scope
+    assert plan.steps[0].tool == 'audio.plan'
+    assert plan.steps[0].arguments == {'text': 'Example only.', 'input_kind': 'narration'}
+    assert not plan.scope.allow_create and not plan.scope.allow_full_backup
+
+
+@pytest.mark.parametrize('model', ['other', '', None, 7, ['fixture']])
+def test_reported_model_must_match(model):
+    raw = json.dumps({'model': model, 'choices': [{'message': {'content': '{}'}}]})
+    with pytest.raises(ValueError, match='different model'):
+        llm._proposal_text(raw, expected_model='fixture')

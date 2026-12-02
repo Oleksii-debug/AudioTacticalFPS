@@ -199,6 +199,7 @@ def test_mutated_source_stops_and_cleans_up_without_rewriting_it(tmp_path):
             assert "changed" in result.error
             assert devices[0].closed
             assert path.stat().st_size == 64
+        assert devices[0].closed and not devices[0].active
     finally:
         player.close()
 

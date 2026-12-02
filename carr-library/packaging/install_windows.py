@@ -60,8 +60,21 @@ def _finite_number(raw):
 
 
 def _decode_metadata(raw):
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object,
-                      parse_constant=_finite_number, parse_float=_finite_number)
+    try:
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object,
+                           parse_constant=_finite_number, parse_float=_finite_number)
+    except RecursionError:
+        raise ValueError("installation metadata nesting exceeds its limit") from None
+    # Use an iterative walk; the interpreter recursion setting is not the policy.
+    pending = [(value, 1)]
+    while pending:
+        item, depth = pending.pop()
+        if isinstance(item, (dict, list)):
+            if depth > MAX_DEPTH:
+                raise ValueError("installation metadata nesting exceeds its limit")
+            children = item.values() if isinstance(item, dict) else item
+            pending.extend((child, depth + 1) for child in children if isinstance(child, (dict, list)))
+    return value
 
 
 def _relative_path(name):
@@ -69,12 +82,20 @@ def _relative_path(name):
             or any(c in name for c in '\\:<>"|?*')
             or any(unicodedata.category(c) in ("Cc", "Cs") for c in name)):
         raise ValueError("invalid manifest path")
+    # Windows path limits are measured in UTF-16 code units, not Python code points.
+    if len(name.encode("utf-16-le")) // 2 > 1024:
+        raise ValueError("invalid manifest path")
     path = PurePosixPath(name)
     if (path.is_absolute() or path.as_posix() != name or not path.parts or len(path.parts) > MAX_DEPTH
-            or any(part in (".", "..") or len(part) > 240 or part.endswith((" ", "."))
+            or any(part in (".", "..") or len(part.encode("utf-16-le")) // 2 > 240 or part.endswith((" ", "."))
                    or _DEVICE.fullmatch(part.split(".", 1)[0].rstrip(" ")) for part in path.parts)):
         raise ValueError("invalid manifest path")
     return path
+
+
+def _path_key(name):
+    # Match the delivery ZIP collision policy, including canonical Unicode aliases.
+    return unicodedata.normalize("NFC", name).casefold()
 
 
 def _inventory_paths(files):
@@ -89,7 +110,7 @@ def _inventory_paths(files):
         for index in range(1, len(path.parts) + 1):
             prefix = "/".join(path.parts[:index])
             entry = (prefix, index == len(path.parts))
-            folded = prefix.casefold()
+            folded = _path_key(prefix)
             if folded not in seen and len(seen) >= MAX_PATHS:
                 raise ValueError("installation inventory exceeds its path budget")
             if seen.setdefault(folded, entry) != entry:
@@ -201,9 +222,9 @@ def _tree_files(root, tree):
             path = Path(directory) / name
             relative = path.relative_to(root).as_posix()
             _relative_path(relative)
-            if len(seen) >= MAX_FILES or relative.casefold() in seen:
+            if len(seen) >= MAX_FILES or _path_key(relative) in seen:
                 raise ValueError("ambiguous or oversized runtime inventory")
-            seen.add(relative.casefold())
+            seen.add(_path_key(relative))
             _plain(path, directory=is_dir)
             if not is_dir:
                 files.add(relative)

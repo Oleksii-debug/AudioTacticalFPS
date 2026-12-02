@@ -27,6 +27,27 @@ def _write(value, *, stream=None):
           file=sys.stdout if stream is None else stream, flush=True)
 
 
+def _write_plain(text):
+    """Keep redirected transcripts UTF-8 regardless of the console code page."""
+    stream = sys.stdout
+    binary = getattr(stream, 'buffer', None)
+    if binary is None:
+        # Embedded callers may supply a text-only stream such as StringIO.
+        stream.write(text)
+        stream.flush()
+    else:
+        stream.flush()
+        # With -u, the buffer may be a raw stream, including WindowsConsoleIO.
+        # Its write contract permits accepting only part of the supplied bytes.
+        remaining = memoryview(text.encode('utf-8'))
+        while remaining:
+            written = binary.write(remaining)
+            if type(written) is not int or not 0 < written <= len(remaining):
+                raise OSError('Standard output did not accept the complete transcript.')
+            remaining = remaining[written:]
+        binary.flush()
+
+
 @contextmanager
 def _cancellation():
     stopped = threading.Event()
@@ -187,7 +208,8 @@ def _parser():
     read = commands.add_parser('read', help='Read one verified saved output without any model installation')
     read.add_argument('job_id')
     read.add_argument('--output', help='Relative output path from outputs; defaults only when exactly one TXT exists')
-    read.add_argument('--plain', action='store_true')
+    read.add_argument('--plain', action='store_true',
+                      help='Write exact UTF-8 text without a JSON wrapper')
     edit = commands.add_parser('save-edit', help='Create a separate current reading project; keep the transcript immutable')
     edit.add_argument('job_id')
     edit.add_argument('--output')
@@ -295,7 +317,7 @@ def main(argv=None):
                 project = service.reading_copy(job_id, chosen, cancelled=cancelled)
                 if args.command == 'read':
                     if args.plain:
-                        print(project.original_text, end='')
+                        _write_plain(project.original_text)
                         return 0
                     result = dict(id=job_id, output=chosen, text=project.original_text, historical=True,
                                   runtime_current_verified=False, citation_authority=False)
