@@ -131,3 +131,13 @@ def test_literal_code_spans_still_consume_the_existing_token_allowance(monkeypat
     monkeypatch.setattr(module, 'MAX_TOKENS', 2)
     with pytest.raises(ValueError, match='token allowance'):
         prepare_speech('`1` `2` `3`', SpeechOptions(mode='speech', locale='en-US', numbers=True))
+
+
+def test_explicit_multiline_footnote_does_not_pair_code_across_lines():
+    source = '[^note]: Text `12\n    5` 3\n'
+    preview = prepare_speech(source, SpeechOptions(mode='speech', locale='en-US',
+                             numbers=True, footnotes='read'))
+    assert preview.source == source
+    assert preview.text == 'Footnote note: Text `twelve\nfive` three\n'
+    assert len(preview.edits) == 1 and preview.edits[0].kind == 'footnote'
+    assert validate_preview(preview) is preview
