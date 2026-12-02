@@ -297,3 +297,26 @@ def test_unmarked_ukrainian_and_protected_foreign_text_unchanged(source):
     from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
     assert prepare_ukrainian_piper_request(source, {}, cli='standalone') == source
     assert apply_ukrainian_stress(source, lambda *_: pytest.fail('unexpected phonemization')) == source
+
+
+@pytest.mark.parametrize('source', [
+    '\u0301', 'слово \u0301', 'слово.\u0301', 'а-\u0301',
+    '\u0306', 'а\u0306', 'слово \u0306', 'й\u0306',
+    '\u0308', 'а\u0308', 'слово \u0308', 'ї\u0308',
+])
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_text_model_refuses_orphan_ukrainian_combining_marks(source, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError):
+        prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli)
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('і\u0308жа\u0301', 'їжа\u0301'), ('і\u0308\u0301жа', 'ї\u0301жа'),
+    ('сині\u0301и\u0306', 'сині\u0301й'), ('за\u0301мок', 'за\u0301мок'),
+    ('замо\u0301к', 'замо\u0301к'), ('ЇЙ', 'їй'),
+])
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_text_model_preserves_valid_ukrainian_combining_marks(source, expected, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    assert prepare_ukrainian_piper_request(source, _text_inventory(), cli=cli) == expected
