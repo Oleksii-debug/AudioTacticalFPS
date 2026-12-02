@@ -12,7 +12,7 @@ from carr_library import progress
 
 
 def wav(path, value, frames=24000):
-    with wave.open(str(path), 'wb') as out:
+    with path.open('wb') as raw, wave.open(raw, 'wb') as out:
         out.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
         out.writeframes(value.to_bytes(2, 'little', signed=True) * frames)
     return path.read_bytes()
