@@ -275,6 +275,9 @@ class ReadingDialog:
     def read_aloud(self, event=None):
         if self.closed or self.busy or self.controller.current is None:
             return
+        # A settled cancellation belongs to its earlier operation. This new
+        # explicit command still rechecks the visible source and library guard.
+        self.cancelled.clear()
         try:
             from .live_reading import show_live_reader, selected_source_offsets, source_offset
             self.controller.check()

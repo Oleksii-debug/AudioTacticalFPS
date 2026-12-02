@@ -47,7 +47,7 @@ def test_short_lossless_wrong_extent_rejected(tmp_path, monkeypatch, fmt, scenar
     (48000, 8000, 384, 'flac', 2, 0, 'wav', None, False),
     (96000, 8000, 1, 'aiff', 2, 0, 'wav', 1, True),
     (8000, 48000, 17, 'mp3', 2, 0, 'wav', None, False),
-    (8000, 48000, 17, 'wav', 3, 0, 'wav', None, False),
+    (8000, 48000, 17, 'wav', 3, 0, 'wav', 102, True),
     (8000, 48000, 17, 'wav', 2, 1, 'wav', None, False),
     (8000, 48000, 17, 'wav', 2, 0, 'aiff', None, False),
 ])

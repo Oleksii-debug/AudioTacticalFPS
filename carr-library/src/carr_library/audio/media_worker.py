@@ -214,8 +214,11 @@ def encoding_options(preset):
               'm4a': 'aac', 'm4b': 'aac', 'aac': 'aac', 'wma': 'wmav2'}
     options = ['-c:a', codecs[preset.format], '-ar', str(preset.sample_rate), '-ac', str(preset.channels)]
     if preset.format == 'flac':
+        # A normal fixed FLAC block avoids FFmpeg 9.1 deriving its initial
+        # block size from a tiny first frame. SMALL_LAST_FRAME retains the
+        # exact final samples; no fixed-frame flag or PCM padding is added.
         options += ['-sample_fmt', 's16' if preset.pcm_bits == 16 else 's32',
-                    '-bits_per_raw_sample', str(preset.pcm_bits)]
+                    '-bits_per_raw_sample', str(preset.pcm_bits), '-frame_size:a', '4096']
     if preset.format not in ('wav', 'aiff', 'flac'):
         options += ['-b:a', str(preset.bitrate_kbps) + 'k']
     for name in ('title', 'artist', 'album'):
@@ -332,8 +335,46 @@ def check_declared_extent(stream, container):
         stream.seek(position)
 
 
+def probe_aiff_extent(probe, source, stream_index, *, cancelled, budget):
+    """Ask the admitted demuxer for an exact, integer AIFF sample extent.
+
+    Floating-point duration is not a frame authority. An integral duration
+    in a one-sample time base is only a candidate until decoding verifies it.
+    Keep the existing bounded process, parser, protocol and demuxer guards.
+    """
+    check(cancelled)
+    command = [probe, '-v', 'error', '-max_alloc', str(budget.max_alloc_bytes),
+        *input_options('aiff'), '-select_streams', str(stream_index),
+        '-show_entries', 'stream=index,sample_rate,time_base,duration_ts', '-of', 'json', source]
+    value = _decode(_run(command, cancelled=cancelled, budget=budget).stdout)
+    check(cancelled)
+    if (type(value) is not dict or type(value.get('streams')) is not list
+            or len(value['streams']) != 1 or type(value['streams'][0]) is not dict):
+        raise ValueError('The selected AIFF stream has no bounded sample inventory.')
+    stream = value['streams'][0]
+    if _integer(stream.get('index'), 'AIFF stream index') != stream_index:
+        raise ValueError('The AIFF sample inventory differs from the selected stream.')
+    rate = _integer(stream.get('sample_rate'), 'AIFF sample rate')
+    if not 1000 <= rate <= 768000:
+        raise ValueError('Invalid reported AIFF sample rate.')
+    duration = stream.get('duration_ts')
+    if stream.get('time_base') != f'1/{rate}' or duration in (None, 'N/A'):
+        return None
+    frames = _integer(duration, 'AIFF sample count')
+    if frames < 0:
+        raise ValueError('Invalid reported AIFF sample count.')
+    return (rate, frames) if frames else None
+
+
 def verify_flac_extent(common, source, stream_index, extent, *, cancelled, budget):
+    return verify_lossless_extent(common, source, stream_index, extent, container='flac',
+                                  cancelled=cancelled, budget=budget)
+
+
+def verify_lossless_extent(common, source, stream_index, extent, *, container, cancelled, budget):
     """Count the actual decoded prefix without retaining a second PCM file."""
+    if container not in ('flac', 'aiff'):
+        raise ValueError('An admitted lossless source container is required.')
     if extent is None:
         return
     check(cancelled)
@@ -346,14 +387,15 @@ def verify_flac_extent(common, source, stream_index, extent, *, cancelled, budge
     # Force contiguous sample timestamps. The existing runner streams only
     # the latest microsecond progress value; no per-frame log or audio file.
     # At the admitted rates (< 1 MHz), nearest-frame rounding is unambiguous.
-    command = [*common, *input_options('flac'), '-i', source, '-map', '0:' + str(stream_index),
+    command = [*common, *input_options(container), '-i', source, '-map', '0:' + str(stream_index),
         '-vn', '-sn', '-dn', '-map_metadata', '-1', '-map_chapters', '-1',
         '-threads', str(budget.threads), '-af', 'asettb=expr=1/sr,asetpts=N',
         '-c:a', 'pcm_s16le', '-ar', str(rate), '-progress', 'pipe:1', '-nostats', '-f', 'null', '-']
     _run(command, cancelled=cancelled, budget=budget, progress=observed)
     check(cancelled)
     if last[0] is None or round(last[0] * rate) != frames:
-        raise AudioError('Local audio worker failed: decoded FLAC differs from its declared frame count.')
+        raise AudioError('Local audio worker failed: decoded ' + container.upper()
+                         + ' differs from its declared frame count.')
 
 
 
@@ -466,30 +508,38 @@ def check_mp3_extent(stream, *, cancelled):
         stream.seek(position)
 
 
-def lossless_pcm_recipe(source, row, preset, *, cancelled):
+def lossless_pcm_recipe(source, row, preset, *, cancelled, verified_source_extent=None):
     """Return exact expected frames and a fixed internal filter, when qualified.
 
-    Reuse the studio's short-interval resampling contract. For a strict PCM16
-    WAV/RF64 source and a lossless target, an unchanged rate preserves frames;
-    very short rate-changing inputs need a bounded zero-tail flush. Longer
-    resampling, other encodings and lossy targets retain existing validation.
+    Reuse the studio's short-interval resampling contract for strict integer
+    WAV/RF64 and supplied lossless extents already verified by decoding.
+    An unchanged rate preserves frames; very short rate-changing inputs need
+    a bounded zero-tail flush. Longer resampling, unknown source geometry and
+    lossy targets retain existing validation. Filters preserve input precision.
     """
-    if (row['container'] != 'wav' or row['stream_index'] != 0
-            or preset.format not in ('wav', 'aiff', 'flac')):
+    if row['stream_index'] != 0 or preset.format not in ('wav', 'aiff', 'flac'):
         return None, ()
     check(cancelled)
-    try:
-        info = wav_info(source)
-    except ValueError:
-        check(cancelled)
+    if row['container'] == 'wav':
+        try:
+            info = wav_info(source, allowed_sample_widths=(1, 2, 3, 4))
+        except ValueError:
+            check(cancelled)
+            return None, ()
+        rate, count = info.rate, info.frames
+    elif row['container'] in ('flac', 'aiff') and verified_source_extent is not None:
+        # The caller must verify this exact rate/frame contract against the
+        # actual decoded source while retaining its immutable read lease.
+        rate, count = verified_source_extent
+    else:
         return None, ()
     check(cancelled)
-    if info.rate == preset.sample_rate:
-        return info.frames, ()
-    frames = short_voice_resample_frames(info.rate, info.frames, preset.sample_rate)
+    if rate == preset.sample_rate:
+        return count, ()
+    frames = short_voice_resample_frames(rate, count, preset.sample_rate)
     if frames is None:
         return None, ()
-    graph = exact_resample_filters(info.rate, info.frames, preset.sample_rate, frames)
+    graph = exact_resample_filters(rate, count, preset.sample_rate, frames)
     return frames, ('-af', ','.join(graph))
 
 
@@ -522,24 +572,28 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 check_ogg_extent(incoming, cancelled=cancelled)
             elif row['container'] == 'mp3':
                 check_mp3_extent(incoming, cancelled=cancelled)
-            expected_frames, resample_options = lossless_pcm_recipe(source, row, preset, cancelled=cancelled)
             # FFmpeg can otherwise return success after reporting corrupt packets,
             # publishing a shortened output as a verified complete conversion.
             # Apply fail-fast decoding to both the source and the verification PCM.
             common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n', '-xerror',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
+            verified_source_extent = None
             if row['container'] == 'flac':
                 verify_flac_extent(common, source, row['stream_index'], source_extent,
                                    cancelled=cancelled, budget=budget)
-            # FFmpeg 9.1 otherwise uses a tiny first frame as FLAC's initial
-            # block size, below its minimum of 16. The encoder permits a
-            # smaller final frame, so this never pads the selected PCM.
-            frame_options = (('-frame_size:a', '16') if preset.format == 'flac'
-                and expected_frames is not None and 0 < expected_frames < 16 else ())
+                verified_source_extent = source_extent
+            elif row['container'] == 'aiff' and preset.format in ('wav', 'aiff', 'flac'):
+                candidate_extent = probe_aiff_extent(probe, source, row['stream_index'],
+                                                     cancelled=cancelled, budget=budget)
+                verify_lossless_extent(common, source, row['stream_index'], candidate_extent,
+                                       container='aiff', cancelled=cancelled, budget=budget)
+                verified_source_extent = candidate_extent
+            expected_frames, resample_options = lossless_pcm_recipe(source, row, preset,
+                cancelled=cancelled, verified_source_extent=verified_source_extent)
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
                 '-map_metadata', '-1', '-map_chapters', '-1', '-threads', str(budget.threads),
-                *resample_options, *encoding_options(preset), *frame_options,
+                *resample_options, *encoding_options(preset),
                 '-progress', 'pipe:1', '-nostats', target]
             _run(command, cancelled=cancelled, budget=budget, watch=(stage,), progress=progress)
             # The result is closed and the complete owned family is gone before

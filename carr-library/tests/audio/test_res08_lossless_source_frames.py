@@ -92,8 +92,9 @@ def test_same_rate_pcm_result_extent(tmp_path, monkeypatch, rate, source_channel
     ('wav', 0, 'mp3', 8000, 2, None),
     ('wav', 1, 'wav', 8000, 2, None),
     ('aiff', 0, 'wav', 8000, 2, None),
-    ('wav', 0, 'wav', 8000, 1, None),
-    ('wav', 0, 'wav', 8000, 3, None),
+    ('wav', 0, 'wav', 8000, 1, 257),
+    ('wav', 0, 'wav', 8000, 3, 257),
+    ('wav', 0, 'wav', 8000, 4, 257),
 ])
 def test_extent_scope(tmp_path, container, index, fmt, rate, width, expected):
     source = tmp_path / 'scope.wav'
