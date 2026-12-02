@@ -125,6 +125,23 @@ def prepared_manifest_sha(path, *, engine, files, settings):
     return hashlib.sha256(raw).hexdigest()
 
 
+def register_preflight_profile(omni, store, reference, transcript, toolkit, destination, *,
+                               languages, device, reference_sha, interpreter_sha):
+    """Register only the exact v2 profile prepared from the preflight inputs."""
+    manifest, intended_sha = omni.prepare_profile(reference, transcript, toolkit, destination,
+        name='Local qualification', languages=languages, device=device, authorized=True,
+        return_manifest_sha=True)
+    manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
+        files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
+        settings={'profile_format': 2, 'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': device,
+                  'languages': list(languages), 'interpreter_sha256': interpreter_sha,
+                  'runtime': omni.digest(omni._ASSETS)})
+    require(manifest_sha == intended_sha, 'Prepared profile differs from the intended manifest.')
+    profile = store.register(manifest, expected_sha256=manifest_sha)
+    require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
+    return profile
+
+
 class CountingRegistry:
     """Observes the normal registry call; never substitutes the engine."""
     def __init__(self, registry):
@@ -206,15 +223,9 @@ def run(args):
     if args.preflight_only:
         print('PREFLIGHT_PASS: reviewed runtime bytes and reference admission; inference NOT_RUN.')
         return
-    manifest = omni.prepare_profile(reference, transcript, toolkit, output / 'profile',
-        name='Local qualification', languages=languages, device=args.device, authorized=True)
-    manifest_sha = prepared_manifest_sha(manifest, engine=omni.ENGINE,
-        files={omni._WAV: reference_sha, omni._TRANSCRIPT: hashlib.sha256(transcript.encode('utf-8')).hexdigest()},
-        settings={'toolkit_root': str(toolkit), 'owner_authorized': True, 'device': args.device,
-                  'languages': list(languages), 'interpreter_sha256': interpreter_sha,
-                  'runtime': omni.digest(omni._ASSETS)})
-    profile = EngineProfileStore(private).register(manifest, expected_sha256=manifest_sha)
-    require(profile.manifest_sha256 == manifest_sha, 'Registered profile differs from reviewed manifest.')
+    profile = register_preflight_profile(omni, EngineProfileStore(private), reference, transcript,
+        toolkit, output / 'profile', languages=languages, device=args.device,
+        reference_sha=reference_sha, interpreter_sha=interpreter_sha)
     voice = 'local-' + profile.id + ':voice'
 
     def open_registry():
