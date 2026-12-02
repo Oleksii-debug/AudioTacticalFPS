@@ -1,12 +1,17 @@
 name: RES-14 bootstrap and maintenance source qualification
 on:
-  push:
-    branches:
-      - resonance/res14-bootstrap-maintenance-ebae42e
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths:
+      - '.github/workflows/res14-bootstrap-maintenance-source.yml'
+      - 'carr-library/packaging/install_windows.py'
+      - 'carr-library/packaging/windows_installer/maintenance.py'
+      - 'carr-library/tests/packaging/test_res14_*'
 permissions:
   contents: read
 jobs:
   source:
+    if: github.event.pull_request.head.ref == 'resonance/res14-bootstrap-maintenance-ebae42e'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -28,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -53,7 +58,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res14-bootstrap-${{ matrix.os }}-${{ github.sha }}
+          name: res14-bootstrap-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
           path: carr-library/res14-bootstrap-results/
           if-no-files-found: error
           retention-days: 7
