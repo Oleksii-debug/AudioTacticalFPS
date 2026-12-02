@@ -118,7 +118,7 @@ class AcquisitionDialog(wx.Dialog):
             'Look up a DOI, review provider metadata, then choose whether to save a reference,\n'
             'update the selected book, or download a source you have permission to use.'))
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self, label='DOI or https://doi.org/ link'), 0,
+        layout.Add(wx.StaticText(self, label='DOI or DOI resolver link'), 0,
                    wx.LEFT | wx.RIGHT, 8)
         self.doi = wx.TextCtrl(self)
         self.doi.SetName('DOI or DOI resolver link')
@@ -144,7 +144,9 @@ class AcquisitionDialog(wx.Dialog):
             self.providers[identity] = control
             provider_row.Add(control, 0, wx.ALL, 4)
         layout.Add(provider_row, 0, wx.LEFT | wx.RIGHT, 4)
-        layout.Add(wx.StaticText(self, label='Your email for Unpaywall; used only when selected'), 0,
+        layout.Add(wx.StaticText(self, label='Email is used only when Unpaywall is selected.'), 0,
+                   wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self, label='Your email for Unpaywall'), 0,
                    wx.LEFT | wx.RIGHT, 8)
         self.email = wx.TextCtrl(self)
         self.email.SetName('Your email for Unpaywall')
@@ -160,6 +162,7 @@ class AcquisitionDialog(wx.Dialog):
         self.tabs.AddPage(metadata_page, 'Metadata preview')
         self.tabs.AddPage(source_page, 'Download source')
         metadata_layout = wx.BoxSizer(wx.VERTICAL)
+        metadata_layout.Add(wx.StaticText(metadata_page, label='Complete DOI metadata and provider provenance preview'), 0, wx.LEFT | wx.RIGHT, 6)
         self.metadata_preview = wx.TextCtrl(metadata_page, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.metadata_preview.SetName('Complete DOI metadata and provider provenance preview')
         self.metadata_preview.SetMaxLength(MAX_PREVIEW_CHARACTERS)
@@ -168,6 +171,7 @@ class AcquisitionDialog(wx.Dialog):
         self.save_button.Bind(wx.EVT_BUTTON, self.save_reference)
         metadata_layout.Add(self.save_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         selected_label = (selected_metadata.title or 'Untitled book') if selected_metadata else 'No book selected'
+        metadata_layout.Add(wx.StaticText(metadata_page, label='Metadata update target'), 0, wx.LEFT | wx.RIGHT, 6)
         selected = wx.TextCtrl(metadata_page, value='Metadata update target: ' + selected_label,
                                style=wx.TE_READONLY)
         selected.SetName('Metadata update target')
@@ -184,6 +188,7 @@ class AcquisitionDialog(wx.Dialog):
         self.sources.SetName('Provider-reported source location')
         self.sources.Bind(wx.EVT_CHOICE, self.on_source_changed)
         source_layout.Add(self.sources, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
+        source_layout.Add(wx.StaticText(source_page, label='Source URL, version, license and access claims'), 0, wx.LEFT | wx.RIGHT, 6)
         self.source_preview = wx.TextCtrl(source_page, style=wx.TE_READONLY | wx.TE_MULTILINE)
         self.source_preview.SetName('Source URL, version, license and access claims')
         self.source_preview.SetMaxLength(MAX_PREVIEW_CHARACTERS)
@@ -207,6 +212,7 @@ class AcquisitionDialog(wx.Dialog):
         source_page.SetSizer(source_layout)
         layout.Add(self.tabs, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
+        layout.Add(wx.StaticText(self, label='DOI acquisition status'), 0, wx.LEFT | wx.RIGHT, 6)
         self.status = wx.TextCtrl(self, value=(
             'Offline. Enter a DOI and explicitly enable online access to look it up.'),
             style=wx.TE_READONLY | wx.TE_MULTILINE)

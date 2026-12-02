@@ -231,8 +231,10 @@ def _native_types():
         if focus:
             control.SetFocus()
 
-    def label_control(parent, layout, label, control, proportion=0):
+    def label_control(parent, layout, label, make_control, proportion=0):
+        # MSW providers associate native controls with the preceding static sibling.
         layout.Add(wx.StaticText(parent, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        control = make_control()
         control.SetName(label)
         layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         return control
@@ -242,9 +244,8 @@ def _native_types():
                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
-            reader = wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE)
-            reader.SetName(title)
-            layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
+            reader = label_control(dialog, layout, title,
+                lambda: wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE), 1)
             layout.Add(wx.Button(dialog, wx.ID_CANCEL, '&Close'), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
             dialog.SetSizer(layout)
             dialog.SetEscapeId(wx.ID_CANCEL)
@@ -283,18 +284,20 @@ def _native_types():
                 value = values[key]
                 if key in ('authors', 'tags'):
                     value = '\n'.join(value)
-                control = wx.TextCtrl(page, value='' if value is None else str(value),
-                                      style=wx.TE_MULTILINE if multiline else 0)
+                control = label_control(page, page.GetSizer(), caption,
+                    lambda: wx.TextCtrl(page, value='' if value is None else str(value),
+                                        style=wx.TE_MULTILINE if multiline else 0))
                 if multiline:
                     control.SetMinSize((-1, 100 if key != 'notes' else 220))
-                self.controls[key] = label_control(page, page.GetSizer(), caption, control)
+                self.controls[key] = control
 
             def choice(page, key, caption, options):
                 self.choice_values[key] = [code for code, _ in options]
-                control = wx.Choice(page, choices=[title for _, title in options])
+                control = label_control(page, page.GetSizer(), caption,
+                    lambda: wx.Choice(page, choices=[title for _, title in options]))
                 current = values[key]
                 control.SetSelection(self.choice_values[key].index(current))
-                self.controls[key] = label_control(page, page.GetSizer(), caption, control)
+                self.controls[key] = control
 
             text(bibliography, 'title', 'Title')
             text(bibliography, 'authors', 'Authors, one per line, in publication order', multiline=True)
@@ -319,6 +322,7 @@ def _native_types():
             text(reading, 'tags', 'Reference tags, one per line', multiline=True)
             text(reading, 'notes', 'Personal research notes; excluded from exports unless selected', multiline=True)
             layout.Add(self.book, 1, wx.EXPAND | wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label='Reference save status'), 0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.status.SetName('Reference save status')
             self.status.SetMinSize((-1, 56))
@@ -468,6 +472,7 @@ def _native_types():
                 duplicate = ' — possible duplicate' if entry.duplicate_ids or entry.duplicate_indices else ''
                 warning = ' — review warning' if entry.warnings else ''
                 labels.append(f'{number}. {entry.title} — {"; ".join(entry.authors) or "Unknown author"}{duplicate}{warning}')
+            layout.Add(wx.StaticText(self, label='References to import; Space selects or clears an entry'), 0, wx.LEFT | wx.RIGHT, 8)
             self.entries = wx.CheckListBox(self, choices=labels)
             self.entries.SetName('References to import; Space selects or clears an entry')
             self.entries.Bind(wx.EVT_LISTBOX, self.on_selected)
@@ -478,6 +483,7 @@ def _native_types():
                 button.Bind(wx.EVT_BUTTON, lambda event, value=checked: self.select_all(value))
                 selection_buttons.Add(button, 0, wx.ALL, 4)
             layout.Add(selection_buttons, 0, wx.ALL, 4)
+            layout.Add(wx.StaticText(self, label='Import preview details and warnings'), 0, wx.LEFT | wx.RIGHT, 8)
             self.details = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.details.SetName('Import preview details and warnings')
             self.details.SetMinSize((-1, 180))
@@ -485,6 +491,7 @@ def _native_types():
             self.skip_duplicates = wx.CheckBox(self, label='Skip possible duplicates, including matching titles, authors and year')
             self.skip_duplicates.SetValue(False)
             layout.Add(self.skip_duplicates, 0, wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label='Bibliography import status'), 0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.status.SetName('Bibliography import status')
             self.status.SetMinSize((-1, 56))
@@ -563,17 +570,23 @@ def create_academic_dialog(parent, controller, *, executor=None):
             layout = wx.BoxSizer(wx.VERTICAL)
             filter_grid = wx.FlexGridSizer(rows=0, cols=2, vgap=4, hgap=8)
             filter_grid.AddGrowableCol(1)
-            self.query = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
-            self.reading_status = wx.Choice(self, choices=['All reading statuses'] + [label for _, label in READING_STATUSES])
-            self.reading_status.SetSelection(0)
-            self.tag = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER)
-            self.sort = wx.Choice(self, choices=[label for _, label in SORTS])
-            self.sort.SetSelection(0)
-            for caption, control in (('Search references', self.query), ('Reading status filter', self.reading_status),
-                                     ('Reference tag filter; exact tag', self.tag), ('Sort references', self.sort)):
-                control.SetName(caption)
+            def filter_control(caption, make_control):
                 filter_grid.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
+                control = make_control()
+                control.SetName(caption)
                 filter_grid.Add(control, 1, wx.EXPAND)
+                return control
+
+            self.query = filter_control('Search references',
+                lambda: wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
+            self.reading_status = filter_control('Reading status filter',
+                lambda: wx.Choice(self, choices=['All reading statuses'] + [label for _, label in READING_STATUSES]))
+            self.reading_status.SetSelection(0)
+            self.tag = filter_control('Reference tag filter; exact tag',
+                lambda: wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
+            self.sort = filter_control('Sort references',
+                lambda: wx.Choice(self, choices=[label for _, label in SORTS]))
+            self.sort.SetSelection(0)
             layout.Add(filter_grid, 0, wx.EXPAND | wx.ALL, 8)
             filter_buttons = wx.BoxSizer(wx.HORIZONTAL)
             self.include_archived = wx.CheckBox(self, label='Include archived references')
@@ -588,6 +601,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             clear_button.Bind(wx.EVT_BUTTON, self.on_clear_filters)
             filter_buttons.Add(clear_button, 0, wx.ALL, 4)
             layout.Add(filter_buttons, 0, wx.LEFT | wx.RIGHT, 4)
+            layout.Add(wx.StaticText(self, label='Academic references'), 0, wx.LEFT | wx.RIGHT, 8)
             self.references = wx.ListBox(self)
             self.references.SetName('Academic references')
             self.references.SetMinSize((-1, 160))
@@ -602,6 +616,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             page_buttons.Add(self.previous, 0, wx.ALL, 4)
             page_buttons.Add(self.next, 0, wx.ALL, 4)
             layout.Add(page_buttons, 0, wx.LEFT | wx.RIGHT, 4)
+            layout.Add(wx.StaticText(self, label='Selected reference details'), 0, wx.LEFT | wx.RIGHT, 8)
             self.details = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.details.SetName('Selected reference details')
             self.details.SetMinSize((-1, 150))
@@ -624,6 +639,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 self.actions[name] = button
                 buttons.Add(button, 0, wx.EXPAND)
             layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+            layout.Add(wx.StaticText(self, label='Academic library status'), 0, wx.LEFT | wx.RIGHT, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
             self.status.SetName('Academic library status')
             self.status.SetMinSize((-1, 56))
@@ -960,12 +976,12 @@ def create_academic_dialog(parent, controller, *, executor=None):
             dialog = wx.Dialog(self, title='Export bibliography', size=(560, 320))
             try:
                 layout = wx.BoxSizer(wx.VERTICAL)
-                format_choice = wx.Choice(dialog, choices=[label for _, label, _ in FORMATS])
+                format_choice = label_control(dialog, layout, 'Export format',
+                    lambda: wx.Choice(dialog, choices=[label for _, label, _ in FORMATS]))
                 format_choice.SetSelection(0)
-                label_control(dialog, layout, 'Export format', format_choice)
-                scope = wx.Choice(dialog, choices=['All active references in this library', 'Selected reference only'])
+                scope = label_control(dialog, layout, 'Export scope; independent of the current list filters',
+                    lambda: wx.Choice(dialog, choices=['All active references in this library', 'Selected reference only']))
                 scope.SetSelection(0)
-                label_control(dialog, layout, 'Export scope; independent of the current list filters', scope)
                 notes = wx.CheckBox(dialog, label='Include personal research notes')
                 notes.SetValue(False)
                 layout.Add(notes, 0, wx.ALL, 8)
