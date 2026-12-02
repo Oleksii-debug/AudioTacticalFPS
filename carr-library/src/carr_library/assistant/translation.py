@@ -237,6 +237,28 @@ class TranslationService:
             raise PermissionError('The library or provider ledger was moved/restored. Review a new job; saved remote permission was not rebound.')
         return self._current_profile(ProviderProfile.from_dict(job['profile']))
 
+    def _local_catalog(self, job, profile):
+        from .translation_local import require_pair
+        rows = list(self.languages(profile))
+        if not rows or text_hash(canonical(rows)) != job['language_catalog_sha256']:
+            raise ValueError('The local language inventory changed. Review a new translation job.')
+        require_pair(rows, job['source_language'], job['target_language'])
+        return rows
+
+    def _check_local_receipt_directions(self, job, rows):
+        source, target = job['source_language'], job['target_language']
+        # The catalog has already passed require_pair and its full shape check.
+        # Build once rather than revalidating the entire catalog for every chunk.
+        allowed = {row['language'] for row in rows
+                   if row['language'] != target and target in row['targets']}
+        for receipt in job['receipts']:
+            if receipt['operation_id'] is None:
+                continue
+            detected = receipt['detected_source']
+            if (source == 'auto' and detected not in allowed
+                    or source != 'auto' and detected is not None):
+                raise ValueError('An accepted local receipt does not match the reviewed language direction.')
+
     def _operations(self, job):
         return {row['id']: row for row in self.gateway.ledger.report(job['id'])}
 
@@ -283,6 +305,9 @@ class TranslationService:
                         or row['request_hash'] != expected.fingerprint(profile)
                         or row['estimate_micros'] != job['allocations'][index]):
                     raise ProviderError('A previous translation request is unresolved or its paid output is missing. Review the charge; it was not retried.')
+            if profile.provider == LOCAL_TRANSLATION_PROVIDER:
+                rows = self._local_catalog(job, profile)
+                self._check_local_receipt_directions(job, rows)
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
             job['status'] = 'running'
@@ -300,10 +325,7 @@ class TranslationService:
                         local_pairs = None
                         if profile.provider == LOCAL_TRANSLATION_PROVIDER:
                             from .translation_local import require_pair
-                            local_pairs = self.languages(profile)
-                            if text_hash(canonical(list(local_pairs))) != job['language_catalog_sha256']:
-                                raise ValueError('The local language inventory changed. Review a new translation job.')
-                            require_pair(list(local_pairs), job['source_language'], job['target_language'])
+                            local_pairs = self._local_catalog(job, profile)
                         request = translation_request(profile, chunk, job['source_language'],
                                                       job['target_language'], glossary=job.get('glossary', ''))
                         operation = identity + '_' + str(index)
