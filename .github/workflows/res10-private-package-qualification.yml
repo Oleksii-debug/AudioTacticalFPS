@@ -95,6 +95,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             # Test-only packages extend the disposable installed environment after
             # its production checks; they are absent from the shipped file inventory.
             & $installed -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
@@ -122,6 +126,7 @@ jobs:
           result = dict(schema=1, status='PASS', platform=sys.platform, source_commit=sys.argv[3],
                         manifest_sha256=hashlib.sha256(raw).hexdigest(), scope='private OCR and document library',
                         full_dependency_count=55, offline_install='PASS', production_native_checks='PASS',
+                        shipped_launchers='PASS', installed_desktop='PASS',
                         installed_contracts='PASS', native_ocr_controls='PASS', installed_payload_integrity='PASS',
                         nvda='NOT_RUN', signed_release='NOT_RUN')
           (evidence / 'qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())

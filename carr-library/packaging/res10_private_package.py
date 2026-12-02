@@ -143,8 +143,8 @@ def deliver(bundle, evidence, commit, output):
     receipt = verifier._decode_metadata(receipt_raw)
     raw = verifier._read_metadata(evidence, evidence / "bundle-manifest.json", verifier.MAX_MANIFEST)
     manifest = verifier._manifest(evidence, raw)
-    gates = ("offline_install", "production_native_checks", "installed_contracts", "native_ocr_controls",
-             "installed_payload_integrity")
+    gates = ("offline_install", "production_native_checks", "shipped_launchers", "installed_desktop",
+             "installed_contracts", "native_ocr_controls", "installed_payload_integrity")
     if (type(receipt) is not dict or receipt.get("schema") != 1
             or receipt.get("status") != "PASS" or receipt.get("platform") != "win32"
             or receipt.get("source_commit") != commit or manifest.get("source_commit") != commit

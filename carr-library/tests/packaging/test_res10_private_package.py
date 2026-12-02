@@ -53,6 +53,7 @@ def prepared(tmp_path):
     receipt = dict(schema=1, status="PASS", platform="win32", source_commit=commit,
                    manifest_sha256=package.digest(evidence / "bundle-manifest.json"), full_dependency_count=55,
                    offline_install="PASS", production_native_checks="PASS", installed_contracts="PASS",
+                   shipped_launchers="PASS", installed_desktop="PASS",
                    native_ocr_controls="PASS", installed_payload_integrity="PASS")
     (evidence / "qualification.json").write_bytes(encoded(receipt))
     return bundle, evidence, commit, output
@@ -73,7 +74,8 @@ def test_delivery_copies_exact_observed_bytes_without_mutating_inputs(prepared):
 
 
 @pytest.mark.parametrize("gate", ["offline_install", "production_native_checks", "installed_contracts",
-                                  "native_ocr_controls", "installed_payload_integrity"])
+                                  "shipped_launchers", "installed_desktop", "native_ocr_controls",
+                                  "installed_payload_integrity"])
 @pytest.mark.parametrize("value", ["FAIL", None])
 def test_missing_or_failed_windows_gate_refuses_delivery(prepared, gate, value):
     bundle, evidence, commit, output = prepared
