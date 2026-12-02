@@ -2,6 +2,8 @@
 from math import ceil
 
 _UK = {
+    "Reading RIS bibliography": "Читання бібліографії RIS",
+    "Applying reviewed RIS metadata": "Застосування переглянутих метаданих RIS",
     "Comparing saved sources": "Порівняння збережених джерел",
     "Exporting research outline": "Експорт плану дослідження",
     "Exporting source comparison": "Експорт порівняння джерел",
