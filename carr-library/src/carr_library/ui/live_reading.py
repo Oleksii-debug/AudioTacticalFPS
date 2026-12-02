@@ -587,37 +587,53 @@ class LiveReadingDialog:
                 or self.closed or self.close_pending or self.cleanup_pending
                 or self.cancelled.is_set() or self.playing):
             return
+        self._play_intent = None
+        index = self.device.GetSelection()
+        devices = tuple(self.device_ids)
+        if not 0 <= index < len(devices):
+            self._error(ValueError('Choose an available audio output device.'))
+            return
         self.pause_requested = False
         session, excerpt = self.session, self.session.current
+        player, native, device = self.player, self.player.native, self.device
+        progress = self.progress
+        intent = self._play_intent = object()
         def alive():
             return (not self.closed and not self.close_pending and not self.cleanup_pending
                     and not self.cancelled.is_set() and not self.playing and not self.pause_requested
-                    and self.future is None and self.session is session and session.current is excerpt)
+                    and self.future is None and self.session is session and session.current is excerpt
+                    and self._play_intent is intent and self.player is player and player.native is native
+                    and self.progress is progress and self.device is device
+                    and tuple(self.device_ids) == devices and device.GetSelection() == index)
+        def failed(exc):
+            if alive():
+                self._play_intent = None
+                self._error(exc)
         def begin():
             if not alive():
                 return
             try:
                 session.check_playback()
-                index = self.device.GetSelection()
-                if not 0 <= index < len(self.device_ids):
-                    raise ValueError('Choose an available audio output device.')
-                self.player.play(session.playback_path, device_id=self.device_ids[index])
+                if not alive():
+                    return
+                self._play_intent = None  # Consume before the device boundary.
+                player.play(session.playback_path, device_id=devices[index])
                 self.playing = True
                 self.pause_requested = False
                 self._enable()
             except Exception as exc:
+                if self._play_intent is intent:
+                    self._play_intent = None
                 self._error(exc)
         def pinned(result):
             if result is not excerpt or not alive():
                 return
             if self.media_request is not None:
                 self.media_request.close()
-            if self.progress is None:
+            if progress is None:
                 begin()
             else:
-                self.media_request = self.progress.media_action(begin,
-                    alive=alive,
-                    failed=self._error)
+                self.media_request = progress.media_action(begin, alive=alive, failed=failed)
         self._say('Verifying the prepared utterance before audio playback…')
         self._work(session.pin_playback, pinned)
 
@@ -628,6 +644,7 @@ class LiveReadingDialog:
         try:
             if self.player.native is None:
                 raise ValueError('Pause and resume require native Windows playback.')
+            self._play_intent = None
             status = self.player.status()
             if self.pause_requested or status.state == 'paused':
                 self.guard()
@@ -759,6 +776,7 @@ class LiveReadingDialog:
             self._error(exc)
 
     def stop(self, event=None):
+        self._play_intent = None
         self.playing = self.through_book = self.auto_advance = self.pause_requested = False
         self.cancelled.set()
         if self.session is not None:
