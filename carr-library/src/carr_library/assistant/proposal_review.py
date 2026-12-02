@@ -37,7 +37,7 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False):
                         'Редагована чернетка моделі:\n') + encoded,
                        ('Порівняйте поточний план, який міг бути відредагований, із початковою метою. '
                         'Виберіть Run лише для явного дозволу цих операцій у зазначених папках.' if reviewed else
-                        'Перегляньте або відредагуйте мету, потім виберіть попередній перегляд плану, '
+                        'Перегляньте або відредагуйте чернетку моделі, потім виберіть попередній перегляд плану, '
                         'щоб прив’язати поточні дозволи. Запуск недоступний до успішного окремого перегляду.')))
         return encoded, '\n\n'.join(review)
     review = [('LOCAL ONLY — no remote services or charges. Nothing has run.' if reviewed else
@@ -52,6 +52,6 @@ def format_model_proposal_review(goal, draft, *, language='en', reviewed=False):
                     'Editable model draft:\n') + encoded,
                    ('Compare the current, possibly edited plan with the original goal. '
                     'Choose Run only to authorize these operations inside these directories.' if reviewed else
-                    'Review or edit the goal, then choose Preview plan to bind your current permissions. '
+                    'Review or edit the model draft, then choose Preview plan to bind your current permissions. '
                     'Run remains disabled until that separate preview succeeds.')))
     return encoded, '\n\n'.join(review)

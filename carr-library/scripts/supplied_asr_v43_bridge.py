@@ -231,9 +231,31 @@ def attach_local_boundary(job, stage):
         HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1', OMP_NUM_THREADS='1',
         OMP_THREAD_LIMIT='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
 
+    def guard_direct_mutation(value, dir_fd=None, *, namespace=False):
+        # CPython audit events are a best-effort guard, not a filesystem sandbox.
+        # A relative name with an explicit directory descriptor cannot be
+        # resolved portably here (including shutil.rmtree's private cleanup).
+        if not isinstance(value, (str, bytes)):
+            return
+        path = Path(os.fsdecode(value))
+        if dir_fd not in (None, -1) and not path.is_absolute():
+            return
+        # Namespace operations change the final directory entry, not a
+        # symlink's target. Resolve the parent but permit private link cleanup.
+        if namespace and path.name not in ('', '..'):
+            path = path.parent.resolve() / path.name
+        else:
+            path = path.resolve()
+        if not path.is_relative_to(stage) and not path.is_relative_to(job):
+            raise PermissionError('Local transcription writes only to its private job.')
+        if (path == job or path.is_relative_to(job / 'inputs')
+                or path in (job / 'job.json', job / 'job_config.json')):
+            raise PermissionError('A transcription worker cannot change a retained source or job definition.')
+
     def audit(event, args):
         if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
-                     'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
+                     'socket.sendto', 'socket.gethostbyname', 'socket.gethostbyaddr',
+                     'socket.getnameinfo', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
             raise PermissionError('Local transcription denies network and child commands.')
         if event == 'open' and args and isinstance(args[0], (str, bytes)):
             mode, flags = args[1:3]
@@ -245,6 +267,26 @@ def attach_local_boundary(job, stage):
                     raise PermissionError('Local transcription writes only to its private job.')
                 if path.is_relative_to(job / 'inputs') or path in (job / 'job.json', job / 'job_config.json'):
                     raise PermissionError('A transcription worker cannot change a retained source or job definition.')
+        elif event in ('os.remove', 'os.rmdir'):
+            guard_direct_mutation(args[0], args[1], namespace=True)
+        elif event == 'os.mkdir':
+            guard_direct_mutation(args[0], args[2], namespace=True)
+        elif event == 'os.rename':
+            guard_direct_mutation(args[0], args[2], namespace=True)
+            guard_direct_mutation(args[1], args[3], namespace=True)
+        elif event == 'os.link':
+            # A hard link can expose retained bytes through an otherwise
+            # writable path; check the source as well as the new entry.
+            guard_direct_mutation(args[0], args[2])
+            guard_direct_mutation(args[1], args[3], namespace=True)
+        elif event == 'os.symlink':
+            guard_direct_mutation(args[1], args[2], namespace=True)
+        elif event == 'os.truncate':
+            guard_direct_mutation(args[0])
+        elif event == 'os.chmod':
+            guard_direct_mutation(args[0], args[2])
+        elif event == 'os.utime':
+            guard_direct_mutation(args[0], args[3])
     sys.addaudithook(audit)
 
 

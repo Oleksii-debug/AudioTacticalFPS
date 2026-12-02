@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "version": 5,
+  "version": 6,
   "serialNumber": "urn:uuid:a03f923f-e997-43a0-9374-8a89411c1be5",
   "metadata": {
     "timestamp": "2026-11-27T00:30:52.714781Z",
@@ -36,6 +36,10 @@
       {
         "name": "carr:wheel-license-declaration-evidence",
         "value": "GitHub Actions 46818948946 / e8960105e145aae00db2ca90e31b0fb5a00ab371; Windows x64 CPython 3.11; exact selected wheel License-Expression only; not redistribution clearance"
+      },
+      {
+        "name": "carr:legacy-wheel-license-declaration-evidence",
+        "value": "GitHub Actions 46818948946 / e8960105e145aae00db2ca90e31b0fb5a00ab371; Windows x64 CPython 3.11; exact selected wheel legacy License field only, canonical SPDX; not native dependency or redistribution clearance"
       }
     ]
   },
@@ -130,6 +134,21 @@
         {
           "name": "uv:package:marker",
           "value": "sys_platform == 'win32'"
+        },
+        {
+          "name": "carr:license-source",
+          "value": "wheel-metadata:License"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ae4949f212a53b007dbc355884fda122545c5764a54256c9217e419a62a6559"
         }
       ]
     },
@@ -268,6 +287,21 @@
         {
           "name": "uv:package:marker",
           "value": "sys_platform == 'win32'"
+        },
+        {
+          "name": "carr:license-source",
+          "value": "wheel-metadata:License"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
         }
       ]
     },
