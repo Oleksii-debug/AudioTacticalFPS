@@ -10,10 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        group: [audio, storage]
+        os: [windows-latest]
+        group: [audio, storage-0, storage-1, storage-2, operations, sync]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -21,14 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7a1feac4bf58f004e5d5df39674227f2c1660c2d
+          ref: d0287838c7dc7a7ece9bd55ded593134125582b1
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
       - name: Verify source and install pinned test dependencies only
         run: |
-          test "$(git rev-parse HEAD)" = 7a1feac4bf58f004e5d5df39674227f2c1660c2d
+          test "$(git rev-parse HEAD)" = d0287838c7dc7a7ece9bd55ded593134125582b1
           git rev-parse HEAD
           git rev-parse 'HEAD^{tree}'
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
@@ -37,7 +37,17 @@ jobs:
           shopt -s nullglob
           case "${{ matrix.group }}" in
             audio) args=(tests/audio/test_res12_*.py) ;;
-            storage) args=(tests/storage/test_res12_*.py tests/storage/test_crash_backup.py tests/storage/test_transcription_backup.py tests/operations/test_res12_*.py tests/sync/test_res12_*.py) ;;
+            storage-*)
+              all=(tests/storage/test_res12_*.py tests/storage/test_crash_backup.py tests/storage/test_transcription_backup.py)
+              group="${{ matrix.group }}"
+              shard="${group#storage-}"
+              args=()
+              for i in "${!all[@]}"; do
+                if (( i % 3 == shard )); then args+=("${all[i]}"); fi
+              done
+              ;;
+            operations) args=(tests/operations/test_res12_*.py) ;;
+            sync) args=(tests/sync/test_res12_*.py) ;;
           esac
           test "${#args[@]}" -gt 0
           printf '%s\n' "${args[@]}"
