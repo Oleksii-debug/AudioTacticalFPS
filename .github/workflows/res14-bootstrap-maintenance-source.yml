@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           mkdir -p res14-bootstrap-results
           git rev-parse HEAD | tee res14-bootstrap-results/tested-commit.txt
-          python -m pip install --only-binary=:all: pytest==9.0.2
+          python -m pip install --only-binary=:all: pytest==9.0.2 filelock==3.29.0
           python -m pip check
       - name: Exact source regression suite (synthetic files, no setup)
         run: |
