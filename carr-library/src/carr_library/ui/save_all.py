@@ -131,6 +131,11 @@ class SaveCoordinator:
                     continue
                 if dirty and (key, participant) not in failures:
                     failures[(key, participant)] = (participant.label, 'newer or unsaved edits are retained')
+            # A final dirty predicate may pump UI events and receive Stop.
+            # Preserve a confirmed complete write, but do not report an
+            # unconfirmed/no-write or incomplete transaction as uncancelled.
+            if not stopped and (not saved or failures):
+                stop_requested()
             if snapshot != tuple(self.participants.items()):
                 failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
             observers, self._completion_observers = self._completion_observers, []
