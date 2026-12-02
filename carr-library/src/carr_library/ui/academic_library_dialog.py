@@ -254,7 +254,7 @@ def _native_types():
             layout = wx.BoxSizer(wx.VERTICAL)
             reader = label_control(dialog, layout, title,
                 lambda: wx.TextCtrl(dialog, value=text, style=wx.TE_READONLY | wx.TE_MULTILINE), 1)
-            layout.Add(wx.Button(dialog, wx.ID_CANCEL, dialog_translator(parent, UK)('&Close')), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
+            layout.Add(wx.Button(dialog, wx.ID_CANCEL, dialog_translator(parent, UK)('C&lose')), 0, wx.ALL | wx.ALIGN_RIGHT, 8)
             dialog.SetSizer(layout)
             dialog.SetEscapeId(wx.ID_CANCEL)
             reader.SetInsertionPoint(0)
@@ -664,7 +664,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 ('copy', self._t('&Copy bibliography'), self.on_copy),
                 ('duplicates', self._t('Find &duplicates'), self.on_duplicates),
                 ('statistics', self._t('Reading &overview'), self.on_statistics),
-                ('document', self._t('Open linked &document'), self.on_document),
+                ('document', self._t('Open lin&ked document'), self.on_document),
                 ('styles', self._t('Citation &styles'), self.on_styles),
             ):
                 button = wx.Button(self, label=caption)
@@ -677,7 +677,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             self.status.SetName(t('Academic library status'))
             self.status.SetMinSize((-1, 56))
             layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-            self.close_button = wx.Button(self, wx.ID_CANCEL, self._t('&Close'))
+            self.close_button = wx.Button(self, wx.ID_CANCEL, self._t('C&lose'))
             self.close_button.Bind(wx.EVT_BUTTON, self.on_cancel)
             layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
             self.job_controls = (self.query, self.reading_status, self.tag, self.sort,
@@ -720,7 +720,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 self.actions[name].Enable(row is not None)
             if row is not None:
                 self.actions['edit'].Enable(not row.archived)
-            self.actions['archive'].SetLabel(self._t('&Restore reference') if row and row.archived else self._t('Archi&ve reference'))
+            self.actions['archive'].SetLabel(self._t('Res&tore reference') if row and row.archived else self._t('Archi&ve reference'))
             self.previous.Enable(self.offset > 0)
             self.next.Enable(self.has_more)
 
@@ -734,7 +734,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
             self.cancel_event.clear()
             for control in self.job_controls:
                 control.Disable()
-            self.close_button.SetLabel(self._t('&Cancel operation'))
+            self.close_button.SetLabel(self._t('Cance&l operation'))
             report(self.status, self._t('{title}. Please wait.', title=title))
 
             def complete(result=None, error=None):
@@ -743,7 +743,7 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     return
                 for control in self.job_controls:
                     control.Enable()
-                self.close_button.SetLabel(self._t('&Close'))
+                self.close_button.SetLabel(self._t('C&lose'))
                 self._buttons()
                 if error is not None:
                     report(self.status, self._t('{title} not completed: {error}', title=title, error=error))
@@ -1017,7 +1017,14 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 notes = wx.CheckBox(dialog, label=self._t('Include personal research notes'))
                 notes.SetValue(False)
                 layout.Add(notes, 0, wx.ALL, 8)
-                layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
+                buttons = wx.StdDialogButtonSizer()
+                accept = wx.Button(dialog, wx.ID_OK, self._t('OK'))
+                cancel = wx.Button(dialog, wx.ID_CANCEL, self._t('Cancel'))
+                buttons.AddButton(accept)
+                buttons.AddButton(cancel)
+                buttons.Realize()
+                accept.SetDefault()
+                layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
                 dialog.SetSizer(layout)
                 dialog.SetEscapeId(wx.ID_CANCEL)
                 format_choice.SetFocus()
