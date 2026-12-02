@@ -6,6 +6,7 @@ accessibility qualification. An interrupted or failed mode cannot pass the matri
 """
 import argparse
 import json
+import stat
 from pathlib import Path
 
 import run_product_smoke as smoke
@@ -35,9 +36,18 @@ def _bind_report(path, report, mode, runtime_pin, fixture_pin, model):
     return digest
 
 
+def _require_directory(path):
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode)
+            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise ValueError('Expected an ordinary matrix publication directory.')
+
+
 def _recheck_publication(case, report):
     """Re-read accepted export bytes after all independent cases have run."""
     exports = case / 'exports'
+    for directory in (case.parent, case, exports, exports / 'files'):
+        _require_directory(directory)
     digest, _ = smoke.read_bound(exports / 'transcription-export.json',
                                  smoke.MAX_ANNOTATION, lambda: False)
     if digest != report['export_receipt_sha256']:
@@ -53,6 +63,10 @@ def _recheck_publication(case, report):
                 or any(part in ('', '.', '..') for part in relative.split('/'))):
             raise ValueError('Invalid smoke export path.')
         path = files / relative
+        for parent in path.parents:
+            if parent == files:
+                break
+            _require_directory(parent)
         resolved = path.resolve(strict=True)
         if not resolved.is_relative_to(files) or resolved in seen:
             raise ValueError('Unexpected or duplicate smoke export path.')
@@ -77,7 +91,25 @@ def run_matrix(runtime_manifest, corpus, destination, *, expected_runtime_sha256
                    native_windows='NOT_RUN', nvda='NOT_RUN', system_network_isolation='NOT_RUN')
 
     def save():
+        _require_directory(destination)
         smoke.atomic_json(path, summary)
+
+    def recheck_completed():
+        # Detect ordinary edits to earlier reports during subsequent cases. This
+        # identifies observed snapshots, not an OS filesystem transaction.
+        for mode, row in cases.items():
+            if row['status'] == 'PASS':
+                try:
+                    _require_directory(destination)
+                    _require_directory(destination / mode)
+                    observed, raw = smoke.read_bound(destination / mode / 'report.json',
+                                                     smoke.MAX_ANNOTATION, lambda: False, retain=True)
+                    if observed != row['report_sha256']:
+                        raise ValueError('Smoke report changed during matrix execution.')
+                    report = json.loads(raw.decode('utf-8'), object_pairs_hook=smoke._unique_manifest_keys)
+                    _recheck_publication(destination / mode, report)
+                except Exception as error:
+                    row.update(status='FAIL', error_type=type(error).__name__, error=str(error))
 
     save()
     for mode in MODES:
@@ -95,24 +127,13 @@ def run_matrix(runtime_manifest, corpus, destination, *, expected_runtime_sha256
         except KeyboardInterrupt:
             row['status'] = 'INTERRUPTED'
             summary['status'] = 'INTERRUPTED'
+            recheck_completed()
             save()
             return summary
         except Exception as error:
             row.update(status='FAIL', error_type=type(error).__name__, error=str(error))
         save()
-    # Detect ordinary edits to earlier reports during subsequent cases. This
-    # identifies observed snapshots, not an OS filesystem transaction.
-    for mode, row in cases.items():
-        if row['status'] == 'PASS':
-            try:
-                observed, raw = smoke.read_bound(destination / mode / 'report.json',
-                                                 smoke.MAX_ANNOTATION, lambda: False, retain=True)
-                if observed != row['report_sha256']:
-                    raise ValueError('Smoke report changed during matrix execution.')
-                report = json.loads(raw.decode('utf-8'), object_pairs_hook=smoke._unique_manifest_keys)
-                _recheck_publication(destination / mode, report)
-            except Exception as error:
-                row.update(status='FAIL', error_type=type(error).__name__, error=str(error))
+    recheck_completed()
     summary['status'] = 'PASS' if all(row['status'] == 'PASS' for row in cases.values()) else 'FAIL'
     save()
     return summary
