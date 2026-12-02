@@ -95,7 +95,7 @@ def test_preview_preserves_content_and_labels(locale, title):
     assert wx.controls['button'].value == ('Закрити' if locale == 'uk' else 'Close')
     assert wx.controls['button'].name == (f'Закрити: {title}' if locale == 'uk' else f'Close {title}')
     assert wx.controls['button'].kw['ident'] == wx.ID_CANCEL
-    assert wx.events.index(('create', 'label', title)) < wx.events.index(('create', 'reader', value))
+    assert wx.events.index(('create', 'label', title.replace('&', '&&'))) < wx.events.index(('create', 'reader', value))
     assert ('escape', wx.ID_CANCEL) in wx.events
     assert wx.events.index(('insertion', 0)) < wx.events.index(('focus', 'reader')) < wx.events.index(('show', 'dialog'))
     assert wx.events[-1] == ('destroy', 'dialog')
