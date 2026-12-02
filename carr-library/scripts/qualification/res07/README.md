@@ -80,6 +80,22 @@ execution and retains them in its local report. Repeat with `--mode en`, `uk`
 or `auto` and a different new destination for each run. These controlled
 synthetic results are not human-language WER or speaker qualification.
 
+Alternatively, execute the four independent modes (English, Ukrainian, auto,
+explicit multilingual) with one command using the same product runner:
+
+    python scripts/qualification/res07/run_product_smoke_matrix.py --runtime-manifest D:\LocalWhisper\manifest.json --reviewed-sha256 RUNTIME_SHA256 --corpus D:\Fixtures --fixture-manifest-sha256 FIXTURE_SHA256 --destination D:\ResonanceTest\NewMatrix --model tiny
+
+Use independently reviewed pins and a new destination. The matrix preserves
+each mode in its own new subdirectory and records exact report SHA-256 values
+in matrix.json. A failed mode does not suppress later independent modes.
+Ctrl+C interrupts the matrix, preserving unattempted cases as NOT_RUN.
+Exit codes: 0 all cases passed, 1 at least one failed, 130 interrupted.
+A PASS refers to local execution and export smoke evidence only; it is not
+WER, DER, listening, OS isolation or NVDA acceptance. Keep the output local.
+Run the controlled orchestration tests without private runtime/model assets:
+
+    python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_matrix.py
+
 WER uses independently confirmed spoken text; timestamp scoring requires
 independently annotated cue boundaries and DER requires actual speech-activity
 and speaker annotations including overlaps. This small corpus is a smoke-test
