@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '${{ matrix.python }}'
@@ -40,7 +40,8 @@ jobs:
           mkdir -p res06-source-results
           git rev-parse HEAD | tee res06-source-results/commit.txt
           git rev-parse HEAD^{tree} | tee res06-source-results/tree.txt
-          test "$(git rev-parse HEAD^)" = 06a88e29f4fd0fd1ccec6558a09041f9cc20c5a5
+          test "$(git rev-parse HEAD^)" = 2954592cc47cf2747ddcb47c4ce611aa994dc77f
+          test "$(git rev-parse HEAD^^)" = 06a88e29f4fd0fd1ccec6558a09041f9cc20c5a5
           test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
           test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_real_studio_production.py)" = d5acc3204f20d79b4fdb29f814f3e3804712cbf0
           test "$(git rev-parse HEAD:carr-library/tests/assistant/test_res06_guided_editable.py)" = 305a7733f250fc0e744a71b59d78454694e77f37
@@ -125,7 +126,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
@@ -133,7 +134,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res06-model-results
-          test "$(git rev-parse HEAD^)" = 06a88e29f4fd0fd1ccec6558a09041f9cc20c5a5
+          test "$(git rev-parse HEAD^)" = 2954592cc47cf2747ddcb47c4ce611aa994dc77f
+          test "$(git rev-parse HEAD^^)" = 06a88e29f4fd0fd1ccec6558a09041f9cc20c5a5
           test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
           test "$(git rev-parse HEAD:carr-library/src/carr_library/providers.py)" = 9e2c6bbb6b06ed6944c04debccf04c95f8e827b6
           git rev-parse HEAD:carr-library | tee res06-model-results/product-tree.txt
@@ -349,7 +351,7 @@ jobs:
                                   lang.lower().replace('_','-').split('-')[0] == language for lang in v.languages))
                               require(available, 'Missing installed ' + language + ' speech voice')
                               mixed[role] = available[0]
-                              pattern = r'(?m)^\\[role ' + role + r'(?=\\s)'
+                              pattern = r'(?m)^\[role ' + role + r'(?=\s)'
                               edited, count = re.subn(pattern, '[role ' + role + ' voice="' + mixed[role] + '"', edited)
                               require(count == 1, 'Cannot bind explicit Studio role voice: ' + role)
                           controller.configure(output_dir=manual, ffmpeg=binary)
