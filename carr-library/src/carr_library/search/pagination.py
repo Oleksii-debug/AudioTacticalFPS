@@ -332,11 +332,13 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
 
 
 def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cache, report):
-    from .semantic_windows import search_windowed
+    from .semantic_windows import SemanticCapacityExceeded, search_windowed
     used_model = False
     def lexical(reason=None):
+        budget.check()
         if reason is not None and report is not None:
             report(reason)
+        budget.check()
         return thematic.search(workspace, passages, query, limit=limit,
                                timeout=min(60.0, budget.remaining()), cancelled=budget.stopped)
     if mode == 'semantic' and ranker is not None:
@@ -352,9 +354,7 @@ def _rank(workspace, passages, metadata, query, mode, limit, budget, ranker, cac
                 semantic_ranker=rank, limit=limit, timeout=min(60.0, budget.remaining()),
                 cancelled=budget.stopped)
             used_model = True
-        except ValueError as exc:
-            if 'budget' not in str(exc).lower() and 'semantic window' not in str(exc).lower():
-                raise
+        except SemanticCapacityExceeded:
             hits = lexical('The local model window budget was reached; this page uses keyword ranking.')
     else:
         hits = lexical('Local model unavailable; this page uses keyword ranking.' if mode == 'semantic' else None)

@@ -324,6 +324,44 @@ print(json.dumps({'frames': samples.shape[1], 'sample_rate': model.sample_rate,
 '''
 
 
+@contextmanager
+def _musicgen_context(previous, directory, cancelled):
+    """Give older isolated Python workers a bounded canonical PCM16 context."""
+    if previous is None:
+        yield None
+        return
+    from .ffmpeg import wav_info, _write_header
+    from .jobs import file_identity, regular_file, verified_reader
+
+    def check():
+        if cancelled():
+            raise InterruptedError('Music generation cancelled before context preparation.')
+
+    check()
+    with tempfile.TemporaryDirectory(prefix='.musicgen-context-', dir=directory) as temporary:
+        context = Path(temporary) / 'previous.wav'
+        identity = file_identity(regular_file(previous))
+        # Bind the header and copy to the same admitted file, not just its name.
+        info = wav_info(previous, expected_identity=identity)
+        if info.channels != 1:
+            raise ValueError('Expected mono PCM16 MusicGen continuation context.')
+        frames = min(info.frames, info.rate * 5)
+        remaining = frames * 2
+        with verified_reader(previous, expected_identity=identity) as source:
+            source.seek(info.data_offset + (info.frames - frames) * 2)
+            with context.open('xb') as target:
+                _write_header(target, frames, info.rate, 1)
+                while remaining:
+                    check()
+                    block = source.read(min(remaining, 65536))
+                    if not block:
+                        raise ValueError('MusicGen continuation context was truncated.')
+                    target.write(block)
+                    remaining -= len(block)
+        check()
+        yield context
+
+
 def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
                           manifest, previous, cancelled, description='', direction=None):
     options = manifest.settings
@@ -354,15 +392,19 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
         stage = Path(temporary)
         raw = stage / 'raw.wav'
         request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
-                   'duration': frame_count / sample_rate, 'previous': str(previous) if previous else None,
+                   'duration': frame_count / sample_rate, 'previous': None,
                    'prompt': prompt, 'output': str(raw)}
         check = lambda: _stage_budget(stage, cancelled)
-        result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
-                      data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-                      timeout=options.get('timeout_seconds', 3600), cancelled=check,
-                      env=environment, cwd=manifest.root, output=raw)
-        if check():
-            raise InterruptedError('Music generation cancelled before chunk validation.')
+        with _musicgen_context(previous, stage, cancelled) as context:
+            request['previous'] = str(context) if context is not None else None
+            if check():
+                raise InterruptedError('Music generation cancelled before worker launch.')
+            result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+                          data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
+                          timeout=options.get('timeout_seconds', 3600), cancelled=check,
+                          env=environment, cwd=manifest.root, output=raw)
+            if check():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
         from .model_manifest import _unique_object
         error = 'MusicGen worker receipt does not match its actual PCM output.'
         if not isinstance(result, bytes) or len(result) > 1024:
@@ -402,6 +444,15 @@ def _reviewed_text(value, label, maximum=4000):
     return value
 
 
+def _validate_fluidsynth_cli_config_version(version):
+    # Since 2.5, FluidSynth loads system/user configs even with explicit -f.
+    # Do not silently admit that unqualified CLI configuration stack.
+    if not isinstance(version, str) or not re.fullmatch(r'2\.\d+\.\d+', version):
+        raise ModelManifestError('Pin the installed FluidSynth 2.x runtime version.')
+    if int(version.split('.')[1]) >= 5:
+        raise ModelManifestError('FluidSynth CLI configuration isolation requires a reviewed pre-2.5 runtime; use the library backend.')
+
+
 def _music_profile(manifest, engine):
     options = manifest.settings
     _number(options.get('timeout_seconds', 3600), 1, 86400, 'Music worker time budget')
@@ -418,6 +469,7 @@ def _music_profile(manifest, engine):
         _reviewed_text(options.get('output_rights_notice'), 'SoundFont output rights and attribution')
         backend = options.get('backend', 'cli')
         if backend == 'cli':
+            _validate_fluidsynth_cli_config_version(version)
             _binary(manifest.asset(options.get('executable')))
         elif backend == 'library':
             manifest.asset(options.get('library'))
@@ -641,12 +693,15 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
         check = lambda: _stage_budget(stage, cancelled)
         soundfont = manifest.asset(options['soundfont'])
         if options.get('backend', 'cli') == 'cli':
+            _validate_fluidsynth_cli_config_version(options['runtime_version'])
+            config = stage / 'fluidsynth.cfg'
+            config.touch(exist_ok=False)
             executable = _binary(manifest.asset(options['executable']))
             report = _run([executable, '--version'], timeout=15, cancelled=check,
                           env=offline_environment()).decode('utf-8', 'replace')
             if not re.search(r'\b' + re.escape(options['runtime_version']) + r'\b', report):
                 raise ModelManifestError('The FluidSynth CLI version differs from its reviewed profile.')
-            _run([executable, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
+            _run([executable, '-f', config, '-n', '-i', '-q', '-R', '0', '-C', '0', '-g', '0.5',
                   '-o', 'synth.cpu-cores=1', '-r', str(sample_rate), '-F', raw,
                   '-T', 'wav', '-O', 's16', soundfont, midi],
                  timeout=options.get('timeout_seconds', 3600), cancelled=check,
@@ -913,6 +968,10 @@ def _render_music_bound(target, *, binary, binary_digest, check_binary, finish_b
                 'ffmpeg_sha256': binary_digest,
                 'build_sha256': hashlib.sha256(build).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    # A legacy CLI checkpoint may contain audio affected by an ambient config.
+    # Keep it intact, but never mix it with explicitly isolated new chunks.
+    if engine == 'fluidsynth' and model.settings.get('backend', 'cli') == 'cli':
+        settings['fluidsynth_cli_config_revision'] = 1
     if engine == 'fluidsynth':
         revision = _fluidsynth_preroll_revision(frames, sample_rate, tempo, direction,
                                                model.settings.get('backend', 'cli'))

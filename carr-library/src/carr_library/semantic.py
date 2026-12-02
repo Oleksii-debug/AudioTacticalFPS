@@ -16,8 +16,8 @@ import sqlite3
 import stat
 from time import monotonic
 
-from .search.semantic_windows import TOKEN_LIMIT, search_windowed
-from .search.thematic import Passage, search_active, _source_id
+from .search.semantic_windows import TOKEN_LIMIT, SemanticCapacityExceeded, search_windowed
+from .search.thematic import Passage, search_active, _source_id, _close_owned
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 APPROVED_MANIFEST = {
@@ -155,7 +155,7 @@ class OfflineSemanticRanker:
         for candidate in candidates:
             check()
             if len(bounded) >= 500:
-                raise ValueError('Semantic candidate budget exceeded.')
+                raise SemanticCapacityExceeded('Semantic candidate budget exceeded.')
             bounded.append(candidate)
         candidates = tuple(bounded)
         check()
@@ -176,8 +176,10 @@ class OfflineSemanticRanker:
             if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
                 raise ValueError('Untruncated semantic coverage tokenizer required.')
             complete_ids = complete.ids
-            if len(complete_ids) > TOKEN_LIMIT or complete.overflowing:
+            if complete.overflowing:
                 raise ValueError('Semantic text exceeds complete token budget.')
+            if len(complete_ids) > TOKEN_LIMIT:
+                raise SemanticCapacityExceeded('Semantic text exceeds complete token budget.')
             if not complete_ids or any(type(token) is not int or token < 0 for token in complete_ids):
                 raise ValueError('Invalid semantic coverage token IDs.')
             actual = runtime_tokenizer.encode(text, add_special_tokens=True)
@@ -200,6 +202,12 @@ class OfflineSemanticRanker:
         cache = cache if cache is not None else getattr(self, 'cache', None)
         identities = []
         cached = {}
+        if cache is not None:
+            from .semantic_cache import model_identity
+            # Reuse donor #208: the selected cache cannot authorize a different
+            # model/runtime/preprocessing namespace. Do not touch foreign data.
+            if cache.model != model_identity(APPROVED_MANIFEST):
+                cache = None
         if cache is not None:
             from .semantic_cache import content_identity
             identities = [content_identity(cache.model, query)]
@@ -266,6 +274,9 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         raise ValueError('An authorized snapshot and bounded semantic scope are required.')
     from .citations.anchors import Locator
 
+    # Keep the admitted scope fixed even when a progress/cancel callback changes
+    # the caller's mapping during native search or lexical fallback.
+    allowed = dict(allowed)
     deadline = monotonic() + timeout
     latched = False
 
@@ -295,6 +306,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                              timeout=remaining(), cancelled=stopped)
         for hit in hits:
             hit['reason'] = 'Semantic window limit reached; using lexical thematic search. ' + reason
+        check()
         return hits
 
     check()
@@ -311,6 +323,7 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
     passages, metadata, seen_page_ids = [], {}, set()
     size = 0
     too_many = False
+    primary = None
     try:
         for count, row in enumerate(cursor, 1):
             check()
@@ -347,8 +360,11 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             metadata[key] = page_id, asset, printed if verified else None, bool(verified)
             passages.append(Passage(ws, allowed[edition], edition, revision, key, physical,
                                     0, len(raw), raw, raw_hash, ordinal if physical is None else None))
+    except BaseException as exc:
+        primary = exc
+        raise
     finally:
-        cursor.close()
+        _close_owned(cursor, primary, 'semantic source cursor')
     check()
     if too_many:
         return fallback('More than 500 active source pages.')
@@ -362,12 +378,12 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         hits = search_windowed(workspace, passages, query, tokenizer=ranker.tokenizer,
                                semantic_ranker=rank, limit=limit, timeout=remaining(),
                                cancelled=stopped)
-    except ValueError as exc:
-        if 'budget' in str(exc).lower() or 'semantic window' in str(exc).lower():
-            return fallback(str(exc))
-        raise
+    except SemanticCapacityExceeded as exc:
+        return fallback(str(exc))
     except sqlite3.OperationalError as exc:
-        if stopped():
+        # Do not call a potentially failing cancellation callback after a
+        # native error. Translate only an interrupt of an already latched stop.
+        if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('Semantic search cancelled or timed out.') from exc
         raise
     for hit in hits:

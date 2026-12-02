@@ -103,3 +103,132 @@ def test_scope_and_cancellation(runtime):
     runtime.calls.clear()
     with pytest.raises(TimeoutError): run(runtime,[row()],cancelled=lambda:True)
     assert not runtime.calls
+
+
+# Reuse the thematic search resource contract, but exercise the semantic
+# snapshot entry point with its own real SQLite cursor and transaction.
+class _ObservedCursor:
+    def __init__(self, cursor, original, closed):
+        self.cursor = cursor
+        self.original = original
+        self.closed = closed
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        value = next(self.cursor)
+        if self.original is not None:
+            raise self.original
+        return value
+
+    def close(self):
+        self.cursor.close()
+        self.closed.append(True)
+        raise OSError('secondary semantic cursor close failure')
+
+
+class _ObservedConnection:
+    def __init__(self, db, original):
+        self.db = db
+        self.original = original
+        self.closed = []
+
+    def __getattr__(self, name):
+        return getattr(self.db, name)
+
+    def execute(self, sql, *args):
+        cursor = self.db.execute(sql, *args)
+        if 'FROM active_page WHERE' in sql:
+            return _ObservedCursor(cursor, self.original, self.closed)
+        return cursor
+
+
+@pytest.mark.parametrize('kind', [RuntimeError, KeyboardInterrupt, SystemExit,
+                                  MemoryError, sqlite3.OperationalError])
+def test_semantic_snapshot_preserves_primary_source_error(runtime, kind):
+    original = kind('original source read failure')
+    with closing(db_with([row()])) as db:
+        observed = _ObservedConnection(db, original)
+        with pytest.raises(kind) as caught:
+            runtime.search(observed, 'w', {'e': 'work'}, 'railway', ranker())
+        assert caught.value is original
+        assert observed.closed == [True]
+        assert any('semantic source cursor' in note for note in original.__notes__)
+        assert db.in_transaction
+        assert not runtime.calls
+        hit, = runtime.search(db, 'w', {'e': 'work'}, 'railway', ranker())
+        assert hit['raw_quote'] == 'railway archive'
+
+
+def test_semantic_snapshot_reports_standalone_close_error(runtime):
+    with closing(db_with([row()])) as db:
+        observed = _ObservedConnection(db, None)
+        with pytest.raises(OSError, match='secondary semantic cursor close failure'):
+            runtime.search(observed, 'w', {'e': 'work'}, 'railway', ranker())
+        assert observed.closed == [True]
+        assert not runtime.calls
+        assert db.in_transaction
+
+
+@pytest.mark.parametrize('message,code', [('unrelated SQL failure', sqlite3.SQLITE_ERROR),
+                                         ('independent interrupt', sqlite3.SQLITE_INTERRUPT)])
+def test_rank_error_does_not_reenter_cancellation_callback(runtime, monkeypatch, message, code):
+    original = sqlite3.OperationalError(message)
+    original.sqlite_errorcode = code
+    failed = [False]
+    def cancelled():
+        if failed[0]:
+            raise AssertionError('callback called again after failure')
+        return False
+    def windows(*args, **kwargs):
+        failed[0] = True
+        raise original
+    monkeypatch.setattr(semantic, 'search_windowed', windows)
+    with pytest.raises(sqlite3.OperationalError) as caught:
+        run(runtime, [row()], cancelled=cancelled)
+    assert caught.value is original
+    assert not runtime.calls
+
+
+@pytest.mark.parametrize('error_code', [sqlite3.SQLITE_ERROR, sqlite3.SQLITE_INTERRUPT])
+def test_rank_sql_error_only_translates_latched_interrupt(runtime, monkeypatch, error_code):
+    original = sqlite3.OperationalError('native ranking error')
+    original.sqlite_errorcode = error_code
+    stopped = [False]
+    def windows(*args, **kwargs):
+        stopped[0] = True
+        assert kwargs['cancelled']()
+        raise original
+    monkeypatch.setattr(semantic, 'search_windowed', windows)
+    expected = TimeoutError if error_code == sqlite3.SQLITE_INTERRUPT else sqlite3.OperationalError
+    with pytest.raises(expected) as caught:
+        run(runtime, [row()], cancelled=lambda: stopped[0])
+    if error_code == sqlite3.SQLITE_INTERRUPT:
+        assert caught.value.__cause__ is original
+    else:
+        assert caught.value is original
+
+
+def test_snapshot_fallback_checks_cancel_after_rank(runtime, monkeypatch):
+    stopped = [False]
+    def windows(*args, **kwargs):
+        raise semantic.SemanticCapacityExceeded('synthetic token limit')
+    def lexical(*args, **kwargs):
+        stopped[0] = True
+        return []
+    monkeypatch.setattr(semantic, 'search_windowed', windows)
+    monkeypatch.setattr(semantic, 'search_active', lexical)
+    with pytest.raises(TimeoutError):
+        run(runtime, [row()], cancelled=lambda: stopped[0])
+
+
+def test_snapshot_freezes_authorized_mapping_before_callback(runtime):
+    allowed = {'e': 'work'}
+    def cancelled():
+        allowed['other'] = 'foreign work'
+        return False
+    with closing(db_with([row(), row(page=2, edition='other')])) as db:
+        hit, = runtime.search(db, 'w', allowed, 'railway', ranker(), cancelled=cancelled)
+    assert hit['workspace_id'] == 'w'
+    assert runtime.calls == [('semantic', 1)]

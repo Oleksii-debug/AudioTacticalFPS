@@ -20,7 +20,8 @@ from .export_measurement import ENCODED_MEASUREMENT_REVISION, encoded_measuremen
 from .peak_guard import encode_peak_guard, peak_guard_matches
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
-                   publish_noreplace, read_json, regular_file, sha256_file)
+                   publish_noreplace, read_json, regular_file, sha256_file, verified_reader)
+from ..native_file_metadata import stream_change_time
 from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
                      MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
@@ -679,22 +680,69 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled, *, plan):
+def _verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     # Stop takes precedence over an ordinary invalid/missing completion receipt.
     # In particular, do not treat a cancelled check as permission to quarantine.
     check_cancelled(cancelled)
-    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan)
+    result = _inspect_verified_output(directory, run_key, cancelled, plan=plan, book_source=book_source)
     check_cancelled(cancelled)
     return result
 
 
-def _inspect_verified_output(directory, run_key, cancelled, *, plan):
+def _verify_output_snapshots(snapshots):
+    # Reopen using the original identity and compare Windows native change
+    # time as well as stat. Do not retain one descriptor per chapter.
+    for path, identity, native_time in snapshots:
+        with verified_reader(path, expected_identity=identity) as stream:
+            if stream_change_time(stream) != native_time:
+                raise RuntimeError('A completed production artifact changed during verification.')
+
+
+def _stem_inventory_matches(plan, result, cancelled):
+    """The receipt cannot decide which tracks the reviewed plan requested."""
+    roles, tracks = set(), set()
+    sound = music = False
+    if plan.export_stems:
+        for scene in plan.scenes:
+            check_cancelled(cancelled)
+            music = music or scene.music is not None
+            for event in scene.events:
+                check_cancelled(cancelled)
+                if isinstance(event, Line):
+                    roles.add(event.role)
+                elif isinstance(event, Sound):
+                    sound = True
+            for clip in scene.clips:
+                check_cancelled(cancelled)
+                tracks.add(clip.track)
+    count = len(roles) + len(tracks) + int(sound) + int(music)
+    expected = [f'stem-{index:03d}.wav' for index in range(1, count + 1)]
+    stems = result.get('stem_names')
+    if stems != expected:
+        return False
+    # Historical receipts may lack labels, but a present label map must
+    # identify each stem exactly once and never silently duplicate a track.
+    if 'stem_labels' in result:
+        labels = result['stem_labels']
+        if (not isinstance(labels, dict) or set(labels) != set(expected)
+                or any(not isinstance(label, str) or not label.strip() for label in labels.values())
+                or len(set(labels.values())) != count):
+            return False
+    return True
+
+
+def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source=None):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
-        result = _read_json(marker)
         check_cancelled(cancelled)
+        # A completion receipt binds the entire set, not just independently
+        # valid files. Keep bounded snapshots rather than one open descriptor
+        # per chapter (a plan may contain up to 100,000 chapters).
+        with verified_reader(marker) as stream:
+            snapshots = [(marker, file_identity(os.fstat(stream.fileno())), stream_change_time(stream))]
+            result = _read_json(marker)
         if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
                 or result['schema_version'] != 1 or result.get('run_key') != run_key
                 or result.get('status') != 'complete'):
@@ -711,11 +759,12 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan):
         stems = result.get('stem_names')
         records = result.get('files')
         if (not isinstance(stems, list) or not isinstance(records, list)
-                or (not plan.export_stems and stems)
-                or stems != [f'stem-{index:03d}.wav' for index in range(1, len(stems) + 1)]):
+                or not _stem_inventory_matches(plan, result, cancelled)):
             return None
         required = {expected_output, 'master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', *stems}
-        required.update(f'chapter-{index:06d}.wav' for index in range(1, len(plan.scenes) + 1))
+        for index in range(1, len(plan.scenes) + 1):
+            check_cancelled(cancelled)
+            required.add(f'chapter-{index:06d}.wav')
         names = set()
         for record in records:
             check_cancelled(cancelled)
@@ -731,25 +780,133 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan):
         if (not required.issubset(names)
                 or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
+        # A book export carries one additional, caller-bound provenance file.
+        # Do not relax ordinary render inventories or allow receipt collisions.
+        if book_source is not None:
+            companion = directory / 'book-source.json'
+            if type(book_source) is not dict or companion.name in names:
+                return None
+            with verified_reader(companion) as stream:
+                identity = file_identity(os.fstat(stream.fileno()))
+                native_time = stream_change_time(stream)
+                if canonical(_read_json(companion, limit=4 * 1024**2)) != canonical(book_source):
+                    return None
+                snapshots.append((companion, identity, native_time))
+            check_cancelled(cancelled)
         for record in records:
             check_cancelled(cancelled)
             path = directory / record['name']
-            if regular_file(path).st_size != record['size']:
-                return None
-            checksum = sha256_file(path, cancelled=cancelled)
-            check_cancelled(cancelled)
-            if checksum != record['sha256']:
-                return None
+            with verified_reader(path) as stream:
+                info = os.fstat(stream.fileno())
+                identity = file_identity(info)
+                native_time = stream_change_time(stream)
+                if (info.st_size != record['size'] or sha256_file(
+                        path, cancelled=cancelled, expected_identity=identity) != record['sha256']):
+                    return None
+                snapshots.append((path, identity, native_time))
         if expected_output != 'master.wav' and (
                 result.get('measurement_artifact') != 'master.wav' or not encoded_measurement_matches(
                     result.get('encoded_measurements'), expected_output, records)
                 or not peak_guard_matches(result.get('encoded_peak_guard'), result.get('encoded_measurements'))):
+            return None
+        check_cancelled(cancelled)
+        # Geometry reads belong inside the same verified file-set snapshot.
+        if not _completed_stem_geometry_matches(directory, result, plan.sample_rate, cancelled=cancelled):
+            return None
+        check_cancelled(cancelled)
+        # A previously hashed file or the receipt may have changed while a
+        # later artifact was being inspected.
+        # Check the exact directory inventory before the final file snapshots
+        # so enumeration cannot reopen a post-verification write window.
+        # Retain directory identity across that scan and the final snapshots.
+        directory_identity = file_identity(directory.lstat())
+        remaining = names | {marker.name}
+        if book_source is not None:
+            remaining.add('book-source.json')
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                if entry.name not in remaining:
+                    return None
+                remaining.remove(entry.name)
+        check_cancelled(cancelled)
+        if remaining:
+            return None
+        _verify_output_snapshots(snapshots)
+        check_cancelled(cancelled)
+        if file_identity(directory.lstat()) != directory_identity:
             return None
         return result
     except InterruptedError:
         raise
     except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
+
+
+def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate,
+                  pre_master=False, cancelled=lambda: False):
+    """Keep every exported track aligned to the measured chapter geometry."""
+    check_cancelled(cancelled)
+    if len(scene_stems) != len(scene_audio):
+        raise RuntimeError('Stem inventory does not match the measured chapters.')
+    all_stems = {}
+    total_frames = 0
+    for stems, (_, scene_info) in zip(scene_stems, scene_audio):
+        check_cancelled(cancelled)
+        frames = scene_info['frames']
+        if (scene_info['sample_rate'], scene_info['channels']) != (sample_rate, 2):
+            raise RuntimeError('Chapter geometry does not match the production format.')
+        total_frames += frames
+        for name, (_, info) in stems.items():
+            check_cancelled(cancelled)
+            if (info['frames'], info['sample_rate'], info['channels']) != (frames, sample_rate, 2):
+                raise RuntimeError('A stem does not match its measured chapter geometry.')
+            all_stems[name] = None
+    stem_names, stem_labels = [], {}
+    for index, name in enumerate(all_stems, 1):
+        check_cancelled(cancelled)
+        parts = []
+        for stems, (_, scene_info) in zip(scene_stems, scene_audio):
+            check_cancelled(cancelled)
+            path, info = stems[name] if name in stems else quiet(scene_info['frames'])
+            check_cancelled(cancelled)
+            if (info['frames'], info['sample_rate'], info['channels']) != (scene_info['frames'], sample_rate, 2):
+                raise RuntimeError('A stem part does not match its measured chapter geometry.')
+            parts.append(path)
+        filename = f'stem-{index:03d}.wav'
+        output = staged_output / filename
+        check_cancelled(cancelled)
+        audio.concatenate(parts, output, cancelled=cancelled)
+        check_cancelled(cancelled)
+        measured = audio.wav_info(output)
+        check_cancelled(cancelled)
+        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, 2):
+            raise RuntimeError('The assembled stem does not match the master geometry.')
+        stem_names.append(filename)
+        stem_labels[filename] = name + (' (pre-master)' if pre_master else '')
+    check_cancelled(cancelled)
+    return stem_names, stem_labels
+
+
+def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelled):
+    """Recheck WAV geometry after the existing complete-receipt hash checks."""
+    check_cancelled(cancelled)
+    frames = result.get('frames')
+    if type(frames) is not int or frames <= 0 or result.get('sample_rate') != sample_rate:
+        return False
+    for name in ('master.wav', *result['stem_names']):
+        check_cancelled(cancelled)
+        try:
+            info = audio.wav_info(directory / name)
+        except InterruptedError:
+            raise
+        except (OSError, ValueError):
+            check_cancelled(cancelled)
+            return False
+        check_cancelled(cancelled)
+        if (info.frames, info.rate, info.channels) != (frames, sample_rate, 2):
+            return False
+    return True
 
 
 def _public_result(result, directory):
@@ -918,6 +1075,27 @@ def _render_input_inventory(plan, root, *, cancelled, selected_music_model):
     return assets, asset_identities, music_models, music_identities, composer_identity
 
 
+def _guard_render_budget(cache, requested_cancelled, *, clock=time.monotonic):
+    """Poll cancellation on every call; space expensive scans after completion."""
+    last_budget_check = None
+
+    def guarded_cancelled():
+        nonlocal last_budget_check
+        if requested_cancelled():
+            return True
+        now = clock()
+        if last_budget_check is None or now - last_budget_check >= 0.25:
+            cache.reserve(0)
+            # A large inventory may take longer than the polling interval.
+            # Starting the interval before the scan caused every subsequent
+            # PCM/hash cancellation callback to perform another full scan.
+            last_budget_check = clock()
+            return requested_cancelled()
+        return False
+
+    return guarded_cancelled
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -925,19 +1103,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
                        budget_root=root)
     cache.reserve(0)
-    requested_cancelled, last_budget_check = cancelled, 0.0
-
-    def guarded_cancelled():
-        nonlocal last_budget_check
-        if requested_cancelled():
-            return True
-        now = time.monotonic()
-        if now - last_budget_check >= 0.25:
-            last_budget_check = now
-            cache.reserve(0)
-        return False
-
-    cancelled = guarded_cancelled
+    # Paused jobs poll the caller directly without rescanning the inventory.
+    requested_cancelled = cancelled
+    cancelled = _guard_render_budget(cache, requested_cancelled)
     roles = {role.name: role for role in plan.roles}
     identities, segment_limits = {}, {}
     used_roles, synthesized_roles = _render_role_usage(plan, cancelled=cancelled)
@@ -1503,15 +1671,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 raise RuntimeError('The final output contains clipped samples; lower the mix level before exporting.')
             stem_names, stem_labels = [], {}
             if plan.export_stems:
-                all_stems = list(dict.fromkeys(name for stems in scene_stems for name in stems))
-                for index, name in enumerate(all_stems, 1):
-                    parts = []
-                    for stems, (_, scene_info) in zip(scene_stems, scene_audio):
-                        parts.append(stems[name][0] if name in stems else quiet(scene_info['frames'])[0])
-                    filename = f'stem-{index:03d}.wav'
-                    audio.concatenate(parts, staged_output / filename, cancelled=cancelled)
-                    stem_names.append(filename)
-                    stem_labels[filename] = name + (' (pre-master)' if master_report is not None else '')
+                stem_names, stem_labels = _export_stems(
+                    scene_stems, scene_audio, staged_output, quiet=quiet,
+                    sample_rate=plan.sample_rate, pre_master=master_report is not None,
+                    cancelled=cancelled)
             if master_report is not None:
                 split_master(master, tuple((item['start_frame'], item['end_frame']) for item in chapters),
                              staged_output, cancelled=cancelled)
@@ -1582,6 +1745,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if frame < end:
                         playback_markers.append({'frame': frame, 'label': marker.label})
                 result['playback_markers'] = playback_markers
+            # New receipts must obey the same independent typed-plan and
+            # measured master/stem contracts as retained receipts.
+            if not _stem_inventory_matches(plan, result, cancelled):
+                raise RuntimeError('The completed stem inventory does not match the production plan.')
+            if not _completed_stem_geometry_matches(staged_output, result, plan.sample_rate, cancelled=cancelled):
+                raise RuntimeError('The completed master or stem geometry does not match the production plan.')
+            check_cancelled(cancelled)
             atomic_json(staged_output / 'complete.json', result)
             wait_for_production()
             check_cancelled(cancelled)

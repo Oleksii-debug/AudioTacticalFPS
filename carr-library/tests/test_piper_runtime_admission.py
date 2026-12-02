@@ -16,7 +16,7 @@ def digest(path):
 def profile(tmp_path, monkeypatch):
     assets = {name: tmp_path / name for name in ('voice.onnx', 'voice.json', 'manifest.json', 'piper.exe', 'worker.py')}
     for name, path in assets.items():
-        path.write_bytes(name.encode())
+        path.write_bytes(b'{"phoneme_type": "espeak"}' if name == 'voice.json' else name.encode())
     expected = {name: digest(assets[name]) for name in ('voice.onnx', 'voice.json', 'manifest.json')}
 
     class Manifest:
@@ -26,6 +26,7 @@ def profile(tmp_path, monkeypatch):
         license = 'test only'
         revision = '1'
         root = tmp_path
+        files = tuple(expected.items())
 
         @classmethod
         def load(cls, path, *, engine):

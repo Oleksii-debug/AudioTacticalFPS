@@ -108,6 +108,48 @@ def prepare_ukrainian_stress(text, config, phonemize):
     raise ValueError('The selected Piper phoneme type does not support explicit Ukrainian stress.')
 
 
+
+def prepare_ukrainian_text_inventory(text, config):
+    """Prepare a speech-only copy; refuse any codepoint Piper would omit.
+
+    Piper TEXT phonemization uses NFD. Keep NFC on the wire so existing
+    Ukrainian stress validation and text front ends receive intact letters.
+    """
+    if config.get('phoneme_type', 'espeak') != 'text':
+        return text
+    phones = config.get('phoneme_id_map')
+    if not isinstance(phones, dict) or not phones:
+        raise ValueError('The selected Piper text model has no phoneme inventory.')
+
+    def supported(value):
+        for char in unicodedata.normalize('NFD', value):
+            ids = phones.get(char)
+            if (not isinstance(ids, list) or not ids
+                    or any(type(i) is not int or i < 0 for i in ids)):
+                return False
+        return True
+
+    text = unicodedata.normalize('NFC', text)
+    for word in _marked_ukrainian_words(text):
+        _marked_word_parts(word)
+    prepared = []
+    for char in text:
+        # Do not let a newline split one request into multiple CLI records.
+        if char in '\r\n\t' or (char.isspace() and unicodedata.category(char) != 'Cc'):
+            candidate = ' '
+        elif char.lower() in 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя' and not supported(char):
+            candidate = char.lower()
+        elif char in '’ʼ' and not supported(char):
+            candidate = "'"
+        else:
+            candidate = char
+        if (unicodedata.category(candidate) in ('Cc', 'Cs') or not supported(candidate)):
+            raise ValueError('The selected Piper text model cannot read part of this text. '
+                             'Spell out unsupported numbers or select a compatible voice or language.')
+        prepared.append(candidate)
+    return ''.join(prepared)
+
+
 def _offline_audit(event, args):
     if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
                  'socket.gethostbyname', 'socket.gethostbyname_ex', 'socket.gethostbyaddr',

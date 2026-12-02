@@ -391,3 +391,38 @@ def test_res02_piper_unnamed_speaker_and_changed_configuration(tmp_path):
     (tmp_path / 'voice.json').write_text('{"num_speakers": 4}', encoding='utf-8')
     with pytest.raises(ModelManifestError, match='configuration changed'):
         engine.cache_identity(engine.voice_id)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, monkeypatch, cli):
+    inventory = "_^$ !',-.:;?абвгґдеєжзиіїйклмнопрстуфхцчшщьюя\u0301\u0306\u0308—"
+    engine = _piper_speaker_fixture(tmp_path, [0],
+        {'num_speakers': 3, 'phoneme_type': 'text',
+         'phoneme_id_map': {char: [index] for index, char in enumerate(inventory)}}, cli)
+    sent = []
+    def local_cli(command, *, data, output, **kwargs):
+        sent.append(data.decode('utf-8'))
+        wav(output)
+        return b''
+    monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
+    target = tmp_path / 'result.wav'
+    source = 'За́мок, П’ять.'
+    engine.synthesize(source, target, voice=engine.voice_id, language='uk')
+    assert sent == ["за́мок, п'ять."]
+    assert source == 'За́мок, П’ять.'
+    saved = target.read_bytes()
+    for i, unsupported in enumerate(('42', 'hello україна')):
+        rejected = tmp_path / f'rejected-{i}.wav'
+        with pytest.raises(EngineUnavailable, match='compatible voice or language'):
+            engine.synthesize(unsupported, rejected, voice=engine.voice_id, language='uk')
+        assert not rejected.exists()
+        assert target.read_bytes() == saved
+    # The independent create-only contract must reject existing output even
+    # for valid text, and never invoke either CLI a second time.
+    with pytest.raises(FileExistsError):
+        engine.synthesize(source, target, voice=engine.voice_id, language='uk')
+    assert target.read_bytes() == saved
+    assert not list(tmp_path.glob('.speech-*'))
+    assert sent == ["за́мок, п'ять."]
+    if cli == 'standalone':
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-2'

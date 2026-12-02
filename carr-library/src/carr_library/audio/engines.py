@@ -718,7 +718,10 @@ class PiperEngine:
         self._verify_assets(cancelled=cancelled)
         self._speaker_labels()
         _cancelled(cancelled)
-        identity = {**self.manifest.cache_identity(), 'adapter': 'piper-pcm-gain-1',
+        # Old Ukrainian PCM caches may contain silently omitted characters.
+        adapter = ('piper-pcm-gain-2' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+                   else 'piper-pcm-gain-1')
+        identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
         speaker = self._speaker_by_voice[voice]
         if speaker is not None:
@@ -740,6 +743,23 @@ class PiperEngine:
         target = _output(output)
         model = self.manifest.asset(self.model)
         config = self.manifest.asset(self.config)
+        if self.language.lower().replace('_', '-').split('-')[0] == 'uk':
+            # Bind preparation to the same reviewed configuration as synthesis.
+            # Do this before creating output or starting either CLI.
+            from .piper_module_worker import prepare_ukrainian_text_inventory
+            try:
+                config_data, config_digest = _read_json_snapshot(config)
+            except (OSError, ValueError, RecursionError) as exc:
+                raise EngineUnavailable('Cannot read the reviewed Piper model configuration.') from exc
+            if (not isinstance(config_data, dict)
+                    or config_digest != dict(self.manifest.files).get(self.config)):
+                raise EngineUnavailable('The reviewed Piper model configuration is invalid or changed.')
+            try:
+                text = prepare_ukrainian_text_inventory(text, config_data)
+            except ValueError as exc:
+                # The helper's messages contain no source text or local paths.
+                raise EngineUnavailable(str(exc)) from exc
+            _cancelled(cancelled)
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
             # The original Windows CLI passes absolute model paths through a
