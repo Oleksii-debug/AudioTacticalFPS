@@ -55,7 +55,8 @@ def _source(path, material):
 
 def _accept(directory, key, format, rate):
     if 'plan' in inspect.signature(_verified_output).parameters:
-        plan = SimpleNamespace(output_format=format, sample_rate=rate, export_stems=False, scenes=(None,))
+        plan = SimpleNamespace(output_format=format, sample_rate=rate, export_stems=False,
+                               scenes=(None,), markers=())
         return _verified_output(directory, key, lambda: False, plan=plan)
     return _verified_output(directory, key, lambda: False)
 
