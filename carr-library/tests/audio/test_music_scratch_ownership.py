@@ -10,7 +10,7 @@ from carr_library.audio import music
 from carr_library.audio.runtime import resolve_ffmpeg
 
 
-def invoke(kind, root, monkeypatch, runner, ffmpeg='ffmpeg'):
+def invoke(kind, root, monkeypatch, runner, ffmpeg='ffmpeg', legacy_filter_script=False):
     monkeypatch.setattr(music, '_run', runner)
     monkeypatch.setattr(music, '_notes_for_bars', lambda *args, **kwargs: [
         SimpleNamespace(start=0, end=8000, pitch=69, velocity=60)])
@@ -18,7 +18,7 @@ def invoke(kind, root, monkeypatch, runner, ffmpeg='ffmpeg'):
     if kind == 'filters':
         music._render_procedural_chunk(target, first_bar=0, start_frame=0, frame_count=8000,
             total_frames=8000, sample_rate=8000, tempo=90, mood='calm', seed=1, gain=.2,
-            ffmpeg=ffmpeg, cancelled=lambda: False)
+            ffmpeg=ffmpeg, cancelled=lambda: False, legacy_filter_script=legacy_filter_script)
     else:
         music._assemble_music_chunks(ffmpeg, root, 2, target, 16000, 8000, lambda: False)
 
@@ -81,7 +81,9 @@ def test_actual_music_scratch_pcm(tmp_path, monkeypatch, kind):
             with wave.open(str(tmp_path / f'part-{i:08d}.wav'), 'wb') as stream:
                 stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
                 stream.writeframes(b'\x20\x01' * 8000)
-    invoke(kind, tmp_path, monkeypatch, music._run, ffmpeg=ffmpeg)
+    build = music._run([ffmpeg, '-version'], timeout=15)
+    invoke(kind, tmp_path, monkeypatch, music._run, ffmpeg=ffmpeg,
+           legacy_filter_script=music._legacy_filter_script(build))
     with wave.open(str(tmp_path / 'part-00000000.partial.wav')) as stream:
         assert stream.getnframes() == (8000 if kind == 'filters' else 16000)
         assert stream.getframerate() == 8000 and stream.getnchannels() == 1
