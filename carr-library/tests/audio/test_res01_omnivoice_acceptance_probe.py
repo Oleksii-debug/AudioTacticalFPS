@@ -58,14 +58,26 @@ def make_render(folder, texts, frames=80):
     write_json(folder / 'timeline.json', timeline)
     from carr_library.audio.production import _srt_document
     (folder / 'subtitles.srt').write_text(_srt_document(rows, 24000), encoding='utf-8')
+    middle = frames // 2
+    chapters = [{'start_frame': 0, 'end_frame': middle, 'sample_rate': 24000},
+                {'start_frame': middle, 'end_frame': frames, 'sample_rate': 24000}]
+    timeline['chapters'] = chapters
+    write_json(folder / 'timeline.json', timeline)
+    write_wave(folder / 'stem-001.wav', frames=frames)
+    write_wave(folder / 'chapter-000001.wav', frames=middle)
+    write_wave(folder / 'chapter-000002.wav', frames=frames-middle)
+    (folder / 'chapters.ffmeta').write_text(';FFMETADATA1\n', encoding='utf-8')
+    write_json(folder / 'complete.json', {'stem_names': ['stem-001.wav'],
+        'stem_labels': {'stem-001.wav': 'Narrator'}, 'chapters': chapters})
     refresh(folder)
     return {'status': 'complete', 'output': str(folder / 'master.mp3'), 'frames': frames}, timeline
 
 
 def refresh(folder):
-    names = ['master.wav', 'master.mp3', 'timeline.json', 'subtitles.srt']
-    write_json(folder / 'complete.json', {'files': [{'name': name, 'size': (folder/name).stat().st_size,
-                'sha256': probe.sha(folder/name)} for name in names]})
+    manifest = probe.read_json(folder / 'complete.json')
+    manifest['files'] = [{'name': p.name, 'size': p.stat().st_size, 'sha256': probe.sha(p)}
+                         for p in sorted(folder.iterdir()) if p.name != 'complete.json']
+    write_json(folder / 'complete.json', manifest)
 
 
 @pytest.mark.parametrize('languages', PAIRS)
@@ -291,3 +303,40 @@ def test_exact_subtitle_receipt_accepts_windows_newlines(tmp_path, languages):
     path.write_bytes(path.read_text(encoding='utf-8').replace('\n', '\r\n').encode('utf-8'))
     refresh(folder)
     assert probe.verify_render(result, texts) == ['a'*64, 'b'*64]
+
+
+@pytest.mark.parametrize('languages', [('uk','en'), ('ja','pl')])
+@pytest.mark.parametrize('fault', ['missing-stem', 'wrong-label', 'extra-stem', 'stem-rate',
+    'stem-length', 'stem-silent-first', 'stem-silent-second', 'missing-chapter', 'chapter-length',
+    'chapter-silence', 'partition-gap', 'chapter-mismatch', 'missing-ffmeta'])
+def test_rehashed_export_receipt(tmp_path, languages, fault):
+    folder = tmp_path / 'render'
+    texts = [probe.CASES[l][0] for l in languages]
+    result, timeline = make_render(folder, texts, frames=80)
+    manifest = probe.read_json(folder / 'complete.json')
+    stem = folder / 'stem-001.wav'
+    chapter = folder / 'chapter-000001.wav'
+    if fault == 'missing-stem': stem.unlink()
+    elif fault == 'wrong-label': manifest['stem_labels'][stem.name] = 'Other'
+    elif fault == 'extra-stem': write_wave(folder / 'stem-002.wav')
+    elif fault == 'stem-rate': write_wave(stem, rate=8000)
+    elif fault == 'stem-length': write_wave(stem, frames=79)
+    elif fault == 'stem-silent-first': write_wave(stem, silent_line=0)
+    elif fault == 'stem-silent-second': write_wave(stem, silent_line=1)
+    elif fault == 'missing-chapter': chapter.unlink()
+    elif fault == 'chapter-length': write_wave(chapter, frames=39)
+    elif fault == 'chapter-silence':
+        with wave.open(str(chapter), 'wb') as audio:
+            audio.setparams((2, 2, 24000, 40, 'NONE', 'not compressed'))
+            audio.writeframes(b'\0' * 160)
+    elif fault == 'partition-gap':
+        manifest['chapters'][1]['start_frame'] = 41
+        timeline['chapters'] = manifest['chapters']
+        write_json(folder / 'timeline.json', timeline)
+    elif fault == 'chapter-mismatch':
+        manifest['chapters'][0]['end_frame'] = 39
+    elif fault == 'missing-ffmeta': (folder / 'chapters.ffmeta').unlink()
+    write_json(folder / 'complete.json', manifest)
+    refresh(folder)
+    with pytest.raises(ValueError, match='stem|chapter|Chapter|Chapters'):
+        probe.verify_render(result, texts)
