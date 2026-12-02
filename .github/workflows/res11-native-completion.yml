@@ -1,0 +1,142 @@
+name: RES-11 native wx and corrected-fixture completion
+'on':
+  push:
+    branches:
+    - resonance/res11-native-completion-20261202
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: res11-native-completion-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-native-completion:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: 29086d8dfe843700c9d7585d6036e5cc68370179
+      BASE_RUNTIME_SOURCE: f19b972746878af79184a3242572f88f0bf88fe3
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: 29086d8dfe843700c9d7585d6036e5cc68370179
+        persist-credentials: 'false'
+        fetch-depth: 3
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install pinned native dependencies and prove four test-only changes
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-native-results | Out-Null
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-native-completion-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip install --only-binary=:all: pytest==9.0.2
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $proof = @'
+        import importlib.metadata, json, os, pathlib, re, struct, subprocess, sys
+        import bootstrap, carr_library, wx
+        root = pathlib.Path('.').resolve()
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        base = os.environ['BASE_RUNTIME_SOURCE']
+        assert source == os.environ['EXPECTED_SOURCE']
+        expected = sorted([
+            'carr-library/tests/ingest/test_publication_config_compatibility.py',
+            'carr-library/tests/ingest/test_retained_assets_recovery.py',
+            'carr-library/tests/research/test_saved_evidence_read_bounds.py',
+            'carr-library/tests/storage/test_crash_backup.py',
+        ])
+        changed = subprocess.check_output(['git', 'diff', '--name-only', base, source], text=True).splitlines()
+        assert sorted(changed) == expected
+        assert subprocess.check_output(['git', 'diff', '--name-status', base, source], text=True).splitlines() == ['M\t' + name for name in expected]
+        assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
+        assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / 'src')
+        assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root / 'bootstrap')
+        assert os.name == 'nt' and sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8
+        assert importlib.metadata.version('wxPython') == '4.2.4' and wx.Platform == '__WXMSW__'
+        assert importlib.metadata.version('pytest') == '9.0.2'
+        pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', (root / 'packaging/windows-cp311.lock').read_text(), re.M))
+        assert pins and {name: importlib.metadata.version(name) for name in pins} == pins
+        print(json.dumps({'source_commit': source, 'base_runtime_source': base,
+                          'source_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+                          'changed_paths': changed, 'runtime_unchanged': True,
+                          'source_application': str(pathlib.Path(carr_library.__file__).resolve()),
+                          'python': sys.version, 'wx': wx.version(), 'lock_versions': pins}, sort_keys=True))
+        '@
+        $proof | & $python -B - | Tee-Object res11-native-results/source-runtime-proof.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-native-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Complete four strict suites and record observed counts
+      timeout-minutes: 8
+      run: |
+        $suites = @(
+          'tests/e2e/test_export_destination.py',
+          'tests/research/test_saved_evidence_read_bounds.py',
+          'tests/storage/test_crash_backup.py',
+          'tests/ingest/test_publication_config_compatibility.py'
+        )
+        $suites | Set-Content res11-native-results/test-selection.txt
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 @suites 2>&1 | Tee-Object res11-native-results/native-completion-tests.txt
+        $suiteExit = $LASTEXITCODE
+        $summary = @'
+        import json, os, pathlib, re, sys
+        root = pathlib.Path('res11-native-results')
+        selected = (root / 'test-selection.txt').read_text(encoding='utf-8-sig').splitlines()
+        log = (root / 'native-completion-tests.txt').read_text(encoding='utf-8-sig')
+        pattern = re.compile(r'^(PASS|FAIL): (tests/[^:]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=([0-9.]+)$', re.M)
+        rows = [dict(suite=path, verdict=verdict, passed=int(passed), failed=int(failed),
+                     skipped=int(skipped), pytest_exit=int(code), elapsed_seconds=float(elapsed))
+                for verdict, path, passed, failed, skipped, code, elapsed in pattern.findall(log)]
+        complete = len(rows) == len(selected) and sorted(row['suite'] for row in rows) == sorted(selected)
+        code = int(sys.argv[1])
+        accepted = code == 0 and complete and all(row['verdict'] == 'PASS' and row['passed'] > 0 and
+                                                row['failed'] == row['skipped'] == row['pytest_exit'] == 0 for row in rows)
+        print(json.dumps({'source_commit': os.environ['EXPECTED_SOURCE'], 'canonical_runner_exit': code,
+                          'selected_suites': selected, 'observed_suites': rows,
+                          'observed_passed': sum(row['passed'] for row in rows),
+                          'observed_failed': sum(row['failed'] for row in rows),
+                          'observed_skipped': sum(row['skipped'] for row in rows),
+                          'verdict': 'PASS' if accepted else 'NOT_PASSED',
+                          'windows_retained_suite': 'NOT_RUN'}, sort_keys=True))
+        raise SystemExit(0 if accepted else 1)
+        '@
+        $summary | & $env:CARR_SOURCE_PYTHON -B - $suiteExit | Tee-Object res11-native-results/observed-result.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if ($suiteExit -ne 0) { exit $suiteExit }
+    - name: Preserve textual native evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-native-completion-${{ github.sha }}
+        path: carr-library/res11-native-results/
+        if-no-files-found: error
+        retention-days: 7
