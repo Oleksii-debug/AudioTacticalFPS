@@ -33,7 +33,7 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
       NUMEXPR_NUM_THREADS: '1'
-      EXPECTED_SOURCE: bbebbdb2ab790b06f4759b94e66f5b6bb8b5527e
+      EXPECTED_SOURCE: 76eb8c7fd2f483347a336024bc3057f0af2e48f6
       OMP_THREAD_LIMIT: '1'
       QUALIFICATION_RESULTS: completion-results
     steps:
@@ -159,6 +159,7 @@ jobs:
         \ | Tee-Object completion-results/source-result.json\nif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n\
         if ($suiteExit -ne 0) { exit $suiteExit }\n"
     - name: Exercise real English and Ukrainian native windows
+      if: ${{ always() && steps.source_ocr_runtime.outcome == 'success' }}
       timeout-minutes: 5
       run: '$ErrorActionPreference = ''Stop''
 
