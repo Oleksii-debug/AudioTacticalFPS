@@ -97,6 +97,45 @@ def _unit(vector):
     return tuple(value / norm for value in vector)
 
 
+def _validate_scope_centering(weight):
+    if type(weight) not in (int, float) or not 0 <= weight <= 1:
+        raise ValueError('Invalid diagnostic scope-centering weight.')
+    return float(weight)
+
+
+def _scope_centered_scores(query, documents, raw_scores, weight, *, check=lambda: None):
+    """Experimental removal of a shared embedding component; default is off.
+
+    Use only already-authorized, normalized candidate vectors from this call.
+    No corpus labels, new embeddings, cache writes or citation changes. A small
+    or degenerate scope keeps the original scores for every document.
+    """
+    weight = _validate_scope_centering(weight)
+    if not weight or len(documents) < 3:
+        return list(raw_scores)
+    check()
+    centroid = tuple(math.fsum(column) / len(documents) for column in zip(*documents))
+
+    def centered(vector):
+        delta = tuple(v - c for v, c in zip(vector, centroid))
+        norm = math.hypot(*delta)
+        return None if norm <= 1e-12 else tuple(v / norm for v in delta)
+
+    shifted_query = centered(query)
+    if shifted_query is None:
+        return list(raw_scores)
+    result = []
+    for vector, original in zip(documents, raw_scores):
+        check()
+        shifted = centered(vector)
+        if shifted is None:
+            return list(raw_scores)
+        contrast = math.fsum(a * b for a, b in zip(shifted_query, shifted))
+        result.append((1 - weight) * original + weight * contrast)
+    check()
+    return result
+
+
 class OfflineSemanticRanker:
     """Pinned FastEmbed CPU inference, with complete token coverage checks."""
     def __init__(self, directory, manifest=None, *, minimum_similarity=0.25):
@@ -237,6 +276,11 @@ class OfflineSemanticRanker:
         scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
                   for key, vector in zip(keys, document_vectors)]
         check()
+        weight = _validate_scope_centering(getattr(self, 'diagnostic_scope_centering', 0.0))
+        if weight:
+            scores = _scope_centered_scores(query_vector, document_vectors,
+                                            [score for _, score in scored], weight, check=check)
+            scored = list(zip(keys, scores))
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
         prominence = getattr(self, 'minimum_prominence', None)

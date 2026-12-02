@@ -170,7 +170,7 @@ def source_summary(rows):
             'cases_with_hits': sum(r['source_verified_hits'] > 0 for r in rows)}
 
 
-def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None):
+def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None, scope_centering=None):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
@@ -183,6 +183,11 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         validate_prominence(minimum_prominence)
         if thematic_only:
             raise ValueError('Diagnostic prominence requires a model.')
+    if scope_centering is not None:
+        if thematic_only:
+            raise ValueError('Diagnostic scope centering requires a model.')
+        from carr_library.semantic import _validate_scope_centering
+        scope_centering = _validate_scope_centering(scope_centering)
     docs, queries = load_gold(raw)
     document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
     from carr_library.search import thematic
@@ -215,6 +220,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                       else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
             if minimum_prominence is not None:
                 ranker.minimum_prominence = minimum_prominence
+            if scope_centering is not None:
+                ranker.diagnostic_scope_centering = scope_centering
             load_ms = (perf_counter() - started) * 1000
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
@@ -282,7 +289,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                                 'gpu_qualification': 'NOT_RUN', 'threads': None if thematic_only else 2,
                                 'minimum_similarity': None if ranker is None else ranker.minimum_similarity,
                                 'diagnostic_threshold_override': minimum_similarity is not None,
-                                'minimum_prominence': None if ranker is None else getattr(ranker, 'minimum_prominence', None)},
+                                'minimum_prominence': None if ranker is None else getattr(ranker, 'minimum_prominence', None),
+                                'diagnostic_scope_centering': None if ranker is None else getattr(ranker, 'diagnostic_scope_centering', None)},
             'source_checks': 'NOT_RUN' if thematic_only else source_status,
             'executed_source_checks': source_status, 'source_evidence': source_evidence,
             'python_socket_policy': 'BLOCKED', 'native_egress': 'NOT_MEASURED',
