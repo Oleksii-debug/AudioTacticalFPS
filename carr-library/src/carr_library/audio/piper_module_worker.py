@@ -155,6 +155,10 @@ def prepare_ukrainian_text_inventory(text, config):
         return True
 
     text = unicodedata.normalize('NFC', text)
+    # Piper reserves these inventory entries for PAD/BOS/EOS, not speech.
+    if any(char in text for char in '_^$'):
+        raise ValueError('The selected text model cannot read reserved Piper sequence symbols. '
+                         'Spell them out or select a compatible voice.')
     # The inventory contains NFD pieces of ї and й and the acute token, but
     # their presence alone does not make an unattached mark valid input.
     # NFC consumes valid letter pairs but also composes non-Ukrainian ӑ/ӓ.
