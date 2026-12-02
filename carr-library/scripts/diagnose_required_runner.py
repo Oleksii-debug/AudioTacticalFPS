@@ -14,6 +14,10 @@ import traceback
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--installed', action='store_true')
+    parser.add_argument('--suite', choices=(
+        'tests/reader/test_reader_boundaries.py',
+        'tests/reader/test_live_playback_controls.py'),
+        default='tests/reader/test_reader_boundaries.py')
     parser.add_argument('--output', type=Path,
                         default=Path('res02-runner-results/runner-phases.txt'))
     args = parser.parse_args()
@@ -111,11 +115,11 @@ def main():
             try:
                 for copies in (1, 3):
                     mark('batch-begin', copies=copies, installed=args.installed,
-                         diagnostic_only=True, suite_timeout_seconds=60)
+                         diagnostic_only=True, suite=args.suite, suite_timeout_seconds=60)
                     sys.argv = ['ci_check.py', '--jobs', str(copies)]
                     if args.installed:
                         sys.argv.append('--installed')
-                    sys.argv.extend(['tests/reader/test_reader_boundaries.py'] * copies)
+                    sys.argv.extend([args.suite] * copies)
                     result = runner.main()
                     results.append(result)
                     mark('batch-end', copies=copies, returncode=result)
