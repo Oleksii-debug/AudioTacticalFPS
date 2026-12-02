@@ -10,6 +10,29 @@ from ..citations.anchors import format_citation
 from .scope_bindings import scope_labels
 
 
+_DIALOG_UK = {
+    '&OK': 'Гаразд (&O)',
+    '&Cancel': 'Скасувати (&C)',
+    '&Close': 'Закрити (&C)',
+    'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+}
+
+
+def localize_dialog_buttons(dialog, parent, wx):
+    """Keep the stock IDs and modal behavior; translate exposed button captions."""
+    from .studio_dialog_language import accessible_caption, dialog_translator
+    tr = dialog_translator(parent, _DIALOG_UK)
+    find = getattr(dialog, 'FindWindow', None)
+    if not callable(find):
+        return
+    for identity, caption in ((wx.ID_OK, '&OK'), (wx.ID_CANCEL, '&Cancel')):
+        button = find(identity)
+        if button is not None and button is not dialog:
+            label = tr(caption)
+            button.SetLabel(label)
+            button.SetName(accessible_caption(label))
+
+
 class NativeDialogs:
     """Small keyboard-accessible dialogs, imported lazily for headless tests."""
 
