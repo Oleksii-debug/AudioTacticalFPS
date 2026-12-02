@@ -708,7 +708,7 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition(language)
     assert len(set(map(label_key, controller.view.labels))) == 4
     assert ('Невідоме видання' if language == 'uk' else 'Unknown edition') in controller.view.labels[2]
     assert ('Неперевірене вилучення' if language == 'uk' else 'Unverified extraction') in controller.view.labels[2]
-    assert 'Unverified extraction' in controller.view.messages[-1]
+    assert ('Неперевірене вилучення' if language == 'uk' else 'Unverified extraction') in controller.view.messages[-1]
 
 
 @pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
@@ -799,3 +799,77 @@ def test_federated_blank_edition_is_explicit_in_label_and_details(edition):
     assert 'Unknown edition' in result_label(hit)
     assert 'Edition: Unknown edition' in result_details(hit)
     assert row.edition is edition
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown', None])
+@pytest.mark.parametrize('edition', ['', '  ', '  Видання: First & edition  ', None])
+@pytest.mark.parametrize('verified', [True, False, None])
+def test_res13_row_locale_preserves_identity(language, edition, verified):
+    hit = SimpleNamespace(library_name='Original library', result=SimpleNamespace(
+        title='Title: title', author='Author: автор', edition=edition,
+        page='Page: 17', verified=verified))
+    original = vars(hit.result).copy()
+    label = result_label(hit, 'Library {id} &', language)
+    if edition and edition.strip():
+        shown = edition.strip()
+    else:
+        shown = 'Невідоме видання' if language == 'uk' else 'Unknown edition'
+    if language == 'uk':
+        status = 'Перевірене джерело' if verified is True else 'Неперевірене вилучення'
+    else:
+        status = 'Verified source' if verified is True else 'Unverified extraction'
+    assert label == f'Library {{id}} & | Title: title | Author: автор | {shown} | Page: 17 | {status}'
+    assert vars(hit.result) == original and hit.library_name == 'Original library'
+
+
+@pytest.mark.parametrize('page', [None, SimpleNamespace(next_cursor='next', scanned_segments=0,
+    scanned_libraries=1, selected_libraries=2), SimpleNamespace(next_cursor=None, scanned_segments=3,
+    scanned_libraries=2, selected_libraries=2)])
+@pytest.mark.parametrize('verified', [True, False, None])
+@pytest.mark.parametrize('notices', [(), ('Raw {diagnostic}', 'Raw {diagnostic}', 'Діагностика &')])
+def test_res13_summary_preserves_counts_continuation_and_notices(page, verified, notices):
+    from carr_library.ui.federated_search import result_summary
+    hits = (SimpleNamespace(result=SimpleNamespace(verified=verified)),)
+    session = SimpleNamespace(hits=hits, groups=(SimpleNamespace(workspace='a', hits=hits),
+                                                SimpleNamespace(workspace='b', hits=())))
+    names = {'a': '{total}: & Library A', 'b': 'Бібліотека B'}
+    en = result_summary(session, names, 17, page, notices, 'en')
+    uk = result_summary(session, names, 17, page, notices, 'uk')
+    assert en.startswith('1 results. {total}: & Library A: 1; Бібліотека B: 0. Up to 17 results per library.')
+    assert 'Результатів: 1. {total}: & Library A: 1; Бібліотека B: 0. До 17 результатів на бібліотеку.' in uk
+    if page is not None:
+        assert f'опрацював {page.scanned_segments} сегментів у {page.scanned_libraries} із {page.selected_libraries}' in uk
+        assert ('порожня сторінка не означає завершення' in uk) == bool(page.next_cursor)
+        assert ('Пошук завершено' in uk) == (page.next_cursor is None)
+    else:
+        assert 'опрацював' not in uk
+    assert ('Неперевірене вилучення позначено' in uk) == (verified is not True)
+    if notices:
+        assert uk.endswith('\nRaw {diagnostic}\nДіагностика &')
+        assert uk.count('Raw {diagnostic}') == 1
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+@pytest.mark.parametrize('verified', [True, False])
+def test_res13_context_keeps_original_sections(language, verified):
+    from carr_library.ui.federated_search import context_presentation
+    from carr_library.ui.search_result_notices import source_verification_notice
+    hit = SimpleNamespace(library_name='Library {id} &',
+                          result=SimpleNamespace(workspace='scope: {number}'))
+    pages = (SimpleNamespace(citation='Cite {number}', raw_text='Title: first\r\n\n&'),
+             SimpleNamespace(citation='Цитування', raw_text='Другий оригінал\n  '))
+    value = SimpleNamespace(pages=pages) if verified else 'UNVERIFIED user text\nTitle: & {number}'
+    title, text = context_presentation(hit, value, verified, language)
+    uk = language == 'uk'
+    assert ('Бібліотека: Library {id} &\nІдентифікатор бібліотеки: scope: {number}' if uk else
+            'Library: Library {id} &\nLibrary identifier: scope: {number}') in text
+    if verified:
+        assert title == ('Перевірений контекст оригінального джерела' if uk else
+                         'Verified original source context')
+        page_label = 'Сторінка оригінального контексту' if uk else 'Original context page'
+        assert f'{page_label} 1\nCite {{number}}\n\nTitle: first\r\n\n&' in text
+        assert f'{page_label} 2\nЦитування\n\nДругий оригінал\n  ' in text
+    else:
+        assert title == ('Неперевірений вилучений текст джерела' if uk else
+                         'Unverified extracted source text')
+        assert text.endswith(source_verification_notice(False, language) + '\n\n' + value)
