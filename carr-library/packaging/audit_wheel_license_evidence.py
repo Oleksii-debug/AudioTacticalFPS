@@ -241,7 +241,12 @@ def audit(lock, sbom, wheelhouse, notices=None):
                                              or not (files or extra_notices.get(name)))
         records.append(row)
     for path, _version, _metadata in selected.values():
-        if bundle.sha256(bundle.regular(path)) != inventory[path.name]:
+        try:
+            digest = bundle.sha256(bundle.regular(path))
+        except FileNotFoundError as exc:
+            # Keep the admission error independent of OS-localized errno text.
+            raise ValueError("wheel inputs changed during the evidence audit (selected wheel disappeared)") from exc
+        if digest != inventory[path.name]:
             raise ValueError("wheel bytes changed during the evidence audit")
     if (_bounded_bytes(lock, 1024 * 1024) != lock_raw
             or _bounded_bytes(sbom, 4 * 1024 * 1024) != raw
