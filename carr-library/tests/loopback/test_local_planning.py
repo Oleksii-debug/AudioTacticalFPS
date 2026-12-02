@@ -381,3 +381,51 @@ def test_real_audio_handoff_review_managed_reopen_and_render(configured, planner
     records = ledger.report(approval.job_id)
     assert len(records) == 1 and records[0]['state'] == 'complete'
     assert records[0]['estimate_micros'] == 0
+
+
+@pytest.mark.parametrize('cancel_wait', [False, True])
+def test_real_quiet_local_response_stays_cancellable(configured, planner_server, cancel_wait):
+    """The actual loopback socket waits for first bytes, not another POST."""
+    app, _, _ = configured
+    entered, release, cancelled, done = Event(), Event(), Event(), Event()
+    observed = []
+
+    def quiet_server():
+        entered.set()
+        release.wait(10)
+
+    def plan():
+        try:
+            observed.append(propose(configured, 'Create one named library.',
+                                    Scope(allow_create=True), cancelled=cancelled.is_set))
+        except Exception as exc:
+            observed.append(exc)
+        finally:
+            done.set()
+
+    planner_server['on_request'] = quiet_server
+    worker = Thread(target=plan, daemon=True)
+    worker.start()
+    try:
+        assert entered.wait(5)
+        if cancel_wait:
+            cancelled.set()
+            # Do not let the server send even its first response bytes yet.
+            # The worker must stop while the server is still quiet.
+            assert done.wait(2), 'Local wait ignored cancellation before response headers.'
+        else:
+            assert not done.wait(0.35)
+            release.set()
+            assert done.wait(5)
+        assert len(planner_server['requests']) == 1
+        assert AssistantService(app).jobs() == () and app.workspaces() == ()
+        assert len(observed) == 1
+        if cancel_wait:
+            assert isinstance(observed[0], ProviderError)
+            assert 'uncertain charge status' in str(observed[0])
+        else:
+            assert observed[0].steps[0].arguments == {'name': 'Reviewed library'}
+    finally:
+        release.set()
+        cancelled.set()
+        worker.join(5)
