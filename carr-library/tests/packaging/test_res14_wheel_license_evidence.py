@@ -110,3 +110,87 @@ def test_unsafe_discovered_notice_member_is_refused(fixture, member):
         assert archive.infolist()[-1].orig_filename == member
     with pytest.raises(ValueError, match="unsafe license archive member"):
         audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.mark.parametrize("defect", [
+    "valid", "legacy-unmarked", "wrong-expression", "missing-expression", "duplicate-expression",
+    "invalid-expression", "noncanonical-expression", "missing-digest", "different-digest",
+    "multiple-digests", "duplicate-marker", "unknown-source", "malformed-properties",
+])
+def test_explicit_wheel_license_declaration(defect):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    marker = {"name": "carr:license-source", "value": "wheel-metadata:License-Expression"}
+    component = {"properties": [marker], "licenses": [{"expression": "MIT"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}]}
+    header = "License-Expression: MIT\n"
+    if defect == "legacy-unmarked":
+        component.pop("properties")
+        component["licenses"] = [{"license": {"id": "BSD-3-Clause"}}]
+    elif defect == "wrong-expression":
+        component["licenses"] = [{"expression": "BSD-3-Clause"}]
+    elif defect == "missing-expression":
+        header = ""
+    elif defect == "duplicate-expression":
+        header += "License-Expression: MIT\n"
+    elif defect == "invalid-expression":
+        header = "License-Expression: not-a-license\n"
+        component["licenses"] = [{"expression": "not-a-license"}]
+    elif defect == "noncanonical-expression":
+        header = "License-Expression: mit\n"
+        component["licenses"] = [{"expression": "mit"}]
+    elif defect == "missing-digest":
+        component.pop("hashes")
+    elif defect == "different-digest":
+        component["hashes"][0]["content"] = "b" * 64
+    elif defect == "multiple-digests":
+        component["hashes"].append({"alg": "SHA-256", "content": "b" * 64})
+    elif defect == "duplicate-marker":
+        component["properties"].append(dict(marker))
+    elif defect == "unknown-source":
+        marker["value"] = "unreviewed"
+    elif defect == "malformed-properties":
+        component["properties"] = {"name": "carr:license-source"}
+    metadata = BytesParser().parsebytes((header + "\n").encode())
+    if defect in ("valid", "legacy-unmarked"):
+        audit._validate_wheel_license_declaration(component, metadata, digest)
+    else:
+        with pytest.raises(ValueError):
+            audit._validate_wheel_license_declaration(component, metadata, digest)
+
+
+def test_declared_license_mismatch_is_rejected_by_real_audit(fixture):
+    lock, sbom, wheels, _ = fixture
+    data = json.loads(sbom.read_text())
+    component = data["components"][0]
+    component["properties"] = [{"name": "carr:license-source",
+                                "value": "wheel-metadata:License-Expression"}]
+    component["licenses"] = [{"expression": "BSD-3-Clause"}]
+    sbom.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="license expression differs"):
+        audit.audit(lock, sbom, wheels)
+    component["licenses"] = [{"expression": "MIT"}]
+    sbom.write_text(json.dumps(data))
+    result = audit.audit(lock, sbom, wheels)
+    assert result["components"][0]["notice_review_required"] is True
+    assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+
+
+@pytest.mark.parametrize("prefix, count", [("windows", 6), ("windows-semantic", 20)])
+def test_reviewed_windows_wheel_license_declarations_are_bound_to_lock(prefix, count):
+    from email.parser import BytesParser
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    pins = audit.bundle.read_lock(root / f"{prefix}-cp311.lock")
+    bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
+    audit.bundle.validate_runtime_sbom(bom, pins)
+    marked = [item for item in bom["components"] if any(
+        p.get("name") == "carr:license-source" for p in item.get("properties", []))]
+    assert len(marked) >= count
+    for item in marked:
+        digest, = [h["content"] for h in item["hashes"] if h["alg"] == "SHA-256"]
+        version, permitted = pins[audit.bundle.canonicalize_name(item["name"])]
+        assert item["version"] == version
+        assert digest in permitted
+        expression = item["licenses"][0]["expression"]
+        metadata = BytesParser().parsebytes(f"License-Expression: {expression}\n\n".encode())
+        audit._validate_wheel_license_declaration(item, metadata, digest)
