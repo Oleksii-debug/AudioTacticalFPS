@@ -126,8 +126,17 @@ def test_stage_identity_after_tuf_verification(client, change):
     assert not list(destination.parent.glob('.download-*'))
 
 
-def test_publication_final_flush_does_not_admit_substituted_stage(client, monkeypatch):
+@pytest.mark.parametrize('timestamps_visible', [True, False])
+def test_publication_final_flush_does_not_admit_substituted_stage(client, monkeypatch, timestamps_visible):
     state, destination, run = client
+    if not timestamps_visible:
+        # Simulate the weak/coarse/deferred timestamp observations that can
+        # occur on Windows while a writable descriptor is open. Do not mask
+        # inode, size, mode, or link-count changes; signed bytes must decide.
+        def stable_identity(info):
+            return info.st_dev, info.st_ino, info.st_size, info.st_mode, info.st_nlink
+        monkeypatch.setattr(updates, '_target_stamp', lambda info: (stable_identity(info), None))
+        monkeypatch.setattr(jobs, '_replacement_identity', stable_identity)
     original = os.fsync
     count = 0
     def fsync(fd):
@@ -146,6 +155,11 @@ def test_publication_final_flush_does_not_admit_substituted_stage(client, monkey
         run()
     assert count == 2
     assert not destination.exists()
+    assert not list(destination.parent.glob('.download-*'))
+    # The rejected candidate must not poison the content-addressed cache.
+    monkeypatch.setattr(os, 'fsync', original)
+    run()
+    assert destination.read_bytes() == PAYLOAD
     assert not list(destination.parent.glob('.download-*'))
 
 
