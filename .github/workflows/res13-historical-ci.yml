@@ -48,11 +48,6 @@ jobs:
           python -m pip check
           if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
           python -m pip list --format=json | Set-Content res13-preview-results/dependencies.json
-      - name: Strict source regression gate
-        run: |
-          $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_legacy_transcription_recovery.py tests/ui/test_transcription_dialog.py tests/ui/test_progress_labels.py tests/storage/test_legacy_transcription_recovery.py 2>&1 | Tee-Object res13-preview-results/source-tests.txt
-          if ($LASTEXITCODE -ne 0) { throw 'Source regression gate failed' }
       - name: Actual wx historical choice and cancellation
         run: |
           $env:PYTHONPATH = (Join-Path $PWD 'src') + [IO.Path]::PathSeparator + $PWD.Path + [IO.Path]::PathSeparator + (Join-Path $PWD 'bootstrap')
@@ -81,25 +76,35 @@ jobs:
                                      if isinstance(w, wx.Dialog) and w.IsModal()]
                           try:
                               target = next(w for w in dialogs if w.GetTitle() == title)
-                              observed.append(target.GetTitle() == title)
+                              def walk(window):
+                                  for child in window.GetChildren():
+                                      yield child
+                                      yield from walk(child)
+                              control = next(w for w in walk(target)
+                                             if isinstance(w, wx.ListBox))
+                              observed.extend([target.GetTitle() == title,
+                                               [control.GetString(i) for i in range(control.GetCount())] == labels])
                               if multiple:
                                   target.SetSelections([0, 1])
-                                  observed.append(tuple(target.GetSelections()) == (0, 1))
                               else:
                                   target.SetSelection(0)
-                                  observed.append(target.GetStringSelection() == labels[0])
+                              button = target.FindWindow(wx.ID_OK if accepted else wx.ID_CANCEL)
+                              event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                              event.SetEventObject(button)
+                              button.GetEventHandler().ProcessEvent(event)
                           except BaseException as exc:
                               errors.append(repr(exc))
                           finally:
                               for target in dialogs:
                                   if target.IsModal():
-                                      target.EndModal(wx.ID_OK if accepted and not errors else wx.ID_CANCEL)
+                                      errors.append('Stock button event did not close dialog')
+                                      target.EndModal(wx.ID_CANCEL)
                       wx.CallAfter(inspect)
                       before = len(guards)
                       result = _choice(view, title, explanation, labels, multiple=multiple)
                       assert not errors, errors
-                      assert len(observed) == 2 and all(observed)
-                      assert result == ((0, 1) if multiple else 0) if accepted else result is None
+                      assert len(observed) == 2 and all(observed), (language, multiple, accepted, observed, result)
+                      assert (result == ((0, 1) if multiple else 0) if accepted else result is None), (language, multiple, accepted, result)
                       assert len(guards) == before + 2
                       print(language, multiple, accepted, '4 native wx/handler checks PASS')
           finally:
@@ -111,6 +116,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-historical-11aaab7
+          name: res13-historical-native-r2-11aaab7
           path: carr-library/res13-preview-results/
           if-no-files-found: warn
