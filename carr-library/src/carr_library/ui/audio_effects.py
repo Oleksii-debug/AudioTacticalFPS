@@ -112,6 +112,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     import wx
     from pathlib import Path
     from ..audio.effect_editing import RoleEffectEditor, load_preset, save_preset
+    from ..audio.builtin_effect_presets import builtin_effect_presets
     from .export_destination import approve_export_destination
 
     if not isinstance(editor, RoleEffectEditor):
@@ -237,14 +238,47 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     preview.SetName('Loaded effect preset preview')
     layout.Add(preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
+    def preview_preset(candidate):
+        nonlocal loaded
+        # Do not keep a stale apply target if a selected replacement is invalid.
+        loaded = None
+        buttons['apply_preset'].Enable(False)
+        preview.ChangeValue('No preset loaded.')
+        preset_name.ChangeValue(candidate.name)
+        preview.ChangeValue(candidate.name + '\n' + (
+            '\n'.join(f'{index}. {effect_summary(effect)}' for index, effect in enumerate(candidate.effects, 1))
+            or 'Empty chain: applying it removes every effect from the selected target.'))
+        loaded = candidate
+        buttons['apply_preset'].Enable(True)
+        report('Preset checked. Review its steps, choose a role or master, then Apply loaded preset. Master restrictions apply.')
+
     def preset_action(action):
         nonlocal loaded
         try:
             role = current_role()
             if action == 'apply_preset':
+                if loaded is None:
+                    raise ValueError('Load and check a preset before applying it.')
                 editor.apply_preset(role, loaded)
                 refresh()
                 report(f'Preset "{loaded.name}" replaces the pending chain for {target_name(role)}. Apply changes to keep it.')
+                return
+            if action == 'builtin_preset':
+                candidates = builtin_effect_presets()
+                picker = wx.SingleChoiceDialog(
+                    dialog, 'Choose a voice preset to preview / Оберіть голосовий пресет для перегляду',
+                    'Built-in voice presets / Вбудовані голосові пресети',
+                    [candidate.name for candidate in candidates])
+                picker.SetName('Built-in voice presets / Вбудовані голосові пресети')
+                try:
+                    if picker.ShowModal() != wx.ID_OK:
+                        return
+                    index = picker.GetSelection()
+                    if not 0 <= index < len(candidates):
+                        raise ValueError('Choose a built-in voice preset.')
+                    preview_preset(candidates[index])
+                finally:
+                    picker.Destroy()
                 return
             preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None
             picker = wx.FileDialog(dialog,
@@ -265,14 +299,12 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
                 save_preset(path, preset, private_root=private_root, approval=approval)
                 report(f'Preset "{preset.name}" saved separately. The project draft is not yet changed.')
             else:
-                candidate = load_preset(path)
-                loaded = candidate
-                preset_name.ChangeValue(candidate.name)
-                preview.ChangeValue(candidate.name + '\n' + (
-                    '\n'.join(f'{index}. {effect_summary(effect)}' for index, effect in enumerate(candidate.effects, 1))
-                    or 'Empty chain: applying it removes every effect from the selected target.'))
-                buttons['apply_preset'].Enable(True)
-                report('Preset checked. Review its steps, choose a role or master, then Apply loaded preset. Master restrictions apply.')
+                # Reuse the replacement-admission rule from #391: cancellation of
+                # the picker preserves the preview, but a failed selected load does not.
+                loaded = None
+                buttons['apply_preset'].Enable(False)
+                preview.ChangeValue('No preset loaded.')
+                preview_preset(load_preset(path))
         except (ValueError, TypeError, OSError, RuntimeError) as exc:
             report(exc)
 
@@ -286,6 +318,12 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         row.Add(button, 0, wx.ALL, 4)
     buttons['apply_preset'].Enable(False)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)
+    builtin_label = 'Preview built-in preset... / Переглянути вбудований пресет...'
+    builtin_button = wx.Button(dialog, label=builtin_label)
+    builtin_button.SetName(builtin_label)
+    builtin_button.Bind(wx.EVT_BUTTON, lambda event: preset_action('builtin_preset'))
+    buttons['builtin_preset'] = builtin_button
+    layout.Add(builtin_button, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
     layout.Add(status, 0, wx.EXPAND | wx.ALL, 8)
 
     def apply(event):
@@ -327,7 +365,7 @@ def effect_reference():
              'Use Structured production script and Role and master effect chains.',
              'Edit, move, bypass or remove steps, then Apply chain changes.',
              'Each role and the master has at most 16 effects; they run in the displayed order.',
-             'Load a named JSON preset, review it, then apply it to one selected role or the master.',
+             'Preview a built-in voice preset or load a named JSON preset; review it before applying it to one selected target.',
              'Save named preset writes a separate reusable file after destination approval.',
              'Preset files contain only a name and typed numeric effects, never voices or executable paths.',
              'Reverb uses four reflections. Pitch and tempo are separate controls.',
