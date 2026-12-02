@@ -170,3 +170,50 @@ def test_complete_wheel_notice_inventory(monkeypatch):
     monkeypatch.setattr(verifier, "EVIDENCE_SHA256", {digest(raw)})
     with pytest.raises(ValueError, match="complete wheel notice inventory"):
         verifier.read_wheel_inventory(raw)
+
+
+@pytest.mark.parametrize('alias', [
+    'PYPDFIUM2_RAW/pdfium.dll', 'pypdfium2_raw/PDFIUM.DLL',
+    'pypdfium2_raw/pdfium.dll.', 'pypdfium2_raw/pdfium.dll ',
+    'pypdfium2_raw\\pdfium.dll', './pypdfium2_raw/pdfium.dll',
+    'pypdfium2_raw//pdfium.dll',
+])
+def test_binary_windows_alias_rejected(alias):
+    from verify_native_pdfium_notices import compare_native_binary
+    archive = make_archive([('bin/pdfium.dll', b'x')])
+    wheel = make_wheel([('pypdfium2_raw/pdfium.dll', b'x', 0o100000),
+                        (alias, b'y', 0o100000)])
+    with pytest.raises(ValueError, match='missing or duplicate wheel'):
+        compare_native_binary(archive, wheel, digest(archive), digest(wheel))
+
+
+@pytest.mark.parametrize('kind', ['binary', 'notice'])
+def test_wheel_member_limit_applies_to_entire_inventory(kind, monkeypatch):
+    import verify_native_pdfium_notices as verifier
+    monkeypatch.setattr(verifier, 'MAX_MEMBERS', 3)
+    path = 'pypdfium2_raw/pdfium.dll' if kind == 'binary' else 'pkg.dist-info/licenses/LICENSE'
+    wheel = make_wheel([(path, b'x', 0o100000)] + [(f'other/{i}', b'x', 0o100000) for i in range(3)])
+    with pytest.raises(ValueError, match='too many wheel members'):
+        if kind == 'binary':
+            archive = make_archive([('bin/pdfium.dll', b'x')])
+            verifier.compare_native_binary(archive, wheel, digest(archive), digest(wheel))
+        else:
+            verifier.compare_wheel_notices(wheel, {path: (1, digest(b'x'))}, digest(wheel))
+
+
+@pytest.mark.parametrize('alias', ['pkg.dist-info/licenses/EXTRA', 'PKG.DIST-INFO/LICENSES/extra',
+                                  'pkg.dist-info/licenses/sub/extra.txt'])
+def test_unlisted_wheel_license_rejected(alias):
+    from verify_native_pdfium_notices import compare_wheel_notices
+    path = 'pkg.dist-info/licenses/LICENSE'
+    wheel = make_wheel([(path, b'x', 0o100000), (alias, b'y', 0o100000)])
+    with pytest.raises(ValueError, match='unexpected wheel notice'):
+        compare_wheel_notices(wheel, {path: (1, digest(b'x'))}, digest(wheel))
+
+
+def test_directory_entries_and_nonlicense_files_allowed():
+    from verify_native_pdfium_notices import compare_wheel_notices
+    path = 'pkg.dist-info/licenses/LICENSE'
+    wheel = make_wheel([(path, b'x', 0o100000), ('pkg.dist-info/licenses/', b'', 0o040000),
+                        ('pkg.dist-info/METADATA', b'x', 0o100000)])
+    assert compare_wheel_notices(wheel, {path: (1, digest(b'x'))}, digest(wheel))[path]['exact']
