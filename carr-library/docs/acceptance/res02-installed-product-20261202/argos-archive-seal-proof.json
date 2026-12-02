@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "SOURCE_FIX_REVIEWED_NATIVE_REPLAY_PENDING",
+  "commit": "10ea9a438899f3817869bec99e35854bac36d5bb",
+  "base": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+  "tree": "82005b3f83c76d39db1179c93c33faf9e2b5adec",
+  "worktree_clean": true,
+  "files": {
+    "carr-library/scripts/res09_argos_installed_evidence.py": "deb198fbcb40aefbcdcd4f033e80548cde8cc44b",
+    "carr-library/tests/assistant/test_res09_argos_installed_evidence.py": "fd241feb1730c78735b8760eb15fc50346ff8114"
+  },
+  "unchanged_runtime_src_tree": "fcf9b0406aa140f4c189653197bac0f92c13bf4c",
+  "unchanged_packaging_tree": "1edf145a536c1bb106f4d14e24b582a654afa3d0",
+  "native_before": {
+    "run_id": 46805378031,
+    "job_id": 143201965825,
+    "commit": "c0759e30f018fadd64e82f1ef4ae1bd273bd3483",
+    "observed_failures": 15,
+    "function": "test_archive_changes_before_combined_report",
+    "mutation": "restore_mtime",
+    "artifact_id": 15569014320,
+    "artifact_sha256": "15b6768705aab123d3c1efc151f2be21be82709aab79b217bc6354e75e58be9d"
+  },
+  "local_results": {
+    "before": {
+      "tests": 16,
+      "failures": 15,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.434,
+      "xml": "/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-before.xml",
+      "xml_sha256": "cdbafec46087a488838818e9bd17cbacfc37463bb45006b699a0bca9bebc0965",
+      "log": "/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-before.log",
+      "log_sha256": "dbeb6f4307470d1378bb0264ed59eacffb34ded78d35c557d110557bcbbf69b1"
+    },
+    "regression": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.251,
+      "xml": "/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-regression.xml",
+      "xml_sha256": "7cb376a36edfd30b2aba3dd9f49ace2a29afda3c0dd2c6b3bb42789bd3e40210",
+      "log": "/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-regression.log",
+      "log_sha256": "d8801bae6559019a0a1679a355f602b67dbf530166df2374d6890fc2d1117341"
+    },
+    "full": {
+      "tests": 601,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 3.823,
+      "xml": "/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-full.xml",
+      "xml_sha256": "38c6a8d7d0127b9208b0f2886d7f0c836a3f85bde9dad53b4a0e58b521c97929",
+      "log": "/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-full.log",
+      "log_sha256": "b97519d0eaf565da790263ebb027ebede4dc7b0ab11912fa45bd457089412fff"
+    }
+  },
+  "full_command": "/workspace/scratch/cf45c4b417be/test-env/bin/python -m pytest -q -ra tests/assistant/test_res09_argos_archive_evidence.py tests/assistant/test_res09_argos_installed_evidence.py --junitxml=/workspace/scratch/cf45c4b417be/review-inputs/argos-archive-seal-full.xml",
+  "review_receipt": "/workspace/scratch/cf45c4b417be/review-inputs/res02-c075-argos-archive-seal-independent-review.json",
+  "review_receipt_sha256": "75c45a5fff9704047f001ed009afdb960313d66f99992cc2e41f2211a1edd4f5",
+  "native_after": "NOT_RUN",
+  "scope": "Standalone read-only qualification helper and tests only; all original test bytes, skip inventory, application/runtime, packaging, bootstrap, pyproject and lock files remain unchanged.",
+  "fix": "Hash both selected archives before either inspection; bind each inspection receipt to that original SHA256 and length; rehash both before the combined report using existing bounded reads and path/descriptor guards."
+}
