@@ -210,15 +210,26 @@ def edit_selected_book(frame):
         if identity is None:
             raise ValueError('Select a book in Books and Collections first.')
         current = library.edition_metadata(workspace, identity)
+        tab_selection = getattr(book, 'GetSelection', None)
+        opened_tab = tab_selection() if callable(tab_selection) else None
 
         def save(**values):
             return library.update_metadata(workspace, identity,
                 expected_metadata=current, **values)
 
         def current_view():
-            return (frame.library is library and frame.book is book and
-                    panel.workspace == workspace and panel.ready and
-                    frame._workspace() == workspace)
+            # Modal event loops and delayed callbacks can change the active view.
+            # Keep the committed write bound to its original edition, but never
+            # refresh or focus a different selection on return from the dialog.
+            try:
+                return (not getattr(frame, '_closing', False) and
+                        frame.library is library and frame.book is book and
+                        book.GetPage(1) is panel and panel.workspace == workspace and
+                        panel.ready and frame._workspace() == workspace and
+                        panel._selection() == selection and
+                        (opened_tab is None or tab_selection() == opened_tab))
+            except (RuntimeError, ValueError, IndexError):
+                return False
 
         dialog = MetadataDialog(frame, current, save=save, executor=frame.executor)
         if dialog.ShowModal() == wx.ID_OK:
