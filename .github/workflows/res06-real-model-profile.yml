@@ -1,0 +1,167 @@
+name: RES-06 actual model to synthetic registered-profile handoff
+on:
+  push:
+    branches: [resonance/res06-real-model-profile-ci-da50068]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: qwen2.5-7b-instruct-q4_k_m
+            url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf
+            sha256: dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db
+            bytes: 3993201344
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES06_MODEL_ID: '${{ matrix.model }}'
+      RES06_MODEL_URL: '${{ matrix.url }}'
+      RES06_MODEL_SHA256: '${{ matrix.sha256 }}'
+      RES06_MODEL_BYTES: '${{ matrix.bytes }}'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Explicit pinned public CPU test provisioning (not application installation)
+        run: |
+          set -euo pipefail
+          mkdir -p res06-model-results
+          test "$(git rev-parse HEAD^)" = 42bcc55fd1f4e7b333f789b8de69dd738b2afaf6
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          git rev-parse HEAD:carr-library | tee res06-model-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml','rb') as f:
+              project=tomllib.load(f)['project']
+          subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],*project['optional-dependencies']['sync'],'pytest==9.0.2'])
+          PY
+          python -m pip check
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng
+          espeak-ng --version | tee res06-model-results/espeak-version.txt
+          dpkg-query -W espeak-ng espeak-ng-data | tee res06-model-results/espeak-packages.txt
+          sha256sum "$(command -v espeak-ng)" | tee res06-model-results/espeak-binary.sha256
+          ffmpeg -version | head -n 1
+          mkdir -p "$RUNNER_TEMP/res06-model"
+          cd "$RUNNER_TEMP/res06-model"
+          curl --fail --location --proto '=https' --max-time 240 --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+          echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+          # Official Qwen weights, split GGUF; both shards are independently pinned.
+          # Source: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/commit/293ca9a10157b0e5fc5cb32af8b636a88bede891
+          # Apache-2.0 model card; research qualification only, no redistribution.
+          curl --fail --location --proto '=https' --max-time 600 --output model-00001-of-00002.gguf "$RES06_MODEL_URL"
+          test "$(stat -c %s model-00001-of-00002.gguf)" = "$RES06_MODEL_BYTES"
+          printf '%s  model-00001-of-00002.gguf\n' "$RES06_MODEL_SHA256" | sha256sum -c -
+          curl --fail --location --proto '=https' --max-time 600 --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+          test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+          echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+          sha256sum model-0000*-of-00002.gguf
+          unzip -q runtime.zip -d runtime
+      - name: Run actual CPU inference through production gateway (synthetic text only)
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res06-model"
+          server=$(find "$root/runtime" -type f -name llama-server -print -quit)
+          test -n "$server"
+          chmod +x "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")"
+          "$server" --version 2>&1 | tee res06-model-results/runtime.txt
+          "$server" --host 127.0.0.1 --port 18089 --model "$root/model-00001-of-00002.gguf" --alias "$RES06_MODEL_ID" --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512 > res06-model-results/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            kill -0 "$pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health
+          export PYTHONPATH=src:.:scripts
+          python - numeric-loopback <<'PY'
+          import json, os, pathlib, tempfile, time, shutil, runpy
+          from hashlib import sha256
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          from carr_library.application import LibraryApp
+          from carr_library.audio.engines import VoiceRegistry
+          from carr_library.assistant import AssistantService
+          from carr_library.providers import ProfileStore, ProviderProfile, DirectTransport
+          import res06_omnivoice_handoff as probe
+          fixture = runpy.run_path('tests/assistant/test_res06_registered_profile_handoff.py')
+          voice = fixture['VOICE']
+          binary = pathlib.Path(shutil.which('ffmpeg')).resolve()
+          evidence = pathlib.Path('res06-model-results').resolve()
+          # Only public synthetic fixtures. Record the real response before validating it.
+          original_post = DirectTransport.post
+          responses = []
+          def observe(self, profile, route, raw, headers, **options):
+              assert route == '/chat/completions' and not headers and profile.local
+              assert json.loads(raw)['response_format'] == {'type':'json_object'}
+              response = original_post(self, profile, route, raw, headers, **options)
+              responses.append(sha256(response).hexdigest())
+              (evidence / f'response-{len(responses)}.json').write_bytes(response)
+              return response
+          DirectTransport.post = observe
+          results = []
+          for languages in [('uk','en'), ('en','uk')]:
+              with tempfile.TemporaryDirectory(prefix='res06-real-model-profile-') as name:
+                  root = pathlib.Path(name)
+                  app = LibraryApp(root/'library')
+                  output = root/'acceptance'
+                  output.mkdir()
+                  profile = ProviderProfile('local-fixture', 'Local CPU', 'openai-compatible',
+                      'http://127.0.0.1:18089/v1', os.environ['RES06_MODEL_ID'], ('llm',), local=True)
+                  ProfileStore(app.root/'api-connections.json').save(profile)
+                  engine = fixture['FixtureEngine']()
+                  registry = VoiceRegistry([engine])
+                  item = {'languages':languages, 'speech_engine':'SYNTHETIC_TONE_ONLY', 'result':'FAIL',
+                          'neural_synthesis':'NOT_RUN', 'human_review':'NOT_RUN', 'listening':'NOT_RUN', 'NVDA':'NOT_RUN'}
+                  start = time.monotonic()
+                  prior = len(responses)
+                  try:
+                      receipt = {}
+                      handoff = probe.prepare_handoff(app,registry,binary,voice,languages,output,
+                                    local_model_profile=profile.id,proposal_receipt=receipt)
+                      assert not engine.calls and len(responses)==prior+1
+                      assert receipt['model_response_sha256']==responses[-1]
+                      item.update(receipt)
+                      result = probe.render_checked(handoff,voice,languages)
+                      expected = [(voice,languages[0],probe.CASES[languages[0]][0]),
+                                  (voice,languages[1],probe.CASES[languages[1]][1])]
+                      assert engine.calls == expected*2
+                      item.update(result, result='PASS')
+                  except Exception as exc:
+                      item['error'] = type(exc).__name__ + ': ' + str(exc)
+                      item['assistant_jobs'] = len(AssistantService(app).store.identities())
+                      item['synthesis_calls'] = len(engine.calls)
+                  item['seconds'] = round(time.monotonic()-start,3)
+                  item['response_count'] = len(responses)-prior
+                  results.append(item)
+                  print(json.dumps(item,ensure_ascii=False))
+          (evidence/'profile-model-results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
+          assert len(results)==2 and all(r['result']=='PASS' and r['response_count']==1 for r in results)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-local-model-profile-${{ github.sha }}
+          path: carr-library/res06-model-results/
+          if-no-files-found: warn
+          retention-days: 7
