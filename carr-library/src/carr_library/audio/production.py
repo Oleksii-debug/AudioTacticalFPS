@@ -452,7 +452,8 @@ def add_role_effect(script, role_name, effect, *, voice='sapi5:default', languag
     """Insert a typed effect before speech without rewriting the user's text."""
     if not isinstance(effect, Effect) or not effect.enabled:
         raise ValueError('Choose an enabled typed effect to add to the script.')
-    plan = parse_script(script, voice=voice, language=language)
+    line_sources = {}
+    plan = parse_script(script, voice=voice, language=language, _line_sources=line_sources)
     role = next((item for item in plan.roles if item.name == role_name), None)
     if role is None:
         raise ValueError('Choose a role from the current production plan.')
@@ -467,12 +468,30 @@ def add_role_effect(script, role_name, effect, *, voice='sapi5:default', languag
             if len(parts) >= 2 and parts[0].lower() in ('role', 'effect') and parts[1] == role_name:
                 insertion = index + 1
                 declared = declared or parts[0].lower() == 'role'
-    ending = '\r\n' if '\r\n' in script else '\n'
+    if not declared and role_name != 'Narrator':
+        # Introduce an implicit role where it first spoke, rather than at
+        # the start of the script (which would reorder unrelated roles).
+        for number, (event, *directives) in line_sources.items():
+            if event.role == role_name:
+                insertion = min(value for value in (number, *directives) if value is not None) - 1
+                break
+        else:
+            raise ValueError('Place the cursor on a spoken line of that role.')
+
+    def separator(raw):
+        return raw[len(raw.splitlines()[0]):]
+
+    # Preserve the physical line boundaries already used by the parser.
+    # Prefer the preceding line, then the following line, then any existing
+    # separator; only invent LF if the entire source has none.
+    preceding = separator(lines[insertion - 1]) if insertion else ''
+    following = separator(lines[insertion]) if insertion < len(lines) else ''
+    ending = preceding or following or next((sep for raw in lines if (sep := separator(raw))), '\n')
     name = shlex.quote(role_name)
     prefix = f'[role {name}]{ending}' if not declared and role_name != 'Narrator' else ''
     parameters = ''.join(f' {key}={value!r}' for key, value in effect.parameters)
     directive = f'{prefix}[effect {name} {effect.kind}{parameters}]{ending}'
-    if insertion and not lines[insertion - 1].endswith(('\n', '\r')):
+    if insertion and not preceding:
         lines[insertion - 1] += ending
     lines.insert(insertion, directive)
     result = ''.join(lines)

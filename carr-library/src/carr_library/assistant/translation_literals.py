@@ -18,11 +18,23 @@ _IDENTIFIER = re.compile(
 )
 
 
-def backtick_run_links(value, *, check, run_limit, single_line=False):
+def _escape_prefix(value, start, check):
+    prefix = start
+    while prefix and value[prefix - 1] == '\\':
+        prefix -= 1
+        if (start - prefix) % 1024 == 0:
+            check()
+    return prefix
+
+
+def backtick_run_links(value, *, check, run_limit, single_line=False,
+                       escaped_openings=False):
     """Index the next equal-width run with bounded, cooperative linear scans.
 
     Matching policy belongs to the caller. Single-line callers reject a
-    closing run separated by any splitlines() boundary; paragraph callers retain their policy.
+    closing run separated by any splitlines() boundary. Opt-in paragraph capture
+    subtracts the escaped first tick from an opening run, but indexes closing
+    runs by their full raw width. Default callers retain the raw-width policy.
     """
     runs = []
     for match in re.finditer(r'`+', value):
@@ -41,7 +53,11 @@ def backtick_run_links(value, *, check, run_limit, single_line=False):
             if any(character in between for character in LINE_BREAK_CHARACTERS):
                 next_by_width.clear()
         width = end - start
-        following[index] = next_by_width.get(width)
+        opening_width = width
+        if escaped_openings:
+            opening_width -= (start - _escape_prefix(value, start, check)) % 2
+        if opening_width:
+            following[index] = next_by_width.get(opening_width)
         next_by_width[width] = index
         next_start = start
     return runs, following
@@ -49,9 +65,10 @@ def backtick_run_links(value, *, check, run_limit, single_line=False):
 def inline_parts(value, *, cancelled=lambda: False):
     """Return ordered (literal, text) slices, retaining all original characters.
 
-    An odd backslash prefix suppresses an opening run; inside a code span,
-    backslashes do not escape the matching closing run. Unmatched runs remain
-    ordinary text. No placeholder is transmitted to the translation engine.
+    Outside a code span an odd backslash prefix escapes only the first tick;
+    inside a span closing runs use their raw width. Retain the entire escape
+    prefix with a matched span. Unmatched runs remain ordinary text. No
+    placeholder is transmitted to the translation engine.
     """
     def check():
         if cancelled():
@@ -59,20 +76,17 @@ def inline_parts(value, *, cancelled=lambda: False):
 
     check()
     runs, following = backtick_run_links(
-        value, check=check, run_limit=MAX_BACKTICK_RUNS)
+        value, check=check, run_limit=MAX_BACKTICK_RUNS, escaped_openings=True)
     ranges = []
     index = 0
     while index < len(runs):
         if cancelled():
             raise InterruptedError('Translation literal capture cancelled.')
-        start, _ = runs[index]
-        prefix = start
-        while prefix and value[prefix - 1] == '\\':
-            prefix -= 1
         closing = following[index]
-        if (start - prefix) % 2 or closing is None:
+        if closing is None:
             index += 1
             continue
+        start = _escape_prefix(value, runs[index][0], check)
         end = runs[closing][1]
         # Protect surrounding spacing from model trimming or insertion.
         while start and value[start - 1].isspace():
