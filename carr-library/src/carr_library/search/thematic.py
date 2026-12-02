@@ -471,8 +471,7 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     """
     from ._vendor.rifflux.rrf import rrf_fuse
 
-    if (not isinstance(workspace, str) or not workspace or len(workspace) > 256
-            or '\x00' in workspace or type(limit) is not int or not 1 <= limit <= 100):
+    if (not _source_id(workspace) or len(workspace) > 256 or type(limit) is not int or not 1 <= limit <= 100):
         raise ValueError('explicit workspace and bounded fusion limit required')
 
     def validated(keys):
@@ -481,8 +480,7 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
         seen = set()
         for key in keys:
             if (not isinstance(key, tuple) or len(key) != 4
-                    or any(not isinstance(v, str) or not v or len(v) > 256
-                           or '\x00' in v for v in key) or key[0] != workspace):
+                    or any(not _source_id(v) or len(v) > 256 for v in key) or key[0] != workspace):
                 raise ValueError('invalid or foreign locator key')
             if key in seen:
                 raise ValueError('duplicate locator key')
@@ -493,6 +491,9 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     for ranking in (lexical, semantic):
         if not validated(ranking) <= allowed:
             raise ValueError('ranking contains unauthorized locator key')
+    if work_ids is not None and (not isinstance(work_ids, dict) or set(work_ids) != allowed
+            or any(not _source_id(work) or len(work) > 256 for work in work_ids.values())):
+        raise ValueError('invalid trusted work identities')
     # Use opaque IDs for upstream RRF; stable tie-break is the full locator.
     keys = sorted(allowed)
     tokens = {key: str(i) for i, key in enumerate(keys)}
@@ -502,10 +503,6 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
     ranked.sort(key=lambda pair: (-pair[1], pair[0]))
     if work_ids is None:
         return ranked[:limit]
-    if (not isinstance(work_ids, dict) or set(work_ids) != allowed
-            or any(not isinstance(work, str) or not work or len(work) > 256
-                   or '\x00' in work for work in work_ids.values())):
-        raise ValueError('invalid trusted work identities')
     first, deferred, second, rest = [], [], [], []
     works, editions = set(), set()
     for pair in ranked:
