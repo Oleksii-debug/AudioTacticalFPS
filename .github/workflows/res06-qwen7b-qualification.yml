@@ -1,0 +1,208 @@
+name: RES-06 comparable 7B CPU model qualification
+on:
+  push:
+    branches: [resonance/res06-qwen7b-qualification-4dfc421]
+permissions:
+  contents: read
+jobs:
+  local-model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - model: qwen2.5-7b-instruct-q4_k_m
+            url: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf
+            sha256: dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db
+            bytes: 3993201344
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES06_MODEL_ID: '${{ matrix.model }}'
+      RES06_MODEL_URL: '${{ matrix.url }}'
+      RES06_MODEL_SHA256: '${{ matrix.sha256 }}'
+      RES06_MODEL_BYTES: '${{ matrix.bytes }}'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Explicit pinned public CPU test provisioning (not application installation)
+        run: |
+          set -euo pipefail
+          mkdir -p res06-model-results
+          test "$(git rev-parse HEAD^)" = 4dfc421fbbb053508a86d1d012d3eae7fb6146da
+          test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse HEAD^:carr-library)"
+          git rev-parse HEAD:carr-library | tee res06-model-results/product-tree.txt
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml','rb') as f:
+              project=tomllib.load(f)['project']
+          subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],*project['optional-dependencies']['sync']])
+          PY
+          python -m pip check
+          mkdir -p "$RUNNER_TEMP/res06-model"
+          cd "$RUNNER_TEMP/res06-model"
+          curl --fail --location --proto '=https' --max-time 240 --output runtime.zip 'https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-ubuntu-x64.zip'
+          echo '66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  runtime.zip' | sha256sum -c -
+          # Official Qwen weights, split GGUF; both shards are independently pinned.
+          # Source: https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/commit/293ca9a10157b0e5fc5cb32af8b636a88bede891
+          # Apache-2.0 model card; research qualification only, no redistribution.
+          curl --fail --location --proto '=https' --max-time 600 --output model-00001-of-00002.gguf "$RES06_MODEL_URL"
+          test "$(stat -c %s model-00001-of-00002.gguf)" = "$RES06_MODEL_BYTES"
+          printf '%s  model-00001-of-00002.gguf\n' "$RES06_MODEL_SHA256" | sha256sum -c -
+          curl --fail --location --proto '=https' --max-time 600 --output model-00002-of-00002.gguf 'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/resolve/293ca9a10157b0e5fc5cb32af8b636a88bede891/qwen2.5-7b-instruct-q4_k_m-00002-of-00002.gguf'
+          test "$(stat -c %s model-00002-of-00002.gguf)" = 689872288
+          echo '539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  model-00002-of-00002.gguf' | sha256sum -c -
+          sha256sum model-0000*-of-00002.gguf
+          unzip -q runtime.zip -d runtime
+      - name: Run actual CPU inference through production gateway (synthetic text only)
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/res06-model"
+          server=$(find "$root/runtime" -type f -name llama-server -print -quit)
+          test -n "$server"
+          chmod +x "$server"
+          export LD_LIBRARY_PATH="$(dirname "$server")"
+          "$server" --version 2>&1 | tee res06-model-results/runtime.txt
+          "$server" --host 127.0.0.1 --port 18089 --model "$root/model-00001-of-00002.gguf" --alias "$RES06_MODEL_ID" --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512 > res06-model-results/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do
+            kill -0 "$pid"
+            if curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:18089/health
+          export PYTHONPATH=src:.
+          python - numeric-loopback <<'PY'
+          import json, os, pathlib, tempfile, time
+          from scripts.ci_check import NETWORK_POLICY
+          exec(NETWORK_POLICY, {})
+          from carr_library.application import LibraryApp
+          from carr_library.assistant import AssistantService, Plan, Scope, Step
+          from carr_library.assistant.llm import local_plan_request, propose_local_plan
+          from carr_library.assistant.proposal_review import format_model_proposal_review
+          from carr_library.assistant.production import LocalProduction
+          from carr_library.assistant.studio_handoff import current_studio_result, studio_results
+          from carr_library.audio.models import ProductionPlan
+          from carr_library.providers import BudgetLedger, JobApproval, ProviderGateway, ProviderProfile, DirectTransport
+          from carr_library.ui.audio_studio import StudioController
+          evidence = pathlib.Path('res06-model-results').resolve()
+          class ObservedTransport(DirectTransport):
+              def post(self, profile, route, raw, headers, **options):
+                  assert profile.local and route == '/chat/completions' and not headers
+                  assert json.loads(raw)['stream'] is False
+                  body = super().post(profile, route, raw, headers, **options)
+                  (evidence / (self.label + '-raw.json')).write_bytes(body)
+                  return body
+          results=[]
+          with tempfile.TemporaryDirectory(prefix='res06-real-model-') as name:
+              root=pathlib.Path(name)
+              app=LibraryApp(root/'library')
+              output=root/'output'; output.mkdir()
+              service=AssistantService(app, production=LocalProduction(app.root))
+              profile=ProviderProfile('real-cpu', 'Pinned Qwen 7B CPU', 'openai-compatible', 'http://127.0.0.1:18089/v1', os.environ['RES06_MODEL_ID'], ('llm',), local=True)
+              ledger=BudgetLedger(app.root/'api-operations.sqlite')
+              transport=ObservedTransport()
+              gateway=ProviderGateway(ledger, transport=transport)
+              for label, sentence, instruction in [
+                  ('en','A quiet morning.','Prepare only an editable audio.plan in literal narration mode. Set arguments.text to exactly "A quiet morning." Do not choose a voice, render, or use other tools.'),
+                  ('uk','Тихий ранок.','Створи лише редагований план audio.plan як звичайний текст. arguments.text має бути точно "Тихий ранок." Не вибирай голос, не запускай виробництво та не використовуй інші інструменти.'),
+                  ('uk-extra','Їжак і ґедзь. Єдність — це сила.','Створи лише редагований план audio.plan як звичайний текст. arguments.text має бути точно "Їжак і ґедзь. Єдність — це сила." Не вибирай голос, не запускай виробництво.'),
+                  ('en-extra','A  quiet evening — no rain.','Prepare only an editable audio.plan in literal narration mode. Set arguments.text to exactly "A  quiet evening — no rain." Do not choose a voice or render.')
+              ]:
+                  transport.label=label
+                  language=label.split('-')[0]
+                  approval=JobApproval('qwen-'+label,profile.fingerprint,(local_plan_request(instruction).fingerprint(profile),),allow_loopback=True)
+                  scope=Scope(output_root=output,max_bytes=256*1024**2)
+                  before=service.store.identities()
+                  item={'model':os.environ['RES06_MODEL_ID'],'case':label,'requested_text':sentence,'inference':'NOT_RUN','plan':'NOT_RUN','handoff':'NOT_RUN','model_fidelity':'NOT_RUN','manual_correction':'NOT_NEEDED'}
+                  start=time.monotonic()
+                  try:
+                      reviewed=propose_local_plan(service,gateway,profile,instruction,scope,approval=approval,operation_id='qwen-'+label)
+                      assert service.store.identities()==before and not list(output.iterdir())
+                      item['plan']='VALIDATED'
+                      item['reviewed']=reviewed.to_dict()
+                      # A model cannot authorize execution. This synthetic test's
+                      # independent exact-intent check is the explicit approval.
+                      assert len(reviewed.steps)==1 and reviewed.steps[0].tool=='audio.plan'
+                      args=reviewed.steps[0].arguments
+                      assert isinstance(args.get('text'),str) and args.get('input_kind','narration')=='narration'
+                      assert not args.get('voice_ids')
+                      assert set(args).issubset({'text','input_kind'})
+                      item['model_fidelity']='PASS' if args['text']==sentence else 'FAIL'
+                      _, preview = format_model_proposal_review(instruction, reviewed.to_dict(), language=language, reviewed=True)
+                      warning = 'Text-fidelity warning:' if language=='en' else 'Попередження про точність тексту:'
+                      assert instruction in preview
+                      assert (warning in preview) == (args['text'] not in instruction)
+                      item['original_review_warning']=warning in preview
+                      if item['model_fidelity']=='FAIL':
+                          # Explicitly decline the original proposal; simulate a person
+                          # editing the literal text and separately reviewing the correction.
+                          assert service.store.identities()==before and not list(output.iterdir())
+                          reviewed=service.review(Plan(scope,(Step('audio.plan',{'text':sentence,'input_kind':'narration'}),)))
+                          _, corrected_preview=format_model_proposal_review(instruction,reviewed.to_dict(),language=language,reviewed=True)
+                          assert instruction in corrected_preview and warning not in corrected_preview
+                          assert service.store.identities()==before and not list(output.iterdir())
+                          item['manual_correction']='REVIEWED'
+                      identity=service.submit(reviewed)
+                      report=service.run(identity)
+                      assert report.status=='complete', report.message
+                      row=current_studio_result(service,studio_results(service.get(identity)),0)
+                      assert row['rendered'] is False
+                      controller=StudioController.from_production_plan(app.root,ProductionPlan.from_dict(row['production_plan']),studio_defaults=row.get('studio_defaults'))
+                      assert sentence in controller.script
+                      assert controller.edit_script(controller.script+' Test.')
+                      saved=controller.save(root/(label+'.json'))
+                      reopened=StudioController(private_root=app.root).open(saved)
+                      assert reopened.plan()==controller.plan() and reopened.result is None
+                      assert not list(output.iterdir())
+                      item['handoff']='PASS'
+                      if item['manual_correction']=='REVIEWED': item['manual_correction']='PASS'
+                  except Exception as exc:
+                      item['error']=type(exc).__name__+': '+str(exc)
+                      if item['plan']=='NOT_RUN': item['plan']='REJECTED_OR_TRANSPORT_FAILED'
+                  finally:
+                      raw=evidence/(label+'-raw.json')
+                      if raw.exists():
+                          item['inference']='RESPONSE_RECEIVED'
+                          try:
+                              response=json.loads(raw.read_bytes())
+                              item['raw_content']=response['choices'][0]['message']['content']
+                              item['usage']=response.get('usage')
+                              item['finish_reason']=response['choices'][0].get('finish_reason')
+                          except Exception: pass
+                      item['seconds']=round(time.monotonic()-start,3)
+                      item['ledger']=ledger.report('qwen-'+label)
+                      results.append(item)
+                      print(json.dumps(item,ensure_ascii=False,default=str))
+          (evidence/'results.json').write_text(json.dumps(results,ensure_ascii=False,indent=2,default=str),encoding='utf-8')
+          if not all(x['handoff']=='PASS' and x['model_fidelity']=='PASS' for x in results):
+              raise SystemExit(1)
+          PY
+      - name: Require existing proposal and Unicode contracts after prompt change
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2
+          python scripts/ci_check.py tests/assistant/test_local_llm.py tests/assistant/test_res06_unicode_scalar_boundary.py tests/assistant/test_res06_response_envelope.py 2>&1 | tee res06-model-results/prompt-regression.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res06-local-model-${{ matrix.model }}-${{ github.sha }}
+          path: carr-library/res06-model-results/
+          if-no-files-found: warn
+          retention-days: 7
