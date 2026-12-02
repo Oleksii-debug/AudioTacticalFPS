@@ -178,7 +178,7 @@ jobs:
       - name: Verify smoke fixture and prepared definition authority (no inference)
         if: always()
         run: |
-          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_input_binding.py
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_product_smoke_input_binding.py scripts/qualification/res07/test_product_smoke_matrix.py
       - name: Exercise actual backup and assistant recovery
         if: always()
         run: |
