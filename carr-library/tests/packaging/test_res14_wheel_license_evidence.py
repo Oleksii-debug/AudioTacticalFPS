@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 import pytest
 
@@ -100,7 +100,13 @@ def test_packaged_notice_outside_dist_info_is_retained(fixture, member):
 def test_unsafe_discovered_notice_member_is_refused(fixture, member):
     from email.parser import BytesParser
     _, _, _, wheel = fixture
+    # ZipInfo constructed from a string normalizes native separators on Windows.
+    # Write the hostile raw ZIP name, not a sanitized fixture.
+    entry = ZipInfo(member)
+    entry.filename = member
     with ZipFile(wheel, "a") as archive:
-        archive.writestr(member, b"untrusted path")
+        archive.writestr(entry, b"untrusted path")
+    with ZipFile(wheel) as archive:
+        assert archive.infolist()[-1].orig_filename == member
     with pytest.raises(ValueError, match="unsafe license archive member"):
         audit._license_members(wheel, BytesParser().parsebytes(b"\n"))

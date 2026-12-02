@@ -86,16 +86,25 @@ jobs:
           if ! command -v espeak >/dev/null; then
             missing+=(espeak)
           fi
+          if ! command -v espeak-ng >/dev/null; then
+            missing+=(espeak-ng)
+          fi
           if (( ${#missing[@]} )); then
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends "${missing[@]}"
           fi
-          dpkg-query -W ffmpeg espeak || true
+          dpkg-query -W ffmpeg espeak espeak-ng || true
       - name: Generate and verify actual synthetic English fixture audio and video
         if: runner.os == 'Linux'
         run: |
           espeak --version
           python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_corpus.py
+      - name: Generate and verify actual Ukrainian and bilingual synthetic fixture audio
+        if: runner.os == 'Linux'
+        run: |
+          espeak-ng --version
+          espeak-ng --voices=uk
+          python -m pytest -q -rs -o 'pythonpath=src scripts/qualification/res07' scripts/qualification/res07/test_fixture_multilingual.py
       - name: Test actual Linux video decoding and export comparison
         if: runner.os == 'Linux'
         run: |
