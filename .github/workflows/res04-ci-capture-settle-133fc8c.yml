@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7b36cf7d6e18c51b5adb67c98934edf16156be21
+          ref: 3f202562c5789b27fb317f39575a3d9d6f789508
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -34,7 +34,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
-          if ($head -ne '7b36cf7d6e18c51b5adb67c98934edf16156be21') { throw 'Wrong source SHA' }
+          if ($head -ne '3f202562c5789b27fb317f39575a3d9d6f789508') { throw 'Wrong source SHA' }
           $head | Out-File res04-ci-results/source.txt
           git rev-parse 'HEAD^{tree}' | Out-File res04-ci-results/source.txt -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -62,13 +62,20 @@ jobs:
       - name: Strict exact-source regression (no skips)
         id: strict
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_recording_monitor.py tests/audio/test_recording_native_input.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_role_render_replay.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py 2>&1 | Tee-Object res04-ci-results/strict.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_recording_monitor.py tests/audio/test_recording_native_input.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py 2>&1 | Tee-Object res04-ci-results/strict.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Isolated role replay with stack dump (offline)
+        if: always() && steps.strict.outcome == 'success'
+        env:
+          PYTEST_ADDOPTS: '-o faulthandler_timeout=90'
+        run: |
+          python scripts/ci_check.py --jobs 1 tests/audio/test_res04_role_render_replay.py 2>&1 | Tee-Object res04-ci-results/role-replay.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-combined-7b36cf7-windows
+          name: res04-combined-3f20256-windows
           path: carr-library/res04-ci-results/
   posix-source:
     if: github.event.pull_request.head.ref == 'resonance/res04-ci-capture-settle-133fc8c'
@@ -90,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7b36cf7d6e18c51b5adb67c98934edf16156be21
+          ref: 3f202562c5789b27fb317f39575a3d9d6f789508
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -99,7 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res04-ci-results
-          test "$(git rev-parse HEAD)" = "7b36cf7d6e18c51b5adb67c98934edf16156be21"
+          test "$(git rev-parse HEAD)" = "3f202562c5789b27fb317f39575a3d9d6f789508"
           git rev-parse HEAD HEAD^{tree} | tee res04-ci-results/source.txt
           python -c "import tomllib, subprocess, sys; d=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*d['project']['dependencies'],'pytest==9.0.2'])"
           sudo apt-get update -q
@@ -116,5 +123,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-combined-7b36cf7-posix
+          name: res04-combined-3f20256-posix
           path: carr-library/res04-ci-results/
