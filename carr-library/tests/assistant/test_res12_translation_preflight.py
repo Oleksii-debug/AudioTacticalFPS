@@ -83,3 +83,27 @@ def test_unadmitted_job_is_not_rewritten(monkeypatch, gate):
         service.resume('job', cancelled=lambda: True)
     assert service.jobs.value == job
     assert service.jobs.history == []
+
+
+def test_res12_invalid_local_inventory_preserves_rejection_if_attention_write_fails(monkeypatch):
+    service = mod.TranslationService.__new__(mod.TranslationService)
+    profile = SimpleNamespace(provider=mod.LOCAL_TRANSLATION_PROVIDER)
+    job = dict(status='queued', receipts=[], pending=None, approval={})
+    service.jobs = Store(job)
+    service._binding = lambda value: profile
+    service._operations = lambda value: {}
+    service._check_receipts = lambda *args: None
+    primary = ValueError('reviewed local inventory changed')
+    def fail(*args):
+        raise primary
+    def full_disk(*args):
+        raise OSError('synthetic attention write failure')
+    service._local_catalog = fail
+    monkeypatch.setattr(service.jobs, 'save', full_disk)
+    with pytest.raises(ValueError) as exc:
+        service.resume('job', cancelled=lambda: True)
+    assert exc.value is primary
+    assert any('Could not persist translation attention state: OSError' in note
+               for note in getattr(primary, '__notes__', []))
+    assert service.jobs.value == job
+    assert service.jobs.history == []

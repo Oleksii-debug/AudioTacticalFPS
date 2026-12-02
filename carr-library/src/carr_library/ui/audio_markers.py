@@ -61,21 +61,23 @@ def show_marker_editor(parent, plan, *, selected_id=None, current=lambda: None, 
         grid = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
         grid.AddGrowableCol(1)
 
-        def field(label, control):
+        def field(label, create_control):
             label = tr(label)
             grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+            control = create_control()
             control.SetName(label)
             grid.Add(control, 1, wx.EXPAND)
             return control
 
-        scene = field('Marker scene', wx.Choice(dialog,
+        scene = field('Marker scene', lambda: wx.Choice(dialog,
             choices=[f'{index}. {item.title}' for index, item in enumerate(plan.scenes, 1)]))
         scene.SetSelection(0)
-        marker = field('Existing scene marker', wx.Choice(dialog))
-        label = field('Marker name', wx.TextCtrl(dialog, value=''))
+        marker = field('Existing scene marker', lambda: wx.Choice(dialog))
+        label = field('Marker name', lambda: wx.TextCtrl(dialog, value=''))
         label.SetMaxLength(256)
-        position = field('Position in scene, seconds', wx.TextCtrl(dialog, value='0'))
+        position = field('Position in scene, seconds', lambda: wx.TextCtrl(dialog, value='0'))
         layout.Add(grid, 1, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(dialog, label=tr('Scene marker editing status')), 0, wx.ALL, 4)
         status = wx.TextCtrl(dialog, value=tr('Choose the scene and marker position.'),
                             style=wx.TE_READONLY | wx.TE_MULTILINE)
         status.SetName(tr('Scene marker editing status'))

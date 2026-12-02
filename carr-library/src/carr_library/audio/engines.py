@@ -718,8 +718,8 @@ class PiperEngine:
         self._verify_assets(cancelled=cancelled)
         self._speaker_labels()
         _cancelled(cancelled)
-        # Old standalone Ukrainian PCM may also contain unqualified decomposed stress.
-        adapter = ('piper-pcm-gain-4' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+        # Old standalone Ukrainian PCM may also contain invalid combining marks.
+        adapter = ('piper-pcm-gain-5' if self.language.lower().replace('_', '-').split('-')[0] == 'uk'
                    else 'piper-pcm-gain-1')
         identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
