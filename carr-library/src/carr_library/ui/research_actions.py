@@ -10,6 +10,61 @@ from ..citations.anchors import format_citation
 from .scope_bindings import scope_labels
 
 
+_LIBRARY_EDIT_UK = {
+    'Rename or describe library': 'Перейменувати бібліотеку або змінити опис',
+    'Library name': 'Назва бібліотеки',
+    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+    'Edit library description': 'Редагувати опис бібліотеки',
+    'Library description': 'Опис бібліотеки',
+    'Library edit cancelled.': 'Редагування бібліотеки скасовано.',
+    'The library is no longer active.': 'Бібліотека більше не активна.',
+    'The library changed while the dialog was open. Review it and try again.':
+        'Бібліотека змінилася, поки діалог був відкритий. Перевірте дані й повторіть спробу.',
+    'The active topic changed. Open the library again after saving your note.':
+        'Активна тема змінилася. Збережіть нотатку й відкрийте бібліотеку знову.',
+    'Library name and description saved.': 'Назву й опис бібліотеки збережено.',
+    'Library description saved.': 'Опис бібліотеки збережено.',
+    'Library details saved; refresh its list when ready':
+        'Дані бібліотеки збережено; оновіть список, коли будете готові',
+    'Library edit not completed': 'Редагування бібліотеки не завершено',
+    'library only': 'лише бібліотека',
+    'topic {topic}': 'тема {topic}',
+    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
+    '{original} (choice {number})': '{original} (варіант {number})',
+}
+
+
+_DIALOG_UK = {
+    '&OK': 'Гаразд (&O)',
+    '&Cancel': 'Скасувати (&C)',
+    '&Close': 'Закрити (&C)',
+    'Choose one item from the list.': 'Виберіть один елемент зі списку.',
+}
+
+
+def localize_dialog_buttons(dialog, parent, wx):
+    """Keep the stock IDs and modal behavior; translate exposed button captions."""
+    from .studio_dialog_language import accessible_caption, dialog_translator
+    tr = dialog_translator(parent, _DIALOG_UK)
+    find = getattr(dialog, 'FindWindow', None)
+    if not callable(find):
+        return
+    for identity, caption in ((wx.ID_OK, '&OK'), (wx.ID_CANCEL, '&Cancel')):
+        button = find(identity)
+        if button is not None and button is not dialog:
+            label = tr(caption)
+            button.SetLabel(label)
+            button.SetName(accessible_caption(label))
+
+
+def close_dialog_button(parent, dialog, wx):
+    from .studio_dialog_language import accessible_caption, dialog_translator
+    label = dialog_translator(parent, _DIALOG_UK)('&Close')
+    button = wx.Button(dialog, wx.ID_CANCEL, label)
+    button.SetName(accessible_caption(label))
+    return button
+
+
 class NativeDialogs:
     """Small keyboard-accessible dialogs, imported lazily for headless tests."""
 
@@ -36,6 +91,7 @@ class NativeDialogs:
             layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL),
                        0, wx.ALIGN_RIGHT | wx.ALL, 8)
             dialog.SetSizer(layout)
+            localize_dialog_buttons(dialog, parent, wx)
             dialog.SetEscapeId(wx.ID_CANCEL)
             first = next(iter(controls.values()))
             first.SetFocus()
@@ -55,11 +111,13 @@ class NativeDialogs:
 
         dialog = wx.SingleChoiceDialog(parent, label, title, list(choices))
         try:
+            localize_dialog_buttons(dialog, parent, wx)
             if dialog.ShowModal() != wx.ID_OK:
                 return None
             index = dialog.GetSelection()
-            if not 0 <= index < len(choices):
-                raise ValueError('Choose one item from the list.')
+            if type(index) is not int or not 0 <= index < len(choices):
+                from .studio_dialog_language import dialog_translator
+                raise ValueError(dialog_translator(parent, _DIALOG_UK)('Choose one item from the list.'))
             return index
         finally:
             dialog.Destroy()
@@ -73,7 +131,7 @@ class NativeDialogs:
             reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
             reader.SetName(title)
             layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.Button(dialog, wx.ID_CANCEL, '&Close'), 0, wx.ALL, 8)
+            layout.Add(close_dialog_button(parent, dialog, wx), 0, wx.ALL, 8)
             dialog.SetSizer(layout)
             dialog.SetEscapeId(wx.ID_CANCEL)
             reader.SetInsertionPoint(0)
@@ -219,27 +277,29 @@ class ResearchActions:
 
     def _edit_library(self, *, include_name):
         saved = False
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self.frame, _LIBRARY_EDIT_UK)
         try:
             scope = self._scope()
             current = next((row for row in scope.library.workspaces() if row.id == scope.workspace), None)
             if current is None:
-                raise ValueError('The library is no longer active.')
+                raise ValueError(tr('The library is no longer active.'))
             if include_name:
-                values = self.dialogs.fields(self.frame, 'Rename or describe library', (
-                    ('name', 'Library name', current.name, False),
-                    ('description', 'Library description (optional)', current.description, True),
+                values = self.dialogs.fields(self.frame, tr('Rename or describe library'), (
+                    ('name', tr('Library name'), current.name, False),
+                    ('description', tr('Library description (optional)'), current.description, True),
                 ))
             else:
-                value = self.dialogs.text(self.frame, 'Edit library description',
-                    'Library description', current.description, multiline=True)
+                value = self.dialogs.text(self.frame, tr('Edit library description'),
+                    tr('Library description'), current.description, multiline=True)
                 values = None if value is None else {'name': current.name, 'description': value}
             if values is None:
-                self._cancelled('Library edit cancelled.', self.frame.choice, scope)
+                self._cancelled(tr('Library edit cancelled.'), self.frame.choice, scope)
                 return
             self._same_scope(scope)
             fresh = next((row for row in scope.library.workspaces() if row.id == scope.workspace), None)
             if fresh != current:
-                raise ValueError('The library changed while the dialog was open. Review it and try again.')
+                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
             scope.library.rename_workspace(scope.workspace, values['name'], values['description'])
             saved = True
             self._same_scope(scope)
@@ -249,14 +309,17 @@ class ResearchActions:
                 rows, ids = self.frame._load_scopes()
                 self._same_scope(scope)
                 if scope.ids not in ids:
-                    raise ValueError('The active topic changed. Open the library again after saving your note.')
-                self.frame.choice.SetItems(scope_labels(rows))
+                    raise ValueError(tr('The active topic changed. Open the library again after saving your note.'))
+                rows = tuple(rows)
+                scope_text = getattr(self.frame, '_shell_text', tr)
+                self.frame.choice.SetItems(scope_labels(rows, translate=scope_text))
                 self.frame.scopes = ids
+                self.frame._shell_rows = rows
                 self.frame.choice.SetSelection(ids.index(scope.ids))
-            self.frame.report('Library name and description saved.' if include_name else 'Library description saved.')
+            self.frame.report(tr('Library name and description saved.') if include_name else tr('Library description saved.'))
             self._focus(self.frame.choice, scope)
         except Exception as exc:
-            prefix = 'Library details saved; refresh its list when ready' if saved else 'Library edit not completed'
+            prefix = tr('Library details saved; refresh its list when ready') if saved else tr('Library edit not completed')
             self.frame.report(f'{prefix}: {exc}')
 
     def resume_import(self, event=None):
