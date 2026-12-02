@@ -1,0 +1,123 @@
+name: RES-04 integrated Studio source qualification
+
+on:
+  pull_request:
+    branches:
+      - resonance/res15-topic-projection-36f7022
+    paths:
+      - carr-library/src/**
+      - carr-library/tests/**
+      - carr-library/scripts/windows_audio_effects_smoke.py
+      - .github/workflows/res04-studio-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res04-studio-source-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  windows-source:
+    name: Windows / pinned FFmpeg / actual native Studio controls
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare source dependencies and record the exact input revision
+        id: dependencies
+        run: |
+          New-Item -ItemType Directory -Force studio-source-results | Out-Null
+          git rev-parse HEAD | Set-Content studio-source-results/tested-commit.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $source = (Join-Path $PWD 'src') + ';' + $PWD
+          "PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content studio-source-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the separate pinned audio runtime without installing the application
+        id: runtime
+        run: |
+          python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'res04-studio-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination studio-source-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content studio-source-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content studio-source-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual clip settings, deferred controls and recording contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); observed=file_sha256(p); assert observed==FFMPEG_WINDOWS_SHA256; print(p,observed)" 2>&1 | Tee-Object studio-source-results/selected-ffmpeg.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require native DSP and selective cache invalidation
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 20
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact-frame lossless conversion and actual processor ownership
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py 2>&1 | Tee-Object studio-source-results/strict-converter.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual native clip and effect dialogs
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          $failures = 0
+          python -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object studio-source-results/native-clips.txt
+          if ($LASTEXITCODE -ne 0) { $failures += 1 }
+          python -B scripts/windows_audio_effects_smoke.py --native --source 2>&1 | Tee-Object studio-source-results/native-effects.txt
+          if ($LASTEXITCODE -ne 0) { $failures += 1 }
+          if ($failures -ne 0) { throw "$failures native control probes failed." }
+      - name: Preserve source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res04-studio-source-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/studio-source-results/
+          if-no-files-found: warn
+          retention-days: 7

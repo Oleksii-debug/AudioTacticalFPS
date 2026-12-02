@@ -239,12 +239,28 @@ class EntitlementStore:
         self.pending_path = self.root / 'entitlement.pending.json'
 
     def _now(self):
-        return _integer(int(self.clock()))
+        try:
+            value = self.clock()
+            if type(value) not in (int, float) or not 0 <= value <= 4102444800:
+                raise ValueError('Invalid UTC clock.')
+            return int(value)
+        except Exception:
+            raise TrustError('The UTC clock is unavailable or invalid; correct it or use owner recovery.') from None
 
     def _read_current(self, anchor, now):
         for path in (self.current_path, self.pending_path):
             if os.path.lexists(path):
-                raw = read_bytes(path, MAX_ENVELOPE)
+                try:
+                    raw = read_bytes(path, MAX_ENVELOPE)
+                except (TrustError, OSError):
+                    # After the anchor commits, the retained pending bytes can
+                    # recover a damaged old current file. Never authorize an
+                    # unanchored pending token; atomic_write still refuses
+                    # linked/redirected/non-regular destinations.
+                    if (path == self.current_path and anchor.sequence
+                            and os.path.lexists(self.pending_path)):
+                        continue
+                    raise
                 if hashlib.sha256(raw).hexdigest() == anchor.digest:
                     grant = verify_envelope(raw, self.policy, now=now, allow_expired=True, historical=True)
                     if grant.sequence != anchor.sequence:
@@ -264,11 +280,14 @@ class EntitlementStore:
     def _clock(anchor, now):
         if now + 300 < anchor.max_utc:
             raise TrustError('The system clock moved backwards. Correct it or use owner recovery; data access remains available.')
+        # Tolerate small wall-clock corrections without reversing already
+        # observed validity boundaries or rejecting a previously admitted grant.
+        return max(now, anchor.max_utc)
 
     def current(self):
         with locked(self.root):
             anchor, now = self.anchor.load(), self._now()
-            self._clock(anchor, now)
+            now = self._clock(anchor, now)
             return self._read_current(anchor, now)[0]
 
     def preview(self, raw):
@@ -290,7 +309,7 @@ class EntitlementStore:
             raise ReviewRequired('Review this exact signed file before importing it.')
         with locked(self.root):
             previous, now = self.anchor.load(), self._now()
-            self._clock(previous, now)
+            now = self._clock(previous, now)
             old, _ = self._read_current(previous, now)
             grant = verify_envelope(raw, self.policy, now=now, expected_nonce=expected_nonce)
             if grant.sequence < previous.sequence or (grant.sequence == previous.sequence and digest != previous.digest):
@@ -299,6 +318,8 @@ class EntitlementStore:
                 raise ReplayError('An automatic renewal must advance the signed sequence.')
             if old and grant.entitlement_id != old.entitlement_id:
                 raise ReviewRequired('Changing entitlement identity requires separate owner recovery.')
+            if old and grant.key_generation < old.key_generation:
+                raise ReplayError('Renewal cannot return to an older signing-key generation.')
             if automatic:
                 if old is None:
                     raise ReviewRequired('An initial entitlement requires explicit import and terms review.')
@@ -307,8 +328,6 @@ class EntitlementStore:
                     raise ReviewRequired('Renewal changed the terms or profile. The last verified grant is retained for review.')
                 if not grant.revoked and not old.features <= grant.features:
                     raise ReviewRequired('Renewal removes features. Explicit review is required.')
-                if grant.key_generation < old.key_generation:
-                    raise ReplayError('Renewal cannot return to an older signing-key generation.')
             elif (old is None or grant.terms_sha256 != old.terms_sha256) and accepted_terms != grant.terms_sha256:
                 raise ReviewRequired('Explicitly accept the reviewed terms identity before importing.')
             guard()
@@ -329,9 +348,15 @@ class EntitlementStore:
         try:
             with locked(self.root):
                 anchor, now = self.anchor.load(), self._now()
-                self._clock(anchor, now)
+                now = self._clock(anchor, now)
                 grant, _ = self._read_current(anchor, now)
-                if now >= anchor.max_utc + 60:
+                # Record observed expiry/grace boundaries immediately, even
+                # within the normal minute checkpoint interval. Otherwise a
+                # restart with a small backward correction can resurrect work.
+                crossed_boundary = grant is not None and any(
+                    boundary is not None and anchor.max_utc < boundary <= now
+                    for boundary in (grant.expires_at, grant.offline_until))
+                if crossed_boundary or now >= anchor.max_utc + 60:
                     self.anchor.compare_and_set(anchor, Anchor(anchor.sequence, anchor.digest, now))
                 if grant is None:
                     return Status('needs-import', 'No managed grant has been approved. Reading, export, backup and recovery remain available.')

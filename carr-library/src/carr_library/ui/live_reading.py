@@ -34,12 +34,29 @@ def source_offset(source, displayed_prefix):
     return offset
 
 
+def _native_prefix(control, position):
+    """Reject a native position between the two units of a CRLF newline."""
+    last = control.GetLastPosition()
+    if type(position) is not int or not 0 <= position <= last:
+        raise ValueError('The native cursor is outside the visible text.')
+    prefix = control.GetRange(0, position)
+    if prefix.endswith(('\r', '\n')) and position < last:
+        try:
+            following = control.GetRange(0, position + 1)
+        except UnicodeError:
+            # The next unit may be the first half of a supplementary character.
+            following = None
+        if following is not None and _normalized(prefix) == _normalized(following):
+            raise ValueError('The native cursor splits a newline; choose an exact source offset.')
+    return prefix
+
+
 def selected_source_offsets(control, source):
     if _normalized(control.GetValue()) != _normalized(source):
         raise ValueError('The visible reader text changed; reopen the selected source.')
     start, end = control.GetSelection()
-    return (source_offset(source, control.GetRange(0, start)),
-            source_offset(source, control.GetRange(0, end)))
+    return (source_offset(source, _native_prefix(control, start)),
+            source_offset(source, _native_prefix(control, end)))
 
 
 def native_offset(control, source, offset):
@@ -62,10 +79,10 @@ def native_offset(control, source, offset):
         if not 0 <= position <= last:
             continue
         try:
-            actual = control.GetRange(0, position)
+            actual = _native_prefix(control, position)
             if (_normalized(actual) == expected and source_offset(source, actual) == offset):
                 return position
-        except UnicodeError:
+        except (UnicodeError, ValueError):
             continue
     raise ValueError('This native text control cannot identify the exact source offset.')
 
@@ -237,7 +254,7 @@ class LiveReadingDialog:
         if self.closed or self.close_pending:
             return
         if (self.future is not None or self.session is not None or self.playing
-                or self.through_book or self.auto_advance):
+                or self.cleanup_pending):
             self._say('Stop the current speech operation before starting visual paced reading.')
             return
         from .paced_reading import show_paced_reader
@@ -297,12 +314,16 @@ class LiveReadingDialog:
         self.guard()
         return self.cancelled.is_set() or self.closed
 
-    def _source_guard(self):
+    def _source_guard(self, *, allow_stopped=False):
         self.guard()
         if self.source_loader is not None:
-            page = self.source_loader(self.ordinal, self._stopped)
+            def stopped():
+                self.guard()
+                return self.closed or (self.cancelled.is_set() and not allow_stopped)
+            page = self.source_loader(self.ordinal, stopped)
             if page.location != self.location or page.raw_text != self.source:
                 raise ValueError('The source changed during live reading. Reopen it explicitly.')
+        self.guard()
 
     def _enable(self):
         if self.closed:
@@ -360,6 +381,9 @@ class LiveReadingDialog:
         return True
 
     def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
         self.cancelled.clear()
         self._say('Discovering explicitly configured local voices and output devices…')
         def discover():
@@ -368,9 +392,25 @@ class LiveReadingDialog:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
             voices = self.registry.voices(refresh=True, cancelled=self._stopped)
+            usable = tuple(voice for voice in voices if voice.available)
+            available_engines = {voice.engine for voice in usable}
+            notes = {}
+            for row in getattr(self.registry, 'notices', ()):
+                identity = row['engine']
+                if row.get('available') is False and identity not in available_engines:
+                    notes.setdefault(identity, row['reason'])
+            for identity in getattr(self.registry, 'engines', {}):
+                if identity not in available_engines:
+                    notes.setdefault(identity, 'No usable installed voices were enumerated.')
+            for voice in voices:
+                if not voice.available:
+                    notes.setdefault(voice.id, voice.reason or 'Voice unavailable.')
             devices = output_devices() if self.player.native is not None else ()
-            return voices, devices
+            return usable, devices, tuple(notes.items())
         def discovered(result):
+            if (self.closed or self.close_pending or self.cleanup_pending
+                    or self.cancelled.is_set()):
+                return
             self.voice_rows = list(result[0])
             self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
                                 for voice in self.voice_rows])
@@ -378,8 +418,16 @@ class LiveReadingDialog:
             self.device_ids = [None] + [device.id for device in result[1]]
             self.device.SetItems(['System default output'] + [device.name for device in result[1]])
             self.device.SetSelection(0)
-            self._say(f'{len(self.voice_rows)} local voices found. Choose one explicitly. '
-                      'Voice controls are independent of playback speed and pitch.')
+            if self.voice_rows:
+                message = (f'{len(self.voice_rows)} usable local voices found. Choose one explicitly. '
+                           'Voice controls are independent of playback speed and pitch.')
+            else:
+                message = ('No usable local voices found. Install or configure a local voice, then refresh. '
+                           'No substitute was used.')
+            if result[2]:
+                message += '\nUnavailable local routes:\n' + '\n'.join(
+                    f'{identity}: {reason}' for identity, reason in result[2])
+            self._say(message)
         self._work(discover, discovered)
 
     def _settings(self):
@@ -402,7 +450,7 @@ class LiveReadingDialog:
             return
         wx = self.wx
         dialog = wx.MultiChoiceDialog(self.dialog,
-            'Choose one voice per additional language. Short, uncertain and unassigned excerpts use the default voice. '
+            'Choose one voice per additional language. Short or uncertain excerpts use the default voice. A clearly detected unassigned language stops reading. '
             'Each voice uses its supported synthesis controls. Playback speed and pitch apply across voices.',
             'Automatic language voices', [label for _, _, label in rows])
         dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
@@ -456,7 +504,7 @@ class LiveReadingDialog:
                 raise ValueError('Choose a reading range.')
             mode = self.modes[index]
             first, last = selected_source_offsets(self.text, self.source)
-            cursor = source_offset(self.source, self.text.GetRange(0, self.text.GetInsertionPoint()))
+            cursor = source_offset(self.source, _native_prefix(self.text, self.text.GetInsertionPoint()))
             self.cancelled.clear()
             self.pause_requested = False
             self.through_book = mode == 'book' and play
@@ -474,6 +522,7 @@ class LiveReadingDialog:
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
+                                     checkpoint_source=lambda: self._source_guard(allow_stopped=True),
                                      playback_controls=controls, playback_budget=budget,
                                      language_voices=language_voices)
         self.auto_advance = play
@@ -524,7 +573,9 @@ class LiveReadingDialog:
             session.close()
         def finished(_):
             self.session = None
-            if self.through_book and following <= self.total and not self.close_pending:
+            if self.cleanup_pending or self.close_pending or self.cancelled.is_set():
+                return
+            if self.through_book and following <= self.total:
                 self._load_page(following, settings, True)
             else:
                 self.playing = self.through_book = self.auto_advance = self.pause_requested = False
@@ -533,13 +584,17 @@ class LiveReadingDialog:
 
     def play(self, event=None):
         if (self.session is None or self.session.current is None or self.future is not None
-                or self.closed or self.close_pending or self.cleanup_pending):
+                or self.closed or self.close_pending or self.cleanup_pending
+                or self.cancelled.is_set() or self.playing):
             return
         self.pause_requested = False
         session, excerpt = self.session, self.session.current
+        def alive():
+            return (not self.closed and not self.close_pending and not self.cleanup_pending
+                    and not self.cancelled.is_set() and not self.playing and not self.pause_requested
+                    and self.future is None and self.session is session and session.current is excerpt)
         def begin():
-            if (self.session is not session or self.cleanup_pending or self.closed
-                    or self.close_pending or self.cancelled.is_set() or self.pause_requested):
+            if not alive():
                 return
             try:
                 session.check_playback()
@@ -553,8 +608,7 @@ class LiveReadingDialog:
             except Exception as exc:
                 self._error(exc)
         def pinned(result):
-            if (self.session is not session or result is not excerpt or self.cleanup_pending
-                    or self.close_pending or self.cancelled.is_set()):
+            if result is not excerpt or not alive():
                 return
             if self.media_request is not None:
                 self.media_request.close()
@@ -562,7 +616,7 @@ class LiveReadingDialog:
                 begin()
             else:
                 self.media_request = self.progress.media_action(begin,
-                    alive=lambda: not self.closed and self.session is session and not self.cleanup_pending,
+                    alive=alive,
                     failed=self._error)
         self._say('Verifying the prepared utterance before audio playback…')
         self._work(session.pin_playback, pinned)
@@ -645,6 +699,9 @@ class LiveReadingDialog:
             self._error(exc)
 
     def restore_cursor(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
         text, location = self.source, self.location
         self.cancelled.clear()
         def load():
@@ -665,6 +722,7 @@ class LiveReadingDialog:
                 return
             self._select((row['cursor'], row['cursor']))
             self.mode.SetSelection(self.modes.index('cursor'))
+            self.text.SetFocus()
             self._say(f'Saved text cursor {row["cursor"]} restored. Choose a local voice explicitly; '
                       'restoring a cursor does not start speech or activate an old runtime.')
         self._work(load, restored)
@@ -677,16 +735,22 @@ class LiveReadingDialog:
             if status.state == 'completed':
                 self.player.stop()
                 self.playing = False
-                self.session.release(completed=True)
                 session = self.session
+                def complete():
+                    # Source validation may read retained files and SQLite.
+                    # Keep completion and its checkpoint on the existing worker
+                    # so Stop/Close remain responsive during that validation.
+                    session.release(completed=True)
+                    return session.checkpoint()
                 def remembered(_):
-                    if self.cleanup_pending:
+                    if (self.session is not session or self.cleanup_pending
+                            or self.close_pending or self.cancelled.is_set()):
                         return
                     if self.auto_advance:
                         self._prepare(True)
                     else:
                         self.stop()
-                self._work(session.checkpoint, remembered)
+                self._work(complete, remembered)
             elif status.state in ('error', 'unavailable'):
                 self.player.stop()
                 self.playing = False
@@ -720,6 +784,8 @@ class LiveReadingDialog:
         if session is None:
             if self.close_pending:
                 self._close_now()
+            else:
+                self._say('Reading stopped; the current source text is unchanged.')
             return
         def release():
             warning = ''

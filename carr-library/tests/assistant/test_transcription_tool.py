@@ -184,6 +184,7 @@ def test_completed_export_tampering_is_visible_and_never_retranscribes(environme
     monkeypatch.setattr(asr.TranscriptionService, 'prepare', forbid)
     monkeypatch.setattr(asr.TranscriptionService, 'run', forbid)
     monkeypatch.setattr(transcription_exports, 'export_results', forbid)
+    retained = service.store.load(identity)['steps'][0]['result']
     damaged = {path.relative_to(destination): path.read_bytes()
                for path in destination.rglob('*') if path.is_file()}
     # The shared assistant recovery contract retains historical completion
@@ -195,6 +196,7 @@ def test_completed_export_tampering_is_visible_and_never_retranscribes(environme
         assert result.completed == 1 and result.results == report.results
         saved = service.store.load(identity)
         assert saved['steps'][0]['status'] == 'complete'
+        assert saved['steps'][0]['result'] == retained
         assert saved['steps'][0]['result'] == report.results[0]
         assert {path.relative_to(destination): path.read_bytes()
                 for path in destination.rglob('*') if path.is_file()} == damaged

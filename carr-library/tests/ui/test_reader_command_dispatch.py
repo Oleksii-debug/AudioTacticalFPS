@@ -264,6 +264,7 @@ def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(read
     reader.text.GetValue = lambda: reader.text.value
     reader.text.GetSelection = lambda: (0, 0)
     reader.text.GetInsertionPoint = lambda: 0
+    reader.text.GetLastPosition = lambda: len(reader.text.value)
     reader.text.GetRange = lambda first, last: reader.text.value[first:last]
     opened = []
     def show(parent, root, source, **options):
@@ -276,6 +277,6 @@ def test_read_aloud_after_settled_cancel_opens_the_unchanged_visible_source(read
     monkeypatch.setattr(live_reading, 'show_live_reader', show)
     reader.read_aloud()
 
-    assert opened == [reader.source.raw.split('\f')[0]]
+    assert opened == [reader.source.raw.split('\f')[0]], reader.status.value
     assert not reader.cancelled.is_set() and reader.text.focused
     _assert_first_page_unchanged(reader)

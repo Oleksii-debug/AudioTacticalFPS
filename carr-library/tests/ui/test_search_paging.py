@@ -11,6 +11,7 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.ui.search_model import Hit, SearchModel
 from carr_library.ui.search_paging import SearchNavigation
+from tests.ui.probe_paged_search_panel import load_class
 
 
 def test_navigation_retains_bounded_back_history_without_claiming_full_history():
@@ -47,7 +48,8 @@ def panel(tmp_path):
     tree = ast.parse(origin.read_text(encoding='utf-8'))
     declaration, = [node for node in tree.body if isinstance(node, ast.ClassDef)
                    and node.name == 'DesktopSearchPanel']
-    environment = {'PagedSearchPanel': object, 'Hit': Hit}
+    base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
+    environment = {'PagedSearchPanel': base, 'Hit': Hit}
     exec(compile(ast.Module(body=[declaration], type_ignores=[]), str(origin), 'exec'), environment)
     app = LibraryApp(tmp_path / 'real source library')
     workspace = app.create_workspace('Paging scope')

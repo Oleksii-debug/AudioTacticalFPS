@@ -20,6 +20,7 @@ from carr_library.research.topic_search import TopicHit
 from carr_library.ui.search_model import Hit, SearchModel
 from carr_library.ui.scope_bindings import ScopeServices, scope_labels
 from carr_library.extract.document_formats import file_dialog_wildcard, supported_formats_text
+from tests.ui.probe_paged_search_panel import load_class
 
 
 class BaseFrame:
@@ -43,7 +44,8 @@ def classes():
     wx = SimpleNamespace(CallAfter=queued.append,YES=1,ID_OK=1,YES_NO=2,NO_DEFAULT=4,ICON_QUESTION=8,
                          SingleChoiceDialog=Mock(return_value=chooser),
                          MessageBox=Mock(return_value=0),TheClipboard=Mock(),TextDataObject=lambda value:value)
-    env = dict(wx=wx,WorkspaceFrame=BaseFrame,PagedSearchPanel=object,Hit=Hit,
+    search_base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
+    env = dict(wx=wx,WorkspaceFrame=BaseFrame,PagedSearchPanel=search_base,Hit=Hit,
                __name__='carr_library.ui._handler_probe',__package__='carr_library.ui',
                format_citation=format_citation,Path=Path,LibraryApp=Mock(),
                file_dialog_wildcard=file_dialog_wildcard,supported_formats_text=supported_formats_text,
@@ -81,6 +83,7 @@ def panel(classes):
     env,_ = classes
     value = object.__new__(env['DesktopSearchPanel'])
     value.frame = SimpleNamespace(working=False,report=Mock(),run_job=Mock(),library=Mock(),cancel_event=threading.Event())
+    value.frame._shell_text = lambda message, **values: message.format(**values)
     value.bound_library = value.frame.library
     value.model = SearchModel()
     value.model.set_workspace('a')

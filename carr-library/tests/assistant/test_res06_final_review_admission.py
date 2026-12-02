@@ -83,7 +83,7 @@ def exercise(fault, manual=False):
     return SimpleNamespace(plan=plan, candidate=candidate, approved=approved_inputs,
                            observed=observed, reports=reports, enabled=enabled,
                            model_goal=model_goal, service=service, scope=scope,
-                           current_goal=current_goal)
+                           current_goal=current_goal, stopped=stopped)
 '''
 
 
@@ -107,7 +107,8 @@ def preview_harness():
 @pytest.mark.parametrize('fault', ['none', 'projection', 'input', 'revision', 'cancel', 'library'])
 def test_final_projection_precedes_authority_and_rechecks_current_inputs(fault):
     result = preview_harness()(fault)
-    result.service.preview.assert_called_once_with(result.current_goal, result.scope)
+    result.service.preview.assert_called_once_with(result.current_goal, result.scope,
+                                                   cancelled=result.stopped)
     assert result.observed == [(None, None, True)]
     assert 'Original goal (unchanged):\nRead: Тихий ранок.' in result.reports[1]
     assert 'Text-fidelity warning:' in result.reports[1]

@@ -1,0 +1,194 @@
+"""Real PCM/FFmpeg plus failure-injection tests for terminal master correction."""
+from array import array
+import math
+from pathlib import Path
+import shutil
+import sys
+import wave
+
+import pytest
+from carr_library.audio import ffmpeg as audio
+from carr_library.audio.master_loudness import (
+    correct_master_loudness, master_loudness_report, master_loudness_target)
+from carr_library.audio.mastering import process_master
+from carr_library.audio.models import Effect
+
+
+@pytest.fixture
+def binary():
+    path = shutil.which('ffmpeg')
+    if not path:
+        pytest.skip('Requires installed FFmpeg')
+    return Path(path)
+
+
+def pcm(path, *, rate=24000, seconds=2, mode='tone'):
+    values = array('h')
+    for i in range(round(rate * seconds)):
+        amp = 3000 if mode == 'tone' else 0
+        if mode == 'impulse' and i % rate == 0:
+            amp = 30000
+        if mode == 'impulse':
+            values.extend((amp, -amp))
+        else:
+            values.extend((round(amp * math.sin(2 * math.pi * 220 * i / rate)),
+                           round(amp * math.sin(2 * math.pi * 331 * i / rate))))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(path), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    return path
+
+
+def effect(target=-18, peak=-1):
+    return Effect('loudness', (('target_lufs', target), ('peak_db', peak)))
+
+
+@pytest.mark.parametrize('rate', [24000, 48000])
+@pytest.mark.parametrize('target', [-23, -18, -14])
+def test_real_gain_trial(tmp_path, binary, rate, target):
+    stage = pcm(tmp_path / 'stage.wav', rate=rate)
+    original = stage.read_bytes()
+    info = audio.wav_info(stage)
+    before = audio.measure_loudness(stage, ffmpeg=binary)
+    # Use a direct private-stage trial to isolate the correction contract.
+    output = correct_master_loudness(stage, info, ffmpeg=binary,
+        effects=(effect(target),), mix=1)
+    after = audio.measure_loudness(output, ffmpeg=binary)
+    assert output != stage
+    assert abs(after['integrated_lufs'] - target) <= 0.1
+    assert after['true_peak_dbfs'] <= -1.1
+    assert audio.wav_info(output).frames == info.frames
+    assert audio.wav_info(output).rate == rate
+    assert audio.wav_info(output).channels == 2
+    assert stage.read_bytes() == original
+    assert not audio.measure_peak(output)['clipped']
+    print(rate, target, before, after)
+
+
+@pytest.mark.parametrize('mode,seconds', [('silence', 2), ('tone', .2), ('impulse', 2)])
+def test_infeasible_material_retains_original(tmp_path, binary, mode, seconds):
+    stage = pcm(tmp_path / 'stage.wav', mode=mode, seconds=seconds)
+    original = stage.read_bytes()
+    output = correct_master_loudness(stage, audio.wav_info(stage), ffmpeg=binary,
+        effects=(effect(),), mix=1)
+    assert output == stage
+    assert stage.read_bytes() == original
+    assert not (tmp_path / 'loudness-trial.wav').exists()
+
+
+@pytest.mark.parametrize('mix,effects', [(0, (effect(),)), (.5, (effect(),)),
+    (1, (effect(), Effect('gain'))), (1, (Effect('loudness', enabled=False),)), (1, ())])
+def test_bypass_no_measurement(tmp_path, monkeypatch, mix, effects):
+    def fail(*args, **kwargs):
+        pytest.fail('Inactive correction must not measure or render')
+    monkeypatch.setattr(audio, 'measure_loudness', fail)
+    stage = tmp_path / 'stage.wav'
+    assert master_loudness_target(effects, mix) is None
+    assert correct_master_loudness(stage, None, ffmpeg=None, effects=effects, mix=mix) == stage
+    assert master_loudness_report(effects, mix, {}) is None
+
+
+def test_explicit_report_distinguishes_unmeasurable_and_miss():
+    effects = (effect(), Effect('gain', enabled=False))
+    for level, peak, status in [(None, None, 'unmeasurable'), (-18, 0, 'outside_target'),
+                                (-20, -3, 'outside_target'), (-18.02, -3, 'within_target'),
+                                (-18.1, -3, 'within_target'), (-17.9, -3, 'within_target'),
+                                (-18.11, -3, 'outside_target')]:
+        assert master_loudness_report(effects, 1, {'integrated_lufs': level,
+            'true_peak_dbfs': peak})['status'] == status
+
+
+def test_disk_budget_failure_precedes_trial(tmp_path, binary):
+    stage = pcm(tmp_path / 'stage.wav')
+    info = audio.wav_info(stage)
+    calls = []
+    def reserve(required):
+        calls.append(required)
+        raise OSError('test budget exhausted')
+    with pytest.raises(OSError, match='budget exhausted'):
+        correct_master_loudness(stage, info, ffmpeg=binary, effects=(effect(),),
+            mix=1, reserve=reserve)
+    assert calls == [info.frames * 4 + 65536]
+    assert not (tmp_path / 'loudness-trial.wav').exists()
+
+
+def test_cancel_after_measurement(tmp_path, monkeypatch):
+    stage = pcm(tmp_path / 'stage.wav')
+    info = audio.wav_info(stage)
+    state = {'cancelled': False}
+    def measure(*args, **kwargs):
+        state['cancelled'] = True
+        return {'integrated_lufs': -22, 'true_peak_dbfs': -12}
+    monkeypatch.setattr(audio, 'measure_loudness', measure)
+    from carr_library.audio.jobs import RenderCancelled
+    with pytest.raises(RenderCancelled):
+        correct_master_loudness(stage, info, ffmpeg=None, effects=(effect(),),
+            mix=1, cancelled=lambda: state['cancelled'])
+    assert not (tmp_path / 'loudness-trial.wav').exists()
+
+
+def test_wrong_trial_geometry_fails(tmp_path, binary, monkeypatch):
+    stage = pcm(tmp_path / 'stage.wav')
+    info = audio.wav_info(stage)
+    monkeypatch.setattr(audio, 'measure_loudness', lambda *a, **k:
+        {'integrated_lufs': -22, 'true_peak_dbfs': -12})
+    monkeypatch.setattr(audio, 'run_ffmpeg', lambda binary, args, **k:
+        pcm(Path(args[-1]), seconds=1))
+    with pytest.raises(RuntimeError, match='timeline'):
+        correct_master_loudness(stage, info, ffmpeg=binary, effects=(effect(),), mix=1)
+
+
+def test_reject_trial_that_misses_target_or_peak(tmp_path, binary, monkeypatch):
+    stage = pcm(tmp_path / 'stage.wav')
+    info = audio.wav_info(stage)
+    for actual, peak in [(-19, -4), (-18, -.5), (None, -4)]:
+        trial = tmp_path / 'loudness-trial.wav'
+        values = iter([{'integrated_lufs': -22, 'true_peak_dbfs': -12},
+                       {'integrated_lufs': actual, 'true_peak_dbfs': peak}])
+        monkeypatch.setattr(audio, 'measure_loudness', lambda *a, **k: next(values))
+        assert correct_master_loudness(stage, info, ffmpeg=binary,
+            effects=(effect(),), mix=1) == stage
+        trial.unlink()
+
+
+def test_native_master_publication(tmp_path, binary):
+    source = pcm(tmp_path / 'source.wav', seconds=3)
+    original = source.read_bytes()
+    output = tmp_path / 'master.wav'
+    effects = (effect(),)
+    process_master(source, output, ffmpeg=binary, effects=effects)
+    assert source.read_bytes() == original
+    assert audio.wav_info(output).frames == 72000
+    actual = audio.measure_loudness(output, ffmpeg=binary)
+    assert master_loudness_report(effects, 1, actual)['status'] == 'within_target'
+    assert not list(tmp_path.glob('.master-*'))
+    assert not audio.measure_peak(output)['clipped']
+
+
+@pytest.mark.parametrize('target', [-23, -18, -14])
+def test_dynamic_master_reaches_explicit_target(tmp_path, binary, target):
+    rate = 24000
+    source = tmp_path / 'dynamic.wav'
+    values = array('h')
+    amplitudes = (1000, 7000, 1000, 8000)
+    for i in range(len(amplitudes) * rate):
+        amp = amplitudes[i // rate]
+        values.extend((round(amp * math.sin(2 * math.pi * 220 * i / rate)),
+                       round(amp * math.sin(2 * math.pi * 331 * i / rate))))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(source), 'wb') as stream:
+        stream.setparams((2, 2, rate, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original = source.read_bytes()
+    output = tmp_path / 'master.wav'
+    effects = (effect(target),)
+    process_master(source, output, ffmpeg=binary, effects=effects)
+    measured = audio.measure_loudness(output, ffmpeg=binary)
+    assert master_loudness_report(effects, 1, measured)['status'] == 'within_target'
+    assert audio.wav_info(output).frames == 4 * rate
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('.master-*'))
+    print(target, measured)

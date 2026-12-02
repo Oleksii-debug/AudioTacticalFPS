@@ -28,3 +28,18 @@ def detect_language(text):
     margin = best - runner_up
     # The upstream classifier reports log scores, not calibrated probabilities.
     return language if isfinite(margin) and margin >= 10 else None
+
+
+def resolve_language(text, default_locale, routes):
+    """Return an explicit additional route, or None for the default voice.
+
+    A confidently identified, unassigned language is not an ambiguous sample.
+    Stop before synthesis instead of silently reading it with another language.
+    """
+    language = detect_language(text)
+    if language is None or language == language_base(default_locale):
+        return None
+    if language not in routes:
+        raise ValueError(f'No automatic reading voice is selected for language {language}. '
+                         'Choose a voice for it or turn off automatic language switching.')
+    return language

@@ -146,3 +146,14 @@ verify source hashes, all 135 identities, all geographic rows, overlap, group
 ambiguity, immutable reports, search, exact tag matching and zero false
 qualification. Native Windows/NVDA listening and language-reviewer acceptance
 remain separate required evidence.
+
+## Declaration versus execution
+
+The generated capability report preserves `declaration_status` and
+`declaration_detail` independently from the existing display/filter status
+and the individual execution `observations`. Importing an observation does
+not erase the previous declaration, establish an installed voice or confer
+independent qualification. The native detail view explicitly reports both.
+The metadata admission limit is 1024 tags per voice, matching the existing
+KX-47 named-voice carrier limit; it is not a claim of 1024 working languages.
+The canonical selected catalog remains exactly 135 entries.

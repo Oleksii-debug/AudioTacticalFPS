@@ -84,7 +84,7 @@ def test_prompt_grammar_review_is_inert_and_preserves_user_choices(tmp_path, pro
     raw = json.dumps({'schema': 'carr-assistant-plan/1', 'summary': 'Review only',
                       'steps': [{'tool': 'audio.plan', 'arguments': arguments}]}, ensure_ascii=False)
     proposal = llm.parse_local_proposal(raw, scope)
-    reviewed = service.validate(proposal)
+    reviewed = service.review(proposal)
     assert reviewed.scope is scope
     assert reviewed.steps[0].arguments == arguments
     typed = producer.plan(arguments, max_bytes=scope.max_bytes)

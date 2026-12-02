@@ -59,3 +59,37 @@ def test_canonical_generated_label_collisions_preserve_names_and_order():
 def test_case_equivalent_identifiers_get_distinct_presentation_without_retargeting():
     labels = scope_labels([('a', None, 'Same'), ('A', None, 'same')])
     assert labels == ['Same (library a; library only)', 'same (library A; library only) (choice 2)']
+
+
+def _uk(message, **values):
+    return {
+        'library only': 'лише бібліотека',
+        'topic {topic}': 'тема {topic}',
+        '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
+        '{original} (choice {number})': '{original} (варіант {number})',
+    }[message].format(**values)
+
+
+def test_localized_labels_keep_braces_and_unicode_literal():
+    rows = [('a{w}', None, 'Café {name}'), ('a{w}', '{t}', 'Cafe\u0301 {name}')]
+    assert scope_labels(rows, translate=_uk) == [
+        'Café {name} (бібліотека a{w}; лише бібліотека)',
+        'Cafe\u0301 {name} (бібліотека a{w}; тема {t})',
+    ]
+
+
+def test_localized_generated_collisions_all_permutations():
+    rows = [('a', 'one', 'Café'), ('a', 'two', 'Cafe\u0301'),
+            ('a', 'three', 'CAFÉ (БІБЛІОТЕКА a; ТЕМА one)'),
+            ('a', 'four', 'Café (бібліотека a; тема one) (варіант 2)')]
+    for ordered in permutations(rows):
+        labels = scope_labels(ordered, translate=_uk)
+        keys = {' '.join(unicodedata.normalize('NFC', label).split()).casefold() for label in labels}
+        assert len(keys) == len(ordered)
+        assert all(label.startswith(row[2]) for row, label in zip(ordered, labels))
+
+
+def test_unique_titles_never_passed_to_translator():
+    def forbidden(*args, **kwargs):
+        raise AssertionError('unique title must not be translated')
+    assert scope_labels([('a', None, 'Пошук {literal}')], translate=forbidden) == ['Пошук {literal}']

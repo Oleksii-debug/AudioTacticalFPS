@@ -439,6 +439,11 @@ def cache_runtime_supplement(bundle, tmp_path, monkeypatch):
     source = {'selected_original_files': {
         'Library/bin/' + name: {'destination': 'bin/' + name, 'size': size, 'sha256': sha}
         for name, (size, sha) in pins.items()}}
+    for name in native.FILES:
+        if name.startswith('licenses/'):
+            raw = (runtime / name).read_bytes()
+            source['selected_original_files']['info/' + name] = {
+                'destination': name, 'size': len(raw), 'sha256': checksum(raw)}
     lock = runtime / 'provenance/source-lock.json'
     lock.write_text(json.dumps(source), encoding='utf-8')
     monkeypatch.setattr(native, 'SOURCE_LOCK_SHA256', checksum(lock.read_bytes()))

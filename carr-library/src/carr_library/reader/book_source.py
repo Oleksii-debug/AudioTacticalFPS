@@ -39,7 +39,7 @@ def _bound(value, maximum, label):
 class _Budget:
     def __init__(self, cancelled, guard, timeout):
         if (not callable(cancelled) or not callable(guard) or type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not .001 <= timeout <= 3600):
+                or not .001 <= timeout <= 3600 or not math.isfinite(timeout)):
             raise ValueError('Choose a finite source-reading budget from 0.001 to 3600 seconds.')
         numerator, denominator = float(timeout).as_integer_ratio()
         self.deadline = monotonic_ns() + numerator * 1_000_000_000 // denominator
@@ -195,17 +195,23 @@ def capture_sources(library, selections, *, max_documents=MAX_DOCUMENTS,
     budget = _Budget(cancelled, guard, timeout)
     result, total, seen = [], 0, set()
     allowed = {'workspace', 'edition', 'first', 'last', 'kind', 'revision', 'title', 'topic'}
+    # Freeze the admitted order and each scalar selection before invoking any
+    # caller callback. Guard/cancellation may pump events or alter their inputs.
+    admitted = []
     for item in selections:
-        budget.check()
         if (type(item) is not dict or not {'workspace', 'edition'} <= set(item) <= allowed
                 or item.get('kind', 'document') not in ('document', 'range', 'chapter')):
             raise ValueError('Invalid explicit document/chapter selection.')
+        admitted.append(dict(item))
+    for item in admitted:
+        budget.check()
         first, last = item.get('first'), item.get('last')
         chapter = None
         if item.get('kind', 'document') == 'range' and (type(first) is not int or type(last) is not int):
             raise ValueError('A source-location range needs explicit first and last ordinals.')
         if item.get('kind', 'document') == 'chapter':
-            if type(first) is not int or last not in (None, first):
+            if (type(first) is not int or first < 1
+                    or (last is not None and (type(last) is not int or last != first))):
                 raise ValueError('A chapter selection needs its one exact reading-order ordinal.')
             chapter, first, last = first, None, None
         remaining = max_total_characters - total
@@ -267,7 +273,8 @@ def validate_fragments(library, origins, *, topic=None, metadata=None,
     if metadata is not None and (type(metadata) is not dict or len(metadata) > MAX_DOCUMENTS):
         raise ValueError('Invalid bounded source metadata selection.')
     budget = _Budget(cancelled, guard, timeout)
-    desks, pages, checked, results, total, cached = {}, OrderedDict(), {}, [], 0, 0
+    # Admit the complete inert selection before any authorized source I/O.
+    admitted, documents, total = [], set(), 0
     for origin in origins:
         budget.check()
         if (type(origin) is not dict or not {'location', 'ordinal', 'start', 'end'} <= set(origin)
@@ -278,21 +285,34 @@ def validate_fragments(library, origins, *, topic=None, metadata=None,
             location = ReadingLocation(**origin['location'])
         except (TypeError, KeyError) as error:
             raise ValueError('Invalid source-fragment location.') from error
+        ordinal, start, end = origin['ordinal'], origin['start'], origin['end']
+        if (type(ordinal) is not int or ordinal < 1 or type(start) is not int
+                or type(end) is not int or not 0 <= start <= end):
+            raise ValueError('Invalid exact source-fragment offsets.')
+        count = end - start
+        total += count
+        if total > max_characters:
+            raise ValueError('The exact source fragments exceed their character budget.')
+        if 'text' in origin and (type(origin['text']) is not str or len(origin['text']) != count):
+            raise ValueError('The retained fragment differs from its exact source bytes.')
+        key = (location.workspace, location.edition, location.revision)
+        documents.add(key)
+        if len(documents) > MAX_DOCUMENTS:
+            raise ValueError('The fragments exceed their selected document count.')
+        admitted.append((location, ordinal, start, end, origin.get('text')))
+    desks, pages, checked, results, cached = {}, OrderedDict(), {}, [], 0
+    for location, ordinal, start, end, claimed in admitted:
+        budget.check()
         key = (location.workspace, location.edition, location.revision)
         if key not in desks:
-            if len(desks) >= MAX_DOCUMENTS:
-                raise ValueError('The fragments exceed their selected document count.')
             desk = ReadingDesk(library, location.workspace, location.edition, topic=topic,
                 revision=location.revision, cancelled=budget.stopped, timeout=budget.remaining())
             if metadata is not None and (key not in metadata or metadata[key] != asdict(desk.metadata)):
                 raise ValueError('The source-fragment metadata changed.')
             desks[key] = desk
         desk = desks[key]
-        if (type(origin['ordinal']) is not int or type(origin['start']) is not int
-                or type(origin['end']) is not int or not 0 <= origin['start'] <= origin['end']):
-            raise ValueError('Invalid exact source-fragment offsets.')
         page_key = (key, location.kind, location.index, location.text_sha256, location.asset_sha256)
-        checked[page_key] = (location, origin['ordinal'])
+        checked[page_key] = (location, ordinal)
         page = pages.get(page_key)
         if page is None:
             desk.timeout = budget.remaining()
@@ -304,16 +324,12 @@ def validate_fragments(library, origins, *, topic=None, metadata=None,
             cached += len(page.raw_text)
         else:
             pages.move_to_end(page_key)
-        if page.ordinal != origin['ordinal'] or origin['end'] > len(page.raw_text):
+        if page.ordinal != ordinal or end > len(page.raw_text):
             raise ValueError('The source-fragment reading order or range changed.')
-        count = origin['end'] - origin['start']
-        if total + count > max_characters:
-            raise ValueError('The exact source fragments exceed their character budget.')
-        value = page.raw_text[origin['start']:origin['end']]
-        if 'text' in origin and origin['text'] != value:
+        value = page.raw_text[start:end]
+        if claimed is not None and claimed != value:
             raise ValueError('The retained fragment differs from its exact source bytes.')
         results.append(value)
-        total += count
     # Revalidate every selected page after the last fragment, not an arbitrary
     # page-one surrogate. This also catches database page changes during a long
     # selection while leaving intentionally unselected oversized pages unread.

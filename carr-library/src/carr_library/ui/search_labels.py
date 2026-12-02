@@ -45,6 +45,77 @@ _UK = {
         'Цитату скопійовано; доступність після виходу не підтверджено. Вставте перед закриттям.',
     'Copied citation; availability after exit not confirmed. Paste before closing.':
         'Бібліографічне посилання скопійовано; доступність після виходу не підтверджено. Вставте перед закриттям.',
+    'Advanced (AND, OR, NOT, NEAR)': 'Розширений (AND, OR, NOT, NEAR)',
+    'All books in this library': 'Усі книжки цієї бібліотеки',
+    'Collection: {name}': 'Колекція: {name}',
+    'Search collection': 'Колекція для пошуку',
+    'Language code': 'Код мови',
+    'Save selected quotation to &topic': 'Зберегти вибрану цитату в темі (&T)',
+    'Record independent review of selected PDF page': 'Записати незалежну перевірку вибраної сторінки PDF',
+    'Open &original source file': 'Відкрити файл оригінального джерела (&O)',
+    'Previous search page': 'Попередня сторінка пошуку',
+    'Next search page': 'Наступна сторінка пошуку',
+    'An operation is already running. Wait or choose Cancel current operation.':
+        'Операція вже виконується. Зачекайте або виберіть скасування поточної операції.',
+    'Open a library before building a search query.': 'Відкрийте бібліотеку перед створенням пошукового запиту.',
+    'The library changed. Open its Search section again.': 'Бібліотеку змінено. Відкрийте її розділ пошуку знову.',
+    'Advanced query ready. Press Enter in the query field to search the selected library.':
+        'Розширений запит готовий. Натисніть Enter у полі запиту, щоб шукати у вибраній бібліотеці.',
+    'Search options changed. Choose Search to load matching source excerpts.':
+        'Параметри пошуку змінено. Натисніть «Шукати», щоб завантажити відповідні уривки джерел.',
+    'Collections refreshed. Search again using the current selection.': 'Колекції оновлено. Повторіть пошук із поточним вибором.',
+    'The selected collection is no longer available. Choose a collection and search again.':
+        'Вибрана колекція більше недоступна. Виберіть колекцію й повторіть пошук.',
+    'Select a library and enter a query.': 'Виберіть бібліотеку та введіть запит.',
+    'Choose a search mode first.': 'Спочатку виберіть режим пошуку.',
+    'Invalid advanced query: {error}': 'Некоректний розширений запит: {error}',
+    'Choose Short quotations or Thematic excerpts first.': 'Спочатку виберіть короткі цитати або тематичні уривки.',
+    'Choose a search collection first.': 'Спочатку виберіть колекцію для пошуку.',
+    'Search page {number}: {count} results. Inspected {segments} source segments; '
+    'the catalog scope contains {editions} editions. ':
+        'Сторінка пошуку {number}: результатів — {count}. Перевірено сегментів джерел: {segments}; '
+        'видань у каталозі цього пошуку: {editions}. ',
+    'More sources may remain; choose Next search page.': 'Можуть залишатися інші джерела; виберіть наступну сторінку пошуку.',
+    'The selected source search is complete.': 'Пошук у вибраних джерелах завершено.',
+    ' Short source quotations.': ' Короткі цитати з джерел.',
+    ' Expanded source excerpts from the matching page or text segment.':
+        ' Розгорнуті уривки зі сторінки або текстового сегмента зі збігом.',
+    ' Conditions are checked on one page or text segment at a time. '
+    'A short excerpt may show only part of the matching text; More opens that source page.':
+        ' Умови перевіряються окремо на кожній сторінці або текстовому сегменті. '
+        'Короткий уривок може показувати лише частину відповідного тексту; «Докладніше» відкриває цю сторінку джерела.',
+    ' Some extracted texts need independent review before quotation or export.':
+        ' Деякі вилучені тексти потребують незалежної перевірки перед цитуванням або експортом.',
+    'Search page failed: {error}': 'Не вдалося завантажити сторінку пошуку: {error}',
+    'Searching the selected library': 'Пошук у вибраній бібліотеці',
+    'Extracted source text — review required': 'Вилучений текст джерела — потрібна перевірка',
+    'Loading original source context': 'Завантаження контексту оригінального джерела',
+    'Copy cancelled. Nothing copied.': 'Копіювання скасовано. Нічого не скопійовано.',
+    'Copied quote; paste before closing because availability after exit is not confirmed.':
+        'Цитату скопійовано; вставте перед закриттям, оскільки доступність після виходу не підтверджено.',
+    'Copied citation; paste before closing because availability after exit is not confirmed.':
+        'Бібліографічне посилання скопійовано; вставте перед закриттям, оскільки доступність після виходу не підтверджено.',
+    'Copy failed: {error}': 'Не вдалося скопіювати: {error}',
+    'Nothing copied: {error}': 'Нічого не скопійовано: {error}',
+    'Verifying quotation for copy': 'Перевірка цитати для копіювання',
+    'Original not opened: {error}': 'Оригінал не відкрито: {error}',
+    'Opened a viewing copy of {title}. Source location: {location}. '
+    'Use the external viewer to navigate to this location. The retained original is unchanged.':
+        'Відкрито копію для перегляду: {title}. Місце в джерелі: {location}. '
+        'Перейдіть до цього місця в зовнішньому переглядачі. Збережений оригінал не змінено.',
+    'Preparing and verifying original source file': 'Підготовка та перевірка файла оригінального джерела',
+    'Create a research topic in Topics and Sections first.': 'Спочатку створіть тему дослідження у вкладці «Теми й розділи».',
+    'Choose the research topic for this quotation.': 'Виберіть тему дослідження для цієї цитати.',
+    'Save quotation': 'Зберегти цитату',
+    'Quotation saved. Open its topic to add research notes.': 'Цитату збережено. Відкрийте її тему, щоб додати дослідницькі нотатки.',
+    'Saving verified quotation': 'Збереження перевіреної цитати',
+    'Quotation not saved: {error}': 'Цитату не збережено: {error}',
+    'Select one result in the active library': 'Виберіть один результат в активній бібліотеці',
+    'Context unavailable. Search again or reopen the source.': 'Контекст недоступний. Повторіть пошук або відкрийте джерело знову.',
+    'library only': 'лише бібліотека',
+    'topic {topic}': 'тема {topic}',
+    '{label} (library {workspace}; {kind})': '{label} (бібліотека {workspace}; {kind})',
+    '{original} (choice {number})': '{original} (варіант {number})',
     'Research Search Center': 'Центр наукового пошуку',
     'Check the libraries to search. Space checks or unchecks a focused library. '
     'Results retain their source library; quotations can be saved only to its topics.':

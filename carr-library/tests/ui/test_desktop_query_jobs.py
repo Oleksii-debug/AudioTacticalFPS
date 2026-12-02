@@ -10,6 +10,7 @@ import pytest
 
 from carr_library.ui.search_model import Hit, SearchModel
 from carr_library.search.pagination import SearchPage
+from tests.ui.probe_paged_search_panel import load_class
 
 
 @pytest.fixture
@@ -21,12 +22,15 @@ def handlers():
     dialog = Mock()
     dialog.ShowModal.return_value = 1
     dialog.GetSelection.return_value = 1
+    dialog.FindWindow.return_value = None
     queries = [SimpleNamespace(id='first', name='First search'),
                SimpleNamespace(id='chosen', name='Chosen search')]
     saved = Mock()
     saved.return_value.list_queries.return_value = queries
-    environment = {'PagedSearchPanel': object, 'WorkspaceFrame': object, 'Hit': Hit,
-                   'wx': SimpleNamespace(ID_OK=1, SingleChoiceDialog=Mock(return_value=dialog)),
+    base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
+    environment = {'__name__': 'carr_library.ui.desktop_app', '__package__': 'carr_library.ui',
+                   'PagedSearchPanel': base, 'WorkspaceFrame': object, 'Hit': Hit,
+                   'wx': SimpleNamespace(ID_OK=1, ID_CANCEL=2, SingleChoiceDialog=Mock(return_value=dialog)),
                    'SavedTopicQueries': saved, 'show_text': Mock(),
                    'format_topic_results': Mock(return_value='Readable saved quotations.')}
     exec(compile(ast.Module(body=classes, type_ignores=[]), str(source), 'exec'), environment)
@@ -116,7 +120,10 @@ def test_status_notes_belong_only_to_their_search_and_ignore_stale_completion(pa
 def frame(handlers):
     frame = object.__new__(handlers['DesktopFrame'])
     frame.active = ('library', 'topic')
-    frame._topic = Mock(return_value=frame.active)
+    frame.working = False
+    frame.busy = False
+    frame._closing = False
+    frame.ui_language = 'en'
     frame.cancel_event = Event()
     frame.library = SimpleNamespace(evidence_transaction=Mock(return_value=nullcontext(object())),
                                     run_query=Mock(return_value=()))
@@ -130,9 +137,10 @@ def test_saved_query_runs_in_job_and_keeps_chosen_scope_and_title(frame, handler
     handlers['show_text'].assert_not_called()
     handlers['wx'].SingleChoiceDialog.return_value.Destroy.assert_called_once()
     _, operation, complete = frame.run_job.call_args.args
-    frame._topic.return_value = ('different library', 'different topic')
+    frame.active = ('different library', 'different topic')
     result = operation()
     assert frame.library.run_query.call_args.args == ('library', 'topic', 'chosen')
+    frame.active = ('library', 'topic')
     handlers['show_text'].assert_not_called()
     complete(result)
     handlers['show_text'].assert_called_once_with(frame, 'Chosen search', 'Readable saved quotations.')
@@ -169,3 +177,45 @@ def test_cancelled_query_selection_starts_no_job(frame, handlers):
     frame.run_job.assert_not_called()
     frame.library.run_query.assert_not_called()
     handlers['wx'].SingleChoiceDialog.return_value.Destroy.assert_called_once()
+
+@pytest.mark.parametrize('index', [-1, 2, True, 1.0, None])
+def test_invalid_saved_query_index_starts_no_job(frame, handlers, index):
+    dialog = handlers['wx'].SingleChoiceDialog.return_value
+    dialog.GetSelection.return_value = index
+    frame.run_saved_query(None)
+    frame.run_job.assert_not_called()
+    frame.library.run_query.assert_not_called()
+    dialog.Destroy.assert_called_once()
+    frame.report.assert_called_once()
+    assert 'Choose a saved search.' in frame.report.call_args.args[0]
+
+
+def test_cancelled_completion_does_not_display_or_focus(frame, handlers):
+    frame.run_saved_query(None)
+    _, operation, complete = frame.run_job.call_args.args
+    result = operation()
+    frame.cancel_event.set()
+    complete(result)
+    handlers['show_text'].assert_not_called()
+    frame.status.SetFocus.assert_not_called()
+    frame.report.assert_called_once_with('Saved search cancelled. No results were displayed.')
+
+
+def test_duplicate_completion_does_not_reopen_results(frame, handlers):
+    frame.run_saved_query(None)
+    _, operation, complete = frame.run_job.call_args.args
+    result = operation()
+    complete(result)
+    complete(result)
+    handlers['show_text'].assert_called_once()
+    frame.status.SetFocus.assert_called_once()
+
+
+def test_replaced_library_at_same_scope_does_not_display_results(frame, handlers):
+    frame.run_saved_query(None)
+    _, operation, complete = frame.run_job.call_args.args
+    result = operation()
+    frame.library = SimpleNamespace()
+    complete(result)
+    handlers['show_text'].assert_not_called()
+    frame.status.SetFocus.assert_not_called()

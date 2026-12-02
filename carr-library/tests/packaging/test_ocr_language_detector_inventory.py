@@ -29,11 +29,9 @@ def declaration():
 
 def inventory(build, prefix):
     pins = build.read_lock(ROOT / "packaging" / f"{prefix}-cp311.lock")
-    # The cloud-handoff builder performs its SBOM admission inside build_bundle;
-    # it has no standalone loader from the independently evolved donor branch.
-    # Inspect the committed inventory through the same JSON wire format while
-    # retaining the exact format, uniqueness, lock and graph assertions below.
-    bom = json.loads((ROOT / "packaging" / f"{prefix}-sbom.cdx.json").read_bytes())
+    bom = build.load_runtime_sbom(
+        (ROOT / "packaging" / f"{prefix}-sbom.cdx.json").read_bytes())
+    build.validate_runtime_sbom(bom, pins)
     assert bom["bomFormat"] == "CycloneDX" and bom["specVersion"] == "1.5"
     references = [row["bom-ref"] for row in bom["components"]]
     assert len(references) == len(set(references)) == len(pins)

@@ -1,5 +1,7 @@
 """Final byte verification for typed sidecars, including Windows metadata behavior."""
+import errno
 import os
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +22,10 @@ def test_equal_metadata_content_change_cannot_publish_a_complete_backup(tmp_path
     original, before = source.read_bytes(), source.stat()
     replacement = original.replace(b'"volume": 0.12', b'"volume": 0.34')
     assert replacement != original and len(replacement) == len(original)
+    # An ordinary writable source becomes protected only during the backup lease.
+    with source.open('r+b') as stream:
+        assert stream.read() == original
+    blocked = []
     # POSIX ctime cannot be restored. Preserve every other real file attribute
     # while modelling Windows creation-time semantics for this portable test.
     monkeypatch.setattr(library_backup, '_identity', lambda info:
@@ -34,15 +40,36 @@ def test_equal_metadata_content_change_cannot_publish_a_complete_backup(tmp_path
         if not modified and any(path.is_file() and path.stat().st_size == len(original)
                                 for path in copied):
             modified = True
-            source.write_bytes(replacement)
+            try:
+                source.write_bytes(replacement)
+            except PermissionError as error:
+                blocked.append(error)
+                raise
             os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
         return False
 
     destination = tmp_path / 'backup'
-    with pytest.raises(ValueError, match='content changed'):
-        library_backup.create_backup(app, destination, cancelled=interleaved_writer)
-    assert modified and source.read_bytes() == replacement
+    if os.name == 'nt':
+        # The real retained read handle prevents this exact callback from writing.
+        with pytest.raises(PermissionError) as error:
+            library_backup.create_backup(app, destination, cancelled=interleaved_writer)
+        assert modified and len(blocked) == 1 and error.value is blocked[0]
+        assert error.value.errno == errno.EACCES
+        assert getattr(error.value, 'winerror', None) in (None, 32)
+        assert Path(error.value.filename) == source
+        assert source.read_bytes() == original
+        assert source.stat().st_size == before.st_size
+        assert source.stat().st_mtime_ns == before.st_mtime_ns
+        # An aborted backup must release the lease without publishing a destination.
+        with source.open('r+b') as stream:
+            assert stream.read() == original
+    else:
+        with pytest.raises(ValueError, match='content changed|backup input changed'):
+            library_backup.create_backup(app, destination, cancelled=interleaved_writer)
+        assert blocked == []
+        assert modified and source.read_bytes() == replacement
     assert not destination.exists()
+    assert not list(tmp_path.glob('.carr-library-backup-*'))
 
 
 def test_final_byte_verification_obeys_cancellation_before_publication(tmp_path, monkeypatch):

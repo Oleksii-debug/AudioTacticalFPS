@@ -78,12 +78,18 @@ def _directory(snapshot, kind, check):
 
 
 def _document(archive, name, check, *, doctype=None):
+    check()
     if archive.getinfo(name).file_size > MAX_XML_BYTES:
         raise ValueError('Publication text exceeds its metadata budget.')
     chunks, size = [], 0
+    check()
     with archive.open(name) as source:
-        while block := source.read(1024**2):
+        while True:
             check()
+            block = source.read(1024**2)
+            check()
+            if not block:
+                break
             size += len(block)
             if size > MAX_XML_BYTES:
                 raise ValueError('Publication text exceeds its metadata budget.')
@@ -93,24 +99,49 @@ def _document(archive, name, check, *, doctype=None):
         if raw.count(doctype) != 1:
             raise ValueError('The DAISY text type declaration changed.')
         raw = raw.replace(doctype, b'', 1)
-    return SafeET.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    check()
+    document = SafeET.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    check()
+    return document
 
 
 def _navigation(archive, provenance, kind, check):
     content = _document(archive, 'EPUB/content.xhtml' if kind == 'epub' else 'content.html',
                         check, doctype=None if kind == 'epub' else HTML_DTD)
-    nodes = {node.get('id'): ''.join(node.itertext()) for node in content.iter() if node.get('id')}
     intervals = provenance['intervals']
     if type(intervals) is not list or not 1 <= len(intervals) <= 201000:
         raise ValueError('Publication reading requires bounded measured intervals.')
+    wanted = set()
+    for row in intervals:
+        check()
+        wanted.add(row['id'])
+    nodes = {}
+    for node in content.iter():
+        check()
+        identity = node.get('id')
+        if identity in wanted:
+            if identity in nodes:
+                raise ValueError('Duplicate measured publication interval identity.')
+            nodes[identity] = node
+    if nodes.keys() != wanted:
+        raise ValueError('A measured publication interval is missing from the text.')
+    texts = {}
     starts, chapters, names = {}, [], set()
     for index, row in enumerate(intervals):
         check()
         starts.setdefault(row['chapter'], index)
-        if sha256(nodes[row['id']].encode('utf-8')).hexdigest() != row['text_sha256']:
+        identity = row['id']
+        if identity not in texts:
+            parts, length = [], 0
+            for part in nodes[identity].itertext():
+                check()
+                length += len(part)
+                if length > 2_000_000:
+                    raise ValueError('Split this publication into bounded reading intervals before opening it.')
+                parts.append(part)
+            texts[identity] = ''.join(parts)
+        if sha256(texts[identity].encode('utf-8')).hexdigest() != row['text_sha256']:
             raise ValueError('Publication text differs from its measured interval.')
-        if len(nodes[row['id']]) > 2_000_000:
-            raise ValueError('Split this publication into bounded reading intervals before opening it.')
     tag = 'section' if kind == 'epub' else 'div'
     for section in content.findall('.//{' + XHTML + '}' + tag):
         check()
@@ -130,7 +161,12 @@ def _navigation(archive, provenance, kind, check):
         title = ''.join(node.itertext()) if node is not None else 'Synchronized publication'
     else:
         title = provenance['title']
-    return title, tuple(chapters), tuple({**row, 'text': nodes[row['id']]} for row in intervals)
+    resolved = []
+    for row in intervals:
+        check()
+        resolved.append({**row, 'text': texts[row['id']]})
+    check()
+    return title, tuple(chapters), tuple(resolved)
 
 
 @dataclass
@@ -363,12 +399,18 @@ class OverlaySession:
         budget = ReadingBudget() if budget is None else budget
         if type(budget) is not ReadingBudget:
             raise TypeError('Choose the existing bounded publication reading allowance.')
+        def check_cancelled():
+            if cancelled():
+                raise PublicationCancelled('Playback preparation cancelled.')
+
+        check_cancelled()
         prepared = self._prepared_playback
         previous = PlaybackControls() if prepared is None else prepared.controls
         if self._transport_active and controls != previous:
             raise ValueError('Stop recorded playback before changing its controls.')
         self.verify_audio(cancelled=cancelled)
         original_bytes = regular_file(self.document.audio).st_size
+        check_cancelled()
         if original_bytes > budget.max_bytes:
             raise ValueError('The original decoded audio exceeds the selected preparation allowance.')
         if controls == previous and prepared is not None:
@@ -376,13 +418,16 @@ class OverlaySession:
                 raise ValueError('Original and controlled audio exceed the selected preparation allowance.')
             prepared.pin(cancelled=cancelled)
             prepared.ready()
+            check_cancelled()
             return
         if controls.original:
             if prepared is not None:
                 self._discard_prepared()
+            check_cancelled()
             return
         if prepared is not None:
             self._discard_prepared()
+        check_cancelled()
         remaining = budget.max_bytes - original_bytes
         if remaining < 4096:
             raise ValueError('The selected allowance has no room for controlled playback PCM.')
@@ -391,7 +436,14 @@ class OverlaySession:
             budget=AudioBudget(timeout=budget.timeout, max_output_bytes=remaining,
                 reserve_disk_bytes=budget.reserve_bytes, threads=1),
             cancelled=cancelled, progress=progress)
-        self.check_playback()
+        try:
+            self.check_playback()
+            check_cancelled()
+        except BaseException:
+            # This derivative has not reached native Play. Retain the original
+            # reader until Stop, but release the newly prepared private PCM.
+            self._discard_prepared()
+            raise
 
     def _release(self):
         reader, self._reader = self._reader, None
@@ -435,18 +487,27 @@ class OverlaySession:
 
     def verify_audio(self, *, cancelled=lambda: False):
         """Run off the UI thread; keep the Windows no-write lease until Stop."""
+        if cancelled():
+            raise PublicationCancelled('Playback verification cancelled.')
         if self.invalid_audio:
             raise ValueError('Prepared playback validation failed; reopen the publication.')
         if self._reader is not None:
             if file_identity(regular_file(self.document.audio)) != self.document.audio_identity:
                 raise ValueError('Prepared playback audio changed; reopen the publication.')
+            if cancelled():
+                raise PublicationCancelled('Playback verification cancelled.')
             return
         document = self.document
         owner = verified_reader(document.audio, expected_identity=document.audio_identity)
         stream = owner.__enter__()
         try:
             digest = sha256()
-            while block := stream.read(1024**2):
+            while True:
+                if cancelled():
+                    raise PublicationCancelled('Playback verification cancelled.')
+                block = stream.read(1024**2)
+                if not block:
+                    break
                 if cancelled():
                     raise PublicationCancelled('Playback verification cancelled.')
                 digest.update(block)
