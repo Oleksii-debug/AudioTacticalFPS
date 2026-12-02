@@ -97,13 +97,13 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py 2>&1 | Tee-Object res15-source-results/production.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py tests/audio/test_res04_neutral_timing.py 2>&1 | Tee-Object res15-source-results/production.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Reader lifecycle
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py 2>&1 | Tee-Object res15-source-results/reader.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py tests/reader/test_res02_reader_lifecycle.py tests/reader/test_res02_live_transport.py tests/e2e/test_live_reader_flite.py tests/reader/test_res02_inline_code_spans.py 2>&1 | Tee-Object res15-source-results/reader.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve source qualification evidence
         if: always()

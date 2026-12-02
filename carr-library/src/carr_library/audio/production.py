@@ -942,6 +942,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    # Old renders may have lost samples through nominally neutral atempo.
+    # Only plans actually using such role effects need a new completion key.
+    if any(audio.neutral_timing_effect(effect)
+           for name in used_roles for effect in roles[name].effects):
+        run_settings['neutral_timing_revision'] = 1
     run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
     run_settings.update(audio.denoise_cache_identity(effect for role in plan.roles for effect in role.effects))
     # The source rate/length of synthesized speech is unknown until it exists.
@@ -1112,7 +1117,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     if isinstance(event, Line):
                         role = roles[event.role]
                         spoken_language = event.language or role.language
-                        effects, gain = role.effects, 1.0
+                        # Reuse the canonical dry processing recipe, not an
+                        # old processed chunk containing nominally neutral DSP.
+                        effects = tuple(effect for effect in role.effects
+                                        if not audio.neutral_timing_effect(effect))
+                        gain = 1.0
                         if event.delivery is not None:
                             tempo, pitch, gain, pause_after = event.delivery.settings()
                             if tempo != 1:

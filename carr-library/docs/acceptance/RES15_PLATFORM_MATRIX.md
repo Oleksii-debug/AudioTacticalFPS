@@ -4,6 +4,15 @@
 Інтеграційний кандидат source+test: `eeec2ba01e1b672c674fd07c0e1a72650055cb31`, Git tree `08375e735e6a5ded3c537ff1801085e7b29d525b`.
 Статус: **структурна композиція PASS; ізольована регресія 16 PASS; фінальні 18/18 напрямів OPEN.** Кожен історичний доказ нижче належить лише своєму SHA.
 
+
+## 2026-12-02 — виправлена інтеграційна перевірка та вузька композиція #912/#937
+
+- **PASS on exact predecessor `7a09d116551a2a1dfe52b2d3ce0d12117d3cd0c4`**, tree `2b2a35b023a4fe34c35ca6707b2d8d4691d74b89`: [run 46795276183](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46795276183), Windows job 143167734035, 26/26 files, 770 PASS / 0 FAIL / 0 SKIP; Academic 139, Translation/UI 211, Production/restore 77, Reader 343. Linux job 143167734343, 2/2 files, 51 portable retained-source cases + 3 POSIX permission cases, all PASS; 54 executions, no failure or skip. The 51 cross-OS executions are not distinct cases. All strict runner invocations returned 0. Real pinned FFmpeg and Flite within source tests; no installed GUI, physical keyboard, actual NVDA or full release qualification.
+- #937 donor `631bca631f14a858f7677f7766ea437a43beca22` exact Windows source [run 46794376621](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46794376621), job 143164685614: `python scripts/ci_check.py tests/audio/test_res04_neutral_timing.py` 67 PASS, no fail/skip, exit 0. Donor evidence, not merged-revision evidence.
+- Compose only #937 neutral tempo/pitch effects and role-dependent completion/processing keys, preserving this candidate's loudness, denoise and short-voice resampling cache identities. Copy exact donor regression blob `2786b4a0b2b70cf244fa6a693a84d9f34503f985`. #912 applies only the equal-delimiter regex hunk to candidate preimage `b20089694c61d64ba990d0cdfd42dead12c7f712`, yielding `b07e23c86d3e1355bcb6481a7b23a2fdb6139d43`; donor whole-file substitution rejected by compare (3 insertions, 30 deletions), preserving unrelated candidate normalization fixes. Exact regression blob `9902441a3df236c6b5d1d5a6d8f6d7c0a57e40c5`. No wholesale branch merge; both donor tests added to required source CI.
+- #940 exact head `76eb8c7fd2f483347a336024bc3057f0af2e48f6`: 31 paths vs handoff, 1 already identical, 24 clean, 6 overlapping conflicts: extract/ocr_regions.py, extract/ocr_runtime.py, extract/page_ocr.py, ui/voice_profiles.py, tests/extract/test_runtime_identity.py, tests/extract/test_res10_region_inventory.py. Preserve both sides; no blind overwrite. #941 CI-only not merged.
+- New composed tree after this predecessor: integrated test results NOT_RUN at authoring; only subsequent exact-SHA workflow evidence qualifies. 18 final requirements remain OPEN.
+
 ## 2026-12-02 — незалежна звірка термінального Windows source CI #939
 
 - Свіжий handoff HEAD: `6a400ab3c7742ca0dba66327ba36ed8be16e1172`. Попередній точний інтеграційний кандидат `f38ad58693bcaeac17c513ff0ecd89fcbc5cb635`. [Windows run 46788648866](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46788648866), job 143145092411, terminal FAILURE; source checkout, dependency preparation, native FFmpeg pin validation and artifact upload succeeded.
