@@ -21,8 +21,10 @@ from uuid import uuid4
 from ..data_paths import guard_data_directory
 from ..ingest.writer_guard import _regular_if_present
 from ..library_backup import create_backup, restore_backup
+from ..native_file_metadata import stream_change_time
 from .archive import (INVENTORY, cancelled_check, hash_file, local_path, pack_directory,
-                      read_json, unpack_archive, write_json, _open_regular, _identity)
+                      read_json, unpack_archive, write_json, _open_regular, _verified_blocks,
+                      _identity, _scan_tree, _verify_packed_tree)
 
 
 STATE = 'portable-sync-state.json'
@@ -65,7 +67,7 @@ def _atomic_json(path, value):
     _regular_if_present(path)
     temporary = path.with_name('.' + path.name + '-' + uuid4().hex)
     try:
-        write_json(temporary, value)
+        checksum = write_json(temporary, value)
         _regular_if_present(path)
         os.replace(temporary, path)
         if os.name != 'nt':
@@ -74,6 +76,7 @@ def _atomic_json(path, value):
                 os.fsync(fd)
             finally:
                 os.close(fd)
+        return checksum
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -108,8 +111,19 @@ def _transfer_metadata(unpacked):
 
 
 def _copy_verified_tree(source, destination, cancelled):
-    """Copy a privately verified restore in bounded, cancellable blocks."""
+    """Copy a privately verified restore and retain source-byte identities.
+
+    The receiving filesystem is read back before the service publishes the
+    copied library; a successful write/flush alone is not that verification.
+    """
+    cancelled_check(cancelled)
+    source = local_path(source, exists=True, directory=True)
+    destination = local_path(destination)
+    if destination.is_relative_to(source):
+        raise ValueError('The restored stage must be outside its source directory.')
+    cancelled_check(cancelled)
     destination.mkdir(mode=0o700)
+    directories, native_pins = set(), {}
     def unreadable(error):
         raise error
     for directory, subdirs, names in os.walk(source, followlinks=False, onerror=unreadable):
@@ -117,26 +131,104 @@ def _copy_verified_tree(source, destination, cancelled):
         directory = local_path(directory, exists=True, directory=True)
         relative = directory.relative_to(source)
         for name in subdirs:
+            cancelled_check(cancelled)
             local_path(directory / name, exists=True, directory=True)
             (destination / relative / name).mkdir(mode=0o700)
+            directories.add((relative / name).as_posix())
         for name in names:
-            incoming, before = _open_regular(directory / name)
+            cancelled_check(cancelled)
+            source_file = directory / name
+            incoming, before = _open_regular(source_file)
             target = destination / relative / name
+            digest = sha256()
             with incoming, target.open('xb') as outgoing:
                 os.chmod(target, 0o600)
-                while block := incoming.read(1024 * 1024):
-                    cancelled_check(cancelled)
+                for block in _verified_blocks(source_file, incoming, before, cancelled):
+                    digest.update(block)
                     outgoing.write(block)
-                if _identity(os.fstat(incoming.fileno())) != _identity(before):
-                    raise ValueError('The verified restore changed while copying.')
                 outgoing.flush()
                 os.fsync(outgoing.fileno())
+            # Reopen after closing the writer: Windows can finalize last-write
+            # metadata on close. The expected digest still comes from source.
+            copied, admitted = _open_regular(target)
+            with copied:
+                native_pins[target] = (_identity(admitted), stream_change_time(copied),
+                                       digest.hexdigest())
+            cancelled_check(cancelled)
         if os.name != 'nt':
             fd = os.open(destination / relative, os.O_RDONLY | os.O_DIRECTORY)
             try:
                 os.fsync(fd)
             finally:
                 os.close(fd)
+    cancelled_check(cancelled)
+    return directories, native_pins
+
+
+def _verify_restored_copy(destination, directories, native_pins, cancelled):
+    """Reuse bounded archive readback for the final library, without its envelope."""
+    root_identity, entries, _, _ = _scan_tree(destination, cancelled, require_inventory=False)
+    if ({relative for relative, _, is_directory, _ in entries if is_directory} != directories
+            or {path for _, path, is_directory, _ in entries if not is_directory} != set(native_pins)):
+        raise ValueError('The copied library contents changed before publication.')
+    # A restored data folder has no outer carr-transfer.json. Its namespace and
+    # exact bytes come from the verified copy, including the new local history.
+    _verify_packed_tree(destination, root_identity, entries, native_pins, cancelled,
+                        require_inventory=False)
+
+
+def _pending_exists(job, cancelled):
+    """Retain incomplete legacy preparations without accepting their bytes."""
+    cancelled_check(cancelled)
+    try:
+        job.lstat()
+    except FileNotFoundError:
+        return False
+    local_path(job, exists=True, directory=True)
+    try:
+        (job / 'ready.json').lstat()
+    except FileNotFoundError:
+        # Older releases created the final cache directory before its receipt.
+        # Preserve these uncertain bytes, but don't let them block a new retry.
+        from .vault import _publish_directory
+        cancelled_check(cancelled)
+        quarantine = job.with_name('.incomplete-' + job.name + '-' + uuid4().hex)
+        _publish_directory(job, quarantine)
+        cancelled_check(cancelled)
+        return False
+    return True  # A present receipt must pass the normal strict validation.
+
+
+def _prepare_pending_transfer(job, transient, backup, transfer, identity, password, cancelled, on_status):
+    """Publish an inert, complete local cache only after its receipt is durable."""
+    from .vault import _publish_directory, _sync_directory
+    cancelled_check(cancelled)
+    stage = transient / 'pending-transfer'
+    stage.mkdir(mode=0o700)
+    payload = stage / 'payload'
+    payload.mkdir(mode=0o700)
+    source = transient / 'source'
+    source.mkdir(mode=0o700)
+    os.rename(backup, source / 'backup')
+    write_json(source / INVENTORY, transfer)
+    archive = transient / 'prepared.zip'
+    archive_info = pack_directory(source, archive, cancelled=cancelled, on_status=on_status)
+    if password is not None:
+        from .crypto import encrypt_file
+        _message(on_status, 'Encrypting the checkpoint in private local staging.')
+        encrypt_file(archive, payload / 'snapshot.carr', password, cancelled=cancelled)
+    else:
+        os.rename(archive, payload / 'snapshot.zip')
+    content = payload / ('snapshot.carr' if password is not None else 'snapshot.zip')
+    write_json(stage / 'ready.json', {'identity': identity, 'backup_checksum': transfer['backup_checksum'],
+        'encrypted': password is not None, 'archive_sha256': archive_info['sha256'],
+        'payload_sha256': hash_file(content, cancelled=cancelled)})
+    _sync_directory(payload)
+    _sync_directory(stage)
+    cancelled_check(cancelled)
+    # The outer TemporaryDirectory owns only the still-private stage. If the
+    # rename commits but its parent flush fails, the complete cache survives.
+    _publish_directory(stage, job)
 
 
 class SyncService:
@@ -271,8 +363,7 @@ class SyncService:
                     job = cache / identity
                     payload = job / 'payload'
                     ready = job / 'ready.json'
-                    if os.path.lexists(job):
-                        local_path(job, exists=True, directory=True)
+                    if _pending_exists(job, cancelled):
                         metadata = read_json(ready)
                         if (type(metadata) is not dict or set(metadata) != {'identity', 'backup_checksum', 'encrypted', 'archive_sha256', 'payload_sha256'}
                                 or metadata.get('backup_checksum') != checksum
@@ -300,34 +391,11 @@ class SyncService:
                         restore_backup(cached / 'backup', transient / 'resume-verified', checksum, cancelled=cancelled)
                         cancelled_check(cancelled)
                     else:
-                        job.mkdir(mode=0o700)
-                        try:
-                            payload.mkdir(mode=0o700)
-                            source = transient / 'source'
-                            source.mkdir(mode=0o700)
-                            os.rename(backup, source / 'backup')
-                            transfer = {'kind': 'carr-portable-backup', 'version': 1,
-                                'family_id': state['family_id'], 'backup_checksum': checksum,
-                                'label': label, 'created_at': datetime.now(timezone.utc).isoformat()}
-                            write_json(source / INVENTORY, transfer)
-                            archive = transient / 'prepared.zip'
-                            archive_info = pack_directory(source, archive, cancelled=cancelled, on_status=on_status)
-                            if password is not None:
-                                from .crypto import encrypt_file
-                                _message(on_status, 'Encrypting the checkpoint in private local staging.')
-                                encrypt_file(archive, payload / 'snapshot.carr', password,
-                                             cancelled=cancelled)
-                            else:
-                                os.rename(archive, payload / 'snapshot.zip')
-                            content = payload / ('snapshot.carr' if password is not None else 'snapshot.zip')
-                            write_json(ready, {'identity': identity, 'backup_checksum': checksum,
-                                'encrypted': password is not None, 'archive_sha256': archive_info['sha256'],
-                                'payload_sha256': hash_file(content, cancelled=cancelled)})
-                        except BaseException:
-                            # This newly created job is entirely owned by this call.
-                            # Existing pending jobs are never removed on an error.
-                            shutil.rmtree(job)
-                            raise
+                        transfer = {'kind': 'carr-portable-backup', 'version': 1,
+                            'family_id': state['family_id'], 'backup_checksum': checksum,
+                            'label': label, 'created_at': datetime.now(timezone.utc).isoformat()}
+                        _prepare_pending_transfer(job, transient, backup, transfer, identity,
+                                                  password, cancelled, on_status)
                 # Finish private preparation cleanup before the externally visible
                 # commit. Its failure must not hide a published transfer code.
                 cancelled_check(cancelled)
@@ -375,7 +443,7 @@ class SyncService:
             return result
 
     @contextmanager
-    def _opened(self, folder, token, password, cancelled, on_status):
+    def _opened(self, folder, token, password, cancelled, on_status, *, pending_destination=None):
         from .vault import Vault, VaultMaterializedError
         self._bound()
         token = _token(token)
@@ -413,8 +481,11 @@ class SyncService:
             cancelled_check(cancelled)
             _message(on_status, 'Verifying database, originals, citations and backup identities.')
             verified = transient / 'verified-library'
+            # Inspect uses the private verification root; a real restore binds
+            # pending jobs to the chosen final root before staging is removed.
+            options = {} if pending_destination is None else {'_pending_destination': pending_destination}
             restore_backup(unpacked / 'backup', verified,
-                           expected_manifest_sha256=metadata['backup_checksum'], cancelled=cancelled)
+                           expected_manifest_sha256=metadata['backup_checksum'], cancelled=cancelled, **options)
             cancelled_check(cancelled)
             manifest = read_json(unpacked / 'backup' / 'manifest.json', max_bytes=8 * 1024 * 1024)
             # Read only the validated staging database, never the live library.
@@ -465,18 +536,24 @@ class SyncService:
                 try:
                     with TemporaryDirectory(prefix='.carr-portable-restore-', dir=destination.parent) as staging:
                         prepared = Path(staging) / 'library'
-                        with self._opened(folder, token, password, cancelled, on_status) as (verified, metadata, _):
+                        with self._opened(folder, token, password, cancelled, on_status,
+                                          pending_destination=destination) as (verified, metadata, _):
                             cancelled_check(cancelled)
                             _message(on_status, 'Restoring the checked checkpoint to the new data folder.')
                             cancelled_check(cancelled)
                             state = {'kind': 'carr-portable-state', 'version': 1,
                                 'family_id': metadata['family_id'],
                                 'vaults': {self._vault_key(vault_path): {'head': token, 'label': metadata['label']}}}
-                            _copy_verified_tree(verified, prepared, cancelled)
-                            _atomic_json(prepared / STATE, state)
+                            directories, native_pins = _copy_verified_tree(verified, prepared, cancelled)
+                            history = prepared / STATE
+                            history_checksum = _atomic_json(history, state)
+                            stream, before = _open_regular(history)
+                            with stream:
+                                native_pins[history] = (_identity(before), stream_change_time(stream),
+                                                        history_checksum)
                         # Authenticated staging is closed before the commit. The
                         # internal observer records rename success before fsync.
-                        cancelled_check(cancelled)
+                        _verify_restored_copy(prepared, directories, native_pins, cancelled)
                         _publish_directory(prepared, destination, _committed=committed)
                         durable = True
                 except Exception as exc:

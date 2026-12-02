@@ -34,6 +34,10 @@ def _key(path):
     return text.casefold(), text
 
 
+def _utf8_path(value):
+    return not any(0xD800 <= ord(char) <= 0xDFFF for char in value)
+
+
 def _linked(info):
     return (stat.S_ISLNK(info.st_mode)
             or bool(getattr(info, 'st_file_attributes', 0)
@@ -68,7 +72,8 @@ def planned_snapshot(path):
     so a changed path is neither silently accepted nor reopened for retention.
     """
     path = Path(path).absolute()
-    if '..' in path.parts or '\x00' in str(path) or path.suffix.casefold() not in SUPPORTED:
+    if (not _utf8_path(str(path)) or '..' in path.parts or '\x00' in str(path)
+            or path.suffix.casefold() not in SUPPORTED):
         raise ValueError('Choose a direct source path in a supported document format; see Help, Document formats.')
     _parents(path)
     before = path.lstat()
@@ -121,6 +126,8 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
         if count > MAX_ROOTS:
             raise ValueError('Too many selected files or folders for one import scan.')
         path = Path(value).absolute()
+        if not _utf8_path(str(path)):
+            raise ValueError('Selected source path cannot be represented in UTF-8. Rename it before scanning.')
         if '..' in path.parts or '\x00' in str(path):
             raise ValueError('Choose a direct local source path without parent traversal.')
         selected.setdefault(os.path.normcase(str(path)), path)
@@ -173,6 +180,8 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
                             raise _ScanLimit(path, root,
                                 'Scan entry limit reached; this folder and remaining selections '
                                 'were not scanned. Select fewer folders.')
+                        if not _utf8_path(entry.name):
+                            raise ValueError('A source folder contains a filename that cannot be represented in UTF-8. Rename it or select files directly.')
                         names.append(entry.name)
                 if _stamp(path.lstat()) != _stamp(info):
                     raise ValueError('Folder changed during the scan; select it again.')
@@ -211,7 +220,7 @@ def scan_paths(paths, *, recursive=True, existing_assets=(), cancelled=lambda: F
             else:
                 seen_digests[digest] = str(path)
                 rows.append(_row(path, root, 'queued', 'Ready to import.', manifest))
-        except InterruptedError:
+        except (InterruptedError, TimeoutError):
             raise
         except (OSError, ValueError) as exc:
             reject(path, root, str(exc))

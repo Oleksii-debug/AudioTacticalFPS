@@ -33,12 +33,13 @@ def state_limit(relative):
     return MAX_STATE_BYTES if relative.endswith('/profiles.json') else MAX_REFERENCE_BYTES
 
 
-def state_paths(root, *, cancelled=lambda: False):
-    store = VoiceProfileStore(root)
+def _inventory(store, snapshot, cancelled):
+    _cancel(cancelled)
     if not optional_present(store.root):
+        if snapshot.sha256 is not None:
+            raise ValueError('The voice profile catalog disappeared during backup admission.')
         return ()
     checked_directory(store.root)
-    snapshot = store.snapshot()
     deleted = {ref['filename'] for row in snapshot.profiles for ref in row['pending_delete']}
     result, total = [], 0
     with os.scandir(store.root) as entries:
@@ -67,24 +68,47 @@ def state_paths(root, *, cancelled=lambda: False):
             if total > MAX_SNAPSHOT_BYTES or len(result) > MAX_FILES:
                 raise ValueError('Voice profile backup exceeds its file or byte allowance.')
     _cancel(cancelled)
+    if (store.root / 'profiles.json' in result) != (snapshot.sha256 is not None):
+        raise ValueError('The voice profile catalog changed during backup admission.')
     return tuple(sorted(result))
 
 
-def validate_state_tree(db, root, *, cancelled=lambda: False):
+def _unchanged(store, snapshot, cancelled):
+    _cancel(cancelled)
+    current = store.snapshot()
+    _cancel(cancelled)
+    if current != snapshot:
+        raise ValueError('The voice profile catalog changed during backup admission.')
+
+
+def state_paths(root, *, cancelled=lambda: False):
+    _cancel(cancelled)
     store = VoiceProfileStore(root)
-    paths = state_paths(root, cancelled=cancelled)
+    snapshot = store.snapshot()
+    paths = _inventory(store, snapshot, cancelled)
+    _unchanged(store, snapshot, cancelled)
+    return paths
+
+
+def validate_state_tree(db, root, *, cancelled=lambda: False):
+    _cancel(cancelled)
+    store = VoiceProfileStore(root)
+    snapshot = store.snapshot()
+    paths = _inventory(store, snapshot, cancelled)
     available = {path.name for path in paths}
-    for profile in store.snapshot().profiles:
+    for profile in snapshot.profiles:
         for row in profile['versions']:
             _cancel(cancelled)
             if row['reference']['filename'] not in available:
                 raise ValueError('A saved voice version is missing its exact owned reference.')
             store._verified_version(row, cancelled)
-    _cancel(cancelled)
+    _unchanged(store, snapshot, cancelled)
 
 
 @contextmanager
 def snapshot_guard(root, *, cancelled=lambda: False):
+    _cancel(cancelled)
     store = VoiceProfileStore(root)
     with store.writer(create=False, cancelled=cancelled):
+        _cancel(cancelled)
         yield

@@ -3,12 +3,153 @@ from dataclasses import replace
 from pathlib import Path
 import re
 
-from ..audio.engines import _invoke
-from ..audio.jobs import regular_file, sha256_file
-from ..audio.models import ProductionPlan
+from ..audio.engines import _cancelled, _invoke
+from ..audio.jobs import check_cancelled, file_identity, regular_file, sha256_file
+from ..audio.models import Line, ProductionPlan, speech_language
 from ..audio.production import parse_script, plan_narration, render_project
 from ..audio.runtime import resolve_ffmpeg
 from .models import local_path
+
+
+_SAPI_DEFAULTS = frozenset(('sapi5:default', 'sapi5-32:default'))
+
+
+def _review_voice(inventory, identity):
+    matches = [voice for voice in inventory if voice.id == identity]
+    if not matches and identity in _SAPI_DEFAULTS:
+        # Preserve the historical alias for editable plans only. Direct
+        # production requires the selected concrete voice identity.
+        return None
+    if len(matches) != 1 or not getattr(matches[0], 'available', True):
+        raise ValueError('Choose a currently available, unambiguous local voice: ' + identity)
+    return matches[0]
+
+
+def _synthesis_voice_ids(plan):
+    used = plan.synthesis_roles
+    return tuple(dict.fromkeys(role.voice for role in plan.roles if role.name in used))
+
+
+def _require_bound_text_language(arguments, cancelled, *, cancel_check=_cancelled):
+    # Review freezes the parser language of an explicitly selected text voice.
+    # Typed projects already carry their own defaults and per-line languages.
+    cancel_check(cancelled)
+    if ('text' in arguments and arguments.get('voice_ids')
+            and not isinstance(arguments.get('language'), str)):
+        raise ValueError('Review the audio plan and select its explicit language before execution.')
+    cancel_check(cancelled)
+
+
+def _require_concrete_render_voices(plan, cancelled, *, allow_unselected=False, cancel_check=_cancelled):
+    # The OS default may change between review and execution. Both SAPI
+    # adapters resolve their own mutable default aliases at synthesis time.
+    # Require explicit selection for direct production, without restricting
+    # editable plans, unused roles, or voice-free scenes.
+    cancel_check(cancelled)
+    if plan.synthesis_roles:
+        for identity in _synthesis_voice_ids(plan):
+            cancel_check(cancelled)
+            if allow_unselected and identity == 'sapi5:default':
+                continue  # The initial UI draft still needs its voice picker.
+            if identity in _SAPI_DEFAULTS:
+                raise ValueError('Choose a concrete local voice before production, not the system default: ' + identity)
+    cancel_check(cancelled)
+
+
+def _synthesis_lines(plan, cancelled):
+    _cancelled(cancelled)
+    roles = {role.name: role for role in plan.roles}
+    for scene in plan.scenes:
+        for event in scene.events:
+            _cancelled(cancelled)
+            if isinstance(event, Line) and event.selected_take is None:
+                role = roles[event.role]
+                yield role.voice, event.language or role.language
+    _cancelled(cancelled)
+
+
+def _primary_language(value):
+    return value.lower().replace('_', '-').split('-', 1)[0]
+
+
+def _review_synthesis_languages(plan, selected, cancelled):
+    # Match the renderer's effective line language, not an unused role default.
+    # This is catalogue admission, not a guarantee of inference or dialect quality.
+    supported = {}
+    for identity, voice in selected.items():
+        _cancelled(cancelled)
+        if voice is None:  # Legacy SAPI default is resolved by its engine.
+            continue
+        languages = getattr(voice, 'languages', None)
+        if (not isinstance(languages, (tuple, list)) or not languages
+                or any(not isinstance(value, str) or not _primary_language(value)
+                       for value in languages)):
+            raise ValueError('The selected local voice does not advertise a valid language inventory: ' + identity)
+        supported[identity] = {_primary_language(value) for value in languages}
+    for identity, language in _synthesis_lines(plan, cancelled):
+        if identity in supported and _primary_language(language) not in supported[identity]:
+            raise ValueError('The selected local voice does not advertise this language: '
+                             + identity + ' / ' + language)
+
+
+def _review_synthesis_controls(plan, selected, cancelled):
+    # Native role settings are passed unchanged to engine.synthesize(). Delivery
+    # and effects are separate DSP operations and must not require engine controls.
+    used = plan.synthesis_roles
+    for role in plan.roles:
+        _cancelled(cancelled)
+        if role.name not in used:
+            continue
+        voice = selected.get(role.voice)
+        if voice is None or not hasattr(voice, 'controls'):
+            continue  # Historical SAPI alias or legacy custom catalogue.
+        controls = voice.controls
+        if (not isinstance(controls, (tuple, list))
+                or any(not isinstance(value, str) or not value for value in controls)):
+            raise ValueError('The selected local voice does not advertise a valid native control inventory: '
+                             + role.voice)
+        for control, default in (('rate', 0), ('pitch', 0), ('volume', 1)):
+            if getattr(role, control) != default and control not in controls:
+                raise ValueError('The selected local voice does not advertise this native control: '
+                                 + role.voice + ' / ' + control)
+    _cancelled(cancelled)
+
+
+def _voice_inventory(rows, cancelled):
+    inventory = []
+    for row in rows:
+        _cancelled(cancelled)
+        inventory.append(row)
+    _cancelled(cancelled)
+    return tuple(inventory)
+
+
+def _require_studio_assets(plan, cancelled):
+    # A new assistant job has no staged project assets or asset-import tool.
+    # Asset filenames are not authority to find/copy files elsewhere.
+    for scene in plan.scenes:
+        for event in (*scene.events, *scene.clips):
+            _cancelled(cancelled)
+            if (getattr(event, 'asset', None) is not None
+                    or getattr(event, 'selected_take', None) is not None):
+                raise ValueError('Open an editable audio.plan in Audio Studio and import its local assets before rendering.')
+
+
+def _refresh_render_voices(plan, registry, cancelled):
+    from ..audio.engines import VoiceRegistry
+    _cancelled(cancelled)
+    if not isinstance(registry, VoiceRegistry):
+        return  # Keep older/custom adapters compatible.
+    identities = _synthesis_voice_ids(plan)
+    if not identities:
+        return  # Do not enumerate speech for voice-free rendering.
+    inventory = _voice_inventory(registry.voices(refresh=True, cancelled=cancelled), cancelled)
+    selected = {}
+    for voice in identities:
+        _cancelled(cancelled)
+        selected[voice] = _review_voice(inventory, voice)
+    _review_synthesis_languages(plan, selected, cancelled)
+    _review_synthesis_controls(plan, selected, cancelled)
 
 
 class LocalProduction:
@@ -21,16 +162,37 @@ class LocalProduction:
         self._default_renderer = renderer is None or renderer is render_project
         self.cancelled = cancelled
 
-    def _registry(self):
+    def _registry(self, *, binary=None):
         if self.registry is None:
             from ..runtime_settings import configured_voice_registry
-            self.registry = configured_voice_registry(self.private_root, ffmpeg=resolve_ffmpeg(self.ffmpeg))
+            # Configured registrations can change while the Assistant remains open.
+            # Keep one registry for each dispatch, not a stale application snapshot.
+            return configured_voice_registry(self.private_root, ffmpeg=(resolve_ffmpeg(self.ffmpeg)
+                                                                         if binary is None else binary))
         return self.registry
 
     def voices(self, *, cancelled=None):
-        return _invoke(self._registry().voices, cancelled=self.cancelled if cancelled is None else cancelled)
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
+        registry = self._registry()
+        _cancelled(cancelled)
+        from ..audio.engines import VoiceRegistry
+        if isinstance(registry, VoiceRegistry):
+            voices = registry.voices(refresh=True, cancelled=cancelled)
+        else:
+            voices = _invoke(registry.voices, cancelled=cancelled)
+        _cancelled(cancelled)
+        return voices
 
     def plan(self, arguments, *, max_bytes, cancelled=None):
+        plan, _ = self.plan_for_studio(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        return plan
+
+    def plan_for_studio(self, arguments, *, max_bytes, cancelled=None):
+        """Return the ordinary plan and exact parser defaults when they are known."""
+        defaults = None
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
         if type(max_bytes) is not int or max_bytes < 1024 ** 2:
             raise ValueError('Audio production needs an explicit disk budget of at least one MiB.')
         if 'script' in arguments:
@@ -44,35 +206,166 @@ class LocalProduction:
             voice = voices[0]
             language = arguments.get('language')
             if language is None:
-                selected = next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+                # An unselected draft has no catalogue authority. Its parser
+                # default must not change with a mutable system-voice alias.
+                selected = (next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
+                            if arguments.get('voice_ids') else None)
                 language = selected.languages[0] if selected and selected.languages else 'en'
+            defaults = dict(voice=voice, language=language)
             kind = arguments.get('input_kind', 'narration')
             if kind not in ('narration', 'script'):
                 raise ValueError('Choose literal narration or an explicit structured script.')
             parser = plan_narration if kind == 'narration' else parse_script
+            _cancelled(cancelled)
             plan = parser(arguments['text'], title=arguments.get('title', 'Assistant narration'),
                           voice=voice, language=language)
-        overrides = {'disk_budget_bytes': min(plan.disk_budget_bytes, max_bytes)
-                     if 'script' in arguments else max_bytes}
+        _cancelled(cancelled)
+        # The reviewed scope is a ceiling, not permission to enlarge the
+        # project budget selected by the parser or the typed plan. Text and
+        # structured inputs must preserve the same resource contract.
+        overrides = {'disk_budget_bytes': min(plan.disk_budget_bytes, max_bytes)}
         if 'format' in arguments:
             overrides['output_format'] = arguments['format']
         if 'stems' in arguments:
             overrides['export_stems'] = arguments['stems']
         if 'title' in arguments:
             overrides['title'] = arguments['title']
-        return replace(plan, **overrides)
+        plan = replace(plan, **overrides)
+        # The renderer uses this same language-code contract for synthesis.
+        # A detached editable plan may use an uninstalled voice, not invalid syntax.
+        for _, language in _synthesis_lines(plan, cancelled):
+            speech_language(language)
+        _cancelled(cancelled)
+        return plan, defaults
+
+    def editable_plan(self, arguments, *, max_bytes, cancelled=None):
+        """Admit only results the existing Studio can open without losing edits."""
+        from ..audio.studio_document import reconstruct_studio_settings
+        cancelled = self.cancelled if cancelled is None else cancelled
+        plan, defaults = self.plan_for_studio(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        reconstruct_studio_settings(plan, studio_defaults=defaults, cancelled=cancelled)
+        _cancelled(cancelled)
+        return plan, defaults
+
+    def _review_music_profiles(self, plan, cancelled):
+        # Only the shared renderer uses this application's saved profile store.
+        # A detached editable plan and explicitly injected renderer retain their
+        # existing authority boundaries. Do not initialize music for other plans.
+        if not self._default_renderer:
+            return
+        store = None
+        seen = set()
+        for scene in plan.scenes:
+            _cancelled(cancelled)
+            cue = getattr(scene, 'music', None)
+            if cue is None or cue.model_manifest is None:
+                continue
+            key = (cue.model_manifest, cue.engine)
+            if key in seen:
+                continue
+            if store is None:
+                from ..runtime_settings import EngineProfileStore
+                store = EngineProfileStore(self.private_root)
+            _cancelled(cancelled)
+            store.music_manifest(*key, cancelled=cancelled)
+            _cancelled(cancelled)
+            seen.add(key)
+        _cancelled(cancelled)
+
+    def review_audio_choices(self, arguments, *, max_bytes, render, cancelled=None):
+        """Freeze a chosen text default before review; never synthesize here."""
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
+        args = arguments
+        inventory = None
+        if 'script' not in args and args.get('voice_ids') and 'language' not in args:
+            # The existing text parser takes exactly one default. Do not silently
+            # choose a different language from a changed catalogue after approval.
+            if len(args['voice_ids']) != 1:
+                raise ValueError('Choose exactly one default voice before review.')
+            voice = args['voice_ids'][0]
+            inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
+            selected = _review_voice(inventory, voice)
+            if selected is None:  # Historical alias remains only for editable drafts.
+                language = 'en'
+            else:
+                languages = selected.languages
+                if not isinstance(languages, (tuple, list)) or not languages:
+                    raise ValueError('Select an explicit language for the reviewed voice.')
+                language = languages[0]
+            args = {**args, 'language': language}
+        _cancelled(cancelled)
+        # A detached editable plan may intentionally contain not-yet-installed
+        # voices. A direct production with explicit choices must not pretend
+        # those voices are present. Validate only roles that actually synthesize.
+        if render:
+            plan = self.plan(args, max_bytes=max_bytes, cancelled=cancelled)
+            _require_studio_assets(plan, cancelled)
+            # Initial text previews without a voice selection remain inert so
+            # the existing UI picker can bind the voice and review again.
+            unselected = 'script' not in args and not args.get('voice_ids')
+            _require_concrete_render_voices(plan, cancelled, allow_unselected=unselected)
+            self._review_music_profiles(plan, cancelled)
+            identities = tuple(voice for voice in _synthesis_voice_ids(plan)
+                               if not (unselected and voice == 'sapi5:default'))
+            if identities:
+                if inventory is None:
+                    inventory = _voice_inventory(self.voices(cancelled=cancelled), cancelled)
+                selected = {}
+                for voice in identities:
+                    _cancelled(cancelled)
+                    selected[voice] = _review_voice(inventory, voice)
+                _review_synthesis_languages(plan, selected, cancelled)
+                _review_synthesis_controls(plan, selected, cancelled)
+        _cancelled(cancelled)
+        return args
+
+    def require_plan_authority(self, arguments, *, cancelled):
+        """Do not re-infer an explicitly selected voice's language after review."""
+        _require_bound_text_language(arguments, cancelled)
+
+    def require_render_authority(self, arguments, *, max_bytes, cancelled):
+        """Reject unresolved language, system aliases and unstaged assets before queueing."""
+        self.require_plan_authority(arguments, cancelled=cancelled)
+        plan = self.plan(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        _require_studio_assets(plan, cancelled)
+        _require_concrete_render_voices(plan, cancelled)
+        self._review_music_profiles(plan, cancelled)
+        # Submission is an independent authority boundary: a reviewed voice
+        # may disappear or lose a language/control before the job is saved.
+        # Use the same fresh registry admission as dispatch, without invoking
+        # the renderer or discovering speech for voice-free projects.
+        if plan.synthesis_roles:
+            _cancelled(cancelled)
+            registry = self._registry()
+            _refresh_render_voices(plan, registry, cancelled)
+        _cancelled(cancelled)
+        return plan
 
     def __call__(self, arguments, output_directory, cancelled, progress):
+        check_cancelled(cancelled)
         identity = arguments.get('operation_id')
         if not isinstance(identity, str) or re.fullmatch('[0-9a-f]{32}', identity) is None:
             raise ValueError('Audio production requires the executor-assigned operation identity.')
         budget = arguments.get('_artifact_budget_bytes')
+        # A persisted pre-fix job is not permission to guess a new language.
+        _require_bound_text_language(arguments, cancelled, cancel_check=check_cancelled)
         plan = self.plan(arguments, max_bytes=budget, cancelled=cancelled)
+        check_cancelled(cancelled)
+        # Dispatch also covers explicitly submitted or older persisted plans.
+        # Only the manual Studio can stage and review external project assets.
+        _require_studio_assets(plan, cancelled)
+        _require_concrete_render_voices(plan, cancelled, cancel_check=check_cancelled)
+        check_cancelled(cancelled)
         root = local_path(output_directory)
+        check_cancelled(cancelled)
         project = local_path(root / ('audio-' + identity), must_exist=False)
+        check_cancelled(cancelled)
         if project.is_relative_to(self.private_root) or self.private_root.is_relative_to(project):
             raise PermissionError('Choose an audio destination outside the private library.')
+        check_cancelled(cancelled)
         binary = resolve_ffmpeg(self.ffmpeg)
+        check_cancelled(cancelled)
         if binary is None:
             raise ValueError('Install or configure the reviewed local FFmpeg runtime before production.')
         options = {}
@@ -83,33 +376,62 @@ class LocalProduction:
                 return EngineProfileStore(self.private_root).music_manifest(
                     reference, engine, cancelled=cancelled)
             options['music_manifest_resolver'] = music_profile
+            check_cancelled(cancelled)
             options['broker'] = ResourceBroker.for_app(self.private_root, cancelled=cancelled)
             options['operation_id'] = 'assistant:' + identity
-        result = self.renderer(plan, project, engine=self._registry(), ffmpeg=binary,
+        check_cancelled(cancelled)
+        # A retained-take, clip or pause-only project needs no speech runtime.
+        engine = self._registry(binary=binary) if plan.synthesis_roles else None
+        check_cancelled(cancelled)
+        _refresh_render_voices(plan, engine, cancelled)
+        result = self.renderer(plan, project, engine=engine, ffmpeg=binary,
                                cancelled=cancelled, on_status=progress, **options)
+        check_cancelled(cancelled)
         if not isinstance(result, dict) or result.get('status') != 'complete':
             raise RuntimeError('The audio renderer did not complete its verified output.')
         output = local_path(result['output'])
+        check_cancelled(cancelled)
         if not output.is_relative_to(project):
             raise PermissionError('The audio renderer returned a file outside its operation directory.')
         records = result.get('files')
         if not isinstance(records, list) or not records:
             raise ValueError('The audio renderer returned no artifact inventory.')
-        artifacts, total = [], 0
+        artifacts, seen, identities, total = [], set(), {}, 0
+        renderer_receipts = []
         for record in records:
+            check_cancelled(cancelled)
             name = record.get('name') if isinstance(record, dict) else None
             if not isinstance(name, str) or Path(name).name != name or '/' in name or '\\' in name:
                 raise ValueError('The audio renderer returned an invalid artifact name.')
             path = local_path(output.parent / name)
-            size = regular_file(path).st_size
+            check_cancelled(cancelled)
+            if path in seen:
+                raise ValueError('The audio renderer repeated an artifact path.')
+            seen.add(path)
+            info = regular_file(path)
+            check_cancelled(cancelled)
+            verified_identity = file_identity(info)
+            size = info.st_size
             total += size
             if total > budget:
                 raise ValueError('Rendered artifacts exceed the approved byte budget.')
-            if size != record.get('size') or sha256_file(path, cancelled=cancelled) != record.get('sha256'):
+            if (type(record.get('size')) is not int or size != record['size']
+                    or sha256_file(path, cancelled=cancelled,
+                                   expected_identity=verified_identity) != record.get('sha256')):
                 raise ValueError('A completed audio artifact failed its renderer checksum.')
+            identities[path] = verified_identity
             artifacts.append(str(path))
-        if str(output) not in artifacts:
+            renderer_receipts.append({'path': str(path), 'size': size, 'sha256': record['sha256']})
+        check_cancelled(cancelled)
+        if output not in seen:
             raise ValueError('The audio inventory omits the selected master.')
+        # Boundary recheck, not an atomic multi-file snapshot.
+        for path, verified_identity in identities.items():
+            check_cancelled(cancelled)
+            if file_identity(regular_file(path)) != verified_identity:
+                raise RuntimeError('A verified renderer artifact changed before acceptance.')
+        check_cancelled(cancelled)
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
+                '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
                 'duration_seconds': result.get('duration_seconds'), 'run_key': result.get('run_key')}

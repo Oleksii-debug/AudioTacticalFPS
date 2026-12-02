@@ -89,8 +89,12 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
     flags = ('VERTICAL HORIZONTAL ALL EXPAND TE_PROCESS_ENTER TE_MULTILINE TE_READONLY '
              'EVT_BUTTON EVT_TEXT_ENTER EVT_TEXT EVT_CHOICE').split()
     wx = SimpleNamespace(Panel=Panel, **{name: 0 for name in flags})
+    def control(*args, **kwargs):
+        widget = Mock()
+        widget.GetLabel.return_value = kwargs.get('label', '')
+        return widget
     for name in ('BoxSizer', 'FlexGridSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
-        setattr(wx, name, Mock(side_effect=lambda *args, **kwargs: Mock()))
+        setattr(wx, name, Mock(side_effect=control))
     wx.dataview = SimpleNamespace(EVT_DATAVIEW_SELECTION_CHANGED=0, EVT_DATAVIEW_ITEM_ACTIVATED=0)
     monkeypatch.setitem(sys.modules, 'wx', wx)
     monkeypatch.setitem(sys.modules, 'wx.dataview', wx.dataview)
@@ -104,7 +108,8 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
         tree = ast.parse(source.read_text(encoding='utf-8'))
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
         exec(compile(ast.Module(body=[cls], type_ignores=[]), str(source), 'exec'), env)
-    frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=())))
+    collection_name = 'All books in this library {literal} & Джерело'
+    frame = SimpleNamespace(library=SimpleNamespace(collections=Mock(return_value=(('collection-id', collection_name),))))
     if language is not None:
         frame.ui_language = language
     services = SimpleNamespace(workspace='library', topic=None, search=Mock(),
@@ -138,6 +143,27 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
                          'Копіювати бібліографічне посилання (&C)'] if language == 'uk' else
                         ['S&earch', '&More', 'Copy &quote', 'Copy &citation'])
     assert [call.kwargs['label'] for call in wx.Button.call_args_list[:4]] == expected_buttons
+    assert p.collection_ids == [None, 'collection-id']
+    p.collection.Append.assert_called_once_with(('Колекція: ' if language == 'uk' else 'Collection: ') + collection_name)
+    p.collection.SetName.assert_called_once_with('Колекція для пошуку' if language == 'uk' else 'Search collection')
+    p.retrieval.SetItems.assert_called_once_with(
+        ['Точна фраза', 'Ціле слово', 'Усі слова на одній сторінці', 'Тематичний (локальні ключові слова)',
+         'Семантичний (локальна модель)', 'Розширений (AND, OR, NOT, NEAR)'] if language == 'uk' else
+        ['Exact phrase', 'Whole word', 'All words on one page', 'Thematic (local keywords)',
+         'Semantic (local model)', 'Advanced (AND, OR, NOT, NEAR)'])
+    assert p.MODES == ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')
+    for key, english, ukrainian in (('author', 'Author contains', 'Автор містить'),
+                                   ('title', 'Title contains', 'Назва містить'),
+                                   ('language', 'Language code', 'Код мови'), ('edition', 'Edition', 'Видання')):
+        p.filters[key].SetName.assert_called_once_with(ukrainian if language == 'uk' else english)
+    assert [call.kwargs['label'] for call in wx.Button.call_args_list[4:]] == (
+        ['Створити розширений запит (&A)', 'Зберегти вибрану цитату в темі (&T)',
+         'Записати незалежну перевірку вибраної сторінки PDF', 'Відкрити файл оригінального джерела (&O)',
+         'Попередня сторінка пошуку', 'Наступна сторінка пошуку'] if language == 'uk' else
+        ['Build &advanced query', 'Save selected quotation to &topic',
+         'Record independent review of selected PDF page', 'Open &original source file',
+         'Previous search page', 'Next search page'])
+    p.advanced_builder.SetName.assert_called_once_with('Створити розширений запит' if language == 'uk' else 'Build advanced query')
 
 
 def test_selection_loss_clears_details(panel):

@@ -30,7 +30,7 @@ def preset_from_controls(fields):
             value[name] = _CHOICES[name][index]
         else:
             value[name] = fields[name].GetValue()
-    return ConversionPreset(**value)
+    return ConversionPreset(**value).validate_encoder()
 
 
 def apply_preset(fields, preset):
@@ -45,6 +45,8 @@ def apply_preset(fields, preset):
 
 def folder_inputs(path, *, cancelled=lambda: False):
     """One explicit folder; no recursive crawl, playlist expansion or links."""
+    if cancelled():
+        raise InterruptedError('Media folder selection stopped.')
     directory = local_path(path, exists=True)
     before = regular(directory, directory=True)
     values = []
@@ -61,12 +63,19 @@ def folder_inputs(path, *, cancelled=lambda: False):
             values.append(str(selected))
             if len(values) > MAX_ITEMS:
                 raise ValueError('Choose at most 1000 explicit media files per job.')
+    if cancelled():
+        raise InterruptedError('Media folder selection stopped.')
     after = regular(directory, directory=True)
+    if cancelled():
+        raise InterruptedError('Media folder selection stopped.')
     if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
         raise ValueError('The selected media folder changed; choose it again.')
     if not values:
         raise ValueError('No supported media filenames were found directly in that folder.')
-    return tuple(sorted(values, key=lambda value: (Path(value).name.casefold(), value)))
+    result = tuple(sorted(values, key=lambda value: (Path(value).name.casefold(), value)))
+    if cancelled():
+        raise InterruptedError('Media folder selection stopped.')
+    return result
 
 
 class MediaSetup:
@@ -101,6 +110,17 @@ class MediaSetup:
         if not self.inspections or set(self.choices) != set(range(len(self.inspections))):
             raise ValueError('Explicitly apply an audio stream and output preset to every input.')
         return tuple(self.choices[index] for index in range(len(self.inspections)))
+
+
+def _duration_note(formats):
+    formats = frozenset(formats)
+    notes = []
+    if formats.intersection(('wma', 'wmav2')):
+        notes.append('WMA can omit decoded audio frames; exact source duration is not qualified. '
+                     'For exact frame preservation choose WAV or FLAC at the original sample rate.')
+    if formats.intersection(('aac', 'm4a', 'm4b')):
+        notes.append('AAC-family decoded frame counts may include codec padding and do not prove presentation duration.')
+    return (' ' + ' '.join(notes)) if notes else ''
 
 
 class MediaConversionDialog:
@@ -183,7 +203,8 @@ class MediaConversionDialog:
             grid.Add(control, 1, wx.EXPAND)
         content.Add(grid, 0, wx.EXPAND | wx.ALL, 4)
         content.Add(wx.StaticText(body, label='24-bit PCM applies to WAV, AIFF and FLAC. '
-            'Opus and WMA require an explicit 48000 Hz choice. Compressed output may include codec padding.'),
+            'Opus and WMA require an explicit 48000 Hz choice. Compressed audio may include codec padding; '
+            'WMA may also omit decoded frames. Exact WMA duration is not qualified.'),
             0, wx.ALL, 3)
         buttons((('apply', '&Apply to selected input'),
                  ('all_single', 'Apply to all single-track inputs')), body, content)
@@ -519,7 +540,8 @@ class MediaConversionDialog:
         self._input_labels()
         self.source_list.SetSelection(0)
         self.show_input()
-        self.report('Prepared originals and settings are frozen. Start or resume checks the selected local processor.')
+        self.report('Prepared originals and settings are frozen. Start or resume checks the selected local processor.' +
+                    _duration_note(row['preset']['format'] for row in definition['inputs']))
 
     def new(self, event=None):
         if self.session.busy:
@@ -588,7 +610,8 @@ class MediaConversionDialog:
             str(row['decoded_frames']) + ' decoded frames' for row in summary['outputs']])
         self.controls()
         self.report('Verified ' + str(summary['completed']) + '/' + str(summary['total']) +
-                    ' outputs against retained originals, settings and actual audio bytes.')
+                    ' outputs against retained originals, settings and actual audio bytes.' +
+                    _duration_note(row.get('codec') for row in summary['outputs']))
 
     def start(self, event=None):
         if self.current_job is None:

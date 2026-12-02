@@ -103,13 +103,20 @@ class ReviewedEngine:
     manifest: LocalModelManifest
     files: int
     bytes: int
+    shared_runtime: LocalModelManifest | None = None
 
     def description(self):
         value = self.manifest
+        runtime = self.shared_runtime
+        details = (f'Shared runtime: {runtime.model_id}\nRuntime revision: {runtime.revision}\n'
+                   f'Runtime license: {runtime.license}\nRuntime manifest SHA-256: {runtime.manifest_sha256}\n'
+                   f'Runtime inventory files: {len(runtime.files)}\n'
+                   f'Declared speech languages: {len(runtime.settings["languages"])}\n'
+                   if runtime is not None else '')
         return (f'Engine: {value.engine}\nModel: {value.model_id}\nRevision: {value.revision}\n'
                 f'License: {value.license}\nManifest SHA-256: {value.manifest_sha256}\n'
                 f'Verified local files: {self.files}; bytes: {self.bytes}\n'
-                'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
+                + details + 'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
 
 
 class EngineProfileStore:
@@ -224,10 +231,18 @@ class EngineProfileStore:
                 raise ModelManifestError('The local engine manifest changed during admission.')
         if manifest.engine == 'kx47-openvoice':
             from .audio.kx47_named_voice import profile_parameters
-            profile_parameters(manifest)
+            profile_parameters(manifest, cancelled=cancelled)
         if manifest.engine == 'kx47-omnivoice':
-            from .audio.kx47_omnivoice import profile_parameters
-            profile_parameters(manifest)
+            from .audio.kx47_omnivoice import profile_parameters, _runtime, _languages
+            from .audio.model_manifest import local_path
+            languages = profile_parameters(manifest, cancelled=cancelled)
+            cfg = manifest.settings
+            toolkit = local_path(cfg['toolkit_root'])
+            if (toolkit.is_relative_to(self.library_root)
+                    or self.library_root.is_relative_to(toolkit)):
+                raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
+            with _runtime(toolkit, cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
+                _languages(languages, codes)
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])
@@ -235,11 +250,12 @@ class EngineProfileStore:
     def register(self, manifest_path, *, name=None, expected_sha256=None, enabled=True, cancelled=lambda: False):
         if type(enabled) is not bool:
             raise ValueError('Choose an explicit enabled state.')
-        reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256, cancelled=cancelled)
-        manifest = reviewed.manifest
-        chosen_name = _label(manifest.model_id if name is None else name)
         with self._writer():
             _cancel(cancelled)
+            # Review the entire installation under the same registry writer as publication.
+            reviewed = self.inspect(manifest_path, expected_sha256=expected_sha256, cancelled=cancelled)
+            manifest = reviewed.manifest
+            chosen_name = _label(manifest.model_id if name is None else name)
             snapshot = self.snapshot()
             same = next((row for row in snapshot.profiles
                          if row.engine == manifest.engine and row.manifest_path == str(manifest.path)
@@ -267,9 +283,10 @@ class EngineProfileStore:
                 raise ValueError('Choose a distinct local profile name.')
             if same is None and len(snapshot.profiles) >= MAX_PROFILES:
                 raise ValueError('The local engine profile-count budget is full.')
-            # Recheck the captured manifest after waiting for the settings lock.
+            # Recheck the captured manifest immediately before publication.
             LocalModelManifest.load(manifest.path, engine=manifest.engine,
                                     expected_sha256=manifest.manifest_sha256)
+            _cancel(cancelled)
             profile = EngineProfile(identity, chosen_name, manifest.engine, str(manifest.path),
                                     manifest.manifest_sha256, enabled)
             rows = [replace(row, enabled=False) if row.manifest_path == str(manifest.path) else row
@@ -299,14 +316,19 @@ class EngineProfileStore:
         if type(enabled) is not bool:
             raise ValueError('Choose an explicit enabled state.')
         original = self.snapshot().profile(identity)
-        if enabled:
-            self.review(identity, cancelled=cancelled)
         with self._writer():
             _cancel(cancelled)
             snapshot = self.snapshot()
             if snapshot.profile(identity) != original:
                 raise ValueError('The local profile changed; select it again.')
-            rows = tuple(replace(row, enabled=enabled) if row.id == identity else row for row in snapshot.profiles)
+            if enabled:
+                self.review(identity, cancelled=cancelled)
+            _cancel(cancelled)
+            # A restored revision at the same path replaces the active one,
+            # just as register() does. Never leave two enabled revisions there.
+            rows = tuple(replace(row, enabled=enabled) if row.id == identity else
+                         replace(row, enabled=False) if enabled and row.manifest_path == original.manifest_path
+                         else row for row in snapshot.profiles)
             self._save(snapshot, rows)
 
     def remove(self, identity):

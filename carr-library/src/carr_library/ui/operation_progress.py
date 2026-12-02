@@ -16,6 +16,7 @@ from ..progress import (ProgressHub, ProgressPreferences, display_message,
                         finish_result, load_preferences, save_preferences)
 from ..progress_audio import (NotificationWorker, configured_registry,
                               voice_fingerprint)
+from .progress_labels import caption, elapsed_text, progress_text
 
 _UNSET = object()
 _IDLE = 'No operation is running.'
@@ -132,6 +133,8 @@ class OperationProgress:
         self.library, self.reporter = frame.library, None
         self.closed, self.session_quiet = False, False
         self._started, self._last_sequence, self._notice_error = None, None, ''
+        self._last_language, self._last_text = None, None
+        self._panel_labels = ()
         self._players, self._holds, self._requests = {}, set(), set()
         self._recording_holds = set()
         self._voice_cancel = threading.Event()
@@ -186,7 +189,8 @@ class OperationProgress:
         self.preferences, self.load_notice = self._load()
         self._applied_preferences = None
         self.gauge.SetValue(0)
-        self.label.SetLabel(_IDLE)
+        self._last_text = None
+        self.label.SetLabel(caption(getattr(self.frame, 'ui_language', 'en'), _IDLE))
         self._environment()
 
     def start(self, title, *, total=None, unit='items', phase=''):
@@ -389,12 +393,25 @@ class OperationProgress:
         future.add_done_callback(finished)
         return future
 
+    def _refresh_language(self):
+        language = getattr(self.frame, 'ui_language', 'en')
+        if language != self._last_language:
+            self.gauge.SetName(caption(language, 'Current operation progress; measured work or total unknown'))
+            self.label.SetName(caption(language, 'Current operation status and measured work'))
+            for control, label, name in self._panel_labels:
+                control.SetLabel(caption(language, label))
+                control.SetName(caption(language, name))
+            self._last_language = language
+            self._last_text = None
+        return language
+
     def tick(self, event=None):
         if self.closed:
             return
         if not self.scope_current:
             self.change_root()
         self._environment()
+        language = self._refresh_language()
         value = self.event
         if value is not None:
             if value.percent is None and value.state == 'running':
@@ -403,9 +420,7 @@ class OperationProgress:
                 self.gauge.SetValue(value.percent)
             else:
                 self.gauge.SetValue(0)
-            if value.sequence != self._last_sequence:
-                self.label.SetLabel(value.text)
-                self._last_sequence = value.sequence
+            self._last_sequence = value.sequence
             selected = {value.operation_id}
             snapshot = self.hub.snapshot()
             for _ in range(len(snapshot)):
@@ -414,17 +429,19 @@ class OperationProgress:
                     break
                 selected.update(children)
             self.notifications.offer(tuple(row for row in snapshot if row.operation_id in selected))
-        error = self.notifications.error
-        if error and error != self._notice_error:
-            self._notice_error = error
-            self.label.SetLabel((value.text + ' ' if value is not None else '') + error)
+        self._notice_error = self.notifications.error
+        text = progress_text(value, language, self._notice_error)
+        if text != self._last_text:
+            self.label.SetLabel(text)
+            self._last_text = text
 
     def read_status(self, event=None):
         self.tick()
         value = self.event
-        text = value.text if value is not None else _IDLE
+        language = getattr(self.frame, 'ui_language', 'en')
+        text = progress_text(value, language)
         if self._started is not None and value is not None and not value.terminal:
-            text += f' Elapsed {max(0, int(self.clock() - self._started))} seconds.'
+            text += elapsed_text(language, max(0, int(self.clock() - self._started)))
         if self.notifications.error:
             text += ' ' + self.notifications.error
         self.frame.report(text)  # Explicit user query may move focus to the status text.
@@ -446,19 +463,22 @@ class OperationProgress:
 def show_progress_settings(presenter):
     """Actual named native controls; Cancel publishes no preference changes."""
     wx, frame, initial = presenter.wx, presenter.frame, presenter.preferences
-    dialog = wx.Dialog(frame, title='Progress feedback', size=(620, 590),
+    language = getattr(frame, 'ui_language', 'en')
+    tr = lambda value: caption(language, value)
+    dialog = wx.Dialog(frame, title=tr('Progress feedback'), size=(620, 590),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
     values = {}
     def text(label, value):
+        label = tr(label)
         layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 5)
         field = wx.TextCtrl(dialog, value=str(value))
         field.SetName(label)
         layout.Add(field, 0, wx.EXPAND | wx.ALL, 5)
         return field
-    layout.Add(wx.StaticText(dialog, label='Optional local progress audio'), 0, wx.ALL, 5)
-    mode = wx.Choice(dialog, choices=['Off', 'Beep', 'Speech', 'Beep and speech'])
-    mode.SetName('Progress audio mode')
+    layout.Add(wx.StaticText(dialog, label=tr('Optional local progress audio')), 0, wx.ALL, 5)
+    mode = wx.Choice(dialog, choices=[tr(item) for item in ('Off', 'Beep', 'Speech', 'Beep and speech')])
+    mode.SetName(tr('Progress audio mode'))
     modes = ('off', 'beep', 'speech', 'beep_speech')
     mode.SetSelection(modes.index(initial.mode))
     layout.Add(mode, 0, wx.EXPAND | wx.ALL, 5)
@@ -467,33 +487,38 @@ def show_progress_settings(presenter):
     for key, label in (('muted', 'Mute all progress audio'), ('quiet', 'Quiet mode'),
                        ('background', 'Allow progress audio while this application is in the background'),
                        ('suppress_during_media', 'Suppress progress audio during playback or recording')):
-        field = wx.CheckBox(dialog, label=label)
-        field.SetName(label)
+        field = wx.CheckBox(dialog, label=tr(label))
+        field.SetName(tr(label))
         field.SetValue(getattr(initial, key))
         values[key] = field
         layout.Add(field, 0, wx.ALL, 5)
     selected = [initial.voice_id, initial.voice_language, initial.voice_fingerprint]
     registry = [None]
-    voice_label = wx.StaticText(dialog, label='Selected voice: ' + (initial.voice_id or 'none'))
-    voice_label.SetName('Explicitly selected local progress voice and language')
+    voice_label = wx.StaticText(dialog, label=tr('Selected voice: ') + (initial.voice_id or tr('none')))
+    voice_label.SetName(tr('Explicitly selected local progress voice and language'))
     layout.Add(voice_label, 0, wx.EXPAND | wx.ALL, 5)
-    choose = wx.Button(dialog, label='Choose local progress voice')
-    choose.SetName('Choose local progress voice')
+    choose = wx.Button(dialog, label=tr('Choose local progress voice'))
+    choose.SetName(tr('Choose local progress voice'))
     layout.Add(choose, 0, wx.ALL, 5)
-    status = wx.StaticText(dialog, label='No voice is selected automatically. Settings apply only to progress feedback.')
-    status.SetName('Progress settings status')
+    status = wx.StaticText(dialog, label=tr('No voice is selected automatically. Settings apply only to progress feedback.'))
+    status.SetName(tr('Progress settings status'))
     layout.Add(status, 0, wx.EXPAND | wx.ALL, 5)
     layout.Add(dialog.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
     dialog.SetSizer(layout)
+    for identifier, label in ((wx.ID_OK, 'OK'), (wx.ID_CANCEL, 'Cancel')):
+        button = dialog.FindWindow(identifier)
+        if button is not None:
+            button.SetLabel(tr(label))
+            button.SetName(tr(label))
     scope, active, futures = presenter.library, [True], []
     alive = lambda: active[0] and not presenter.closed and presenter.library is scope
     def failure(exc):
         if alive():
             choose.Enable()
-            status.SetLabel(display_message(exc))
+            status.SetLabel(tr(display_message(exc)))
     def choose_voice(event):
         choose.Disable()
-        status.SetLabel('Discovering existing local voices; no downloads or provider requests.')
+        status.SetLabel(tr('Discovering existing local voices; no downloads or provider requests.'))
         def discover(cancelled):
             current = configured_registry()
             rows = [voice for voice in current.voices(cancelled=cancelled)
@@ -505,11 +530,11 @@ def show_progress_settings(presenter):
             current, rows = value
             choose.Enable()
             if not rows:
-                status.SetLabel('No compatible local English, Ukrainian or Slovak voice is available.')
+                status.SetLabel(tr('No compatible local English, Ukrainian or Slovak voice is available.'))
                 return
-            selector = wx.SingleChoiceDialog(dialog, 'Choose the exact local voice to use for short notices.',
-                'Local progress voice', [f'{voice.name} — {", ".join(voice.languages)} — {voice.id}' for voice in rows])
-            selector.SetName('Explicit local progress voice')
+            selector = wx.SingleChoiceDialog(dialog, tr('Choose the exact local voice to use for short notices.'),
+                tr('Local progress voice'), [f'{voice.name} — {", ".join(voice.languages)} — {voice.id}' for voice in rows])
+            selector.SetName(tr('Explicit local progress voice'))
             try:
                 if selector.ShowModal() != wx.ID_OK:
                     return
@@ -518,9 +543,9 @@ def show_progress_settings(presenter):
                 selector.Destroy()
             languages = tuple(language for language in _LANGUAGES
                               if language in {item.lower().replace('_', '-').split('-')[0] for item in voice.languages})
-            language_selector = wx.SingleChoiceDialog(dialog, 'Choose the language of progress notices.',
-                'Progress notice language', [_LANGUAGES[language] for language in languages])
-            language_selector.SetName('Progress notice language')
+            language_selector = wx.SingleChoiceDialog(dialog, tr('Choose the language of progress notices.'),
+                tr('Progress notice language'), [_LANGUAGES[language] for language in languages])
+            language_selector.SetName(tr('Progress notice language'))
             try:
                 if language_selector.ShowModal() != wx.ID_OK:
                     return
@@ -528,13 +553,13 @@ def show_progress_settings(presenter):
             finally:
                 language_selector.Destroy()
             choose.Disable()
-            status.SetLabel('Checking the selected voice and local runtime identity.')
+            status.SetLabel(tr('Checking the selected voice and local runtime identity.'))
             def verified(fingerprint):
                 selected[:] = (voice.id, language, fingerprint)
                 registry[0] = current
                 choose.Enable()
-                voice_label.SetLabel('Selected voice: ' + voice.id + ' — ' + _LANGUAGES[language])
-                status.SetLabel('Voice checked. Choose OK to save; Cancel keeps the previous settings.')
+                voice_label.SetLabel(tr('Selected voice: ') + voice.id + ' — ' + _LANGUAGES[language])
+                status.SetLabel(tr('Voice checked. Choose OK to save; Cancel keeps the previous settings.'))
             futures.append(presenter.voice_task(
                 lambda cancelled: voice_fingerprint(current, voice.id, language, cancelled=cancelled),
                 verified, failure, alive=alive))
@@ -545,12 +570,13 @@ def show_progress_settings(presenter):
             if not alive():
                 raise ValueError('The library changed while progress settings were open.')
             preferences = ProgressPreferences(mode=modes[mode.GetSelection()],
-                interval_seconds=float(interval.GetValue()), volume=float(volume.GetValue()),
+                interval_seconds=float(interval.GetValue().replace(',', '.') if language == 'uk' else interval.GetValue()),
+                volume=float(volume.GetValue().replace(',', '.') if language == 'uk' else volume.GetValue()),
                 **{key: field.GetValue() for key, field in values.items()},
                 voice_id=selected[0], voice_language=selected[1], voice_fingerprint=selected[2])
             presenter.configure(preferences, registry=registry[0])
         except (ValueError, OSError, RuntimeError) as exc:
-            status.SetLabel(display_message(exc))
+            status.SetLabel(tr(display_message(exc)))
             return
         dialog.EndModal(wx.ID_OK)
     dialog.Bind(wx.EVT_BUTTON, save, id=wx.ID_OK)
@@ -585,6 +611,10 @@ def install_operation_progress(frame):
     frame.layout.Insert(1, panel, 0, wx.EXPAND | wx.ALL, 3)
     presenter = OperationProgress(frame, gauge, label, wx_module=wx)
     frame.operation_progress = presenter
+    presenter._panel_labels = (
+        (query, 'Read current progress', 'Read current operation progress'),
+        (quiet, 'Quiet now (this session)', 'Quiet progress feedback for this session'),
+    )
     query.Bind(wx.EVT_BUTTON, presenter.read_status)
     quiet.Bind(wx.EVT_CHECKBOX, lambda event: presenter.set_session_quiet(quiet.GetValue()))
     help_index = frame.menu_bar.FindMenu('Help')

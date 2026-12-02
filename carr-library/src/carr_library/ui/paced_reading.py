@@ -39,11 +39,27 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 raise
 
         def _check(self):
-            if not self.alive or not self or not parent:
-                raise ValueError('The source reader has closed.')
-            guard()
-            if current_text() != text:
-                raise ValueError('The source text changed. Reopen paced reading.')
+            if self.invalid:
+                raise ValueError('Reopen paced reading for the current source.')
+            try:
+                if not self.alive or not self or not parent:
+                    raise ValueError('The source reader has closed.')
+                guard()
+                if current_text() != text:
+                    raise ValueError('The source text changed. Reopen paced reading.')
+            except (OSError, ValueError, RuntimeError):
+                # Once this view loses its source authority, an identical
+                # later text or a restored guard cannot revive its selection.
+                self.invalid = True
+                raise
+
+        def _appearance_guard(self):
+            try:
+                self._check()
+            except (OSError, ValueError, RuntimeError) as exc:
+                if self.alive and self and self.timer is not None:
+                    self._error(exc)
+                raise
 
         def _build(self):
             self._check()
@@ -97,7 +113,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
             self.timer = wx.Timer(self)
             self.Bind(wx.EVT_TIMER, self.on_tick, self.timer)
             self.appearance = ReaderAppearance(self, self.preview, root,
-                guard=self._check, alive=lambda: self.alive, report=self.report, wx_module=wx)
+                guard=self._appearance_guard, alive=lambda: self.alive, report=self.report, wx_module=wx)
             panel.FitInside()
             self._controls()
             if self.appearance.notice:
@@ -109,19 +125,28 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self.status.ChangeValue(str(value))
 
         def _controls(self):
-            if not self.alive:
+            if not self.alive or not self:
                 return
-            playing = self.model is not None and self.model.state == 'playing'
-            self.buttons['start'].Enable(not playing and not self.invalid)
-            self.buttons['pause'].Enable(playing)
-            for key in ('previous', 'next'):
-                self.buttons[key].Enable(not self.invalid)
-            self.buttons['stop'].Enable(self.model is not None)
+            playing = not self.invalid and self.model is not None and self.model.state == 'playing'
+            enabled = {'start': not playing and not self.invalid, 'pause': playing,
+                       'previous': not self.invalid, 'next': not self.invalid,
+                       'stop': not self.invalid and self.model is not None}
+            # Enable the destination and move focus before disabling its old
+            # owner. Never steal focus from the source preview or settings.
+            lost_focus = any(not value and self.buttons[key].HasFocus()
+                             for key, value in enabled.items())
+            for key, value in enabled.items():
+                if value:
+                    self.buttons[key].Enable(True)
+            if lost_focus:
+                destination = 'pause' if playing else 'start' if enabled['start'] else 'close'
+                self.buttons[destination].SetFocus()
+            for key, value in enabled.items():
+                if not value:
+                    self.buttons[key].Enable(False)
 
         def _model(self):
             self._check()
-            if self.invalid:
-                raise ValueError('Reopen paced reading for the current source.')
             if self.model is None:
                 selected = self.range.GetSelection()
                 if selected == 0:
@@ -138,40 +163,61 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
 
         def _show(self, frame):
             self._check()
+            model = self.model
             highlight(frame.start, frame.end)
+            # Highlight may synchronously dispatch reader callbacks. Recheck
+            # source ownership and the exact frame before publishing text.
+            self._check()
+            if self.model is not model or model.current != frame:
+                return False
             self.preview.ChangeValue(frame.text)
             self.report(f'Group {frame.index + 1} of {frame.total}; source characters '
                         f'{frame.start + 1}–{frame.end}. {self.model.state.capitalize()}.')
             self._controls()
+            return True
 
         def _error(self, error):
             if self.model is not None:
                 self.model.pause()
             if self.timer is not None:
                 self.timer.Stop()
+            if self.invalid:
+                self.model = None
+                if self.alive and self:
+                    self.preview.ChangeValue('Reopen paced reading for the current source.')
             self.report(error)
             self._controls()
 
         def on_start(self, event=None):
-            if not self.alive:
+            if not self.alive or not self:
                 return
             try:
-                self._show(self._model().play(monotonic()))
-                self.timer.Start(25)
+                model = self._model()
+                if model.state == 'playing':
+                    return  # A queued duplicate Start must not reset the deadline.
+                shown = self._show(model.play(monotonic()))
+                if not shown or self.model is not model or model.state != 'playing':
+                    return
+                if not self.timer.Start(25):
+                    raise RuntimeError('The pacing timer could not start. Press Start to retry.')
             except (OSError, ValueError, RuntimeError) as exc:
                 self._error(exc)
 
         def on_pause(self, event=None):
-            if not self.alive:
+            if not self.alive or not self:
                 return
-            if self.model is not None:
-                self.model.pause()
-                self.timer.Stop()
-                self.report('Paused at the current exact source group. Start resumes here.')
-                self._controls()
+            try:
+                self._check()
+                if self.model is not None and self.model.state == 'playing':
+                    self.model.pause()
+                    self.timer.Stop()
+                    self.report('Paused at the current exact source group. Start resumes here.')
+                    self._controls()
+            except (OSError, ValueError, RuntimeError) as exc:
+                self._error(exc)
 
         def on_step(self, direction):
-            if not self.alive:
+            if not self.alive or not self:
                 return
             try:
                 self.timer.Stop()
@@ -180,7 +226,7 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self._error(exc)
 
         def on_tick(self, event=None):
-            if not self.alive or self.model is None or self.model.state != 'playing':
+            if not self.alive or not self or self.model is None or self.model.state != 'playing':
                 return
             now = monotonic()
             if now < self.model.deadline:
@@ -199,20 +245,23 @@ def create_paced_reader(parent, root, text, selection, *, current_text, highligh
                 self._error(exc)
 
         def on_stop(self, event=None):
-            if not self.alive:
+            if not self.alive or not self:
                 return
             if self.timer is not None:
                 self.timer.Stop()
             if self.model is not None:
                 self.model.stop()
             self.model = None
+            self.preview.ChangeValue('Press Start or Next.')
             try:
                 self._check()
                 restore_selection()
+                self._check()
                 self.report('Stopped and rewound; the earlier reader selection is restored.')
             except (OSError, ValueError, RuntimeError) as exc:
                 self.invalid = True
-                self.report(exc)
+                self._error(exc)
+                return
             self._controls()
 
         def on_change(self, event=None):

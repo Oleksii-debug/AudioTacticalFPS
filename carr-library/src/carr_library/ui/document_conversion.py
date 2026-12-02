@@ -237,10 +237,12 @@ def install_conversion_actions(frame):
     for index in range(bar.GetMenuCount()):
         if bar.GetMenuLabel(index).replace('&', '') in ('Documents', 'Tools'):
             menu = bar.GetMenu(index)
+            if bar.GetMenuLabel(index) == 'Documents':
+                bar.SetMenuLabel(index, 'Do&cuments')
             break
     if menu is None:
         menu = wx.Menu()
-        bar.Append(menu, 'Documents')
+        bar.Append(menu, 'Do&cuments')
     elif menu.GetMenuItems():
         menu.AppendSeparator()
     for command, label, handler in (

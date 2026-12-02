@@ -159,7 +159,7 @@ def _resource(base, href):
             or _BAD_PERCENT.search(href) or _ENCODED_SEPARATOR.search(href)):
         raise EpubError('EPUB resource reference is invalid.')
     uri = urlsplit(href)
-    if uri.scheme or uri.netloc or uri.query or uri.fragment or not uri.path:
+    if uri.scheme or uri.netloc or '?' in href or '#' in href or not uri.path:
         raise EpubError('EPUB primary resources must be local files without fragments.')
     try:
         path = unquote(uri.path, encoding='utf-8', errors='strict')
@@ -168,9 +168,14 @@ def _resource(base, href):
     if (path.startswith('/') or '\\' in path or ':' in path
             or any(ord(c) < 32 or ord(c) == 127 for c in path)):
         raise EpubError('EPUB resource reference escapes the archive.')
+    # Archive members cannot contain empty path components. A final dot
+    # segment denotes a directory, not the similarly named regular member.
+    components = path.split('/')
+    if '' in components or components[-1] in ('.', '..'):
+        raise EpubError('EPUB resource reference is not a file.')
     parts = base.split('/')[:-1] if base else []
-    for part in path.split('/'):
-        if part in ('', '.'):
+    for part in components:
+        if part == '.':
             continue
         if part == '..':
             if not parts:
@@ -178,7 +183,7 @@ def _resource(base, href):
             parts.pop()
         else:
             parts.append(part)
-    if not parts or path.endswith('/'):
+    if not parts:
         raise EpubError('EPUB resource reference is not a file.')
     return '/'.join(parts)
 
@@ -433,11 +438,13 @@ def _chapter(archive, path, budget, warnings):
             warnings.add('revision_markup_not_rendered')
         if tag == 'noscript':
             warnings.add('noscript_fallback_included')
-        if tag in ('link', 'meta', 'source', 'col'):
+        if tag in ('link', 'meta', 'source', 'col', 'hr', 'wbr'):
             if node.text and node.text.strip() or len(node):
                 raise EpubError('EPUB void content contains unexpected text.')
             if tag == 'link':
                 warnings.add('styles_not_rendered')
+            if tag == 'hr':
+                output.line()
             remember(node)
             return
         if tag == 'img':
@@ -590,7 +597,9 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
             raise EpubError('EPUB navigation contents are missing or ambiguous.')
 
         def read_list(ordered, depth, output, *, grouping=True):
-            if depth > 32 or any(child.tag != XHTML + 'li' for child in ordered):
+            if (depth > 32 or (ordered.text or '').strip()
+                    or any(child.tag != XHTML + 'li' or (child.tail or '').strip()
+                           for child in ordered)):
                 raise EpubError('EPUB contents list structure or nesting is unsupported.')
             for li in ordered:
                 labels = [node for node in li if node.tag in (XHTML + 'a', XHTML + 'span')]
@@ -634,11 +643,15 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
         def ncx_row(node, depth):
             label_node = _one(_one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.'),
                               NCX + 'text', 'EPUB NCX label text is ambiguous.')
-            label = _display(''.join(label_node.itertext()), MAX_NAV_LABEL)
+            if len(label_node):
+                raise EpubError('EPUB NCX label text contains unsupported markup.')
+            label = _display(label_node.text or '', MAX_NAV_LABEL)
             if not label:
                 raise EpubError('EPUB NCX label is empty or unsupported.')
-            ordinal, offset = target(member, _one(node, NCX + 'content',
-                'EPUB NCX target is ambiguous.').get('src', ''))
+            content = _one(node, NCX + 'content', 'EPUB NCX target is ambiguous.')
+            if len(content) or (content.text or '').strip():
+                raise EpubError('EPUB NCX target contains unsupported content.')
+            ordinal, offset = target(member, content.get('src', ''))
             return dict(title=label, ordinal=ordinal, offset=offset, depth=depth)
 
         def read_points(parent, depth):
@@ -733,7 +746,7 @@ def extract_epub(data: bytes):
                 toc, page_hints = [], []
                 for record in records:
                     record['headings'] = []
-    except EpubError:
+    except (EpubError, InterruptedError, TimeoutError):
         raise
     except Exception:
         # Do not disclose raw XML, source paths or archive errors to application

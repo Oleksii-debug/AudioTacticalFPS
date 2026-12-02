@@ -60,7 +60,9 @@ def decode_receipt(value, *, name=None):
     """Pure strict schema/timeline validation, safe for restored inert bytes."""
     if (type(value) is not dict or set(value) != _RECIPE | {'output'}
             or value['schema'] != SCHEMA or type(value['clip_revision']) is not int
-            or value['clip_revision'] != CLIP_MIX_REVISION
+            # Revision 1 receipts remain valid historical provenance, but new
+            # consolidation recipes use the current DSP revision in their identity.
+            or value['clip_revision'] not in (1, 2)
             or type(value['sample_rate']) is not int or value['sample_rate'] not in SAMPLE_RATES):
         raise ValueError('Unsupported clip consolidation receipt.')
     processor = value['processor']
@@ -101,7 +103,8 @@ def decode_receipt(value, *, name=None):
     return value
 
 
-def _asset(root, record, *, cancelled, expected_identity=None):
+def _asset(root, record, *, cancelled, readers, expected_identity=None):
+    check_cancelled(cancelled)
     path = checked_directory(root / 'assets') / record['asset']
     source_info = regular_file(path)
     if source_info.st_nlink != 1:
@@ -109,28 +112,40 @@ def _asset(root, record, *, cancelled, expected_identity=None):
     stamp = file_identity(source_info)
     if expected_identity is not None and stamp != expected_identity:
         raise ValueError('A retained consolidation input changed.')
-    with verified_reader(path, expected_identity=stamp):
-        info = audio.wav_info(path)
-        actual = {'asset': path.name, 'bytes': regular_file(path).st_size,
-                  'sha256': sha256_file(path, cancelled=cancelled, expected_identity=stamp),
-                  'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames}
-        if actual != record:
-            raise ValueError('Consolidation provenance differs from its retained audio bytes.')
+    readers.enter_context(verified_reader(path, expected_identity=stamp))
+    check_cancelled(cancelled)
+    info = audio.wav_info(path)
+    check_cancelled(cancelled)
+    actual = {'asset': path.name, 'bytes': regular_file(path).st_size,
+              'sha256': sha256_file(path, cancelled=cancelled, expected_identity=stamp),
+              'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames}
+    if actual != record:
+        raise ValueError('Consolidation provenance differs from its retained audio bytes.')
+    check_cancelled(cancelled)
     return path, stamp
 
 
 def verify_receipt(root, path, *, cancelled=lambda: False):
-    """Check all three retained audio identities without invoking FFmpeg."""
+    """Retain the receipt and all three PCM identities through final verification."""
+    check_cancelled(cancelled)
     root, path = checked_directory(root), Path(path)
     if path.parent != root or not is_receipt_name(path.name):
         raise ValueError('Choose a retained consolidation receipt in this project.')
-    if regular_file(path).st_nlink != 1:
+    receipt_info = regular_file(path)
+    if receipt_info.st_nlink != 1:
         raise ValueError('A consolidation receipt cannot have hard-link aliases.')
-    value = decode_receipt(read_json(path, limit=MAX_RECEIPT_BYTES), name=path.name)
-    for row in value['inputs']:
+    with ExitStack() as readers:
+        # A receipt is not a verified snapshot if an earlier input or the
+        # receipt itself can change while a later input is being checked.
+        readers.enter_context(verified_reader(path, expected_identity=file_identity(receipt_info)))
         check_cancelled(cancelled)
-        _asset(root, row['audio'], cancelled=cancelled)
-    _asset(root, value['output'], cancelled=cancelled)
+        value = decode_receipt(read_json(path, limit=MAX_RECEIPT_BYTES), name=path.name)
+        check_cancelled(cancelled)
+        for row in value['inputs']:
+            _asset(root, row['audio'], cancelled=cancelled, readers=readers)
+            check_cancelled(cancelled)
+        _asset(root, value['output'], cancelled=cancelled, readers=readers)
+        check_cancelled(cancelled)
     check_cancelled(cancelled)
     return value
 
@@ -228,12 +243,20 @@ def _consolidate(root, first, second, *, ffmpeg, sample_rate, disk_budget_bytes,
     name = PREFIX + digest(recipe) + '.json'
     destination = root / name
     if optional_present(destination):
+        # Settle directory durability before the final retained-byte checks.
+        # A cache hit has no new commit boundary: a Stop during these flushes
+        # or a changed receipt/PCM must not be acknowledged as a verified hit.
+        check_cancelled(cancelled)
+        _sync_directory(root / 'assets')
+        check_cancelled(cancelled)
+        _sync_directory(root)
+        check_cancelled(cancelled)
         value = verify_receipt(root, destination, cancelled=cancelled)
         if {key: value[key] for key in _RECIPE} != recipe:
             raise ValueError('Existing consolidation has different source controls.')
-        _sync_directory(root / 'assets')
-        _sync_directory(root)
-        return {'clip': consolidated_clip(value), 'receipt': name, 'reused': True}
+        result = {'clip': consolidated_clip(value), 'receipt': name, 'reused': True}
+        check_cancelled(cancelled)
+        return result
     # Bound the receipt namespace even when the existing project contains many
     # saved plans. No previous recipe is executed or loaded as a runtime.
     count = 0
