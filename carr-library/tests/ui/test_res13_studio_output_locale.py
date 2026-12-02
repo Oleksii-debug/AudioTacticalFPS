@@ -156,7 +156,7 @@ def test_output_defaults_false_and_noop(monkeypatch, locale, previous, selection
         assert events == [('capture',)]
     else:
         assert ('configure', {'output_options': expected}) in events
-        message = next(value for kind, value, *rest in events if kind == 'message')
+        message = next(event[1] for event in events if event[0] == 'message')
         assert message == studio_text(locale, 'Output settings changed. Preview the plan to review them or press Ctrl+S to save.')
         if locale == 'uk':
             assert message.startswith('Налаштування результату змінено.')
