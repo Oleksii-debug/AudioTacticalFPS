@@ -49,14 +49,14 @@ def default_libraries(libraries, active):
     return tuple(row.id for row in libraries if row.id == current)
 
 
-def result_label(hit, library_label=None):
+def result_label(hit, library_label=None, language='en'):
     from .search_result_notices import edition_display
     row = hit.result
-    status = 'Verified source' if row.verified is True else 'Unverified extraction'
+    status = search_caption('Verified source' if row.verified is True else 'Unverified extraction', language)
     # Native list rows stay one line; the details preserve the complete values.
     return ' | '.join(' '.join(str(value).split()) for value in
                       (hit.library_name if library_label is None else library_label,
-                       row.title, row.author, edition_display(row.edition), row.page, status))
+                       row.title, row.author, edition_display(row.edition, language), row.page, status))
 
 
 def result_details(hit, language='en'):
@@ -73,6 +73,44 @@ def result_details(hit, language='en'):
         f'\n{caption("Source location")}: {row.page}', caption('Source excerpt') + ':\n' + row.quote,
         caption('Citation') + ':\n' + row.citation,
         caption('Retrieval information') + ':\n' + (row.reason or caption('Source match'))))
+
+
+def result_summary(session, names, limit, page, notices, language='en'):
+    """Localize only presentation templates, never source names or service notices."""
+    def label(text):
+        return search_caption(text, language)
+    counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}' for group in session.groups)
+    text = label('{total} results. {counts}. Up to {limit} results per library. '
+                 'Results are grouped by selected library, not ranked across libraries.').format(
+                     total=len(session.hits), counts=counts, limit=limit)
+    if page is not None:
+        text += label(' This request inspected {segments} segments in {scanned} of {selected} selected libraries. '
+                      'Relevance is local to each bounded source window. ').format(
+                          segments=page.scanned_segments, scanned=page.scanned_libraries,
+                          selected=page.selected_libraries)
+        text += label('Choose Next source page to continue; an empty page is not exhaustion.'
+                      if page.next_cursor else 'All selected source windows have been searched.')
+    if any(hit.result.verified is not True for hit in session.hits):
+        text += label(' Unverified extraction is labelled and cannot be saved as a quotation.')
+    if notices:
+        text += '\n' + '\n'.join(dict.fromkeys(notices))
+    return text
+
+
+def context_presentation(hit, value, verified, language='en'):
+    """Keep every original page and unverified preview intact, with localized labels."""
+    from .search_result_notices import source_verification_notice
+    def label(text):
+        return search_caption(text, language)
+    header = f"{label('Library')}: {hit.library_name}\n{label('Library identifier')}: {hit.result.workspace}\n\n"
+    if verified:
+        # Each original page stays a distinct labelled section;
+        # source text is never stitched into a synthetic quotation.
+        sections = [label('Original context page {number}').format(number=number) +
+                    f'\n{page.citation}\n\n{page.raw_text}' for number, page in enumerate(value.pages, 1)]
+        return label('Verified original source context'), header + '\n\n'.join(sections)
+    return (label('Unverified extracted source text'),
+            header + source_verification_notice(False, language) + '\n\n' + value)
 
 
 def _topic_labels(topics, workspace):
@@ -300,24 +338,11 @@ class SearchCenter:
                 labels = scope_labels((group.workspace, None, group.library_name)
                                       for group in session.groups)
                 names = dict(zip(session.workspaces, labels))
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
                 self.view.show_results(tuple(
-                    f'{number}. {result_label(hit, names[hit.workspace])}'
+                    f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
-                counts = '; '.join(f'{names[group.workspace]}: {len(group.hits)}'
-                                   for group in session.groups)
-                text = (f'{len(self.rows)} results. {counts}. '
-                        f'Up to {options.limit_per_library} results per library. '
-                        'Results are grouped by selected library, not ranked across libraries.')
-                if page is not None:
-                    text += (f' This request inspected {page.scanned_segments} segments in '
-                             f'{page.scanned_libraries} of {page.selected_libraries} selected libraries. '
-                             'Relevance is local to each bounded source window. ')
-                    text += ('Choose Next source page to continue; an empty page is not exhaustion.'
-                             if page.next_cursor else 'All selected source windows have been searched.')
-                if any(hit.result.verified is not True for hit in self.rows):
-                    text += ' Unverified extraction is labelled and cannot be saved as a quotation.'
-                if notices:
-                    text += '\n' + '\n'.join(dict.fromkeys(notices))
+                text = result_summary(session, names, options.limit_per_library, page, notices, language)
                 self.view.report(text, focus=not self.rows)
                 if self.rows:
                     self.view.select(0)
@@ -346,18 +371,8 @@ class SearchCenter:
                 return method(hit, cancelled=self._cancelled)
 
             def done(value):
-                header = f'Library: {hit.library_name}\nLibrary identifier: {hit.result.workspace}\n\n'
-                if verified:
-                    # Each original page stays a distinct labelled section;
-                    # source text is never stitched into a synthetic quotation.
-                    sections = [f'Original context page {number}\n{page.citation}\n\n{page.raw_text}'
-                                for number, page in enumerate(value.pages, 1)]
-                    text = header + '\n\n'.join(sections)
-                    title = 'Verified original source context'
-                else:
-                    title = 'Unverified extracted source text'
-                    text = (header + 'UNVERIFIED EXTRACTION — independent review required. '
-                            'Verified quotation copying and saving are unavailable.\n\n' + value)
+                language = getattr(getattr(self, 'frame', None), 'ui_language', 'en')
+                title, text = context_presentation(hit, value, verified, language)
                 self.dialogs.show(self.view.parent, title, text)
                 if self._same_result(hit, epoch):
                     self.view.focus_results()
