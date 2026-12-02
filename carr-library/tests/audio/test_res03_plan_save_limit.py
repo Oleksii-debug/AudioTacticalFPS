@@ -71,3 +71,35 @@ def test_legacy_unbounded_writer_unchanged(tmp_path):
     jobs.atomic_json(path, value)
     assert path.read_bytes() == jobs._json_bytes(value)
     assert jobs.read_json(path) == value
+
+
+def test_bounded_writer_preserves_guard_authority(tmp_path):
+    path = tmp_path / 'state.json'
+    old = {'text': 'Original'}
+    new = {'text': 'Нова редакція'}
+    jobs.atomic_json(path, old)
+    retained = path.read_bytes(), path.stat().st_mtime_ns
+    limit = len(jobs._json_bytes(new))
+    checks = 0
+
+    def stop_after_admission():
+        nonlocal checks
+        checks += 1
+        if checks == 3:
+            raise RuntimeError('revoked publication')
+
+    with pytest.raises(RuntimeError, match='revoked publication'):
+        jobs.atomic_json(path, new, guard=stop_after_admission, limit=limit)
+    assert checks == 3
+    assert (path.read_bytes(), path.stat().st_mtime_ns) == retained
+    assert not list(tmp_path.glob('.checkpoint-*'))
+
+    checks = 0
+    def permit():
+        nonlocal checks
+        checks += 1
+
+    jobs.atomic_json(path, new, guard=permit, limit=limit)
+    assert checks >= 3
+    assert path.read_bytes() == jobs._json_bytes(new)
+    assert jobs.read_json(path, limit=limit) == new
