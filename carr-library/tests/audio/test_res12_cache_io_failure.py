@@ -105,3 +105,43 @@ def test_proven_incomplete_or_corrupt_cache_still_quarantined(tmp_path, fault):
     retained = list((cache.root / 'quarantine').iterdir())
     assert sorted(p.read_bytes() for p in retained) == sorted(v[2] for v in before.values())
     assert cache.used == sum(len(v[2]) for v in before.values())
+
+
+
+@pytest.mark.skipif(__import__('sys').platform != 'win32', reason='Native Windows file sharing contract')
+@pytest.mark.parametrize('suffix', ['.json', '.wav', '.mid', '.music.json'])
+def test_native_writer_conflict_preserves_cache(tmp_path, suffix):
+    """Hold an actual Win32 writer handle; no monkeypatched I/O or fake lock."""
+    import ctypes
+    from ctypes import wintypes
+
+    cache, _, audio, info = make_cache(tmp_path)
+    before = snapshot(cache)
+    target = cache.root / (KEY + suffix)
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    # The receipt reader permits shared writers, so deny its read access
+    # explicitly. Immutable payload readers themselves deny shared writers.
+    # Allow deletion to exercise the old erroneous quarantine path as well.
+    share = 0x6 if suffix == '.json' else 0x7
+    handle = create(str(target), 0x40000000, share, None, 3, 0x80, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        with pytest.raises(OSError) as exc:
+            cache.get(KEY)
+        assert getattr(exc.value, 'winerror', None) == 32
+        assert not (cache.root / 'quarantine').exists()
+    finally:
+        if not close(handle):
+            raise ctypes.WinError(ctypes.get_last_error())
+    assert snapshot(cache) == before
+    restarted = jobs.ChunkCache(cache.root)
+    assert restarted.get(KEY) == (audio, info)
+    assert snapshot(restarted) == before
+    assert restarted.used == sum(len(value[2]) for value in before.values())
