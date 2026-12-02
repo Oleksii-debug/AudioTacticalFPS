@@ -64,7 +64,7 @@ def test_ocr_timeout(mixed_pdf, monkeypatch):
     monkeypatch.setattr(shutil, 'which', lambda _: 'tesseract')
     def timeout(*args, **kwargs):
         raise subprocess.TimeoutExpired('tesseract', 1)
-    monkeypatch.setattr(subprocess, 'run', timeout)
+    monkeypatch.setattr('carr_library.extract.page_ocr.run_ocr', timeout)
     r = extract_page(mixed_pdf, 2)
     assert r['status'] == 'review_required' and 'ocr_failed_or_timed_out' in r['warnings']
 
