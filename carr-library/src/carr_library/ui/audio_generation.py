@@ -156,9 +156,12 @@ def show_generation(studio):
         def finished(result):
             if not alive():
                 return
-            studio._message(text('Generated locally.\n{path}\nRecipe: {manifest}\n'
+            message = text('Generated locally.\n{path}\nRecipe: {manifest}\n'
                 'Open the WAV in Playback or add it to a chapter in Edit chapter clips.',
-                path=result['path'], manifest=result['manifest']), focus=True)
+                path=result['path'], manifest=result['manifest'])
+            if result.get('midi') is not None:
+                message += '\n' + text('Original MIDI score: {path}', path=result['midi'])
+            studio._message(message, focus=True)
 
         if current():
             studio._run(text('Generating a local sound cue' if sound else 'Generating local music'), work, finished)
