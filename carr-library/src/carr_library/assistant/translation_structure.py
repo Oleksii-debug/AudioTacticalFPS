@@ -277,22 +277,41 @@ def parts_and_mask(value, document=None):
 
 
 def section_results(document, receipts):
-    """Pair every complete section with its accepted derivative, in source order."""
-    from .translation_state import split_text
+    """Pair complete, source-bound receipts with their derivatives in source order."""
+    from .translation_state import MAX_OUTPUT_CHARACTERS, text_hash
     validate_structure(document)
-    cursor, result = 0, []
+    if type(receipts) not in (list, tuple):
+        raise ValueError('Invalid structured translation receipt inventory.')
+    cursor, result, output_size = 0, [], 0
+
+    def consume(part, remote):
+        nonlocal cursor, output_size
+        if cursor >= len(receipts):
+            raise ValueError('Complete all structured translation sections before exporting.')
+        row = receipts[cursor]
+        if (type(row) is not dict or type(row.get('index')) is not int
+                or row['index'] != cursor or row.get('source_sha256') != text_hash(part)):
+            raise ValueError('The structured translation receipt does not match its source chunk.')
+        translated = text(row.get('text'), 'accepted translation text', maximum=200000, empty=not remote)
+        if row.get('translation_sha256') != text_hash(translated):
+            raise ValueError('The structured translation receipt failed its output hash check.')
+        if not remote and (translated != part or any(key not in row or row[key] is not None for key in (
+                'detected_source', 'operation_id', 'request_hash', 'response_sha256'))):
+            raise ValueError('Literal translation chunks and document separators must remain unchanged.')
+        output_size += len(translated)
+        if output_size > MAX_OUTPUT_CHARACTERS:
+            raise ValueError('Translation output exceeds its storage budget.')
+        cursor += 1
+        return translated
+
     for index, item in enumerate(document['documents']):
         if index:
-            cursor += 1
+            consume('\n\n', False)
         sections = []
         for section in item['sections']:
-            count = len(section_parts(section))
-            rows = receipts[cursor:cursor + count]
-            if len(rows) != count:
-                raise ValueError('Complete all structured translation sections before exporting.')
-            translated = ''.join(row['text'] for row in rows)
+            translated = ''.join(consume(part, section['kind'] != 'literal' and bool(part.strip()))
+                                 for part in section_parts(section))
             sections.append({**section, 'translated': translated})
-            cursor += count
         result.append({**item, 'sections': sections})
     if cursor != len(receipts):
         raise ValueError('The structured translation receipt inventory changed.')
