@@ -314,6 +314,8 @@ def verify_ocr_bundle(root, *, remaining=lambda: None):
         ))
         return OcrRuntime(str(root / executable), root / tessdata, data['target'],
                           manifest_hash, tuple(hashes), languages, root)
+    except (InterruptedError, TimeoutError):
+        raise
     except (OSError, UnicodeError, ValueError, TypeError) as exc:
         if isinstance(exc, OcrRuntimeError):
             raise

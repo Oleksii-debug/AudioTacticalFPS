@@ -116,6 +116,28 @@ def test_desktop_constructor_passes_frame_locale_to_grid_model(monkeypatch, lang
         ['Назва', 'Автор', 'Видання', 'Сторінка', 'Цитата'] if language == 'uk'
         else ['Title', 'Author', 'Edition', 'Page', 'Quotation'])
     assert model.column_names() == ['title', 'author', 'edition', 'page', 'quote']
+    headings = {
+        'Search words or phrase': 'Пошукові слова або фраза',
+        'Search mode': 'Режим пошуку', 'Result mode': 'Подання результатів',
+        'Selected result details': 'Відомості про вибраний результат',
+        'Search status': 'Стан пошуку',
+    }
+    assert set(p.field_labels) == set(headings)
+    for key, control in (('Search words or phrase', p.query), ('Search mode', p.retrieval),
+                         ('Result mode', p.result_mode), ('Selected result details', p.details),
+                         ('Search status', p.status)):
+        control.SetName.assert_called_once_with(headings[key] if language == 'uk' else key)
+    assert [call.kwargs['label'] for call in wx.StaticText.call_args_list[:5]] == (
+        list(headings.values()) if language == 'uk' else list(headings))
+    assert [call.kwargs['choices'] for call in wx.Choice.call_args_list[:2]] == (
+        [['Дослівний', 'Тематичний'], ['Короткі цитати', 'Тематичні уривки']] if language == 'uk'
+        else [['Literal', 'Thematic'], ['Short quotations', 'Thematic excerpts']])
+    assert grid.call_args.kwargs['label'] == ('Результати пошуку' if language == 'uk' else 'Search results')
+    p.go.SetName.assert_called_once_with('Шукати' if language == 'uk' else 'Search')
+    expected_buttons = (['Шукати (&E)', 'Докладніше (&M)', 'Копіювати цитату (&Q)',
+                         'Копіювати бібліографічне посилання (&C)'] if language == 'uk' else
+                        ['S&earch', '&More', 'Copy &quote', 'Copy &citation'])
+    assert [call.kwargs['label'] for call in wx.Button.call_args_list[:4]] == expected_buttons
 
 
 def test_selection_loss_clears_details(panel):
@@ -127,15 +149,22 @@ def test_selection_loss_clears_details(panel):
 
 @pytest.mark.parametrize('field', ['quote', 'citation'])
 @pytest.mark.parametrize('persisted', [True, False])
-def test_clipboard_status_and_exact_payload(panel, field, persisted):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_clipboard_status_and_exact_payload(panel, field, persisted, language):
     p, h, clip = panel
+    p.frame = SimpleNamespace(ui_language=language)
     clip.Flush.return_value = persisted
     p.copy(field)
     clip.SetData.assert_called_once_with(getattr(h, field))
     clip.Close.assert_called_once()
     p.status.SetFocus.assert_called_once()
     message = p.status.ChangeValue.call_args.args[0]
-    if persisted:
+    if language == 'uk':
+        expected = 'Цитату скопійовано' if field == 'quote' else 'Бібліографічне посилання скопійовано'
+        if not persisted:
+            expected += '; доступність після виходу не підтверджено. Вставте перед закриттям.'
+        assert message == expected
+    elif persisted:
         assert message == 'Copied ' + field
     else:
         assert 'after exit' in message and message != 'Copied ' + field
@@ -170,21 +199,110 @@ def test_search_details_without_selection_event_and_repeated_search(panel):
     p.status.SetFocus.assert_called_once()
 
 
-def test_more_return_refreshes_details_without_selection_event(panel, monkeypatch):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_more_return_refreshes_details_without_selection_event(panel, monkeypatch, language):
     p, h, _ = panel
+    p.frame = SimpleNamespace(ui_language=language)
     wx = p.on_more.__func__.__globals__['wx']
     dialog, reader = Mock(), Mock()
     for name, value in dict(Dialog=Mock(return_value=dialog), TextCtrl=Mock(return_value=reader),
                             BoxSizer=Mock(), Button=Mock(), VERTICAL=1, TE_READONLY=2,
                             TE_MULTILINE=4, EXPAND=8, ALL=16, ID_CANCEL=32).items():
         monkeypatch.setattr(wx, name, value, raising=False)
-    p.more_service = Mock(return_value='Original context: ' + h.quote)
+    context = 'Original source context {literal} & Джерело\n' + h.quote
+    p.more_service = Mock(return_value=context)
     dialog.ShowModal.side_effect = lambda: p.details.ChangeValue('')
     p.on_more(None)
     p.grid.select_rows.assert_called_once_with([0])
     p.grid.focus_row.assert_called_once_with(0)
     assert h.quote in p.details.ChangeValue.call_args.args[0]
     assert h.citation in p.details.ChangeValue.call_args.args[0]
+    p.more_service.assert_called_once_with(h.workspace, h.ref, h.revision)
+    expected_title = 'Контекст оригінального джерела' if language == 'uk' else 'Original source context'
+    assert wx.Dialog.call_args.kwargs['title'] == expected_title
+    reader.SetName.assert_called_once_with(expected_title)
+    assert wx.TextCtrl.call_args.kwargs['value'] == h.citation + '\n\n' + context
+    assert wx.Button.call_args.args[1:] == (wx.ID_CANCEL, 'Назад (&B)' if language == 'uk' else '&Back')
+    wx.Button.return_value.SetName.assert_called_once_with('Назад' if language == 'uk' else 'Back')
+    dialog.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unsupported', None])
+def test_workspace_status_uses_locale_without_changing_scope(panel, language):
+    p, _, _ = panel
+    p.frame = SimpleNamespace(ui_language=language)
+    p.go = Mock()
+    for scope, english, ukrainian in (
+        ('library', 'Ready to search', 'Можна починати пошук'),
+        (None, 'Select a library first', 'Спочатку виберіть бібліотеку'),
+    ):
+        p.set_workspace(scope)
+        assert p.model.workspace == scope and p.model.row_count() == 0
+        p.go.Enable.assert_called_with(bool(scope))
+        p.status.ChangeValue.assert_called_with(ukrainian if language == 'uk' else english)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('retrieval', [0, 1])
+@pytest.mark.parametrize('presentation', [0, 1])
+def test_search_locale_keeps_query_and_machine_mode_tokens(panel, language, retrieval, presentation):
+    p, hit, _ = panel
+    p.frame = SimpleNamespace(ui_language=language)
+    p.query, p.retrieval, p.result_mode = Mock(), Mock(), Mock()
+    literal = 'Query {literal} & Джерело'
+    p.query.GetValue.return_value = '  ' + literal + '  '
+    p.retrieval.GetSelection.return_value = retrieval
+    p.result_mode.GetSelection.return_value = presentation
+    p.search_service = Mock(return_value=[hit])
+    p.on_search(None)
+    p.search_service.assert_called_once_with('library', literal, ('literal', 'thematic')[retrieval],
+                                            ('short', 'thematic')[presentation], 100)
+    assert p.model.hit(0) is hit
+    p.grid.focus_row.assert_called_once_with(0)
+    p.status.ChangeValue.assert_called_with('Результатів: 1' if language == 'uk' else '1 results')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('case, english, ukrainian', [
+    ('query', 'Select a library and enter a query', 'Виберіть бібліотеку та введіть запит'),
+    ('failed', 'Search failed. No results retained.', 'Пошук не вдався. Результати не збережено.'),
+    ('empty', 'No results. Import books or change the query.', 'Результатів немає. Імпортуйте книжки або змініть запит.'),
+    ('context', 'Context unavailable or selection invalid', 'Контекст недоступний або вибір некоректний'),
+    ('source', 'Source verification failed. Search again or reopen the source. Nothing copied.',
+     'Перевірка джерела не вдалася. Повторіть пошук або відкрийте джерело знову. Нічого не скопійовано.'),
+    ('clipboard', 'Copy failed. Select one result and retry.', 'Не вдалося скопіювати. Виберіть один результат і повторіть.'),
+], ids=['query', 'failed', 'empty', 'context', 'source', 'clipboard'])
+def test_fixed_status_translates_after_the_intended_handler_path(panel, language, case, english, ukrainian):
+    p, hit, clip = panel
+    p.frame = SimpleNamespace(ui_language=language)
+    p.query, p.retrieval, p.result_mode = Mock(), Mock(), Mock()
+    p.query.GetValue.return_value = '' if case == 'query' else 'literal'
+    p.retrieval.GetSelection.return_value = p.result_mode.GetSelection.return_value = 0
+    p.search_service = Mock(return_value=[])
+    if case in ('query', 'failed', 'empty'):
+        if case == 'failed':
+            p.search_service.side_effect = ValueError('Synthetic source failure')
+        p.on_search(None)
+        if case == 'query':
+            p.search_service.assert_not_called()
+            p.query.SetFocus.assert_called_once_with()
+        else:
+            p.search_service.assert_called_once_with('library', 'literal', 'literal', 'short', 100)
+    elif case == 'context':
+        p.more_service = Mock(side_effect=ValueError('Synthetic context failure'))
+        p.on_more(None)
+        p.more_service.assert_called_once_with(hit.workspace, hit.ref, hit.revision)
+    else:
+        if case == 'source':
+            p.verified_copy_service.side_effect = ValueError('Synthetic changed source')
+        else:
+            clip.Open.return_value = False
+        p.copy('quote')
+        p.verified_copy_service.assert_called_once_with(hit.workspace, hit.ref, hit.revision, 'quote')
+        clip.SetData.assert_not_called()
+    p.status.ChangeValue.assert_called_with(ukrainian if language == 'uk' else english)
+    if case != 'query':
+        p.status.SetFocus.assert_called_once_with()
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
