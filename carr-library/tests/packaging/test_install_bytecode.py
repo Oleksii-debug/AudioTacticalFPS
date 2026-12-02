@@ -135,9 +135,9 @@ def launcher_flags(name):
 def _synthetic_install_lock(root):
     """Bind the mocked package install to the real exact-pin admission format."""
     digest = hashlib.sha256((root / 'wheelhouse/fixture.whl').read_bytes()).hexdigest()
-    (root / 'install.lock').write_text(
-        'universal-research-library==0.2.0.dev3 --hash=sha256:' + digest + '\n',
-        encoding='ascii')
+    # The production lock format uses exact LF bytes on every platform.
+    (root / 'install.lock').write_bytes(
+        ('universal-research-library==0.2.0.dev3 --hash=sha256:' + digest + '\n').encode('ascii'))
 
 
 def fixture(root):
