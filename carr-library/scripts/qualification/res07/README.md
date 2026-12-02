@@ -66,6 +66,20 @@ job using the documented CLI. Test pause, continue, cancel, resume and explicit
 runtime reprepare with a separate sufficiently long job. Record observed terminal
 state rather than assuming a request was acknowledged.
 
+For an automated synthetic smoke run through the same retained product service,
+use the existing `run_product_smoke.py` from the product root. Both the already
+reviewed runtime-manifest digest and the independently recorded fixture-manifest
+digest (for example from the retained CI artifact's source record) are required:
+
+    python scripts/qualification/res07/run_product_smoke.py --runtime-manifest D:\LocalWhisper\manifest.json --reviewed-sha256 RUNTIME_SHA256 --corpus D:\Fixtures --fixture-manifest-sha256 FIXTURE_SHA256 --destination D:\ResonanceTest\NewSmoke --mode multilingual --model tiny
+
+Replace the two digest placeholders with the actual independently reviewed or
+recorded lowercase 64-digit SHA-256 values. A hash computed from an unreviewed
+runtime does not grant approval. The smoke runner binds both pins before
+execution and retains them in its local report. Repeat with `--mode en`, `uk`
+or `auto` and a different new destination for each run. These controlled
+synthetic results are not human-language WER or speaker qualification.
+
 WER uses independently confirmed spoken text; timestamp scoring requires
 independently annotated cue boundaries and DER requires actual speech-activity
 and speaker annotations including overlaps. This small corpus is a smoke-test
