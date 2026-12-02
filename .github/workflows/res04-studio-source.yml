@@ -7,6 +7,7 @@ on:
     paths:
       - carr-library/src/**
       - carr-library/tests/**
+      - carr-library/scripts/windows_audio_effects_smoke.py
       - .github/workflows/res04-studio-source.yml
   workflow_dispatch:
 
@@ -88,7 +89,7 @@ jobs:
         run: |
           python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); observed=file_sha256(p); assert observed==FFMPEG_WINDOWS_SHA256; print(p,observed)" 2>&1 | Tee-Object studio-source-results/selected-ffmpeg.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/ci_check.py --jobs 2 tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
+          python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require native DSP and selective cache invalidation
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -103,7 +104,7 @@ jobs:
           $failures = 0
           python -B scripts/windows_clip_editor_smoke.py 2>&1 | Tee-Object studio-source-results/native-clips.txt
           if ($LASTEXITCODE -ne 0) { $failures += 1 }
-          python -B scripts/windows_audio_effects_smoke.py --native 2>&1 | Tee-Object studio-source-results/native-effects.txt
+          python -B scripts/windows_audio_effects_smoke.py --native --source 2>&1 | Tee-Object studio-source-results/native-effects.txt
           if ($LASTEXITCODE -ne 0) { $failures += 1 }
           if ($failures -ne 0) { throw "$failures native control probes failed." }
       - name: Preserve source qualification evidence
