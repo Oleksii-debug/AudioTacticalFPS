@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d967c05db85129556453fa84c736734bc98a5d17
+          ref: f2fa1cb81598c0adefd5b3df511d91bc818a6215
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -35,7 +35,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
-          if ($head -ne 'd967c05db85129556453fa84c736734bc98a5d17') { throw 'Wrong source SHA' }
+          if ($head -ne 'f2fa1cb81598c0adefd5b3df511d91bc818a6215') { throw 'Wrong source SHA' }
           $head | Out-File res04-ci-results/source.txt
           git rev-parse 'HEAD^{tree}' | Out-File res04-ci-results/source.txt -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -96,7 +96,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-stem-authority-d967c05-windows
+          name: res04-stem-authority-f2fa1cb-windows
           path: carr-library/res04-ci-results/
   posix-source:
     if: github.event.pull_request.head.ref == 'resonance/res04-ci-stem-authority-bd0418a'
@@ -118,7 +118,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d967c05db85129556453fa84c736734bc98a5d17
+          ref: f2fa1cb81598c0adefd5b3df511d91bc818a6215
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -127,7 +127,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res04-ci-results
-          test "$(git rev-parse HEAD)" = "d967c05db85129556453fa84c736734bc98a5d17"
+          test "$(git rev-parse HEAD)" = "f2fa1cb81598c0adefd5b3df511d91bc818a6215"
           git rev-parse HEAD HEAD^{tree} | tee res04-ci-results/source.txt
           python -c "import tomllib, subprocess, sys; d=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*d['project']['dependencies'],'pytest==9.0.2'])"
           sudo apt-get update -q
@@ -144,5 +144,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-stem-authority-d967c05-posix
+          name: res04-stem-authority-f2fa1cb-posix
           path: carr-library/res04-ci-results/
