@@ -189,3 +189,22 @@ def test_current_whole_book_advances(reader):
     reader._finish_source(settings, 2)
     reader._work.call_args.args[1](None)
     reader._load_page.assert_called_once_with(2, settings, True)
+
+
+def test_pause_before_pin_callback_cannot_schedule_media(reader):
+    reader.session = Mock()
+    reader.session.current = object()
+    reader.play()
+    _, pinned = reader._work.call_args.args
+    reader.pause_requested = True
+    pinned(reader.session.current)
+    reader.progress.media_action.assert_not_called()
+    reader.player.play.assert_not_called()
+
+
+def test_explicit_play_clears_pause_intent(reader):
+    reader.pause_requested = True
+    begin, alive = setup_play(reader)
+    assert not reader.pause_requested and alive()
+    begin()
+    reader.player.play.assert_called_once_with('synthetic.wav', device_id=None)

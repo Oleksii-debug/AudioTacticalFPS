@@ -14,6 +14,11 @@
 - #894 OCR та #898 research мають власні донорські тести й окремі бази; не включені автоматично. #99 merged; #152/#173/#199–202 відкриті, історичні докази не переносяться. Обидва наскрізні маршрути треба повторити на новому SHA: попередні 15 academic + 38 production на e9816ea не є доказом нового складу. Реальне озвучення NVDA, реальний inference за мовами, слухова якість, підпис і відкат NOT_RUN. Збережено розділення декларації мовної підтримки та виконаного тесту; 135 записів каталогу не означають 135 кваліфікованих мов.
 - Незалежні дії: strict reader CI; контекстне звірення #894/#898; обидва E2E та окрема перевірка MP3 gapless. Усі історичні рядки матриці нижче збережено.
 
+### Локальна ізольована перевірка відкладеного відтворення
+
+Точний текст методу play із ce578f9 та 976a534 отримано через Git API, перенесено в мінімальний клас без wx; перевірено довжину та FNV-1a32 (1770 / c5fab3f2, 1836 / 0640dfae). Mock для пристрою й callback worker, не реальна аудіосистема. Ті самі 12 сценаріїв: попередній код **9 PASS, 3 FAIL**, виправлений **12 PASS, 0 FAIL**. Відтворено: pause_requested після pin не блокував queued begin; Pause перед pin callback не блокував створення media request; явний Play не скидав попередній intent до admission. Перші вісім перевірок застарілого owner та рівно один Play лишилися позитивними.
+Команди: RES15_PLAY_MODULE=live_play_before python -m pytest -q test_deferred_play.py (exit 1); RES15_PLAY_MODULE=live_play_after python -m pytest -q test_deferred_play.py (exit 0). Локальні файли: /mnt/data/res15-reader-c4c53de/{live_play_before.py,live_play_after.py,test_deferred_play.py,before.txt,after.txt}. Два додаткові сценарії перенесено до існуючого lifecycle suite; повний пакет і нативний Windows ще не підтверджені. [PR #909](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/909), попередній source-only [run 46778807144](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46778807144) був IN_PROGRESS на dfad602, на момент звірення checkout і CPython PASS, регресійні тести ще не почалися.
+
 ## Попередні зрізи матриці (історичні SHA)
 Дата звірення: 2026-12-01 UTC / 2026-12-02 local. Робочий HEAD: `cd79a68cb738df8bef50d9c039be424cb25c9f7f`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
