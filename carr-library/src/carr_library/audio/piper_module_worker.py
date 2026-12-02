@@ -150,6 +150,24 @@ def prepare_ukrainian_text_inventory(text, config):
     return ''.join(prepared)
 
 
+def prepare_ukrainian_piper_request(text, config, *, cli):
+    """Admit explicit stress only on a front end with a defined stress route."""
+    prepared = prepare_ukrainian_text_inventory(text, config)
+    words = _marked_ukrainian_words(prepared)
+    if not words:
+        return prepared
+    for word in words:
+        _marked_word_parts(word)
+    kind = config.get('phoneme_type', 'espeak')
+    if kind == 'text':
+        return prepared
+    if kind != 'espeak':
+        raise ValueError('The selected Piper phoneme type does not support explicit Ukrainian stress.')
+    if cli != 'python-module':
+        raise ValueError('Explicit Ukrainian stress with eSpeak requires the reviewed Python-module Piper runtime.')
+    return prepared
+
+
 def _offline_audit(event, args):
     if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
                  'socket.gethostbyname', 'socket.gethostbyname_ex', 'socket.gethostbyaddr',
