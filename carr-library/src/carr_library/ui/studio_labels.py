@@ -31,6 +31,7 @@ SCRIPT_HELP = (
 )
 
 _UK = {
+    'Choose one saved audio project.': 'Виберіть один збережений аудіопроєкт.',
     "Save this project before continuing?": "Зберегти цей проєкт перед продовженням?",
     "Unsaved Audio Studio changes": "Незбережені зміни аудіостудії",
     "Open local Audio Studio project": "Відкрити локальний проєкт аудіостудії",

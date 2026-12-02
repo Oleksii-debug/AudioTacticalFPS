@@ -112,7 +112,7 @@ _UK = {
 }
 _STATES = {'running': 'Робота триває', 'paused': 'Призупинено',
            'complete': 'Завершено', 'failed': 'Помилка', 'cancelled': 'Скасовано'}
-_UNITS = {'items': 'од.', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
+_UNITS = {'items': 'од.', 'steps': 'кроків', 'files': 'файлів', 'pages': 'сторінок', 'bytes': 'байтів',
           'frames': 'кадрів', 'segments': 'сегментів', 'chapters': 'глав'}
 
 

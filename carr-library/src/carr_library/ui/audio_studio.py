@@ -1396,6 +1396,9 @@ class AudioStudioDialog:
                 selected = chooser.GetSelection()
             finally:
                 chooser.Destroy()
+            if not 0 <= selected < len(projects):
+                self._message(_studio_text(self, 'Choose one saved audio project.'), focus=True)
+                return
             if not self._stop_for_project_change():
                 return
             self.controller.open(projects[selected][1])
