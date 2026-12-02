@@ -13,7 +13,7 @@ from carr_library.audio import jobs as audio_jobs
 from carr_library.audio import media_backup as backup
 from carr_library.audio import media_conversion as conversion
 from carr_library.audio.media_types import output_name
-from test_res12_media_graph import JOB, fixture, write_pcm
+from tests.audio.test_res12_media_graph import JOB, fixture, write_pcm
 
 
 class SyntheticLease:

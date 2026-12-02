@@ -3,7 +3,9 @@ import contextlib
 import ctypes
 import importlib.util
 import io
+import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -14,6 +16,26 @@ import unittest
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'
+
+
+def _sync_selection_fixture(target):
+    """Supply the reviewed function inventory to small, actual pytest children."""
+    policy = runpy.run_path(str(SCRIPT.with_name('sync_platform_policy.py')))
+    nodeids = []
+    for prefix, count in policy['POSIX_ONLY'].items():
+        relative, function = prefix.split('::')
+        path = target / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        source = path.read_text(encoding='utf-8') if path.exists() else 'import pytest\n'
+        if count == 1:
+            source += f'\ndef {function}(): pass\n'
+            nodeids.append(prefix)
+        else:
+            source += (f'\n@pytest.mark.parametrize("variant", range({count}))\n'
+                       f'def {function}(variant): pass\n')
+            nodeids.extend(f'{prefix}[{index}]' for index in range(count))
+        path.write_text(source, encoding='utf-8')
+    return policy, nodeids
 
 
 class CIEntrypointTests(unittest.TestCase):
@@ -658,6 +680,95 @@ finally:
         self._actual_pipe_parent('close-success')
 
 
+class SyncPlatformPolicyTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix='Sync policy Україна ')
+        self.addCleanup(self.temporary.cleanup)
+        self.target = Path(self.temporary.name)
+        (self.target / 'pytest.ini').write_text('[pytest]\n', encoding='utf-8')
+        self.policy, self.posix = _sync_selection_fixture(self.target)
+        (self.target / 'tests/sync/test_common.py').write_text(
+            'def test_common(): pass\n', encoding='utf-8')
+
+    def child(self, *arguments):
+        runner = runpy.run_path(str(SCRIPT))['PYTEST_CHILD']
+        report = self.target / 'selection.json'
+        environment = {key: value for key, value in os.environ.items()
+                       if key.upper() not in ('PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'CARR_CI_ALLOW_LOOPBACK')}
+        environment['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+        result = subprocess.run([
+            sys.executable, '-I', '-B', '-c', self.policy['child_runner'](runner),
+            'offline', 'source', str(self.target), '-p', self.policy['PLUGIN_NAME'],
+            '-c', str(self.target / 'pytest.ini'), '-o', 'addopts=',
+            '--sync-platform-report', str(report), *arguments,
+            '--', str(self.target / 'tests/sync'),
+        ], cwd=self.target, env=environment, capture_output=True, text=True,
+            encoding='utf-8', errors='backslashreplace', timeout=60)
+        selection = json.loads(report.read_text(encoding='utf-8')) if report.exists() else None
+        return result, selection
+
+    def test_windows_partition_retains_every_common_and_similarly_named_case(self):
+        common = 'tests/sync/test_common.py::test_common'
+        adjacent = self.posix[0] + '_additional_common_case'
+        nodes = [*self.posix, common, adjacent]
+        windows = self.policy['partition'](nodes, 'win32')
+        self.assertEqual(len(self.posix), 15)
+        self.assertEqual(windows['selected'], 2)
+        self.assertEqual(windows['deselected'], sorted(self.posix))
+        linux = self.policy['partition'](nodes, 'linux')
+        self.assertEqual(linux['selected'], 17)
+        self.assertEqual(linux['deselected'], [])
+
+    def test_missing_or_added_parameter_variant_requires_inventory_review(self):
+        import pytest
+        for nodes in (self.posix[1:], [*self.posix, self.posix[0] + '[new]']):
+            with self.subTest(nodes=nodes), self.assertRaisesRegex(pytest.UsageError, 'inventory changed'):
+                self.policy['partition'](nodes, 'win32')
+
+    def test_duplicate_test_identity_is_rejected(self):
+        import pytest
+        with self.assertRaisesRegex(pytest.UsageError, 'duplicate test identities'):
+            self.policy['partition']([*self.posix, self.posix[0]], 'win32')
+
+    def test_actual_child_records_exact_partition(self):
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(selection['status'], 'PASS')
+        self.assertEqual(selection['collected'], 16)
+        self.assertEqual(selection['selected'], 1 if sys.platform == 'win32' else 16)
+        self.assertEqual(selection['deselected'], sorted(self.posix) if sys.platform == 'win32' else [])
+        self.assertEqual(selection['unexpected_skips'], [])
+
+    def test_unlisted_runtime_skip_is_fatal(self):
+        (self.target / 'tests/sync/test_skip.py').write_text(
+            'import pytest\n@pytest.mark.skip(reason="unqualified")\ndef test_skip(): pass\n', encoding='utf-8')
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(selection['status'], 'FAIL')
+        self.assertEqual(selection['unexpected_skips'], ['tests/sync/test_skip.py::test_skip'])
+
+    def test_missing_dependency_collection_skip_is_fatal(self):
+        (self.target / 'tests/sync/test_dependency.py').write_text(
+            'import pytest\npytest.importorskip("carr_sync_missing_dependency_fixture")\n', encoding='utf-8')
+        result, selection = self.child()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(selection['status'], 'FAIL')
+        self.assertEqual(selection['unexpected_skips'], ['tests/sync/test_dependency.py'])
+
+    def test_additional_filter_cannot_hide_common_cases(self):
+        result, selection = self.child('-k', 'not common')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('does not permit additional test filters', result.stdout + result.stderr)
+        self.assertIsNone(selection)
+
+    def test_actual_missing_reviewed_module_fails_collection(self):
+        (self.target / 'tests/sync/test_crypto.py').unlink()
+        result, selection = self.child()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Sync POSIX inventory changed', result.stdout + result.stderr)
+        self.assertIsNone(selection)
+
+
 class InstalledIdentityTests(unittest.TestCase):
     def setUp(self):
         import runpy
@@ -729,9 +840,10 @@ class InstalledIdentityTests(unittest.TestCase):
         namespace = runpy.run_path(str(SCRIPT.with_name('installed_sync_probe.py')))
         runner = runpy.run_path(str(SCRIPT))['PYTEST_CHILD']
         target = self.checkout.parent / 'isolated-sync-Україна'
-        (target / 'tests').mkdir(parents=True)
+        (target / 'tests' / 'sync').mkdir(parents=True)
+        _sync_selection_fixture(target)
         (target / 'pytest.ini').write_text('[pytest]\n', encoding='utf-8')
-        (target / 'tests/test_origin.py').write_text(
+        (target / 'tests/sync/test_origin.py').write_text(
             "import socket, pytest\n"
             "def test_actual_installed_offline_contract():\n"
             "    with pytest.raises(OSError, match='disabled during offline verification'):\n"
@@ -758,7 +870,7 @@ class InstalledIdentityTests(unittest.TestCase):
         result, cases = self._sync_probe_child()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('isolated installed package bytes match this exact source checkout', result.stdout)
-        self.assertEqual(len(cases), 1)
+        self.assertEqual(len(cases), 1 if sys.platform == 'win32' else 16)
         self.assertFalse(any(case.find(tag) is not None
                              for case in cases for tag in ('failure', 'error', 'skipped')))
 

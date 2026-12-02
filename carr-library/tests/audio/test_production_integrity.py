@@ -84,20 +84,34 @@ def test_changed_source_after_preflight_does_not_seal_wrong_cache_key(tmp_path, 
 
 def test_mutation_during_real_ffmpeg_processing_is_not_published(tmp_path, monkeypatch):
     source = audio.silence(tmp_path / 'source.wav', 800, sample_rate=8000)
+    source_bytes = source.read_bytes()
     original = audio.run_ffmpeg
+    mutation_attempts = []
 
     def change_after_read(*args, **kwargs):
         result = original(*args, **kwargs)
         offset = audio.wav_info(source).data_offset
+        mutation_attempts.append(source)
         with source.open('r+b') as stream:
             stream.seek(offset)
             stream.write(b'\x01\x00' * 1600)
         return result
 
     monkeypatch.setattr(audio, 'run_ffmpeg', change_after_read)
-    with pytest.raises(RuntimeError, match='changed'):
+    expected = PermissionError if sys.platform == 'win32' else RuntimeError
+    with pytest.raises(expected) as caught:
         audio.process_voice(source, tmp_path / 'output.wav', ffmpeg=FFMPEG, sample_rate=8000)
+    assert mutation_attempts == [source]
     assert not (tmp_path / 'output.wav').exists()
+
+    if sys.platform == 'win32':
+        assert caught.value.filename == str(source)
+        assert source.read_bytes() == source_bytes
+        with source.open('r+b') as stream:
+            assert stream.read() == source_bytes
+    else:
+        assert 'changed' in str(caught.value)
+        assert source.read_bytes() != source_bytes
 
 
 def test_existing_project_storage_is_counted_before_render(tmp_path):

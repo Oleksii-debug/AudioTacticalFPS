@@ -13,7 +13,7 @@ import stat
 import zipfile
 
 from res09_argos_archive_evidence import (
-    MAX_FILES, archive_name, file_digest, identity, inspect_archive, selected_stat,
+    MAX_ARCHIVE, MAX_FILES, archive_name, file_digest, identity, inspect_archive, selected_stat,
 )
 
 
@@ -45,7 +45,9 @@ def scan(root):
                 path = Path(entry.path)
                 if len(nodes) >= MAX_FILES + 1:
                     raise ValueError('Package tree exceeds the evidence entry limit.')
-                info = entry.stat(follow_symlinks=False)
+                # Windows DirEntry.stat omits file/device identities. Use
+                # fresh, non-following metadata for later lstat/fstat checks.
+                info = path.lstat()
                 is_dir = stat.S_ISDIR(info.st_mode)
                 if (not (is_dir or stat.S_ISREG(info.st_mode)) or
                         getattr(info, 'st_file_attributes', 0) & 0x400):
@@ -106,6 +108,23 @@ def verify_tree(root, archive, *, initial=None):
     return report, (files, nodes)
 
 
+def archive_fingerprint(path, before):
+    """Bind bounded archive bytes without relying on ctime as write freshness."""
+    selected = selected_stat(path)
+    if identity(selected) != before or selected.st_size > MAX_ARCHIVE:
+        raise ValueError('A selected archive changed before the combined report.')
+    flags = getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as stream:
+        if identity(os.fstat(stream.fileno())) != before:
+            raise ValueError('A selected archive changed before hashing.')
+        digest, count = file_digest(stream, MAX_ARCHIVE)
+        if (count != selected.st_size or
+                identity(os.fstat(stream.fileno())) != before or
+                identity(selected_stat(path)) != before):
+            raise ValueError('A selected archive changed during hashing.')
+    return digest, count
+
+
 def run(en_archive, uk_archive, en_root, uk_root, en_pin=None, uk_pin=None):
     roots = [local_root(p) for p in (en_root, uk_root)]
     initial = [identity(directory_stat(p)) for p in roots]
@@ -116,19 +135,32 @@ def run(en_archive, uk_archive, en_root, uk_root, en_pin=None, uk_pin=None):
     # establish that the same selected file survives the rest of this audit.
     archive_paths = [local_root(p) for p in (en_archive, uk_archive)]
     archive_initial = [identity(selected_stat(p)) for p in archive_paths]
+    # Windows CPython 3.11 ctime is creation time: same-size writes followed
+    # by restored mtime can leave this stat identity unchanged. Measure BOTH
+    # archives before inspection, including the still-uninspected second one.
+    archive_fingerprints = [archive_fingerprint(path, before)
+                            for path, before in zip(archive_paths, archive_initial)]
     def check_archives():
         if [identity(selected_stat(p)) for p in archive_paths] != archive_initial:
             raise ValueError('A selected archive changed before the combined report.')
     archives = []
-    for path, direction, pin in zip(archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin)):
+    for path, direction, pin, fingerprint in zip(
+            archive_paths, ('en-uk', 'uk-en'), (en_pin, uk_pin), archive_fingerprints):
         check_archives()
-        archives.append(inspect_archive(path, direction, pin))
+        archive = inspect_archive(path, direction, pin)
+        if (archive['archive_sha256'], archive['archive_bytes']) != fingerprint:
+            raise ValueError('A selected archive changed before inspection.')
+        archives.append(archive)
         check_archives()
     checked = [verify_tree(root, archive, initial=before)
                for root, archive, before in zip(roots, archives, initial)]
     for root, (_, snapshot) in zip(roots, checked):
         if scan(root) != snapshot:
             raise ValueError('A selected package changed before the combined report.')
+    check_archives()
+    if [archive_fingerprint(path, before)
+            for path, before in zip(archive_paths, archive_initial)] != archive_fingerprints:
+        raise ValueError('A selected archive changed before the combined report.')
     check_archives()
     return dict(schema='res09-argos-installed-evidence/1', packages=[row for row, _ in checked],
                 runtime_discovery='NOT_RUN', server_loaded_weights='NOT_ATTESTED',

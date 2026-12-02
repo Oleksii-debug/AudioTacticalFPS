@@ -471,14 +471,22 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
                       expected_stage_identity=None, expected_parent_identity=None):
     """Move a complete local stage atomically without replacing any destination.
 
-    Windows rename has no-replace semantics. Linux needs RENAME_NOREPLACE,
-    including for empty destination directories. No hardlink aliases remain
-    after a crash. A directory-sync error can occur after the move succeeds.
+    Windows rename refuses distinct existing targets, but same-file aliases
+    need explicit admission. Linux needs RENAME_NOREPLACE, including for empty
+    destination directories. A directory-sync error can occur after the move.
     """
     if not callable(cancelled):
         raise ValueError('An audio publication cancellation callback is required.')
     check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
+
+    def require_absent_destination():
+        try:
+            destination.lstat()
+        except FileNotFoundError:
+            return
+        raise FileExistsError(f'Audio output already exists: {destination}')
+
     def parent_identity(path):
         info = checked_directory(path).lstat()
         return info.st_dev, info.st_ino
@@ -487,6 +495,7 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     destination_parent = parent_identity(destination.parent)
     if expected_parent_identity is not None and destination_parent != expected_parent_identity:
         raise ValueError('Publication parent changed before admission.')
+    require_absent_destination()
     directory = source.is_dir()
 
     def stage_identity():
@@ -511,11 +520,22 @@ def publish_noreplace(source, destination, *, cancelled=lambda: False,
     # both parent directories afterwards, before exposing anything at the target.
     check_cancelled(cancelled)
     if (parent_identity(source.parent) != source_parent
-            or parent_identity(destination.parent) != destination_parent
-            or stage_identity() != admitted):
+            or parent_identity(destination.parent) != destination_parent):
+        raise ValueError('Publication paths changed before commit.')
+    require_absent_destination()
+    if stage_identity() != admitted:
         raise ValueError('Publication paths changed before commit.')
     if os.name == 'nt':
         os.rename(source, destination)
+        # Native same-file success can be a no-op. It cannot grant ownership
+        # of an existing destination or permission to remove either name.
+        try:
+            remaining = source.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            if (remaining.st_dev, remaining.st_ino) == admitted[:2]:
+                raise FileExistsError(f'Audio publication did not move its stage: {destination}')
     elif sys.platform.startswith('linux'):
         library = ctypes.CDLL(None, use_errno=True)
         rename = getattr(library, 'renameat2', None)

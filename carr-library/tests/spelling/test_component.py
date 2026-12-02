@@ -124,7 +124,7 @@ def test_optional_preseal_builder_seals_exact_component_and_preserves_base_input
         output / 'install.lock').read_text(encoding='utf-8')
 
 
-RUNTIME_PROFILES = [('windows', 18), ('windows-semantic', 54)]
+RUNTIME_PROFILES = [('windows', 18), ('windows-semantic', 55)]
 RUNTIME_PROFILE_IDS = ['windows', 'windows-semantic']
 
 

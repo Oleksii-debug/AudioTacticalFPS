@@ -9,7 +9,7 @@ import pytest
 
 from carr_library.audio import production
 from carr_library.audio.jobs import RenderCancelled
-from test_production import FFMPEG, ToneEngine
+from tests.audio.test_production import FFMPEG, ToneEngine
 
 
 # Receipt fixture copied from #852's completed-output regression; the wider

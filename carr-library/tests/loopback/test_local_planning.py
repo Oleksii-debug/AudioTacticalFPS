@@ -269,7 +269,7 @@ def test_real_audio_handoff_review_managed_reopen_and_render(configured, planner
     from carr_library.audio.production import parse_script, render_project
     from carr_library.ui.audio_studio import StudioController
 
-    binary = shutil.which('ffmpeg')
+    binary = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
     if binary is None:
         pytest.skip('Requires an installed FFmpeg executable.')
     binary = Path(binary).resolve(strict=True)

@@ -6,7 +6,7 @@ import zipfile
 import pytest
 from carr_library.audio import backup
 from carr_library.audio.jobs import RenderCancelled
-from test_res12_snapshot_admission import make_archive
+from tests.audio.test_res12_snapshot_admission import make_archive
 
 
 def fixture_path(tmp_path, **kwargs):

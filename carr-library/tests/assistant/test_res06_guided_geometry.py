@@ -12,7 +12,8 @@ from carr_library.audio.production import plan_narration
     'First\r\nSecond\fThird\rFourth  ',
     'Narrator: Hello\n[pause 2]\f[role Alice voice="test"]\nAlice: Hi',
     ('Довгий розділ. ' * 1000) + '\f' + ('English chapter. ' * 1000) + '\f',
-])
+], ids=['uk-sections', 'empty-sections', 'mixed-newlines', 'literal-markup',
+        'long-bilingual-sections'])
 def test_original_source_geometry_matches_manual_plan(source):
     reviewed = preview('Озвуч: ' + source, Scope())
     candidate = plan_narration(reviewed.steps[0].arguments['text'], voice='sapi5:default', language='uk')

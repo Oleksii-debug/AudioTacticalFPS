@@ -1,4 +1,5 @@
 """Synthetic transport regressions; no sockets, real API keys or paid requests."""
+from email.message import Message
 import os
 from pathlib import Path
 import socket
@@ -22,6 +23,7 @@ class ProviderTransportBoundaryTests(unittest.TestCase):
 
     def connection(self):
         response = Mock(status=200)
+        response.headers = Message()
         response.getheader.return_value = None
         response.read.side_effect = [b'{"ok":true}', b'']
         connection = Mock()

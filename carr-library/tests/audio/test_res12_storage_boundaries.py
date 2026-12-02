@@ -35,7 +35,8 @@ def test_hash_cancelled_after_verified_reader_exit(tmp_path, monkeypatch):
         jobs.sha256_file(source, cancelled=lambda: stopped)
 
 
-@pytest.mark.parametrize('payload', [b'', b'abc', b'a' * (1024 * 1024 + 1)])
+@pytest.mark.parametrize('payload', [b'', b'abc', b'a' * (1024 * 1024 + 1)],
+                         ids=['empty', 'three-bytes', 'over-one-mib'])
 def test_hash_native_payload(tmp_path, payload):
     path = tmp_path / 'джерело.wav'
     path.write_bytes(payload)
