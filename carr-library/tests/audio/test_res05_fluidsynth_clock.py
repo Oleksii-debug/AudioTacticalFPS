@@ -19,7 +19,7 @@ def test_preroll_keeps_bar_and_output_span(tmp_path, monkeypatch, rate, tempo, b
     start = round(first_bar * rate * direction.quarter_beats * 60 / tempo)
     original = round(max(0, first_bar - 1) * rate * direction.quarter_beats * 60 / tempo)
     expected = original
-    period = lcm(64 // gcd(rate, 64), (Fraction(str(tempo)) * 8).denominator)
+    period = lcm(64 // gcd(rate, 64), Fraction(480_000_000, round(60_000_000 / tempo)).denominator)
     if backend == 'library' and period <= 32:
         expected -= expected % (rate * period)
     captured = {}
@@ -111,8 +111,11 @@ def test_checkpoint_revision_is_scoped(tmp_path, monkeypatch, engine, backend, r
     assert state['settings']['version'] == ('procedural-score-2' if engine in ('procedural', 'fluidsynth') else 'procedural-score-1')
     assert ('fluidsynth_preroll_revision' in state['settings']) is changed
     if changed:
-        fallback = (rate, tempo) in ((44100, 123.51), (24000, 123.456789))
-        expected = 4 if fallback else (2 if rate == 44100 or tempo == 123.51 else 1)
+        nominal = lcm(64 // gcd(rate, 64), (Fraction(str(tempo)) * 8).denominator)
+        wire = lcm(64 // gcd(rate, 64), Fraction(480_000_000, round(60_000_000 / tempo)).denominator)
+        nominal = nominal if nominal <= 32 else None
+        wire = wire if wire <= 32 else None
+        expected = 5 if wire != nominal else (4 if wire is None else (1 if wire == 1 else 2))
         assert state['settings'].pop('fluidsynth_preroll_revision') == expected
     state['settings_sha256'] = hashlib.sha256(json.dumps(
         state['settings'], sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()

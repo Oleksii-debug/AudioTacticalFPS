@@ -405,7 +405,9 @@ def _transaction(value, *, name, prefix, definition, staged):
 
 
 def _inventory(job, *, cancelled):
+    check_cancelled(cancelled)
     definition = _definition(job)
+    check_cancelled(cancelled)
     files = _walk(job, cancelled=cancelled)
     intents, stages, declared_outputs = {}, set(), set()
     unfinished_runs, sealed_runs = set(), set()
@@ -439,12 +441,15 @@ def _inventory(job, *, cancelled):
                                    definition=definition, staged=True)
             intents[relative] = payload
             for entry in payload['entries']:
+                check_cancelled(cancelled)
                 stages.add(prefix + '/' + entry['stage'])
                 declared_outputs.add(prefix + '/' + entry['path'])
         elif len(tail.parts) == 2 and tail.parts[0] == '.receipts' and tail.suffix == '.json':
             payload = _transaction(_read(path), name=tail.stem, prefix=prefix,
                                    definition=definition, staged=False)
-            declared_outputs.update(prefix + '/' + entry['path'] for entry in payload['outputs'])
+            for entry in payload['outputs']:
+                check_cancelled(cancelled)
+                declared_outputs.add(prefix + '/' + entry['path'])
     inputs = {row['path'] for row in definition['inputs']}
     if not inputs <= files.keys():
         _error('A retained input is missing.')
@@ -479,6 +484,7 @@ def _inventory(job, *, cancelled):
         if not (0 if allows_empty(full) else 1) <= info.st_size <= state_limit(full):
             _error('A snapshot member exceeds its type-specific byte limit.')
         selected[relative] = path, info
+    check_cancelled(cancelled)
     return definition, selected, intents
 
 
@@ -544,12 +550,14 @@ def internal_link_pairs(root, *, cancelled=lambda: False):
 
 
 def _verify_file(path, entry, cancelled):
+    check_cancelled(cancelled)
     before = _plain(path, linked=True)
     if before.st_size != entry['bytes']:
         _error('A retained artifact changed its byte count.')
     if (digest_file(path, max_bytes=max(1, entry['bytes']), cancelled=cancelled) != entry['sha256']
             or _stamp(_plain(path, linked=True)) != _stamp(before)):
         _error('A retained artifact failed its content check.')
+    check_cancelled(cancelled)
 
 
 def _execution(value):
@@ -620,6 +628,7 @@ def _execution_details(value):
 
 
 def _inference(value, definition, name, engines, cancelled):
+    check_cancelled(cancelled)
     payload = validate_record(value, 'inference')
     _fields(payload, ('context', 'text', 'detected_language', 'duration', 'segments', 'created'), 'inference record')
     context = _fields(payload['context'], ('source', 'settings', 'model_sha256', 'runtime_sha256',
@@ -671,12 +680,14 @@ def _inference(value, definition, name, engines, cancelled):
         if type(words) is not list or len(words) > MAX_SEGMENTS:
             _error('The transcript word inventory exceeds its budget.')
         for word in words:
+            check_cancelled(cancelled)
             _fields(word, ('start', 'end', 'word'), 'transcript word')
             start, end = _finite(word['start'], 'word start'), _finite(word['end'], 'word end')
             if end < start or type(word['word']) is not str:
                 _error('Transcript word times or text are invalid.')
     if type(payload['text']) is not str or payload['text'] != '\n'.join(lines):
         _error('The transcript text differs from its captured segments.')
+    check_cancelled(cancelled)
     return payload
 
 
@@ -748,8 +759,9 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
     Only the current job's immutable input copies and declared result files are
     opened. Returned history is explicitly not a fresh inference attestation.
     """
+    check_cancelled(cancelled)
     job = checked_directory(job)
-    definition = validate_definition(definition, identity=job.name)
+    definition = validate_definition(definition, identity=job.name, cancelled=cancelled)
     watched = {}
     def captured(relative, maximum):
         check_cancelled(cancelled)
@@ -813,6 +825,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
     results = job.joinpath(*relative_results.parts)
     _plain(results, directory=True)
     for row in payload['outputs']:
+        check_cancelled(cancelled)
         # A moved history may be read, never used to adopt an old publication
         # lease. Finished output reads still require independent regular files.
         regular(results.joinpath(*relative_path(row['path']).parts))
@@ -822,6 +835,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
             _error('A saved execution record changed during validation.')
     if read_definition(job, cancelled=cancelled) != definition:
         _error('The retained inputs changed while validating saved output.')
+    check_cancelled(cancelled)
     return dict(protocol=PROTOCOL, run_id=execution['run_id'], job_root=str(job),
         results_root=str(results), completion_sha256=completion_sha, job_config_sha256=config_sha,
         runtime_manifest_sha256=definition['runtime_manifest_sha256'],
@@ -870,6 +884,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
                 output_records[relative] = _transaction(_read(path), name=name.stem,
                     prefix=prefix, definition=definition, staged=False)
         for relative, payload in {**intents, **output_records}.items():
+            check_cancelled(cancelled)
             prefix, name = _result_parts(PurePosixPath(relative))
             if prefix not in owners or owners[prefix] != payload['request']['owner']:
                 _error('A publication record has no matching retained owner.')
@@ -879,6 +894,7 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
                 _error('A publication record has no retained inference.')
             staged = name.parts[0] == '.transactions'
             for row in payload['entries' if staged else 'outputs']:
+                check_cancelled(cancelled)
                 target = prefix + '/' + row['path']
                 stage = prefix + '/' + row['stage'] if staged else None
                 present = [key for key in (stage, target) if key is not None and key in files]
@@ -892,11 +908,14 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         # two-name crash window. Restore writes independent files instead.
         groups = {}
         for relative, (_, info) in files.items():
+            check_cancelled(cancelled)
             if info.st_nlink > 1:
                 groups.setdefault((info.st_dev, info.st_ino), []).append(relative)
         if groups and allowed_pairs is None:
             allowed_pairs = internal_link_pairs(root, cancelled=cancelled)
         for names in groups.values():
+            check_cancelled(cancelled)
             full = frozenset(DIRECTORY + '/' + job.name + '/' + name for name in names)
             if len(names) != 2 or full not in allowed_pairs:
                 _error('A hard-link alias extends outside its declared publication pair.')
+    check_cancelled(cancelled)

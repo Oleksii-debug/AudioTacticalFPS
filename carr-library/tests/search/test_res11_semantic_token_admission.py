@@ -82,6 +82,8 @@ def _thematic_double(monkeypatch, groups):
     # Only early cancellation is under test. Native search must not be called.
     module = ModuleType('carr_library.search.thematic')
     module.Passage = type('Passage', (), {})
+    from carr_library.search.thematic import _source_id
+    module._source_id = _source_id
     module._groups = groups
     def forbidden(*args, **kwargs):
         pytest.fail('cancelled search reached retrieval or ranking')

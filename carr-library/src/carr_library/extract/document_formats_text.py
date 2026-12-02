@@ -27,7 +27,7 @@ from email.message import EmailMessage
 from hashlib import sha256
 from html import unescape
 from html.parser import HTMLParser
-import math
+from .document_formats import _finite_deadline
 import platform
 import quopri
 import re
@@ -596,8 +596,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
     if (type(max_bytes) is not int or max_bytes <= 0
             or type(max_chars) is not int or max_chars <= 0):
         raise ValueError('Document resource budgets are invalid.')
-    if (deadline is not None and (isinstance(deadline, bool)
-            or not isinstance(deadline, (int, float)) or not math.isfinite(deadline))):
+    if (deadline is not None and not _finite_deadline(deadline)):
         raise ValueError('Document extraction deadline is invalid.')
     if cancelled is not None and not callable(cancelled):
         raise ValueError('Document cancellation callback is invalid.')

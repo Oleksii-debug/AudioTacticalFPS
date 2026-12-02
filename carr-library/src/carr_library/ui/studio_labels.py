@@ -1,6 +1,113 @@
 """Known desktop captions for the manual studio, using the frame's UI language."""
 
+SCRIPT_HELP = (
+    'Literal narration reads all entered text using the selected voice. Headings, speaker-like '
+    'labels and bracketed text stay spoken text. Source page separators become chapter boundaries.\n'
+    'Choose Structured production script explicitly to interpret the following directions:\n'
+    'Example directives:\n'
+    '[role Narrator voice=sapi5:default pan=center language=en]\n'
+    '# Chapter one\n'
+    'Narrator: The door was closed.\n'
+    '[pause 2]\n\n'
+    'Put a music directive before the first spoken line of its chapter, for example '
+    '[music mood=calm tempo=90 gain=0.12 seed=0].\n\n'
+    'Use installed voice identifiers from the voice list. Unknown directions are rejected. '
+    'Natural language directions are read as text unless represented by a supported directive. '
+    'Local music capabilities depend on the configured engine. No models download automatically.\n'
+    'Register installed manifests in Local engine profiles. For optional music use the saved '
+    'model_manifest=profiles/<profile-id>.json reference shown there. A project cannot select an executable.\n\n'
+    'Ctrl+S: Save project. Ctrl+Shift+S: Save project as. Ctrl+O: Open project. '
+    'F6: move to Production. Ctrl+Enter: Preview plan. '
+    'Ctrl+Alt+P: pause or resume playback. Ctrl+Alt+Left/Right: seek ten seconds. '
+    'Ctrl+Alt+T: read the current playback position and device. '
+    'Tab and Shift+Tab: named native controls. Escape: close, with unsaved-change protection. '
+    'Use your normal text editing shortcuts in Script. '
+    'The Preparation page applies explicit literal replacements and has separate undo/redo buttons. '
+    'The original is read-only. Use Output format and stems in Production to choose a format and whether to keep WAV stems. '
+    'Use Edit scene markers in Production to name positions for the playback list. '
+    'Place the script cursor in a dialogue line and use Role voice at script cursor to assign an installed voice. '
+    'Save the project before rendering to keep resumable work. '
+    'Named projects keep an automatic recovery draft while edited; Recover draft restores it explicitly.'
+)
+
 _UK = {
+    "Enter each displayed setting for the chosen effect.": "Введіть кожен показаний параметр вибраного ефекту.",
+    "The edited effect kind changed.": "Тип редагованого ефекту змінився.",
+    "Enter numeric text.": "Введіть числовий текст.",
+    "Every effect setting must be a number in its displayed range.": "Кожен параметр ефекту має бути числом у показаному діапазоні.",
+    "The current production plan has no roles.": "Поточний виробничий план не містить ролей.",
+    "Effect presets (*.json)|*.json": "Пресети ефектів (*.json)|*.json",
+    SCRIPT_HELP: "Дослівна начитка читає весь введений текст вибраним голосом. Заголовки, позначення мовців і текст у дужках залишаються озвучуваним текстом. Роздільники сторінок джерела стають межами глав.\nЯвно виберіть структурований виробничий сценарій, щоб інтерпретувати такі вказівки:\nПриклади директив:\n[role Narrator voice=sapi5:default pan=center language=en]\n# Chapter one\nNarrator: The door was closed.\n[pause 2]\n\nРозміщуйте музичну директиву перед першою озвученою реплікою її глави, наприклад [music mood=calm tempo=90 gain=0.12 seed=0].\n\nВикористовуйте ідентифікатори встановлених голосів зі списку. Невідомі директиви відхиляються. Вказівки природною мовою читаються як текст, якщо не виражені підтримуваною директивою. Можливості локальної музики залежать від налаштованого рушія. Моделі не завантажуються автоматично.\nРеєструйте встановлені маніфести в профілях локальних рушіїв. Для опційної музики використовуйте показане там збережене посилання model_manifest=profiles/<profile-id>.json. Проєкт не може вибирати виконуваний файл.\n\nCtrl+S: зберегти проєкт. Ctrl+Shift+S: зберегти проєкт як. Ctrl+O: відкрити проєкт. F6: перейти до виробництва. Ctrl+Enter: переглянути план. Ctrl+Alt+P: призупинити або продовжити відтворення. Ctrl+Alt+Left/Right: перейти на десять секунд. Ctrl+Alt+T: прочитати поточну позицію відтворення та пристрій. Tab і Shift+Tab: навігація іменованими нативними елементами. Escape: закриття із захистом незбережених змін. Використовуйте звичні клавіатурні команди редагування на сторінці сценарію. Сторінка підготовки застосовує явні дослівні заміни й має окремі кнопки скасування та повтору. Оригінал доступний лише для читання. На сторінці виробництва відкрийте налаштування формату результату й окремих доріжок, щоб вибрати формат і збереження окремих WAV-доріжок. Редагуйте маркери сцени, щоб назвати позиції у списку відтворення. Розмістіть курсор сценарію у репліці й виберіть голос ролі в позиції курсора, щоб призначити встановлений голос. Збережіть проєкт перед рендерингом, щоб мати змогу продовжити роботу. Іменовані проєкти автоматично зберігають чернетку відновлення під час редагування; команда відновлення чернетки повертає її явно.",
+    "Local effect controls": "Локальне керування ефектами",
+    "Use Structured production script and Role and master effect chains.": "Використовуйте структурований виробничий сценарій і ланцюги ефектів ролей та майстер-доріжки.",
+    "Edit, move, bypass or remove steps, then Apply chain changes.": "Редагуйте, переміщуйте, обходьте або видаляйте кроки, потім застосуйте зміни ланцюга.",
+    "Each role and the master has at most 16 effects; they run in the displayed order.": "Кожна роль і майстер-доріжка мають не більше 16 ефектів; вони виконуються у показаному порядку.",
+    "Preview a built-in voice preset or load a named JSON preset; review it before applying it to one selected target.": "Перегляньте вбудований голосовий пресет або завантажте іменований пресет JSON; перевірте його перед застосуванням до однієї вибраної цілі.",
+    "Save named preset writes a separate reusable file after destination approval.": "Збереження іменованого пресета записує окремий багаторазовий файл після підтвердження місця призначення.",
+    "Preset files contain only a name and typed numeric effects, never voices or executable paths.": "Файли пресетів містять лише назву й типізовані числові ефекти, а не голоси чи шляхи до виконуваних файлів.",
+    "Reverb uses four reflections. Pitch and tempo are separate controls.": "Реверберація використовує чотири відбиття. Висота тону й темп регулюються окремо.",
+    "Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.": "Співвідношення dry/wet майстер-доріжки — лінійне змішування від 0 (сухий сигнал) до 1 (повністю оброблений), без автоматичної нормалізації підсилення.",
+    "The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.": "Майстер-доріжка має захисну межу 0.95. Темп і висота тону застосовуються лише до ролей до вимірювання тривалості.",
+    "Master chapter files are exact frame slices of the processed programme; stems are pre-master.": "Файли глав майстер-доріжки є точними зрізами кадрів обробленої програми; окремі доріжки зберігаються до майстер-обробки.",
+    "No effect downloads a model or changes the original source.": "Жоден ефект не завантажує модель і не змінює початкове джерело.",
+    "  Uses the bounded FFmpeg default settings.": "  Використовує обмежені типові налаштування FFmpeg.",
+    "  {name}: default {default}; {minimum} to {maximum} {unit}": "  {name}: типове значення {default}; від {minimum} до {maximum} {unit}",
+    "Parameters for {kind} on {role}": "Параметри ефекту {kind} для {role}",
+    "Enter the numeric settings below. Preview the plan before rendering.": "Введіть числові параметри нижче. Перед рендерингом перегляньте план.",
+    "Edit the numeric settings. Unchanged omitted settings keep their original defaults.": "Редагуйте числові параметри. Незмінені пропущені параметри зберігають початкові типові значення.",
+    "{name} ({unit}; {minimum} to {maximum})": "{name} ({unit}; від {minimum} до {maximum})",
+    "Choose the role to process.": "Виберіть роль для обробки.",
+    "Audio effect role": "Роль для аудіоефекту",
+    "Role for the new audio effect": "Роль для нового аудіоефекту",
+    "Choose an effect. Original audio is kept.": "Виберіть ефект. Початкове аудіо зберігається.",
+    "Add audio effect": "Додати аудіоефект",
+    "Audio effect type": "Тип аудіоефекту",
+    " — enabled": " — увімкнено",
+    " — bypassed": " — обхід",
+    ": original defaults": ": початкові типові параметри",
+    "Effects run from top to bottom. Bypass retains a step and its settings.\nApply chain changes updates the reading draft; Cancel keeps its current script.\nSaving a preset writes a separate file immediately. Original text and audio stay unchanged.": "Ефекти виконуються згори вниз. Обхід зберігає крок і його параметри.\nЗастосування змін оновлює чернетку; скасування залишає поточний сценарій.\nЗбереження пресета відразу записує окремий файл. Початковий текст і аудіо не змінюються.",
+    "Processing target": "Ціль обробки",
+    "Role: {name}": "Роль: {name}",
+    "Master: entire programme": "Майстер: уся програма",
+    "Effect chain target": "Ціль ланцюга ефектів",
+    "Master dry/wet: 0 keeps dry audio; 1 uses the complete chain. Linear blend, no automatic gain normalization.\nTempo and pitch are role-only. Master chapters keep exact frame boundaries; stems remain pre-master.": "Dry/wet майстер-доріжки: 0 залишає сухий звук, 1 застосовує весь ланцюг. Лінійне змішування без автоматичної нормалізації.\nТемп і висота тону — лише для ролей. Глави майстер-доріжки зберігають точні межі кадрів; окремі доріжки залишаються до майстер-обробки.",
+    "Master dry wet mix from zero to one": "Змішування dry/wet майстер-доріжки від нуля до одного",
+    "Effects in processing order": "Ефекти в порядку обробки",
+    "Choose a role or master and an effect to edit.": "Виберіть роль або майстер-доріжку та ефект для редагування.",
+    "Effect editing status": "Стан редагування ефектів",
+    "Choose a role or the master.": "Виберіть роль або майстер-доріжку.",
+    "Choose an effect in the current role chain.": "Виберіть ефект у поточному ланцюгу ролі.",
+    "Bypass effect": "Обійти ефект",
+    "Enable effect": "Увімкнути ефект",
+    "Pending chain updated. Choose Apply chain changes to keep it in the draft.": "Очікуваний ланцюг оновлено. Застосуйте зміни ланцюга, щоб зберегти їх у чернетці.",
+    "Add effect": "Додати ефект",
+    "Edit settings": "Редагувати параметри",
+    "Move up": "Перемістити вгору",
+    "Move down": "Перемістити вниз",
+    "Remove effect": "Видалити ефект",
+    "Name for a saved preset": "Назва збереженого пресета",
+    "Effect preset name": "Назва пресета ефектів",
+    "No preset loaded.": "Пресет не завантажено.",
+    "Loaded effect preset preview": "Попередній перегляд завантаженого пресета",
+    "Empty chain: applying it removes every effect from the selected target.": "Порожній ланцюг: застосування видаляє всі ефекти з вибраної цілі.",
+    "Preset checked. Review its steps, choose a role or master, then Apply loaded preset. Master restrictions apply.": "Пресет перевірено. Перегляньте його кроки, виберіть роль або майстер-доріжку та застосуйте завантажений пресет. Діють обмеження майстер-доріжки.",
+    "Load and check a preset before applying it.": "Перед застосуванням завантажте й перевірте пресет.",
+    "Preset \"{name}\" replaces the pending chain for {target}. Apply changes to keep it.": "Пресет «{name}» замінює очікуваний ланцюг для {target}. Застосуйте зміни, щоб зберегти його.",
+    "Choose a voice preset to preview": "Виберіть голосовий пресет для перегляду",
+    "Built-in voice presets": "Вбудовані голосові пресети",
+    "Choose a built-in voice preset.": "Виберіть вбудований голосовий пресет.",
+    "Save a reusable effect preset": "Зберегти багаторазовий пресет ефектів",
+    "Load an effect preset": "Завантажити пресет ефектів",
+    "Preset \"{name}\" saved separately. The project draft is not yet changed.": "Пресет «{name}» збережено окремо. Чернетка проєкту ще не змінена.",
+    "Load preset...": "Завантажити пресет...",
+    "Apply loaded preset": "Застосувати завантажений пресет",
+    "Save named preset...": "Зберегти іменований пресет...",
+    "Preview built-in preset...": "Переглянути вбудований пресет...",
+    "Apply chain changes": "Застосувати зміни ланцюга",
+    "Cancel chain changes": "Скасувати зміни ланцюга",
+    "Choose Structured production script before editing role or master effects.": "Перед редагуванням ефектів ролі або майстер-доріжки виберіть структурований виробничий сценарій.",
+    "The project changed while effect settings were open. Review its current chain again.": "Проєкт змінився, поки параметри ефектів були відкриті. Повторно перегляньте поточний ланцюг.",
+    "Role and master effects updated in the draft. Save and preview before rendering.": "Ефекти ролей і майстер-доріжки оновлено в чернетці. Збережіть і перегляньте план перед рендерингом.",
     'Audio Studio — Local only': 'Аудіостудія — лише локально',
     'Audio Studio — Local only — unsaved changes': 'Аудіостудія — лише локально — незбережені зміни',
     'Audio Studio pages: Script, Preparation, Production, Playback': 'Сторінки аудіостудії: сценарій, підготовка, виробництво, відтворення',

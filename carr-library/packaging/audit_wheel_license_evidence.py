@@ -122,10 +122,24 @@ def _license_members(path, metadata):
         raise ValueError("ambiguous declared license path")
     with ZipFile(path) as archive:
         by_name = {}
+        root = prefix + "licenses/"
+        root_key = tuple(root.rstrip("/").casefold().split("/"))
         for info in archive.infolist():
+            name = info.filename
+            # A notice can have an arbitrary leaf name inside the PEP 639 root.
+            # Do not silently omit a noncanonical alias of that root on Windows.
+            under_root = any(key[:len(root_key)] == root_key
+                             for key in bundle._archive_path_keys(name))
+            if under_root:
+                spelling = name[:-1] if info.is_dir() else name
+                if (not name.startswith(root) or not _safe_notice_path(spelling)
+                        or info.orig_filename != name):
+                    raise ValueError("unsafe license archive member")
+                if (info.is_dir() and info.create_system == 3
+                        and stat.S_IFMT(info.external_attr >> 16) not in (0, stat.S_IFDIR)):
+                    raise ValueError("expected an ordinary license directory")
             if info.is_dir():
                 continue
-            name = info.filename
             leaf = PurePosixPath(name.replace("\\", "/")).name.split(":", 1)[0].rstrip(" .").lower()
             # Some binary distributions keep licenses in their import package,
             # e.g. onnxruntime/LICENSE and ThirdPartyNotices.txt. Include actual
@@ -256,6 +270,19 @@ def _validate_reviewed_upstream_license(component, metadata, digest, notices):
 # release documents in docs/acceptance/RES14_SOURCE_LICENSE_EVIDENCE_20261202.md.
 # Only selected-wheel declaration evidence, not dependency/distribution clearance.
 _REVIEWED_EMBEDDED_LICENSES = {
+    # Selected Windows NumPy 2.3.5 notice contract; not full native clearance.
+    ("numpy", "2.3.5",
+     "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c"): (
+        "BSD-3-Clause AND MIT AND Zlib AND BSD-3-Clause-Open-MPI AND (GPL-3.0-or-later WITH GCC-exception-3.1) AND (NCSA OR BSD-3-Clause)", (
+            ("numpy-2.3.5.dist-info/LICENSE.txt",
+             "596b953e1dcbe829b32ae444387efa15003fc6abdeca8a2179f364a6364c286e"),
+            ("numpy/_core/include/numpy/random/LICENSE.txt",
+             "d544761558b510866c21f7e8a2d5716fca76e0b98117e3b6b86314db7244d150"),
+            ("numpy/ma/LICENSE",
+             "d78dbb208b80d92b4d333e41a4baae50d12444f46e53199fa7726a91de6e2da7"),
+            ("numpy/random/LICENSE.md",
+             "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a"),
+        )),
     # Reviewed wrapper/SIP/PubSub notices only. Native dependency rights remain open.
     ("wxpython", "4.2.4",
      "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73"): (
@@ -315,6 +342,9 @@ _REVIEWED_EMBEDDED_LICENSES = {
 # Some reviewed embedded wheels also carry exact legacy License headers. Bind
 # the exact parser-returned UTF-8 bytes; do not normalize arbitrary prose.
 _REVIEWED_EMBEDDED_LEGACY_FIELDS = {
+    ("numpy", "2.3.5",
+     "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c"):
+        "9c6fafd6916bb00a57a06ce44af52ee0ab2b7c89a382156c1a2ee83d465e9cd9",
     ("wxpython", "4.2.4",
      "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73"):
         "89643cd33e971bdf98244c8ab7060c6e26d973919d5ac4e2d7c2489013688e65",

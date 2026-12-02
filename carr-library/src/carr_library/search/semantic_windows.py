@@ -89,12 +89,13 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     Window cuts never remove whole-page lexical matches. Semantic windows are
     deduplicated to their source pages before combining the two page rankings.
     """
-    from .thematic import Passage, _groups, search, search_hybrid, fuse_scoped_rankings
+    from .thematic import Passage, _groups, _source_id, search, search_hybrid, fuse_scoped_rankings
+    if not _source_id(workspace) or len(workspace) > 256:
+        raise ValueError('invalid semantic window scope or budget')
     if semantic_ranker is None:
         return search_hybrid(workspace, passages, query, limit=limit,
                              timeout=timeout, cancelled=cancelled)
     if (tokenizer is None or not callable(semantic_ranker) or not callable(cancelled)
-            or not isinstance(workspace, str) or not workspace
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60):
         raise ValueError('invalid semantic window scope or budget')
@@ -128,7 +129,7 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     for p in passages:
         check()
         if (type(p) is not Passage or p.workspace != workspace
-                or any(not isinstance(v, str) or not v or len(v) > 256 or '\x00' in v
+                or any(not _source_id(v) or len(v) > 256
                        for v in (p.workspace, p.work_id, p.edition_id, p.revision_id, p.passage_id))
                 or not isinstance(p.raw_page, str) or '\x00' in p.raw_page
                 or type(p.start) is not int or type(p.end) is not int

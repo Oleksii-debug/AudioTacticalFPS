@@ -478,6 +478,9 @@ _MMH3_LEGACY_HEADER = "MIT License\r\n        \r\n        Copyright (c) 2011-202
 
 def _embedded_metadata(name, header=None):
     from email.parser import BytesParser
+    if header is None and name == "numpy":
+        text = (Path(__file__).parent / "fixtures" / "numpy-2.3.5-license.txt").read_text(encoding="utf-8")
+        header = "License: " + text.replace("\n", "\n         ") + "\n"
     if header is None:
         header = ("License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3"
                   else "License: PSFL\r\n" if name == "defusedxml"
@@ -487,6 +490,13 @@ def _embedded_metadata(name, header=None):
 
 
 _EMBEDDED_CASES = [
+    ("numpy", "2.3.5", "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c",
+     "BSD-3-Clause AND MIT AND Zlib AND BSD-3-Clause-Open-MPI AND (GPL-3.0-or-later WITH GCC-exception-3.1) AND (NCSA OR BSD-3-Clause)", (
+        ("numpy-2.3.5.dist-info/LICENSE.txt", "596b953e1dcbe829b32ae444387efa15003fc6abdeca8a2179f364a6364c286e"),
+        ("numpy/_core/include/numpy/random/LICENSE.txt", "d544761558b510866c21f7e8a2d5716fca76e0b98117e3b6b86314db7244d150"),
+        ("numpy/ma/LICENSE", "d78dbb208b80d92b4d333e41a4baae50d12444f46e53199fa7726a91de6e2da7"),
+        ("numpy/random/LICENSE.md", "b4bc2f4fa1c95778f1ed3dd8f14706bece399475b978f9f34b5d3cd72521b48a"),
+    )),
     ("wxpython", "4.2.4", "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73",
      "LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause", (
         ("wx/lib/pubsub/LICENSE_BSD_Simple.txt", "42b972151ea0ca1fba614bec8a057abafba9aefca49130e1d86473aad33a2950"),
@@ -849,3 +859,105 @@ def test_real_audit_cannot_hide_claim_by_removing_marker(fixture, licenses):
     result = audit.audit(lock, sbom, wheels)
     assert result["components"][0]["source_sbom_licenses"] == []
     assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+
+
+# Reconstruct the exact mixed-line-ending wheel notice and the full folded
+# legacy metadata header from independently retained upstream license text.
+def test_numpy_235_exact_source_and_legacy_reconstruction():
+    text = (Path(__file__).parent / "fixtures" / "numpy-2.3.5-license.txt").read_text(encoding="utf-8")
+    delimiter = "\n----\n\n"
+    main, bundled, windows = text.split(delimiter, 2)
+    reconstructed = (main.replace("\n", "\r\n") + delimiter
+                     + bundled.replace("\n", "\r\n") + delimiter + windows).encode("utf-8")
+    assert len(reconstructed) == 46841
+    assert sha256(reconstructed).hexdigest() == "596b953e1dcbe829b32ae444387efa15003fc6abdeca8a2179f364a6364c286e"
+    metadata = _embedded_metadata("numpy")
+    legacy, = metadata.get_all("License")
+    assert len(legacy.encode("utf-8")) == 55325
+    assert sha256(legacy.encode("utf-8")).hexdigest() == "9c6fafd6916bb00a57a06ce44af52ee0ab2b7c89a382156c1a2ee83d465e9cd9"
+
+
+@pytest.mark.parametrize("mutation", ["absent", "duplicate", "changed", "truncated", "crlf"])
+def test_numpy_235_full_legacy_field_is_required(mutation):
+    name, version, digest, expression, members = next(case for case in _EMBEDDED_CASES if case[0] == "numpy")
+    metadata = _embedded_metadata(name)
+    legacy = metadata["License"]
+    del metadata["License"]
+    if mutation == "duplicate":
+        metadata["License"] = legacy
+        metadata["License"] = legacy
+    elif mutation == "changed":
+        metadata["License"] = legacy + "x"
+    elif mutation == "truncated":
+        metadata["License"] = legacy[:4096]
+    elif mutation == "crlf":
+        metadata["License"] = legacy.replace("\n", "\r\n")
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": expression}]}
+    files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
+             for path, checksum in members]
+    with pytest.raises(ValueError, match="legacy declaration"):
+        audit._validate_wheel_license_declaration(component, metadata, digest, [], files, [])
+
+
+# PEP 639 permits arbitrary notice leaf names. The exact license root, not
+# filename heuristics alone, controls admission of every such member.
+_NOTICE_ROOT_PREFIX = "example_fixture-1.0.dist-info/"
+
+
+@pytest.mark.parametrize("name", [
+    _NOTICE_ROOT_PREFIX + "LICENSES/hidden.txt",
+    _NOTICE_ROOT_PREFIX.upper() + "licenses/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses./hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses /hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses\\hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses//hidden.txt",
+    _NOTICE_ROOT_PREFIX + "./licenses/hidden.txt",
+    "other/../" + _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    "/" + _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    "C:/" + _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses:alias/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "LICENSES/",
+    _NOTICE_ROOT_PREFIX + "licenses/subdir./",
+    _NOTICE_ROOT_PREFIX + "licenses/CON/",
+    _NOTICE_ROOT_PREFIX + "licenses",
+])
+def test_noncanonical_notice_root_refused(tmp_path, name):
+    from email.parser import BytesParser
+    wheel = tmp_path / "example_fixture-1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        info = ZipInfo(name)
+        info.filename = name
+        archive.writestr(info, b"" if name.endswith("/") else b"notice")
+    with pytest.raises(ValueError, match="unsafe license archive member"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.mark.parametrize("mode", [0o120000, 0o100000, 0o010000])
+def test_nonordinary_notice_directory_refused(tmp_path, mode):
+    from email.parser import BytesParser
+    wheel = tmp_path / "example_fixture-1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        info = ZipInfo(_NOTICE_ROOT_PREFIX + "licenses/subdir/")
+        info.create_system = 3
+        info.external_attr = (mode | 0o700) << 16
+        archive.writestr(info, b"")
+    with pytest.raises(ValueError, match="ordinary license directory"):
+        audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+
+
+@pytest.mark.parametrize("name", [
+    _NOTICE_ROOT_PREFIX + "licenses/hidden.txt",
+    _NOTICE_ROOT_PREFIX + "licenses/nested/third-party.dat",
+])
+def test_canonical_notice_root_admitted(tmp_path, name):
+    from email.parser import BytesParser
+    wheel = tmp_path / "example_fixture-1.0-py3-none-any.whl"
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr(_NOTICE_ROOT_PREFIX + "licenses/", b"")
+        archive.writestr(name, b"notice")
+        archive.writestr("other/LICENSES/hidden.txt", b"unrelated")
+    _, missing, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
+    assert missing == [] and [row["path"] for row in rows] == [name]
