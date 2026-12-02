@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
 from tempfile import TemporaryFile
 import time
 
@@ -307,6 +308,11 @@ def _run(args, stage, deadline, *, output=None, output_limit=0,
     environment['PATH'] = (os.pathsep.join((str(Path(args[0]).parent),
         str(Path(environment.get('SYSTEMROOT', 'C:/Windows')) / 'System32')))
         if os.name == 'nt' else os.defpath)
+    if sys.platform.startswith('linux'):
+        # Python's UTF-8 mode does not set the locale of the native process.
+        # With LANG unset or C, LibreOffice may hang on non-ASCII paths.
+        # Use the same deterministic UTF-8 locale for version and conversion.
+        environment.update(LANG='C.UTF-8', LC_ALL='C.UTF-8')
     environment.update(TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage),
                        SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1')
     with TemporaryFile() as stdout, TemporaryFile() as stderr:

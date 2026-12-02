@@ -275,7 +275,7 @@ def test_legacy_license_selected_wheel_audit_preserves_clearance_boundary(fixtur
         audit.audit(lock, sbom, wheels)
 
 
-@pytest.mark.parametrize("prefix, count", [("windows", 2), ("windows-semantic", 11)])
+@pytest.mark.parametrize("prefix, count", [("windows", 3), ("windows-semantic", 12)])
 def test_legacy_wheel_declarations_are_explicit_and_counted(prefix, count):
     root = Path(__file__).resolve().parents[2] / "packaging"
     bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
@@ -479,11 +479,18 @@ _MMH3_LEGACY_HEADER = "MIT License\r\n        \r\n        Copyright (c) 2011-202
 def _embedded_metadata(name, header=None):
     from email.parser import BytesParser
     if header is None:
-        header = "License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3" else ""
+        header = ("License: " + _MMH3_LEGACY_HEADER + "\r\n" if name == "mmh3"
+                  else "License: PSFL\r\n" if name == "defusedxml" else "")
     return BytesParser().parsebytes((header + "\r\n").encode("utf-8"))
 
 
 _EMBEDDED_CASES = [
+    ("defusedxml", "0.7.1", "a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", "PSF-2.0", (
+        ("defusedxml-0.7.1.dist-info/LICENSE", "b80ce9da8c42a1f91079627fbbe2bf27210ae108a0ffe5f077d5b08e076c24c8"),
+    )),
+    ("quickjs-ng", "0.18.0.2", "b8d7376657094402ea6c214c9017633fb015568d0242ed1cb41c19620388864d", "MIT", (
+        ("quickjs_ng-0.18.0.2.dist-info/licenses/LICENSE", "eac6e04a1feb150e577c140f4897b23be9e95384292482b4da74f493358c6f4d"),
+    )),
     ("mmh3", "5.3.1", "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817", "MIT", (
         ("mmh3-5.3.1.dist-info/licenses/LICENSE", "3bb6a905a54b7e1fbcaf21f60c35cbec5d19355e0ad428666e8e24017c2e52cd"),
     )),
@@ -599,9 +606,10 @@ def test_reviewed_embedded_declarations_match_semantic_lock_and_sbom():
             digest, = [h["content"] for h in component["hashes"] if h["alg"] == "SHA-256"]
             actual[(component["name"], component["version"], digest)] = component["licenses"]
             assert digest in pins[component["name"]][1]
-        expected = {} if prefix == "windows" else {
+        expected = {
             (name, version, digest): [{"expression": expression}]
             for name, version, digest, expression, _ in _EMBEDDED_CASES
+            if prefix != "windows" or name in {"defusedxml", "quickjs-ng"}
         }
         assert actual == expected
 
@@ -717,3 +725,56 @@ def test_declared_license_inventory_accepts_distinct_paths_within_budget(fixture
     declared, missing, _ = audit._license_members(wheel, metadata)
     assert declared == paths
     assert missing == [name for name in paths if name != "LICENSE"]
+
+
+# Exact selected wheel records from historical Actions artifact 15575155224
+# (core-wheel-evidence.json and semantic-wheel-evidence.json).
+_HISTORICAL_METADATA_CASES = [
+    ("comtypes", "1.5.0", "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5", "MIT", "License-Expression"),
+    ("bibtexparser", "2.1.0", "3b4b1de50ce45ee9091ccca72e1efc8732ab3ef615b70bcecc537c17cd84753e", "MIT", "License-Expression"),
+    ("cffi", "2.1.1", "42f6930c31dc7f50732c9ae793c2786c7b6b044195967bbdde40bb9be81c4cc0", "MIT-0", "License-Expression"),
+    ("cryptography", "50.0.2", "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c", "Apache-2.0 OR BSD-3-Clause", "License-Expression"),
+    ("pycparser", "3.12", "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e", "BSD-3-Clause", "License-Expression"),
+    ("pylatexenc", "2.11", "e78e7391d6c104f1ed150e21cfaa58016cdb50aa54406a2eecb793649ffdfdd0", "MIT", "License"),
+    ("py3langid", "0.4.0", "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616", "BSD-3-Clause", "License-Expression"),
+]
+
+
+@pytest.mark.parametrize("prefix,name,version,digest,expression,field", [
+    (prefix, *case)
+    for prefix in ("windows", "windows-semantic")
+    for case in _HISTORICAL_METADATA_CASES
+    if prefix != "windows" or case[0] != "py3langid"
+])
+def test_historical_metadata_declarations_are_explicit_and_version_bound(
+        prefix, name, version, digest, expression, field):
+    from email.parser import BytesParser
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    pins = audit.bundle.read_lock(root / f"{prefix}-cp311.lock")
+    bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
+    audit.bundle.validate_runtime_sbom(bom, pins)
+    component, = [item for item in bom["components"] if item["name"] == name]
+    assert component["version"] == version
+    assert pins[name][0] == version and digest in pins[name][1]
+    assert component["hashes"] == [{"alg": "SHA-256", "content": digest}]
+    assert component["licenses"] == [{"expression": expression}]
+    assert [p for p in component["properties"] if p["name"] == "carr:license-source"] == [
+        {"name": "carr:license-source", "value": "wheel-metadata:" + field}]
+    metadata = BytesParser().parsebytes(f"{field}: {expression}\n\n".encode())
+    audit._validate_wheel_license_declaration(component, metadata, digest)
+
+@pytest.mark.parametrize("header", ["", "License: PSFL\r\nLicense: PSFL\r\n",
+                                    "License: PSF-2.0\r\n",
+                                    "License: PSFL\r\nLicense-Expression: PSF-2.0\r\n"])
+def test_defusedxml_legacy_field_must_match_exact_reviewed_bytes(header):
+    name, version, digest, expression, members = next(
+        case for case in _EMBEDDED_CASES if case[0] == "defusedxml")
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": expression}]}
+    files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
+             for path, checksum in members]
+    with pytest.raises(ValueError):
+        audit._validate_wheel_license_declaration(
+            component, _embedded_metadata(name, header), digest, [], files, [])

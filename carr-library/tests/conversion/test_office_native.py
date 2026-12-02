@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 from xml.sax.saxutils import escape
 
 import pytest
@@ -146,13 +147,21 @@ def test_selected_office_text_budget_keeps_destination_empty(tmp_path):
 
 
 @pytest.mark.parametrize('alphabet', ['a', 'Ч'], ids=['ascii', 'unicode'])
-def test_selected_office_deep_output_keeps_profile_private(tmp_path, monkeypatch, alphabet):
+@pytest.mark.parametrize('parent_lang', (None, 'C', 'C.UTF-8') if sys.platform.startswith('linux') else ('inherit',),
+                         ids=lambda lang: lang or 'unset')
+def test_selected_office_deep_output_keeps_profile_private(tmp_path, monkeypatch, alphabet, parent_lang):
     from carr_library.conversion import service, office_profile
-    import sys
 
     text = 'Synthetic long output path.'
     source = legacy_office(tmp_path, 'xls', text)
     before = source.read_bytes()
+    if parent_lang is None:
+        monkeypatch.delenv('LANG', raising=False)
+        monkeypatch.delenv('LC_ALL', raising=False)
+        monkeypatch.delenv('LC_CTYPE', raising=False)
+    elif parent_lang != 'inherit':
+        monkeypatch.setenv('LANG', parent_lang)
+        monkeypatch.setenv('LC_ALL', parent_lang)
     output = tmp_path / (alphabet * max(1, 180 - len(str(tmp_path)) - 1))
     output.mkdir()
     private = []
