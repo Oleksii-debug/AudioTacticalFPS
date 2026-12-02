@@ -887,3 +887,52 @@ def test_ukrainian_doi_status_keeps_job_identity_and_metadata(module, tmp_path):
     assert library.preview.metadata.authors[0] in form.metadata_preview.GetValue()
     assert not form.rights.GetValue()
     assert not form.download_button.enabled
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_res13_doi_preview_localizes_labels_without_translating_provider_payload(module, language):
+    preview = preview_fixture()
+    t = module.dialog_translator(SimpleNamespace(ui_language=language), module.UK)
+    meta = module.metadata_text(preview, translate=t)
+    source = module.source_text(preview.sources[0], translate=t)
+    assert (meta.startswith('Пропозиція метаданих DOI') if language == 'uk'
+            else meta.startswith('DOI metadata proposal'))
+    assert ('Заявлений відкритий доступ: Так, за даними постачальника' if language == 'uk'
+            else 'Reported open access: Yes, according to the provider') in source
+    for value in (preview.doi, preview.metadata.title, *preview.metadata.authors,
+                  preview.metadata.abstract, preview.metadata.raw_sha256, *preview.warnings,
+                  *preview.metadata.warnings):
+        assert value in meta
+    for value in (preview.sources[0].url, preview.sources[0].landing_url,
+                  preview.sources[0].license, preview.sources[0].version):
+        assert value in source
+    assert ('URL або заявлений відкритий доступ самі по собі не встановлюють дозвіл.' if language == 'uk'
+            else 'A URL or an open-access claim does not by itself establish permission.') in source
+
+
+@pytest.mark.parametrize('claim,expected', [(True, 'Так, за даними постачальника'),
+    (False, 'Ні'), (None, 'Невідомо')])
+def test_res13_ukrainian_source_claim_is_not_promoted_to_permission(module, claim, expected):
+    source = preview_fixture().sources[0]
+    source.reported_open_access = claim
+    t = module.dialog_translator(SimpleNamespace(ui_language='uk'), module.UK)
+    text = module.source_text(source, translate=t)
+    assert 'Заявлений відкритий доступ: ' + expected in text
+    assert module._downloadable(source) is (claim is True)
+
+
+def test_res13_ukrainian_metadata_confirmation_preserves_title_and_default_no(module, tmp_path):
+    library = Library(tmp_path / 'synthetic')
+    frame = Host(library, module.wx)
+    frame.ui_language = 'uk'
+    form = module.AcquisitionDialog(frame, 'a', selected_metadata=library.metadata)
+    form.preview = library.preview
+    module.wx.confirm_result = module.wx.ID_NO
+    assert not form.apply_metadata()
+    message, caption = module.wx.dialogs[-1].args[1:3]
+    assert 'Застосувати метадані DOI ' + library.preview.doi in message
+    assert library.metadata.title in message
+    assert library.preview.metadata.title in message
+    assert caption == 'Застосувати метадані DOI'
+    assert module.wx.dialogs[-1].options['style'] & module.wx.NO_DEFAULT
+    assert not library.calls and not frame.jobs
