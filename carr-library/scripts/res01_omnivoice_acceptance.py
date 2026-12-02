@@ -78,7 +78,9 @@ def _verify_export_pcm(path, frames, intervals, *, master=None):
             require(audible, 'A stem or chapter interval is digitally silent.')
 
 
-def verify_render(result, expected):
+def verify_render(result, expected, *, stem_label='Narrator'):
+    # The existing dry-stem probe keeps its strict default. Callers with a
+    # typed pre-master plan must supply that plan's exact expected label.
     require(result['status'] == 'complete', 'Incomplete render.')
     folder = Path(result['output']).parent
     require(Path(result['output']).name == 'master.mp3', 'Unexpected output format.')
@@ -138,7 +140,7 @@ def verify_render(result, expected):
     require({stem, 'chapters.ffmeta', *chapter_names} <= names,
             'Missing requested stem or chapter export.')
     require(manifest.get('stem_names') == [stem]
-            and manifest.get('stem_labels') == {stem: 'Narrator'}
+            and manifest.get('stem_labels') == {stem: stem_label}
             and {n for n in names if n.startswith('stem-')} == {stem},
             'Incorrect Narrator stem identity.')
     chapters = timeline.get('chapters')
