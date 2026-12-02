@@ -541,8 +541,8 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     if semantic_ranker is None:
         return search(workspace, passages, query, limit=limit, timeout=timeout,
                       cancelled=cancelled)
-    if (not callable(semantic_ranker) or not isinstance(workspace, str)
-            or not workspace or type(limit) is not int or not 1 <= limit <= 100
+    if (not callable(semantic_ranker) or not _source_id(workspace)
+            or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
             or not callable(cancelled)):
         raise ValueError('invalid hybrid search scope or budget')
@@ -559,7 +559,9 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
             raise TimeoutError('hybrid search cancelled or timed out')
 
     check()
-    if not _groups(query):
+    groups = _groups(query)
+    check()
+    if not groups:
         return []
     refs = []
     size = 0
@@ -592,6 +594,7 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     check()
     fused = fuse_scoped_rankings(workspace, keys, lex_keys, semantic, limit=limit,
                                   work_ids={key: p.work_id for key, p in by_key.items()})
+    check()
     if not semantic:
         return lexical[:limit]
     by_hit = dict(zip(lex_keys, lexical))
