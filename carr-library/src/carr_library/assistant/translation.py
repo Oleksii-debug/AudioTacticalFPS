@@ -246,15 +246,21 @@ class TranslationService:
     def _verify_structure_sources(self, structure, *, cancelled=lambda: False):
         if structure is None:
             return
-        validate_structure(structure)
+        validate_structure(structure, cancelled=cancelled)
+        if cancelled():
+            raise InterruptedError('Translation source validation cancelled.')
         if any(item['context'] is not None for item in structure['documents']):
             # Never create a new empty source library merely to resume a
             # historical remote approval. Existing source identity is required.
             regular(self.root / 'library.sqlite')
+            if cancelled():
+                raise InterruptedError('Translation source validation cancelled.')
             from ..application import open_existing_library
             from .translation_structure import validate_current_sources
-            validate_current_sources(open_existing_library(self.root, cancelled=cancelled),
-                                     structure, cancelled=cancelled)
+            library = open_existing_library(self.root, cancelled=cancelled)
+            if cancelled():
+                raise InterruptedError('Translation source validation cancelled.')
+            validate_current_sources(library, structure, cancelled=cancelled)
 
     def _binding(self, job):
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
@@ -357,7 +363,7 @@ class TranslationService:
                 try:
                     rows = self._local_catalog(job, profile)
                     self._check_local_receipt_directions(job, rows)
-                except ValueError:
+                except (ValueError, PermissionError):
                     # Normal preflight rejection is read-only. If Stop arrived
                     # concurrently, record attention rather than presenting the
                     # invalid reviewed inventory as an ordinary pause. Binding
@@ -474,7 +480,7 @@ class TranslationService:
             payloads = {'translation.narration.json': canonical(draft.to_dict()) + '\n',
                         'translated.txt': translated, 'original.txt': job['source_text'], 'bilingual.txt': bilingual}
             if job.get('structure') is not None:
-                payloads.update(export_structure(job['structure'], job['receipts']))
+                payloads.update(export_structure(job['structure'], job['receipts'], cancelled=cancelled))
             hashes = {}
             for name, value in payloads.items():
                 if cancelled():
