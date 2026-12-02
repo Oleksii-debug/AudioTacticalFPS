@@ -113,3 +113,25 @@ def test_owner_language_snapshot_and_unknown_diagnostic(contract):
     diagnostic = 'External engine: {literal} / Étude'
     assert tr(diagnostic) == diagnostic
     assert tr('{title} was not completed: {error}', title='Звіт', error=diagnostic).endswith(diagnostic)
+
+
+@pytest.mark.parametrize('lang', ['en', 'uk'])
+@pytest.mark.parametrize('key', ['scope', 'report', 'format', 'status'])
+def test_native_name_has_preceding_static_sibling(contract, monkeypatch, lang, key):
+    # Windows standard HWND providers use preceding sibling captions; SetName alone
+    # is insufficient, as demonstrated by the separate catalog quality provider probe.
+    created = []
+    original = Control.__init__
+
+    def record(self, *args, **kwargs):
+        original(self, *args, **kwargs)
+        created.append((self, args, kwargs))
+
+    monkeypatch.setattr(Control, '__init__', record)
+    frame = SimpleNamespace(ui_language=lang, library=SimpleNamespace(root='synthetic'))
+    form = contract['LibraryToolsDialog'](frame, 'workspace', [('id', 'Книга & Étude {raw}')])
+    children = [(control, kwargs) for control, args, kwargs in created if args and args[0] is form]
+    target = getattr(form, key)
+    index = next(i for i, (control, _) in enumerate(children) if control is target)
+    assert index > 0
+    assert children[index - 1][1].get('label') == target.name
