@@ -62,3 +62,17 @@ def test_original_goal_and_draft_are_separate_even_with_quotes_and_newlines():
     assert review.index('Original goal (unchanged):\n') < review.index('Editable model draft:\n')
     assert 'Original goal (unchanged):\n' + goal + '\n\nEditable model draft:\n' + encoded in review
     assert 'scope' not in json.loads(encoded)
+
+
+@pytest.mark.parametrize('language, label, warning', [
+    ('uk', 'Початкова мета (без змін):', 'Попередження про точність тексту:'),
+    ('en', 'Original goal (unchanged):', 'Text-fidelity warning:'),
+])
+def test_release_interface_languages_preserve_the_same_model_json(language, label, warning):
+    goal = 'Озвуч дослівно: Тихий ранок.'
+    draft = draft_for(narration('Tихий ранок.'))
+    encoded, review = format_model_proposal_review(goal, draft, language=language)
+    assert label + '\n' + goal in review
+    assert warning in review
+    assert json.loads(encoded) == draft
+    assert encoded == format_model_proposal_review(goal, draft)[0]
