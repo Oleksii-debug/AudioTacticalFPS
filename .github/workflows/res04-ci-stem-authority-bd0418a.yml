@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a55c47da3bf9c5d682c740f2dc0d5e39b130d8f4
+          ref: 91647195028ea9286a2378a764975dbe2ff99868
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -35,7 +35,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
-          if ($head -ne 'a55c47da3bf9c5d682c740f2dc0d5e39b130d8f4') { throw 'Wrong source SHA' }
+          if ($head -ne '91647195028ea9286a2378a764975dbe2ff99868') { throw 'Wrong source SHA' }
           $head | Out-File res04-ci-results/source.txt
           git rev-parse 'HEAD^{tree}' | Out-File res04-ci-results/source.txt -Append
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -63,7 +63,7 @@ jobs:
       - name: Strict exact-source regression (no skips)
         id: strict
         run: |
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_output_inventory.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_production.py tests/audio/test_production_integrity.py tests/audio/test_clip_render.py tests/audio/test_clip_crossfade_render.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py 2>&1 | Tee-Object res04-ci-results/strict.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_output_inventory.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_production.py tests/audio/test_production_integrity.py tests/audio/test_clip_render.py tests/audio/test_clip_crossfade_render.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py tests/audio/test_res04_budget_guard.py tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_recording_monitor.py tests/audio/test_recording_native_input.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_spatial_presets.py tests/ui/test_audio_effect_editing.py 2>&1 | Tee-Object res04-ci-results/strict.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Isolated role replay with stack dump (offline)
         if: always() && steps.prepare.outcome == 'success'
@@ -87,7 +87,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-stem-authority-a55c47d-windows
+          name: res04-stem-authority-9164719-windows
           path: carr-library/res04-ci-results/
   posix-source:
     if: github.event.pull_request.head.ref == 'resonance/res04-ci-stem-authority-bd0418a'
@@ -109,7 +109,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a55c47da3bf9c5d682c740f2dc0d5e39b130d8f4
+          ref: 91647195028ea9286a2378a764975dbe2ff99868
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -118,7 +118,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res04-ci-results
-          test "$(git rev-parse HEAD)" = "a55c47da3bf9c5d682c740f2dc0d5e39b130d8f4"
+          test "$(git rev-parse HEAD)" = "91647195028ea9286a2378a764975dbe2ff99868"
           git rev-parse HEAD HEAD^{tree} | tee res04-ci-results/source.txt
           python -c "import tomllib, subprocess, sys; d=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*d['project']['dependencies'],'pytest==9.0.2'])"
           sudo apt-get update -q
@@ -130,10 +130,10 @@ jobs:
       - name: Strict POSIX source preset DSP and editor
         run: |
           set -euo pipefail
-          python scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_output_inventory.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_production.py tests/audio/test_production_integrity.py tests/audio/test_clip_render.py tests/audio/test_clip_crossfade_render.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py 2>&1 | tee res04-ci-results/strict.txt
+          python scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_inventory.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_output_inventory.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_production.py tests/audio/test_production_integrity.py tests/audio/test_clip_render.py tests/audio/test_clip_crossfade_render.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py tests/audio/test_res04_budget_guard.py tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_recording_monitor.py tests/audio/test_recording_native_input.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_spatial_presets.py tests/ui/test_audio_effect_editing.py 2>&1 | tee res04-ci-results/strict.txt
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res04-stem-authority-a55c47d-posix
+          name: res04-stem-authority-9164719-posix
           path: carr-library/res04-ci-results/
