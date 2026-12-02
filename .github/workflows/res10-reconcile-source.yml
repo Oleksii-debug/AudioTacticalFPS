@@ -16,7 +16,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
-      EXPECTED_SOURCE: 75bfcd00abe22cacc7c0d57327cb787b0128e62f
+      EXPECTED_SOURCE: cf9532e75b4cc0014a6400f62338c5318a9c4b1b
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -51,7 +51,7 @@ jobs:
           $python = Join-Path $env:RUNNER_TEMP 'res10-source/Scripts/python.exe'
           & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock 2>&1 | Tee-Object res10-results/dependency-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 setuptools==84.2.1 wheel==0.48.0 2>&1 | Tee-Object -Append res10-results/dependency-install.txt
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 openpyxl==3.1.5 et-xmlfile==2.0.0 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 setuptools==84.2.1 wheel==0.48.0 2>&1 | Tee-Object -Append res10-results/dependency-install.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -B -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
