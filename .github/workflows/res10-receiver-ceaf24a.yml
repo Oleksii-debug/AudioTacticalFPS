@@ -1,0 +1,104 @@
+name: RES10 receiver source smoke qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res10-receiver-ceaf24a.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            per_format: 26
+          - os: windows-latest
+            per_format: 26
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ceaf24a5cdf548745270d720c8603c08ee7fa7bb
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        id: dependencies
+        run: |
+          test "$(git rev-parse HEAD)" = ceaf24a5cdf548745270d720c8603c08ee7fa7bb
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],'psutil==7.0.0'])"
+          python -c "import os; from pathlib import Path; p=Path(os.environ['GITHUB_ENV']); p.open('a', encoding='utf-8').write('PYTHONPATH='+str(Path('src').resolve())+'\n')"
+      - name: Citation and catalog source contracts
+        run: |
+          python -m pytest -ra -q tests/citations/test_res10_same_edition_revision_snapshot.py tests/catalog/test_res10_catalog_commit_replay.py tests/catalog/test_res10_registration_recovery.py --junitxml=res10-contracts.xml
+          python -c "import xml.etree.ElementTree as E; assert not E.parse('res10-contracts.xml').findall('.//skipped')"
+      - name: Actual mixed format import with process tree memory sampling
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        env:
+          RES10_MIXED_PER_FORMAT: ${{ matrix.per_format }}
+        run: |
+          python - <<'PY'
+          import json, os, platform, subprocess, sys, time
+          from pathlib import Path
+          import psutil
+          command = [sys.executable, '-m', 'pytest', '-ra', '-q', '-s',
+                     'tests/e2e/test_res10_mixed_corpus.py', '--junitxml=res10-mixed.xml']
+          start = time.monotonic()
+          peak_sum = peak_parent = peak_children = peak_child_count = samples = 0
+          with subprocess.Popen(command) as child:
+              root = psutil.Process(child.pid)
+              while child.poll() is None:
+                  try:
+                      parent = root.memory_info().rss
+                      descendants = root.children(recursive=True)
+                  except (psutil.NoSuchProcess, psutil.AccessDenied):
+                      time.sleep(0.05)
+                      continue
+                  values = []
+                  for process in descendants:
+                      try:
+                          values.append(process.memory_info().rss)
+                      except (psutil.NoSuchProcess, psutil.AccessDenied):
+                          pass
+                  peak_parent = max(peak_parent, parent)
+                  peak_children = max(peak_children, sum(values))
+                  peak_sum = max(peak_sum, parent + sum(values))
+                  peak_child_count = max(peak_child_count, len(values))
+                  samples += 1
+                  time.sleep(0.05)
+              code = child.wait()
+          result = dict(exit_code=code, python=sys.version, platform=platform.platform(),
+                        logical_cpus=psutil.cpu_count(), host_ram_bytes=psutil.virtual_memory().total,
+                        per_format=int(os.environ['RES10_MIXED_PER_FORMAT']), samples=samples,
+                        sampled_peak_root_rss_bytes=peak_parent,
+                        sampled_peak_children_rss_sum_bytes=peak_children,
+                        sampled_peak_tree_rss_sum_bytes=peak_sum,
+                        sampled_peak_child_count=peak_child_count,
+                        elapsed_seconds=time.monotonic()-start,
+                        interpretation='50ms sampled sum of process RSS; shared pages may be counted twice, short-lived processes may be missed')
+          Path('res10-memory.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+          print('RES10_PROCESS_TREE ' + json.dumps(result))
+          if code == 0:
+              import xml.etree.ElementTree as E
+              assert samples and peak_parent
+              assert not E.parse('res10-mixed.xml').findall('.//skipped')
+          sys.exit(code)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res10-qualification-${{ matrix.os }}-${{ matrix.per_format }}
+          path: |
+            carr-library/res10-contracts.xml
+            carr-library/res10-mixed.xml
+            carr-library/res10-memory.json
+          if-no-files-found: warn
