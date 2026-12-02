@@ -15,16 +15,20 @@ from carr_library.audio import media_conversion as media
 @pytest.mark.parametrize('point', ['entry', 'parent', 'lock', 'inventory', 'stage',
                                    'last_hash', 'manifest', 'parent_recheck',
                                    'library_changed', 'after_publish', None])
-def test_export_stop_boundaries(tmp_path, monkeypatch, point):
+@pytest.mark.parametrize('count', [1, 3])
+def test_export_stop_boundaries(tmp_path, monkeypatch, point, count):
     root = tmp_path / 'library'
     job = root / 'media' / 'job'
-    source = job / 'results' / '000001' / 'аудіо.wav'
-    source.parent.mkdir(parents=True)
-    source.write_bytes(b'PCM test payload')
+    sources, rows, receipts = [], [], []
+    for i in range(1, count + 1):
+        source = job / 'results' / f'{i:06d}' / f'аудіо-{i}.wav'
+        source.parent.mkdir(parents=True)
+        source.write_bytes(b'PCM test payload' + bytes([i]))
+        sources.append((source, source.read_bytes()))
+        rows.append({'index': i})
+        receipts.append({'output': {'path': source.name}})
     dest = tmp_path / 'export'
-    row = {'index': 1}
-    receipt = {'output': {'path': source.name}}
-    definition = {'inputs': [row]}
+    definition = {'inputs': rows}
     stopped = point == 'entry'
     events = []
 
@@ -59,9 +63,10 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point):
     monkeypatch.setattr(media, 'read_definition', lambda _: definition)
     def inventory(*args, **kwargs):
         hit('inventory')
-        return (receipt,)
+        return tuple(receipts)
     monkeypatch.setattr(media, 'verified_results', inventory)
-    monkeypatch.setattr(media, 'output_name', lambda _: source.name)
+    # A legacy output-name recomputation must not replace the checked receipt.
+    monkeypatch.setattr(media, 'output_name', lambda _: 'obsolete-name.wav')
     original_mkdtemp = media.tempfile.mkdtemp
     def stage(*args, **kwargs):
         path = original_mkdtemp(*args, **kwargs)
@@ -73,7 +78,8 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point):
         shutil.copyfile(src, target)
     monkeypatch.setattr(media, 'publish_new', copy)
     def hash_output(*args, **kwargs):
-        hit('last_hash')
+        if events.count('copy') == count:
+            hit('last_hash')
     monkeypatch.setattr(media, '_hash', hash_output)
     monkeypatch.setattr(media, 'digest', lambda _: 'digest')
     def manifest(path, _):
@@ -89,7 +95,8 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point):
     action = lambda: media.MediaConversionService.export(service, 'job', dest, cancelled=lambda: stopped)
     if point in (None, 'after_publish'):
         assert action() == dest
-        assert (dest / source.name).read_bytes() == source.read_bytes()
+        for source, original in sources:
+            assert (dest / source.name).read_bytes() == original
         assert 'publish' in events
     elif point == 'library_changed':
         with pytest.raises(ValueError, match='library has changed'):
@@ -104,5 +111,6 @@ def test_export_stop_boundaries(tmp_path, monkeypatch, point):
                      'inventory': 'stage', 'stage': 'copy', 'last_hash': 'manifest',
                      'manifest': 'parent_recheck', 'parent_recheck': 'publish'}
         assert forbidden[point] not in events
-    assert source.read_bytes() == b'PCM test payload'
+    for source, original in sources:
+        assert source.read_bytes() == original
     assert not list(tmp_path.glob('.media-export-*'))
