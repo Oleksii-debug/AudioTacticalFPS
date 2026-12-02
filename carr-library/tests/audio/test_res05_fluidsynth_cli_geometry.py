@@ -90,3 +90,53 @@ def test_cli_cancelled_after_worker_returns_does_not_convert(tmp_path, monkeypat
             sample_rate=rate, tempo=120, mood='calm', seed=0, gain=.2, ffmpeg='fixture',
             manifest=manifest, cancelled=lambda:cancelled)
     assert not target.exists() and not list(tmp_path.glob('.fluidsynth-*'))
+
+
+@pytest.mark.parametrize('backend', ['cli', 'default', 'library', 'procedural'])
+def test_cli_geometry_revision_prevents_legacy_chunk_reuse(tmp_path, monkeypatch, backend):
+    import hashlib
+    import json
+
+    class Model:
+        engine = 'fluidsynth'
+        settings = {} if backend == 'default' else {'backend': backend}
+        def verify(self, **kwargs):
+            pass
+        def cache_identity(self):
+            return {'synthetic': 'checkpoint-identity'}
+
+    monkeypatch.setattr(music, 'LocalModelManifest', Model)
+    monkeypatch.setattr(music, '_music_profile', lambda *args: None)
+    binary = tmp_path / 'fixture-ffmpeg'
+    binary.write_bytes(b'fixture executable identity')
+    monkeypatch.setattr(music, '_run', lambda *args, **kwargs: b'synthetic version')
+    calls = []
+    def stop(*args, **kwargs):
+        calls.append(True)
+        raise InterruptedError('Stop after checkpoint creation')
+    monkeypatch.setattr(music, '_render_fluidsynth_chunk', stop)
+    monkeypatch.setattr(music, '_render_procedural_chunk', stop)
+    target = tmp_path / 'target.wav'
+    kwargs = dict(duration=1, sample_rate=8000, tempo=120, seed=2, ffmpeg=binary,
+                  engine='procedural' if backend == 'procedural' else 'fluidsynth',
+                  manifest=None if backend == 'procedural' else Model())
+    with pytest.raises(InterruptedError, match='Stop after checkpoint'):
+        music.render_music(target, **kwargs)
+    state_path = tmp_path/'target.music-work/state.json'
+    state = json.loads(state_path.read_text(encoding='utf-8'))
+    cli = backend in ('cli', 'default')
+    assert state['settings'].get('fluidsynth_cli_pcm_revision') == (1 if cli else None)
+    state['settings'].pop('fluidsynth_cli_pcm_revision', None)
+    state['settings_sha256'] = hashlib.sha256(json.dumps(
+        state['settings'], sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+    state_path.write_text(json.dumps(state), encoding='utf-8')
+    prior = state_path.read_bytes()
+    if cli:
+        with pytest.raises(ValueError, match='another score'):
+            music.render_music(target, **kwargs)
+        assert calls == [True] and state_path.read_bytes() == prior
+    else:
+        with pytest.raises(InterruptedError, match='Stop after checkpoint'):
+            music.render_music(target, **kwargs)
+        assert calls == [True, True]
+    assert not target.exists()
