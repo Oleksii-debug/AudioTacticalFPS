@@ -5,12 +5,23 @@ on:
   push:
     branches:
       - 'resonance/res02-source-*'
+  pull_request:
+    branches:
+      - resonance/res15-topic-projection-36f7022
+    paths:
+      - carr-library/src/**
+      - carr-library/tests/**
+      - carr-library/scripts/windows_*reading*.py
+      - carr-library/scripts/windows_reader_appearance_smoke.py
+      - carr-library/scripts/windows_speech_preparation_smoke.py
+      - .github/workflows/res02-source-reading.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: res02-source-reading-${{ github.sha }}
+  group: res02-source-reading-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -27,6 +38,7 @@ jobs:
       PYTHONUNBUFFERED: '1'
       PYTHONDONTWRITEBYTECODE: '1'
       PYTHONNOUSERSITE: '1'
+      RES02_QUALIFIED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       PYTHONPATH: '${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library'
@@ -38,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -74,7 +86,7 @@ jobs:
           root = Path.cwd().resolve()
           source = root / 'src'
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          assert commit == os.environ['GITHUB_SHA'], (commit, os.environ['GITHUB_SHA'])
+          assert commit == os.environ['RES02_QUALIFIED_SHA'], (commit, os.environ['RES02_QUALIFIED_SHA'])
           assert sys.version_info[:2] == (3, 11) and struct.calcsize('P') == 8
           try:
               metadata.distribution('universal-research-library')
@@ -90,9 +102,10 @@ jobs:
           assert metadata.version('pytest') == '9.0.2'
           modules = {}
           for name in ('carr_library', 'carr_library.audio.jobs', 'carr_library.audio.engines',
+                       'carr_library.audio.playback',
                        'carr_library.reader.live_speech', 'carr_library.reader.publication_state',
                        'carr_library.reader.pacing', 'carr_library.reader.speech_normalization',
-                       'carr_library.ui.live_reading',
+                       'carr_library.ui.live_reading', 'carr_library.ui.reading_desk',
                        'carr_library.ui.paced_reading', 'carr_library.ui.speech_preparation'):
               path = Path(importlib.import_module(name).__file__).resolve(strict=True)
               expected = source.joinpath(*name.split('.'))
@@ -163,8 +176,16 @@ jobs:
             'tests/reader/test_res02_native_newlines.py',
             'tests/reader/test_live_speech.py',
             'tests/ui/test_live_reading.py',
+            'tests/ui/test_reader_command_dispatch.py',
+            'tests/ui/test_res02_discovery_handoff.py',
             'tests/ui/test_res02_completion_worker.py',
             'tests/ui/test_res02_voice_status.py',
+            'tests/reader/test_res02_reader_lifecycle.py',
+            'tests/reader/test_res02_dictionary_admission.py',
+            'tests/audio/test_res02_voice_inventory.py',
+            'tests/audio/test_engines.py',
+            'tests/audio/test_pcm_windows_source.py',
+            'tests/audio/test_pcm_read_cancellation.py',
             'tests/storage/test_live_reading_backup.py',
             'tests/e2e/test_epub_reading_desk.py',
             'tests/reader/test_historical_reader_integration.py',
@@ -255,7 +276,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force res02-source-results | Out-Null
           $outcomes = [ordered]@{
-            commit = $env:GITHUB_SHA
+            commit = $env:RES02_QUALIFIED_SHA
             dependencies = $env:DEPENDENCIES_OUTCOME
             pinned_ffmpeg = $env:FFMPEG_OUTCOME
             source_reader_contracts = $env:READER_OUTCOME
@@ -286,7 +307,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res02-source-reading-${{ github.sha }}-${{ github.run_attempt }}
+          name: res02-source-reading-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: carr-library/res02-source-results/
           if-no-files-found: warn
           retention-days: 7

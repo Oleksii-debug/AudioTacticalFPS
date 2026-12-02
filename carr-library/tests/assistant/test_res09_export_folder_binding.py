@@ -53,7 +53,7 @@ def context(tmp_path, monkeypatch):
     monkeypatch.setattr(tr, 'job_parts', lambda job: ((job['source_text'],), (True,)))
     monkeypatch.setattr(tr, 'is_advanced_job', lambda job: False)
     monkeypatch.setattr(tr, 'structure_hash', lambda value: 'a' * 64)
-    monkeypatch.setattr(tr, 'export_structure', lambda structure, receipts: {
+    monkeypatch.setattr(tr, 'export_structure', lambda structure, receipts, **kwargs: {
         'structured-translation.json': json.dumps(receipts, ensure_ascii=False),
         'structured-bilingual.html': '<p>Fixture &amp; text</p>'})
     return SimpleNamespace(service=service, parent=parent, target=parent / 'переклад',
@@ -82,7 +82,7 @@ def test_render_failure_does_not_create_folder(context, monkeypatch, point):
 
 def test_cancelled_during_preparation_does_not_create_folder(context, monkeypatch):
     stopped = False
-    def render(*args):
+    def render(*args, **kwargs):
         nonlocal stopped
         stopped = True
         return {}
@@ -94,7 +94,7 @@ def test_cancelled_during_preparation_does_not_create_folder(context, monkeypatc
 
 def test_parent_replaced_during_preparation(context, monkeypatch):
     previous = context.parent.with_name('old-parent')
-    def render(*args):
+    def render(*args, **kwargs):
         context.parent.rename(previous)
         context.parent.mkdir()
         return {}

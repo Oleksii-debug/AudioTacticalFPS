@@ -461,3 +461,41 @@ def test_stop_at_historical_queue_boundary_retains_audio_contract(project, tmp_p
     assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
     assert not list(tmp_path.glob('.audio-restore-*'))
     assert not list(tmp_path.glob('.audio-snapshot-*'))
+
+
+@pytest.mark.parametrize('strict', [False, True])
+def test_stop_after_reference_admission_without_output_root(project, monkeypatch, strict):
+    from carr_library.audio import backup
+    _, file, _ = project
+    stopped = False
+    original = backup._asset_references
+    def observe(*args, **kwargs):
+        nonlocal stopped
+        result = original(*args, **kwargs)
+        stopped = True
+        return result
+    monkeypatch.setattr(backup, '_asset_references', observe)
+    with pytest.raises(RenderCancelled):
+        backup.input_assets(file, None, strict=strict, cancelled=lambda: stopped)
+    assert stopped
+
+
+@pytest.mark.parametrize('strict', [False, True])
+@pytest.mark.parametrize('assets_present', [False, True])
+def test_stop_after_empty_queue_admission_cannot_acknowledge_inventory(
+        project, monkeypatch, strict, assets_present):
+    from carr_library.audio import backup, playlist
+    _, file, root = project
+    if assets_present:
+        (root / 'assets').mkdir(exist_ok=True)
+    stopped = False
+    original = playlist.inspect_queue
+    def observe(*args, **kwargs):
+        nonlocal stopped
+        result = original(*args, **kwargs)
+        stopped = True
+        return result
+    monkeypatch.setattr(playlist, 'inspect_queue', observe)
+    with pytest.raises(RenderCancelled):
+        backup.input_assets(file, root, strict=strict, cancelled=lambda: stopped)
+    assert stopped
