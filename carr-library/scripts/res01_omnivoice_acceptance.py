@@ -202,6 +202,45 @@ def verify_requested_timeline(result, plan):
             'Unexpected unassigned programme audio or dialogue.')
 
 
+def verify_pcm_correspondence(master, decoded, frames, gain_db):
+    """Coarse, gain-aware waveform check; not a perceptual quality metric."""
+    from array import array
+    import math
+    import sys
+
+    require(type(frames) is int and frames > 0, 'Invalid PCM correspondence frame count.')
+    require(type(gain_db) in (int, float) and -6 <= gain_db <= 0,
+            'Invalid listening-copy attenuation.')
+    gain = 10 ** (gain_db / 20)
+    with wave.open(str(master), 'rb') as original, wave.open(str(decoded), 'rb') as copy:
+        for audio in (original, copy):
+            require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                    == (24000, 2, 2, frames), 'Invalid PCM correspondence geometry.')
+        remaining = frames
+        while remaining:
+            # Avoid judging a tiny codec-edge tail as an independent block.
+            count = 24000 if remaining > 26400 else remaining
+            samples = []
+            for audio in (original, copy):
+                raw = audio.readframes(count)
+                require(len(raw) == count * 4, 'Incomplete PCM correspondence block.')
+                pcm = array('h')
+                pcm.frombytes(raw)
+                if sys.byteorder != 'little':
+                    pcm.byteswap()
+                samples.append(pcm)
+            a, b = samples
+            for channel in (0, 1):
+                energy = math.fsum((x * gain) ** 2 for x in a[channel::2])
+                error = math.fsum((x * gain - y) ** 2
+                                  for x, y in zip(a[channel::2], b[channel::2]))
+                # Allow lossy coding error and quiet codec noise, but reject a
+                # different, inverted, displaced, or missing substantial signal.
+                require(error <= 0.75 * energy + count * 32 ** 2,
+                        'Listening-copy waveform differs substantially from PCM master.')
+            remaining -= count
+
+
 def verify_dry_stem(result, ffmpeg, project):
     """Reconstruct the dry fixture's chapter mix from its actual narrator stem."""
     from tempfile import TemporaryDirectory
@@ -257,6 +296,39 @@ def verify_dry_stem(result, ffmpeg, project):
                 decoded.unlink()
                 cursor = end
             require(cursor == result['frames'], 'Incomplete dry-stem chapter partition.')
+
+
+def verify_listening_copy(result, ffmpeg, project):
+    """Decode the actual MP3 without resampling; check exact frames and signal."""
+    from tempfile import TemporaryDirectory
+
+    folder = Path(result['output']).parent
+    lines = read_json(folder / 'timeline.json')['lines']
+    with TemporaryDirectory(prefix='.res01-decode-', dir=project) as temp:
+        decoded = Path(temp) / 'decoded.wav'
+        subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror',
+                        '-protocol_whitelist', 'file', '-f', 'mp3',
+                        '-i', str(result['output']), '-map', '0:a:0', '-c:a', 'pcm_s16le',
+                        '-f', 'wav', '-n', str(decoded)], check=True, timeout=300, capture_output=True)
+        with wave.open(str(decoded), 'rb') as audio:
+            require((audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getnframes())
+                    == (24000, 2, 2, result['frames']), 'Decoded listening-copy geometry differs from PCM master.')
+            audio.setpos(audio.getnframes() - 1)
+            require(len(audio.readframes(1)) == 4, 'Incomplete decoded listening copy.')
+            for line in lines:
+                audio.setpos(line['start_frame'])
+                remaining = line['end_frame'] - line['start_frame']
+                audible = False
+                while remaining:
+                    count = min(remaining, 16384)
+                    raw = audio.readframes(count)
+                    require(len(raw) == count * 4, 'Incomplete decoded dialogue interval.')
+                    audible = audible or any(raw)
+                    remaining -= count
+                require(audible, 'A decoded dialogue interval is digitally silent.')
+        guard = result.get('encoded_peak_guard')
+        require(isinstance(guard, dict), 'Missing listening-copy attenuation receipt.')
+        verify_pcm_correspondence(folder / 'master.wav', decoded, result['frames'], guard.get('gain_db'))
 
 
 def prepared_manifest_sha(path, *, engine, files, settings):
@@ -423,8 +495,7 @@ def run(args):
     old = verify_render(first, expected)
     verify_requested_timeline(first, studio.plan())
     verify_dry_stem(first, ffmpeg, project)
-    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(first['output']), '-f', 'null', '-'],
-                   check=True, timeout=300, capture_output=True)
+    verify_listening_copy(first, ffmpeg, project)
     pieces = [expected[1]]
     if args.extended:
         pieces.extend(speech_segments(expected[2], 400))
@@ -439,8 +510,7 @@ def run(args):
     new = verify_render(second, expected)
     verify_requested_timeline(second, studio.plan())
     verify_dry_stem(second, ffmpeg, project)
-    subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-i', str(second['output']), '-f', 'null', '-'],
-                   check=True, timeout=300, capture_output=True)
+    verify_listening_copy(second, ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
             'Text edit did not synthesize exactly the edited line.')
     require(old[1] != new[1] and all(a == b for i, (a, b) in enumerate(zip(old, new)) if i != 1),
@@ -449,6 +519,7 @@ def run(args):
     verify_requested_timeline(replay, studio.plan())
     verify_dry_stem(replay, ffmpeg, project)
     require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
+    verify_listening_copy(replay, ffmpeg, project)
     require(replay['run_key'] == second['run_key'] and len(registry.calls) == resume_calls + 1,
             'Exact replay did not use the completed render.')
     require(studio.draft.source_text == script and sha(reference) == reference_sha
@@ -463,6 +534,8 @@ def run(args):
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
         'dry_stem_correspondence': 'PASS',
+        'decoded_mp3_geometry_and_signal': 'PASS',
+        'decoded_mp3_waveform_correspondence': 'PASS',
         'listening_quality': 'NOT_RUN', 'network_isolation': 'NOT_RUN', 'native_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
         'LoRA': 'NOT_RUN', 'distribution_clearance': 'NOT_RUN'}
     with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:

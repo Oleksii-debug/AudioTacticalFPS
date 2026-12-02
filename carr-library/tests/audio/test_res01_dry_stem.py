@@ -68,3 +68,48 @@ def test_actual_stem_reconstruction(tmp_path, frames, level, fault):
         with pytest.raises(ValueError):
             probe.verify_dry_stem(result, FFMPEG, tmp_path)
     assert not list(tmp_path.glob('.res01-stem-*'))
+
+
+@pytest.mark.parametrize('frames,gain_db,fault', [
+    (12000, 0, None), (12000, -3, None), (48023, 0, None), (48023, -3, None),
+    (48023, 0, 'unrelated'), (48023, 0, 'inverted'), (48023, 0, 'swapped'),
+    (48023, 0, 'zero-channel'), (48023, 0, 'silent'), (48023, 0, 'short'),
+    (48023, 0, 'mono'), (48023, 0, 'rate'), (48023, 0, 'missing-guard'),
+    (48023, 0, 'invalid-gain'), (48023, 0, 'corrupt'),
+])
+def test_actual_listening_copy(tmp_path, frames, gain_db, fault):
+    import json
+
+    folder = tmp_path/'render'
+    folder.mkdir()
+    original = samples(frames, 211, 10000)
+    pcm(folder/'master.wav', original)
+    source = tmp_path/'encode.wav'
+    data = original
+    if fault == 'unrelated': data = samples(frames, 701, 10000)
+    if fault == 'inverted': data = b''.join(struct.pack('<hh', -a, -b) for a,b in struct.iter_unpack('<hh', data))
+    if fault == 'swapped': data = b''.join(struct.pack('<hh', b,a) for a,b in struct.iter_unpack('<hh', data))
+    if fault == 'zero-channel': data = b''.join(struct.pack('<hh', a,0) for a,b in struct.iter_unpack('<hh', data))
+    if fault == 'silent': data = bytes(len(data))
+    if fault == 'short': data = data[:-4000]
+    pcm(source, data)
+    output = folder/'master.mp3'
+    if fault == 'corrupt':
+        output.write_bytes(b'not an MP3')
+    else:
+        command = [FFMPEG, '-nostdin', '-v', 'error', '-i', str(source), '-af', f'volume={gain_db}dB', '-b:a', '128k']
+        if fault == 'mono': command += ['-ac', '1']
+        if fault == 'rate': command += ['-ar', '16000']
+        subprocess.run([*command, str(output)], check=True, timeout=30, capture_output=True)
+    (folder/'timeline.json').write_text(json.dumps({'lines': [
+        {'start_frame': 0, 'end_frame': frames//2},
+        {'start_frame': frames//2, 'end_frame': frames}]}), encoding='utf-8')
+    result = {'output': str(output), 'frames': frames, 'encoded_peak_guard': {'gain_db': gain_db}}
+    if fault == 'missing-guard': result.pop('encoded_peak_guard')
+    if fault == 'invalid-gain': result['encoded_peak_guard']['gain_db'] = float('nan')
+    if fault is None:
+        probe.verify_listening_copy(result, FFMPEG, tmp_path)
+    else:
+        with pytest.raises(subprocess.CalledProcessError if fault == 'corrupt' else ValueError):
+            probe.verify_listening_copy(result, FFMPEG, tmp_path)
+    assert not list(tmp_path.glob('.res01-decode-*'))
