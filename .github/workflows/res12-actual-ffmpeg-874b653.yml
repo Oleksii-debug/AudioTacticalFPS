@@ -1,4 +1,4 @@
-name: RES12 actual FFmpeg recovery 874b653
+name: RES12 actual FFmpeg and snapshot stage d10976e
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 874b6538aef014f592975e36bdc0f27ff42f29ac
+          ref: d10976ecbf3baa3ac32bdecf2ff8f7004b3bc4b2
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -28,7 +28,7 @@ jobs:
       - name: Verify source and install only test dependencies
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "874b6538aef014f592975e36bdc0f27ff42f29ac"
+          test "$(git rev-parse HEAD)" = "d10976ecbf3baa3ac32bdecf2ff8f7004b3bc4b2"
           git rev-parse HEAD
           git rev-parse 'HEAD^{tree}'
           python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
@@ -58,8 +58,8 @@ jobs:
       - name: Real DSP, restored inputs and cached rendering (no skipped case accepted)
         run: |
           set -euo pipefail
-          python -m pytest -vv -ra tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets --junitxml=res12-ffmpeg.xml
-          python -c "import xml.etree.ElementTree as E; cases=E.parse('res12-ffmpeg.xml').findall('.//testcase'); assert len(cases)==3 and all(not list(c) or all(x.tag not in ('skipped','failure','error') for x in c) for c in cases),[(c.attrib, [x.tag for x in c]) for c in cases]"
+          python -m pytest -vv -ra tests/audio/test_project_backup.py::test_snapshot_after_real_render_restores_checked_outputs_without_new_synthesis tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets tests/audio/test_res12_snapshot_stage_ownership.py --junitxml=res12-ffmpeg.xml
+          python -c "import xml.etree.ElementTree as E; cases=E.parse('res12-ffmpeg.xml').findall('.//testcase'); assert len(cases)==11 and all(not list(c) or all(x.tag not in ('skipped','failure','error') for x in c) for c in cases),[(c.attrib, [x.tag for x in c]) for c in cases]"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
