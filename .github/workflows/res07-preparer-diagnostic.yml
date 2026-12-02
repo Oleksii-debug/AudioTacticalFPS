@@ -1,0 +1,43 @@
+name: RES-07 private preparer source-only diagnosis
+on:
+  push:
+    branches: [resonance/res07-preparer-win-ci-4316873]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify the exact production and test blobs from PR 908
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD:carr-library/scripts/prepare_supplied_asr.py)" = c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4
+          test "$(git rev-parse HEAD:carr-library/tests/test_res07_preparer_publication.py)" = cc6618d4c991d71e813387c1ae61fb8c1d06a0ae
+          test "$(git rev-parse HEAD:carr-library/tests/test_res07_preparer_admission.py)" = e19d5c3e2e8b92ffc2c1ddfad2beb3c47cb61733
+          test "$(git rev-parse HEAD:carr-library/tests/test_supplied_asr_preparer.py)" = 47e1707487de31e1eb55633ea70752a210826b98
+      - name: Install only test tooling (no application, model or private source)
+        run: python -m pip install pytest==9.0.2
+      - name: Run standalone synthetic preparer regression suite
+        run: python -m pytest -q -rs tests/test_res07_preparer_publication.py tests/test_res07_preparer_admission.py tests/test_supplied_asr_preparer.py
