@@ -45,7 +45,9 @@ def scan(root):
                 path = Path(entry.path)
                 if len(nodes) >= MAX_FILES + 1:
                     raise ValueError('Package tree exceeds the evidence entry limit.')
-                info = entry.stat(follow_symlinks=False)
+                # Windows DirEntry.stat omits file/device identities. Use
+                # fresh, non-following metadata for later lstat/fstat checks.
+                info = path.lstat()
                 is_dir = stat.S_ISDIR(info.st_mode)
                 if (not (is_dir or stat.S_ISREG(info.st_mode)) or
                         getattr(info, 'st_file_attributes', 0) & 0x400):

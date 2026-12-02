@@ -28,6 +28,18 @@ def receipt(tmp_path):
     result = dict(schema_version=1, status='complete', run_key='key',
                   frames=8000, sample_rate=8000, duration_seconds=1.0,
                   output_name='master.mp3', stem_names=['stem-001.wav'], files=records)
+    # Synthetic receipt fields bind to the exact fixture bytes. This test checks
+    # receipt integrity; it does not claim a measured audio signal.
+    result['measurement_artifact'] = 'master.wav'
+    result['encoded_measurements'] = {
+        'artifact': 'master.mp3', 'format': 'mp3', 'sha256': records[0]['sha256'],
+        'integrated_lufs': None, 'true_peak_dbfs': None, 'loudness_range_lu': None,
+        'status': 'unmeasurable', 'true_peak_over_full_scale': None,
+        'measurement': 'FFmpeg loudnorm decoded input measurements',
+    }
+    result['encoded_peak_guard'] = {
+        'attempts': 1, 'gain_db': 0.0, 'initial_true_peak_dbfs': None, 'status': 'unknown',
+    }
     return tmp_path, result
 
 
@@ -96,6 +108,8 @@ def test_corrupt(receipt):
 def test_valid_wav_no_stems(receipt):
     root, data = receipt
     data['output_name'] = 'master.wav'
+    for field in ('measurement_artifact', 'encoded_measurements', 'encoded_peak_guard'):
+        data.pop(field)
     data['stem_names'] = []
     data['files'] = [r for r in data['files'] if r['name'] not in ('master.mp3', 'stem-001.wav')]
     write(root, data)
