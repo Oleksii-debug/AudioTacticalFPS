@@ -425,8 +425,10 @@ def _admit_json_stage(stage, owner, encoded):
     return _replacement_identity(info)
 
 
-def atomic_json(path, value, *, guard=None):
+def atomic_json(path, value, *, guard=None, limit=None):
     """Publish JSON; an optional guard raises on revoked pre-commit authority."""
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError('Invalid checkpoint size limit.')
     if guard is not None:
         if not callable(guard):
             raise ValueError('A JSON publication guard must be callable.')
@@ -437,6 +439,8 @@ def atomic_json(path, value, *, guard=None):
         raise ValueError('Unsafe checkpoint path.')
     target_identity = _json_target_identity(path)
     encoded = _json_bytes(value)
+    if limit is not None and len(encoded) > limit:
+        raise ValueError('Audio project manifest is too large.')
     if guard is not None:
         guard()
     parent_info = parent.lstat()
