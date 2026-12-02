@@ -496,6 +496,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         fd, temporary = tempfile.mkstemp(prefix='.audio-snapshot-', dir=target.parent)
         stage = Path(temporary)
         records = []
+        native_stamps = {}
         owner = None
         try:
             with os.fdopen(fd, 'w+b') as staged_stream:
@@ -525,6 +526,10 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                         digest = checksum.hexdigest()
                         if name in admitted and digest != admitted[name][1]:
                             raise ValueError('Snapshot metadata bytes changed after admission.')
+                        # Ordinary Windows stat uses creation time. Retain the native
+                        # change stamp from the verified copy for non-metadata members.
+                        if native_before is not None and name not in admitted:
+                            native_stamps[name] = native_before
                         records.append({'path': name, 'size': size, 'sha256': digest})
                         on_status(f'Snapshot: saved {number} of {len(paths)} files.')
                     current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
@@ -535,6 +540,10 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                         check_cancelled(cancelled)
                         if file_identity(_safe(current[name])) != before[name]:
                             raise ValueError('The project changed during its snapshot. Try again while it is idle.')
+                        if name in native_stamps:
+                            with verified_reader(current[name], expected_identity=before[name]) as original:
+                                if stream_change_time(original) != native_stamps[name]:
+                                    raise ValueError('A source file changed after it was read for the snapshot.')
                     for name, (identity, digest) in admitted.items():
                         if sha256_file(current[name], expected_identity=identity, cancelled=cancelled) != digest:
                             raise ValueError('Snapshot metadata bytes changed during the copy.')
