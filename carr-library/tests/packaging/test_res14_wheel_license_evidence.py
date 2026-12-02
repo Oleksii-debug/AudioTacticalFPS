@@ -415,3 +415,49 @@ def test_reviewed_upstream_license_requires_exact_notice(name, version, digest, 
     else:
         with pytest.raises(ValueError):
             audit._validate_wheel_license_declaration(component, metadata, digest, notices)
+
+
+@pytest.mark.parametrize("mutation", ["valid", "omitted", "missing", "body", "provenance", "wheel"])
+def test_full_audit_reviewed_upstream_source(fixture, monkeypatch, mutation):
+    lock, sbom, wheels, wheel = fixture
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr("example_fixture-1.0.dist-info/METADATA",
+                         "Metadata-Version: 2.4\nName: example-fixture\nVersion: 1.0\n\n")
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    component = data["components"][0]
+    component["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    component["properties"] = [{"name": "carr:license-source", "value": "reviewed-upstream:LICENSE"}]
+    component["licenses"] = [{"expression": "MIT"}]
+    sbom.write_text(json.dumps(data))
+    notices = lock.parent / "notices"
+    notices.mkdir()
+    body = b"Synthetic license fixture"
+    record = {"component": "example-fixture", "version": "1.0", "file": "fixture-LICENSE.txt",
+              "sha256": sha256(body).hexdigest(), "commit": "a" * 40,
+              "source": "https://example.invalid/repo/blob/" + "a" * 40 + "/LICENSE"}
+    monkeypatch.setitem(audit._REVIEWED_UPSTREAM_LICENSES, ("example-fixture", "1.0", digest), ("MIT", dict(record)))
+    (notices / record["file"]).write_bytes(body)
+    if mutation == "omitted": notices = None
+    elif mutation == "missing": (notices / record["file"]).unlink()
+    elif mutation == "body": (notices / record["file"]).write_bytes(b"Changed license fixture")
+    elif mutation == "provenance":
+        record["commit"] = "b" * 40
+        record["source"] = "https://example.invalid/repo/blob/" + "b" * 40 + "/LICENSE"
+    elif mutation == "wheel":
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr("extra.txt", b"changed")
+    if notices is not None:
+        (notices / "SOURCES.json").write_text(json.dumps([record]), encoding="utf-8")
+    if mutation == "valid":
+        report = audit.audit(lock, sbom, wheels, notices=notices)
+        assert report["redistribution_clearance"] == "NOT_ESTABLISHED"
+        row, = report["components"]
+        assert row["source_sbom_licenses"] == [{"expression": "MIT"}]
+        assert row["license_expression"] is None and row["legacy_license"] is None
+        assert row["reviewed_supplemental_notices"] == [record]
+        assert row["notice_review_required"] is False
+    else:
+        with pytest.raises((ValueError, FileNotFoundError)):
+            audit.audit(lock, sbom, wheels, notices=notices)
