@@ -130,6 +130,17 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
     def emit(kind, fragment, start, level=0):
         if not fragment:
             return
+        if markdown and kind == 'paragraph':
+            from .translation_literals import inline_parts
+            pieces = inline_parts(fragment, cancelled=cancelled)
+            if any(literal for literal, _ in pieces):
+                for literal, part in pieces:
+                    emit_raw('literal' if literal else kind, part, start, level)
+                    start += len(part)
+                return
+        emit_raw(kind, fragment, start, level)
+
+    def emit_raw(kind, fragment, start, level=0):
         origin = None if location is None else {'location': asdict(location),
             'ordinal': ordinal, 'start': start, 'end': start + len(fragment)}
         rows.append({'kind': kind, 'level': level, 'text': fragment, 'origin': origin})
@@ -141,34 +152,41 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
             emit('paragraph', ''.join(paragraph), paragraph_start)
             paragraph.clear()
 
-    for line in value.splitlines(keepends=True):
+    # Markdown physical lines are CR, LF or CRLF, not every Unicode
+    # separator recognized by str.splitlines (which can expose fenced code).
+    lines = (re.findall(r'[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z', value)
+             if markdown else value.splitlines(keepends=True))
+    for line in lines:
         if cancelled():
             raise InterruptedError('Translation document capture cancelled.')
-        if markdown and (match := re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line)):
-            marker = match[1]
+        match = re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line) if markdown else None
+        if fence is not None:
+            emit('literal', line, offset)
+            if (match and match[1][0] == fence[0] and len(match[1]) >= len(fence)
+                    and not line[match.end():].strip(' \t\r\n')):
+                fence = None
+        elif match and (match[1][0] == '~' or '`' not in line[match.end():]):
+            # Backticks in an opening backtick fence's info string make it
+            # ordinary paragraph text (including possible inline code).
             flush()
             emit('literal', line, offset)
-            if fence is None:
-                fence = marker
-            elif (marker[0] == fence[0] and len(marker) >= len(fence)
-                  and not line[match.end():].strip()):
-                fence = None
-        elif fence is not None:
-            emit('literal', line, offset)
+            fence = match[1]
         elif not line.strip():
             flush()
             emit('literal', line, offset)
-        elif markdown and (match := re.match(r'^(#{1,6})([ \t]+)([^\r\n]*)(\r\n|\r|\n)?$', line)):
+        elif markdown and (match := re.match(r'^([ ]{0,3})(#{1,6})([ \t]+|(?=\r\n|\r|\n|$))([^\r\n]*)(\r\n|\r|\n)?$', line)):
             flush()
-            prefix = match[1] + match[2]
+            prefix = match[1] + match[2] + match[3]
             emit('literal', prefix, offset)
-            heading, closing = match[3], ''
+            heading, closing = match[4], ''
             closing_match = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', heading)
-            if closing_match:
+            if re.fullmatch(r'#+[ \t]*', heading):
+                heading, closing = '', heading
+            elif closing_match:
                 heading, closing = closing_match.groups()
-            emit('heading', heading, offset + len(prefix), len(match[1]))
+            emit('heading', heading, offset + len(prefix), len(match[2]))
             emit('literal', closing, offset + len(prefix) + len(heading))
-            emit('literal', match[4] or '', offset + len(line) - len(match[4] or ''))
+            emit('literal', match[5] or '', offset + len(line) - len(match[5] or ''))
         else:
             if not paragraph:
                 paragraph_start = offset
