@@ -117,6 +117,7 @@ def atomic_json(path, value, *, replace=False):
     descriptor, name = tempfile.mkstemp(prefix='.pending-', dir=parent)
     stage = Path(name)
     owner = None
+    primary = None
     try:
         # Retain descriptor ownership even if constructing the stream fails.
         try:
@@ -137,6 +138,9 @@ def atomic_json(path, value, *, replace=False):
         else:
             jobs.publish_noreplace(stage, path, expected_stage_identity=admitted,
                                    expected_parent_identity=parent_identity)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        jobs._discard_owned_stage(stage, owner, parent_identity)
+        jobs._finish_owned_stage(stage, owner, parent_identity, primary)
     return path

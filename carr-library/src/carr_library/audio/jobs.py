@@ -448,6 +448,7 @@ def atomic_json(path, value, *, guard=None, limit=None):
     descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
     stage = Path(name)
     owner = None
+    primary = None
     try:
         # Keep descriptor ownership outside fdopen, including when wrapping fails.
         try:
@@ -471,8 +472,11 @@ def atomic_json(path, value, *, guard=None, limit=None):
             checks['guard'] = guard
         replace_json_file(name, path, **checks)
         _sync_directory(parent)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        _discard_owned_stage(stage, owner, parent_identity)
+        _finish_owned_stage(stage, owner, parent_identity, primary)
 
 
 def publish_noreplace(source, destination, *, cancelled=lambda: False,
@@ -556,6 +560,16 @@ def _discard_owned_stage(stage, owner, parent_identity):
         stage.unlink(missing_ok=True)
 
 
+def _finish_owned_stage(stage, owner, parent_identity, primary):
+    """Keep the operation error primary if owned-stage cleanup also fails."""
+    try:
+        _discard_owned_stage(stage, owner, parent_identity)
+    except OSError as cleanup:
+        if primary is None:
+            raise
+        primary.add_note(f'Staging cleanup also failed (errno={cleanup.errno}); an owned temporary file may remain.')
+
+
 def publish_new(source, destination, *, cancelled=lambda: False, expected_identity=None):
     """Publish an independent, durable copy without altering a source or output.
 
@@ -577,6 +591,7 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     stage = Path(name)
     owner = None
     copied_digest = hashlib.sha256()
+    primary = None
     try:
         # Keep descriptor ownership outside fdopen, including when wrapping fails.
         try:
@@ -629,8 +644,11 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
         publish_noreplace(stage, destination, cancelled=cancelled,
                           expected_stage_identity=admitted,
                           expected_parent_identity=parent_identity)
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        _discard_owned_stage(stage, owner, parent_identity)
+        _finish_owned_stage(stage, owner, parent_identity, primary)
 
 
 def storage_bytes(root, *, cancelled=lambda: False):

@@ -21,7 +21,7 @@ from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
                    publish_noreplace, _sync_directory, verified_reader, sha256_file, _replacement_identity,
-                   _discard_owned_stage)
+                   _finish_owned_stage)
 from .studio_document import document_output_settings
 
 
@@ -498,6 +498,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         records = []
         native_stamps = {}
         owner = None
+        primary = None
         try:
             # Keep ownership of the ZIP descriptor if wrapping the stream fails.
             try:
@@ -570,8 +571,11 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                               expected_stage_identity=identity, expected_parent_identity=parent_identity)
             return {'snapshot': str(target), 'files': len(records), 'bytes': total,
                     'project_id': project['project_id'], 'limitations': manifest['limitations']}
+        except BaseException as error:
+            primary = error
+            raise
         finally:
-            _discard_owned_stage(stage, owner, parent_identity)
+            _finish_owned_stage(stage, owner, parent_identity, primary)
 
 
 def _archive_manifest(archive, *, byte_budget, file_budget, cancelled=lambda: False):
