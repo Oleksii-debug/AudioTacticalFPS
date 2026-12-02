@@ -83,21 +83,24 @@ def test_translation_templates_preserve_all_format_fields():
             assert 'Book {literal}' in translator('uk')(source, **values)
 
 
-def test_main_dialog_uk_mnemonics_do_not_collide():
-    t = translator('uk')
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_main_dialog_mnemonics_do_not_collide(language):
+    t = translator(language)
     commands = ['&Apply filters', 'Clear &filters', '&Previous page', '&Next page',
                 'New &reference', '&Edit reference', 'Archi&ve reference',
                 '&Import bibliography', 'E&xport bibliography', '&Copy bibliography',
-                'Find &duplicates', 'Reading &overview', 'Open linked &document',
-                'Citation &styles', '&Close']
+                'Find &duplicates', 'Reading &overview', 'Open lin&ked document',
+                'Citation &styles', 'C&lose']
     def mnemonic(command):
         label = t(command)
         assert label.count('&') == 1
-        return label.split('&')[1][0].casefold()
+        key = label.split('&')[1][0].casefold()
+        assert key == command.split('&')[1][0].casefold()
+        return key
     keys = [mnemonic(command) for command in commands]
     assert len(set(keys)) == len(keys)
-    assert mnemonic('&Restore reference') not in set(keys) - {mnemonic('Archi&ve reference')}
-    assert mnemonic('&Cancel operation') not in set(keys) - {mnemonic('&Close')}
+    assert mnemonic('Res&tore reference') not in set(keys) - {mnemonic('Archi&ve reference')}
+    assert mnemonic('Cance&l operation') not in set(keys) - {mnemonic('C&lose')}
 
 
 def test_literal_dialog_translation_keys_are_present():
