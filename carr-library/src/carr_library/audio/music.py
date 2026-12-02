@@ -26,7 +26,7 @@ from .models import MUSIC_KEYS, MusicDirection
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
 
 
-COMPOSER_VERSION = 'procedural-score-1'
+COMPOSER_VERSION = 'procedural-score-2'
 MOODS = ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark')
 SOUND_CUES = ('door', 'click', 'chime', 'noise')
 MUSICGEN_SOURCE = '896ec7c47f5e5d1e5aa1e4b260c4405328bf009d'
@@ -52,6 +52,11 @@ def _direction_options(direction):
 
 def _bar_beats(direction):
     return 4 if direction is None else direction.quarter_beats
+
+
+def _bar_frame_span(sample_rate, tempo, direction):
+    """Use one unrounded sample grid for notes, MIDI and four-bar windows."""
+    return sample_rate * _bar_beats(direction) * 60 / tempo
 
 
 def _prompt(mood, tempo, direction):
@@ -98,14 +103,13 @@ def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, tot
     if direction is not None:
         progression = {'ambient': (0, 3, 0, 4), 'cinematic': progression,
                        'classical': (0, 3, 4, 0), 'electronic': (0, 5, 3, 4)}[direction.genre]
-    beats = _bar_beats(direction)
-    beat = sample_rate * 60 / tempo
+    bar_frames = _bar_frame_span(sample_rate, tempo, direction)
     notes = []
     for bar in range(first_bar, first_bar + bar_count):
-        start = round(bar * beats * beat)
+        start = round(bar * bar_frames)
         if start >= total_frames:
             break
-        end = min(total_frames, round((bar + 1) * beats * beat))
+        end = min(total_frames, round((bar + 1) * bar_frames))
         random_source = random.Random(hashlib.sha256(f'{seed}/{bar}/{mood}'.encode('ascii')).digest())
         degree = progression[bar % len(progression)]
         for step in (0, 2, 4):
@@ -117,8 +121,8 @@ def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, tot
         melody_steps = (4 if mood in ('calm', 'sad') else 8) if direction is None else {
             'ambient': 2, 'cinematic': 4, 'classical': 6, 'electronic': 8}[direction.genre]
         for position in range(melody_steps):
-            begin = round((bar * beats + position * beats / melody_steps) * beat)
-            stop = min(total_frames, round((bar * beats + (position + .85) * beats / melody_steps) * beat))
+            begin = round((bar + position / melody_steps) * bar_frames)
+            stop = min(total_frames, round((bar + (position + .85) / melody_steps) * bar_frames))
             if begin >= total_frames or stop <= begin:
                 break
             selection = (degree + random_source.choice((0, 2, 4, 6))) % 7
@@ -147,7 +151,7 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
     micros = round(60_000_000 / tempo)
     end_frame = start_frame + frames
     direction_options = _direction_options(direction)
-    bar_count = math.ceil(end_frame / (sample_rate * _bar_beats(direction) * 60 / tempo))
+    bar_count = math.ceil(end_frame / _bar_frame_span(sample_rate, tempo, direction))
     last_tick = 0
     with Path(path).open('xb') as stream:
         stream.write(b'MThd' + struct.pack('>IHHH', 6, 0, 1, ticks))
@@ -517,7 +521,7 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
     options = manifest.settings
     # Recreate one preceding bar so release envelopes survive ordinary joins.
     score_first = max(0, first_bar - 1)
-    score_start = round(score_first * sample_rate * _bar_beats(direction) * 60 / tempo)
+    score_start = round(score_first * _bar_frame_span(sample_rate, tempo, direction))
     preroll = start_frame - score_start
     with tempfile.TemporaryDirectory(prefix='.fluidsynth-', dir=Path(path).parent) as temporary:
         stage = Path(temporary)
@@ -755,7 +759,7 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     if shutil.disk_usage(target.parent).free < bytes_needed:
         raise OSError('Insufficient free disk for music chunks and the final output.')
     if engine in ('procedural', 'fluidsynth'):
-        chunk_size = sample_rate * (4 * _bar_beats(direction)) * 60 / tempo
+        chunk_size = 4 * _bar_frame_span(sample_rate, tempo, direction)
     elif engine == 'ace-step':
         chunk_size = sample_rate * model.settings.get('chunk_seconds', 30)
     else:
