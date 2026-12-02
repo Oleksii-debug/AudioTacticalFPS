@@ -228,6 +228,40 @@ def verify_chapter_metadata(result, plan):
             'FFmetadata does not describe the requested chapters.')
 
 
+def verify_embedded_chapters(result, ffmpeg):
+    """Verify native MP3 chapter navigation, not just its sidecar receipt."""
+    folder = Path(result['output']).parent
+    chapters = read_json(folder / 'timeline.json').get('chapters')
+    require(isinstance(chapters, list) and len(chapters) == 2,
+            'Unexpected probe chapter count.')
+    expected = []
+    cursor = 0
+    for chapter, title in zip(chapters, ('First chapter', 'Second chapter')):
+        start, end = chapter.get('start_frame'), chapter.get('end_frame')
+        require(chapter.get('title') == title and chapter.get('sample_rate') == 24000
+                and type(start) is int and type(end) is int and start == cursor < end,
+                'Unexpected probe chapter geometry.')
+        # MP3 CHAP timestamps have integer millisecond resolution. FFmpeg rounds
+        # nonnegative frame times to nearest, with half milliseconds rounded up.
+        start_ms, end_ms = ((frame * 1000 + 12000) // 24000 for frame in (start, end))
+        require(start_ms < end_ms, 'A chapter collapses at MP3 timestamp resolution.')
+        expected.append(f'\nTIMEBASE=1/1000\nSTART={start_ms}\nEND={end_ms}\ntitle={title}')
+        cursor = end
+    require(cursor == result['frames'], 'Chapters do not cover the master.')
+    # Without -copyts, FFmpeg shifts CHAP times by the MP3 encoder delay.
+    raw = subprocess.run([str(ffmpeg), '-nostdin', '-v', 'error', '-xerror', '-copyts',
+                          '-protocol_whitelist', 'file', '-f', 'mp3', '-i', str(result['output']),
+                          '-map_metadata', '0', '-map_chapters', '0', '-f', 'ffmetadata', '-'],
+                         check=True, timeout=30, capture_output=True).stdout
+    parts = raw.decode('utf-8').replace('\r\n', '\n').rstrip('\n').split('[CHAPTER]')
+    header = parts[0].splitlines()
+    require(header[:1] == [';FFMETADATA1']
+            and [line for line in header[1:] if line.startswith('title=')]
+            == ['title=Local OmniVoice acceptance'], 'MP3 programme title differs from request.')
+    require([part.rstrip('\n') for part in parts[1:]] == expected,
+            'Embedded MP3 chapters differ from the requested timeline.')
+
+
 def verify_pcm_correspondence(master, decoded, frames, gain_db):
     """Coarse, gain-aware waveform check; not a perceptual quality metric."""
     from array import array
@@ -521,6 +555,7 @@ def run(args):
     old = verify_render(first, expected)
     verify_requested_timeline(first, studio.plan())
     verify_chapter_metadata(first, studio.plan())
+    verify_embedded_chapters(first, ffmpeg)
     verify_dry_stem(first, ffmpeg, project)
     verify_listening_copy(first, ffmpeg, project)
     pieces = [expected[1]]
@@ -537,6 +572,7 @@ def run(args):
     new = verify_render(second, expected)
     verify_requested_timeline(second, studio.plan())
     verify_chapter_metadata(second, studio.plan())
+    verify_embedded_chapters(second, ffmpeg)
     verify_dry_stem(second, ffmpeg, project)
     verify_listening_copy(second, ffmpeg, project)
     require(len(registry.calls) == resume_calls + 1 and registry.calls[-1] == (voice, languages[1], expected[1]),
@@ -546,6 +582,7 @@ def run(args):
     replay = render()
     verify_requested_timeline(replay, studio.plan())
     verify_chapter_metadata(replay, studio.plan())
+    verify_embedded_chapters(replay, ffmpeg)
     verify_dry_stem(replay, ffmpeg, project)
     require(verify_render(replay, expected) == new, 'Completed replay differs from verified render.')
     verify_listening_copy(replay, ffmpeg, project)
@@ -563,6 +600,7 @@ def run(args):
         'resume_calls': resume_calls, 'edited_calls': 1, 'exact_replay_calls': 0,
         'extended': args.extended, 'frames': second['frames'], 'elapsed_seconds': round(time.monotonic()-started, 3),
         'chapter_metadata_correspondence': 'PASS',
+        'embedded_mp3_chapters': 'PASS',
         'dry_stem_correspondence': 'PASS',
         'decoded_mp3_geometry_and_signal': 'PASS',
         'decoded_mp3_waveform_correspondence': 'PASS',

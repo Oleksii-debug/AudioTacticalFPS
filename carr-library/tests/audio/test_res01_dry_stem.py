@@ -113,3 +113,54 @@ def test_actual_listening_copy(tmp_path, frames, gain_db, fault):
         with pytest.raises(subprocess.CalledProcessError if fault == 'corrupt' else ValueError):
             probe.verify_listening_copy(result, FFMPEG, tmp_path)
     assert not list(tmp_path.glob('.res01-decode-*'))
+
+
+@pytest.mark.parametrize('boundary,fault', [
+    (576, None), (1153, None), (12011, None), (12012, None), (12013, None), (16385, None),
+    (12012, 'missing-all'), (12012, 'missing-second'), (12012, 'extra'),
+    (12012, 'chapter-title'), (12012, 'programme-title'), (12012, 'boundary'),
+    (12012, 'reverse'), (12012, 'corrupt'),
+])
+def test_actual_embedded_chapters(tmp_path, boundary, fault):
+    import json
+
+    folder = tmp_path / 'render'
+    folder.mkdir()
+    output = folder / 'master.mp3'
+    total = boundary + 12023
+    pcm(folder / 'master.wav', samples(total, 211, 10000))
+    chapters = [dict(title='First chapter', sample_rate=24000, start_frame=0, end_frame=boundary),
+                dict(title='Second chapter', sample_rate=24000, start_frame=boundary, end_frame=total)]
+    (folder / 'timeline.json').write_text(json.dumps({'chapters': chapters}), encoding='utf-8')
+    rows = [dict(chapter) for chapter in chapters]
+    title = 'Local OmniVoice acceptance'
+    if fault == 'missing-all': rows.clear()
+    if fault == 'missing-second': rows.pop()
+    if fault == 'extra': rows.append(dict(title='Unexpected', start_frame=total, end_frame=total+24))
+    if fault == 'chapter-title': rows[1]['title'] = 'Wrong chapter'
+    if fault == 'programme-title': title = 'Wrong programme'
+    if fault == 'boundary':
+        rows[0]['end_frame'] += 240
+        rows[1]['start_frame'] += 240
+    if fault == 'reverse': rows.reverse()
+    meta = [';FFMETADATA1', 'title=' + title]
+    for row in rows:
+        meta.extend(['[CHAPTER]', 'TIMEBASE=1/24000', f"START={row['start_frame']}",
+                     f"END={row['end_frame']}", 'title=' + row['title']])
+    metadata = folder / 'chapters.ffmeta'
+    metadata.write_bytes(('\n'.join(meta) + '\n').encode('utf-8'))
+    if fault == 'corrupt':
+        output.write_bytes(b'not an MP3')
+    else:
+        # Match the product's native chapter export options, not the probe helper.
+        subprocess.run([FFMPEG, '-nostdin', '-v', 'error', '-f', 'wav', '-i', str(folder/'master.wav'),
+                        '-f', 'ffmetadata', '-i', str(metadata), '-map_metadata', '1',
+                        '-map_chapters', '1', '-map', '0:a:0', '-c:a', 'libmp3lame',
+                        '-id3v2_version', '3', '-b:a', '192k', '-f', 'mp3', '-n', str(output)],
+                       check=True, timeout=30, capture_output=True)
+    result = {'output': str(output), 'frames': total}
+    if fault is None:
+        probe.verify_embedded_chapters(result, FFMPEG)
+    else:
+        with pytest.raises(subprocess.CalledProcessError if fault == 'corrupt' else ValueError):
+            probe.verify_embedded_chapters(result, FFMPEG)

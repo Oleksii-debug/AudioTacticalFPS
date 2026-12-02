@@ -106,7 +106,8 @@ jobs:
           cases = [case for case in root.iter('testcase')
                    if case.get('classname', '').endswith('test_res01_dry_stem')]
           for function, expected in (('test_actual_stem_reconstruction', 64),
-                                     ('test_actual_listening_copy', 15)):
+                                     ('test_actual_listening_copy', 15),
+                                     ('test_actual_embedded_chapters', 14)):
               selected = [case for case in cases if case.get('name', '').startswith(function + '[')]
               if (len(selected) != expected or len({case.get('name') for case in selected}) != expected
                       or any(case.find(tag) is not None

@@ -58,6 +58,8 @@ def test_shared_voice_admission_changes_trigger_workflow(name):
     None, "old-64-only", "missing-stem", "missing-mp3", "duplicate-stem",
     "duplicate-mp3", "skip-stem", "skip-mp3", "fail-stem", "fail-mp3",
     "error-stem", "error-mp3", "unrelated-replacement", "wrong-name",
+    "old-79-only", "missing-chapter", "duplicate-chapter", "skip-chapter",
+    "fail-chapter", "error-chapter", "unrelated-chapter-replacement", "wrong-chapter-name",
 ])
 def test_physical_receipt_gate(tmp_path, fault):
     import subprocess
@@ -75,31 +77,43 @@ def test_physical_receipt_gate(tmp_path, fault):
     root = ET.Element("testsuite")
     groups = {}
     for function, count in (("test_actual_stem_reconstruction", 64),
-                            ("test_actual_listening_copy", 15)):
+                            ("test_actual_listening_copy", 15),
+                            ("test_actual_embedded_chapters", 14)):
         groups[function] = [
             ET.SubElement(root, "testcase", classname="tests.audio.test_res01_dry_stem",
                           name=f"{function}[{i}]") for i in range(count)
         ]
-    stem, mp3 = groups.values()
+    stem, mp3, chapter = groups.values()
     if fault == "old-64-only":
-        for case in mp3:
+        for case in mp3 + chapter:
+            root.remove(case)
+    elif fault == "old-79-only":
+        for case in chapter:
             root.remove(case)
     elif fault == "missing-stem":
         root.remove(stem[-1])
     elif fault == "missing-mp3":
         root.remove(mp3[-1])
+    elif fault == "missing-chapter":
+        root.remove(chapter[-1])
+    elif fault == "duplicate-chapter":
+        chapter[-1].set("name", chapter[0].get("name"))
     elif fault == "duplicate-stem":
         stem[-1].set("name", stem[0].get("name"))
     elif fault == "duplicate-mp3":
         mp3[-1].set("name", mp3[0].get("name"))
     elif fault and fault.split("-")[0] in ("skip", "fail", "error"):
         kind, group = fault.split("-")
-        ET.SubElement((stem if group == "stem" else mp3)[0],
+        ET.SubElement({"stem": stem, "mp3": mp3, "chapter": chapter}[group][0],
                       {"skip": "skipped", "fail": "failure", "error": "error"}[kind])
     elif fault == "unrelated-replacement":
         mp3[-1].set("classname", "tests.audio.test_other")
     elif fault == "wrong-name":
         mp3[-1].set("name", "test_other[0]")
+    elif fault == "unrelated-chapter-replacement":
+        chapter[-1].set("classname", "tests.audio.test_other")
+    elif fault == "wrong-chapter-name":
+        chapter[-1].set("name", "test_other[0]")
     directory = tmp_path / "res01-source-results"
     directory.mkdir()
     ET.ElementTree(root).write(directory / "source.xml")
@@ -107,4 +121,4 @@ def test_physical_receipt_gate(tmp_path, fault):
                             capture_output=True, text=True, timeout=30)
     assert (result.returncode == 0) == (fault is None), result.stdout + result.stderr
     if fault is None:
-        assert "64 PASS" in result.stdout and "15 PASS" in result.stdout
+        assert all(f"{count} PASS" in result.stdout for count in (64, 15, 14))
