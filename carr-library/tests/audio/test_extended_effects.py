@@ -52,7 +52,7 @@ def component(path, frequency, start=.3, end=1.3):
     return 2 * math.hypot(real, imag) / len(selected)
 
 
-def test_existing_effect_graphs_keep_their_cache_compatible_defaults():
+def test_existing_effect_graphs_keep_defaults_except_versioned_denoise_alignment():
     assert effect_filters(tuple(Effect(kind) for kind in (
         'highpass', 'lowpass', 'equalizer', 'gate', 'compressor', 'delay', 'denoise'))) == [
         'highpass=f=80.00000000',
@@ -61,7 +61,11 @@ def test_existing_effect_graphs_keep_their_cache_compatible_defaults():
         'agate=threshold=0.0056234133:attack=10.00000000:release=200.00000000',
         'acompressor=threshold=0.1000000000:ratio=3.00000000:attack=20.00000000:release=250.00000000',
         'aecho=0.8:0.9:250.00000000:0.25000000',
+        'aresample=48000',
+        'apad=pad_len=1200',
         'afftdn=nr=10.00000000',
+        'atrim=start_sample=1200',
+        'asetpts=PTS-STARTPTS',
     ]
 
 
