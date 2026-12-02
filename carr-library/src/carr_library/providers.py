@@ -527,6 +527,21 @@ class ProviderRequest:
 
 
 @dataclass(frozen=True)
+class LocalPlanRequest(ProviderRequest):
+    """JSON-object decoding for the explicitly approved loopback planner only.
+
+    A separate request type binds the wire format to the approval fingerprint
+    without changing fingerprints or payloads of any existing generic task.
+    """
+    response_format: str = 'json_object'
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.capability != 'llm' or self.response_format != 'json_object':
+            raise ProviderError('Local planning requires the JSON-object response format.')
+
+
+@dataclass(frozen=True)
 class GoogleTranslationRequest:
     """A separate request type keeps every existing audio/LLM approval hash stable."""
     text: str = ''
@@ -1241,6 +1256,13 @@ class ProviderGateway:
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
+        if isinstance(request, LocalPlanRequest) and (
+                not profile.local or profile.provider != 'openai-compatible'
+                or profile.capabilities != ('llm',)
+                or approval.mode != 'LOCAL_ONLY' or not approval.allow_loopback
+                or approval.budget_micros != 0 or approval.max_calls != 1
+                or type(estimated_micros) is not int or estimated_micros != 0):
+            raise ProviderError('Authorize one JSON-object proposal from the selected local model only.')
         if profile.provider == LOCAL_TRANSLATION_PROVIDER and (
                 approval.mode != 'LOCAL_ONLY' or approval.budget_micros != 0
                 or type(estimated_micros) is not int or estimated_micros != 0):
@@ -1265,6 +1287,8 @@ class ProviderGateway:
         elif profile.provider == 'openai-compatible':
             route = '/chat/completions'
             body = {'model': profile.model, 'messages': [{'role': 'user', 'content': request.text}], 'stream': False}
+            if isinstance(request, LocalPlanRequest):
+                body['response_format'] = {'type': request.response_format}
         elif request.capability == 'tts':
             route = '/text-to-speech/' + quote(request.voice, safe='')
             body = {'text': request.text, 'model_id': profile.model}

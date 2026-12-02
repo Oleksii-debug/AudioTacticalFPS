@@ -109,17 +109,63 @@ def compare_native_binary(archive_raw, wheel_raw, archive_sha=ARCHIVE_SHA256, wh
             "exact": (native["bytes"], native["sha256"]) == (packaged["bytes"], packaged["sha256"])}
 
 
-def read_expected(raw):
+def read_wheel_inventory(raw):
     if len(raw) > MAX_EVIDENCE or digest(raw) not in EVIDENCE_SHA256:
         raise ValueError("wheel evidence bytes differ from reviewed artifact")
     evidence = json.loads(raw)
     rows = [row for row in evidence["components"] if row["name"] == "pypdfium2"]
     if len(rows) != 1 or rows[0]["version"] != "5.13.0" or rows[0]["sha256"] != WHEEL_SHA256:
         raise ValueError("wheel evidence identity differs")
+    records = rows[0]["license_members"]
+    if len(records) != 19 or len({row["path"] for row in records}) != 19:
+        raise ValueError("unexpected complete wheel notice inventory")
+    return {row["path"]: (row["bytes"], row["sha256"]) for row in records}
+
+
+def _windows_member_key(path):
+    return "/".join(part.rstrip(" .").casefold() for part in path.replace("\\", "/").split("/")
+                    if part not in ("", "."))
+
+
+def compare_wheel_notices(wheel_raw, expected, wheel_sha=WHEEL_SHA256):
+    """Replay every admitted notice against actual selected wheel bytes."""
+    if len(wheel_raw) > MAX_ARCHIVE or digest(wheel_raw) != wheel_sha:
+        raise ValueError("wheel identity differs")
+    if not expected or len(expected) > MAX_MEMBERS:
+        raise ValueError("invalid wheel notice inventory")
+    keys = {_windows_member_key(path): path for path in expected}
+    if len(keys) != len(expected):
+        raise ValueError("ambiguous expected wheel notice inventory")
+    found = {}
+    with ZipFile(BytesIO(wheel_raw)) as wheel:
+        for member in wheel.infolist():
+            path = keys.get(_windows_member_key(member.filename))
+            if path is None:
+                continue
+            kind = stat.S_IFMT(member.external_attr >> 16)
+            if (path in found or member.filename != path or member.orig_filename != path
+                    or member.is_dir() or member.external_attr & 0x10
+                    or kind not in (0, stat.S_IFREG)
+                    or not 0 < member.file_size <= MAX_MEMBER):
+                raise ValueError("invalid or duplicate wheel notice: " + path)
+            size, expected_sha = expected[path]
+            with wheel.open(member) as stream:
+                raw = stream.read(MAX_MEMBER + 1)
+            if len(raw) != member.file_size:
+                raise ValueError("incomplete wheel notice: " + path)
+            found[path] = {"bytes": len(raw), "sha256": digest(raw),
+                           "exact": (len(raw), digest(raw)) == (size, expected_sha)}
+    if set(found) != set(expected):
+        raise ValueError("missing wheel notice")
+    return dict(sorted(found.items()))
+
+
+def read_expected(raw):
+    inventory = read_wheel_inventory(raw)
     prefix = "pypdfium2-5.13.0.dist-info/licenses/data/windows_x64/BUILD_LICENSES/"
-    records = [row for row in rows[0]["license_members"] if row["path"].startswith(prefix)]
-    expected = {row["path"].removeprefix(prefix): row["sha256"] for row in records}
-    if len(records) != 16 or len(expected) != 16 or any("/" in name for name in expected):
+    expected = {path.removeprefix(prefix): value[1] for path, value in inventory.items()
+                if path.startswith(prefix)}
+    if len(expected) != 16 or any("/" in name for name in expected):
         raise ValueError("unexpected wheel native notice inventory")
     return expected
 
@@ -131,7 +177,8 @@ def main():
     parser.add_argument("--wheel", type=Path)
     args = parser.parse_args()
     with args.wheel_evidence.open("rb") as stream:
-        expected = read_expected(stream.read(MAX_EVIDENCE + 1))
+        evidence_raw = stream.read(MAX_EVIDENCE + 1)
+    expected = read_expected(evidence_raw)
     with args.archive.open("rb") as stream:
         raw = stream.read(MAX_ARCHIVE + 1)
     results = compare_native(raw, ARCHIVE_SHA256, expected)
@@ -139,10 +186,13 @@ def main():
               "redistribution_clearance": "NOT_ESTABLISHED", "results": results}
     if args.wheel is not None:
         with args.wheel.open("rb") as stream:
-            report["native_binary"] = compare_native_binary(raw, stream.read(MAX_ARCHIVE + 1))
+            wheel_raw = stream.read(MAX_ARCHIVE + 1)
+        report["native_binary"] = compare_native_binary(raw, wheel_raw)
+        report["wheel_notices"] = compare_wheel_notices(wheel_raw, read_wheel_inventory(evidence_raw))
     print(json.dumps(report, indent=2))
     return 0 if (all(row["match"] for row in results.values())
-                 and report.get("native_binary", {"exact": True})["exact"]) else 1
+                 and report.get("native_binary", {"exact": True})["exact"]
+                 and all(row["exact"] for row in report.get("wheel_notices", {}).values())) else 1
 
 
 if __name__ == "__main__":

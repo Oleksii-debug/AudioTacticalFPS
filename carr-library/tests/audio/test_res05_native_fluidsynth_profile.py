@@ -160,7 +160,29 @@ def test_real_production_scene_and_asset_cache_identity(tmp_path, native_assets,
     measured.update(measure_loudness(output, ffmpeg=Path(native_assets[-1])))
     assert not measured['clipped']
     print(json.dumps(dict(scene_backend=backend, frames=info.frames, measurements=measured)))
+    folder = output.parent
+    midi = folder / 'music-000001.mid'
+    provenance = folder / 'music-000001.music.json'
+    assert midi.read_bytes().startswith(b'MThd')
+    assert json.loads(provenance.read_text(encoding='utf-8'))['engine'] == 'fluidsynth'
+    assert {row['name']: row['sha256'] for row in result['files']}[midi.name] == hashlib.sha256(midi.read_bytes()).hexdigest()
+    jobs = list((project / 'music-jobs').glob('*/cue.mid'))
+    assert len(jobs) == 1 and midi.read_bytes() == jobs[0].read_bytes()
+    midi_bytes = midi.read_bytes()
     previous = hashlib.sha256(output.read_bytes()).hexdigest()
+    # Removing both a file and its inventory entry must not make an incomplete
+    # export look complete. The original verified cache can repair publication.
+    marker = folder / 'complete.json'
+    receipt = json.loads(marker.read_text(encoding='utf-8'))
+    receipt['files'] = [row for row in receipt['files'] if row['name'] != midi.name]
+    marker.write_text(json.dumps(receipt), encoding='utf-8')
+    midi.unlink()
+    repaired = render_project(plan, project, engine=NoSpeech(), ffmpeg=native_assets[-1])
+    assert repaired['run_key'] == result['run_key']
+    assert midi.read_bytes() == midi_bytes
+    assert hashlib.sha256(output.read_bytes()).hexdigest() == previous
+    assert list((project / 'quarantine').glob(result['run_key'] + '.*'))
+    assert len(list((project / 'music-jobs').glob('*/cue.mid'))) == 1
     with (manifest.parent / 'instrument.sf2').open('r+b') as stream:
         stream.write(b'changed')
     with pytest.raises(ModelManifestError, match='Checksum'):
@@ -186,3 +208,110 @@ def test_real_three_minute_disk_backed_instrumental(tmp_path, native_assets):
         frames=info.frames, chunks=result['provenance']['chunks'], render_seconds=elapsed,
         max_child_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
         measurements=measured, pcm_sha256=hashlib.sha256(output.read_bytes()).hexdigest())))
+
+
+@pytest.mark.parametrize('backend,format,rate', [
+    ('cli', 'wav', 24000),
+    ('library', 'mp3', 48000),
+    ('library', 'wav', 44100),
+    ('cli', 'mp3', 48000),
+])
+def test_real_mixed_scene_with_retained_clips_and_master(tmp_path, native_assets, backend, format, rate):
+    """Real DSP and instruments; the selected dialogue recording is synthetic."""
+    import math
+    from carr_library.audio.clips import retain_pcm_asset
+    from carr_library.audio.production import parse_script, render_project
+    from carr_library.audio.peak_guard import peak_guard_matches
+    from carr_library.audio.export_measurement import measure_encoded_output
+    project = tmp_path / 'project'
+    profile(project / 'models/fluid', native_assets, backend)
+    binary = native_assets[-1]
+    fixtures = tmp_path / 'fixtures'
+    fixtures.mkdir()
+    original = fixtures / 'synthetic-dialogue.wav'
+    values = array('h', (round(7000 * math.sin(2 * math.pi * 220 * i / 8000))
+                         for i in range(8000)))
+    if sys.byteorder != 'little':
+        values.byteswap()
+    with wave.open(str(original), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 0, 'NONE', ''))
+        stream.writeframes(values.tobytes())
+    original_hash = hashlib.sha256(original.read_bytes()).hexdigest()
+    dialogue, _ = retain_pcm_asset(original, project)
+    retained = {}
+    cue_reports = {}
+    for cue in music.SOUND_CUES:
+        first = music.render_sound_cue(fixtures / (cue + '.wav'), cue=cue,
+            duration=.5, seed=41, ffmpeg=binary)
+        second = music.render_sound_cue(fixtures / (cue + '-repeat.wav'), cue=cue,
+            duration=.5, seed=41, ffmpeg=binary)
+        info, samples = pcm(first['path'])
+        assert (info.frames, info.rate) == (12000, 24000)
+        assert 0 < max(map(abs, samples)) < 32768
+        assert samples == pcm(second['path'])[1]
+        assert first['provenance']['sha256'] == hashlib.sha256(first['path'].read_bytes()).hexdigest()
+        retained[cue], _ = retain_pcm_asset(first['path'], project)
+        cue_reports[cue] = dict(frames=info.frames, sha256=first['provenance']['sha256'])
+    for cue in ('noise', 'door'):
+        changed = music.render_sound_cue(fixtures / (cue + '-changed.wav'), cue=cue,
+            duration=.5, seed=42, ffmpeg=binary)
+        assert pcm(changed['path'])[1] != pcm(fixtures / (cue + '.wav'))[1]
+    plan = parse_script(
+        f'[output format={format} sample_rate={rate} stems=true]\n'
+        '[master-effect loudness target_lufs=-18 peak_db=-1]\n'
+        '[role Narrator voice=unavailable:clone]\n'
+        '[music engine=fluidsynth model_manifest=fluid/manifest.json mood=calm '
+        'tempo=137 seed=29 gain=0.2 instrumentation=strings meter=6/8]\n'
+        f'[take {dialogue}]\nNarrator: Synthetic dialogue qualification.\n'
+        f'[sound {retained["door"]} gain=0.4 pan=left]\n'
+        f'[clip {retained["click"]} start=0.25 track=sfx gain_db=-6]\n'
+        f'[clip {retained["chime"]} start=1.5 track=music gain_db=-6]\n'
+        f'[clip {retained["noise"]} start=3 track=ambience duration=0.375 fade_out=0.05 gain_db=-12]\n'
+        '[duration 6.125]')
+    started = time.perf_counter()
+    first = render_project(plan, project, engine=None, ffmpeg=binary)
+    elapsed = time.perf_counter() - started
+    folder = Path(first['output']).parent
+    master = folder / 'master.wav'
+    info = wav_info(master)
+    frames = round(rate * 6.125)
+    assert (info.frames, info.rate, info.channels) == (frames, rate, 2)
+    assert first['status'] == 'complete' and first['frames'] == frames
+    assert len(first['stems']) == 6 and len(set(first['stem_labels'].values())) == 6
+    for stem in first['stems']:
+        stem_info = wav_info(stem)
+        assert (stem_info.frames, stem_info.rate, stem_info.channels) == (frames, rate, 2)
+    assert (folder / 'music-000001.mid').read_bytes().startswith(b'MThd')
+    assert not first['measurements']['clipped']
+    measured = measure_loudness(master, ffmpeg=binary)
+    assert measured['integrated_lufs'] is not None
+    assert measured['integrated_lufs'] == first['measurements']['integrated_lufs']
+    assert measured['true_peak_dbfs'] == first['measurements']['true_peak_dbfs']
+    decision = first['master_processing']['loudness_target']
+    assert decision['status'] in ('within_target', 'outside_target')
+    if decision['status'] == 'within_target':
+        assert abs(measured['integrated_lufs'] + 18) <= .1
+        assert measured['true_peak_dbfs'] <= -1
+    assert 'Synthetic dialogue qualification.' in (folder / 'subtitles.srt').read_text(encoding='utf-8')
+    timeline = json.loads((folder / 'timeline.json').read_text(encoding='utf-8'))
+    scene = timeline['scenes'][0]
+    assert len(scene['clips']) == 3
+    assert sorted(row['start_frame'] for row in scene['clips']) == [
+        round(rate * .25), round(rate * 1.5), 3 * rate]
+    assert hashlib.sha256(original.read_bytes()).hexdigest() == original_hash
+    for name in retained.values():
+        assert hashlib.sha256((project / 'assets' / name).read_bytes()).hexdigest() == name[:-4]
+    if format != 'wav':
+        actual = measure_encoded_output(Path(first['output']), format=format, ffmpeg=binary)
+        assert first['encoded_measurements'] == actual
+        assert peak_guard_matches(first['encoded_peak_guard'], actual)
+    before = {row['name']: row['sha256'] for row in first['files']}
+    second = render_project(plan, project, engine=None, ffmpeg=binary)
+    assert second['run_key'] == first['run_key']
+    assert before == {row['name']: row['sha256'] for row in second['files']}
+    for name, digest in before.items():
+        assert hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest
+    print(json.dumps(dict(scene='mixed synthetic dialogue + four cues + instrumental',
+        backend=backend, format=format, rate=rate, frames=frames, elapsed=elapsed,
+        cues=cue_reports, measured=measured, master_target=decision,
+        encoded=first.get('encoded_measurements'))))
