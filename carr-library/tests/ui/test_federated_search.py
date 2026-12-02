@@ -689,7 +689,8 @@ def test_same_title_and_library_results_identify_editions_and_save_exact_source(
     assert frame.unsaved_note == 'An unsaved notebook draft — retain exactly.'
 
 
-def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_result_ordinals_distinguish_repeated_page_and_unknown_edition(language):
     def hit(edition, verified):
         return SimpleNamespace(workspace='w', library_name='Library', result=SimpleNamespace(
             title='Same title', author='Same author', page='p. 5', edition=edition, verified=verified))
@@ -697,6 +698,7 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     session = SimpleNamespace(workspaces=('w',), hits=hits,
                               groups=(SimpleNamespace(workspace='w', library_name='Library', hits=hits),))
     controller = SimpleNamespace(view=View(), epoch=0, _ready=Mock(), _clear_rows=Mock(),
+        frame=SimpleNamespace(ui_language=language),
         selection_changed=Mock(), _report_error=Mock(), _cancelled=lambda: False,
         service=SimpleNamespace(search=Mock(return_value=session)))
     controller._job = lambda title, operation, done, **kwargs: done(operation())
@@ -704,8 +706,8 @@ def test_result_ordinals_distinguish_repeated_page_and_unknown_edition():
     controller._report_error.assert_not_called()
     assert controller.rows is hits
     assert len(set(map(label_key, controller.view.labels))) == 4
-    assert 'Unknown edition' in controller.view.labels[2]
-    assert 'Unverified extraction' in controller.view.labels[2]
+    assert ('Невідоме видання' if language == 'uk' else 'Unknown edition') in controller.view.labels[2]
+    assert ('Неперевірене вилучення' if language == 'uk' else 'Unverified extraction') in controller.view.labels[2]
     assert 'Unverified extraction' in controller.view.messages[-1]
 
 
@@ -724,7 +726,14 @@ def test_federated_details_distinguish_source_and_claim(language, verified):
     assert details.index(factual_support_notice(language)) < details.index(row.quote)
     assert row.quote in details and row.citation in details and row.reason in details
     unknown = 'Невідоме видання' if language == 'uk' else 'Unknown edition'
-    assert 'Edition: ' + unknown in details and row.page in details
+    assert ('Видання: ' if language == 'uk' else 'Edition: ') + unknown in details and row.page in details
+    if language == 'uk':
+        assert 'Бібліотека: Library' in details and 'Ідентифікатор бібліотеки: scope' in details
+        assert 'Назва: Study' in details and 'Автор: Author' in details
+        assert 'Розташування у джерелі: ' + row.page in details
+        assert 'Уривок із джерела:\n' + row.quote in details
+        assert 'Бібліографічне посилання:\n' + row.citation in details
+        assert 'Відомості про пошук:\n' + row.reason in details
 
 
 @pytest.mark.parametrize('edition', ['', '  ', None])
