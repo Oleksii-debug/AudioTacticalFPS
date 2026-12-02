@@ -21,7 +21,9 @@ def fixture_run(tmp_path, monkeypatch, bad=None):
         saved = json.loads((root / 'matrix.json').read_text(encoding='utf-8'))
         assert saved['status'] == 'RUNNING' and saved['cases'][mode]['status'] == 'RUNNING'
         calls.append(mode)
-        if mode == 'uk' and bad == 'interrupt':
+        if mode == 'uk' and bad in ('interrupt', 'interrupt-output-edit'):
+            if bad == 'interrupt-output-edit':
+                (root / 'en' / 'exports' / 'files' / '0.txt').write_bytes(b'changed')
             raise KeyboardInterrupt
         if mode == 'uk' and bad == 'exception':
             raise RuntimeError('controlled failure')
@@ -81,6 +83,15 @@ def fixture_run(tmp_path, monkeypatch, bad=None):
                 (earlier / 'files' / '0.txt').write_bytes(b'changed')
             elif bad == 'earlier-output-delete':
                 (earlier / 'files' / '0.srt').unlink()
+        if mode == 'multilingual' and bad in ('case-link', 'exports-link', 'files-link'):
+            target = {'case-link': root / 'en', 'exports-link': root / 'en' / 'exports',
+                      'files-link': root / 'en' / 'exports' / 'files'}[bad]
+            moved = tmp_path / 'outside-publication'
+            target.rename(moved)
+            try:
+                target.symlink_to(moved, target_is_directory=True)
+            except OSError as error:
+                pytest.skip(f'Directory symlinks unavailable: {error}')
         return report
 
     monkeypatch.setattr(matrix.smoke, 'run', run)
@@ -163,3 +174,21 @@ def test_earlier_publication_changed_during_later_case(tmp_path, monkeypatch, ba
     assert calls == list(matrix.MODES)
     assert summary['status'] == 'FAIL' and summary['cases']['en']['status'] == 'FAIL'
     assert all(summary['cases'][mode]['status'] == 'PASS' for mode in ('uk', 'auto', 'multilingual'))
+
+
+@pytest.mark.parametrize('bad', ['case-link', 'exports-link', 'files-link'])
+def test_earlier_publication_redirected_outside_matrix(tmp_path, monkeypatch, bad):
+    root, calls = fixture_run(tmp_path, monkeypatch, bad)
+    summary = invoke(root)
+    assert calls == list(matrix.MODES)
+    assert summary['status'] == 'FAIL' and summary['cases']['en']['status'] == 'FAIL'
+
+
+def test_interrupt_rechecks_prior_success(tmp_path, monkeypatch):
+    root, calls = fixture_run(tmp_path, monkeypatch, 'interrupt-output-edit')
+    summary = invoke(root)
+    assert calls == ['en', 'uk']
+    assert summary['status'] == 'INTERRUPTED'
+    assert [summary['cases'][mode]['status'] for mode in matrix.MODES] == [
+        'FAIL', 'INTERRUPTED', 'NOT_RUN', 'NOT_RUN']
+    assert json.loads((root / 'matrix.json').read_text(encoding='utf-8')) == summary
