@@ -1,6 +1,7 @@
 """Transactional live reading: exact text, owned PCM and explicit completion."""
 from contextlib import contextmanager
 from dataclasses import replace
+from pathlib import Path
 from threading import Event, Thread
 from types import SimpleNamespace
 import wave
@@ -455,3 +456,108 @@ def test_explicit_automatic_language_route_uses_only_declared_voice(make_session
         assert rendered.language == locale and sent[1] == text[:rendered.selection.end]
         session.pin_playback()
         session.release(completed=True)
+
+
+@pytest.mark.parametrize('value', [False, 7, 'not callable'])
+def test_checkpoint_source_check_must_be_callable_before_temp_directory(make_session, tmp_path, value):
+    before = set(tmp_path.iterdir())
+    with pytest.raises(ValueError, match='callable source authority'):
+        make_session(checkpoint_source=value)
+    assert set(tmp_path.iterdir()) == before
+
+
+@pytest.mark.parametrize('phase', ['before', 'release', 'close', 'unlink'])
+def test_source_changed_after_pin_never_advances_completed_cursor(make_session, monkeypatch, phase):
+    session, _, _ = make_session()
+    rendered = session.render_next()
+    session.pin_playback()
+    revoked = phase == 'before'
+
+    def validate_source():
+        if revoked:
+            raise PermissionError('The selected source revision was revoked.')
+
+    def revoke():
+        nonlocal revoked
+        revoked = True
+
+    session.validate_source = validate_source
+    if phase in ('release', 'close'):
+        prepared = Prepared()
+        prepared.hooks[phase] = revoke
+        session._prepared_playback = prepared
+    elif phase == 'unlink':
+        unlink = Path.unlink
+
+        def discard(path, *args, **kwargs):
+            result = unlink(path, *args, **kwargs)
+            if path == rendered.path:
+                revoke()
+            return result
+
+        monkeypatch.setattr(Path, 'unlink', discard)
+    with pytest.raises(PermissionError, match='source revision'):
+        session.release(completed=True)
+    assert revoked and session.cursor == 0
+    # Revocation must not take away the existing Stop/Close cleanup owner.
+    session.release(completed=False)
+    assert session.current is None and not rendered.path.exists()
+
+
+def test_checkpoint_revalidates_source_before_publishing_new_cursor(make_session):
+    denied = False
+
+    def validate_source():
+        if denied:
+            raise PermissionError('The selected source revision was revoked.')
+
+    session, _, _ = make_session(validate_source=validate_source)
+    session.checkpoint()
+    store = live.SpeechPositionStore(session.root)
+    before = store.path.read_bytes()
+    session.render_next()
+    session.pin_playback()
+    session.release(completed=True)
+
+    denied = True
+    with pytest.raises(PermissionError, match='source revision'):
+        session.checkpoint()
+    assert store.path.read_bytes() == before and store.load(session.text)['cursor'] == 0
+
+
+@pytest.mark.parametrize('revoked', [False, True])
+def test_stopped_checkpoint_uses_current_source_authority_without_resuming_work(make_session, revoked):
+    state = {'stopped': False, 'revoked': False}
+    checks = []
+
+    def validate_source():
+        if state['stopped']:
+            raise InterruptedError('Reading stopped.')
+        checkpoint_source()
+
+    def checkpoint_source():
+        checks.append(True)
+        if state['revoked']:
+            raise PermissionError('The selected source revision was revoked.')
+
+    session, registry, _ = make_session(validate_source=validate_source,
+                                       checkpoint_source=checkpoint_source)
+    session.checkpoint()
+    store = live.SpeechPositionStore(session.root)
+    before = store.path.read_bytes()
+    rendered = session.render_next()
+    session.pin_playback()
+    session.release(completed=True)
+    state.update(stopped=True, revoked=revoked)
+    session.cancel.set()
+    calls = len(registry.calls)
+    checks.clear()
+    if revoked:
+        with pytest.raises(PermissionError, match='source revision'):
+            session.checkpoint()
+        assert store.path.read_bytes() == before
+    else:
+        session.checkpoint()
+        assert store.load(session.text)['cursor'] == rendered.selection.end
+    assert checks and len(registry.calls) == calls
+    assert session.cancel.is_set() and session.current is None

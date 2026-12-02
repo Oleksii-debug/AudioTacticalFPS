@@ -273,6 +273,9 @@ class SpeechPositionStore:
         return None
 
     def remember(self, text, cursor, settings, location=None, *, guard=lambda: None):
+        if not callable(guard):
+            raise ValueError('A live reading authority guard must be callable.')
+        guard()
         _text(text)
         if type(settings) is not SpeechSettings:
             raise ValueError('Validated local speech settings are required.')
@@ -286,11 +289,12 @@ class SpeechPositionStore:
         with exclusive_writer(self.root):
             guard()
             rows = self._read()
+            guard()
             rows[row['key']] = row
             value = {'schema': 'carr-live-reading/1', 'positions': list(rows.values())}
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
             guard()
-            atomic_json(self.path, value)
+            atomic_json(self.path, value, guard=guard)
         return row
 
 
@@ -315,13 +319,15 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 playback_controls=None, playback_budget=None, ffmpeg=None, language_voices=()):
+                 playback_controls=None, playback_budget=None, ffmpeg=None, language_voices=(),
+                 checkpoint_source=None):
         self.root, self.text = checked_directory(root), _text(text)
         if type(settings) is not SpeechSettings or type(selection) is not SpeechSelection:
             raise ValueError('A selected source range and speech settings are required.')
         if not 0 <= selection.start < selection.end <= len(text):
             raise ValueError('The speech range is outside its source.')
-        if not callable(guard) or not callable(validate_source):
+        if (not callable(guard) or not callable(validate_source)
+                or checkpoint_source is not None and not callable(checkpoint_source)):
             raise ValueError('Live reading requires callable source authority checks.')
         self.settings, self.selection, self.guard, self.location = settings, selection, guard, location
         self.language_voices = {}
@@ -334,6 +340,7 @@ class SpeechSession:
                 raise ValueError('Choose only one voice for each language, including the default.')
             self.language_voices[code] = route
         self.validate_source = validate_source
+        self.checkpoint_source = validate_source if checkpoint_source is None else checkpoint_source
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
             raise ValueError('The selected speech text does not match its immutable source location.')
         self.playback_controls = PlaybackControls() if playback_controls is None else playback_controls
@@ -609,9 +616,13 @@ class SpeechSession:
             if self.invalid_audio:
                 raise ValueError('A changed utterance cannot advance the saved text cursor.')
             self._check()
+            self.validate_source()
+            self._check()
         self._unpin_playback()
         self._discard_prepared()
         if completed:
+            self._check()
+            self.validate_source()
             self._check()
         if self.current is not None:
             completed_cursor = self.current.selection.end
@@ -619,16 +630,25 @@ class SpeechSession:
             self.current = None
             if completed:
                 self._check()
+                self.validate_source()
+                self._check()
                 self.cursor = completed_cursor
                 if self._routed_utterance is not None and completed_cursor >= self._routed_utterance[0]:
                     self._routed_utterance = None
 
     def checkpoint(self):
+        def authority():
+            # Stop retains the last accepted cursor. This callback checks the
+            # current source/revision, without treating Stop as revocation.
+            self.guard()
+            self.checkpoint_source()
+            self.guard()
+
         row = SpeechPositionStore(self.root).remember(self.text, self.cursor, self.settings,
-                                                      self.location, guard=self.guard)
+                                                      self.location, guard=authority)
         if self.location is not None:
             def stopped():
-                self.guard()
+                authority()
                 return False
             ReadingState(self.root).remember(self.location, cancelled=stopped)
         return row

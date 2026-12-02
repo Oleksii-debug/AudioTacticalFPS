@@ -55,7 +55,8 @@ def test_invalid_typed_ranges_rejected_at_construction(start, end):
         SpeechSelection(start, end)
 
 
-@pytest.mark.parametrize('source', [None, 42, b'word', ['word'], 'x' * (MAX_TEXT_CHARACTERS + 1)])
+@pytest.mark.parametrize('source', [None, 42, b'word', ['word'], 'x' * (MAX_TEXT_CHARACTERS + 1)],
+                         ids=['none', 'integer', 'bytes', 'list', 'over-budget'])
 def test_next_utterance_checks_source_type_and_budget(source):
     with pytest.raises(ValueError, match='bounded speech range'):
         next_utterance(source, 0, 1)

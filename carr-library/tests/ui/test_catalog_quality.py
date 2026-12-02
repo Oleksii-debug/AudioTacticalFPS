@@ -16,6 +16,8 @@ from carr_library.catalog.read_views import EditionView
 
 class Control:
     def __init__(self, *args, **kwargs):
+        self.title = kwargs.get('title', '')
+        self.label = kwargs.get('label', args[2] if len(args) > 2 else '')
         self.value = kwargs.get('value', '')
         self.items = list(kwargs.get('choices', ()))
         self.selection = -1
@@ -125,13 +127,19 @@ def test_rescan_closes_dialog_and_passes_selected_collection_identity(module, sn
     assert dialog.requested_collection == 'c' and dialog.modal_result == module.wx.ID_APPLY
 
 
-def test_large_duplicate_group_details_are_explicitly_bounded_without_losing_rows(module, snapshot):
+@pytest.mark.parametrize('language,identity_label,bound', [
+    ('en', 'edition ID e0200', 'first 200 of 201'),
+    ('uk', 'ідентифікатор видання e0200', 'перші 200 із 201'),
+])
+def test_large_duplicate_group_details_are_explicitly_bounded_without_losing_rows(
+        module, snapshot, language, identity_label, bound):
     editions = tuple(replace(snapshot.editions[0], edition_id=f'e{i:04}') for i in range(201))
     issue = QualityIssue('possible_duplicate', tuple(row.edition_id for row in editions), 'Tentative.')
     snapshot = replace(snapshot, editions=editions, issues=(issue,))
-    details = module.issue_details(snapshot, editions[-1], (issue,))
-    assert 'edition ID e0200' in details  # The selected edition is always identifiable.
-    assert 'first 200 of 201' in details
+    tr = module.dialog_translator(SimpleNamespace(ui_language=language), module._UK)
+    details = module.issue_details(snapshot, editions[-1], (issue,), tr=tr)
+    assert identity_label in details  # The selected edition is always identifiable.
+    assert bound in details
     assert len(module.issue_rows(snapshot)) == 201
 
 
@@ -255,3 +263,101 @@ def test_busy_or_closed_host_cannot_start_check(module, problem):
     module.open_catalog_quality(frame)
     assert not frame.jobs
     assert frame.reports or problem == 'closing'
+
+
+@pytest.mark.parametrize('language,title,job,filter_name,empty,page,choose', [
+    ('en', 'Catalog quality', 'Checking catalog quality', 'Catalog issue filter',
+     'No editions match this issue filter.', 'Page 2.', 'Choose a collection to check.'),
+    ('uk', 'Якість каталогу', 'Перевірка якості каталогу', 'Фільтр проблем каталогу',
+     'Жодне видання не відповідає цьому фільтру проблем.', 'Сторінка 2.',
+     'Виберіть колекцію для перевірки.'),
+])
+def test_actual_catalog_route_uses_language_and_preserves_scoped_metadata(
+        module, monkeypatch, tmp_path, language, title, job, filter_name, empty, page, choose):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Research')
+    source_title, author = 'Catalog quality {raw} & Étude', 'Missing title'
+    collection_name = 'All issues {raw} & Київ'
+    with app.catalog_transaction(workspace) as catalog:
+        catalog.add_work('work', source_title, (author, 'Олена'))
+        catalog.create_collection('c', collection_name)
+        for identity in ('e1', 'e2'):
+            catalog.add_edition(identity, 'work', dict(sha256='a' * 64, mime='text/plain', size=10),
+                                language='unknown', edition='All issues', volume='II')
+        catalog.assign('c', 'e1')
+    with app.read(workspace) as db:
+        before = tuple(db.iterdump())
+    frame = host(app)
+    frame.active, frame.ui_language = (workspace, None), language
+    editor, shown = Mock(), []
+
+    def interact(dialog):
+        shown.append(dialog)
+        assert dialog.title == title and dialog.filter.name == filter_name
+        assert dialog.summary.focused and dialog.collection_ids == [None, 'c']
+        assert dialog.category_ids == [None, *(kind for kind, _ in module.ISSUE_LABELS)]
+        assert collection_name in dialog.collection.items[1]
+        assert source_title in dialog.results.items[0] and author in dialog.results.items[0]
+        assert 'unknown' in dialog.results.items[0] and 'All issues' in dialog.results.items[0]
+        assert 'a' * 64 in dialog.details.value
+        buttons = (dialog.previous, dialog.next, dialog.refresh_button, dialog.edit, dialog.close_button)
+        for button in buttons:
+            assert '&' in button.label and button.name and '&' not in button.name
+        mnemonics = [button.label.split('&', 1)[1][0].casefold() for button in buttons]
+        assert len(mnemonics) == len(set(mnemonics))
+        assert dialog.close_button.label.endswith('(&X)')
+        assert dialog.close_button.name == ('Close' if language == 'en' else 'Закрити')
+        if language == 'uk':
+            assert dialog.summary.name == 'Підсумок перевірки каталогу та обмеження'
+            assert 'Видань джерел: 2' in dialog.summary.value
+            assert 'Можливі дублікати метаданих' in dialog.details.value
+            assert 'збережені файли повторно не перевірялися' in dialog.details.value
+            assert 'збіг метаданих не доводить' in dialog.details.value
+            assert dialog.close_button.name == 'Закрити'
+        else:
+            assert '2 source editions' in dialog.summary.value
+            assert 'not re-verified' in dialog.details.value
+        dialog.filter.SetSelection(dialog.category_ids.index('missing_title'))
+        dialog.on_filter()
+        assert dialog.status.value == empty and not dialog.edit.enabled
+        dialog.collection.SetSelection(-1)
+        dialog.on_refresh()
+        assert dialog.status.value == choose and dialog.collection.focused
+        dialog.filter.SetSelection(dialog.category_ids.index('possible_duplicate'))
+        dialog.PAGE_SIZE = 1
+        dialog.on_filter()
+        dialog.on_next()
+        assert dialog.status.value.startswith(page) and dialog.visible[0][0].edition_id == 'e2'
+        dialog.on_edit()
+        return dialog.modal_result
+
+    monkeypatch.setattr(module.CatalogQualityDialog, 'ShowModal', interact, raising=False)
+    module.open_catalog_quality(frame, edit_edition=editor)
+    assert len(frame.jobs) == 1 and frame.jobs[0][0] == job and not shown
+    result = frame.jobs[0][1]()
+    frame.jobs[0][2](result)
+    assert len(shown) == 1 and shown[0].destroyed and frame.ui_language == language
+    editor.assert_called_once_with(workspace, 'e2')
+    with app.read(workspace) as db:
+        assert tuple(db.iterdump()) == before
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', 'Wait for the current operation before checking catalog quality.'),
+    ('uk', 'Дочекайтеся завершення поточної операції перед перевіркою якості каталогу.'),
+])
+def test_catalog_busy_feedback_uses_owner_language(module, language, expected):
+    frame = host(object())
+    frame.ui_language, frame.busy = language, True
+    module.open_catalog_quality(frame)
+    assert frame.reports == [expected] and not frame.jobs
+
+
+def test_uk_catalog_unknown_diagnostic_and_source_fallbacks_are_distinct(module, snapshot):
+    diagnostic = 'External source {literal} & Étude'
+    row = replace(snapshot.editions[0], title=None, authors=(), language=None, edition=None, volume=None)
+    issue = QualityIssue('missing_title', (row.edition_id,), diagnostic)
+    tr = module.dialog_translator(SimpleNamespace(ui_language='uk'), module._UK)
+    details = module.issue_details(replace(snapshot, editions=(row,)), row, (issue,), tr=tr)
+    assert details.startswith('Без назви; автори невідомо; мова невідомо; видання невідомо; том невідомо;')
+    assert diagnostic in details

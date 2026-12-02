@@ -32,6 +32,42 @@ def _position(value):
     return value
 
 
+def _text_predicate(column, maximum):
+    """SQL fragment for fixed internal column names, never user-supplied SQL.
+
+    Match the existing identifier/name character limits and bound UTF-8 bytes
+    before SQLite transfers the value. Python validators still check whitespace
+    and Unicode semantics; this does not change the writer contract.
+    """
+    return (f"(typeof({column})='text' AND length(CAST({column} AS BLOB)) <= {4*maximum} "
+            f"AND length({column}) BETWEEN 1 AND {maximum} AND instr({column},char(0))=0)")
+
+
+def _bounded_text(column, maximum):
+    return f'CASE WHEN {_text_predicate(column, maximum)} THEN {column} END'
+
+
+# NULL is reserved for a genuine root parent. A bounded integer sentinel keeps
+# malformed non-NULL parents distinct and preserves the identity error contract.
+_STORED_TOPIC_FIELDS = ','.join((
+    _bounded_text('id', 256),
+    'CASE WHEN parent IS NULL THEN NULL WHEN ' + _text_predicate('parent', 256) +
+    ' THEN parent ELSE 0 END',
+    _bounded_text('name', 512),
+    "CASE WHEN typeof(position)='integer' AND position BETWEEN 0 AND 2147483647 THEN position END",
+    "CASE WHEN typeof(archived)='integer' AND archived IN (0,1) THEN archived END",
+))
+
+
+def _stored_topic(row):
+    if row is None:
+        raise ValueError('unknown or invalid stored topic')
+    if type(row[4]) is not int or row[4] not in (0, 1):
+        raise ValueError('invalid topic archive state')
+    return Topic(_id(row[0]), _id(row[1]) if row[1] is not None else None,
+                 _name(row[2]), _position(row[3]), bool(row[4]))
+
+
 # Native SQLite tree traversal. Adapted from the PR17 bootstrap move_topic
 # recursive descendant query; this service never creates or migrates tables.
 _VISIBLE = '''WITH RECURSIVE visible(id) AS (
@@ -97,7 +133,7 @@ class TopicTree:
 
     def list_topics(self, *, include_archived=False):
         self._ready()
-        fields = 'SELECT id,parent,name,position,archived FROM research_topic WHERE workspace=? '
+        fields = 'SELECT ' + _STORED_TOPIC_FIELDS + ' FROM research_topic WHERE workspace=? '
         order = 'ORDER BY parent IS NOT NULL,parent,position,id'
         if type(include_archived) is not bool:
             raise ValueError('explicit archive flag required')
@@ -106,4 +142,7 @@ class TopicTree:
         else:
             rows = self.db.execute(_VISIBLE + fields + 'AND id IN (SELECT id FROM visible) ' + order,
                                    (self.workspace, self.workspace, self.workspace))
-        return tuple(Topic(r[0], r[1], r[2], r[3], bool(r[4])) for r in rows)
+        try:
+            return tuple(_stored_topic(row) for row in rows)
+        finally:
+            rows.close()

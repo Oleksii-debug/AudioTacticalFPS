@@ -1,30 +1,47 @@
 """Exercise the installed academic UI with real Windows wx controls and SQLite.
 
 Run with the installed interpreter: python -I scripts/windows_academic_smoke.py.
+For source qualification, explicitly add --source; this uses the checkout
+containing this script and records source execution rather than installation.
 The external viewer is a recording callback. Manual key presses, native file
 pickers and NVDA speech remain separate acceptance work, never inferred here.
 """
+import argparse
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import platform
+import sys
 from tempfile import TemporaryDirectory
+import threading
 from time import monotonic, sleep
 import traceback
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', action='store_true',
+                        help='Exercise this exact source checkout; do not claim installed acceptance.')
+    args = parser.parse_args(argv)
     if os.name != 'nt':
         print(json.dumps({'result': 'NOT_RUN', 'reason': 'A native Windows session is required.',
                           'nvda': 'NOT_RUN'}), flush=True)
         return 77
 
+    source_root = Path(__file__).resolve().parents[1] if args.source else None
+    if source_root is not None:
+        if not (source_root / 'src' / 'carr_library' / '__init__.py').is_file():
+            raise ValueError('The explicit native source probe checkout is unavailable.')
+        sys.path[:0] = [str(source_root / 'src'), str(source_root)]
+
     from carr_library.native_runtime import activate_bundled_runtime
     activate_bundled_runtime()
     import wx
     from carr_library.application import LibraryApp
+    from carr_library.catalog.reference_exchange import preview_references
     from carr_library.research.academic_library import AcademicLibrary
+    from carr_library.ui import academic_actions, catalog_metadata_dialog
     from carr_library.ui import academic_library_dialog as ui
     from carr_library.ui.desktop_app import DesktopFrame
 
@@ -35,6 +52,14 @@ def main():
             raise AssertionError(name)
         checks.append(name)
         print('PASS:', name, flush=True)
+
+    def click(button):
+        check('native reference button is available: ' + button.GetLabel(),
+              isinstance(button, wx.Button) and button.IsShown() and button.IsEnabled())
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        event.SetEventObject(button)
+        check('native reference button event was handled: ' + button.GetLabel(),
+              button.GetEventHandler().ProcessEvent(event))
 
     def focused(control):
         current = wx.Window.FindFocus()
@@ -93,8 +118,17 @@ def main():
         check('native modal action returned its expected result', result == expected)
 
     source = Path(ui.__file__).resolve()
-    check('academic UI comes from the installed package',
-          'site-packages' in tuple(part.casefold() for part in source.parts))
+    modules = (ui, sys.modules[LibraryApp.__module__],
+               sys.modules[AcademicLibrary.__module__], sys.modules[DesktopFrame.__module__],
+               academic_actions, catalog_metadata_dialog, sys.modules[preview_references.__module__])
+    if source_root is not None:
+        check('academic UI and services come from the exact source checkout', all(
+            Path(module.__file__).resolve() ==
+            (source_root / 'src' / Path(*module.__name__.split('.')).with_suffix('.py')).resolve()
+            for module in modules))
+    else:
+        check('academic UI comes from the installed package',
+              'site-packages' in tuple(part.casefold() for part in source.parts))
     check('wx uses real native Windows controls', wx.Platform == '__WXMSW__')
     frame = academic = None
     with TemporaryDirectory(prefix='research-academic-native-') as temporary:
@@ -104,7 +138,8 @@ def main():
             workspace = library.create_workspace('Native academic library')
             topic = library.create_topic(workspace, 'Source evidence')
             imported = library.add_text(workspace, 'Original native source',
-                'Exact native source wording about railways. Український текст.', authors=('Source Author',))
+                'Exact native source wording about railways. Український текст.', authors=('Source Author',),
+                language='en', edition='First', volume='III')
             hit, = library.search(workspace, 'railways')
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, 'Saved source note')
             original = library.assets.resolve(imported['asset']).read_bytes()
@@ -320,6 +355,89 @@ def main():
             academic.ShowModal()
             if scenario_errors or failures:
                 raise RuntimeError('\n'.join(scenario_errors + failures))
+
+            # Reuse the native reference-review protocol with this real desktop,
+            # its executor and application; no metadata-dialog or save doubles.
+            current_metadata = library.edition_metadata(workspace, imported['edition'])
+            original_evidence = library.evidence(workspace, topic)
+            hint, = preview_references(json.dumps([{
+                'id': 'native-reference-suggestion', 'type': 'book',
+                'title': 'Reviewed native title — Україна',
+                'author': [{'literal': 'Olena Коваль'}, {'literal': 'Ján Novák'}],
+                'language': 'uk',
+            }], ensure_ascii=False).encode('utf-8'), format='csl-json')
+            gui_thread, save_threads = threading.get_ident(), []
+
+            def save_metadata(**values):
+                save_threads.append(threading.get_ident())
+                return library.update_metadata(workspace, imported['edition'],
+                                               expected_metadata=current_metadata, **values)
+
+            review = academic_actions.ReferenceMetadataDialog(
+                frame, current_metadata, hint, save=save_metadata, executor=frame.executor)
+
+            def apply_metadata():
+                check('native reference review starts with current catalog values',
+                      review.fields['title'].GetValue() == current_metadata.title
+                      and review.fields['authors'].GetValue() == '\n'.join(current_metadata.authors))
+                click(review.save_button)
+                check('native unchanged metadata Save does not publish a revision',
+                      not review.pending and not save_threads
+                      and 'No metadata changes selected' in review.status.GetValue())
+                for key in ('title', 'authors', 'language'):
+                    button = next(control for control in review.reference_controls
+                                  if isinstance(control, wx.Button)
+                                  and control.GetName() == f'Use reference {key}')
+                    click(button)
+                check('native reference candidates change only chosen fields before Save',
+                      review.fields['title'].GetValue() == hint.titles[0]
+                      and review.fields['authors'].GetValue() == '\n'.join(hint.authors)
+                      and review.fields['language'].GetValue() == 'uk'
+                      and review.fields['edition'].GetValue() == 'First'
+                      and review.fields['volume'].GetValue() == 'III'
+                      and library.edition_metadata(workspace, imported['edition']) == current_metadata)
+                click(review.save_button)
+                check('native metadata Save runs asynchronously and disables conflicting controls',
+                      review.pending and not review.save_button.IsEnabled()
+                      and not review.cancel_button.IsEnabled()
+                      and all(not control.IsEnabled() for control in
+                              (*review.fields.values(), *review.reference_controls)))
+
+            try:
+                drive_modal(review, apply_metadata)
+            finally:
+                review.Destroy()
+            saved_metadata = LibraryApp(root / 'private library').edition_metadata(
+                workspace, imported['edition'])
+            check('real executor saved reviewed catalog metadata and retained other edition fields',
+                  len(save_threads) == 1 and save_threads[0] != gui_thread
+                  and (saved_metadata.title, saved_metadata.authors, saved_metadata.language) ==
+                      (hint.titles[0], hint.authors, 'uk')
+                  and (saved_metadata.edition, saved_metadata.volume) == ('First', 'III')
+                  and saved_metadata.asset == current_metadata.asset)
+
+            def unexpected_save(**values):
+                raise AssertionError('Native reference Cancel must not invoke a metadata save.')
+
+            reopened = academic_actions.ReferenceMetadataDialog(
+                frame, saved_metadata, hint, save=unexpected_save, executor=frame.executor)
+
+            def cancel_reopened_metadata():
+                check('reopened native reference form displays the persisted catalog values',
+                      reopened.fields['title'].GetValue() == saved_metadata.title
+                      and reopened.fields['authors'].GetValue() == '\n'.join(saved_metadata.authors)
+                      and reopened.fields['language'].GetValue() == saved_metadata.language)
+                reopened.fields['title'].SetValue('Unsaved cancelled catalog title')
+                click(reopened.cancel_button)
+
+            try:
+                drive_modal(reopened, cancel_reopened_metadata, expected=wx.ID_CANCEL)
+            finally:
+                reopened.Destroy()
+            check('native metadata save and reopen Cancel preserve original bytes and historical evidence',
+                  library.edition_metadata(workspace, imported['edition']) == saved_metadata
+                  and library.assets.resolve(imported['asset']).read_bytes() == original
+                  and library.evidence(workspace, topic) == original_evidence)
             check('closing the academic modal preserves the parent notebook, scope and draft',
                   frame.book is before_book and frame.active == before_scope
                   and frame.evidence.note is before_note and before_note.GetValue() == draft)
@@ -327,7 +445,14 @@ def main():
             gui.Yield()
             check('keyboard focus can return to the retained native research draft', focused(before_note))
             print(json.dumps({'result': 'PASS', 'checks': len(checks), 'platform': platform.system(),
-                              'wx': wx.version(), 'installed_ui_sha256': sha256(source.read_bytes()).hexdigest(),
+                              'package_mode': 'source' if source_root is not None else 'installed',
+                              'wx': wx.version(),
+                              ('source_ui_sha256' if source_root is not None else 'installed_ui_sha256'):
+                                  sha256(source.read_bytes()).hexdigest(),
+                              ('source_modules' if source_root is not None else 'installed_modules'): {
+                                  module.__name__: sha256(Path(module.__file__).read_bytes()).hexdigest()
+                                  for module in modules
+                              },
                               'nvda': 'NOT_RUN', 'manual_keyboard': 'NOT_RUN', 'native_file_pickers': 'NOT_RUN',
                               'external_viewer': 'recording callback only'}, sort_keys=True), flush=True)
         finally:

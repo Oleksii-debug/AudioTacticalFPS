@@ -19,6 +19,9 @@ from carr_library.catalog.ris_preview import preview_ris
 
 class Control:
     def __init__(self, *args, **kwargs):
+        self.title = kwargs.get('title', args[1] if len(args) > 1 and isinstance(args[1], str) else '')
+        self.label = kwargs.get('label', args[2] if len(args) > 2 else '')
+        self.wildcard = kwargs.get('wildcard', '')
         self.value = kwargs.get('value', '')
         self.items = list(kwargs.get('choices', ()))
         self.selected = -1
@@ -56,6 +59,7 @@ def module():
     wx.file_result = wx.ID_OK
     wx.file_path = ''
     wx.forms = []
+    wx.choosers = []
     wx.review_action = lambda form: None
 
     class Dialog(Control):
@@ -65,7 +69,9 @@ def module():
             return self.modal_result if self.modal_result is not None else wx.ID_CANCEL
 
     class FileDialog(Control):
-        def ShowModal(self): return wx.file_result
+        def ShowModal(self):
+            wx.choosers.append(self)
+            return wx.file_result
         def GetPath(self): return wx.file_path
 
     wx.Dialog, wx.FileDialog = Dialog, FileDialog
@@ -149,15 +155,33 @@ def accept_title(form):
     form.on_apply()
 
 
-def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metadata_views(frame, module):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metadata_views(frame, module, language):
+    frame.ui_language = language
     before = frame.library.edition_metadata(frame.active[0], 'e1')
     def choose(form):
         assert not any(check.GetValue() for check in form.checks.values())
         assert form.target.focused
         assert all(control.name for control in (*form.checks.values(), *form.fields.values()))
         assert '10.1234/unverified' in form.details.GetValue()
-        assert 'not imported' in form.details.GetValue()
-        assert 'does not verify a quotation' in form.details.GetValue()
+        assert ('not imported' if language == 'en' else 'не імпортуються') in form.details.GetValue()
+        assert ('does not verify a quotation' if language == 'en' else
+                'не підтверджують цитату') in form.details.GetValue()
+        assert set(form.checks) == set(form.fields) == set(module.FIELDS)
+        if language == 'uk':
+            assert form.title == 'Перегляд бібліографічних метаданих RIS'
+            assert form.target.name == 'Цільове імпортоване видання в цій бібліотеці'
+            assert form.record.name == 'Неперевірений запис RIS'
+            assert form.status.name == 'Стан перегляду RIS'
+            assert form.details.name == 'Поточні метадані видання та неперевірені ідентифікатори RIS'
+            assert form.checks['title'].name == 'Застосувати поле «назва» з RIS'
+            assert form.fields['authors'].name == 'Неперевірене поле «автори в порядку RIS» з RIS для застосування'
+            assert form.status.value.startswith('Жодного поля не вибрано.')
+        else:
+            assert form.title == 'Review RIS bibliography metadata'
+            assert form.checks['title'].name == 'Apply RIS title'
+        for button in (form.apply_button, form.cancel_button):
+            assert '&' in button.label and button.name and '&' not in button.name
         assert not form.checks['edition'].enabled and not form.checks['volume'].enabled
         form.fields['title'].SetSelection(1)
         for field in ('title', 'authors', 'language'):
@@ -166,6 +190,10 @@ def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metad
     module.wx.review_action = choose
     module.open_bibliography_import(frame)
     assert len(frame.queue) == 1 and not module.wx.forms
+    assert frame.jobs == [('Reading RIS bibliography' if language == 'en' else 'Читання бібліографії RIS')]
+    assert module.wx.choosers[0].title == ('Choose a local RIS bibliography' if language == 'en' else
+                                         'Виберіть локальну бібліографію RIS')
+    assert module.wx.choosers[0].wildcard.split('|')[1::2] == ['*.ris', '*.*']
     assert frame.library.edition_metadata(frame.active[0], 'e1') == before
     frame.complete_next()
     assert len(frame.queue) == 1 and module.wx.forms[0].destroyed
@@ -176,21 +204,30 @@ def test_real_workflow_reviews_then_queues_atomic_apply_and_refreshes_only_metad
     assert (after.edition, after.volume, after.asset) == (before.edition, before.volume, before.asset)
     assert frame.refreshed == frame.invalidated == 1
     assert frame.unsaved_note.GetValue() == 'Unfinished private research note'
-    assert 'Selected RIS fields saved' in frame.messages[-1]
+    assert ('Selected RIS fields saved' if language == 'en' else 'Вибрані поля RIS збережено') in frame.messages[-1]
+    assert frame.jobs[-1] == ('Applying reviewed RIS metadata' if language == 'en' else
+                             'Застосування переглянутих метаданих RIS')
+    assert frame.ui_language == language
 
 
-def test_apply_without_explicit_field_selection_keeps_dialog_open_and_does_not_write(frame, module):
+@pytest.mark.parametrize('language,validation,cancelled', [
+    ('en', 'Select at least one', 'cancelled'),
+    ('uk', 'Виберіть принаймні одне', 'скасовано'),
+])
+def test_apply_without_explicit_field_selection_keeps_dialog_open_and_does_not_write(
+        frame, module, language, validation, cancelled):
+    frame.ui_language = language
     before = frame.library.edition_metadata(frame.active[0], 'e1')
     def choose(form):
         form.on_apply()
         assert form.modal_result is None and form.status.focused
-        assert 'Select at least one' in form.status.GetValue()
+        assert validation in form.status.GetValue()
     module.wx.review_action = choose
     module.open_bibliography_import(frame)
     frame.complete_next()
     assert not frame.queue
     assert frame.library.edition_metadata(frame.active[0], 'e1') == before
-    assert 'cancelled' in frame.messages[-1]
+    assert cancelled in frame.messages[-1]
 
 
 def test_changing_record_resets_every_field_confirmation_and_shows_current_values(frame, module):
@@ -207,7 +244,9 @@ def test_changing_record_resets_every_field_confirmation_and_shows_current_value
 
 
 @pytest.mark.parametrize('stage', ['parse', 'apply'])
-def test_job_cancellation_does_not_apply_metadata(frame, module, stage):
+@pytest.mark.parametrize('language,cancelled', [('en', 'cancelled'), ('uk', 'скасовано')])
+def test_job_cancellation_does_not_apply_metadata(frame, module, stage, language, cancelled):
+    frame.ui_language = language
     before = frame.library.edition_metadata(frame.active[0], 'e1')
     module.wx.review_action = accept_title
     module.open_bibliography_import(frame)
@@ -216,10 +255,12 @@ def test_job_cancellation_does_not_apply_metadata(frame, module, stage):
         frame.complete_next(cancelled=True)
     assert not frame.queue
     assert frame.library.edition_metadata(frame.active[0], 'e1') == before
-    assert 'cancelled' in frame.messages[-1]
+    assert cancelled in frame.messages[-1]
 
 
-def test_scope_change_during_review_prevents_publication(frame, module):
+@pytest.mark.parametrize('language,changed', [('en', 'changed'), ('uk', 'змінилася')])
+def test_scope_change_during_review_prevents_publication(frame, module, language, changed):
+    frame.ui_language = language
     workspace = frame.active[0]
     before = frame.library.edition_metadata(workspace, 'e1')
     other = frame.library.create_workspace('Other library')
@@ -231,7 +272,7 @@ def test_scope_change_during_review_prevents_publication(frame, module):
     frame.complete_next()
     assert not frame.queue
     assert frame.library.edition_metadata(workspace, 'e1') == before
-    assert 'changed' in frame.messages[-1]
+    assert changed in frame.messages[-1]
 
 
 def test_concurrent_metadata_edit_during_review_is_not_overwritten(frame, module):
@@ -248,14 +289,16 @@ def test_concurrent_metadata_edit_during_review_is_not_overwritten(frame, module
     assert 'metadata changed' in frame.messages[-1]
 
 
-def test_malformed_file_never_opens_review_or_applies_valid_prefix(frame, module):
+@pytest.mark.parametrize('language,incomplete', [('en', 'incomplete'), ('uk', 'Неповний')])
+def test_malformed_file_never_opens_review_or_applies_valid_prefix(frame, module, language, incomplete):
+    frame.ui_language = language
     before = frame.library.edition_metadata(frame.active[0], 'e1')
     Path(module.wx.file_path).write_bytes(RIS + b'TY  - BOOK\nTI  - Broken')
     module.open_bibliography_import(frame)
     frame.complete_next()
     assert not module.wx.forms and not frame.queue
     assert frame.library.edition_metadata(frame.active[0], 'e1') == before
-    assert 'incomplete' in frame.messages[-1]
+    assert incomplete in frame.messages[-1]
 
 
 def test_file_chooser_cancel_and_foreign_edition_create_no_write_jobs(frame, module):
@@ -267,3 +310,36 @@ def test_file_chooser_cancel_and_foreign_edition_create_no_write_jobs(frame, mod
     frame.complete_next()
     assert not module.wx.forms and not frame.queue
     assert 'Select an imported edition' in frame.messages[-1]
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_ris_source_values_and_unknown_diagnostic_remain_exact(frame, module, monkeypatch, language):
+    frame.ui_language = language
+    title, author = 'Title {raw} & Étude', 'Authors, in RIS order'
+    raw = (f'TY  - BOOK\nTI  - {title}\nAU  - {author}\nLA  - Language\n'
+           'DO  - 10.1234/{literal}&raw\nER  -\n').encode('utf-8')
+    records = preview_ris(raw)
+    before = frame.library.edition_metadata(frame.active[0], 'e1')
+    form = module.BibliographyReviewDialog(frame, frame.library, frame.active[0], records, (before,))
+    assert form.fields['title'].GetStringSelection() == title
+    assert form.fields['authors'].GetValue() == author
+    assert form.fields['language'].GetStringSelection() == 'Language'
+    assert title in form.record.items[0] and '10.1234/{literal}&raw' in form.details.GetValue()
+    diagnostic = 'External engine {literal} & Žan'
+    def reject(*args):
+        raise ValueError(diagnostic)
+    monkeypatch.setattr(module, 'selected_metadata', reject)
+    form.checks['title'].SetValue(True)
+    form.on_apply()
+    assert form.status.GetValue() == diagnostic and form.modal_result is None
+    assert frame.library.edition_metadata(frame.active[0], 'e1') == before
+
+
+@pytest.mark.parametrize('language,expected', [
+    ('en', 'Bibliography import not completed: Wait for the current operation'),
+    ('uk', 'Імпорт бібліографії не завершено: Дочекайтеся завершення поточної операції'),
+])
+def test_bibliography_busy_feedback_uses_owner_language(frame, module, language, expected):
+    frame.ui_language, frame.busy = language, True
+    module.open_bibliography_import(frame)
+    assert frame.messages[-1].startswith(expected) and not frame.jobs and not module.wx.choosers

@@ -11,6 +11,57 @@ from .export_destination import approve_export_destination
 from ..research.topic_literature_matrix import build_literature_matrix, export_matrix
 from ..research.outline_export import export_topic_outline as export_outline
 from .literature_matrix import make_matrix_dialog
+from .studio_dialog_language import accessible_caption, dialog_translator
+
+
+_UK = {
+    'Export research outline': 'Експортувати план дослідження',
+    'Export the active research topic as an ordered outline. '
+    'Source quotations and your research notes have separate labels.':
+        'Експортувати активну тему дослідження як упорядкований план. '
+        'Цитати з джерел і ваші дослідницькі нотатки мають окремі позначки.',
+    'Include &subtopics': 'Включити підтеми (&S)',
+    'Include subtopics in research outline': 'Включити підтеми до плану дослідження',
+    'Only this exact tag; blank includes all': 'Лише ця точна мітка; порожнє поле включає всі',
+    'Exact tag for outline; blank includes all tags': 'Точна мітка для плану; порожнє поле включає всі мітки',
+    'Export format': 'Формат експорту',
+    'Plain text (.txt)': 'Звичайний текст (.txt)',
+    'Research outline export format': 'Формат експорту плану дослідження',
+    '&Export': 'Експортувати (&E)',
+    '&Cancel': 'Скасувати (&C)',
+    'Plain text (*.txt)|*.txt': 'Звичайний текст (*.txt)|*.txt',
+    'Save research outline': 'Зберегти план дослідження',
+    'Save literature review': 'Зберегти огляд літератури',
+    'Wait for the current operation or choose Cancel current operation.':
+        'Дочекайтеся завершення поточної операції або виберіть «Скасувати поточну операцію».',
+    'The library is closing.': 'Бібліотека закривається.',
+    'Open a library first.': 'Спочатку відкрийте бібліотеку.',
+    'Open a research topic using Library and research topic first.':
+        'Спочатку відкрийте тему дослідження через «Бібліотека й тема дослідження».',
+    'The selected library or topic changed. Open the command again.':
+        'Вибрана бібліотека або тема змінилася. Відкрийте команду знову.',
+    'Source comparison closed. Saved research is unchanged.':
+        'Порівняння джерел закрито. Збережене дослідження не змінено.',
+    'Unknown source comparison action.': 'Невідома дія порівняння джерел.',
+    'Source comparison: {detail}': 'Порівняння джерел: {detail}',
+    'Comparing saved sources': 'Порівняння збережених джерел',
+    'Source comparison unavailable: {detail}': 'Порівняння джерел недоступне: {detail}',
+    'Select a saved evidence item first.': 'Спочатку виберіть збережений доказ.',
+    'The saved evidence editor is no longer available.': 'Редактор збережених доказів більше недоступний.',
+    'The saved evidence section is unavailable.': 'Розділ збережених доказів недоступний.',
+    'Outline export cancelled. No file was written.': 'Експорт плану скасовано. Файл не записано.',
+    'Outline export unavailable: {detail}': 'Експорт плану недоступний: {detail}',
+    'Export cancelled. No file was written.': 'Експорт скасовано. Файл не записано.',
+    'Export saved: {path}': 'Експорт збережено: {path}',
+    'Exporting research outline': 'Експорт плану дослідження',
+    'Exporting source comparison': 'Експорт порівняння джерел',
+    'The selected library changed. Run the catalog check again.':
+        'Вибрана бібліотека змінилася. Повторіть перевірку каталогу.',
+    'Book metadata saved. Run the catalog quality check again to review the updated record.':
+        'Метадані книжки збережено. Повторіть перевірку якості каталогу, щоб переглянути оновлений запис.',
+    'Loading book metadata': 'Завантаження метаданих книжки',
+    'Metadata editor unavailable: {detail}': 'Редактор метаданих недоступний: {detail}',
+}
 
 
 @dataclass(frozen=True)
@@ -37,30 +88,37 @@ class AcademicDialogs:
     def outline_options(self, frame, *, include_descendants=True, tag_filter=None):
         import wx
 
-        dialog = wx.Dialog(frame, title='Export research outline', size=(570, 340))
+        tr = dialog_translator(frame, _UK)
+        dialog = wx.Dialog(frame, title=tr('Export research outline'), size=(570, 380))
         try:
             layout = wx.BoxSizer(wx.VERTICAL)
-            description = wx.StaticText(dialog, label=(
+            description = wx.StaticText(dialog, label=tr(
                 'Export the active research topic as an ordered outline. '
                 'Source quotations and your research notes have separate labels.'))
             description.Wrap(520)
             layout.Add(description, 0, wx.EXPAND | wx.ALL, 8)
-            descendants = wx.CheckBox(dialog, label='Include &subtopics')
-            descendants.SetName('Include subtopics in research outline')
+            descendants = wx.CheckBox(dialog, label=tr('Include &subtopics'))
+            descendants.SetName(tr('Include subtopics in research outline'))
             descendants.SetValue(include_descendants)
             layout.Add(descendants, 0, wx.ALL, 8)
-            layout.Add(wx.StaticText(dialog, label='Only this exact tag; blank includes all'),
+            layout.Add(wx.StaticText(dialog, label=tr('Only this exact tag; blank includes all')),
                        0, wx.LEFT | wx.RIGHT, 8)
             tag = wx.TextCtrl(dialog, value=tag_filter or '')
-            tag.SetName('Exact tag for outline; blank includes all tags')
+            tag.SetName(tr('Exact tag for outline; blank includes all tags'))
             layout.Add(tag, 0, wx.EXPAND | wx.ALL, 8)
-            layout.Add(wx.StaticText(dialog, label='Export format'), 0, wx.LEFT | wx.RIGHT, 8)
-            kind = wx.Choice(dialog, choices=['Markdown (.md)', 'Plain text (.txt)'])
-            kind.SetName('Research outline export format')
+            layout.Add(wx.StaticText(dialog, label=tr('Export format')), 0, wx.LEFT | wx.RIGHT, 8)
+            kind = wx.Choice(dialog, choices=['Markdown (.md)', tr('Plain text (.txt)')])
+            kind.SetName(tr('Research outline export format'))
             kind.SetSelection(0)
             layout.Add(kind, 0, wx.EXPAND | wx.ALL, 8)
-            layout.Add(dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL),
-                       0, wx.ALIGN_RIGHT | wx.ALL, 8)
+            buttons = wx.BoxSizer(wx.HORIZONTAL)
+            for identity, caption in ((wx.ID_OK, '&Export'), (wx.ID_CANCEL, '&Cancel')):
+                button = wx.Button(dialog, identity, tr(caption))
+                button.SetName(accessible_caption(tr(caption)))
+                if identity == wx.ID_OK:
+                    button.SetDefault()
+                buttons.Add(button, 0, wx.ALL, 8)
+            layout.Add(buttons, 0, wx.ALIGN_RIGHT)
             dialog.SetSizer(layout)
             dialog.SetEscapeId(wx.ID_CANCEL)
             descendants.SetFocus()
@@ -73,14 +131,16 @@ class AcademicDialogs:
     def save_path(self, frame, *, kind, format):
         import wx
 
+        tr = dialog_translator(frame, _UK)
         extension, wildcard = {
             'markdown': ('md', 'Markdown (*.md)|*.md'),
             'text': ('txt', 'Plain text (*.txt)|*.txt'),
             'csv': ('csv', 'CSV (*.csv)|*.csv'),
         }[format]
         name = 'research-outline' if kind == 'outline' else 'literature-review'
-        dialog = wx.FileDialog(frame, 'Save ' + name.replace('-', ' '),
-            defaultFile=f'{name}.{extension}', wildcard=wildcard,
+        title = 'Save research outline' if kind == 'outline' else 'Save literature review'
+        dialog = wx.FileDialog(frame, tr(title),
+            defaultFile=f'{name}.{extension}', wildcard=tr(wildcard),
             style=wx.FD_SAVE)
         try:
             return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
@@ -93,16 +153,20 @@ class AcademicActions:
         self.frame = frame
         self.dialogs = dialogs or AcademicDialogs()
 
+    def tr(self, message, **values):
+        # Actions survive an interface-language change; each new command uses it.
+        return dialog_translator(self.frame, _UK)(message, **values)
+
     def _scope(self, *, topic=False):
         frame = self.frame
         if frame.working or getattr(frame, 'busy', False):
-            raise ValueError('Wait for the current operation or choose Cancel current operation.')
+            raise ValueError(self.tr('Wait for the current operation or choose Cancel current operation.'))
         if getattr(frame, '_closing', False):
-            raise ValueError('The library is closing.')
+            raise ValueError(self.tr('The library is closing.'))
         if frame.active is None:
-            raise ValueError('Open a library first.')
+            raise ValueError(self.tr('Open a library first.'))
         if topic and frame.active[1] is None:
-            raise ValueError('Open a research topic using Library and research topic first.')
+            raise ValueError(self.tr('Open a research topic using Library and research topic first.'))
         return AcademicScope(frame.library, *frame.active)
 
     def _current(self, scope):
@@ -111,7 +175,7 @@ class AcademicActions:
 
     def _require_current(self, scope):
         if not self._current(scope):
-            raise ValueError('The selected library or topic changed. Open the command again.')
+            raise ValueError(self.tr('The selected library or topic changed. Open the command again.'))
 
     def compare_sources(self, event=None, *, include_descendants=True, tag_filter=None):
         try:
@@ -128,7 +192,7 @@ class AcademicActions:
                     command = self.dialogs.matrix(self.frame, snapshot,
                         include_descendants=include_descendants, tag_filter=tag_filter)
                     if command is None:
-                        self.frame.report('Source comparison closed. Saved research is unchanged.')
+                        self.frame.report(self.tr('Source comparison closed. Saved research is unchanged.'))
                         return
                     self._require_current(scope)
                     if command.kind == 'open_evidence':
@@ -143,19 +207,19 @@ class AcademicActions:
                         self._export(scope, kind='matrix', format=command.kind.removeprefix('matrix_'),
                                      include_descendants=command.include_descendants, tag_filter=command.tag_filter)
                     else:
-                        raise ValueError('Unknown source comparison action.')
+                        raise ValueError(self.tr('Unknown source comparison action.'))
                 except Exception as exc:
-                    self.frame.report(f'Source comparison: {exc}')
+                    self.frame.report(self.tr('Source comparison: {detail}', detail=self.tr(str(exc))))
 
-            self.frame.run_job('Comparing saved sources', load, done)
+            self.frame.run_job(self.tr('Comparing saved sources'), load, done)
         except Exception as exc:
-            self.frame.report(f'Source comparison unavailable: {exc}')
+            self.frame.report(self.tr('Source comparison unavailable: {detail}', detail=self.tr(str(exc))))
 
     def open_evidence(self, scope, evidence):
         """Use the current evidence editor, including its unsaved-note guard."""
         self._require_current(scope)
         if evidence is None:
-            raise ValueError('Select a saved evidence item first.')
+            raise ValueError(self.tr('Select a saved evidence item first.'))
         wanted = scope.workspace, evidence.topic_id
         if self.frame.active != wanted:
             self.frame._open_workspace(*wanted)
@@ -164,13 +228,13 @@ class AcademicActions:
             return
         panel, book = getattr(self.frame, 'evidence', None), self.frame.book
         if panel is None or book is None or (panel.workspace, panel.topic) != wanted:
-            raise ValueError('The saved evidence editor is no longer available.')
+            raise ValueError(self.tr('The saved evidence editor is no longer available.'))
         for number in range(book.GetPageCount()):
             if book.GetPage(number) is panel:
                 book.SetSelection(number)
                 break
         else:
-            raise ValueError('The saved evidence section is unavailable.')
+            raise ValueError(self.tr('The saved evidence section is unavailable.'))
         if not panel.refresh(evidence_id=evidence.evidence_id, focus=True):
             panel.note.SetFocus()
 
@@ -180,24 +244,24 @@ class AcademicActions:
             options = self.dialogs.outline_options(self.frame,
                 include_descendants=include_descendants, tag_filter=tag_filter)
             if options is None:
-                self.frame.report('Outline export cancelled. No file was written.')
+                self.frame.report(self.tr('Outline export cancelled. No file was written.'))
                 return
             self._require_current(scope)
             descendants, tag, format = options
             self._export(scope, kind='outline', format=format,
                          include_descendants=descendants, tag_filter=tag)
         except Exception as exc:
-            self.frame.report(f'Outline export unavailable: {exc}')
+            self.frame.report(self.tr('Outline export unavailable: {detail}', detail=self.tr(str(exc))))
 
     def _export(self, scope, *, kind, format, include_descendants, tag_filter):
         self._require_current(scope)
         destination = self.dialogs.save_path(self.frame, kind=kind, format=format)
         if destination is None:
-            self.frame.report('Export cancelled. No file was written.')
+            self.frame.report(self.tr('Export cancelled. No file was written.'))
             return
         approval = approve_export_destination(self.frame, destination, private_root=scope.library.root)
         if approval is None:
-            self.frame.report('Export cancelled. No file was written.')
+            self.frame.report(self.tr('Export cancelled. No file was written.'))
             return
         self._require_current(scope)
         exporter = export_outline if kind == 'outline' else export_matrix
@@ -208,7 +272,7 @@ class AcademicActions:
                 include_descendants=include_descendants, tag_filter=tag_filter,
                 cancelled=self.frame.cancel_event.is_set)
             if self.frame.cancel_event.is_set():
-                raise InterruptedError('Export cancelled. No file was written.')
+                raise InterruptedError(self.tr('Export cancelled. No file was written.'))
             self._require_current(scope)
             write_export(destination, text, private_root=scope.library.root,
                          cancelled=self.frame.cancel_event.is_set, approval=approval)
@@ -216,9 +280,9 @@ class AcademicActions:
 
         def done(path):
             if self._current(scope):
-                self.frame.report(f'Export saved: {path}')
+                self.frame.report(self.tr('Export saved: {path}', path=path))
 
-        self.frame.run_job('Exporting research outline' if kind == 'outline' else 'Exporting source comparison', save, done)
+        self.frame.run_job(self.tr('Exporting research outline' if kind == 'outline' else 'Exporting source comparison'), save, done)
 
 
 def edit_catalog_edition(frame, workspace, edition_id):
@@ -227,7 +291,7 @@ def edit_catalog_edition(frame, workspace, edition_id):
     try:
         scope = actions._scope()
         if scope.workspace != workspace:
-            raise ValueError('The selected library changed. Run the catalog check again.')
+            raise ValueError(actions.tr('The selected library changed. Run the catalog check again.'))
 
         def done(current):
             if not actions._current(scope):
@@ -249,11 +313,11 @@ def edit_catalog_edition(frame, workspace, edition_id):
                 if frame.book is not None:
                     frame.book.GetPage(1).refresh()
                     frame.book.GetPage(0).refresh_collections()
-                frame.report('Book metadata saved. Run the catalog quality check again to review the updated record.')
+                frame.report(actions.tr('Book metadata saved. Run the catalog quality check again to review the updated record.'))
 
-        frame.run_job('Loading book metadata', lambda: scope.library.edition_metadata(workspace, edition_id), done)
+        frame.run_job(actions.tr('Loading book metadata'), lambda: scope.library.edition_metadata(workspace, edition_id), done)
     except Exception as exc:
-        frame.report(f'Metadata editor unavailable: {exc}')
+        frame.report(actions.tr('Metadata editor unavailable: {detail}', detail=actions.tr(str(exc))))
 
 
 def install_academic_actions(frame):

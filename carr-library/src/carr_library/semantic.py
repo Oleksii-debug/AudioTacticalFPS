@@ -7,6 +7,7 @@ Model scores rank source slices; they do not verify quotations or citations.
 from contextlib import ExitStack, contextmanager
 import hashlib
 import importlib.metadata
+from itertools import islice
 import json
 import math
 import os
@@ -17,7 +18,7 @@ import stat
 from time import monotonic
 
 from .search.semantic_windows import TOKEN_LIMIT, search_windowed
-from .search.thematic import Passage, search_active
+from .search.thematic import Passage, search_active, _source_id
 
 MODEL_NAME = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 APPROVED_MANIFEST = {
@@ -89,7 +90,7 @@ def _verified_model_bundle(directory, manifest):
 
 
 def _unit(vector):
-    vector = tuple(float(value) for value in vector)
+    vector = tuple(float(value) for value in islice(vector, 385))
     if len(vector) != 384 or not all(map(math.isfinite, vector)):
         raise ValueError('Invalid MiniLM embedding.')
     norm = math.hypot(*vector)
@@ -174,12 +175,27 @@ class OfflineSemanticRanker:
             if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
                 raise ValueError('Untruncated semantic coverage tokenizer required.')
             complete = self.tokenizer.encode(text, add_special_tokens=True)
-            if len(complete.ids) > TOKEN_LIMIT or complete.overflowing:
+            if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:
+                raise ValueError('Untruncated semantic coverage tokenizer required.')
+            complete_ids = complete.ids
+            if len(complete_ids) > TOKEN_LIMIT or complete.overflowing:
                 raise ValueError('Semantic text exceeds complete token budget.')
+            if not complete_ids or any(type(token) is not int or token < 0 for token in complete_ids):
+                raise ValueError('Invalid semantic coverage token IDs.')
             actual = runtime_tokenizer.encode(text, add_special_tokens=True)
-            ids = [token for token, active in zip(actual.ids, actual.attention_mask) if active]
-            if actual.overflowing or ids != complete.ids:
+            actual_ids, mask = actual.ids, actual.attention_mask
+            # zip alone silently ignores surplus values. Only binary integer
+            # attention masks and one contiguous active region are valid here.
+            if (actual.overflowing or not len(actual_ids) == len(mask) <= TOKEN_LIMIT
+                    or any(type(token) is not int or token < 0 for token in actual_ids)
+                    or any(type(active) is not int or active not in (0, 1) for active in mask)):
+                raise ValueError('Invalid runtime tokenizer encoding.')
+            ids = [token for token, active in zip(actual_ids, mask) if active]
+            if ids != complete_ids:
                 raise ValueError('Runtime tokenizer changed or truncated source text.')
+            first = mask.index(1)
+            if mask[first:first + len(ids)] != [1] * len(ids):
+                raise ValueError('Runtime attention mask splits active source tokens.')
         # Cache keys include the exact model/preprocessor, current source text
         # and workspace/revision/window. Authorization and complete token checks
         # above are never replaced by cache membership.
@@ -202,7 +218,12 @@ class OfflineSemanticRanker:
         for start in range(0, len(missing), 16):
             indices = missing[start:start + 16]
             check()
-            batch = tuple(self.engine.embed([texts[i] for i in indices], batch_size=16))
+            batch = []
+            for vector in self.engine.embed([texts[i] for i in indices], batch_size=16):
+                check()
+                if len(batch) >= len(indices):
+                    raise ValueError('Semantic embedding count mismatch.')
+                batch.append(vector)
             check()
             if len(batch) != len(indices):
                 raise ValueError('Semantic embedding count mismatch.')
@@ -235,9 +256,9 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
                     timeout=60.0, cancelled=lambda: False, on_status=None, cache=None):
     """Read active pages and rank windows inside the caller's authorized snapshot."""
     if (not db.in_transaction or db.execute('PRAGMA read_uncommitted').fetchone()[0]
-            or not isinstance(workspace, str) or not workspace
+            or not _source_id(workspace) or len(workspace) > 256
             or not isinstance(allowed, dict) or len(allowed) > 500
-            or any(not isinstance(value, str) or not value
+            or any(not _source_id(value) or len(value) > 256
                    for pair in allowed.items() for value in pair)
             or not isinstance(ranker, OfflineSemanticRanker)
             or type(limit) is not int or not 1 <= limit <= 100
@@ -298,7 +319,9 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             if count > 20000:
                 raise ValueError('Active semantic source row budget exceeded.')
             page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, raw_hash = row
-            if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
+            if (ws != workspace or edition not in allowed
+                    or not _source_id(revision) or len(revision) > 256
+                    or type(page_id) is not int or page_id < 1
                     or type(ordinal) is not int or ordinal < 1 or type(verified) is not int
                     or verified not in (0, 1)
                     or (physical is not None and (type(physical) is not int or physical < 1))

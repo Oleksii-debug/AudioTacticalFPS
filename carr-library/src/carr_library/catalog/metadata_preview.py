@@ -60,6 +60,8 @@ def preview_metadata(snapshot):
             info = Document(BytesIO(data)).core_properties
             origin = "docx_core_properties"
             values = (info.title, info.author, info.language)
+    except (InterruptedError, TimeoutError):
+        raise
     except MetadataUnavailable:
         raise
     except Exception:

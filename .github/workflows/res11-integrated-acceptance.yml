@@ -1,0 +1,354 @@
+name: RES-11 integrated source, model and native control qualification
+
+on:
+  push:
+    branches: [resonance/res11-integrated-acceptance-20261202]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Source checks do not certify an installed application, manual NVDA or native Word/Zotero.
+concurrency:
+  group: res11-integrated-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  source-qualification:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: 'src;.'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve committed source bytes
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install only locked dependencies, never the application
+        id: dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-integrated-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:GITHUB_SHA) { throw 'Wrong checkout' }
+          $sha | Set-Content res11-integrated-results/tested-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content res11-integrated-results/product-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git ls-tree -r HEAD -- . | Set-Content res11-integrated-results/source-blobs.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-source-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object res11-integrated-results/locked-dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library, bootstrap, pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print(carr_library.__file__); print(bootstrap.__file__)" | Tee-Object res11-integrated-results/source-path.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-integrated-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Acquire and seal only the pinned public MiniLM model
+        id: acquire
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          $model = Join-Path $env:RUNNER_TEMP 'res11-model/minilm'
+          $manifest = Join-Path $env:RUNNER_TEMP 'res11-model/model-manifest.json'
+          $acquire = @'
+          import importlib.util, json, pathlib, shutil, sys
+          from huggingface_hub import hf_hub_download
+          spec = importlib.util.spec_from_file_location('model_build', pathlib.Path('packaging/model_bundle.py').resolve())
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          target, manifest = map(pathlib.Path, sys.argv[1:])
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper.FILES):
+              source = hf_hub_download(helper.REPO, name, revision=helper.REVISION, cache_dir=target.parent / 'cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper.seal(target)
+          with manifest.open('x', encoding='utf-8') as stream:
+              json.dump(proof, stream, sort_keys=True)
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $env:HF_HUB_OFFLINE = '0'
+          try {
+            $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-integrated-results/model-acquisition.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            $env:HF_HUB_OFFLINE = '1'
+          }
+          & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-integrated-results/model-verification.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_MODEL=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the approved OCR prerequisite for source mapping verification
+        id: ocr
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'res11-source-ocr'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          & $env:CARR_SOURCE_PYTHON -B -m pip install --only-binary=:all: --no-deps zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $ocr = Join-Path $work 'ocr'
+          $correspondingSource = Join-Path $work 'ocr-corresponding-source.tar'
+          & $env:CARR_SOURCE_PYTHON -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive $correspondingSource --download | Tee-Object res11-integrated-results/ocr-preparation.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B -c "import hashlib,json,pathlib,sys; from carr_library.extract.ocr_runtime import verify_ocr_bundle; root=pathlib.Path(sys.argv[1]); runtime=verify_ocr_bundle(root); runtime.require_languages('eng'); print(json.dumps(dict(status='PASS',scope='verified OCR prerequisite for source tests, not application installation',manifest_sha256=hashlib.sha256((root/'ocr-manifest.json').read_bytes()).hexdigest())))" $ocr | Tee-Object res11-integrated-results/ocr-verification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Evaluate actual source app with explicit Python program egress blocks
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 30
+        env:
+          MODEL_ACQUISITION: ${{ steps.acquire.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $programs = @(& $env:CARR_SOURCE_PYTHON -B -c "import sys; print(sys.executable); print(sys._base_executable)") | ForEach-Object { [System.IO.Path]::GetFullPath($_) } | Sort-Object -Unique
+          if ($LASTEXITCODE -ne 0 -or $programs.Count -lt 1) { throw 'Cannot identify runtime programs' }
+          $prefix = 'RES11-source-' + [guid]::NewGuid().ToString('N')
+          $rules = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'Runtime program is missing' }
+              $name = $prefix + '-' + $rules.Count
+              $rules += $name
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $program -Enabled True -ErrorAction Stop | Out-Null
+            }
+            $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall is not enabled' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Outbound rules not active' }
+            $filters = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            if (@(Compare-Object ($programs | Sort-Object) ($filters | Sort-Object)).Count -ne 0) { throw 'Runtime paths not covered' }
+            @{status='PASS'; profiles_enabled=@($profiles.Name); outbound_blocked_programs=$filters; scope='Python executable processes during source evaluation, not the installed app'} | ConvertTo-Json -Depth 4 | Set-Content res11-integrated-results/firewall.json
+            $failures = @()
+            foreach ($axis in @('topic', 'answer')) {
+              $fixture = Join-Path $env:RUNNER_TEMP "res11-$axis.json"
+              & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture tests/search/fixtures/res11_cross_language_holdout_uk_en_sk.json --axis $axis --output $fixture | Tee-Object "res11-integrated-results/$axis-projection.json"
+              if ($LASTEXITCODE -ne 0) { throw "Projection failed: $axis" }
+              & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --thematic-only --k 5 | Tee-Object "res11-integrated-results/$axis-thematic.json"
+              if ($LASTEXITCODE -ne 0) { $failures += "$axis thematic" }
+              if ($env:MODEL_ACQUISITION -eq 'success') {
+                & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_SOURCE_MODEL --k 5 | Tee-Object "res11-integrated-results/$axis-model.json"
+                if ($LASTEXITCODE -ne 0) { $failures += "$axis model" }
+              } else {
+                $failures += 'Approved MiniLM unavailable'
+              }
+            }
+            if ($failures.Count -eq 0) {
+              $topic = Join-Path $env:RUNNER_TEMP 'res11-topic.json'
+              $answer = Join-Path $env:RUNNER_TEMP 'res11-answer.json'
+              foreach ($kind in @('thematic','model')) {
+                & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $topic --report "res11-integrated-results/topic-$kind.json" --other-fixture $answer --other-report "res11-integrated-results/answer-$kind.json" | Tee-Object "res11-integrated-results/$kind-rank-audit.json"
+                if ($LASTEXITCODE -ne 0) { $failures += "$kind rank audit" }
+              }
+            }
+            if ($failures.Count -gt 0) { throw ('Failed evaluations: ' + ($failures -join ', ')) }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+      - name: Require actual source regression suites without application installation
+        id: source_tests
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 30
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $suites = @()
+          foreach ($directory in @('tests/search', 'tests/research', 'tests/citations')) {
+            $suites += @(Get-ChildItem -LiteralPath $directory -Filter 'test_*.py' -File | Sort-Object Name | ForEach-Object { "$directory/$($_.Name)" })
+          }
+          foreach ($directory in @('tests/catalog', 'tests/reader')) {
+            $suites += @(Get-ChildItem -LiteralPath $directory -Filter 'test_res11_*.py' -File | Sort-Object Name | ForEach-Object { "$directory/$($_.Name)" })
+          }
+          $suites += @(
+            'tests/catalog/test_res11_catalog_roundtrip.py',
+            'tests/catalog/test_res11_ris_admission.py',
+            'tests/catalog/test_res11_metadata_reobservation.py',
+            'tests/reader/test_res11_saved_query_admission.py',
+            'tests/reader/test_res11_historical_matrix_roundtrip.py',
+            'tests/reader/test_res11_review_matrix_admission.py',
+            'tests/ui/test_search_panel_accessibility.py',
+            'tests/ui/test_search_model.py',
+            'tests/ui/probe_paged_search_panel.py',
+            'tests/ui/test_federated_search.py',
+            'tests/ui/test_federated_labels.py',
+            'tests/ui/test_res13_search_labels.py',
+            'tests/e2e/test_advanced_research_search.py',
+            'tests/e2e/test_retained_source_search_integrity.py',
+            'tests/e2e/test_export_destination.py',
+            'tests/e2e/test_research_workflow_roundtrip.py',
+            'tests/reader/test_historical_reader_integration.py',
+            'tests/e2e/test_res11_conflicting_editions.py',
+            'tests/e2e/test_notebook_research_workflow.py',
+            'tests/ui/test_notebook_search_actions.py',
+            'tests/storage/test_research_schema.py',
+            'tests/catalog/test_bibliography.py',
+            'tests/catalog/test_reference_exchange.py',
+            'tests/catalog/test_ris_preview.py',
+            'tests/catalog/test_ris_apply.py',
+            'tests/catalog/test_insights_budget.py',
+            'tests/catalog/test_catalog_reports.py',
+            'tests/catalog/test_metadata_dialog.py',
+            'tests/catalog/test_read_views.py',
+            'tests/reader/test_bibliographic_locators.py',
+            'tests/reader/test_evidence_export.py',
+            'tests/reader/test_academic_documents.py',
+            'tests/reader/test_export_no_clobber.py',
+            'tests/ui/test_search_paging.py',
+            'tests/ui/test_word_citations.py',
+            'tests/ui/test_bibliography_import.py',
+            'tests/ui/test_citation_styles_jobs.py',
+            'tests/ui/test_academic_library_dialog.py',
+            'tests/ui/test_academic_actions.py',
+            'tests/ui/test_res13_metadata_dialog.py',
+            'tests/ui/test_academic_export_handler.py',
+            'tests/ui/test_research_actions.py',
+            'tests/storage/test_academic_migration.py',
+            'tests/e2e/test_semantic_runtime.py',
+            'tests/e2e/test_semantic_fallback_status.py',
+            'tests/e2e/test_research_workflows.py',
+            'tests/e2e/test_academic_workflow.py',
+            'tests/e2e/test_academic_workflows.py',
+            'tests/e2e/test_academic_document_export.py',
+            'tests/e2e/test_catalog_insights_workflow.py'
+          )
+          $suites = @($suites | Sort-Object -Unique)
+          foreach ($suite in $suites) {
+            if (!(Test-Path -LiteralPath $suite -PathType Leaf)) { throw "Required suite missing: $suite" }
+          }
+          $suites | Set-Content res11-integrated-results/required-suites.txt
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 4 @suites 2>&1 | Tee-Object res11-integrated-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all 18 Windows-applicable file admission cases
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          $selection = 'not test_fifo_rejected_before_open and not test_mutation_after_admission and not test_path_replaced_after_admission'
+          & $env:CARR_SOURCE_PYTHON -B -m pytest -q tests/test_bibliography_file_admission.py -k $selection --junitxml=res11-integrated-results/windows-file-admission.xml | Tee-Object res11-integrated-results/windows-file-admission.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B -c "import xml.etree.ElementTree as E; r=E.parse('res11-integrated-results/windows-file-admission.xml'); rows=r.findall('.//testcase'); assert len(rows)==18 and not any(list(x) and any(c.tag in ('failure','error','skipped') for c in x) for x in rows); print('PASS: 18 Windows-applicable cases; five POSIX cases required independently')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual native academic controls from the source checkout
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_SOURCE_PYTHON -I -B scripts/windows_academic_smoke.py --source 2>&1 | Tee-Object res11-integrated-results/native-academic-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise native bibliography controls and exports from source
+        if: always() && steps.dependencies.outcome == 'success'
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_SOURCE_PYTHON -I -B scripts/windows_citation_styles_smoke.py --source 2>&1 | Tee-Object res11-integrated-results/native-bibliography-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record acceptance boundaries and verify retained source
+        if: always() && steps.dependencies.outcome == 'success'
+        run: |
+          $result = @{
+            package_mode='source'
+            final_build='NOT_RUN'
+            installed_application='NOT_RUN'
+            native_word_acceptance='NOT_RUN'
+            native_zotero_acceptance='NOT_RUN'
+            manual_keyboard='NOT_RUN'
+            nvda_speech='NOT_RUN'
+            relevance_quality='Measured synthetic metrics require separate acceptance; execution success is not a relevance gate'
+            network_scope='Active Python executable firewall rules during retrieval evaluation; Python audit hooks in required source suites'
+          }
+          $programFiles = [Environment]::GetFolderPath('ProgramFiles')
+          $programFilesX86 = [Environment]::GetFolderPath('ProgramFilesX86')
+          $programs = @{
+            Word=@((Join-Path $programFiles 'Microsoft Office\root\Office16\WINWORD.EXE'), (Join-Path $programFilesX86 'Microsoft Office\root\Office16\WINWORD.EXE'))
+            Zotero=@((Join-Path $programFiles 'Zotero\zotero.exe'), (Join-Path $programFilesX86 'Zotero\zotero.exe'))
+            NVDA=@((Join-Path $programFiles 'NVDA\nvda.exe'), (Join-Path $programFilesX86 'NVDA\nvda.exe'))
+          }
+          $commands = @{Word='WINWORD.EXE'; Zotero='zotero.exe'; NVDA='nvda.exe'}
+          foreach ($name in $programs.Keys) {
+            $found = @($programs[$name] | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+            $cmd = Get-Command $commands[$name] -ErrorAction SilentlyContinue
+            $result[$name] = @{standard_path_present=($found.Count -gt 0); command_on_path=($null -ne $cmd); launched=$false}
+          }
+          $result | ConvertTo-Json -Depth 6 | Tee-Object res11-integrated-results/acceptance-boundaries.json
+          git diff --exit-code HEAD -- src bootstrap packaging scripts tests
+          if ($LASTEXITCODE -ne 0) { throw 'Tracked source changed during qualification' }
+      - name: Retain textual source evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-integrated-source-${{ github.sha }}
+          path: carr-library/res11-integrated-results/
+          if-no-files-found: error
+          retention-days: 7
+
+  posix-file-admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: 'src:.'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Run full source-only file admission suite including POSIX cases
+        run: |
+          set -euo pipefail
+          mkdir -p res11-posix-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git ls-tree -r HEAD -- src/carr_library/research/bibliography_file.py src/carr_library/native_file_metadata.py tests/test_bibliography_file_admission.py > res11-posix-results/source-blobs.txt
+          git rev-parse HEAD > res11-posix-results/tested-commit.txt
+          python -B -m venv "$RUNNER_TEMP/res11-posix"
+          "$RUNNER_TEMP/res11-posix/bin/python" -B -m pip install --only-binary=:all: pytest==9.0.2
+          "$RUNNER_TEMP/res11-posix/bin/python" -B -m pytest -q tests/test_bibliography_file_admission.py --junitxml=res11-posix-results/posix.xml | tee res11-posix-results/posix.txt
+          "$RUNNER_TEMP/res11-posix/bin/python" -B -c "import xml.etree.ElementTree as E; rows=E.parse('res11-posix-results/posix.xml').findall('.//testcase'); assert len(rows)==23 and not any(any(c.tag in ('failure','error','skipped') for c in x) for x in rows); print('PASS: all 23 cases including all five POSIX-only cases')"
+      - name: Retain POSIX evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-integrated-posix-${{ github.sha }}
+          path: carr-library/res11-posix-results/
+          if-no-files-found: error
+          retention-days: 7
+

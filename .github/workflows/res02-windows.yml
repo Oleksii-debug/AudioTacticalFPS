@@ -258,6 +258,7 @@ jobs:
           - tests/reader/test_res02_state_encode_cancel.py
           - tests/reader/test_res02_pacing_matrix.py
           - tests/reader/test_res02_live_transport.py
+          - tests/reader/test_res02_checkpoint_source_commit.py
           - tests/reader/test_res02_navigation_admission.py
           - tests/reader/test_res02_source_view_cancel.py
           - tests/reader/test_res02_archive_cancel.py
@@ -267,6 +268,7 @@ jobs:
           - tests/reader/test_res02_dictionary_admission.py
           - tests/reader/test_res02_unicode_units.py
           - tests/ui/test_live_reading.py
+          - tests/ui/test_res02_completion_worker.py
           - tests/ui/test_paced_reading.py
           - tests/ui/test_res02_paced_authority.py
           - tests/ui/test_res02_voice_status.py
@@ -437,7 +439,7 @@ jobs:
           retention-days: 7
 
   qualification-summary:
-    name: Require native probes and all 36 installed suites
+    name: Require native probes and all 38 installed suites
     if: always()
     needs: [installed-reader, required-suites]
     runs-on: windows-2022
@@ -468,7 +470,7 @@ jobs:
           try {
             $workflow = Get-Content '.github/workflows/res02-windows.yml' -Raw
             $suites = @([regex]::Matches($workflow, '^          - (tests/[^\r\n]+\.py)\r?$', 'Multiline') | ForEach-Object { $_.Groups[1].Value })
-            if ($suites.Count -ne 36 -or @($suites | Sort-Object -Unique).Count -ne 36) { throw 'Expected exactly 36 unique required suite names.' }
+            if ($suites.Count -ne 38 -or @($suites | Sort-Object -Unique).Count -ne 38) { throw 'Expected exactly 38 unique required suite names.' }
             $expected = @($suites | ForEach-Object { "Windows x64 / $_" }) + @('Windows x64 / installed native reader and book batch')
             $evidence.expected_names = $expected
             $endpoint = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT/jobs?per_page=100&page=1"
@@ -492,9 +494,9 @@ jobs:
           $allPassed = $env:NATIVE_RESULT -eq 'success' -and $env:MATRIX_RESULT -eq 'success' -and $verified
           $summary = [ordered]@{
             status=$(if ($allPassed) { 'PASS' } else { 'FAIL' });
-            scope='Installed desktop wheel: native reader probes and all 36 required suites';
+            scope='Installed desktop wheel: native reader probes and all 38 required suites';
             source_commit=$env:GITHUB_SHA; run_id=$env:GITHUB_RUN_ID;
-            run_attempt=$env:GITHUB_RUN_ATTEMPT; required_suite_count=36;
+            run_attempt=$env:GITHUB_RUN_ATTEMPT; required_suite_count=38;
             native_result=$env:NATIVE_RESULT; matrix_result=$env:MATRIX_RESULT;
             exact_current_attempt_jobs_verified=$verified;
             final_installer='NOT_RUN'; full_platform='NOT_RUN';

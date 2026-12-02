@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-audio.yml
   push:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']
     paths:
       - carr-library/**
       - .github/workflows/carr-audio.yml
@@ -25,6 +25,9 @@ concurrency:
 jobs:
   windows-audio:
     name: Windows / actual SAPI / FFmpeg / native Studio
+    # This additional source-only event has its own focused job below. Every
+    # previously supported push, pull request and dispatch keeps the full job.
+    if: ${{ !(github.event_name == 'push' && startsWith(github.ref, 'refs/heads/resonance/res02-controls-')) }}
     runs-on: windows-2022
     timeout-minutes: 40
     defaults:
@@ -165,5 +168,93 @@ jobs:
         with:
           name: carr-audio-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
           path: carr-library/audio-ci-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  windows-reader-source:
+    name: Windows / reader controls / actual SAPI / exact source
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/resonance/res02-controls-') }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: ${{ github.workspace }}/carr-library/src;${{ github.workspace }}/carr-library
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact reader event source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up native x64 CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record source identity and install test dependencies only
+        id: reader-runtime
+        timeout-minutes: 6
+        run: |
+          New-Item -ItemType Directory -Force reader-ci-results | Out-Null
+          $actual = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $actual -ne '${{ github.sha }}') { throw 'Reader checkout differs from the event source.' }
+          $actual | Set-Content reader-ci-results/tested-commit.txt
+          git rev-parse HEAD:carr-library | Set-Content reader-ci-results/product-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pathlib,subprocess,sys,tomllib; project=tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*project['dependencies'],'pytest==9.0.2','wxPython==4.2.4','comtypes==1.5.0'])" 2>&1 | Tee-Object reader-ci-results/dependency-install.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check 2>&1 | Tee-Object reader-ci-results/dependency-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content reader-ci-results/packages.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import json,os,pathlib,platform,sqlite3,struct,sys,wx,carr_library,bootstrap; source=pathlib.Path('src').resolve(); actual=pathlib.Path(carr_library.__file__).resolve(); bootstrap_source=pathlib.Path('bootstrap').resolve(); bootstrap_actual=pathlib.Path(bootstrap.__file__).resolve(); assert os.name=='nt' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); assert actual.is_relative_to(source), actual; assert bootstrap_actual.is_relative_to(bootstrap_source), bootstrap_actual; print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version(),package=str(actual),bootstrap=str(bootstrap_actual),mode='source',product_installed=False)))" | Tee-Object reader-ci-results/native-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the existing pinned FFmpeg test runtime
+        id: reader-audio
+        timeout-minutes: 6
+        run: |
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-reader-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin | ConvertTo-Json | Set-Content reader-ci-results/ffmpeg-pin.json
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object reader-ci-results/ffmpeg-verification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Require reader, cursor, command and actual SAPI source regressions
+        if: ${{ !cancelled() && steps.reader-audio.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_engines.py tests/ui/test_live_reading.py tests/ui/test_reading_desk_actions.py tests/ui/test_reader_command_dispatch.py 2>&1 | Tee-Object reader-ci-results/reader-source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise the actual Windows reader and SAPI from this source
+        if: ${{ !cancelled() && steps.reader-audio.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          python -B scripts/windows_live_reading_smoke.py --native 2>&1 | Tee-Object reader-ci-results/native-live-reading.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve reader evidence without audio or runtime payloads
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-reader-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/reader-ci-results/
           if-no-files-found: warn
           retention-days: 7

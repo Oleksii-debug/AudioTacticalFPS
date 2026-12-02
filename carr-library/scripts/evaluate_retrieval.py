@@ -10,6 +10,8 @@ Use short, lawful, single-line documents and gold labels fixed before model use.
 Exact query text must be unique across all languages; language tags are grouped
 case-insensitively. Use actual search concepts, not punctuation-only queries.
 Only aggregate metrics and ordinal case evidence are printed, not source/query text.
+Returned document ordinals refer to the fixture document order (1-based);
+include duplicates so source-hit counts and exact order can be audited.
 Precision@k uses k as denominator, with missing ranks treated as misses.
 Binary nDCG@k uses all gold-relevant editions for the ideal ranking.
 Positive metrics exclude negative queries; source verification is counted separately.
@@ -126,12 +128,36 @@ def aggregate(rows):
 
 
 def verify_hit_sources(app, workspace, docs, by_edition, hits):
+    # Gold documents are single, unpaginated UTF-8 originals, not just strings
+    # that happen to contain the returned quote. Reopen the exact reference and
+    # independently bind its source, offsets, display locator and citation.
+    from carr_library.citations.anchors import Identity, Locator, format_citation, resolve
+
     ranked = []
     for hit in hits:
         identity = by_edition.get(hit.edition_id)
-        if (identity is None or hit.workspace != workspace or not hit.verified
-                or not hit.quote or hit.quote not in docs[identity]
-                or app.copy(workspace, hit.ref, hit.revision, 'quote') != hit.quote):
+        if (identity is None or hit.workspace != workspace or hit.verified is not True
+                or type(hit.quote) is not str or not hit.quote or hit.quote not in docs[identity]):
+            raise RuntimeError('Returned result failed original-source verification.')
+        raw = docs[identity]
+        try:
+            expected = Identity(workspace, hit.edition_id,
+                                sha256(raw.encode('utf-8')).hexdigest(), hit.revision)
+            locator = Locator('logical_segment', 1)
+            context = app.context(workspace, hit.ref, hit.revision)
+            if len(context.pages) != 1:
+                raise ValueError('Expected a single gold source anchor.')
+            page = context.pages[0]
+            anchor = page.anchor
+            resolve(anchor, expected, locator, raw)
+            if (page.raw_text != raw or anchor.quote != hit.quote
+                    or anchor.metadata.title != identity or hit.title != identity
+                    or hit.page != locator.display()
+                    or page.citation != format_citation(anchor) or hit.citation != page.citation):
+                raise ValueError('Reopened gold source or citation differs.')
+        except (ValueError, TypeError, AttributeError, IndexError) as exc:
+            raise RuntimeError('Returned result failed original-source verification.') from exc
+        if app.copy(workspace, hit.ref, hit.revision, 'quote') != hit.quote:
             raise RuntimeError('Returned result failed original-source verification.')
         ranked.append(identity)
     return ranked
@@ -158,6 +184,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         if thematic_only:
             raise ValueError('Diagnostic prominence requires a model.')
     docs, queries = load_gold(raw)
+    document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
     from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
@@ -192,12 +219,17 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
         by_edition = {}
+        revisions = {}
         for identity, original in docs.items():
             imported = app.add_text(workspace, identity, original)
             edition = imported['edition']
             if edition in by_edition:
                 raise ValueError('Gold documents collapsed into the same edition.')
+            if (type(imported.get('id')) is not str or not imported['id'].strip()
+                    or imported.get('asset') != sha256(original.encode('utf-8')).hexdigest()):
+                raise RuntimeError('Gold import did not preserve original source identity.')
             by_edition[edition] = identity
+            revisions[edition] = imported['id']
         for index, (language, query, relevant) in enumerate(queries):
             for mode in cases:
                 statuses = []
@@ -210,9 +242,12 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                 if statuses or (real_rank is not None and
                                 real_rank.call_count != (1 if mode == 'semantic' else 0)):
                     raise RuntimeError('Requested retrieval mode did not complete as declared.')
+                if any(hit.revision != revisions.get(hit.edition_id) for hit in hits):
+                    raise RuntimeError('Returned result failed original-source verification: wrong imported revision.')
                 ranked = verify_hit_sources(app, workspace, docs, by_edition, hits)
                 row = {'ordinal': index + 1, 'language': language,
                        'milliseconds': elapsed, 'source_verified_hits': len(ranked),
+                       'returned_document_ordinals': [document_ordinals[key] for key in ranked],
                        **score(ranked, relevant, k)}
                 if mode == 'semantic':
                     row['cache'] = dict(ranker.cache_statistics)
@@ -252,8 +287,9 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             'executed_source_checks': source_status, 'source_evidence': source_evidence,
             'python_socket_policy': 'BLOCKED', 'native_egress': 'NOT_MEASURED',
             'gold_independence': 'NOT_ESTABLISHED_BY_HARNESS', 'qualification': 'NOT_DECIDED',
-            'timing_scope': 'search of up to 100 hits; sequential queries, cache may warm; excludes copy verification',
+            'timing_scope': 'search of up to 100 hits; sequential queries, cache may warm; excludes reopened context and copy verification',
             'ranking_scope': 'first k unique editions among up to 100 returned hits; missing ranks count as misses',
+            'ranking_evidence': 'FIXTURE_DOCUMENT_ORDINALS_V1',
             'modes': {mode: {'overall': aggregate(rows), 'cases': rows,
                              'by_language': {lang: aggregate([r for r in rows if r['language'] == lang])
                                              for lang in languages}}
