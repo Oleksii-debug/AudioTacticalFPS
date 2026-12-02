@@ -132,3 +132,119 @@ def test_unchanged_runtime_is_rechecked_after_child_and_accepted(
     assert phases == [(False, True, True), (True, True, True)]
     assert result['output_count'] == 1
     assert read_json(job / 'execution.json')['state'] == 'complete'
+
+
+@pytest.mark.parametrize('point', [
+    'config-write', 'config-hash', 'temporary-log',
+    'callback-after-config', 'marker-after-config',
+    'callback-after-running', 'marker-after-running',
+    'marker-before-launch',
+])
+def test_res12_prelaunch_failure_retains_owned_inputs_and_can_retry(
+        prepared_environment, real_protocol_child, monkeypatch, point):
+    import errno
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    job = app._job(identity)
+    definition = app.definition(identity)
+    owned = job / definition['inputs'][0]['path']
+    before = owned.read_bytes()
+    stopped, launched = False, []
+    original_atomic = service.atomic_json
+    original_digest = service.digest_file
+    original_temp = service.tempfile.TemporaryFile
+    original_start = capture_process.start_owned_process
+
+    def stop(marker):
+        nonlocal stopped
+        if marker:
+            app.control(identity, 'stop')
+        else:
+            stopped = True
+
+    def atomic(path, value, *args, **kwargs):
+        if path == job / 'job_config.json' and point == 'config-write':
+            raise OSError(errno.ENOSPC, 'synthetic configuration disk full')
+        result = original_atomic(path, value, *args, **kwargs)
+        if path == job / 'job_config.json' and point in ('callback-after-config', 'marker-after-config'):
+            stop(point.startswith('marker'))
+        if path == job / 'execution.json' and value['state'] == 'running' and point in (
+                'callback-after-running', 'marker-after-running'):
+            stop(point.startswith('marker'))
+        return result
+
+    def digest(path, *args, **kwargs):
+        if path == job / 'job_config.json' and point == 'config-hash':
+            raise OSError(errno.EIO, 'synthetic configuration read failure')
+        return original_digest(path, *args, **kwargs)
+
+    def temporary(*args, **kwargs):
+        if point == 'temporary-log':
+            raise OSError(errno.ENOSPC, 'synthetic diagnostic disk full')
+        result = original_temp(*args, **kwargs)
+        if point == 'marker-before-launch':
+            stop(True)
+        return result
+
+    def forbidden(*args, **kwargs):
+        launched.append(True)
+        pytest.fail('A stopped or failed prelaunch operation started a child')
+
+    cancellation = point.startswith(('callback', 'marker'))
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'atomic_json', atomic)
+        patch.setattr(service, 'digest_file', digest)
+        patch.setattr(service.tempfile, 'TemporaryFile', temporary)
+        patch.setattr(capture_process, 'start_owned_process', forbidden)
+        with pytest.raises(InterruptedError if cancellation else OSError):
+            app.run(identity, manifest, timeout=10, cancelled=lambda: stopped)
+    assert launched == []
+    execution = read_json(job / 'execution.json')
+    assert execution['state'] == ('cancelled' if cancellation else 'failed')
+    assert execution['exit_code'] is None
+    assert owned.read_bytes() == before and source.read_bytes() == before
+    assert app.definition(identity) == definition
+    assert not (job / 'logs/completion-v1.json').exists()
+    with pytest.raises((ValueError, FileNotFoundError)):
+        app.completed(identity)
+    # A fresh explicit Run clears its own old controls and archives the inert
+    # failed/cancelled state. Use the existing real synthetic protocol child.
+    assert capture_process.start_owned_process is original_start
+    result = app.run(identity, manifest, timeout=10)
+    assert result['output_count'] == 1
+    assert read_json(job / 'execution.json')['state'] == 'complete'
+    historical = [read_json(path) for path in (job / 'history').glob('*/execution.json')]
+    assert execution in historical
+    assert owned.read_bytes() == before
+
+
+def test_res12_secondary_state_write_failure_preserves_primary_error(
+        prepared_environment, real_protocol_child, monkeypatch):
+    import errno
+    app, manifest, source, settings = prepared_environment()
+    identity = app.prepare([source], manifest, settings)
+    job = app._job(identity)
+    definition = app.definition(identity)
+    owned = job / definition['inputs'][0]['path']
+    original_atomic = service.atomic_json
+    primary = OSError(errno.ENOSPC, 'primary config write failure')
+    secondary = OSError(errno.EIO, 'secondary terminal record failure')
+
+    def atomic(path, value, *args, **kwargs):
+        if path == job / 'job_config.json':
+            raise primary
+        if path == job / 'execution.json' and value['state'] == 'failed':
+            raise secondary
+        return original_atomic(path, value, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service, 'atomic_json', atomic)
+        with pytest.raises(OSError) as exc:
+            app.run(identity, manifest, timeout=10)
+    assert exc.value is primary
+    assert any('Could not persist the terminal transcription state' in note
+               for note in getattr(primary, '__notes__', []))
+    assert read_json(job / 'execution.json')['state'] == 'verifying'
+    assert owned.read_bytes() == source.read_bytes()
+    assert not (job / 'logs/completion-v1.json').exists()
+    assert app.run(identity, manifest, timeout=10)['output_count'] == 1
