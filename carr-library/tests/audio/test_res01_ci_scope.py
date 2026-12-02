@@ -11,7 +11,7 @@ SHARED = {
     PRODUCT + "pyproject.toml",
     PRODUCT + "src/carr_library/runtime_settings.py",
     *(PRODUCT + "src/carr_library/audio/" + name + ".py" for name in (
-        "engines", "jobs", "models", "model_manifest", "voice_profiles",
+        "engines", "jobs", "models", "model_manifest", "voice_profiles", "ffmpeg",
         "kx47_voice_profile", "kx47_named_voice", "kx47_omnivoice", "openvoice_npz",
     )),
 }
@@ -52,6 +52,15 @@ def test_every_selected_test_triggers_its_workflow(name):
 def test_shared_voice_admission_changes_trigger_workflow(name):
     _, paths, _ = workflow_paths(name)
     assert SHARED | EXTRA[name] <= paths
+
+
+def test_reference_quality_matrix_is_selected():
+    _, paths, tests = workflow_paths("omnivoice-receiver")
+    required = {PRODUCT + "tests/audio/" + name + ".py" for name in (
+        "test_voice_reference_pcm_quality", "test_voice_reference_admission",
+        "test_openvoice_reference_container",
+    )}
+    assert required <= paths & tests
 
 
 @pytest.mark.parametrize("fault", [
