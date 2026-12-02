@@ -275,7 +275,7 @@ def test_legacy_license_selected_wheel_audit_preserves_clearance_boundary(fixtur
         audit.audit(lock, sbom, wheels)
 
 
-@pytest.mark.parametrize("prefix, count", [("windows", 2), ("windows-semantic", 11)])
+@pytest.mark.parametrize("prefix, count", [("windows", 3), ("windows-semantic", 12)])
 def test_legacy_wheel_declarations_are_explicit_and_counted(prefix, count):
     root = Path(__file__).resolve().parents[2] / "packaging"
     bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
@@ -717,3 +717,40 @@ def test_declared_license_inventory_accepts_distinct_paths_within_budget(fixture
     declared, missing, _ = audit._license_members(wheel, metadata)
     assert declared == paths
     assert missing == [name for name in paths if name != "LICENSE"]
+
+
+# Exact selected wheel records from historical Actions artifact 15575155224
+# (core-wheel-evidence.json and semantic-wheel-evidence.json).
+_HISTORICAL_METADATA_CASES = [
+    ("comtypes", "1.5.0", "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5", "MIT", "License-Expression"),
+    ("bibtexparser", "2.1.0", "3b4b1de50ce45ee9091ccca72e1efc8732ab3ef615b70bcecc537c17cd84753e", "MIT", "License-Expression"),
+    ("cffi", "2.1.1", "42f6930c31dc7f50732c9ae793c2786c7b6b044195967bbdde40bb9be81c4cc0", "MIT-0", "License-Expression"),
+    ("cryptography", "50.0.2", "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c", "Apache-2.0 OR BSD-3-Clause", "License-Expression"),
+    ("pycparser", "3.12", "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e", "BSD-3-Clause", "License-Expression"),
+    ("pylatexenc", "2.11", "e78e7391d6c104f1ed150e21cfaa58016cdb50aa54406a2eecb793649ffdfdd0", "MIT", "License"),
+    ("py3langid", "0.4.0", "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616", "BSD-3-Clause", "License-Expression"),
+]
+
+
+@pytest.mark.parametrize("prefix,name,version,digest,expression,field", [
+    (prefix, *case)
+    for prefix in ("windows", "windows-semantic")
+    for case in _HISTORICAL_METADATA_CASES
+    if prefix != "windows" or case[0] != "py3langid"
+])
+def test_historical_metadata_declarations_are_explicit_and_version_bound(
+        prefix, name, version, digest, expression, field):
+    from email.parser import BytesParser
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    pins = audit.bundle.read_lock(root / f"{prefix}-cp311.lock")
+    bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
+    audit.bundle.validate_runtime_sbom(bom, pins)
+    component, = [item for item in bom["components"] if item["name"] == name]
+    assert component["version"] == version
+    assert pins[name][0] == version and digest in pins[name][1]
+    assert component["hashes"] == [{"alg": "SHA-256", "content": digest}]
+    assert component["licenses"] == [{"expression": expression}]
+    assert [p for p in component["properties"] if p["name"] == "carr:license-source"] == [
+        {"name": "carr:license-source", "value": "wheel-metadata:" + field}]
+    metadata = BytesParser().parsebytes(f"{field}: {expression}\n\n".encode())
+    audit._validate_wheel_license_declaration(component, metadata, digest)
