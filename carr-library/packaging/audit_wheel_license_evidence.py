@@ -248,7 +248,56 @@ def _validate_reviewed_upstream_license(component, metadata, digest, notices):
         raise ValueError("SBOM upstream license source is not bound to exact selected digest")
 
 
-def _validate_wheel_license_declaration(component, metadata, digest, notices=None):
+# Exact embedded notice identities, independently matched to pinned upstream
+# release documents in docs/acceptance/RES14_SOURCE_LICENSE_EVIDENCE_20261202.md.
+# Only selected-wheel declaration evidence, not dependency/distribution clearance.
+_REVIEWED_EMBEDDED_LICENSES = {
+    ("colorama", "0.4.6",
+     "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"): (
+        "BSD-3-Clause", (
+            ("colorama-0.4.6.dist-info/licenses/LICENSE.txt",
+             "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"),
+        )),
+    ("markdown-it-py", "4.3.0",
+     "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"): (
+        "MIT", (
+            ("markdown_it_py-4.3.0.dist-info/licenses/LICENSE",
+             "4a2260d6e2cd0f5a151a1e86dbfe7d3ed552b1e2beabf9941c1ba5c49cbce484"),
+            ("markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it",
+             "792c48c5a849a15fdf9e37e8bcf9e6d1dd13b32b46c642a748a0a46a9919d473"),
+        )),
+    ("mdurl", "0.1.2",
+     "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"): (
+        "MIT", (
+            ("mdurl-0.1.2.dist-info/LICENSE",
+             "7c605df6e28667a9603118e98274f64a49ce3eed0d26fccce9534a345e0ef955"),
+        )),
+}
+
+
+def _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing):
+    reviewed = _REVIEWED_EMBEDDED_LICENSES.get(
+        (component.get("name"), component.get("version"), digest))
+    if reviewed is None:
+        raise ValueError("unreviewed embedded license identity")
+    expression, expected = reviewed
+    if metadata.get_all("License", []) or metadata.get_all("License-Expression", []):
+        raise ValueError("embedded license source conflicts with wheel declaration")
+    if notices or missing or files is None:
+        raise ValueError("embedded license notice inventory is incomplete or conflicting")
+    actual = tuple((row["path"], row["sha256"]) for row in files
+                   if row.get("text_candidate") is True and row.get("nonblank") is True)
+    if len(actual) != len(files) or actual != expected:
+        raise ValueError("embedded license notice differs from exact reviewed inventory")
+    if component.get("licenses") != [{"expression": expression}]:
+        raise ValueError("SBOM embedded license expression differs from reviewed source")
+    digests = {row["content"].lower() for row in component.get("hashes", [])
+               if row["alg"] == "SHA-256"}
+    if digests != {digest}:
+        raise ValueError("SBOM embedded license source is not bound to exact selected digest")
+
+
+def _validate_wheel_license_declaration(component, metadata, digest, notices=None, files=None, missing=None):
     """Check selected-wheel declarations or exact reviewed source notices; not clearance."""
     properties = component.get("properties", [])
     if not isinstance(properties, list) or any(not isinstance(row, dict) for row in properties):
@@ -261,6 +310,8 @@ def _validate_wheel_license_declaration(component, metadata, digest, notices=Non
     source = markers[0].get("value")
     if source == "reviewed-upstream:LICENSE":
         return _validate_reviewed_upstream_license(component, metadata, digest, notices)
+    if source == "reviewed-embedded:LICENSE":
+        return _validate_reviewed_embedded_license(component, metadata, digest, notices, files, missing)
     if source == "wheel-metadata:License-Expression":
         field = "License-Expression"
     elif source in ("wheel-metadata:License", "wheel-metadata:License-reviewed-alias"):
@@ -342,7 +393,7 @@ def audit(lock, sbom, wheelhouse, notices=None):
     for name, (path, version, metadata) in sorted(selected.items()):
         size, declared, missing, files = license_details[name]
         _validate_wheel_license_declaration(sbom_components[name], metadata, inventory[path.name],
-                                            extra_notices.get(name, []))
+                                            extra_notices.get(name, []), files, missing)
         old_license = metadata.get("License")
         legacy = None if old_license is None else str(old_license)
         row = dict(name=name, version=str(version), wheel=path.name, bytes=size,

@@ -461,3 +461,121 @@ def test_full_audit_reviewed_upstream_source(fixture, monkeypatch, mutation):
     else:
         with pytest.raises((ValueError, FileNotFoundError)):
             audit.audit(lock, sbom, wheels, notices=notices)
+
+
+# Independently recorded actual selected-wheel members, run 46818948946.
+_EMBEDDED_CASES = [
+    ("colorama", "0.4.6", "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", "BSD-3-Clause", (
+        ("colorama-0.4.6.dist-info/licenses/LICENSE.txt", "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"),
+    )),
+    ("markdown-it-py", "4.3.0", "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa", "MIT", (
+        ("markdown_it_py-4.3.0.dist-info/licenses/LICENSE", "4a2260d6e2cd0f5a151a1e86dbfe7d3ed552b1e2beabf9941c1ba5c49cbce484"),
+        ("markdown_it_py-4.3.0.dist-info/licenses/LICENSE.markdown-it", "792c48c5a849a15fdf9e37e8bcf9e6d1dd13b32b46c642a748a0a46a9919d473"),
+    )),
+    ("mdurl", "0.1.2", "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", "MIT", (
+        ("mdurl-0.1.2.dist-info/LICENSE", "7c605df6e28667a9603118e98274f64a49ce3eed0d26fccce9534a345e0ef955"),
+    )),
+]
+
+
+@pytest.mark.parametrize("name,version,digest,expression,members", _EMBEDDED_CASES)
+@pytest.mark.parametrize("mutation", ["valid", "name", "version", "digest", "sbom-hash",
+    "expression", "absent", "missing-member", "duplicate", "extra", "path", "member-hash",
+    "opaque", "blank", "missing-declared", "supplemental", "modern", "legacy", "duplicate-marker"])
+def test_reviewed_embedded_license_exact_inventory(name, version, digest, expression, members, mutation):
+    from email.parser import BytesParser
+    component = {"name": name, "version": version,
+                 "properties": [{"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"}],
+                 "hashes": [{"alg": "SHA-256", "content": digest}],
+                 "licenses": [{"expression": expression}]}
+    files = [{"path": path, "sha256": checksum, "text_candidate": True, "nonblank": True}
+             for path, checksum in members]
+    header, notices, missing = "", [], []
+    if mutation == "name": component["name"] = "other"
+    elif mutation == "version": component["version"] = "9.9"
+    elif mutation == "digest":
+        digest = "0" * 64
+        component["hashes"][0]["content"] = digest
+    elif mutation == "sbom-hash": component["hashes"][0]["content"] = "0" * 64
+    elif mutation == "expression": component["licenses"] = [{"expression": "GPL-3.0-only"}]
+    elif mutation == "absent": files = None
+    elif mutation == "missing-member": files.pop()
+    elif mutation == "duplicate": files.append(dict(files[0]))
+    elif mutation == "extra": files.append(dict(files[0], path="extra/LICENSE"))
+    elif mutation == "path": files[0]["path"] = "other/LICENSE"
+    elif mutation == "member-hash": files[0]["sha256"] = "0" * 64
+    elif mutation == "opaque": files[0]["text_candidate"] = False
+    elif mutation == "blank": files[0]["nonblank"] = False
+    elif mutation == "missing-declared": missing = ["MISSING"]
+    elif mutation == "supplemental": notices = [{"file": "unexpected.txt"}]
+    elif mutation == "modern": header = "License-Expression: " + expression + "\n"
+    elif mutation == "legacy": header = "License: " + expression + "\n"
+    elif mutation == "duplicate-marker": component["properties"] *= 2
+    metadata = BytesParser().parsebytes((header + "\n").encode())
+    if mutation == "valid":
+        audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, missing)
+    else:
+        with pytest.raises(ValueError):
+            audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, missing)
+
+
+@pytest.mark.parametrize("mutation", ["valid", "missing-second", "changed", "undeclared-extra",
+                                     "missing-declared", "modern", "wheel"])
+def test_full_audit_reviewed_embedded_inventory(fixture, monkeypatch, mutation):
+    lock, sbom, wheels, wheel = fixture
+    prefix = "example_fixture-1.0.dist-info/"
+    members = [(prefix + "licenses/LICENSE", b"Synthetic license fixture"),
+               (prefix + "licenses/LICENSE.other", b"Second synthetic notice")]
+    headers = "Metadata-Version: 2.4\nName: example-fixture\nVersion: 1.0\n"
+    if mutation == "missing-declared": headers += "License-File: MISSING\n"
+    if mutation == "modern": headers += "License-Expression: MIT\n"
+    with ZipFile(wheel, "w") as archive:
+        archive.writestr(prefix + "METADATA", headers + "\n")
+        archive.writestr(members[0][0], b"Changed notice" if mutation == "changed" else members[0][1])
+        if mutation != "missing-second":
+            archive.writestr(*members[1])
+        if mutation == "undeclared-extra":
+            archive.writestr(prefix + "licenses/NOTICE", b"Additional notice")
+    digest = sha256(wheel.read_bytes()).hexdigest()
+    lock.write_text("example-fixture==1.0 --hash=sha256:" + digest + "\n")
+    data = json.loads(sbom.read_text())
+    component = data["components"][0]
+    component["hashes"] = [{"alg": "SHA-256", "content": digest}]
+    component["properties"] = [{"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"}]
+    component["licenses"] = [{"expression": "MIT"}]
+    sbom.write_text(json.dumps(data))
+    monkeypatch.setitem(audit._REVIEWED_EMBEDDED_LICENSES, ("example-fixture", "1.0", digest),
+                        ("MIT", tuple((path, sha256(body).hexdigest()) for path, body in members)))
+    if mutation == "wheel":
+        with ZipFile(wheel, "a") as archive:
+            archive.writestr("extra.txt", b"changed")
+    if mutation == "valid":
+        result = audit.audit(lock, sbom, wheels)
+        assert result["redistribution_clearance"] == "NOT_ESTABLISHED"
+        row, = result["components"]
+        assert row["source_sbom_licenses"] == [{"expression": "MIT"}]
+        assert row["notice_review_required"] is False
+        assert len(row["license_members"]) == 2
+    else:
+        with pytest.raises(ValueError):
+            audit.audit(lock, sbom, wheels)
+
+
+def test_reviewed_embedded_declarations_match_semantic_lock_and_sbom():
+    root = Path(__file__).resolve().parents[2] / "packaging"
+    for prefix in ("windows", "windows-semantic"):
+        pins = audit.bundle.read_lock(root / f"{prefix}-cp311.lock")
+        bom = audit.bundle.load_runtime_sbom((root / f"{prefix}-sbom.cdx.json").read_bytes())
+        audit.bundle.validate_runtime_sbom(bom, pins)
+        actual = {}
+        for component in bom["components"]:
+            if {"name": "carr:license-source", "value": "reviewed-embedded:LICENSE"} not in component.get("properties", []):
+                continue
+            digest, = [h["content"] for h in component["hashes"] if h["alg"] == "SHA-256"]
+            actual[(component["name"], component["version"], digest)] = component["licenses"]
+            assert digest in pins[component["name"]][1]
+        expected = {} if prefix == "windows" else {
+            (name, version, digest): [{"expression": expression}]
+            for name, version, digest, expression, _ in _EMBEDDED_CASES
+        }
+        assert actual == expected
