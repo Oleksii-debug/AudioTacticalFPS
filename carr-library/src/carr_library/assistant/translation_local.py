@@ -73,7 +73,13 @@ def _unique(pairs):
 
 
 def response(raw, operation, body, *, maximum):
-    value = json.loads(raw, object_pairs_hook=_unique,
+    if operation not in ('translation.languages', 'translation.text'):
+        raise ValueError('Unsupported local translation response operation.')
+    # HTTP JSON uses UTF-8. Do not silently auto-detect UTF-16/32 as json.loads
+    # does when given bytes. A UTF-8 BOM is tolerated for interoperability.
+    if type(raw) is not bytes:
+        raise ValueError('The local translation response must be UTF-8 bytes.')
+    value = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
         parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Non-finite local translation response.')))
     if operation == 'translation.languages':
         if type(value) is not list:
@@ -98,7 +104,7 @@ def response(raw, operation, body, *, maximum):
                 or not 0 <= detected['confidence'] <= 100):
             raise ValueError('The local automatic translation omitted a valid detected-language receipt.')
         detected = language(detected['language'])
-    elif detected is not None:
+    elif 'detectedLanguage' in value:
         raise ValueError('The local server returned unrequested language detection.')
     return {'text': output, 'detected_source': detected}
 
@@ -109,6 +115,10 @@ def require_pair(rows, source, target, *, detected=None):
     language(source, auto=True)
     language(target)
     directions = {row['language']: frozenset(row['targets']) for row in rows}
+    if detected is not None:
+        if source != 'auto':
+            raise ValueError('The local server returned unrequested language detection.')
+        language(detected)
     if source == 'auto':
         if not any(code != target and target in targets for code, targets in directions.items()):
             raise ValueError('No installed source language declares this automatic target direction.')
