@@ -31,6 +31,7 @@ jobs:
           python-version: '3.11'
           architecture: x64
       - name: Verify source and prepare pinned test dependencies and runtime
+        id: prepare
         run: |
           New-Item -ItemType Directory -Force res04-ci-results | Out-Null
           $head = git rev-parse HEAD
@@ -65,11 +66,22 @@ jobs:
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_recording_monitor.py tests/audio/test_recording_native_input.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_studio_pcm_reopen.py 2>&1 | Tee-Object res04-ci-results/strict.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Isolated role replay with stack dump (offline)
-        if: always() && steps.strict.outcome == 'success'
-        env:
-          PYTEST_ADDOPTS: '-o faulthandler_timeout=90'
+        if: always() && steps.prepare.outcome == 'success'
         run: |
-          python scripts/ci_check.py --jobs 1 tests/audio/test_res04_role_render_replay.py 2>&1 | Tee-Object res04-ci-results/role-replay.txt
+          # ci_check intentionally scrubs PYTEST_ADDOPTS. Add only diagnostic
+          # flags to its in-memory child command, retaining strict offline,
+          # native-process ownership, timeout and JUnit/skip validation.
+          $driver = @'
+          import sys
+          sys.path.insert(0, 'scripts')
+          import ci_check as check
+          old = 'status = pytest.main(sys.argv[1:], plugins=[policy])'
+          new = 'status = pytest.main(["-o", "faulthandler_timeout=90", "-s", *sys.argv[1:]], plugins=[policy])'
+          assert check.PYTEST_CHILD.count(old) == 1
+          check.PYTEST_CHILD = check.PYTEST_CHILD.replace(old, new)
+          raise SystemExit(check.main())
+          '@
+          python -c $driver --jobs 1 tests/audio/test_res04_role_render_replay.py 2>&1 | Tee-Object res04-ci-results/role-replay.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain evidence
         if: always()
