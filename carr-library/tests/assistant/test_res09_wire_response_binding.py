@@ -95,18 +95,19 @@ def test_invalid_discovery_observed_without_raising(raw):
 
 
 def test_observed_discovery_normalization():
-    raw = b'[{"code":"en","name":"English","targets":["uk"]}]'
-    expected = [{'language':'en','name':'English','targets':['uk']}]
+    raw = b'[{"code":"en","name":"English","targets":["uk"]},{"code":"uk","name":"Ukrainian","targets":[]}]'
+    expected = [{'language':'en','name':'English','targets':['uk']}, {'language':'uk','name':'Ukrainian','targets':[]}]
     assert probe.discovery_evidence(raw) == (probe.digest(raw), probe.catalog_digest(expected))
 
 
 @pytest.mark.parametrize('bom', [b'', b'\xef\xbb\xbf'])
 def test_observer_utf8_bom_matches_adapter_contract(bom):
     translated = bom + b'{"translatedText":"answer"}'
-    languages = bom + b'[{"code":"en","name":"English","targets":["uk"]}]'
+    languages = bom + b'[{"code":"en","name":"English","targets":["uk"]},{"code":"uk","name":"Ukrainian","targets":[]}]'
     assert probe.response_evidence(translated) == (probe.digest(translated), probe.digest(b'answer'))
     assert probe.discovery_evidence(languages) == (probe.digest(languages), probe.catalog_digest([
-        {'language': 'en', 'name': 'English', 'targets': ['uk']}]))
+        {'language': 'en', 'name': 'English', 'targets': ['uk']},
+        {'language': 'uk', 'name': 'Ukrainian', 'targets': []}]))
 
 
 @pytest.mark.parametrize('raw', [

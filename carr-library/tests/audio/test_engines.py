@@ -425,7 +425,7 @@ def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, mon
     assert not list(tmp_path.glob('.speech-*'))
     assert sent == ["за́мок, п'ять."]
     if cli == 'standalone':
-        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-3'
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-4'
 
 
 @pytest.mark.parametrize('cli,kind,source,error', [
@@ -447,7 +447,7 @@ def test_res02_marked_piper_request_rejected_without_child_or_output(tmp_path, m
     assert not target.exists()
     assert not list(tmp_path.glob('.speech-*'))
     if cli == 'standalone':
-        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-3'
+        assert engine.cache_identity(engine.voice_id)['adapter'] == 'piper-pcm-gain-4'
 
 
 def test_res02_marked_piper_espeak_keeps_python_worker_route(tmp_path, monkeypatch):

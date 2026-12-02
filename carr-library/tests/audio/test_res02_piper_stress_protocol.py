@@ -261,3 +261,39 @@ def test_parent_admits_supported_text_model_and_unmarked_espeak(cli):
     assert prepare_ukrainian_piper_request('За́мок, П’Я́ТЬ.', _text_inventory(), cli=cli) == "за́мок, п'я́ть."
     literal = 'Замок 42 José [[á]]'
     assert prepare_ukrainian_piper_request(literal, {}, cli=cli) == literal
+
+
+@pytest.mark.parametrize('source,canonical,word,phones,expected', [
+    ('і\u0308\u0301жа', 'ї́жа', 'їжа', 'jiʒa', '[[jˈiʒa]]'),
+    ('І\u0308\u0301ЖА', 'Ї́ЖА', 'ЇЖА', 'jiʒa', '[[jˈiʒa]]'),
+    ('і\u0308жа\u0301', 'їжа́', 'їжа', 'jiʒa', '[[jiʒˈa]]'),
+    ('си\u0301ніи\u0306', 'си́ній', 'синій', 'sɪnij', '[[sˈɪnij]]'),
+])
+def test_decomposed_ukrainian_marked_words_use_complete_phonetic_word(source, canonical, word, phones, expected):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    calls = []
+    def phonemize(locale, value):
+        calls.append((locale, value))
+        return [list(phones)]
+    assert prepare_ukrainian_piper_request(source, {}, cli='python-module') == canonical
+    assert apply_ukrainian_stress(source, phonemize) == expected
+    assert calls == [('uk', word)]
+    with pytest.raises(ValueError, match='Python-module Piper'):
+        prepare_ukrainian_piper_request(source, {}, cli='standalone')
+
+
+@pytest.mark.parametrize('source', ['и\u0306\u0301', 'И\u0306\u0301', 'и\u0306\u0301од', 'і\u0308\u0301жа\u0301'])
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_decomposed_ukrainian_invalid_mark_is_refused(source, cli):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    with pytest.raises(ValueError, match='stress mark'):
+        prepare_ukrainian_piper_request(source, {}, cli=cli)
+    with pytest.raises(ValueError, match='stress mark'):
+        apply_ukrainian_stress(source, lambda *_: pytest.fail('invalid stress reached phonemizer'))
+
+
+@pytest.mark.parametrize('source', ['і\u0308жа', 'си\u0306', 'José [[і\u0308\u0301]]', 'café'])
+def test_unmarked_ukrainian_and_protected_foreign_text_unchanged(source):
+    from carr_library.audio.piper_module_worker import prepare_ukrainian_piper_request
+    assert prepare_ukrainian_piper_request(source, {}, cli='standalone') == source
+    assert apply_ukrainian_stress(source, lambda *_: pytest.fail('unexpected phonemization')) == source
