@@ -1,6 +1,20 @@
 """Research Search Center captions; no translation of source material or IDs."""
 
 _UK = {
+    'Verified source': 'Перевірене джерело',
+    'Unverified extraction': 'Неперевірене вилучення',
+    '{total} results. {counts}. Up to {limit} results per library. Results are grouped by selected library, not ranked across libraries.':
+        'Результатів: {total}. {counts}. До {limit} результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними.',
+    ' This request inspected {segments} segments in {scanned} of {selected} selected libraries. Relevance is local to each bounded source window. ':
+        ' Цей запит опрацював {segments} сегментів у {scanned} із {selected} вибраних бібліотек. Релевантність визначено в межах кожного обмеженого вікна джерела. ',
+    'Choose Next source page to continue; an empty page is not exhaustion.':
+        'Для продовження виберіть наступну сторінку джерел; порожня сторінка не означає завершення пошуку.',
+    'All selected source windows have been searched.': 'Пошук завершено в усіх вибраних вікнах джерел.',
+    ' Unverified extraction is labelled and cannot be saved as a quotation.':
+        ' Неперевірене вилучення позначено; його не можна зберегти як цитату.',
+    'Original context page {number}': 'Сторінка оригінального контексту {number}',
+    'Verified original source context': 'Перевірений контекст оригінального джерела',
+    'Unverified extracted source text': 'Неперевірений вилучений текст джерела',
     'Title': 'Назва',
     'Author': 'Автор',
     'Edition': 'Видання',
