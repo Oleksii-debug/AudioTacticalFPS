@@ -3,7 +3,6 @@ from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
-from types import SimpleNamespace
 import wave
 
 import pytest
@@ -17,8 +16,11 @@ TARGETS = ('complete.json', *ARTIFACTS[:-1])
 
 
 def make_output(directory, rate, chapters=1):
-    plan = SimpleNamespace(output_format='wav', sample_rate=rate, export_stems=True,
-                           scenes=tuple(range(chapters)))
+    script = f'[output format=wav sample_rate={rate} stems=true]\n'
+    script += '\n'.join(f'# Chapter {i}\nAlice: One.\nBob: Two.'
+                        for i in range(1, chapters + 1))
+    plan = production.parse_script(script)
+    assert len(plan.scenes) == chapters
     names = [*ARTIFACTS[:-2], *(f'chapter-{i:06d}.wav' for i in range(2, chapters+1)),
              *ARTIFACTS[-2:]]
     records = []
