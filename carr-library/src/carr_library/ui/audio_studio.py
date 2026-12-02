@@ -1639,7 +1639,8 @@ class AudioStudioDialog:
                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         layout = wx.BoxSizer(wx.VERTICAL)
         # MSAA/UIA may derive the native edit name from its preceding sibling.
-        layout.Add(wx.StaticText(dialog, label=title), 0, wx.ALL, 8)
+        # Escape literal ampersands: this caption must not introduce Alt mnemonics.
+        layout.Add(wx.StaticText(dialog, label=title.replace('&', '&&')), 0, wx.ALL, 8)
         reader = wx.TextCtrl(dialog, value=value, style=wx.TE_READONLY | wx.TE_MULTILINE)
         reader.SetName(title)
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 8)
