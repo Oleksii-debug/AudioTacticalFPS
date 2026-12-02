@@ -68,6 +68,20 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
 
+    def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
+        # The real builder uses synthetic wheel bytes; no pip or setup is run.
+        self.build()
+        root = self.output
+        raw = (root / "install.lock").read_bytes()
+        files = json.loads((root / "bundle-manifest.json").read_bytes())["files"]
+        self.assertNotIn(b"\r", raw)
+        self.assertTrue(raw.endswith(b"\n"))
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), files["install.lock"])
+        plan = installer._offline_install_plan(root, files, verify_wheels=True)
+        self.assertTrue(plan.endswith(raw))
+        self.assertEqual(plan.count(b"--find-links file:///"), 2)
+        installer.verify(root)
+
     def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
         # Build and verify the real bundle format with public synthetic wheels.
         # Only extension loading is substituted; the manifest is never filtered,

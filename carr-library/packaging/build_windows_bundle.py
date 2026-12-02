@@ -400,7 +400,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             if sha256(destination) != inventory[source.name]:
                 raise ValueError("wheel changed during bundle assembly")
             install.append(f"{name}=={version} --hash=sha256:{inventory[source.name]}")
-        (staged / "install.lock").write_text("\n".join(install) + "\n", encoding="utf-8")
+        # The bootstrap admits the exact LF-delimited pin format on every host.
+        (staged / "install.lock").write_bytes(("\n".join(install) + "\n").encode("utf-8"))
         if python_archive is not None:
             unpacked = staged / "_python"
             with tarfile.open(python_archive, "r:gz") as archive:

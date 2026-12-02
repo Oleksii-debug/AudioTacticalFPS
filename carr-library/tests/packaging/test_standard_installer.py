@@ -46,7 +46,7 @@ def checksum(raw):
 def reseal(root):
     files = {p.relative_to(root).as_posix(): checksum(p.read_bytes())
              for p in root.rglob('*') if p.is_file() and p.name != 'bundle-manifest.json'}
-    raw = (json.dumps(dict(schema=1, target='win_amd64', bundled_python=True,
+    raw = (json.dumps(dict(schema=1, target='Windows x64 / CPython 3.11', bundled_python=True,
         bundled_launcher=True, source_commit='a' * 40, files=files), sort_keys=True) + '\n').encode()
     (root / 'bundle-manifest.json').write_bytes(raw)
     return checksum(raw)
