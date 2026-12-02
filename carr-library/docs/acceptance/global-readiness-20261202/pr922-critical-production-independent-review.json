@@ -1,0 +1,111 @@
+{
+  "schema": "resonance-pr922-critical-production-review/1",
+  "verdict": "ACCEPT_BOUNDED_PRODUCTION_DELTA",
+  "reviewed_head": "002bc631b79bc6218c578ad1724609769687de49",
+  "reviewed_base": "66fa78aa12c65e67ceb5a05e48e3b949c6b0915d",
+  "source_tree": "40e0dd24bfc7863cf71c6ad849c1208dae6693b2",
+  "production_files": [
+    {
+      "path": "carr-library/src/carr_library/operations/_state.py",
+      "git_blob": "0dbd0ab8d4dc4eecbb3282cc7bae2e6d11c2f592",
+      "sha256": "95fbe0e95621cd8a4bae36180a6ca441cf087ddbd0206378aec8e5b7cbe26ce3",
+      "bytes": 5733,
+      "loaded_installed_module_sha256_matches": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_actions.py",
+      "git_blob": "2a2a23179812c44678d7a354495660d9adf81fb2",
+      "sha256": "30e091ba0c8edc34da8772c825f5756f6a6c41348d5fe5746980b86436cc8dae",
+      "bytes": 18266,
+      "loaded_installed_module_sha256_matches": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/catalog_metadata_dialog.py",
+      "git_blob": "ce5eecbf6f2df46d1031183c0fc2894d441e17e3",
+      "sha256": "f60c67c9a57dc60ce37b6d5f28eb4dead3090e7a29001f98b0c63780eb6dd33f",
+      "bytes": 13177,
+      "loaded_installed_module_sha256_matches": true
+    }
+  ],
+  "static_proof": {
+    "metadata_constructor_only_extracts_existing_seven_assignments": true,
+    "reference_constructor_only_replaces_partial_state_with_shared_initializer": true,
+    "resource_module_only_adds_exact_windows_partial_identity_branch_and_imports": true,
+    "carr-library/src/carr_library/audio/jobs.py_byte_unchanged": true,
+    "carr-library/src/carr_library/operations/_locks.py_byte_unchanged": true
+  },
+  "resource_semantics": [
+    "Fallback is Windows-only and requires the exact (dev, ino, nlink) tuple (0, 0, 0); ordinary metadata, directory checks and the final nlink==1 requirement stay unchanged.",
+    "The existing shared helper requests FILE_READ_ATTRIBUTES with share 0x7, OPEN_EXISTING and FILE_FLAG_OPEN_REPARSE_POINT. It creates one noninheritable owned descriptor; no write or truncation is requested.",
+    "The new branch reads fstat on that descriptor, rejects nonregular and reparse metadata, and closes the descriptor in finally, including fstat/validation errors. Native open exceptions are not converted to absence.",
+    "Unidentified all-zero fstat and hard-link aliases still fail the nlink check. Existing NativeLock acquisition/release compare the path identity to their retained native lock descriptor and reject nonempty lock files; those whole files are unchanged.",
+    "Existing stage/target/parent identity checks, bounded retry selection, retained owned stage cleanup and publication authority are unchanged. This review does not assert removal of every inherited filesystem race."
+  ],
+  "metadata_semantics": [
+    "MetadataDialog extracts the same seven state assignments into a shared initializer; other methods and callbacks retain identical AST.",
+    "ReferenceMetadataDialog now initializes tr, _save_token and _closing as required by inherited save/close callbacks, while retaining the exact save/executor objects and existing literal field values.",
+    "Candidate application, unchanged-value refusal, pending controls, save arguments, token-bound settlement and forced-close behavior are unchanged. Existing reference constructor tests exercise actual inherited save/settlement and error recovery; the native academic smoke is present but was not executed by this reviewer."
+  ],
+  "observed_existing_resource_test_evidence": [
+    {
+      "file": "readiness-922-v3-windows-002bc631/source.txt",
+      "sha256": "2bb4b384882e5002c3308e0e1d325d76563b4ede71731867d7a97befa81a3c54",
+      "bytes": 99504,
+      "resource_cases_passed": 55,
+      "new_identity_cases_passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "observed_revision": "002bc631b79bc6218c578ad1724609769687de49"
+    },
+    {
+      "file": "readiness-922-v3-windows-002bc631/installed.txt",
+      "sha256": "a62d7fe44ba1847fd018e3887e658d7f9754703e8fa53703f944b727fec72cbf",
+      "bytes": 93310,
+      "resource_cases_passed": 55,
+      "new_identity_cases_passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "observed_revision": "002bc631b79bc6218c578ad1724609769687de49"
+    },
+    {
+      "file": "readiness-922-v3-linux-002bc631/source.txt",
+      "sha256": "c0a99a86a40e7c87d3a4b338efa2c8da98e03743f4982695d891ae403af090df",
+      "bytes": 98584,
+      "resource_cases_passed": 55,
+      "new_identity_cases_passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "observed_revision": "002bc631b79bc6218c578ad1724609769687de49"
+    },
+    {
+      "file": "readiness-922-v3-linux-002bc631/installed.txt",
+      "sha256": "a98355cf4827019317eb63497bb732067a1d5f242277d49ec3eab6c00d13193f",
+      "bytes": 92524,
+      "resource_cases_passed": 55,
+      "new_identity_cases_passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "observed_revision": "002bc631b79bc6218c578ad1724609769687de49"
+    }
+  ],
+  "installed_evidence_binding": {
+    "artifact_directory": "readiness-922-package-002bc631",
+    "qualification_sha256": "d0ff13d75b268b70538b329a221e28ab58d451cc1894f16a276f17774691ec38",
+    "bundle_manifest_sha256": "fb4c4ae3748f5e4c7ee43d470a7af4f79eda90be85e05e734296e3ef7e8706d0",
+    "application_source_sha256": "772ef336fd1d1b01dae1a7bc124838280a996d2838eb2450a3f83637f61aeecf",
+    "installed_desktop_sha256": "19850ab0fe5ae6d86c510861ba2924e98440f5ad569208ecbf954c1781d3cd4e",
+    "source_commit": "002bc631b79bc6218c578ad1724609769687de49",
+    "source_tree": "40e0dd24bfc7863cf71c6ad849c1208dae6693b2",
+    "wheel_sha256_from_matching_manifests": "36656b1f067bb1a6af948e58c8faac5468e6649f5da3f4e6803202d242236288",
+    "three_changed_loaded_module_hashes_match": true,
+    "payload_archive_independently_executed_or_reinstalled": false
+  },
+  "limits": [
+    "Read-only review; no build, install, test or native execution performed.",
+    "The reviewed seven new identity cases are the same cases repeated across four recorded platform/mode runs; counts are not added.",
+    "No fresh metadata-dialog native execution is claimed from the V3 resource logs.",
+    "Whole PR workflow/test-selection policy and full package payload qualification remain separate reviews; this receipt accepts only the three runtime files.",
+    "This is donor002bc631 evidence, not proof for a future combined candidate or a full-product DONE."
+  ],
+  "concrete_defects": []
+}

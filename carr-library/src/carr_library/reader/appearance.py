@@ -35,8 +35,8 @@ class ReaderFont:
         if (type(self.face) is not str or not self.face.strip() or len(self.face) > 128
                 or any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in self.face)):
             raise ValueError('Choose an installed font with a readable face name.')
-        if (type(self.points) not in (int, float) or not math.isfinite(self.points)
-                or not 4 <= self.points <= 144):
+        if (type(self.points) not in (int, float) or not 4 <= self.points <= 144
+                or not math.isfinite(self.points)):
             raise ValueError('Choose a font size between 4 and 144 points.')
         if type(self.weight) is not int or not 1 <= self.weight <= 1000:
             raise ValueError('The selected font weight is invalid.')

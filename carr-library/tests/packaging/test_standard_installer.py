@@ -46,7 +46,7 @@ def checksum(raw):
 def reseal(root):
     files = {p.relative_to(root).as_posix(): checksum(p.read_bytes())
              for p in root.rglob('*') if p.is_file() and p.name != 'bundle-manifest.json'}
-    raw = (json.dumps(dict(schema=1, target='win_amd64', bundled_python=True,
+    raw = (json.dumps(dict(schema=1, target='Windows x64 / CPython 3.11', bundled_python=True,
         bundled_launcher=True, source_commit='a' * 40, files=files), sort_keys=True) + '\n').encode()
     (root / 'bundle-manifest.json').write_bytes(raw)
     return checksum(raw)
@@ -439,6 +439,11 @@ def cache_runtime_supplement(bundle, tmp_path, monkeypatch):
     source = {'selected_original_files': {
         'Library/bin/' + name: {'destination': 'bin/' + name, 'size': size, 'sha256': sha}
         for name, (size, sha) in pins.items()}}
+    for name in native.FILES:
+        if name.startswith('licenses/'):
+            raw = (runtime / name).read_bytes()
+            source['selected_original_files']['info/' + name] = {
+                'destination': name, 'size': len(raw), 'sha256': checksum(raw)}
     lock = runtime / 'provenance/source-lock.json'
     lock.write_text(json.dumps(source), encoding='utf-8')
     monkeypatch.setattr(native, 'SOURCE_LOCK_SHA256', checksum(lock.read_bytes()))

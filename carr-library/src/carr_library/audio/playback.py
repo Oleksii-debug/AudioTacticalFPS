@@ -20,7 +20,8 @@ import time
 import wave
 
 from .ffmpeg import WaveInfo, wav_info
-from .jobs import regular_file
+from .jobs import file_identity, regular_file, verified_reader
+from ..native_file_metadata import stream_change_time
 from .model_manifest import local_path
 
 
@@ -181,12 +182,27 @@ class _PositionCounter:
     def update(self, kind, raw):
         if kind not in (1, 2, 4):
             return None
-        if kind != self.kind:
-            self.kind, self.last, self.wraps = kind, raw, 0
-        if raw < self.last and self.last - raw > 2**31:
-            self.wraps += 2**32
-        self.last = raw
-        total = self.wraps + raw
+        if self.kind is None:
+            total = raw
+        else:
+            # WinMM can return a different unit on each position request.
+            # Re-anchor a changed unit to the last observed frame position;
+            # for the same unit retain its exact sub-frame counter remainder.
+            if kind == self.kind:
+                reference = self.wraps + self.last
+            elif kind == 2:
+                reference = self.frames
+            elif kind == 4:
+                reference = self.frames * self.align
+            else:
+                reference = self.frames * 1000 // self.rate
+            # Select the nearest non-ambiguous epoch, including a delayed
+            # sample from before a wrap. Polling must be more frequent than
+            # half a DWORD period; a longer gap cannot be inferred reliably.
+            total = raw + ((reference - raw + 2**31) // 2**32) * 2**32
+            if total < 0 or (kind == self.kind and total < reference):
+                return self.frames
+        self.kind, self.last, self.wraps = kind, raw, total - raw
         value = total if kind == 2 else total // self.align if kind == 4 else total * self.rate // 1000
         self.frames = max(self.frames, value)
         return self.frames
@@ -277,7 +293,7 @@ class _WinMMBackend:
 
 
 def _identity(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+    return file_identity(info)
 
 
 class PCMPlayer:
@@ -328,11 +344,10 @@ class PCMPlayer:
             raise PlaybackUnavailable(message)
         selected = local_path(path)
         identity = _identity(regular_file(selected))
-        info = wav_info(selected)
-        start = self._frame(start_seconds, info.rate, info.frames)
-        end = info.frames if end_seconds is None else self._frame(end_seconds, info.rate, info.frames)
-        if end < start:
-            raise ValueError("The playback end must not precede the starting position.")
+        with verified_reader(selected, expected_identity=identity) as source:
+            change = stream_change_time(source)
+            info = wav_info(selected)
+        start, end = self._bounds(start_seconds, end_seconds, info.rate, info.frames)
         self.stop()
         self._range_end = end
         self._commands = queue.Queue(maxsize=32)
@@ -341,15 +356,23 @@ class PCMPlayer:
         self._update(state="starting", path=str(selected), position_frames=start,
             total_frames=info.frames, sample_rate=info.rate, channels=info.channels,
             device_id=device_id, device_name="", buffered_bytes=0, error=None, position_accuracy="not_started")
-        self._thread = threading.Thread(target=self._run, args=(selected, identity, info, start, end, device_id),
+        self._thread = threading.Thread(target=self._run, args=(selected, identity, change, info, start, end, device_id),
                                         name="CARR native PCM playback", daemon=True)
         self._thread.start()
 
     @staticmethod
     def _frame(seconds, rate, total):
-        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 <= seconds <= total / rate:
+        if type(seconds) not in (int, float) or not 0 <= seconds <= total / rate:
             raise ValueError("Choose a playback position within this audio file, in seconds.")
         return min(total, round(seconds * rate))
+
+    @classmethod
+    def _bounds(cls, start_seconds, end_seconds, rate, total):
+        start = cls._frame(start_seconds, rate, total)
+        end = total if end_seconds is None else cls._frame(end_seconds, rate, total)
+        if end_seconds is not None and end_seconds < start_seconds:
+            raise ValueError("The playback end must not precede the starting position.")
+        return start, end
 
     def _command(self, operation, value=None):
         if self._closed:
@@ -405,7 +428,7 @@ class PCMPlayer:
     def __exit__(self, *_):
         self.close()
 
-    def _run(self, path, expected_identity, info, start, end, device_id):
+    def _run(self, path, expected_identity, expected_change, info, start, end, device_id):
         backend, pending = None, deque()
         state, failure, cleanup_error = "stopped", None, None
         base, cursor, completed = start, start, 0
@@ -413,9 +436,16 @@ class PCMPlayer:
         align = info.channels * 2
         block_frames = max(1, info.rate * self.buffer_ms // 1000)
         try:
-            with path.open("rb") as source:
-                if _identity(os.fstat(source.fileno())) != expected_identity:
+            with verified_reader(path, expected_identity=expected_identity) as source:
+                if stream_change_time(source) != expected_change:
                     raise PlaybackError("The selected audio file changed before playback started.")
+
+                def check_source():
+                    if (stream_change_time(source) != expected_change
+                            or _identity(os.fstat(source.fileno())) != expected_identity
+                            or _identity(regular_file(path)) != expected_identity):
+                        raise PlaybackError("The audio source changed during playback; playback was stopped.")
+
                 source.seek(info.data_offset + start * align)
                 backend = self._factory(info, device_id)
                 self._update(device_id=backend.device.id, device_name=backend.device.name)
@@ -438,8 +468,7 @@ class PCMPlayer:
                             base = cursor = value
                             completed = 0
                             source.seek(info.data_offset + cursor * align)
-                    if _identity(os.fstat(source.fileno())) != expected_identity or _identity(regular_file(path)) != expected_identity:
-                        raise PlaybackError("The audio source changed during playback; playback was stopped.")
+                    check_source()
                     while pending and backend.completed(pending[0][0]):
                         token, count = pending.popleft()
                         backend.release(token)
@@ -449,11 +478,20 @@ class PCMPlayer:
                         data = source.read(count * align)
                         if len(data) != count * align:
                             raise PlaybackError("The PCM audio source was truncated during playback.")
+                        if self._cancel.is_set():
+                            break
+                        # Device callbacks and the read can run after the outer
+                        # loop's validation. Recheck before any newly read bytes
+                        # reach the device, including a later initial buffer.
+                        check_source()
                         pending.append((backend.submit(data), count))
                         cursor += count
+                    # A blocked native submit may have returned after Stop.
+                    # Never deliberately restart a paused device in that case.
+                    if self._cancel.is_set():
+                        break
                     if not pending and cursor == end:
                         state = "completed"
-                        self._update(state=state, position_frames=end, buffered_bytes=0)
                         break
                     if not paused and native_paused:
                         backend.resume()
@@ -482,7 +520,8 @@ class PCMPlayer:
             with self._lock:
                 self._cleanup_error = cleanup_error
             self._update(state=state, buffered_bytes=0, error=failure,
-                         **({"position_frames": 0} if state == "stopped" else {}))
+                         **({"position_frames": end} if state == "completed" else
+                            {"position_frames": 0} if state == "stopped" else {}))
 
 
 PlaybackController = PCMPlayer

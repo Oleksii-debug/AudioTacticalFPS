@@ -19,6 +19,7 @@ import subprocess
 import tempfile
 import time
 from typing import Protocol
+import unicodedata
 import uuid
 import zipfile
 
@@ -28,7 +29,7 @@ from .updates import Release, UpdatePolicy, VerifiedPackage, _cancel, relative_p
 
 
 class BundleAdapter(Protocol):
-    def verify(self, root: Path) -> None: ...
+    def verify(self, root: Path) -> str | None: ...
     def prepare(self, root: Path, release: Release) -> None: ...
     def activate(self, root: Path, release: Release) -> None: ...
     def health(self, root: Path, release: Release) -> bool: ...
@@ -75,13 +76,14 @@ def _verified_snapshot(package, parent, cancelled):
         yield snapshot
 
 
-def _central_budget(stream, max_files):
+def _central_budget(stream, max_files, *, cancelled=lambda: False):
     """Bound the central directory before ZipFile allocates its entry objects.
 
     CPython's bounded EOCD/ZIP64 reader locates the directory. Fixed central
     headers are scanned without constructing ZipInfo objects or reading data.
     Only ordinary, single-volume ZIPs are supported by this update transport.
     """
+    _cancel(cancelled)
     end = zipfile._EndRecData(stream)
     if (end is None or end[zipfile._ECD_DISK_NUMBER] != 0
             or end[zipfile._ECD_DISK_START] != 0
@@ -95,6 +97,7 @@ def _central_budget(stream, max_files):
     stream.seek(offset)
     count = 0
     while stream.tell() < offset + size:
+        _cancel(cancelled)
         header = stream.read(zipfile.sizeCentralDir)
         if len(header) != zipfile.sizeCentralDir:
             raise TrustError('Truncated update archive central directory.')
@@ -109,8 +112,14 @@ def _central_budget(stream, max_files):
         if stream.tell() + following > offset + size:
             raise TrustError('Truncated update archive central directory fields.')
         stream.seek(following, 1)
+    _cancel(cancelled)
     if stream.tell() != offset + size or count != end[zipfile._ECD_ENTRIES_TOTAL]:
         raise TrustError('Update archive central directory count mismatch.')
+
+
+def _path_key(parts):
+    # Compare canonical Unicode aliases without rewriting authenticated names.
+    return unicodedata.normalize('NFC', '/'.join(parts)).casefold()
 
 
 def unpack(package, destination, policy, *, cancelled=lambda: False):
@@ -124,7 +133,7 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
     if os.path.lexists(destination):
         raise FileExistsError('Update staging must use a new directory.')
     with _verified_snapshot(package, destination.parent, cancelled) as snapshot:
-        _central_budget(snapshot, policy.max_files)
+        _central_budget(snapshot, policy.max_files, cancelled=cancelled)
         with zipfile.ZipFile(snapshot) as archive:
             infos = archive.infolist()
             if not 1 <= len(infos) <= policy.max_files:
@@ -133,14 +142,20 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
             members = []
             for info in infos:
                 _cancel(cancelled)
+                # ZipInfo may silently truncate NULs or normalize separators.
+                # A signed member must retain its exact original name.
+                if info.orig_filename != info.filename:
+                    raise TrustError('Update archive contains a normalized or truncated member name.')
+                if info.is_dir() and (info.file_size != 0 or info.CRC != 0):
+                    raise TrustError('Update archive directory contains unexpected data.')
                 name = info.filename[:-1] if info.is_dir() else info.filename
                 parts = relative_path(name)
                 for end in range(1, len(parts) + 1):
                     spelling = '/'.join(parts[:end])
-                    prior = spellings.setdefault(spelling.casefold(), spelling)
+                    prior = spellings.setdefault(_path_key(parts[:end]), spelling)
                     if prior != spelling:
                         raise TrustError('Update archive aliases a directory or file spelling.')
-                key = '/'.join(parts).casefold()
+                key = _path_key(parts)
                 if key in seen:
                     raise TrustError('Update archive contains duplicate or aliased paths.')
                 seen.add(key)
@@ -152,18 +167,19 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
                 if parts[0].casefold() == '.venv':
                     raise TrustError('A bundle cannot inject an already installed environment.')
                 for end in range(1, len(parts)):
-                    directories.add('/'.join(parts[:end]).casefold())
+                    directories.add(_path_key(parts[:end]))
                 if info.is_dir():
                     directories.add(key)
                 total += info.file_size
                 if info.file_size < 0 or total > policy.max_unpacked_bytes:
                     raise TrustError('Update archive exceeds its unpacked-byte budget.')
                 members.append((info, parts))
-            files = {('/'.join(parts)).casefold() for info, parts in members if not info.is_dir()}
+            files = {_path_key(parts) for info, parts in members if not info.is_dir()}
             if files & directories:
                 raise TrustError('Update archive aliases a file with a directory.')
             if shutil.disk_usage(destination.parent).free < total + 16 * 1024**2:
                 raise TrustError('Not enough free space to stage the update.')
+            _cancel(cancelled)
             destination.mkdir(mode=0o700)
             # Never publish this partial directory as the current application.
             for info, parts in members:
@@ -186,6 +202,7 @@ def unpack(package, destination, policy, *, cancelled=lambda: False):
                     target.flush()
                     os.fsync(target.fileno())
             sync_directory(destination)
+    _cancel(cancelled)
     return destination
 
 
@@ -212,7 +229,13 @@ class WindowsBundleAdapter:
 
     def verify(self, root):
         self._require_portable(root)
-        self.verify_bundle(root)
+        root = directory(root)
+        path = root / 'bundle-manifest.json'
+        raw = read_bytes(path, 16 * 1024**2)
+        self.verify_bundle(root, manifest_bytes=raw)
+        if read_bytes(path, 16 * 1024**2) != raw:
+            raise TrustError('Bundle manifest changed during verification.')
+        return hashlib.sha256(raw).hexdigest()
 
     def _verify_release(self, root, release):
         # Bind the trusted verifier to the same bounded manifest snapshot whose
@@ -335,9 +358,18 @@ class UpdateTransaction:
         value = json_value(read_bytes(self.journal, 16384), maximum=16384)
         keys = {'version', 'phase', 'program', 'data', 'transaction', 'stage', 'previous', 'failed',
                 'backup', 'backup_sha256', 'before', 'release'}
-        if (type(value) is not dict or set(value) != keys
-                or type(value['version']) is not int or value['version'] != 1):
+        if (type(value) is not dict or type(value.get('version')) is not int
+                or value['version'] not in (1, 2)):
             raise TrustError('Unsupported update recovery journal.')
+        if value['version'] == 2:
+            keys.update(('previous_manifest_sha256', 'candidate_manifest_sha256'))
+        if set(value) != keys:
+            raise TrustError('Unsupported update recovery journal.')
+        if value['version'] == 2:
+            for name in ('previous_manifest_sha256', 'candidate_manifest_sha256'):
+                digest = value[name]
+                if not isinstance(digest, str) or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
+                    raise TrustError('Invalid captured bundle manifest digest.')
         if value['phase'] not in ('prepared', 'old-moved', 'new-active', 'health-checked', 'complete', 'rolled-back'):
             raise TrustError('Invalid update recovery phase.')
         if value['program'] != str(self.installed) or value['data'] != str(self.app.root):
@@ -358,6 +390,9 @@ class UpdateTransaction:
             raise TrustError('Update recovery product, channel or schema does not match.')
         if type(release.build) is not int or release.build <= before.sequence:
             raise TrustError('Invalid update recovery build.')
+        if (type(release.data_schema) is not int or type(release.length) is not int
+                or not 0 < release.length <= self.policy.max_package_bytes):
+            raise TrustError('Invalid update recovery schema or package length.')
         for digest in (release.sha256, value['backup_sha256']):
             if not isinstance(digest, str) or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
                 raise TrustError('Invalid update recovery digest.')
@@ -367,11 +402,48 @@ class UpdateTransaction:
         return (self.work / record['stage'], self.installed.parent / record['previous'],
                 self.work / record['failed'])
 
+    @staticmethod
+    def _anchor_committed(before, release, current):
+        return (current.sequence == release.build and current.digest == release.sha256
+                and current.max_utc >= before.max_utc)
+
+    @classmethod
+    def _terminal_phase(cls, record, before, release, current):
+        phase = record['phase']
+        if phase == 'complete':
+            if not cls._anchor_committed(before, release, current):
+                raise TrustError('Completed update journal disagrees with protected state. Reviewed recovery is required.')
+            return phase
+        if phase == 'rolled-back':
+            if current != before:
+                raise TrustError('Rolled-back update journal disagrees with protected state. Reviewed recovery is required.')
+            return phase
+        return None
+
+    def _verify_previous(self, root, record):
+        directory(root)
+        actual = self.adapter.verify(root)
+        if record.get('version') == 2 and actual != record['previous_manifest_sha256']:
+            raise TrustError('The retained previous bundle manifest changed. Reviewed recovery is required.')
+
+    def _verify_candidate(self, root, record):
+        directory(root)
+        actual = self.adapter.verify(root)
+        if record.get('version') == 2 and actual != record['candidate_manifest_sha256']:
+            raise TrustError('The verified update bundle manifest changed. Reviewed recovery is required.')
+
+    def _verify_terminal_program(self, record, release):
+        if record['phase'] == 'rolled-back':
+            self._verify_previous(self.installed, record)
+        else:
+            # Terminal receipt validation must not execute a second installer
+            # or run a replaced executable just to report the journal phase.
+            self._verify_candidate(self.installed, record)
+
     def _rollback(self, record):
         stage, previous, failed = self._paths(record)
         if os.path.lexists(previous):
-            directory(previous)
-            self.adapter.verify(previous)
+            self._verify_previous(previous, record)
             if os.path.lexists(self.installed):
                 directory(self.installed)
                 if os.path.lexists(failed):
@@ -379,8 +451,20 @@ class UpdateTransaction:
                 os.rename(self.installed, failed)
             os.rename(previous, self.installed)
             sync_directory(self.installed.parent)
-        elif not self.installed.is_dir():
-            raise TrustError('Previous installation is unavailable. Keep the backup and ask the owner to recover.')
+        else:
+            # The old program may never have moved, or rollback may have
+            # already restored it before a journal-write failure. Without a
+            # retained stage or failed candidate, do not report recovery.
+            stage_exists, failed_exists = os.path.lexists(stage), os.path.lexists(failed)
+            if (not os.path.lexists(self.installed) or stage_exists == failed_exists
+                    or (record['phase'] == 'prepared' and not stage_exists)
+                    or (record['phase'] in ('new-active', 'health-checked') and not failed_exists)):
+                raise TrustError('Previous installation is unavailable. Keep the backup and ask the owner to recover.')
+            for path in (stage, failed):
+                if os.path.lexists(path):
+                    directory(path)
+            sync_directory(self.installed.parent)
+        self._verify_previous(self.installed, record)
         self._write(record, 'rolled-back')
 
     def recover(self):
@@ -389,12 +473,13 @@ class UpdateTransaction:
             return 'nothing-to-recover'
         with locked(self.work, '.update.lock'), self.idle_lease():
             record, before, release = self._record()
-            if record['phase'] in ('complete', 'rolled-back'):
-                return record['phase']
             current = self.anchor.load()
-            if current.sequence == release.build and current.digest == release.sha256:
-                directory(self.installed)
-                self.adapter.verify(self.installed)
+            terminal = self._terminal_phase(record, before, release, current)
+            if terminal is not None:
+                self._verify_terminal_program(record, release)
+                return terminal
+            if self._anchor_committed(before, release, current):
+                self._verify_candidate(self.installed, record)
                 if not self.adapter.health(self.installed, release):
                     raise TrustError('A committed update failed recovery health checks. Preserve data and use owner recovery.')
                 self._write(record, 'complete')
@@ -407,51 +492,87 @@ class UpdateTransaction:
     def apply(self, package: VerifiedPackage, *, cancelled=lambda: False):
         from ..library_backup import create_backup
         from ..ingest.writer_guard import exclusive_writer
+        _cancel(cancelled)
         require_verified_package(package)
         release = package.release
         if (release.product, release.channel, release.data_schema) != (
                 self.policy.product, self.policy.channel, self.policy.data_schema):
             raise TrustError('Update product, channel or schema does not match.')
         with locked(self.work, '.update.lock'), self.idle_lease():
-            if os.path.lexists(self.journal):
-                record, _, _ = self._record()
-                if record['phase'] not in ('complete', 'rolled-back'):
-                    raise TrustError('Recover the interrupted update before preparing another.')
+            _cancel(cancelled)
+            existing = self._record() if os.path.lexists(self.journal) else None
             before, now = self.anchor.load(), int(self.clock())
+            _cancel(cancelled)
+            if existing is not None:
+                if self._terminal_phase(*existing, before) is None:
+                    raise TrustError('Recover the interrupted update before preparing another.')
             if now + 300 < before.max_utc:
                 raise TrustError('The system clock moved backwards; update approval requires review.')
             if release.build <= max(before.sequence, self.policy.current_build):
                 raise TrustError('Protected update state refuses a rollback or replay.')
-            self.adapter.verify(self.installed)
+            if existing is not None:
+                self._verify_terminal_program(existing[0], existing[2])
+                _cancel(cancelled)
+            prior_manifest = self.adapter.verify(self.installed)
+            if prior_manifest is not None and (not isinstance(prior_manifest, str) or len(prior_manifest) != 64
+                    or any(c not in '0123456789abcdef' for c in prior_manifest)):
+                raise TrustError('Invalid verified previous bundle manifest digest.')
+            _cancel(cancelled)
             token = uuid.uuid4().hex
             record = dict(version=1, phase='prepared', program=str(self.installed), data=str(self.app.root),
                           transaction=token, stage='stage-' + token, previous='.carr-previous-' + token,
                           failed='failed-' + token, backup='backup-' + token, backup_sha256='',
                           before=json_value(before.encode()), release=asdict(release))
+            if prior_manifest is not None:
+                record['version'] = 2
+                record['previous_manifest_sha256'] = prior_manifest
             stage, previous, failed = self._paths(record)
             unpack(package, stage, self.policy, cancelled=cancelled)
-            self.adapter.verify(stage)
+            _cancel(cancelled)
+            candidate_manifest = self.adapter.verify(stage)
+            if prior_manifest is not None:
+                if (not isinstance(candidate_manifest, str) or len(candidate_manifest) != 64
+                        or any(c not in '0123456789abcdef' for c in candidate_manifest)):
+                    raise TrustError('Invalid verified candidate bundle manifest digest.')
+                record['candidate_manifest_sha256'] = candidate_manifest
+            _cancel(cancelled)
             self.adapter.prepare(stage, release)
             _cancel(cancelled)
             record['backup_sha256'] = create_backup(self.app, self.work / record['backup'], cancelled=cancelled)
             _cancel(cancelled)
             if os.path.lexists(previous) or os.path.lexists(failed):
                 raise TrustError('Update transaction destination unexpectedly exists.')
+            self._verify_previous(self.installed, record)
+            _cancel(cancelled)
+            self._verify_candidate(stage, record)
+            _cancel(cancelled)
             self._write(record, 'prepared')
             with exclusive_writer(self.app.root):
                 try:
+                    _cancel(cancelled)
                     os.rename(self.installed, previous)
                     sync_directory(self.installed.parent)
                     self._write(record, 'old-moved')
+                    _cancel(cancelled)
                     os.rename(stage, self.installed)
                     sync_directory(self.installed.parent)
                     self._write(record, 'new-active')
+                    _cancel(cancelled)
+                    self._verify_candidate(self.installed, record)
+                    _cancel(cancelled)
                     self.adapter.activate(self.installed, release)
+                    _cancel(cancelled)
+                    self._verify_candidate(self.installed, record)
+                    _cancel(cancelled)
                     if not self.adapter.health(self.installed, release):
                         raise TrustError('The new application failed its health check.')
+                    _cancel(cancelled)
+                    self._verify_candidate(self.installed, record)
+                    _cancel(cancelled)
                     self._write(record, 'health-checked')
+                    _cancel(cancelled)
                     replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
-                    self.anchor.compare_and_set(before, replacement)
+                    self.anchor.compare_and_set(before, replacement, guard=lambda: _cancel(cancelled))
                 except Exception:
                     # A committed anchor must never be rolled back after a
                     # final-journal write failure. Recover() can finalize it.

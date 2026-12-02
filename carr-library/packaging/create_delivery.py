@@ -3,8 +3,8 @@
 Extract BOTH archives into the same destination before running Install.cmd.
 The unchanged bundle manifest requires their union. No supplied Python code,
 native executable or model is loaded. Use private local build directories.
-The currently reviewed FFmpeg packs are local-installation only, not transfer
-payloads. Verify old archives separately; do not create new archives with them.
+The currently reviewed FFmpeg packs and supplemental Microsoft runtime are
+local-installation only, not transfer payloads. Verify old archives separately.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import shutil
 import stat
@@ -123,29 +123,21 @@ def _read_manifest(bundle, cancelled):
     return raw
 
 
-def _unique(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("Duplicate manifest key.")
-        result[key] = value
-    return result
+def _trusted_installer():
+    # The supplied bundle's install_windows.py is payload, never imported.
+    spec = importlib.util.spec_from_file_location("carr_delivery_trusted_installer", HERE / "install_windows.py")
+    installer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(installer)
+    return installer
 
 
-def _name(name):
-    if not isinstance(name, str) or not name or len(name.encode("utf-8")) > 2048:
+def _name(name, installer=None):
+    if installer is None:
+        installer = _trusted_installer()
+    installer._relative_path(name)
+    if len(name.encode("utf-8")) > 2048:
         raise ValueError("Invalid delivery path.")
-    parts = PurePosixPath(name).parts
-    if (not parts or "/".join(parts) != name or name.startswith("/")
-            or any(part in (".", "..") for part in parts)
-            or any(c in '<>:"\\|?*' or ord(c) < 32 or ord(c) == 127 for c in name)):
-        raise ValueError("Invalid delivery path.")
-    for part in parts:
-        stem = part.split(".", 1)[0].upper()
-        if (part.endswith((".", " ")) or stem in {"CON", "PRN", "AUX", "NUL"}
-                or re.fullmatch(r"(?:COM|LPT)[1-9¹²³]", stem)):
-            raise ValueError("Ambiguous Windows delivery path.")
-    return unicodedata.normalize("NFC", name).casefold()
+    return installer._path_key(name)
 
 
 def _manifest(raw, expected_source_commit):
@@ -153,43 +145,33 @@ def _manifest(raw, expected_source_commit):
         raise ValueError("Expected source commit must be a full lowercase Git SHA.")
     if len(raw) > MAX_MANIFEST:
         raise ValueError("Bundle manifest is too large.")
-    data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique)
+    installer = _trusted_installer()
+    try:
+        data = installer._decode_metadata(raw)
+    except ValueError as exc:
+        if str(exc) == "duplicate installation manifest key":
+            raise ValueError("Duplicate manifest key.") from None
+        raise
     if (not isinstance(data, dict) or type(data.get("schema")) is not int or data["schema"] != 1
             or data.get("source_commit") != expected_source_commit):
         raise ValueError("Bundle source commit or manifest schema does not match.")
     files = data.get("files")
     if not isinstance(files, dict) or not 1 <= len(files) <= MAX_FILES:
         raise ValueError("Invalid bundle inventory.")
-    seen = {_name(MANIFEST)}
-    paths = {}
-    for name, value in files.items():
-        folded = _name(name)
-        if folded in seen or not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value):
-            raise ValueError("Duplicate, case-colliding or invalid bundle inventory.")
-        seen.add(folded)
-    # A file/directory prefix or differently cased directory is also a Windows
-    # collision, even when the complete file names differ.
-    for name in (*files, MANIFEST):
-        parts = name.split("/")
-        for index in range(1, len(parts) + 1):
-            prefix = "/".join(parts[:index])
-            key = _name(prefix)
-            item = (prefix, index == len(parts))
-            previous = paths.get(key)
-            if previous is not None and (previous != item or item[1]):
-                raise ValueError("Case-colliding or file/directory bundle paths.")
-            paths[key] = item
+    # Use the bootstrap's bounded Windows path, checksum and prefix admission.
+    # The manifest is implicit, not an ordinary sealed payload entry.
+    installer._inventory_paths(files)
+    for name in files:
+        if (len(name.encode("utf-8")) > 2048
+                or installer._path_key(name.split("/", 1)[0]) == installer._path_key(MANIFEST)):
+            raise ValueError("Invalid delivery path or manifest collision.")
     if SOURCES not in files or data.get("bundled_ocr") is not True:
         raise ValueError("A complete bundle including its OCR corresponding-source TAR is required.")
     return data
 
 
 def _trusted_verify(bundle, manifest_bytes=None):
-    # The supplied bundle's install_windows.py is payload, never imported.
-    spec = importlib.util.spec_from_file_location("carr_delivery_trusted_installer", HERE / "install_windows.py")
-    installer = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(installer)
-    installer.verify(bundle, manifest_bytes=manifest_bytes)
+    _trusted_installer().verify(bundle, manifest_bytes=manifest_bytes)
 
 
 def _write_archive(path, bundle, names, files, raw, cancelled):
@@ -289,7 +271,12 @@ def _compressed_frame(stream, info, offset, cancelled):
         raise ValueError("Truncated or mismatched compressed ZIP payload.")
 
 
-def _verify_archive(path, expected, cancelled):
+def _verify_archive(path, expected, cancelled, *, prefix=PREFIX):
+    # Transfer archives use the product directory; a managed update contains
+    # its two exact members at the archive root. The producer selects that
+    # layout explicitly, never by inferring it from untrusted ZIP entries.
+    if prefix not in (PREFIX, ""):
+        raise ValueError("Unsupported delivery ZIP prefix.")
     with _file(path) as stream:
         # Reuse stdlib EOCD/ZIP64 parsing to bound its central-directory allocation.
         end = zipfile._EndRecData(stream)
@@ -301,8 +288,12 @@ def _verify_archive(path, expected, cancelled):
         with zipfile.ZipFile(stream) as archive:
             infos = archive.infolist()
             seen, total = set(), 0
+            installer = _trusted_installer()
             for info in infos:
-                folded = _name(info.filename)
+                if not info.filename.startswith(prefix):
+                    raise ValueError("Unexpected delivery ZIP prefix.")
+                # Apply the same relative path budgets as manifest admission.
+                folded = _name(info.filename[len(prefix):], installer)
                 kind = stat.S_IFMT(info.external_attr >> 16)
                 if (info.orig_filename != info.filename or folded in seen
                         or info.filename not in expected or info.is_dir()
@@ -418,6 +409,40 @@ def _require_transferable_audio_inventory(data):
                          "do not create transfer archives containing it.")
 
 
+def _require_transferable_runtime_inventory(data):
+    """Reuse the audio gate and refuse the unreviewed local native supplement.
+
+    The pinned bundled host Python is not this supplement. Do not infer
+    redistribution authority from a caller-controlled flag or a sealed hash.
+    Local bundle preparation and installation remain separate operations.
+    """
+    _require_transferable_audio_inventory(data)
+    native_claim = ("bundled_native_runtime" in data
+                    and data["bundled_native_runtime"] is not False)
+    native_payload = any(
+        unicodedata.normalize("NFC", name.split("/", 1)[0]).casefold()
+        == "native-runtime" for name in data["files"]
+    )
+    if native_claim or native_payload:
+        raise ValueError("Supplemental native runtime distribution clearance is not established. "
+                         "Prepare and install it locally; do not create transfer archives containing it.")
+
+
+def _write_verified_bytes(path, expected, cancelled):
+    """Publish metadata only if the held file contains the exact generated bytes."""
+    _check(cancelled)
+    with path.open("xb") as stream:
+        stream.write(expected)
+        stream.flush()
+        os.fsync(stream.fileno())
+    _check(cancelled)
+    with _file(path) as stream:
+        if stream.read(len(expected) + 1) != expected:
+            raise ValueError("Delivery metadata changed before publication.")
+        stamp = _stamp(os.fstat(stream.fileno()))
+    return stamp
+
+
 def create_delivery(bundle, expected_source_commit, output, *, source_companion=None, cancelled=lambda: False):
     """Publish a new verified delivery directory; reuse a companion without copying it."""
     _check(cancelled)
@@ -430,7 +455,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         raise ValueError("Delivery output must be outside the input bundle.")
     raw = _read_manifest(bundle, cancelled)
     data = _manifest(raw, expected_source_commit)
-    _require_transferable_audio_inventory(data)
+    _require_transferable_runtime_inventory(data)
     sizes = [_plain(bundle / name).st_size for name in data["files"]]
     if max(sizes) > MAX_FILE or sum(sizes) > MAX_TOTAL:
         raise ValueError("Bundle exceeds the delivery size limit.")
@@ -470,20 +495,13 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
                                  "inventory": "Only sealed files plus the exact bundle manifest",
                                  "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
                                  "native_execution": "NOT_RUN", "model_inference": "NOT_RUN", "nvda": "NOT_RUN"}}
-        with (stage / "delivery-verification.json").open("x", encoding="utf-8") as stream:
-            json.dump(report, stream, indent=2, sort_keys=True)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        report_stamp = _stamp(_plain(stage / "delivery-verification.json"))
-        with (stage / "START_HERE_UK.txt").open("x", encoding="utf-8") as stream:
-            stream.write(_start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                     source_companion is not None))
-            stream.flush()
-            os.fsync(stream.fileno())
-        instructions_stamp = _stamp(_plain(stage / "START_HERE_UK.txt"))
+        report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
+        instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
+                                       source_companion is not None).encode("utf-8")
+        instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
-        if (_read_manifest(bundle, lambda: False) != raw or _stamp(_plain(companion)) != companion_stamp
+        if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp
                 or _stamp(_plain(stage / app_name)) != app_stamp
                 or _stamp(_plain(stage / "delivery-verification.json")) != report_stamp
                 or _stamp(_plain(stage / "START_HERE_UK.txt")) != instructions_stamp):
@@ -496,6 +514,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
             expected_files.add(source_name)
         if {p.name for p in stage.iterdir()} != expected_files:
             raise ValueError("Unexpected delivery staging files.")
+        _check(cancelled)
         _publish(stage, output, parent_fd)
         stage = None
         return {"output": str(output), **report}

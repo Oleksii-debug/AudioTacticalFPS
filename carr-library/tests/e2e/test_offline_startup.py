@@ -129,11 +129,24 @@ def test_ranker_reasserts_policy_before_native_import_and_engine_creation():
         from carr_library import semantic
         versions = {'fastembed': '0.9.1', 'onnxruntime': '1.32.0'}
         importlib.metadata.version = lambda name: versions[name]
-        semantic.verify_model_bundle = lambda *args: Path('/synthetic-approved-model')
-        # Settings may be changed after package import but before model use.
-        os.environ.update({key: '0' for key in expected})
-        allow_model_imports = True
-        semantic.OfflineSemanticRanker('/synthetic-approved-model')
+        # The ranker now retains verified file leases through initialization.
+        # Exercise that real admission path with synthetic local bytes and a
+        # test-only manifest, rather than bypassing an obsolete verifier.
+        import hashlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hashes = {}
+            for name in semantic.APPROVED_MANIFEST['hashes']:
+                raw = ('Synthetic model fixture: ' + name).encode('utf-8')
+                (root / name).write_bytes(raw)
+                hashes[name] = hashlib.sha256(raw).hexdigest()
+            semantic.APPROVED_MANIFEST = dict(semantic.APPROVED_MANIFEST, hashes=hashes)
+            # Settings may be changed after package import but before model use.
+            os.environ.update({key: '0' for key in expected})
+            allow_model_imports = True
+            ranker = semantic.OfflineSemanticRanker(root)
+            assert ranker.directory == root
         check_policy()
         assert events.index('import:onnxruntime') < events.index('disable_api')
         assert events.index('disable_api') < events.index('import:fastembed')

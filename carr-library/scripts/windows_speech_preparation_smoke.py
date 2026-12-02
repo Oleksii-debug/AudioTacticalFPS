@@ -1,9 +1,13 @@
-"""Installed native speech-text preparation; no speech/model quality claim."""
+"""Native speech-text preparation; installed by default, explicit source mode.
+
+No speech/model quality claim is made by this control probe.
+"""
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread, get_ident
 from time import monotonic
@@ -11,6 +15,14 @@ import traceback
 
 
 def run_native():
+    source_override = os.environ.get('CARR_UI_SOURCE_OVERRIDE', '')
+    if source_override not in ('', '1'):
+        raise ValueError('CARR_UI_SOURCE_OVERRIDE must be absent or exactly 1.')
+    source_root = Path(__file__).resolve().parents[1] if source_override else None
+    if source_root is not None:
+        if not (source_root / 'src' / 'carr_library' / '__init__.py').is_file():
+            raise ValueError('The explicit native source probe checkout is unavailable.')
+        sys.path[:0] = [str(source_root / 'src'), str(source_root)]
     from carr_library.native_runtime import activate_bundled_runtime
     runtime = activate_bundled_runtime()
     import wx
@@ -43,8 +55,13 @@ def run_native():
     try:
         check('actual Windows wx controls', wx.Platform == '__WXMSW__')
         for module in (speech_normalization, speech_preparation):
-            check('installed module ' + module.__name__,
-                  'site-packages' in [part.casefold() for part in Path(module.__file__).parts])
+            if source_root is not None:
+                check('exact source module ' + module.__name__,
+                      Path(module.__file__).resolve() == (source_root / 'src' /
+                      Path(*module.__name__.split('.')).with_suffix('.py')).resolve())
+            else:
+                check('installed module ' + module.__name__,
+                      'site-packages' in [part.casefold() for part in Path(module.__file__).parts])
         with TemporaryDirectory(prefix='carr-native-speech-text-') as temporary:
             base = Path(temporary)
             library = LibraryApp(base / 'library')
@@ -60,7 +77,8 @@ def run_native():
             store = NarrationStore(root)
             project = new_project(source, title='Native speech text', original_path=str(original_path))
             saved = store.save(project)
-            frame = wx.Frame(None, title='Installed speech-preparation acceptance')
+            frame = wx.Frame(None, title=('Source' if source_root is not None else 'Installed')
+                             + ' speech-preparation acceptance')
             frame.library = library
             frame.working = frame._closing = False
             frame.cancel_event = Event()
@@ -277,6 +295,9 @@ def run_native():
             runtime.close()
         finished.set()
     return dict(status='PASS', checks=len(checks), native_profile='uk-UA',
+                package_mode='source' if source_root is not None else 'installed',
+                module_origins={module.__name__: str(Path(module.__file__).resolve())
+                                for module in (speech_normalization, speech_preparation)},
                 speech_or_voice='NOT_RUN', physical_keys='NOT_RUN', nvda='NOT_RUN')
 
 

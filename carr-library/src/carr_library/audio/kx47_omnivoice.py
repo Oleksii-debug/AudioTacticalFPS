@@ -7,8 +7,8 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
-from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _number, _output, _request, _run, _wave_info
-from .jobs import atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
+from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _number, _output, _request, _run, _wave_info
+from .jobs import _json_bytes, atomic_json, checked_directory, file_identity, publish_noreplace, regular_file, verified_reader
 from .kx47_voice_profile import _copy_input
 from .model_manifest import ModelManifestError, digest_file, local_path, offline_environment
 from .models import digest, text
@@ -44,8 +44,9 @@ import sys
 import wave
 
 script, expected, models, native, device, language, slots, output = sys.argv[1:]
-source = Path(script).read_bytes()
-if sha256(source).hexdigest() != expected:
+with Path(script).open('rb') as stream:
+    source = stream.read(512 * 1024 + 1)
+if len(source) > 512 * 1024 or sha256(source).hexdigest() != expected:
     raise RuntimeError('The reviewed OmniVoice loader changed.')
 
 def offline(event, args):
@@ -69,22 +70,31 @@ if sys.platform == 'win32':
         remaining &= remaining - 1
     if not mask or not kernel.SetProcessAffinityMask(process, mask):
         raise RuntimeError('Could not apply the worker CPU budget.')
+raw = sys.stdin.buffer.read(1601)
+if len(raw) > 1600:
+    raise ValueError('Choose a short OmniVoice speech segment.')
+text = raw.decode('utf-8')
+if not 1 <= len(text) <= 400:
+    raise ValueError('Choose a short OmniVoice speech segment.')
 import numpy as np
 namespace = {'__name__': '_kx47_omnivoice', '__file__': script}
 exec(compile(source, script, 'exec'), namespace)
 model = namespace['UnifiedVoiceModel'](Path(models), Path.cwd(), Path(native), device=device)
 try:
-    text = sys.stdin.buffer.read(1601).decode('utf-8')
-    if not 1 <= len(text) <= 400:
-        raise ValueError('Choose a short OmniVoice speech segment.')
     samples, rate = model.synthesize('sample', language, text, steps=8)
-    if (rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
+    if (not isinstance(samples, np.ndarray) or samples.dtype.kind != 'f'
+            or rate != 24000 or samples.ndim != 1 or not 1 <= samples.size <= 120 * rate
             or not np.isfinite(samples).all()):
         raise ValueError('OmniVoice returned invalid or excessive PCM.')
-    pcm = (np.clip(samples, -1, 32767 / 32768) * 32768).astype('<i2').tobytes()
+    # Promote float16 before clipping: its nearest value to 32767/32768
+    # is 1.0, which would otherwise wrap positive full scale to -32768.
+    samples = samples.astype(np.result_type(samples.dtype, np.float32), copy=False)
+    pcm = (np.clip(samples, -1, 32767 / 32768) * 32768).astype('<i2')
+    if not np.any(pcm):
+        raise ValueError('OmniVoice returned silent PCM.')
     with wave.open(output, 'wb') as stream:
         stream.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
-        stream.writeframes(pcm)
+        stream.writeframes(pcm.tobytes())
 finally:
     model.close()
 '''
@@ -95,15 +105,25 @@ def _interpreter(root):
 
 
 def _language(value):
-    normalized = value.lower().replace('_', '-') if type(value) is str else ''
+    normalized = (value.lower().replace('_', '-')
+                  if type(value) is str and len(value) <= 36 and value.isascii() else '')
     if len(normalized) > 36 or not _LOCALE.fullmatch(normalized):
         raise ValueError('Choose an explicit OmniVoice language code.')
     return normalized
 
 
 def _catalog(stream):
-    rows = csv.DictReader(stream.read(128 * 1024).decode('utf-8-sig').splitlines(), delimiter='\t')
-    return {row['language_id'] for row in rows if row.get('language_id')}
+    raw = stream.read(128 * 1024 + 1)
+    if len(raw) > 128 * 1024:
+        raise ValueError('The OmniVoice language catalog exceeds its byte budget.')
+    rows = csv.DictReader(raw.decode('utf-8-sig').splitlines(), delimiter='\t')
+    fields = rows.fieldnames or []
+    if fields.count('language_id') != 1 or len(fields) != len(set(fields)):
+        raise ValueError('The OmniVoice language catalog has an invalid header.')
+    codes = {row['language_id'] for row in rows if row.get('language_id')}
+    if not codes:
+        raise ValueError('The OmniVoice language catalog contains no language IDs.')
+    return codes
 
 
 def _languages(values, available=None):
@@ -115,12 +135,26 @@ def _languages(values, available=None):
     return languages
 
 
-def _reference(path):
-    if regular_file(path).st_size > _REF_BYTES:
+def _reference(path, *, cancelled=lambda: False):
+    from .ffmpeg import measure_peak
+    from .jobs import RenderCancelled
+
+    _cancelled(cancelled)
+    before = regular_file(path)
+    if before.st_size > _REF_BYTES:
         raise ValueError('The OmniVoice reference exceeds its WAV byte budget.')
-    info = _wave_info(path)
-    if info['sample_rate'] != 24000 or info['channels'] != 1 or not 72000 <= info['frames'] <= 720000:
-        raise ValueError('Choose a 3–30 second mono PCM16 reference at 24 kHz.')
+    # Retain the same file identity through geometry and signal admission.
+    with verified_reader(path, expected_identity=file_identity(before)):
+        info = _wave_info(path, cancelled=cancelled)
+        if info['sample_rate'] != 24000 or info['channels'] != 1 or not 72000 <= info['frames'] <= 720000:
+            raise ValueError('Choose a 3–30 second mono PCM16 reference at 24 kHz.')
+        try:
+            signal = measure_peak(path, cancelled=cancelled)
+        except RenderCancelled as exc:
+            raise InterruptedError('Speech operation cancelled.') from exc
+        if signal['peak'] == 0:
+            raise ValueError('Choose an audible OmniVoice reference; the recording is silent.')
+    _cancelled(cancelled)
 
 
 @contextmanager
@@ -146,7 +180,8 @@ def _runtime(root, cancelled, *, interpreter_sha=None):
         yield root, python, python_sha, _catalog(streams[_CATALOG])
 
 
-def profile_parameters(manifest):
+def profile_parameters(manifest, *, cancelled=lambda: False):
+    _cancelled(cancelled)
     cfg = manifest.settings
     portable = (set(cfg) == _PROFILE_FIELDS | {'profile_format'}
                 and type(cfg['profile_format']) is int and cfg['profile_format'] == 2)
@@ -158,13 +193,16 @@ def profile_parameters(manifest):
             or type(cfg['interpreter_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}', cfg['interpreter_sha256'])
             or cfg['runtime'] != digest(_ASSETS) or manifest.revision != digest({'files': dict(manifest.files), 'settings': cfg})):
         raise ModelManifestError('Choose an authorized profile for the reviewed personal OmniVoice GGUF package.')
-    _reference(manifest.asset(_WAV))
+    _reference(manifest.asset(_WAV), cancelled=cancelled)
     with verified_reader(manifest.asset(_TRANSCRIPT)) as transcript:
         raw = transcript.read(16001)
+    _cancelled(cancelled)
     if len(raw) > 16000:
         raise ValueError('The OmniVoice transcript exceeds its byte budget.')
     text(raw.decode('utf-8'), 'Exact reference transcript', maximum=4000)
-    return _languages(cfg['languages'])
+    languages = _languages(cfg['languages'])
+    _cancelled(cancelled)
+    return languages
 
 
 def portable_binding(manifest):
@@ -177,7 +215,11 @@ def portable_binding(manifest):
 
 
 def prepare_profile(recording, transcript, toolkit, destination, *, name, languages, device, authorized,
-                    cancelled=lambda: False):
+                    cancelled=lambda: False, return_manifest_sha=False):
+    """Prepare a private profile; optionally return its exact intended manifest SHA."""
+    _cancelled(cancelled)
+    if type(return_manifest_sha) is not bool:
+        raise ValueError('Choose an explicit manifest receipt mode.')
     if authorized is not True:
         raise PermissionError('Confirm permission to use this reference and the personal OmniVoice weights.')
     if type(device) is not str or not _DEVICE.fullmatch(device):
@@ -185,25 +227,32 @@ def prepare_profile(recording, transcript, toolkit, destination, *, name, langua
     name = text(name, 'OmniVoice profile name', maximum=128).strip()
     transcript = text(transcript, 'Exact reference transcript', maximum=4000).strip()
     destination = local_path(destination, must_exist=False)
-    checked_directory(destination.parent)
-    with _runtime(toolkit, cancelled) as (root, _, python_sha, available):
-        settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
-                    'languages': list(_languages(languages, available)), 'interpreter_sha256': python_sha,
-                    'runtime': digest(_ASSETS)}
+    parent = checked_directory(destination.parent).stat()
     with TemporaryDirectory(prefix='.omnivoice-profile-', dir=destination.parent) as temp:
         stage = Path(temp) / 'profile'
         stage.mkdir()
-        _, wav_sha = _copy_input(local_path(recording), stage / _WAV, maximum=_REF_BYTES, cancelled=cancelled)
-        _reference(stage / _WAV)
-        raw = transcript.encode('utf-8')
-        (stage / _TRANSCRIPT).write_bytes(raw)
-        files = {_WAV: wav_sha, _TRANSCRIPT: sha256(raw).hexdigest()}
-        atomic_json(stage / 'manifest.json', dict(schema_version=1, engine=ENGINE, model_id=name,
-            revision=digest({'files': files, 'settings': settings}), files=files, settings=settings,
-            license='Reviewed local OmniVoice GGUF; personal noncommercial use', trusted_weights=True,
-            license_accepted=True, personal_noncommercial=True))
+        with _runtime(toolkit, cancelled) as (root, _, python_sha, available):
+            settings = {'profile_format': 2, 'toolkit_root': str(root), 'owner_authorized': True, 'device': device,
+                        'languages': list(_languages(languages, available)), 'interpreter_sha256': python_sha,
+                        'runtime': digest(_ASSETS)}
+            _, wav_sha = _copy_input(local_path(recording), stage / _WAV, maximum=_REF_BYTES, cancelled=cancelled)
+            _reference(stage / _WAV, cancelled=cancelled)
+            raw = transcript.encode('utf-8')
+            (stage / _TRANSCRIPT).write_bytes(raw)
+            files = {_WAV: wav_sha, _TRANSCRIPT: sha256(raw).hexdigest()}
+            manifest = dict(schema_version=1, engine=ENGINE, model_id=name,
+                revision=digest({'files': files, 'settings': settings}), files=files, settings=settings,
+                license='Reviewed local OmniVoice GGUF; personal noncommercial use', trusted_weights=True,
+                license_accepted=True, personal_noncommercial=True)
+            # Hash the intended serialization, not bytes re-read from a published path.
+            manifest_sha = sha256(_json_bytes(manifest)).hexdigest()
+            atomic_json(stage / 'manifest.json', manifest)
+        _cancelled(cancelled)
+        if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
+            raise ModelManifestError('The selected profile directory changed during preparation.')
         publish_noreplace(stage, destination, cancelled=cancelled)
-    return destination / 'manifest.json'
+    path = destination / 'manifest.json'
+    return (path, manifest_sha) if return_manifest_sha else path
 
 
 class OmniVoiceEngine:
@@ -218,7 +267,7 @@ class OmniVoiceEngine:
         if voice != self.voice_id:
             raise ValueError('Choose the named voice in this registered OmniVoice profile.')
         manifest = self.store.admit(self.profile_id, engine=ENGINE, cancelled=cancelled).manifest
-        return manifest, profile_parameters(manifest)
+        return manifest, profile_parameters(manifest, cancelled=cancelled)
 
     def voices(self, *, cancelled=lambda: False):
         manifest, languages = self._selected(self.voice_id, cancelled)
@@ -231,9 +280,10 @@ class OmniVoiceEngine:
         with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
             _languages(languages, codes)
         return {'engine': ENGINE, 'revision': manifest.revision, 'manifest_sha256': manifest.manifest_sha256,
-                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-1'}
+                'local_profile_id': self.profile_id, 'adapter': 'kx47-omnivoice-3'}
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
         _request(text, language, rate, pitch, volume)
         if rate or pitch:
             raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
@@ -246,7 +296,7 @@ class OmniVoiceEngine:
             raise ValueError('OmniVoice renders at most 400 characters per segment.')
         cfg = manifest.settings
         output = _output(output)
-        parent = output.parent.stat()
+        parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
             stage = Path(temp)
             assets = dict(manifest.files)
@@ -264,13 +314,20 @@ class OmniVoiceEngine:
                 _run([python, '-I', '-B', '-c', _WORKER, root / _SCRIPT, _ASSETS[_SCRIPT],
                       root / _MODELS, root / _NATIVE, device, locale, '1' if device == 'CPU' else '2', ready],
                      data=text.encode('utf-8'), cwd=stage, env=env, output=ready, timeout=600, cancelled=cancelled)
-            _wave_info(ready, cancelled=cancelled)
-            if volume < 1:
-                adjusted = stage / 'gain.wav'
-                _apply_pcm16_gain(ready, adjusted, volume, cancelled)
-                ready = adjusted
-            current, _ = self._selected(voice, cancelled)
-            if current.manifest_sha256 != manifest.manifest_sha256 or not os.path.samestat(parent, output.parent.stat()):
-                raise ModelManifestError('The registration or output folder changed during local synthesis.')
+                info = _wave_info(ready, cancelled=cancelled)
+                if (info['sample_rate'], info['channels']) != (24000, 1) or not 1 <= info['frames'] <= 120 * 24000:
+                    raise ModelManifestError('Unexpected OmniVoice output geometry.')
+                if volume < 1:
+                    adjusted = stage / 'gain.wav'
+                    _apply_pcm16_gain(ready, adjusted, volume, cancelled)
+                    if _wave_info(adjusted, cancelled=cancelled) != info:
+                        raise ModelManifestError('OmniVoice gain changed output geometry.')
+                    ready = adjusted
+                current, _ = self._selected(voice, cancelled)
+                if current.manifest_sha256 != manifest.manifest_sha256:
+                    raise ModelManifestError('The registration changed during local synthesis.')
+            _cancelled(cancelled)
+            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                raise ModelManifestError('The output folder changed during local synthesis.')
             publish_noreplace(ready, output, cancelled=cancelled)
         return output

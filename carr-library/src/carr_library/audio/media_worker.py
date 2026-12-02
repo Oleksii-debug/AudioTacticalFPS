@@ -13,12 +13,14 @@ import time
 
 from ..backup_files import local_path, regular
 from .capture_process import run_process, wait_for_cleanup
-from .capture_types import AudioBudget, AudioCleanupPending
-from .ffmpeg import wav_info
+from .capture_types import AudioBudget, AudioCleanupPending, AudioError
+from .ffmpeg import exact_resample_filters, short_voice_resample_frames, wav_info
 from .jobs import file_identity, verified_reader
+from .mp3_gapless import correct_ffmpeg_mp3_delay
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
                           MAX_SNAPSHOT_BYTES, output_name)
 from .runtime import resolve_ffmpeg
+from .capture_types import AudioUnavailable
 
 WHITELIST = ','.join(CONTAINERS)
 OUTPUT_CONTAINERS = {'wav': 'wav', 'flac': 'flac', 'mp3': 'mp3', 'ogg': 'ogg',
@@ -49,22 +51,35 @@ def stream_hash(stream, cancelled):
 
 @contextmanager
 def processors(selected=None, *, expected=None, cancelled=lambda: False):
-    binary = local_path(resolve_ffmpeg(selected), exists=True)
-    probe = local_path(binary.with_name('ffprobe.exe' if binary.suffix.lower() == '.exe' else 'ffprobe'),
-                       exists=True)
+    check(cancelled)
+    resolved = resolve_ffmpeg(selected)
+    check(cancelled)
+    if resolved is None:
+        raise AudioUnavailable('Install or select a local FFmpeg runtime with FFprobe to inspect or resume media.')
+    binary = local_path(resolved, exists=True)
+    check(cancelled)
+    try:
+        probe = local_path(binary.with_name('ffprobe.exe' if binary.suffix.lower() == '.exe' else 'ffprobe'),
+                           exists=True)
+    except FileNotFoundError as error:
+        raise AudioUnavailable('The selected FFmpeg runtime is missing its companion FFprobe.') from error
+    check(cancelled)
     # Both tools are from the same explicitly selected/installed runtime.
     # The existing bundled resolver verifies its pinned complete runtime first.
     with ExitStack() as stack:
         checksums = []
         for path in (binary, probe):
+            check(cancelled)
             regular(path)
             stream = stack.enter_context(verified_reader(path))
             checksums.append(stream_hash(stream, cancelled))
+        check(cancelled)
         values = tuple(checksums)
         if expected is not None and values != tuple(expected):
             raise ValueError('The installed media processor changed; prepare a new reviewed job.')
         yield binary, probe, values
     # Reader validation completes before callers publish a derived result.
+    check(cancelled)
 
 
 def _run(command, *, cancelled, budget, watch=(), progress=None):
@@ -105,6 +120,7 @@ def _integer(value, label):
 
 
 def probe_media(probe, source, *, cancelled, budget):
+    check(cancelled)
     # The MOV options forbid reading an external data reference. Other admitted
     # demuxers contain their audio bytes; playlist/concat/network demuxers and
     # protocols are absent. FFprobe accepts these explicit demuxer options.
@@ -114,7 +130,9 @@ def probe_media(probe, source, *, cancelled, budget):
         '-probesize', str(16 * 1024**2), '-analyzeduration', '10000000',
         '-show_entries', 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title',
         '-of', 'json', source]
-    value = _decode(_run(command, cancelled=cancelled, budget=budget).stdout)
+    raw = _run(command, cancelled=cancelled, budget=budget).stdout
+    check(cancelled)
+    value = _decode(raw)
     if (type(value) is not dict or type(value.get('format')) is not dict
             or type(value.get('streams')) is not list or not 1 <= len(value['streams']) <= 64):
         raise ValueError('Choose a local media file with a bounded stream inventory.')
@@ -127,6 +145,7 @@ def probe_media(probe, source, *, cancelled, budget):
         raise ValueError('This local container is not supported by the media converter.')
     streams, has_video, indexes = [], False, set()
     for row in value['streams']:
+        check(cancelled)
         if type(row) is not dict:
             raise ValueError('Invalid reported media stream.')
         index = _integer(row.get('index'), 'stream index')
@@ -140,13 +159,18 @@ def probe_media(probe, source, *, cancelled, budget):
         tags = row.get('tags', {})
         if type(tags) is not dict:
             raise ValueError('Invalid bounded audio tags.')
+        # Container duration is not stream duration (different track lengths,
+        # offsets, video, or subtitles). Missing per-stream evidence stays unknown.
         duration = row.get('duration')
         if duration is None or duration == 'N/A':
-            duration = value['format'].get('duration')
-        try:
-            duration = None if duration is None or duration == 'N/A' else float(duration)
-        except (ValueError, OverflowError) as error:
-            raise ValueError('Invalid reported audio duration.') from error
+            duration = None
+        else:
+            if type(duration) not in (str, int, float):
+                raise ValueError('Invalid reported audio duration.')
+            try:
+                duration = float(duration)
+            except (ValueError, OverflowError) as error:
+                raise ValueError('Invalid reported audio duration.') from error
         bits = row.get('bits_per_raw_sample', row.get('bits_per_sample', 0))
         if bits in (None, 'N/A'):
             bits = 0
@@ -155,6 +179,7 @@ def probe_media(probe, source, *, cancelled, budget):
             duration, tags.get('language', ''), tags.get('title', ''), _integer(bits, 'bit depth')))
     if not streams:
         raise ValueError('The selected file has no supported audio stream to convert.')
+    check(cancelled)
     return container, has_video, tuple(streams)
 
 
@@ -184,13 +209,17 @@ def input_options(container):
 def encoding_options(preset):
     if type(preset) is not ConversionPreset:
         raise ValueError('A typed media encoding preset is required.')
+    preset.validate_encoder()
     codecs = {'wav': 'pcm_s%dle' % preset.pcm_bits, 'aiff': 'pcm_s%dbe' % preset.pcm_bits,
               'flac': 'flac', 'mp3': 'libmp3lame', 'ogg': 'libvorbis', 'opus': 'libopus',
               'm4a': 'aac', 'm4b': 'aac', 'aac': 'aac', 'wma': 'wmav2'}
     options = ['-c:a', codecs[preset.format], '-ar', str(preset.sample_rate), '-ac', str(preset.channels)]
     if preset.format == 'flac':
+        # A normal fixed FLAC block avoids FFmpeg 9.1 deriving its initial
+        # block size from a tiny first frame. SMALL_LAST_FRAME retains the
+        # exact final samples; no fixed-frame flag or PCM padding is added.
         options += ['-sample_fmt', 's16' if preset.pcm_bits == 16 else 's32',
-                    '-bits_per_raw_sample', str(preset.pcm_bits)]
+                    '-bits_per_raw_sample', str(preset.pcm_bits), '-frame_size:a', '4096']
     if preset.format not in ('wav', 'aiff', 'flac'):
         options += ['-b:a', str(preset.bitrate_kbps) + 'k']
     for name in ('title', 'artist', 'album'):
@@ -198,8 +227,321 @@ def encoding_options(preset):
             options += ['-metadata', name + '=' + getattr(preset, name)]
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
+    if preset.format == 'aac' and any((preset.title, preset.artist, preset.album)):
+        # Raw ADTS has no ordinary container tags; FFmpeg writes ID3v2 explicitly.
+        options += ['-write_id3v2', '1']
+    if preset.format in ('m4a', 'm4b'):
+        # Avoid millisecond edit-list rounding of the AAC presentation duration.
+        options += ['-movie_timescale', str(preset.sample_rate)]
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
     return options + ['-f', muxer]
+
+
+def preflight_vorbis(binary, preset, *, cancelled, budget):
+    """Ask the selected encoder, not a guessed cross-build bitrate table."""
+    if type(preset) is not ConversionPreset:
+        raise ValueError('A typed media encoding preset is required.')
+    check(cancelled)
+    if preset.format != 'ogg':
+        return
+    layout = 'mono' if preset.channels == 1 else 'stereo'
+    # Fixed internal silence only: no user expression, source path or output file.
+    command = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-xerror',
+               '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1',
+               '-filter_threads', '1', '-protocol_whitelist', 'file',
+               '-f', 'lavfi', '-i', f'anullsrc=r={preset.sample_rate}:cl={layout}',
+               '-t', '0.1', '-map', '0:a:0', '-threads', '1',
+               *encoding_options(preset), 'pipe:1']
+    try:
+        result = _run(command, cancelled=cancelled, budget=budget)
+    except AudioError as error:
+        if type(error) is not AudioError:
+            raise
+        raise AudioError(f'Vorbis preflight failed for {preset.sample_rate} Hz, '
+                         f'{preset.channels} channel(s), {preset.bitrate_kbps} kbit/s: {error}') from error
+    check(cancelled)
+    if not result.stdout.startswith(b'OggS'):
+        raise AudioError('Vorbis preflight produced no Ogg stream.')
+
+
+def preflight_vorbis_choices(choices, selected=None, *, cancelled):
+    """Check distinct encoder geometries before retaining any source media."""
+    check(cancelled)
+    presets = {}
+    for choice in choices:
+        check(cancelled)
+        preset = choice.preset
+        if preset.format == 'ogg':
+            key = (preset.sample_rate, preset.channels, preset.bitrate_kbps)
+            presets.setdefault(key, preset)
+    if not presets:
+        return
+    budget = AudioBudget(timeout=30, max_log_bytes=1024**2, max_output_bytes=4096,
+                         threads=1, max_alloc_bytes=64 * 1024**2)
+    with processors(selected, expected=choices[0].source.processor, cancelled=cancelled) as (binary, _, __):
+        for preset in presets.values():
+            preflight_vorbis(binary, preset, cancelled=cancelled, budget=budget)
+    check(cancelled)
+
+
+def check_declared_extent(stream, container):
+    """Reject a truncated declared RIFF/RF64/AIFF; return native FLAC extent.
+
+    A decoder may accept a complete prefix at an audio-frame boundary even
+    with -xerror. Check the original header on the retained read lease, not
+    FFprobe's potentially shortened duration. Unknown streaming lengths and
+    other container families remain subject to normal decoding validation.
+    A native FLAC STREAMINFO with a nonzero sample count supplies an exact
+    rate/frame contract; an unknown count must not be invented.
+    """
+    if container not in ('wav', 'aiff', 'flac'):
+        return
+    position = stream.tell()
+    try:
+        stream.seek(0)
+        head = stream.read(48)
+        total = os.fstat(stream.fileno()).st_size
+        if container == 'flac':
+            if head[:4] != b'fLaC':
+                return None  # Non-native prefixes remain decoder-validated.
+            if len(head) < 42 or head[4] & 0x7f or int.from_bytes(head[5:8], 'big') != 34:
+                raise AudioError('Local audio worker failed: incomplete FLAC STREAMINFO.')
+            packed = int.from_bytes(head[18:26], 'big')
+            rate, frames = packed >> 44, packed & ((1 << 36) - 1)
+            if not frames:
+                return None
+            if not 1 <= rate <= 768000:
+                raise AudioError('Local audio worker failed: invalid FLAC sample rate.')
+            return rate, frames
+        if len(head) < 12:
+            return  # The decoder rejects an unrecognizable header.
+        declared = None
+        if container == 'wav' and head[8:12] == b'WAVE':
+            if head[:4] in (b'RIFF', b'RIFX'):
+                value = int.from_bytes(head[4:8], 'little' if head[:4] == b'RIFF' else 'big')
+                if value not in (0, 0xffffffff):
+                    declared = value
+            elif (head[:4] in (b'RF64', b'BW64') and len(head) >= 48 and head[12:16] == b'ds64'
+                    and int.from_bytes(head[16:20], 'little') >= 28):
+                value = int.from_bytes(head[20:28], 'little')
+                if value not in (0, 0xffffffffffffffff):
+                    declared = value
+        elif container == 'aiff' and head[:4] == b'FORM' and head[8:12] in (b'AIFF', b'AIFC'):
+            value = int.from_bytes(head[4:8], 'big')
+            if value not in (0, 0xffffffff):
+                declared = value
+        if declared is not None and declared + 8 > total:
+            raise AudioError('Local audio worker failed: declared media container is truncated.')
+    finally:
+        stream.seek(position)
+
+
+def probe_aiff_extent(probe, source, stream_index, *, cancelled, budget):
+    """Ask the admitted demuxer for an exact, integer AIFF sample extent.
+
+    Floating-point duration is not a frame authority. An integral duration
+    in a one-sample time base is only a candidate until decoding verifies it.
+    Keep the existing bounded process, parser, protocol and demuxer guards.
+    """
+    check(cancelled)
+    command = [probe, '-v', 'error', '-max_alloc', str(budget.max_alloc_bytes),
+        *input_options('aiff'), '-select_streams', str(stream_index),
+        '-show_entries', 'stream=index,sample_rate,time_base,duration_ts', '-of', 'json', source]
+    value = _decode(_run(command, cancelled=cancelled, budget=budget).stdout)
+    check(cancelled)
+    if (type(value) is not dict or type(value.get('streams')) is not list
+            or len(value['streams']) != 1 or type(value['streams'][0]) is not dict):
+        raise ValueError('The selected AIFF stream has no bounded sample inventory.')
+    stream = value['streams'][0]
+    if _integer(stream.get('index'), 'AIFF stream index') != stream_index:
+        raise ValueError('The AIFF sample inventory differs from the selected stream.')
+    rate = _integer(stream.get('sample_rate'), 'AIFF sample rate')
+    if not 1000 <= rate <= 768000:
+        raise ValueError('Invalid reported AIFF sample rate.')
+    duration = stream.get('duration_ts')
+    if stream.get('time_base') != f'1/{rate}' or duration in (None, 'N/A'):
+        return None
+    frames = _integer(duration, 'AIFF sample count')
+    if frames < 0:
+        raise ValueError('Invalid reported AIFF sample count.')
+    return (rate, frames) if frames else None
+
+
+def verify_flac_extent(common, source, stream_index, extent, *, cancelled, budget):
+    return verify_lossless_extent(common, source, stream_index, extent, container='flac',
+                                  cancelled=cancelled, budget=budget)
+
+
+def verify_lossless_extent(common, source, stream_index, extent, *, container, cancelled, budget):
+    """Count the actual decoded prefix without retaining a second PCM file."""
+    if container not in ('flac', 'aiff'):
+        raise ValueError('An admitted lossless source container is required.')
+    if extent is None:
+        return
+    check(cancelled)
+    rate, frames = extent
+    last = [None]
+    if '-xerror' not in common:
+        common = [*common, '-xerror']
+    def observed(seconds):
+        last[0] = seconds
+    # Force contiguous sample timestamps. The existing runner streams only
+    # the latest microsecond progress value; no per-frame log or audio file.
+    # At the admitted rates (< 1 MHz), nearest-frame rounding is unambiguous.
+    command = [*common, *input_options(container), '-i', source, '-map', '0:' + str(stream_index),
+        '-vn', '-sn', '-dn', '-map_metadata', '-1', '-map_chapters', '-1',
+        '-threads', str(budget.threads), '-af', 'asettb=expr=1/sr,asetpts=N',
+        '-c:a', 'pcm_s16le', '-ar', str(rate), '-progress', 'pipe:1', '-nostats', '-f', 'null', '-']
+    _run(command, cancelled=cancelled, budget=budget, progress=observed)
+    check(cancelled)
+    if last[0] is None or round(last[0] * rate) != frames:
+        raise AudioError('Local audio worker failed: decoded ' + container.upper()
+                         + ' differs from its declared frame count.')
+
+
+
+def check_ogg_extent(stream, *, cancelled):
+    """Check physical Ogg pages and logical end markers without decoding.
+
+    This is a structural completeness check, not a CRC or audio-quality
+    guarantee. Support chained and multiplexed logical streams.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: incomplete Ogg logical stream or page.'
+    active = {}
+    saw_page = False
+    try:
+        stream.seek(0)
+        total = os.fstat(stream.fileno()).st_size
+        while stream.tell() < total:
+            check(cancelled)
+            head = stream.read(27)
+            if len(head) != 27 or head[:5] != b'OggS\x00' or head[5] & ~7:
+                raise AudioError(error)
+            flags = head[5]
+            serial = int.from_bytes(head[14:18], 'little')
+            sequence = int.from_bytes(head[18:22], 'little')
+            lacing = stream.read(head[26])
+            if len(lacing) != head[26] or stream.tell() + sum(lacing) > total:
+                raise AudioError(error)
+            if flags & 2:
+                if serial in active or sequence != 0 or len(active) >= 64:
+                    raise AudioError(error)
+                active[serial] = 0
+            if serial not in active or active[serial] != sequence:
+                raise AudioError(error)
+            if flags & 4:
+                del active[serial]
+            else:
+                active[serial] = (sequence + 1) & 0xffffffff
+            stream.seek(sum(lacing), os.SEEK_CUR)
+            saw_page = True
+        check(cancelled)
+        if not saw_page or active:
+            raise AudioError(error)
+    finally:
+        stream.seek(position)
+
+
+def check_mp3_extent(stream, *, cancelled):
+    """Reject a physically truncated MPEG Layer III Xing/Info byte extent.
+
+    Inspect only the first frame after a conventional ID3v2 tag. A missing
+    or unsupported header does not prove completeness; the normal decoder
+    still checks the payload. This is not a full MPEG frame/CRC validator.
+    """
+    position = stream.tell()
+    error = 'Local audio worker failed: declared MP3 byte extent is truncated.'
+    try:
+        check(cancelled)
+        total = os.fstat(stream.fileno()).st_size
+        stream.seek(0)
+        tag = stream.read(10)
+        start = 0
+        if tag[:3] == b'ID3':
+            if len(tag) != 10 or tag[3] not in (2, 3, 4) or any(b & 128 for b in tag[6:10]):
+                return
+            size = 0
+            for b in tag[6:10]:
+                size = (size << 7) | b
+            start = 10 + size + (10 if tag[3] == 4 and tag[5] & 16 else 0)
+            if start > total:
+                raise AudioError(error)
+        stream.seek(start)
+        head = stream.read(4)
+        if len(head) != 4:
+            return
+        value = int.from_bytes(head, 'big')
+        version, layer = (value >> 19) & 3, (value >> 17) & 3
+        bitrate, frequency, mode = (value >> 12) & 15, (value >> 10) & 3, (value >> 6) & 3
+        if (value >> 21 != 0x7ff or version == 1 or layer != 1 or not value & 0x10000
+                or bitrate in (0, 15) or frequency == 3):
+            return
+        # Conventional unprotected MPEG-1/2/2.5 Layer III side information.
+        side = (17 if mode == 3 else 32) if version == 3 else (9 if mode == 3 else 17)
+        rates = (44100, 48000, 32000)
+        rate = rates[frequency] // (1 if version == 3 else 2 if version == 2 else 4)
+        kbps = ((0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+                if version == 3 else (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))[bitrate]
+        frame_size = (144000 if version == 3 else 72000) * kbps // rate + ((value >> 9) & 1)
+        offset = 4 + side
+        if offset + 8 > frame_size:
+            return
+        stream.seek(start + offset)
+        marker = stream.read(8)
+        if len(marker) != 8 or marker[:4] not in (b'Xing', b'Info'):
+            return
+        flags = int.from_bytes(marker[4:8], 'big')
+        if flags & ~15 or not flags & 2:
+            return
+        offset += 8 + (4 if flags & 1 else 0)
+        if offset + 4 > frame_size:
+            return
+        stream.seek(start + offset)
+        length = stream.read(4)
+        if len(length) != 4:
+            raise AudioError(error)
+        declared = int.from_bytes(length, 'big')
+        if declared >= frame_size and start + declared > total:
+            raise AudioError(error)
+        check(cancelled)
+    finally:
+        stream.seek(position)
+
+
+def lossless_pcm_recipe(source, row, preset, *, cancelled, verified_source_extent=None):
+    """Return exact expected frames and a fixed internal filter, when qualified.
+
+    Reuse the studio's short-interval resampling contract for strict integer
+    WAV/RF64 and supplied lossless extents already verified by decoding.
+    An unchanged rate preserves frames; very short rate-changing inputs need
+    a bounded zero-tail flush. Longer resampling, unknown source geometry and
+    lossy targets retain existing validation. Filters preserve input precision.
+    """
+    if row['stream_index'] != 0 or preset.format not in ('wav', 'aiff', 'flac'):
+        return None, ()
+    check(cancelled)
+    if row['container'] == 'wav':
+        try:
+            info = wav_info(source, allowed_sample_widths=(1, 2, 3, 4))
+        except ValueError:
+            check(cancelled)
+            return None, ()
+        rate, count = info.rate, info.frames
+    elif row['container'] in ('flac', 'aiff') and verified_source_extent is not None:
+        # The caller must verify this exact rate/frame contract against the
+        # actual decoded source while retaining its immutable read lease.
+        rate, count = verified_source_extent
+    else:
+        return None, ()
+    check(cancelled)
+    if rate == preset.sample_rate:
+        return count, ()
+    frames = short_voice_resample_frames(rate, count, preset.sample_rate)
+    if frames is None:
+        return None, ()
+    graph = exact_resample_filters(rate, count, preset.sample_rate, frames)
+    return frames, ('-af', ','.join(graph))
 
 
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
@@ -221,21 +563,53 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
     target = stage / output_name(row)
     verified = stage / 'verification.wav'
     with processors(selected, expected=expected, cancelled=cancelled) as (binary, probe, _):
+        if preset.format == 'ogg':
+            preflight_vorbis(binary, preset, cancelled=cancelled, budget=budget)
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
-            common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n',
+            source_extent = check_declared_extent(incoming, row['container'])
+            if row['container'] == 'ogg':
+                check_ogg_extent(incoming, cancelled=cancelled)
+            elif row['container'] == 'mp3':
+                check_mp3_extent(incoming, cancelled=cancelled)
+            # FFmpeg can otherwise return success after reporting corrupt packets,
+            # publishing a shortened output as a verified complete conversion.
+            # Apply fail-fast decoding to both the source and the verification PCM.
+            common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n', '-xerror',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
+            verified_source_extent = None
+            if row['container'] == 'flac':
+                verify_flac_extent(common, source, row['stream_index'], source_extent,
+                                   cancelled=cancelled, budget=budget)
+                verified_source_extent = source_extent
+            elif row['container'] == 'aiff' and preset.format in ('wav', 'aiff', 'flac'):
+                candidate_extent = probe_aiff_extent(probe, source, row['stream_index'],
+                                                     cancelled=cancelled, budget=budget)
+                verify_lossless_extent(common, source, row['stream_index'], candidate_extent,
+                                       container='aiff', cancelled=cancelled, budget=budget)
+                verified_source_extent = candidate_extent
+            expected_frames, resample_options = lossless_pcm_recipe(source, row, preset,
+                cancelled=cancelled, verified_source_extent=verified_source_extent)
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
                 '-map_metadata', '-1', '-map_chapters', '-1', '-threads', str(budget.threads),
-                *encoding_options(preset), '-progress', 'pipe:1', '-nostats', target]
+                *resample_options, *encoding_options(preset),
+                '-progress', 'pipe:1', '-nostats', target]
             _run(command, cancelled=cancelled, budget=budget, watch=(stage,), progress=progress)
+            if preset.format == 'mp3':
+                correct_ffmpeg_mp3_delay(target, expected_rate=preset.sample_rate,
+                    expected_channels=preset.channels, check=lambda: check(cancelled))
             # The result is closed and the complete owned family is gone before
             # another reader or validation process can inspect it.
             with target.open('r+b') as output:
                 os.fsync(output.fileno())
             with verified_reader(target) as output:
+                output_extent = check_declared_extent(output, OUTPUT_CONTAINERS[preset.format])
+                if OUTPUT_CONTAINERS[preset.format] == 'ogg':
+                    check_ogg_extent(output, cancelled=cancelled)
+                elif OUTPUT_CONTAINERS[preset.format] == 'mp3':
+                    check_mp3_extent(output, cancelled=cancelled)
                 container, video, streams = probe_media(probe, target, cancelled=cancelled, budget=budget)
                 if (video or len(streams) != 1 or container != OUTPUT_CONTAINERS[preset.format]
                         or streams[0].sample_rate != preset.sample_rate or streams[0].channels != preset.channels):
@@ -249,6 +623,10 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
                 pcm = wav_info(verified)
                 if pcm.rate != preset.sample_rate or pcm.channels != preset.channels:
                     raise ValueError('Decoded audio does not match the selected sample format.')
+                if expected_frames is not None and pcm.frames != expected_frames:
+                    raise ValueError('Decoded lossless audio differs from the expected PCM frame count.')
+                if output_extent is not None and (pcm.rate, pcm.frames) != output_extent:
+                    raise AudioError('Local audio worker failed: decoded FLAC differs from its declared frame count.')
                 result = {'path': target.name, 'bytes': os.fstat(output.fileno()).st_size,
                     'sha256': stream_hash(output, cancelled), 'codec': streams[0].codec,
                     'sample_rate': pcm.rate, 'channels': pcm.channels,

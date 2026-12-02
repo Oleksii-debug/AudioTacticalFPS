@@ -1,0 +1,128 @@
+{
+  "schema": "resonance.res13.backup-native-probe-review/1",
+  "status": "PREPARED_SOURCE_POLICY_PASS_NATIVE_NOT_RUN",
+  "source": {
+    "commit": "9a59f44e5cfc9c6e48f58e7b4bf08c6ba8dac9cd",
+    "tree": "e5c7277a87a479e65e1775816869be70820ad064",
+    "parent": "041cebabd10a137a464b8dcdc64a246323750eec",
+    "runtime_commit": "041cebabd10a137a464b8dcdc64a246323750eec",
+    "runtime_bytes_unchanged": true,
+    "clean": true,
+    "published": false
+  },
+  "paths": [
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "git_blob": "e78256bd238edc9ccb65174116a723b97ab3ab0a",
+      "sha256": "620be1c14587573403004481bb0a8ee1f4c344fd85814403f3054e9c085308c7",
+      "size_bytes": 32196
+    },
+    {
+      "path": "carr-library/tests/packaging/test_incremental_backup_native_probe.py",
+      "git_blob": "6c76208d0e7f3fd8fe4717f6d60c03b994675e69",
+      "sha256": "c8cd041ea6c1d25311f832ef14fbd05221fe24affbdb15fe2e02a87f5a5c82d2",
+      "size_bytes": 6924
+    }
+  ],
+  "portable_validation": {
+    "canonical_suite": "tests/packaging/test_incremental_backup_native_probe.py",
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "log": "res13-backup-native-probe-contracts.log",
+    "log_sha256": "898c2914b3c902bf6943edfb183bb673b7f24c4fb4feae3f2ac18c947df82216",
+    "actual_frozen_checkout_admission": "PASS",
+    "actual_frozen_script_sha256": "620be1c14587573403004481bb0a8ee1f4c344fd85814403f3054e9c085308c7",
+    "diff_check": "PASS",
+    "AST_parse": "PASS"
+  },
+  "reused_native_scope": {
+    "original_probe": "scripts/windows_incremental_backup_smoke.py",
+    "original_probe_commit": "041cebabd10a137a464b8dcdc64a246323750eec",
+    "seven_existing_check_labels_preserved_exactly": true,
+    "default_mode": "installed-wheel",
+    "default_installed_origin_and_source_byte_requirements": "retained",
+    "per_command_timeout_seconds": 60,
+    "actual_services": "LibraryApp, real DesktopFrame/shared worker, canonical incremental repository and full-backup verifier"
+  },
+  "source_mode": {
+    "explicit_flags": [
+      "--source-only",
+      "--expected-source-commit"
+    ],
+    "head_and_clean_tracked_checkout_required": true,
+    "probe_itself_matches_git_blob": true,
+    "initial_module_count": 14,
+    "initial_modules": [
+      "carr_library",
+      "carr_library.application",
+      "carr_library.library_backup",
+      "carr_library.backup_capacity",
+      "carr_library.pending_backup",
+      "carr_library.incremental_backup",
+      "carr_library.incremental_backup_cli",
+      "carr_library.sync.vault",
+      "carr_library.file_publication",
+      "carr_library.ui.incremental_backup_dialog",
+      "carr_library.ui.backup_capacity",
+      "carr_library.ui.backup_dialog_labels",
+      "carr_library.ui.studio_dialog_language",
+      "carr_library.ui.desktop_app"
+    ],
+    "final_import_proof": "all loaded carr_library Python files must match exact committed blobs; namespace packages require only the exact committed source directory, without invented file hashes",
+    "preloaded_foreign_imports_refused": true,
+    "expected_native_checks": 46,
+    "required_checks_file": "res13-backup-native-required-checks.json",
+    "required_checks_sha256": "34c7752582a7bc66e552f40d55c84eb08a906f5c494bf7d0e3789794126c3624",
+    "actual_native_result": "NOT_RUN"
+  },
+  "native_scenarios": [
+    "EN and UK actual menu dispatch; localized action titles/names and six action choices; localized text-entry titles/names; read-only focused localized result controls.",
+    "Each language creates a new local repository, publishes two different snapshots with actual chunk reuse and an explicit parent checksum, lists them, verifies the second, exports a full backup, verifies its manifest, restores to a new root, and finds both actual original quotations.",
+    "Actual action and checksum Cancel leave the repository head unchanged and keep the current library active.",
+    "At real action and checksum modals, replacement library identity, root mutation, closing flag and unrelated working state stop further admission without worker submission; repository head remains unchanged.",
+    "A real wx.ListBox is deselected with NOT_FOUND and the actual OK handler copies that native negative selection; the UI rejects it and displays the localized error. SingleChoiceDialog.SetSelection(-1) is deliberately not used.",
+    "Reentrant native menu dispatch opens no second modal and schedules no job.",
+    "Actual ordinary/large capacity choices preserve machine profiles; native Cancel preserves refusal.",
+    "Retained native dialog objects must become false after pending-event and native idle processing; the frame must actually destroy, its settled worker is joined, and synthetic temporary files must be removed."
+  ],
+  "bounds": {
+    "total_watchdog_seconds": 240,
+    "per_command_seconds": 60,
+    "guard_modal_seconds": 5,
+    "capacity_modal_seconds": 5,
+    "dialog_destroy_seconds": 5,
+    "frame_destroy_seconds": 10,
+    "synthetic_content": "two short local original texts per language",
+    "folder_picker": "fixture paths, original explicit seam retained",
+    "worker_submission": "actual for roundtrips; rejection spy only for forbidden modal routes"
+  },
+  "windows_invocation": [
+    "python",
+    "-I",
+    "-B",
+    "scripts/windows_incremental_backup_smoke.py",
+    "--native",
+    "--source-only",
+    "--source-root",
+    "<checkout>/carr-library/src",
+    "--expected-source-commit",
+    "<exact published candidate SHA>",
+    "--output",
+    "<textual evidence directory>/native-backup.json"
+  ],
+  "next_gate_selection": [
+    "tests/ui/test_backup_dialog_accessibility.py",
+    "tests/ui/test_incremental_backup_dialog.py",
+    "tests/ui/test_backup_capacity.py",
+    "tests/packaging/test_incremental_backup_native_probe.py"
+  ],
+  "scope_limits": [
+    "Native Windows/wx execution NOT_RUN; 46 is the authored required check set, not an observed PASS count.",
+    "Physical keyboard, UIA/MSAA traversal, human NVDA, removable media and power-loss acceptance NOT_RUN.",
+    "Source-only mode is not installed-package acceptance and does not build or install the app.",
+    "No model, OCR, remote provider or external translation is invoked by this probe.",
+    "Do not add repeated baseline/source/native checks to unique product totals."
+  ]
+}

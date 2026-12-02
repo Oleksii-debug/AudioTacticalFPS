@@ -7,10 +7,11 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-import struct
 import subprocess
 
 import pytest
+
+from tests.packaging.test_res14_pe_admission import image as admitted_pe_image
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,24 +29,8 @@ installer = module("install_windows")
 
 
 def synthetic_pe():
-    # Structurally sufficient inert PE data; never execute or claim compilation.
-    raw = bytearray(1536)
-    raw[:2] = b"MZ"
-    struct.pack_into("<I", raw, 0x3C, 0x80)
-    raw[0x80:0x84] = b"PE\0\0"
-    struct.pack_into("<HHIIIHH", raw, 0x84, 0x8664, 1, 0, 0, 0, 0xF0, 0)
-    optional = 0x98
-    struct.pack_into("<H", raw, optional, 0x20B)
-    struct.pack_into("<HH", raw, optional + 68, 2, 0x160)
-    struct.pack_into("<II", raw, optional + 120, 0x1000, 40)
-    struct.pack_into("<II", raw, optional + 128, 0x1100, 128)
-    struct.pack_into("<IIII", raw, optional + 0xF0 + 8, 1024, 0x1000, 1024, 512)
-    struct.pack_into("<IIIII", raw, 512, 0, 0, 0, 0x1060, 0)
-    name = b"KERNEL32.dll\0"
-    raw[608:608 + len(name)] = name
-    manifest = b'<assembly><requestedExecutionLevel level="asInvoker" uiAccess="false"/><longPathAware>true</longPathAware></assembly>'
-    raw[768:768 + len(manifest)] = manifest
-    return bytes(raw)
+    # Reuse the admitted inert PE fixture; never execute or claim compilation.
+    return bytes(admitted_pe_image())
 
 
 @pytest.fixture
@@ -118,8 +103,12 @@ def test_native_bundle_preflight_requires_bundled_python_before_any_publication(
     assert not output.exists()
 
 
-@pytest.mark.parametrize("flag", [True, False, "true"])
-def test_installer_rejects_incomplete_or_unannounced_native_payload(tmp_path, flag):
+@pytest.mark.parametrize("flag,expected", [
+    (True, "incomplete native launcher installation inventory"),
+    (False, "unannounced native launcher files"),
+    ("true", "invalid bundle manifest or optional component flags"),
+])
+def test_installer_rejects_incomplete_or_unannounced_native_payload(tmp_path, flag, expected):
     root = tmp_path / "Rejected installation"
     root.mkdir()
     required = ["install.lock", "install_windows.py", "Install.cmd", "ResearchLibrary.cmd",
@@ -127,7 +116,7 @@ def test_installer_rejects_incomplete_or_unannounced_native_payload(tmp_path, fl
     manifest = {"schema": 1, "files": {name: "0" * 64 for name in required}, "bundled_launcher": flag}
     (root / "ResearchLibrary.exe").write_bytes(b"Unannounced native file")
     (root / "bundle-manifest.json").write_text(json.dumps(manifest))
-    with pytest.raises(ValueError, match="launcher"):
+    with pytest.raises(ValueError, match="^" + expected + "$"):
         installer.verify(root)
     assert (root / "ResearchLibrary.exe").read_bytes() == b"Unannounced native file"
 

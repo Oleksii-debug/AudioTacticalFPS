@@ -14,6 +14,7 @@ import subprocess
 import time
 
 from .ffmpeg import wav_info
+from .jobs import check_cancelled
 from .model_manifest import local_path
 from .playback import PlaybackStatus
 
@@ -122,10 +123,7 @@ class WavePlayer:
         selected = local_path(path)
         # Validate all bounds before interrupting an existing valid recording.
         info = wav_info(selected)
-        start = PCMPlayer._frame(start_seconds, info.rate, info.frames)
-        end = info.frames if end_seconds is None else PCMPlayer._frame(end_seconds, info.rate, info.frames)
-        if end < start:
-            raise ValueError('The playback end must not precede the starting position.')
+        start, end = PCMPlayer._bounds(start_seconds, end_seconds, info.rate, info.frames)
         selected_device = self._device_id if device_id is _DEVICE_UNSET else device_id
         if self.native is not None:
             self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
@@ -192,13 +190,23 @@ class WavePlayer:
     def seek(self, seconds):
         if self.path is None:
             raise ValueError('Open a recording before seeking.')
-        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 <= seconds <= self.duration_seconds:
+        if type(seconds) not in (int, float) or not 0 <= seconds <= self.duration_seconds:
             raise ValueError('Choose a playback position within the recording.')
         if self.native is None:
             raise ValueError('Timeline seeking uses the native Windows player.')
+        # Seeking must not silently widen an explicitly bounded playback.
+        # A restored selection is stopped and has no active one-shot endpoint.
+        end = None
+        if self._ab is not None:
+            start, end = self._ab
+            if not start <= seconds <= end:
+                raise ValueError('Choose a position within A–B, or clear the repeat range first.')
+        elif not self._selection_cleared and self._end_seconds < self.duration_seconds:
+            end = self._end_seconds
+            if seconds > end:
+                raise ValueError('Choose a position within the active playback endpoint.')
         self._check_current_recording()
         paused = self.state == 'paused'
-        end = self._ab[1] if self._ab is not None and seconds < self._ab[1] else None
         self._start(self.path, start_seconds=seconds, end_seconds=end)
         if paused:
             self.pause()
@@ -237,7 +245,10 @@ class WavePlayer:
     def _checked_queue(self, paths, existing=()):
         if not isinstance(paths, (list, tuple)) or len(existing) + len(paths) > self.MAX_PLAYLIST:
             raise ValueError(f'Select a bounded playlist of at most {self.MAX_PLAYLIST} recordings.')
-        return tuple(existing) + tuple(_queue_item(path) for path in paths)
+        selected = tuple(paths)
+        if len(existing) + len(selected) > self.MAX_PLAYLIST:
+            raise ValueError(f'Select a bounded playlist of at most {self.MAX_PLAYLIST} recordings.')
+        return tuple(existing) + tuple(_queue_item(path) for path in selected)
 
     def set_playlist(self, paths):
         """Validate the entire replacement before changing the current queue."""
@@ -254,6 +265,7 @@ class WavePlayer:
         Run on an operation worker: every saved recording is byte-hashed under
         its native reader. Cancellation stays active during each bounded read.
         """
+        check_cancelled(cancelled)
         queue, path, index = self._queue, self.path, self.playlist_index
         loop, segments = self._ab, tuple(self.segments)
         device, sleep_deadline = self._device_id, self._sleep_deadline
@@ -265,6 +277,7 @@ class WavePlayer:
         if index is not None and (not 0 <= index < len(states)
                 or current is None or states[index][0] != current[0]):
             raise ValueError('The current playback selection changed.')
+        check_cancelled(cancelled)
         return PlaybackConfiguration(self, states, current, index, loop, segments, device, sleep_deadline)
 
     def restore_configuration(self, saved, *, cancelled=lambda: False):
@@ -273,6 +286,7 @@ class WavePlayer:
         The original sleep deadline continues to elapse while another playback
         view borrows the player. An expired timer is not renewed on return.
         """
+        check_cancelled(cancelled)
         if type(saved) is not PlaybackConfiguration or saved.owner is not self:
             raise ValueError('Playback settings belong to another player.')
         if (type(saved.queue) is not tuple or len(saved.queue) > self.MAX_PLAYLIST
@@ -303,21 +317,21 @@ class WavePlayer:
                     type(saved.sleep_deadline) not in (int, float)
                     or not math.isfinite(saved.sleep_deadline))):
             raise ValueError('Invalid saved playback navigation.')
-        previous = -1
-        for row in saved.segments:
-            if (type(row) is not tuple or len(row) != 2
-                    or type(row[0]) not in (int, float) or not math.isfinite(row[0])
-                    or not previous < row[0] < duration or row[0] < 0
-                    or type(row[1]) is not str or not row[1].strip()
-                    or len(row[1]) > 500 or '\0' in row[1]):
+        if current is None:
+            if saved.segments:
                 raise ValueError('Invalid saved playback segment.')
-            previous = row[0]
+            segments = ()
+        else:
+            segments = self._checked_segments(saved.segments, wav_info(current[0].path))
+            if segments != saved.segments:
+                raise ValueError('Invalid saved playback segment frame mapping.')
         if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
             raise ValueError('Invalid saved playback output.')
+        check_cancelled(cancelled)
         self.stop()
         self._queue, self.playlist_index = tuple(row[0] for row in checked), saved.index
         self._path, self._duration = (None, 0) if current is None else (current[0].path, duration)
-        self._ab, self.segments, self._device_id = saved.loop, saved.segments, saved.device
+        self._ab, self.segments, self._device_id = saved.loop, segments, saved.device
         self._sleep_deadline = (saved.sleep_deadline if saved.sleep_deadline is not None
                                and saved.sleep_deadline > self._clock() else None)
         self._auto_advance, self._ended, self._selection_cleared = False, False, True
@@ -350,26 +364,30 @@ class WavePlayer:
         return self.play_index(index) if self._queue and index >= 0 else False
 
     def set_ab_loop(self, start, end):
-        if (self.path is None or any(type(v) not in (int, float) or not math.isfinite(v) for v in (start, end))
+        if (self.path is None or any(type(v) not in (int, float) for v in (start, end))
                 or not 0 <= start < end <= self.duration_seconds or end - start < .05):
             raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
         self._check_current_recording()
         state, position = self.state, self.position_seconds
-        self._ab = float(start), float(end)
         if state in ('starting', 'playing', 'paused'):
             self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end)
-            if state == 'paused':
-                self.pause()
+        self._ab = float(start), float(end)
+        if state == 'paused':
+            self.pause()
 
     def clear_ab_loop(self):
+        if self._ab is None:
+            return
         if self.path is not None:
             self._check_current_recording()
         state, position = self.state, self.position_seconds
-        self._ab = None
         if state in ('starting', 'playing', 'paused'):
             self._start(self.path, start_seconds=position)
-            if state == 'paused':
-                self.pause()
+        self._ab = None
+        if state == 'paused':
+            self.pause()
+        elif state not in ('starting', 'playing'):
+            self._end_seconds = self.duration_seconds
 
     @property
     def ab_loop(self):
@@ -378,7 +396,7 @@ class WavePlayer:
     def set_sleep_timer(self, seconds=None):
         if seconds is None:
             self._sleep_deadline = None
-        elif type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 < seconds <= 7 * 86400:
+        elif type(seconds) not in (int, float) or not 0 < seconds <= 7 * 86400:
             raise ValueError('Choose a sleep timer between zero and seven days, or turn it off.')
         else:
             started = self._clock()
@@ -395,9 +413,11 @@ class WavePlayer:
     def sleep_remaining_seconds(self):
         return None if self._sleep_deadline is None else max(0, self._sleep_deadline - self._clock())
 
-    def set_segments(self, segments):
-        if self.path is None or not isinstance(segments, (list, tuple)) or len(segments) > self.MAX_SEGMENTS:
-            raise ValueError('Open a recording and supply a bounded segment list.')
+    @classmethod
+    def _checked_segments(cls, segments, info):
+        from .playback import PCMPlayer
+        if not isinstance(segments, (list, tuple)) or len(segments) > cls.MAX_SEGMENTS:
+            raise ValueError('Supply a bounded segment list.')
         checked = []
         previous = -1
         for row in segments:
@@ -405,12 +425,21 @@ class WavePlayer:
                 raise ValueError('Each segment needs a start time and readable title.')
             start, title = row
             if (type(start) not in (int, float) or not math.isfinite(start)
-                    or not previous < start < self.duration_seconds or start < 0
+                    or not 0 <= start < info.seconds
                     or not isinstance(title, str) or not title.strip() or len(title) > 500 or '\x00' in title):
                 raise ValueError('Segments need strictly ordered in-range times and bounded titles.')
-            checked.append((float(start), title))
-            previous = start
-        self.segments = tuple(checked)
+            frame = PCMPlayer._frame(start, info.rate, info.frames)
+            if not previous < frame < info.frames:
+                raise ValueError('Segments must identify distinct ordered playable PCM frames.')
+            checked.append((frame / info.rate, title))
+            previous = frame
+        return tuple(checked)
+
+    def set_segments(self, segments):
+        if self.path is None:
+            raise ValueError('Open a recording and supply a bounded segment list.')
+        self._check_current_recording()
+        self.segments = self._checked_segments(segments, wav_info(self.path))
 
     def seek_segment(self, index):
         if type(index) is not int or not 0 <= index < len(self.segments):
@@ -419,11 +448,11 @@ class WavePlayer:
         return self.segments[index][1]
 
     def next_segment(self):
-        index = bisect_right([row[0] for row in self.segments], self.position_seconds + .01)
+        index = bisect_right([row[0] for row in self.segments], self.position_seconds)
         return self.seek_segment(index) if index < len(self.segments) else None
 
     def previous_segment(self):
-        index = bisect_left([row[0] for row in self.segments], self.position_seconds - .01) - 1
+        index = bisect_left([row[0] for row in self.segments], self.position_seconds) - 1
         return self.seek_segment(index) if index >= 0 else None
 
     def poll(self):

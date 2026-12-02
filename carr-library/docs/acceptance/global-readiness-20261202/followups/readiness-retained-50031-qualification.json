@@ -1,0 +1,76 @@
+{
+  "schema": "resonance-retained-platform-source-qualification/1",
+  "source_commit": "50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91",
+  "source_tree": "42be2a9d0dfed9f7ea5865b18c05369506731f16",
+  "verdict": "PASS",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "pytest": "9.0.2",
+  "full_modules": 2,
+  "unique_passed": 54,
+  "failed": 0,
+  "skipped": 0,
+  "canonical_runner_exit": 0,
+  "canonical_command": [
+    "<reviewed-python-interpreter>",
+    "-B",
+    "scripts/ci_check.py",
+    "--jobs",
+    "2",
+    "tests/ingest/test_retained_assets_recovery.py",
+    "tests/ingest/test_retained_assets_posix_permissions.py"
+  ],
+  "working_directory": "carr-library/",
+  "source_files_match_exact_commit": {
+    "scripts/ci_check.py": {
+      "sha256": "1ffee1887d703a74814378aafeaba1d62968f066aaa5f779cd476c751ff99a59",
+      "bytes": 17649
+    },
+    "tests/ingest/test_retained_assets_recovery.py": {
+      "sha256": "5957362a370d4efadd668c26067906c94dd375bbe8d59b55197189480d4bb4b6",
+      "bytes": 17208
+    },
+    "tests/ingest/test_retained_assets_posix_permissions.py": {
+      "sha256": "8389370efe3b63ed40891375589877fba4d52ee3275d055ac87ee6a4e98867aa",
+      "bytes": 1480
+    },
+    "src/carr_library/ingest/retained_assets.py": {
+      "sha256": "a9e4ee824114981326021579d8874ea739b2f616b3e2caec1fa35aa202ea9bc7",
+      "bytes": 14158
+    },
+    "src/carr_library/ingest/writer_guard.py": {
+      "sha256": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c",
+      "bytes": 4226
+    }
+  },
+  "tracked_non_documentation_changes": [],
+  "documentation_only_changes_during_run": [
+    "carr-library/docs/acceptance/GLOBAL_SOURCE_INTEGRATION_20261202_UK.md"
+  ],
+  "canonical_runner_sets_source_and_bootstrap_pythonpath": true,
+  "suite_summaries": [
+    [
+      "PASS",
+      "tests/ingest/test_retained_assets_posix_permissions.py",
+      "3",
+      "0",
+      "0",
+      "0",
+      "0.77"
+    ],
+    [
+      "PASS",
+      "tests/ingest/test_retained_assets_recovery.py",
+      "51",
+      "0",
+      "0",
+      "0",
+      "3.60"
+    ]
+  ],
+  "log": "followups/readiness-retained-50031.log",
+  "log_sha256": "5e3893c82fe3cabc6b7fa5765016c3240687fe78565ebe7f1d9e6c107d75af5c",
+  "boundary": "Portable recovery51 plus POSIX permission3; Windows portable suite is qualified separately. No NVDA, physical storage or power-loss claim.",
+  "derived_from_raw_receipt_sha256": "9c050326cb5dd3e6af4552cd372941c4f44aef1648d19575f0002ddebca7b0d3",
+  "derivation": "Only the local interpreter and working-directory locators are replaced with logical labels. Counts, source identity, file hashes and original log hash are unchanged."
+}

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from ..reader.ebook_contents import open_ebook, read_chapter
 from .ebook_dialog import show_ebook
+from .ebook_locale import ebook_translator
 from .ebook_reader import _authorized_scope
 
 
@@ -22,9 +23,10 @@ class _BookSelection:
 
 
 class EbookActions:
-    def __init__(self, frame, *, reader=show_ebook):
+    def __init__(self, frame, *, reader=None):
         self.frame = frame
-        self.reader = reader
+        self.reader = show_ebook if reader is None else reader
+        self._background_chapters = reader is None
 
     def _selected(self):
         frame = self.frame
@@ -80,6 +82,7 @@ class EbookActions:
             self.frame.status.SetFocus()
 
     def open(self, event=None):
+        t = ebook_translator(self.frame)
         try:
             selected = self._selected()
             cancelled = self.frame.cancel_event.is_set
@@ -102,20 +105,26 @@ class EbookActions:
                     return contents
 
                 def load_chapter(ordinal):
-                    self._guard(selected)
+                    if not self._background_chapters:
+                        # Injected synchronous readers retain their original contract.
+                        self._guard(selected)
+                    elif not _authorized_scope(selected.library, selected.workspace, selected.topic):
+                        raise ValueError('The selected book, library or topic changed. Open the reader again.')
                     return read_chapter(selected.library, selected.workspace, selected.edition,
                                         revision, ordinal, authorized_topic=selected.topic,
                                         cancelled=cancelled)
 
                 try:
+                    background = (dict(run_job=self.frame.run_job, cancel_event=self.frame.cancel_event)
+                                  if self._background_chapters else {})
                     self.reader(self.frame, load_contents, load_chapter,
-                                still_current=lambda: self._current(selected))
+                                still_current=lambda: self._current(selected), **background)
                 finally:
                     self._restore_focus(selected)
 
-            self.frame.run_job('Loading electronic-book contents', load, ready)
+            self.frame.run_job(t('Loading electronic-book contents'), load, ready)
         except Exception as exc:
-            self.frame.report(f'Electronic-book reader not opened: {exc}')
+            self.frame.report(t('Electronic-book reader not opened: {error}', error=t(str(exc))))
 
 
 def install_ebook_actions(frame):

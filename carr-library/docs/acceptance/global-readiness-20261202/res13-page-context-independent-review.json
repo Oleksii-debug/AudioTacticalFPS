@@ -1,0 +1,63 @@
+{
+  "schema": "resonance-page-context-independent-review/1",
+  "reviewed_at_utc": "2026-12-02T02:13:14.992605+00:00",
+  "verdict": "ACCEPT_SOURCE_SCOPE",
+  "source_commit": "59f30f386a081886272a10312c6f855fa28d7ea6",
+  "source_tree": "93299f21424789127b81479482fcd04f180ba325",
+  "base_commit": "f6d2767756a4fdfd10887bdf5a0ef0f2c6c4ecad",
+  "donor_commit": "0906689511de7ba07950d144ae0ebfb5518fe4b3",
+  "donor_pr": 369,
+  "files": {
+    "carr-library/src/carr_library/ui/page_context_dialog.py": {
+      "sha256": "2c344e9eb9c7dd86b916ff851a5d57d5870c3985f0c070115cdb1882239fafd6",
+      "git_blob": "b1fc55fe49f5bcda65dd108810572ca0dff83714"
+    },
+    "carr-library/tests/ui/test_page_context_ui.py": {
+      "sha256": "dffd2c02c3d127ac61729e2d3aacd4330765e94efa2bb4fab5259ee3fd0ada2a",
+      "git_blob": "15ed7a4246eb079824f2cf5246dd767849643256"
+    },
+    "carr-library/src/carr_library/ui/studio_dialog_language.py": {
+      "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+      "git_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066"
+    }
+  },
+  "all_three_donor_blobs_equal": true,
+  "changed_paths": [
+    "carr-library/src/carr_library/ui/page_context_dialog.py",
+    "carr-library/tests/ui/test_page_context_ui.py"
+  ],
+  "findings": {
+    "PageSession_AST_unchanged": true,
+    "source_identity_anchor_position_contracts_unchanged": true,
+    "common_locale_helper_unchanged": true,
+    "locale_captured_once_from_owning_frame_with_english_fallback": true,
+    "literal_original_text_and_citation_preserved": true,
+    "eleven_translation_placeholder_sets_match": true,
+    "typed_selection_passed_unchanged_to_host_loader": true,
+    "single_pending_ticket_rejects_duplicate_or_late_settlement": true,
+    "dispatch_None_or_exception_terminates_loading": true,
+    "synchronous_success_or_failure_not_overwritten": true,
+    "worker_None_cannot_trigger_UI_thread_reread": true,
+    "selection_and_anchors_revalidated_before_display": true,
+    "callbacks_after_destroy_rejected": true,
+    "status_focused_on_page_or_failure_and_cancel_id_preserved": true,
+    "new_authorization_defects_found": false
+  },
+  "observed_existing_source_proof": {
+    "suites": 2,
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "log": "res13-page-context-source.log",
+    "log_sha256": "2673ba6291ebfa35e4fd9d6d1db6f51b4e43982eab6fa788bc144de37180f4df",
+    "tests_repeated_by_reviewer": false,
+    "original_10_pass_10_fail_and_wrong_cwd_NOT_RUN_preserved_by_author": true
+  },
+  "boundaries": {
+    "native_windows": "NOT_RUN_BY_REVIEWER_PENDING_SEPARATE_NATIVE_PROOF",
+    "manual_NVDA": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "full_release": "NOT_CLAIMED"
+  },
+  "concrete_defects": []
+}

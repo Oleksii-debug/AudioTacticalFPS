@@ -100,11 +100,27 @@ def initialize_repository(destination, *, cancelled=lambda: False):
         raise FileExistsError(destination)
     if any(os.path.lexists(parent / library_backup.DATABASE) for parent in destination.parents):
         raise RestoreError('The backup repository must be outside a library or full backup.')
-    destination.mkdir(mode=0o700)
-    _check(cancelled)
-    Vault(destination, max_files=1_000_000, max_total_bytes=MAX_BYTES)
-    _sync_directory(destination.parent)
-    return {'path': str(destination), 'transport': 'carr-local-snapshot-vault/1', 'status': 'complete'}
+    temporary = TemporaryDirectory(prefix='.carr-incremental-init-', dir=destination.parent)
+    try:
+        stage = Path(temporary.name) / 'vault'
+        _check(cancelled)
+        Vault(stage, max_files=1_000_000, max_total_bytes=MAX_BYTES)
+        local_path(destination)
+        _check(cancelled)
+        publish_directory_no_replace(stage, destination)
+    except BaseException:
+        _cleanup(temporary)
+        raise
+    durable = True
+    try:
+        _sync_directory(destination.parent)
+    except OSError:
+        durable = False
+    result = {'path': str(destination), 'transport': 'carr-local-snapshot-vault/1',
+              'published': True, 'durability_confirmed': durable,
+              'status': 'complete' if durable else 'attention'}
+    _cleanup(temporary, result)
+    return result
 
 
 def _outside_source(vault, app):

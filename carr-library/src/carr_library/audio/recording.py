@@ -220,6 +220,17 @@ def validate_recording_receipt(value, *, recording_id=None):
             position += segment['frames']
         if position != audio['frames']:
             raise ValueError('Recording segments do not cover the retained PCM frames.')
+        # A final nonempty segment either terminates the capture or records a
+        # pause. A stop or a zero-frame device end after a pause may terminate
+        # without another retained segment. The duration limit is exact in
+        # controlled captures; keep the legacy v1 tolerance unchanged.
+        completion = value['completion']
+        last_reason = segments[-1]['ended_by']
+        full = position == options.max_seconds * options.sample_rate
+        if (last_reason != 'paused' and last_reason != completion
+                or completion == 'duration-limit' and not full
+                or full and (last_reason == 'paused' or completion == 'device-ended')):
+            raise ValueError('Recording completion differs from its final retained segment or frame limit.')
         monitoring = value['monitoring']
         if (type(monitoring) is not dict or set(monitoring) != {
                 'enabled', 'output_identity', 'submitted_frames', 'dropped_frames'}
@@ -238,7 +249,11 @@ def validate_recording_receipt(value, *, recording_id=None):
 def verify_recording_segments(path, value, *, cancelled=lambda: False):
     """Validate exact retained PCM ranges without activating a runtime/device."""
     from .ffmpeg import wav_info
+    if cancelled():
+        raise AudioCancelled('Recording segment verification cancelled.')
     validate_recording_receipt(value)
+    if cancelled():
+        raise AudioCancelled('Recording segment verification cancelled.')
     if value['schema'] == 'carr-recording/1':
         return
     with verified_reader(path) as stream:
@@ -261,6 +276,8 @@ def verify_recording_segments(path, value, *, cancelled=lambda: False):
                 remaining -= count
             if digest.hexdigest() != segment['pcm_sha256']:
                 raise ValueError('A retained recording segment differs from its frame hash.')
+    if cancelled():
+        raise AudioCancelled('Recording segment verification cancelled.')
 
 
 REFERENCE_KIND = 'microphone-recording'
@@ -856,21 +873,30 @@ class RecordingService:
             check()
             # Count zero-frame pauses without claiming an original. Nonempty
             # segments additionally pass the strict complete RIFF/RF64 validator.
-            with verified_reader(segment_path) as stream, wave.open(stream, 'rb') as reader:
-                count = reader.getnframes()
-                if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
-                        or reader.getframerate() != options.sample_rate
-                        or reader.getnchannels() != options.channels or count > remaining):
-                    raise ValueError('A recording segment differs from the selected PCM frame allowance.')
-            ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
-                        else 'paused' if pause_seen else 'device-ended')
+            # Keep the same immutable segment through header admission and the
+            # full PCM/hash validation. Otherwise a replacement can be accepted
+            # under the previous frame count and advance the capture timeline.
+            with verified_reader(segment_path) as stream:
+                with wave.open(stream, 'rb') as reader:
+                    count = reader.getnframes()
+                    if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
+                            or reader.getframerate() != options.sample_rate
+                            or reader.getnchannels() != options.channels or count > remaining):
+                        raise ValueError('A recording segment differs from the selected PCM frame allowance.')
+                check()
+                ended_by = ('stopped' if stop_requested() else 'duration-limit' if frames + count >= maximum
+                            else 'paused' if pause_seen else 'device-ended')
+                if count:
+                    audio = self._audio(segment_path, options, cancelled)
+                    if audio['frames'] != count:
+                        raise ValueError('A recording segment changed its admitted frame count.')
+                elif regular(segment_path).st_size > 4096:
+                    raise ValueError('An empty recording segment exceeds its header allowance.')
+            check()
             if count:
-                audio = self._audio(segment_path, options, cancelled)
                 parts.append((segment_path, audio, ended_by))
                 frames += count
             else:
-                if regular(segment_path).st_size > 4096:
-                    raise ValueError('An empty recording segment exceeds its header allowance.')
                 segment_path.unlink()
             if monitoring['submitted_frames'] + monitoring['dropped_frames'] > frames:
                 raise ValueError('Monitoring observed frames outside the finalized recording.')
@@ -892,10 +918,14 @@ class RecordingService:
         from .ffmpeg import wav_info
         ranges, position = [], 0
         width = options.channels * 2
+        if cancelled():
+            raise AudioCancelled('Recording assembly cancelled; no take was published.')
         with Path(staged).open('xb') as output:
             with wave.open(output, 'wb') as writer:
                 writer.setparams((options.channels, 2, options.sample_rate, 0, 'NONE', 'PCM'))
                 for path, audio, ended_by in parts:
+                    if cancelled():
+                        raise AudioCancelled('Recording assembly cancelled; no take was published.')
                     with verified_reader(path) as source:
                         if _digest(path, cancelled) != audio['sha256']:
                             raise ValueError('A completed recording segment changed before assembly.')
@@ -920,8 +950,12 @@ class RecordingService:
                     ranges.append({'start_frame': position, 'frames': audio['frames'],
                                    'pcm_sha256': digest.hexdigest(), 'ended_by': ended_by})
                     position += audio['frames']
+            if cancelled():
+                raise AudioCancelled('Recording assembly cancelled; no take was published.')
             output.flush()
             os.fsync(output.fileno())
+        if cancelled():
+            raise AudioCancelled('Recording assembly cancelled; no take was published.')
         return ranges
 
     @staticmethod
@@ -939,6 +973,8 @@ class RecordingService:
                     or not 0 < frames <= options.max_seconds * rate):
                 raise ValueError('The recorded PCM does not match the selected format or duration allowance.')
             digest = _digest(path, cancelled)
+        if cancelled():
+            raise AudioCancelled('Recording PCM verification cancelled.')
         return {'sha256': digest, 'size_bytes': info.st_size,
                 'sample_rate': rate, 'channels': channels, 'frames': frames,
                 'sample_width': width, 'duration_seconds': frames / rate}
