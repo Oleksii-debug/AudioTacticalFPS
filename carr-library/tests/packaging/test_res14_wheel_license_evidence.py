@@ -664,3 +664,56 @@ def test_reviewed_license_source_cannot_be_downgraded(monkeypatch, store, source
     metadata = BytesParser().parsebytes(b"License-Expression: MIT\n\n")
     with pytest.raises(ValueError):
         audit._validate_wheel_license_declaration(component, metadata, digest)
+
+
+@pytest.mark.parametrize("headers", [
+    "License-Expression: MIT\nLicense: MIT",
+    "License-Expression: MIT\nLicense: GPL-3.0-only",
+    "License-Expression: MIT\nLicense: ",
+    "License-Expression: \nLicense: MIT",
+    "License-Expression: MIT\nLicense-Expression: MIT",
+    "License-Expression: MIT\nLicense-Expression: Apache-2.0",
+    "License: MIT\nLicense: MIT",
+    "License: \nLicense: MIT",
+])
+def test_unmarked_metadata_cannot_hide_ambiguous_license_headers(headers):
+    from email.parser import BytesParser
+    metadata = BytesParser().parsebytes((headers + "\n\n").encode())
+    with pytest.raises(ValueError):
+        audit._validate_wheel_license_declaration({}, metadata, "a" * 64)
+
+
+@pytest.mark.parametrize("headers", ["", "License: MIT License", "License-Expression: MIT"])
+def test_unmarked_unambiguous_metadata_remains_inventory_only(headers):
+    from email.parser import BytesParser
+    metadata = BytesParser().parsebytes((headers + "\n\n").encode())
+    audit._validate_wheel_license_declaration({}, metadata, "a" * 64)
+
+
+@pytest.mark.parametrize("paths", [
+    ["LICENSE", "LICENSE"],
+    ["LICENSE", "license"],
+    ["a/NOTICE", "A/notice"],
+    [f"MISSING-{i}" for i in range(129)],
+])
+def test_declared_license_inventory_rejects_duplicate_or_excessive_paths(fixture, paths):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    metadata = BytesParser().parsebytes(
+        ("".join("License-File: " + name + "\n" for name in paths) + "\n").encode())
+    with pytest.raises(ValueError, match="ambiguous declared license path|license declaration exceeds"):
+        audit._license_members(wheel, metadata)
+
+
+@pytest.mark.parametrize("paths", [
+    [], ["LICENSE"], ["a/LICENSE", "b/LICENSE"],
+    [f"MISSING-{i}" for i in range(128)],
+])
+def test_declared_license_inventory_accepts_distinct_paths_within_budget(fixture, paths):
+    from email.parser import BytesParser
+    _, _, _, wheel = fixture
+    metadata = BytesParser().parsebytes(
+        ("".join("License-File: " + name + "\n" for name in paths) + "\n").encode())
+    declared, missing, _ = audit._license_members(wheel, metadata)
+    assert declared == paths
+    assert missing == [name for name in paths if name != "LICENSE"]
