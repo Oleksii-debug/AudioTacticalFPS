@@ -417,3 +417,27 @@ def test_grouped_preparation_composes_with_piper_inventory(source, expected):
     config = {'phoneme_type': 'text', 'phoneme_id_map': {c: [i] for i, c in enumerate(alphabet)}}
     p = grouped_preview(source, numbers=True)
     assert prepare_ukrainian_text_inventory(p.text, config) == expected
+
+
+@pytest.mark.parametrize('source', [
+    '1\u202f234+2\u202f345abc', '1\u202f234+2\u202f345,6.7', '2+1\u202f234abc',
+    '1\u202f234+2\u202f345abc+4', '2+1\u202f234e2', 'A-1\u202f234', 'abc-1\u202f234',
+])
+def test_grouped_math_and_hyphenated_identifiers_are_atomic(source):
+    p = grouped_preview(source, numbers=True, math=True, units=True)
+    assert p.text == source and not p.edits
+
+
+@pytest.mark.parametrize('source,expected', [
+    ('1-2\u202f345+3', "один мінус дві тисячі триста сорок п'ять плюс три"),
+    ('2+3\u202f456-7', "два плюс три тисячі чотириста п'ятдесят шість мінус сім"),
+    ('1\u202f234+2\u202f345', "одна тисяча двісті тридцять чотири плюс дві тисячі триста сорок п'ять"),
+])
+def test_complete_grouped_expressions_use_original_operator_semantics(source, expected):
+    assert grouped_preview(source, numbers=True, math=True).text == expected
+
+
+def test_long_grouped_expression_respects_finite_operator_limit():
+    source = '+'.join(['1\u202f234'] * 5000)
+    p = grouped_preview(source, numbers=True, math=True)
+    assert p.text == source and p.notices and not p.edits
