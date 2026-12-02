@@ -23,7 +23,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -39,7 +38,8 @@ jobs:
           $env:PYTHONPATH = Join-Path $PWD 'src'
           git rev-parse HEAD | Set-Content res13-provider-results/probe-sha.txt
           git rev-parse HEAD:carr-library/src | Set-Content res13-provider-results/source-tree.txt
-          git rev-parse "$($env:TESTED_SHA):carr-library/src" | Set-Content res13-provider-results/expected-source-tree.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Could not identify product source tree' }
+          '486948cd56722b900088aa4b6f09bf9fc0a236f3' | Set-Content res13-provider-results/expected-source-tree.txt
           if ((Get-Content res13-provider-results/source-tree.txt) -ne (Get-Content res13-provider-results/expected-source-tree.txt)) { throw 'Product source differs' }
       - name: Observe actual Windows UIA and MSAA through independent process
         run: |

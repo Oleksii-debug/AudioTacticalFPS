@@ -14,6 +14,7 @@ import subprocess
 import sys
 import time
 from ctypes import wintypes
+from tempfile import TemporaryDirectory
 
 
 def attempt(action):
@@ -113,18 +114,25 @@ def native(output, timeout):
                     'expected_wx_name': getattr(dialog,key).GetName(),
                     'wx_enabled': bool(getattr(dialog,key).IsEnabled())} for key in controls]
                 assert all(x['hwnd'] and x['expected_wx_name'] for x in targets)
-                process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()),
-                    '--client', json.dumps(targets, ensure_ascii=False)], stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE, text=True, encoding='utf-8')
-                deadline = time.monotonic() + timeout
-                while process.poll() is None and time.monotonic() < deadline:
-                    app.Yield()
-                    time.sleep(.01)
-                if process.poll() is None:
-                    process.kill()
-                    process.communicate(timeout=5)
-                    raise TimeoutError('Cross-process provider client exceeded deadline')
-                stdout, stderr = process.communicate(timeout=5)
+                # A child can emit more than a Windows anonymous pipe buffer.
+                # Use private temporary files so the GUI event pump never waits
+                # for a child blocked while writing its observation JSON.
+                with TemporaryDirectory(prefix='res13-provider-') as directory:
+                    out_path = Path(directory) / 'out.json'
+                    err_path = Path(directory) / 'err.txt'
+                    with out_path.open('w', encoding='utf-8') as out, err_path.open('w', encoding='utf-8') as err:
+                        process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()),
+                            '--client', json.dumps(targets, ensure_ascii=False)], stdout=out, stderr=err)
+                        deadline = time.monotonic() + timeout
+                        while process.poll() is None and time.monotonic() < deadline:
+                            app.Yield()
+                            time.sleep(.01)
+                        if process.poll() is None:
+                            process.kill()
+                            process.wait(timeout=5)
+                            raise TimeoutError('Cross-process provider client exceeded deadline')
+                    stdout = out_path.read_text(encoding='utf-8')
+                    stderr = err_path.read_text(encoding='utf-8')
                 if process.returncode:
                     raise RuntimeError(f'Provider client exit {process.returncode}: {stderr}')
                 response = json.loads(stdout)
@@ -134,7 +142,7 @@ def native(output, timeout):
             finally:
                 if process is not None and process.poll() is None:
                     process.kill()
-                    process.communicate(timeout=5)
+                    process.wait(timeout=5)
                 dialog.Destroy()
                 app.Yield()
     finally:
