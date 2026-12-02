@@ -103,10 +103,9 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             grid = wx.FlexGridSizer(rows=0, cols=2, vgap=6, hgap=8)
             grid.AddGrowableCol(1)
             def add_field(caption, factory, **kwargs):
-                caption = tr(caption)
-                grid.Add(wx.StaticText(self, label=caption), 0, wx.ALIGN_CENTER_VERTICAL)
+                grid.Add(wx.StaticText(self, label=tr(caption)), 0, wx.ALIGN_CENTER_VERTICAL)
                 control = factory(self, **kwargs)
-                control.SetName(caption)
+                control.SetName(tr(caption))
                 grid.Add(control, 1, wx.EXPAND)
                 return control
 
