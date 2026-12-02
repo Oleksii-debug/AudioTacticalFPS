@@ -109,6 +109,8 @@ jobs:
             'tests/test_res10_ocr_empty_candidates.py',
             'tests/extract/test_res10_region_inventory.py',
             'tests/extract/test_runtime_identity.py',
+            'tests/extract/test_ocr_language_regions.py',
+            'tests/extract/test_res10_runtime_control_signals.py',
             'tests/extract/test_automatic_ocr_native.py',
             'tests/extract/test_ocr_evidence_fidelity.py',
             'tests/e2e/test_managed_ocr_import.py',
@@ -117,7 +119,9 @@ jobs:
             'tests/storage/test_pending_backup_ocr.py',
             'tests/ingest/test_automatic_ocr_persistence.py',
             'tests/storage/test_res12_catalog_publication_digest.py',
-            'tests/packaging/test_ocr_packaged_resources.py'
+            'tests/packaging/test_ocr_packaged_resources.py',
+            'tests/packaging/test_ocr_language_detector_inventory.py',
+            'tests/packaging/test_windows_bundle.py'
           )
           $suites | Set-Content -Encoding utf8 'res10-qualification-results/required-source-suites.txt'
           & $env:RES10_PYTHON scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object 'res10-qualification-results/source.txt'
@@ -131,6 +135,8 @@ jobs:
           $suites = @(
             'tests/test_res10_ocr_empty_candidates.py',
             'tests/extract/test_runtime_identity.py',
+            'tests/extract/test_ocr_language_regions.py',
+            'tests/extract/test_res10_runtime_control_signals.py',
             'tests/extract/test_automatic_ocr_native.py',
             'tests/extract/test_ocr_evidence_fidelity.py',
             'tests/e2e/test_managed_ocr_import.py',

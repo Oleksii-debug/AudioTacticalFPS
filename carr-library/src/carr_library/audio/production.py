@@ -943,6 +943,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
     run_settings.update(audio.loudness_cache_identity(effect for role in plan.roles for effect in role.effects))
+    run_settings.update(audio.denoise_cache_identity(effect for role in plan.roles for effect in role.effects))
+    # The source rate/length of synthesized speech is unknown until it exists.
+    # Revisit completed runs with voice/sound events, while preserving raw
+    # synthesis and unaffected processed-chunk keys.
+    if any(isinstance(event, (Line, Sound)) for scene in plan.scenes for event in scene.events):
+        run_settings['short_voice_resample_revision'] = audio.SHORT_VOICE_RESAMPLE_REVISION
     # A changed segment boundary changes the produced speech, even when the
     # engine's own identity is unchanged. Keep old keys for default geometry.
     effective_limits = {
@@ -977,6 +983,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     subtitle_timing_revision = _subtitle_timing_revision(plan, cancelled=cancelled)
     if subtitle_timing_revision is not None:
         run_settings['subtitle_timing_revision'] = subtitle_timing_revision
+    run_settings.update(audio.limiter_cache_identity(effect for role in plan.roles for effect in role.effects))
+    if plan.master_mix != 0:
+        run_settings.update(audio.limiter_cache_identity(plan.master_effects))
+        run_settings.update(audio.denoise_cache_identity(plan.master_effects))
     metadata_revision = _chapter_metadata_revision(plan, cancelled=cancelled)
     if metadata_revision is not None:
         run_settings['chapter_metadata_revision'] = metadata_revision
@@ -1127,6 +1137,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
                                 'effects': [asdict(e) for e in effects], 'processor': processor}
                             take_settings.update(audio.loudness_cache_identity(effects))
+                            take_settings.update(audio.limiter_cache_identity(effects))
+                            take_settings.update(audio.denoise_cache_identity(effects))
+                            take_settings.update(audio.short_voice_resample_cache_identity(
+                                raw_info.rate, raw_info.frames, plan.sample_rate, effects))
                             spoken_parts.append(cached(take_settings,
                                 lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                     pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
@@ -1150,6 +1164,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
                                 'processor': processor}
                             processing.update(audio.loudness_cache_identity(effects))
+                            processing.update(audio.limiter_cache_identity(effects))
+                            processing.update(audio.denoise_cache_identity(effects))
+                            processing.update(audio.short_voice_resample_cache_identity(
+                                raw_info['sample_rate'], raw_info['frames'], plan.sample_rate, effects))
                             if gain != 1:
                                 processing['gain'] = gain
                             processed = cached(processing,
@@ -1183,7 +1201,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         if source_hash != assets[event.asset]:
                             raise RuntimeError('A sound asset changed during the production. Restart to use the new version.')
                         chunk, info = cached({'kind': 'sound', 'source_sha256': source_hash,
-                            'sample_rate': plan.sample_rate, 'pan': event.pan, 'gain': event.gain, 'processor': processor},
+                            'sample_rate': plan.sample_rate, 'pan': event.pan, 'gain': event.gain, 'processor': processor,
+                            **audio.short_voice_resample_cache_identity(raw_info.rate, raw_info.frames, plan.sample_rate)},
                             lambda path, source=asset, e=event: audio.process_voice(source, path, ffmpeg=ffmpeg,
                                 sample_rate=plan.sample_rate, pan=e.pan, gain=e.gain, cancelled=cancelled,
                                 expected_identity=asset_identities[e.asset]),
@@ -1407,7 +1426,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     estimate=position * 4 + 80, dependencies=scene_audio)
                 mastered, mastered_info = cached({'kind': 'master_processing',
                     'input_sha256': assembled_info['sha256'], 'effects': [asdict(e) for e in plan.master_effects],
-                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION},
+                    'mix': plan.master_mix, 'processor': processor, 'master_revision': MASTER_REVISION,
+                    **audio.limiter_cache_identity(plan.master_effects if plan.master_mix != 0 else ()),
+                    **audio.denoise_cache_identity(plan.master_effects if plan.master_mix != 0 else ())},
                     lambda path: process_master(assembled, path, ffmpeg=ffmpeg,
                         effects=plan.master_effects, mix=plan.master_mix, cancelled=cancelled,
                         reserve=cache.reserve),

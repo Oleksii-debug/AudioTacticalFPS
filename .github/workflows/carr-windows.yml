@@ -305,7 +305,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==55 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the verified OCR engine before its required source regression
@@ -847,7 +847,7 @@ jobs:
           & $env:CARR_PYTHON packaging/add_native_runtime.py --bundle $baseBundle --native-runtime $nativeRuntime --output $bundle | Tee-Object 'ci-results/full-bundle-native-runtime.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $manifest = Join-Path $bundle 'bundle-manifest.json'
-          # The selected spelling wheel extends the unchanged 54-pin source SBOM.
+          # The selected spelling wheel extends the 55-pin source SBOM.
           $baseSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath 'packaging/windows-semantic-sbom.cdx.json').Hash.ToLowerInvariant()
           $deriveSbom = @'
           import hashlib, importlib.util, json, pathlib, sys
@@ -859,7 +859,7 @@ jobs:
           pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
           actual = {(builder.canonicalize_name(row['name']), row['version']) for row in base['components']}
           assert base['bomFormat'] == 'CycloneDX' and base['specVersion'] == '1.5'
-          assert len(pins) == len(base['components']) == len(actual) == 54
+          assert len(pins) == len(base['components']) == len(actual) == 55
           assert actual == {(name, version) for name, (version, _hashes) in pins.items()}
           spelling = builder.spellcheck_snapshot(pathlib.Path(sys.argv[1]))
           expected = builder.spellcheck_sbom_bytes(base, spelling)
@@ -873,7 +873,7 @@ jobs:
           $actualSbom = (Get-FileHash -Algorithm SHA256 -LiteralPath $sealedSbom).Hash.ToLowerInvariant()
           $sbomManifest = Get-Content -Raw -LiteralPath $manifest | ConvertFrom-Json
           if ($actualSbom -ne $expectedSbom -or $sbomManifest.files.'runtime-sbom.cdx.json' -ne $expectedSbom) { throw 'SBOM seal mismatch' }
-          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=54; optional_component='spylls==0.1.7+carr.1'; sealed_components=55 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'
+          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=55; optional_component='spylls==0.1.7+carr.1'; sealed_components=56 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'
           $manifestBefore = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
           $bundledPython = Join-Path $bundle 'runtime/python.exe'
           $installedPython = Join-Path $bundle '.venv/Scripts/python.exe'

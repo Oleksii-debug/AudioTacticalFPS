@@ -355,13 +355,18 @@ def _json_target_identity(path):
 
 
 def replace_json_file(source, destination, *, expected_stage_identity=None,
-                      expected_parent_identity=None, expected_target_identity=...):
+                      expected_parent_identity=None, expected_target_identity=...,
+                      guard=None):
     """Atomically publish a flushed JSON staging file in the same local directory.
 
     Callers retain their existing state writer lock and fsync the staged bytes.
     This function does not grant overwrite authority or remove a destination
     before publication. Read-only, linked and replaced inputs remain errors.
     """
+    if guard is not None:
+        if not callable(guard):
+            raise ValueError('A JSON publication guard must be callable.')
+        guard()
     source, destination = Path(source).absolute(), Path(destination).absolute()
     parent = checked_directory(destination.parent)
     if source == destination or source.parent != parent or destination.parent != parent:
@@ -389,6 +394,8 @@ def replace_json_file(source, destination, *, expected_stage_identity=None,
                 or _replacement_identity(regular_file(source)) != source_identity
                 or _json_target_identity(destination) != before_target):
             raise ValueError('JSON publication paths changed before replacement.')
+        if guard is not None:
+            guard()
 
     unchanged()
     if os.name == 'nt':
@@ -418,13 +425,20 @@ def _admit_json_stage(stage, owner, encoded):
     return _replacement_identity(info)
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, *, guard=None):
+    """Publish JSON; an optional guard raises on revoked pre-commit authority."""
+    if guard is not None:
+        if not callable(guard):
+            raise ValueError('A JSON publication guard must be callable.')
+        guard()
     path = Path(path)
     parent = checked_directory(path.parent)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     target_identity = _json_target_identity(path)
     encoded = _json_bytes(value)
+    if guard is not None:
+        guard()
     parent_info = parent.lstat()
     parent_identity = (parent_info.st_dev, parent_info.st_ino)
     descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
@@ -434,13 +448,20 @@ def atomic_json(path, value):
         with os.fdopen(descriptor, 'wb') as stream:
             info = os.fstat(stream.fileno())
             owner = (info.st_dev, info.st_ino)
+            if guard is not None:
+                guard()
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
+        if guard is not None:
+            guard()
         admitted = _admit_json_stage(stage, owner, encoded)
-        replace_json_file(name, path, expected_stage_identity=admitted,
-                          expected_parent_identity=parent_identity,
-                          expected_target_identity=target_identity)
+        checks = dict(expected_stage_identity=admitted,
+                      expected_parent_identity=parent_identity,
+                      expected_target_identity=target_identity)
+        if guard is not None:
+            checks['guard'] = guard
+        replace_json_file(name, path, **checks)
         _sync_directory(parent)
     finally:
         _discard_owned_stage(stage, owner, parent_identity)
@@ -763,10 +784,13 @@ class ChunkCache:
             # All components must still be the admitted snapshots. A WAV format
             # check or later companion hash can outlive an earlier byte check.
             for path, identity in identities.items():
+                check_cancelled(self.cancelled)
                 try:
                     current_identity = file_identity(regular_file(path))
                 except (OSError, ValueError) as exc:
+                    check_cancelled(self.cancelled)
                     raise RuntimeError('A cached audio component changed during verification; retry.') from exc
+                check_cancelled(self.cancelled)
                 if current_identity != identity:
                     raise RuntimeError('A cached audio component changed during verification; retry.')
             return audio, info
