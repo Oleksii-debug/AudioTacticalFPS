@@ -24,16 +24,16 @@ jobs:
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       DO_NOT_TRACK: '1'
       HF_HUB_DISABLE_TELEMETRY: '1'
-      NEMO_CORE: ${{ runner.temp }}/nemo-owner-core52
-      NEMO_CORE_EVIDENCE: ${{ runner.temp }}/nemo-owner-core52-evidence
-      NEMO_QA: ${{ runner.temp }}/nemo-owner-qa52
-      NEMO_PACK: ${{ runner.temp }}/nemo-owner-pack52
-      NEMO_EVIDENCE: ${{ runner.temp }}/nemo-owner-evidence52
-      NEMO_HANDOFF: ${{ runner.temp }}/nemo-owner-private-handoff52
     steps:
       - name: Preserve exact committed bytes before both checkouts
         run: |
           git config --global core.autocrlf false
+          "NEMO_CORE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-core52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEMO_CORE_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-core52-evidence')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEMO_QA=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-qa52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEMO_PACK=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-pack52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEMO_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-evidence52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEMO_HANDOFF=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-private-handoff52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           path: qualification
