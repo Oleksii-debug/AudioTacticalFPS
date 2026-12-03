@@ -20,6 +20,9 @@ UK = {
     "Start planner": "Запустити планувальник",
     "Stop planner": "Зупинити планувальник",
     "Review an assistant task...": "Переглянути завдання помічника...",
+    "Translate with this model...": "Перекласти цією моделлю...",
+    "Preparing the Qwen translation connection": "Підготовка підключення перекладу Qwen",
+    "Start the owned local planner before translation.": "Перед перекладом запустіть локальний планувальник із цього вікна.",
     "Cancel current setup": "Скасувати поточну підготовку",
     "Close": "Закрити",
     "No local planner selected.": "Локальний планувальник не вибрано.",
@@ -233,7 +236,8 @@ def show_local_planner(frame):
             self.buttons = {}
             for entries in (
                     (("prepare", "Prepare local planner..."), ("choose", "Choose installed planner...")),
-                    (("start", "Start planner"), ("stop", "Stop planner"), ("assistant", "Review an assistant task...")),
+                    (("start", "Start planner"), ("stop", "Stop planner"), ("assistant", "Review an assistant task..."),
+                     ("translation", "Translate with this model...")),
                     (("cancel", "Cancel current setup"), ("close", "Close"))):
                 row = wx.WrapSizer(wx.HORIZONTAL)
                 for key, label in entries:
@@ -279,7 +283,8 @@ def show_local_planner(frame):
             for key in ("prepare", "choose", "start"):
                 self.buttons[key].Enable(available and not owned)
             self.buttons["stop"].Enable(available and owned)
-            self.buttons["assistant"].Enable(available and owned and self.session.owner.running())
+            for key in ("assistant", "translation"):
+                self.buttons[key].Enable(available and owned and self.session.owner.running())
             self.buttons["cancel"].Enable(self.session.active is not None and not self.session.closing)
 
         def stopped(self):
@@ -398,6 +403,25 @@ def show_local_planner(frame):
                 return
             from .assistant_dialog import show_assistant
             show_assistant(frame)
+
+        def translation(self, event=None):
+            if (self.session.busy or self.session.closing or not self.session.has_owner()
+                    or not self.session.available() or not self.session.owner.running()):
+                return
+            owner = self.session.owner
+            def work():
+                if self.session.owner is not owner:
+                    raise runtime.LocalPlannerUnavailable("Start the owned local planner before translation.")
+                profile = owner.translation_profile(store, cancelled=self.stopped)
+                runtime._cancel(self.stopped)
+                return {"status": "VERIFIED", "outcome": "PROFILE_READY", "profile_id": profile.id}
+            def opened(result):
+                runtime._cancel(self.stopped)
+                if self.session.owner is not owner or not owner.running():
+                    raise runtime.LocalPlannerUnavailable("Start the owned local planner before translation.")
+                from .translation_dialog import show_translation
+                show_translation(frame, initial_profile_id=result["profile_id"])
+            self.session.begin(t("Preparing the Qwen translation connection"), work, opened)
 
         def cancel(self, event=None):
             self.session.cancel.set()

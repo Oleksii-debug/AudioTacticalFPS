@@ -608,3 +608,36 @@ def test_academic_export_reports_saved_receipt_cleanup_notice(
     finish(frame)
     assert destination.is_file() and len(frame.jobs) == 1
     assert 'Saved; temporary cleanup needs attention.' in frame.reports[-1]
+
+
+@pytest.mark.parametrize('action', ['bibliography', 'outline'])
+@pytest.mark.parametrize('existing', [False, True])
+def test_raw_picker_terminal_dot_reaches_admission_without_path_normalization(
+        module, edition, tmp_path, monkeypatch, action, existing):
+    frame, _, library = host(tmp_path, edition)
+    destination = tmp_path / 'selected-export.txt'
+    previous = b'Existing export must not be selected by a directory spelling.'
+    if existing:
+        destination.write_bytes(previous)
+    original = library.root / 'original.txt'
+    original.write_bytes(b'Unchanged private source')
+    question = Mock(return_value=True)
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', question)
+    inspected = Mock(wraps=export_file._destination)
+    monkeypatch.setattr(export_file, '_destination', inspected)
+    file, _ = choose(module, monkeypatch, path=str(destination) + '/.')
+    handler = module.export_bibliography if action == 'bibliography' else module.export_research_outline
+    handler(frame)
+    if frame.jobs:
+        finish(frame)
+    assert destination.exists() is existing
+    if existing:
+        assert destination.read_bytes() == previous
+    assert original.read_bytes() == b'Unchanged private source'
+    inspected.assert_not_called()
+    question.assert_not_called()
+    library.export_bibliography.assert_not_called()
+    library.export_outline.assert_not_called()
+    assert not frame.jobs and file.destroyed
+    assert len(frame.reports) == 1 and 'not an empty path or folder' in frame.reports[0]
+    assert not list(tmp_path.glob('.research-export-*'))

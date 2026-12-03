@@ -147,3 +147,20 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
 |---|---|---|---|
 | `DONE` | Напрями 3–4. Реальні три українські голоси Piper й англійська роль: Studio save/reopen, MP3/stems, повтор, вибірковий перерендер і повне відновлення | Source `24dea7cb31bfe3d91226b25d2eafd4961ec9ead0`; [первинний raw-report](acceptance/res04-piper-studio-20261203/raw-result.json); [незалежний аудит](acceptance/res04-piper-studio-20261203/independent-review.json) | Реальний Linux Piper standalone 2023.11.14-2 + Flite, kernel network-deny; 4 первинні синтези, warm 0, редагування 1, restored 0. Відновлено 98 файлів / 47 197 270 байтів після перейменування початкового audio-каталогу; результат замкнений у новому root. Усі 8 source-хешів і harness збігаються з точним commit. [Обсяг і збереження](acceptance/res04-piper-studio-20261203/README_UK.md): MP3/WAV/backup ZIP втрачені після reset, первинні вимірювання й raw-хеші збережені. Слухове/пристрої/NVDA та Windows Piper 1.8 цим сценарієм не приймаються. |
+
+## 3 грудня 2026 — зведення локальних моделей і поточного Desktop
+
+Статус повної платформи: `IN_PROGRESS`. Наступні компоненти пройшли незалежний source-review і зведені для окремого виконання; цей запис не переносить PASS попередніх ревізій на нову збірку.
+
+- `4d98e25578b68f1959bb0db2d51b43a3e9d44cf5`: прив’язка production receipts до плану й джерела, повна перевірка PCM розділів, реальне аварійне завершення Windows-процесу та додані native probes OmniVoice/ASR.
+- `099ac399bc8fd2b0fca3c6ac720588e6a8dc7b64`: відкладена команда Studio утримує вибраний фрагмент і власника відтворення; Stop/Close скасовує пізній callback.
+- `5653e5189593ae51c5617eb95443e0b76bdb06e9`: точний ISBN lookup, явний вибір DOI, джерела OpenAlex і збереження чинних keyboard identities.
+- `7b3de42979474dcef55c72c670e927f5bb8730da`: точний текст edition-label з амперсандами та український діалог створення бібліотеки; поточний native порядок і preferences-v2 збережені.
+- `709776d33f81d0bd202eaf23c7ea76916e4986db`: адаптер перекладу Qwen, явна передача від того самого локального власника, EN/UK API-діалог і відмова від відкриття перекладу після Cancel.
+- `0105893587ab7f517d1692c4f2e258e2868b113e`: raw export path перевіряється до нормалізації й суфікса; дозвіл на заміну залишається прив’язаним до фактично вибраного файла.
+
+Первинний source-run `47073979151` для `a8b6b958ac11fa0a620c11441068a352b31864d2` завершив 31 модуль: 865 PASS, 1 FAIL, 0 SKIP. Єдина помилка була в синтетичному malformed JSON fixture; production відмовив у публікації. Виправлення валідного wrong-hash fixture та окремої malformed JSON перевірки входить до `709776d3`. Loopback і installed етапи того запуску не виконувалися.
+
+Windows-run `47077940555` для приватного MADLAD carrier `5c55a3083e71c29b4766be15910a939a79f3ec85` мав 48 PASS і 1 test-marker FAIL плюс усі 33 незмінені ASR builder PASS. Ізольований support-child успішно імпортував точне джерело; його CRLF marker не відповідав байтовому LF очікуванню. Поточний test blob `8aa3011be74030ac929406b445bd6ea04b308e29` змінює тільки запис цього marker через stdout.buffer, зберігає суворе очікування, усі origin/timeout guards і нові cancellation cases. Виправлений carrier `2027cb77a72f7b076e19f970b909fba8a6b293ba` має власний новий запуск.
+
+У зведеному gate кожен змінений шлях звіряється з точним reviewed набором, усі Python-файли проходять syntax parse. Обрані source, loopback та installed-wheel модулі мають окремі результати без приймання SKIP/XFAIL. `QUALIFIED_MANIFESTS` для нових локальних моделей не розширюється цим source-зведенням; native, NVDA, мовна якість, фінальний встановлений продукт і передача власнику залишаються окремими відкритими умовами.

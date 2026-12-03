@@ -1,6 +1,18 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Check the selected Qwen model at {endpoint}? No selected text is sent. '
+    'English/Ukrainian are adapter directions, not independently qualified language quality.':
+        'Перевірити вибрану модель Qwen за адресою {endpoint}? Вибраний текст не надсилатиметься. '
+        'Англійська й українська — напрями адаптера, а не підтвердження якості перекладу.',
+    'The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
+    'model bytes and language quality are not attested by this request.':
+        'Вибрана модель Qwen повідомила про готовність. Збережено напрями англійська/українська; '
+        'цей запит не підтверджує файли моделі або якість перекладу.',
+    'Choose an exact saved translation profile.': 'Виберіть точний збережений профіль перекладу.',
+    'The selected translation profile is unavailable. Reopen it from its owner.':
+        'Вибраний профіль перекладу недоступний. Відкрийте його з вікна, яке запустило модель.',
+
     "Downloading local translator": "Завантаження локального перекладача",
     "Local translator input {index} of {count}": "Файл локального перекладача {index} із {count}",
     "Progress reporting is unavailable.": "Відображення перебігу недоступне.",

@@ -46,7 +46,7 @@ def label_literal(value):
     ('acquisition_dialog.py', 'Complete DOI metadata and provider provenance preview', 'self.metadata_preview'),
     ('acquisition_dialog.py', 'Metadata update target', 'selected'),
     ('acquisition_dialog.py', 'Source URL, version, license and access claims', 'self.source_preview'),
-    ('acquisition_dialog.py', 'DOI acquisition status', 'self.status'),
+    ('acquisition_dialog.py', 'DOI/ISBN acquisition status', 'self.status'),
 ])
 def test_native_label_precedes_creation(path, caption, target):
     for body in statements(path):

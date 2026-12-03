@@ -168,7 +168,7 @@ def test_exact_support_closure_bootstraps_in_a_fresh_isolated_child(companion):
         "api['bootstrap'](root);"
         "import carr_library.audio.capture_process as process;"
         "assert pathlib.Path(process.__file__).resolve().is_relative_to(root/'support');"
-        "print('EXACT_SUPPORT_IMPORTED')"
+        "sys.stdout.buffer.write(b'EXACT_SUPPORT_IMPORTED\\n')"
     )
     result = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", code, str(companion.root)],
                             check=True, capture_output=True, timeout=10)

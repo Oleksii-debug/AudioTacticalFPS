@@ -14,7 +14,8 @@ from ..application import LibraryApp
 from ..extract.document_formats import file_dialog_wildcard, supported_formats_text
 from ..catalog.read_views import active_collections
 from ..citations.anchors import format_citation
-from ..research.export_file import write_export, write_binary_export, export_completion
+from ..research.export_file import (write_export, write_binary_export, export_completion,
+                                    validate_export_path_syntax)
 from .export_destination import approve_export_destination
 from ..reader.source_file import prepare_source_file, launch_source_file
 from .source_launch import call_on_ui
@@ -225,6 +226,7 @@ class DesktopSearchPanel(PagedSearchPanel):
 
     def _update_edition_scope(self):
         from carr_library.ui.edition_search import edition_search_summary
+        from carr_library.ui.literal_static_text import set_literal_static_text
 
         selected = self._selected_edition
         self.edition_scope.ChangeValue(edition_search_summary(selected, self._caption))
@@ -233,7 +235,7 @@ class DesktopSearchPanel(PagedSearchPanel):
         caption = (self._caption('Search words or phrase in selected edition: {title}',
                                  title=selected.title or self._caption('Not specified'))
                    if selected is not None else self._caption('Search words or phrase'))
-        self.field_labels['Search words or phrase'].SetLabel(caption)
+        set_literal_static_text(self.field_labels['Search words or phrase'], caption)
         self.query.SetName(caption)
 
     def set_selected_edition(self, edition):
@@ -777,7 +779,7 @@ class DesktopFrame(WorkspaceFrame):
                 ('Save a topic search', self.save_query), ('Run a saved topic search', self.run_saved_query),
                 ('Refresh libraries and topics\tF5', self.refresh_scopes)]),
             ('&Academic', [('Academic library...\tCtrl+Shift+B', self.open_academic_library),
-                ('DOI lookup and open-access sources...', lambda event: show_acquisition_dialog(self)),
+                ('DOI or ISBN lookup and open-access sources...', lambda event: show_acquisition_dialog(self)),
                 ('Add selected book to academic library', self.add_selected_book_reference)]),
             ('&Help', [('Keyboard guide\tF1', self.help),
                 ('Document formats', lambda event: show_text(self, 'Document formats', supported_formats_text())),
@@ -1180,9 +1182,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'New library': 'Нова бібліотека',
+            'Library name': 'Назва бібліотеки',
+            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+        })
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return
@@ -1428,7 +1436,7 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                path = Path(dialog.GetPath())
+                path = validate_export_path_syntax(dialog.GetPath())
                 selected = dialog.GetFilterIndex()
                 if not 0 <= selected < len(formats):
                     raise ValueError('Choose an export format.')

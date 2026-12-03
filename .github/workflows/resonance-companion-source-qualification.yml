@@ -15,7 +15,7 @@ concurrency:
 jobs:
   source-and-installed-wheel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -52,7 +52,7 @@ jobs:
           head = git("rev-parse", "HEAD")
           if head != os.environ["GITHUB_SHA"]:
               raise SystemExit("The checked out commit differs from this run.")
-          paths = git("diff", "--name-only", "--diff-filter=ACMR",
+          paths = git("diff", "--name-only",
                       "0eb9fa05721885e83b79dd007ed70ddc49909e71", head).splitlines()
           changed = []
           for name in paths:
@@ -64,8 +64,152 @@ jobs:
                   ast.parse(raw, filename=name)
               changed.append({"path": name, "bytes": len(raw),
                               "sha256": hashlib.sha256(raw).hexdigest()})
-          if not changed or len(changed) > 128:
-              raise SystemExit("Unexpected companion integration source scope.")
+          expected_paths = frozenset((
+              ".github/scripts/invoke-acestep-offline.ps1",
+              ".github/scripts/invoke-qwen-offline.ps1",
+              ".github/workflows/resonance-acestep-cpu-qualification.yml",
+              ".github/workflows/resonance-companion-source-qualification.yml",
+              ".github/workflows/resonance-final-source-qualification.yml",
+              ".github/workflows/resonance-qwen-windows-owner.yml",
+              "carr-library/docs/ACADEMIC_ACQUISITION.md",
+              "carr-library/docs/LOCAL_PLANNER_SETUP.txt",
+              "carr-library/docs/LOCAL_TRANSLATION_SETUP.txt",
+              "carr-library/docs/START_V3_UK.txt",
+              "carr-library/docs/WORK_STATUS_UK.md",
+              "carr-library/packaging/SetupLocalTranslation.cmd",
+              "carr-library/packaging/acestep-cpu-inputs.json",
+              "carr-library/packaging/build_acestep_companion.py",
+              "carr-library/packaging/build_madlad_companion.py",
+              "carr-library/packaging/build_omnivoice_cpu_companion.py",
+              "carr-library/packaging/build_qwen_companion.py",
+              "carr-library/packaging/build_supplied_asr_companion.py",
+              "carr-library/packaging/build_windows_bundle.py",
+              "carr-library/packaging/madlad-owner-inputs.json",
+              "carr-library/packaging/madlad_companion_delivery.py",
+              "carr-library/packaging/qwen-notices/llama.cpp-LICENSE.txt",
+              "carr-library/packaging/qwen-owner-inputs.json",
+              "carr-library/packaging/windows-acestep-cpu-cp311.lock",
+              "carr-library/packaging/windows-madlad-cp311.lock",
+              "carr-library/packaging/windows-omnivoice-cpu-cp311.lock",
+              "carr-library/scripts/ci_check.py",
+              "carr-library/scripts/madlad_companion.py",
+              "carr-library/scripts/qwen_companion.py",
+              "carr-library/scripts/windows_acestep_qualification.py",
+              "carr-library/scripts/windows_companion_process.py",
+              "carr-library/scripts/windows_local_companion_gui_smoke.py",
+              "carr-library/scripts/windows_madlad_companion_smoke.py",
+              "carr-library/scripts/windows_omnivoice_cpu_qualification.py",
+              "carr-library/scripts/windows_qwen_companion_smoke.py",
+              "carr-library/scripts/windows_transcription_package_gui_smoke.py",
+              "carr-library/src/carr_library/__main__.py",
+              "carr-library/src/carr_library/acquisition/cli.py",
+              "carr-library/src/carr_library/acquisition/models.py",
+              "carr-library/src/carr_library/acquisition/providers.py",
+              "carr-library/src/carr_library/acquisition/service.py",
+              "carr-library/src/carr_library/acquisition/transport.py",
+              "carr-library/src/carr_library/application.py",
+              "carr-library/src/carr_library/assistant/translation.py",
+              "carr-library/src/carr_library/assistant/translation_literals.py",
+              "carr-library/src/carr_library/assistant/translation_qwen.py",
+              "carr-library/src/carr_library/assistant/translation_state.py",
+              "carr-library/src/carr_library/assistant/translation_structure.py",
+              "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+              "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
+              "carr-library/src/carr_library/audio/production.py",
+              "carr-library/src/carr_library/audio/production_markers.py",
+              "carr-library/src/carr_library/legacy_ui_preferences.py",
+              "carr-library/src/carr_library/local_companion_host.py",
+              "carr-library/src/carr_library/local_companion_install.py",
+              "carr-library/src/carr_library/local_companion_settings.py",
+              "carr-library/src/carr_library/local_planner_runtime.py",
+              "carr-library/src/carr_library/local_transcription_setup.py",
+              "carr-library/src/carr_library/local_translation_runtime.py",
+              "carr-library/src/carr_library/local_translation_setup.py",
+              "carr-library/src/carr_library/providers.py",
+              "carr-library/src/carr_library/research/export_file.py",
+              "carr-library/src/carr_library/runtime_settings.py",
+              "carr-library/src/carr_library/ui/academic_actions.py",
+              "carr-library/src/carr_library/ui/academic_tools.py",
+              "carr-library/src/carr_library/ui/acquisition_dialog.py",
+              "carr-library/src/carr_library/ui/acquisition_labels.py",
+              "carr-library/src/carr_library/ui/api_connection_labels.py",
+              "carr-library/src/carr_library/ui/api_connections.py",
+              "carr-library/src/carr_library/ui/audio_studio.py",
+              "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+              "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+              "carr-library/src/carr_library/ui/desktop_app.py",
+              "carr-library/src/carr_library/ui/keyboard_settings.py",
+              "carr-library/src/carr_library/ui/kx47_omnivoice_dialog.py",
+              "carr-library/src/carr_library/ui/literal_static_text.py",
+              "carr-library/src/carr_library/ui/local_planner.py",
+              "carr-library/src/carr_library/ui/local_translation.py",
+              "carr-library/src/carr_library/ui/menu_localization.py",
+              "carr-library/src/carr_library/ui/studio_labels.py",
+              "carr-library/src/carr_library/ui/transcription_dialog.py",
+              "carr-library/src/carr_library/ui/transcription_labels.py",
+              "carr-library/src/carr_library/ui/translation_dialog.py",
+              "carr-library/src/carr_library/ui/translation_labels.py",
+              "carr-library/tests/acquisition/test_acquisition_cli.py",
+              "carr-library/tests/acquisition/test_acquisition_security.py",
+              "carr-library/tests/acquisition/test_acquisition_workflow.py",
+              "carr-library/tests/acquisition/test_providers.py",
+              "carr-library/tests/assistant/test_res09_literal_reconciliation.py",
+              "carr-library/tests/audio/test_dordiai_output_identity.py",
+              "carr-library/tests/audio/test_omnivoice_cpu_profile.py",
+              "carr-library/tests/audio/test_omnivoice_cpu_qualification.py",
+              "carr-library/tests/audio/test_omnivoice_cpu_runtime.py",
+              "carr-library/tests/audio/test_publication.py",
+              "carr-library/tests/audio/test_res03_marker_receipt.py",
+              "carr-library/tests/audio/test_res03_marker_receipt_integration.py",
+              "carr-library/tests/audio/test_res03_receipt_provenance.py",
+              "carr-library/tests/audio/test_res03_stem_inventory.py",
+              "carr-library/tests/e2e/test_managed_ocr_import.py",
+              "carr-library/tests/loopback/test_translation_qwen_adapter.py",
+              "carr-library/tests/packaging/test_acestep_companion.py",
+              "carr-library/tests/packaging/test_madlad_companion.py",
+              "carr-library/tests/packaging/test_omnivoice_cpu_companion.py",
+              "carr-library/tests/packaging/test_qwen_companion.py",
+              "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+              "carr-library/tests/packaging/test_transcription_package_gui_probe.py",
+              "carr-library/tests/packaging/test_windows_bundle.py",
+              "carr-library/tests/test_local_companion_host.py",
+              "carr-library/tests/test_local_companion_install.py",
+              "carr-library/tests/test_local_companion_settings.py",
+              "carr-library/tests/test_local_planner_runtime.py",
+              "carr-library/tests/test_local_transcription_setup.py",
+              "carr-library/tests/test_local_translation_runtime.py",
+              "carr-library/tests/test_local_translation_setup.py",
+              "carr-library/tests/test_transcription_service.py",
+              "carr-library/tests/test_transcription_terminal_diagnostics.py",
+              "carr-library/tests/ui/native_academic_comparison_smoke.py",
+              "carr-library/tests/ui/native_acquisition_isbn_smoke.py",
+              "carr-library/tests/ui/native_nvda_research_smoke.py",
+              "carr-library/tests/ui/test_academic_actions.py",
+              "carr-library/tests/ui/test_academic_export_handler.py",
+              "carr-library/tests/ui/test_academic_tools.py",
+              "carr-library/tests/ui/test_api_connections_locale.py",
+              "carr-library/tests/ui/test_literal_static_text.py",
+              "carr-library/tests/ui/test_local_companion_native_contracts.py",
+              "carr-library/tests/ui/test_local_planner.py",
+              "carr-library/tests/ui/test_local_translation_controls.py",
+              "carr-library/tests/ui/test_native_acquisition.py",
+              "carr-library/tests/ui/test_nvda_observation_contracts.py",
+              "carr-library/tests/ui/test_omnivoice_cpu_dialog.py",
+              "carr-library/tests/ui/test_res08_selected_command.py",
+              "carr-library/tests/ui/test_res11_exact_edition_search.py",
+              "carr-library/tests/ui/test_res13_academic_native_label_order.py",
+              "carr-library/tests/ui/test_res13_composed_menu_contract.py",
+              "carr-library/tests/ui/test_res15_translation_lifecycle.py",
+              "carr-library/tests/ui/test_transcription_dialog.py",
+              "carr-library/tests/ui/test_translation_advanced.py",
+              "carr-library/tests/ui/test_translation_dialog.py",
+              "carr-library/tests/ui/test_translation_locale.py",
+              "carr-library/tests/ui/test_translation_structure.py",
+          ))
+          if set(paths) != expected_paths or len(paths) != len(expected_paths):
+              raise SystemExit("Unexpected integration source paths: " + json.dumps({
+                  "missing": sorted(expected_paths - set(paths)),
+                  "unexpected": sorted(set(paths) - expected_paths)}))
           record = {"source_commit": head, "product_tree": git("rev-parse", "HEAD:carr-library"),
                     "base_commit": "0eb9fa05721885e83b79dd007ed70ddc49909e71",
                     "python": sys.version, "changed_files": changed,
@@ -121,11 +265,11 @@ jobs:
             tests/audio/test_dordiai_output_identity.py \
             tests/audio/test_res05_neural_checkpoint_revision.py \
             tests/test_transcription_service.py \
-            tests/test_transcription_terminal_diagnostics.py \
             tests/packaging/test_supplied_asr_companion.py \
             tests/assistant/test_local_assistant.py \
             tests/assistant/test_local_llm.py \
             tests/assistant/test_res06_local_envelope_budget.py \
+            tests/test_transcription_terminal_diagnostics.py \
             tests/test_local_transcription_setup.py \
             tests/ui/test_transcription_dialog.py \
             tests/ui/test_transcription_dialog_language.py \
@@ -153,6 +297,33 @@ jobs:
             tests/audio/test_res03_marker_receipt_integration.py \
             tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_res03_stem_inventory.py \
+            tests/ui/test_res08_selected_command.py \
+            tests/ui/test_res08_studio_deferred_resume.py \
+            tests/ui/test_audio_studio.py \
+            tests/acquisition/test_acquisition_cli.py \
+            tests/acquisition/test_acquisition_security.py \
+            tests/acquisition/test_acquisition_workflow.py \
+            tests/acquisition/test_providers.py \
+            tests/ui/test_res13_academic_native_label_order.py \
+            tests/ui/test_res13_composed_menu_contract.py \
+            tests/ui/test_literal_static_text.py \
+            tests/ui/test_res11_exact_edition_search.py \
+            tests/ui/test_search_panel_accessibility.py \
+            tests/ui/test_desktop_handlers.py \
+            tests/assistant/test_res09_literal_reconciliation.py \
+            tests/ui/test_translation_advanced.py \
+            tests/ui/test_api_connections_locale.py \
+            tests/assistant/test_translation.py \
+            tests/assistant/test_translation_advanced.py \
+            tests/assistant/test_translation_local_wire.py \
+            tests/assistant/test_translation_structure.py \
+            tests/storage/test_translation_structure_backup.py \
+            tests/ui/test_academic_export_handler.py \
+            tests/ui/test_academic_actions.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/test_export_destination_approval.py \
+            tests/reader/test_file_export.py \
+            tests/reader/test_export_no_clobber.py \
             | tee ci-results/companion/required-source.txt
       - name: Require the existing explicitly admitted local provider transports
         run: |
@@ -160,6 +331,7 @@ jobs:
           python -B scripts/ci_check.py --jobs 2 --allow-loopback \
             tests/loopback/test_local_planning.py \
             tests/loopback/test_translation_local_adapter.py \
+            tests/loopback/test_translation_qwen_adapter.py \
             | tee ci-results/companion/required-loopback.txt
       - name: Build and install this exact first-party wheel in an isolated environment
         run: |
@@ -188,6 +360,18 @@ jobs:
             tests/audio/test_res03_marker_receipt_integration.py \
             tests/audio/test_res03_receipt_provenance.py \
             tests/audio/test_res03_stem_inventory.py \
+            tests/acquisition/test_providers.py \
+            tests/acquisition/test_acquisition_workflow.py \
+            tests/acquisition/test_acquisition_security.py \
+            tests/acquisition/test_acquisition_cli.py \
+            tests/assistant/test_res09_literal_reconciliation.py \
+            tests/assistant/test_translation.py \
+            tests/assistant/test_translation_advanced.py \
+            tests/assistant/test_translation_local_wire.py \
+            tests/assistant/test_translation_structure.py \
+            tests/storage/test_translation_structure_backup.py \
+            tests/reader/test_file_export.py \
+            tests/reader/test_export_no_clobber.py \
             | tee ci-results/companion/required-installed.txt
           git diff --exit-code
       - name: Retain bounded first-party qualification text

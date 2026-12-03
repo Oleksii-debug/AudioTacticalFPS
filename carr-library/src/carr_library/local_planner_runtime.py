@@ -397,6 +397,22 @@ def ensure_profile(store, ready):
         "openai-compatible", ORIGIN, MODEL, ("llm",), local=True))
 
 
+def ensure_translation_profile(store, ready):
+    """Save only an inert translation connection for the same qualified server."""
+    from .providers import QWEN_TRANSLATION_PROVIDER
+    _qualified(ready["manifest_sha256"])
+    if ready.get("status") != "READY" or ready.get("origin") != ORIGIN or ready.get("model_id") != MODEL:
+        raise ValueError("The admitted local planner is not ready.")
+    origin = "http://127.0.0.1:18089"
+    for profile in store.profiles():
+        if (profile.provider == QWEN_TRANSLATION_PROVIDER and profile.local
+                and profile.endpoint == origin and profile.model == MODEL
+                and profile.capabilities == ("translation",) and not profile.credential_ref):
+            return profile
+    return store.save(ProviderProfile("translation-" + uuid4().hex, "Local Qwen translation",
+        QWEN_TRANSLATION_PROVIDER, origin, MODEL, ("translation",), local=True))
+
+
 def _record(path):
     return _read_json_snapshot(path, max_bytes=65536)[0]
 
@@ -503,6 +519,18 @@ class PlannerOwner:
 
     def running(self):
         return self.process is not None and self.process.poll() is None and self.ready is not None
+
+    def translation_profile(self, store, *, cancelled=lambda: False):
+        """Keep native ownership; selecting this profile does not contact the model."""
+        def owned():
+            _cancel(cancelled)
+            if (not self.running() or self.ready.get("manifest_sha256") != self.checksum
+                    or self.native["listener_owners"](18089) != {("127.0.0.1", self.ready["pid"])}):
+                raise LocalPlannerUnavailable("Start the owned local planner before translation.")
+        owned()
+        profile = ensure_translation_profile(store, self.ready)
+        owned()
+        return profile
 
     def stop(self, *, force=False):
         process = self.process

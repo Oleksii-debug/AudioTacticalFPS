@@ -8,7 +8,7 @@ from uuid import uuid4
 from ..assistant.translation import (
     TranslationService, language_approval, translation_approval)
 from ..assistant.translation_state import MAX_SOURCE_CHARACTERS
-from ..providers import LOCAL_TRANSLATION_PROVIDER
+from ..providers import LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER
 from ..assistant.translation_structure import capture_text, source_text, structure_hash
 from .api_connections import parse_budget
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -58,12 +58,16 @@ class TranslationController:
         return identity
 
 
-def show_translation(frame, *, initial_text='', title='Translation', service=None):
+def show_translation(frame, *, initial_text='', title='Translation', service=None, initial_profile_id=None):
     import wx
     t = dialog_translator(frame, UK)
     if (not isinstance(initial_text, str) or len(initial_text) > MAX_SOURCE_CHARACTERS
             or not isinstance(title, str) or not title.strip() or len(title) > 512):
         raise ValueError('Choose bounded selected text and a translation title.')
+    if initial_profile_id is not None and (
+            type(initial_profile_id) is not str or not 1 <= len(initial_profile_id) <= 100
+            or '\0' in initial_profile_id):
+        raise ValueError('Choose an exact saved translation profile.')
     controller = TranslationController(frame.library.root, service=service)
     service = controller.service
     scoped_library = frame.library
@@ -164,7 +168,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         selected.SetEditable(editable and structured_source is None)
         index = provider.GetSelection()
         glossary.Enable(editable and 0 <= index < len(profiles) and profiles[index].provider == 'google-translation-v3')
-        if 0 <= index < len(profiles) and profiles[index].provider == LOCAL_TRANSLATION_PROVIDER:
+        if 0 <= index < len(profiles) and profiles[index].provider in LOCAL_TRANSLATION_PROVIDERS:
             rate.Enable(False)
             budget.Enable(False)
         for name in ('settings', 'languages', 'preview'):
@@ -189,11 +193,13 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                          if rows and all('targets' in row for row in rows) else None)
         target_rows = [row for row in rows if row.get('target', True)
                        and (local_targets is None or row['language'] in local_targets)]
-        source_codes = ['auto'] + [row['language'] for row in source_rows]
+        auto = not (profiles and 0 <= provider.GetSelection() < len(profiles)
+                    and profiles[provider.GetSelection()].provider == QWEN_TRANSLATION_PROVIDER)
+        source_codes = (['auto'] if auto else []) + [row['language'] for row in source_rows]
         target_codes = [row['language'] for row in target_rows]
-        source.SetItems([t('auto — detect source language')] +
+        source.SetItems(([t('auto — detect source language')] if auto else []) +
                         [row['language'] + ' — ' + row['name'] for row in source_rows])
-        source.SetSelection(0)
+        source.SetSelection(0 if source_codes else wx.NOT_FOUND)
         target.SetItems([row['language'] + ' — ' + row['name'] for row in target_rows])
         if target_codes:
             target.SetSelection(target_codes.index('uk') if 'uk' in target_codes else 0)
@@ -201,16 +207,21 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         index = provider.GetSelection()
         if not (0 <= index < len(profiles) and profiles[index].provider == 'google-translation-v3'):
             glossary.ChangeValue('')
-        if 0 <= index < len(profiles) and profiles[index].provider == LOCAL_TRANSLATION_PROVIDER:
+        if 0 <= index < len(profiles) and profiles[index].provider in LOCAL_TRANSLATION_PROVIDERS:
             budget.ChangeValue('0')
             rate.ChangeValue('')
         controls()
 
-    def load_profiles():
+    def load_profiles(preferred_id=None):
         nonlocal profiles
         profiles = list(service.available_profiles())
         provider.SetItems([p.name + ' — ' + p.provider + (t(' — credential not connected') if not p.local and not p.credential_ref else '') for p in profiles])
-        if profiles:
+        if preferred_id is not None:
+            index = next((index for index, row in enumerate(profiles) if row.id == preferred_id), None)
+            if index is None:
+                raise ValueError('The selected translation profile is unavailable. Reopen it from its owner.')
+            provider.SetSelection(index)
+        elif profiles:
             provider.SetSelection(0)
         load_languages()
 
@@ -304,7 +315,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
         try:
             chosen = profile()
             if wx.MessageBox(
-                    (t('Contact this selected local translator at {endpoint} for its declared language pairs? '
+                    (t('Check the selected Qwen model at {endpoint}? No selected text is sent. '
+                       'English/Ukrainian are adapter directions, not independently qualified language quality.',
+                       endpoint=chosen.endpoint) if chosen.provider == QWEN_TRANSLATION_PROVIDER else
+                     t('Contact this selected local translator at {endpoint} for its declared language pairs? '
                      'No selected text or credential is sent. This request does not attest its runtime or translation quality.',
                      endpoint=chosen.endpoint)
                      if chosen.local else
@@ -316,7 +330,10 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             approval = language_approval(chosen)
             def complete(rows):
                 load_languages()
-                report(t('{count} provider-declared language codes cached for this exact profile. '
+                report(t('The selected Qwen model declared readiness. English/Ukrainian adapter directions cached; '
+                         'model bytes and language quality are not attested by this request.')
+                       if chosen.provider == QWEN_TRANSLATION_PROVIDER else
+                       t('{count} provider-declared language codes cached for this exact profile. '
                        'This list is not a claim of independently verified translation quality.', count=len(rows)))
             begin('Fetching supported translation languages',
                   lambda: service.refresh_languages(chosen, approval=approval, cancelled=stopped), complete)
@@ -579,7 +596,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                'uses an explicitly supplied IAM/ADC OAuth token and expiry in Windows Credential Manager. '
                'Advanced v3 verifies its project, location, general/nmt model and optional existing regional glossary. '
                'Choose selected text, retained documents or chapter ranges. Tested structure profiles retain paragraph boundaries and ATX heading levels; other layout and independent language quality are not guaranteed.')
-        load_profiles()
+        load_profiles(initial_profile_id)
         local_controls.refresh()
         controls()
         dialog.ShowModal()

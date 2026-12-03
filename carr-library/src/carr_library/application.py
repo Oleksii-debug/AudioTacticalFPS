@@ -358,6 +358,12 @@ class LibraryApp:
         return service_for(self).lookup(workspace, doi, online_allowed=online_allowed,
             providers=providers, unpaywall_email=unpaywall_email, cancelled=cancelled)
 
+    def lookup_isbn(self, workspace, isbn, *, online_allowed=False, cancelled=lambda: False):
+        """Search deposited Crossref ISBNs, retaining the existing DOI review authority."""
+        from .acquisition.service import service_for
+        return service_for(self).lookup_isbn(workspace, isbn, online_allowed=online_allowed,
+                                           cancelled=cancelled)
+
     def save_doi_reference(self, workspace, preview, *, cancelled=lambda: False):
         from .acquisition.service import service_for
         return service_for(self).save_reference(workspace, preview, cancelled=cancelled)

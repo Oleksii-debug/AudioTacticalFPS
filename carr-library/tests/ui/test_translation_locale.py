@@ -58,7 +58,7 @@ class PresentationService:
 
 @pytest.fixture
 def open_workspace(tmp_path, monkeypatch):
-    def open_view(language, inspect, *, approve=lambda *args: True):
+    def open_view(language, inspect, *, approve=lambda *args: True, initial_profile_id=None):
         from carr_library.ui import local_translation
         monkeypatch.setattr(local_translation, 'selected_companion', lambda kind: None)
         wx = ModuleType('wx')
@@ -154,7 +154,8 @@ def open_workspace(tmp_path, monkeypatch):
             return True
 
         frame.run_job = run_job
-        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service)
+        show_translation(frame, initial_text=SOURCE, title=TITLE, service=service,
+                         initial_profile_id=initial_profile_id)
         assert all(widget.destroyed for widget in widgets if widget.title)
         return service, frame, questions
     return open_view
@@ -240,3 +241,80 @@ def test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui(open
         assert view.find('Перегляд, перелік мов і стан оплати').value == diagnostic
         assert not view.frame.jobs and not view.questions
     open_workspace('uk', inspect)
+
+
+@pytest.mark.parametrize('language,source_name,budget_name,fetch_name,status_name', [
+    ('en', 'Source language', 'Maximum approved reservation in USD; no default price',
+     'Fetch languages', 'Preview, language inventory and charge status'),
+    ('uk', 'Мова оригіналу', 'Максимальне погоджене резервування в доларах США; без ціни за замовчуванням',
+     'Отримати перелік мов', 'Перегляд, перелік мов і стан оплати'),
+])
+def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
+        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name):
+    from carr_library.assistant.translation_qwen import ADAPTER, MODEL
+    original = PresentationService.__init__
+    def initialize(self, root):
+        original(self, root)
+        self.profile = ProviderProfile('qwen-local', 'Qwen reviewed connection', ADAPTER,
+            'http://127.0.0.1:18089', MODEL, ('translation',), local=True)
+    monkeypatch.setattr(PresentationService, '__init__', initialize)
+    def refresh(self, profile, *, approval, cancelled):
+        assert not cancelled() and approval.mode == 'LOCAL_ONLY'
+        assert approval.budget_micros == 0 and approval.max_calls == 1
+        assert approval.profile_fingerprint == profile.fingerprint
+        self.calls.append(('readiness',))
+        return self.languages(profile)
+    monkeypatch.setattr(PresentationService, 'refresh_languages', refresh, raising=False)
+    def inspect(view):
+        assert view.find(source_name).choices == ['en — English', 'uk — Українська']
+        assert view.find(source_name).GetSelection() == 0
+        assert view.find(budget_name).value == '0' and not view.find(budget_name).enabled
+        assert not view.service.calls and not view.questions
+        view.click(fetch_name)
+        view.drain()
+        assert view.service.calls == [('readiness',)] and len(view.questions) == 1
+        assert 'Qwen' in view.questions[0][0] and '127.0.0.1:18089' in view.questions[0][0]
+        message = view.find(status_name).value
+        assert 'Qwen' in message
+        assert ('not attested' if language == 'en' else 'не підтверджує') in message
+    open_workspace(language, inspect)
+
+
+@pytest.mark.parametrize("language,connection_name", [
+    ("en", "Translation connection; Google Basic, Advanced or local"),
+    ("uk", "Підключення перекладу; Google Basic, Advanced або локальне"),
+])
+def test_owner_handoff_selects_only_its_exact_profile_without_discovery_or_approval(
+        open_workspace, monkeypatch, language, connection_name):
+    original = PresentationService.available_profiles
+    foreign = ProviderProfile("retained-other", "Existing other account", LOCAL_TRANSLATION_PROVIDER,
+        "http://127.0.0.1:6000", "existing-model", ("translation",), local=True)
+    monkeypatch.setattr(PresentationService, "available_profiles",
+                        lambda self: (foreign, *original(self)))
+    def inspect(view):
+        assert view.find(connection_name).GetSelection() == 1
+        assert not view.service.calls and not view.questions and not view.frame.jobs
+        assert view.service.profiles.save.call_count == 0
+    open_workspace(language, inspect, initial_profile_id="local-fixture")
+
+
+def test_missing_owner_profile_cannot_silently_select_another_connection(open_workspace):
+    with pytest.raises(ValueError, match="selected translation profile is unavailable"):
+        open_workspace("en", lambda view: pytest.fail("The wrong profile reached a modal."),
+                       initial_profile_id="removed-owner-profile")
+
+
+def test_qwen_without_reviewed_discovery_has_no_implicit_source_language(open_workspace, monkeypatch):
+    from carr_library.assistant.translation_qwen import ADAPTER, MODEL
+    original = PresentationService.__init__
+    def initialize(self, root):
+        original(self, root)
+        self.profile = ProviderProfile("qwen-local", "Owned Qwen", ADAPTER,
+            "http://127.0.0.1:18089", MODEL, ("translation",), local=True)
+    monkeypatch.setattr(PresentationService, "__init__", initialize)
+    monkeypatch.setattr(PresentationService, "languages", lambda self, profile: ())
+    def inspect(view):
+        source = view.find("Source language")
+        assert source.choices == [] and source.GetSelection() == view.wx.NOT_FOUND
+        assert not view.service.calls and not view.questions and not view.frame.jobs
+    open_workspace("en", inspect, initial_profile_id="qwen-local")

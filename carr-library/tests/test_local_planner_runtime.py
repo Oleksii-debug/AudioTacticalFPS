@@ -234,7 +234,7 @@ def preparation(tmp_path, monkeypatch):
     }
     events, acquired = [], []
     value = SimpleNamespace(parent=tmp_path, pin=checksum, events=events, acquired=acquired,
-                            cancel=False, wrong=False, replace_parent=False)
+                            cancel=False, wrong=None, replace_parent=False)
     def verify(root, *, expected_sha256, cancelled):
         runtime._cancel(cancelled)
         assert expected_sha256 == checksum
@@ -271,7 +271,7 @@ def preparation(tmp_path, monkeypatch):
         assert kwargs["max_output_bytes"] == runtime.MAX_WORK_BYTES
         prepared = Path(command[command.index("--output") + 1])
         prepared.mkdir()
-        (prepared / "companion-manifest.json").write_bytes(raw_manifest if not value.wrong else b"changed")
+        (prepared / "companion-manifest.json").write_bytes(raw_manifest if value.wrong is None else value.wrong)
         (prepared / "payload.bin").write_bytes(b"verified payload")
         events.append("build")
         value.prepared = prepared
@@ -312,10 +312,15 @@ def test_first_party_setup_uses_original_pins_before_real_no_replace_publication
     assert not list(value.parent.glob("resonance-planner-setup-*"))
 
 
-def test_unknown_built_manifest_never_publishes_or_becomes_selected(preparation):
+@pytest.mark.parametrize("manifest,error,message", [
+    (b'{"fixture":"complete but unqualified synthetic package"}',
+     runtime.LocalPlannerUnavailable, "qualified"),
+    (b"changed", json.JSONDecodeError, "Expecting value"),
+])
+def test_unknown_built_manifest_never_publishes_or_becomes_selected(preparation, manifest, error, message):
     value = preparation
-    value.wrong = True
-    with pytest.raises(runtime.LocalPlannerUnavailable, match="qualified"):
+    value.wrong = manifest
+    with pytest.raises(error, match=message):
         value.invoke()
     assert "choose" not in value.events and not value.destination.exists()
     assert not list(value.parent.glob("resonance-planner-setup-*"))
@@ -544,3 +549,100 @@ def test_progress_child_cleanup_failure_keeps_the_actual_cancellation(tmp_path, 
                 progress.acquire(record(b"unused"), tmp_path / "input.bin", cancelled=lambda: False)
     assert caught.value is original and progress.errors
     assert not (tmp_path / "input.bin").exists()
+
+
+def test_translation_profile_is_separate_inert_and_reuses_exact_selected_model(tmp_path, monkeypatch):
+    monkeypatch.setattr(runtime, "QUALIFIED_MANIFESTS", frozenset((PIN,)))
+    store = ProfileStore(tmp_path / "api-connections.json")
+    ready = {"status": "READY", "origin": runtime.ORIGIN, "model_id": runtime.MODEL,
+             "manifest_sha256": PIN}
+    planner = runtime.ensure_profile(store, ready)
+    before = planner.fingerprint
+    profile = runtime.ensure_translation_profile(store, ready)
+    assert profile.id != planner.id and profile.provider == "qwen-local-translation"
+    assert profile.endpoint == "http://127.0.0.1:18089"
+    assert profile.model == runtime.MODEL and profile.capabilities == ("translation",)
+    assert profile.local and profile.credential_ref is None
+    assert runtime.ensure_translation_profile(store, ready) == profile
+    assert store.profiles() == (planner, profile)
+    assert store.profiles()[0].fingerprint == before
+    assert not (tmp_path / "api-operations.sqlite").exists()
+
+
+@pytest.mark.parametrize("change", [
+    {"status": "STARTING"}, {"origin": "http://127.0.0.1:18089"},
+    {"origin": "http://127.0.0.1:6000/v1"}, {"model_id": "different-model"},
+    {"manifest_sha256": "b" * 64},
+])
+def test_translation_profile_cannot_relax_owner_readiness_or_manifest_authority(tmp_path, monkeypatch, change):
+    monkeypatch.setattr(runtime, "QUALIFIED_MANIFESTS", frozenset((PIN,)))
+    store = ProfileStore(tmp_path / "api-connections.json")
+    with pytest.raises((ValueError, runtime.LocalPlannerUnavailable)):
+        runtime.ensure_translation_profile(store, {"status": "READY", "origin": runtime.ORIGIN,
+            "model_id": runtime.MODEL, "manifest_sha256": PIN, **change})
+    assert not store.path.exists()
+
+
+def test_translation_profile_handoff_keeps_the_real_owned_child_running(owner_fixture, tmp_path):
+    value, owner = owner_fixture, owner_fixture.owner
+    store = ProfileStore(tmp_path / "api-connections.json")
+    try:
+        ready = owner.start()
+        process = owner.process
+        profile = owner.translation_profile(store)
+        assert profile.provider == "qwen-local-translation"
+        assert profile.model == ready["model_id"] and profile.local
+        assert owner.process is process and process.poll() is None
+        assert owner.ready == ready and len(value.launched) == 1
+        assert not (tmp_path / "api-operations.sqlite").exists()
+        owner.stop()
+        assert process.poll() == 0 and getattr(process, "_carr_family_quiescent", False)
+    finally:
+        owner.stop(force=True)
+
+
+@pytest.mark.parametrize("change", ["unstarted", "foreign-listener", "stopped", "cancelled"])
+def test_translation_handoff_refuses_changed_owner_without_stopping_other_work(owner_fixture, tmp_path, change):
+    value, owner = owner_fixture, owner_fixture.owner
+    store = ProfileStore(tmp_path / "api-connections.json")
+    process = None
+    try:
+        if change != "unstarted":
+            owner.start()
+            process = owner.process
+        if change == "foreign-listener":
+            value.corrupt = True
+        if change == "stopped":
+            owner.stop()
+        error = InterruptedError if change == "cancelled" else runtime.LocalPlannerUnavailable
+        with pytest.raises(error):
+            owner.translation_profile(store, cancelled=lambda: change == "cancelled")
+        assert not store.path.exists()
+        if change in ("foreign-listener", "cancelled"):
+            assert owner.process is process and process.poll() is None
+    finally:
+        value.corrupt = False
+        owner.stop(force=True)
+
+
+def test_cancel_after_profile_save_leaves_only_an_inert_connection_and_retains_owner(owner_fixture, tmp_path, monkeypatch):
+    owner = owner_fixture.owner
+    store = ProfileStore(tmp_path / "api-connections.json")
+    cancelled = [False]
+    save = store.save
+    def saved(profile):
+        result = save(profile)
+        cancelled[0] = True
+        return result
+    monkeypatch.setattr(store, "save", saved)
+    try:
+        owner.start()
+        process = owner.process
+        with pytest.raises(InterruptedError):
+            owner.translation_profile(store, cancelled=lambda: cancelled[0])
+        profile, = store.profiles()
+        assert profile.provider == "qwen-local-translation"
+        assert owner.process is process and process.poll() is None
+        assert not (tmp_path / "api-operations.sqlite").exists()
+    finally:
+        owner.stop(force=True)
