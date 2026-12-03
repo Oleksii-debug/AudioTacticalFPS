@@ -7,6 +7,7 @@ engines are selected explicitly by the user during local installation.
 from __future__ import annotations
 
 from array import array
+from contextlib import ExitStack
 import base64
 from dataclasses import dataclass
 import hashlib
@@ -228,8 +229,8 @@ def _stop(process):
 
 
 def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
-         return_stderr=False, output=None):
-    """Bound both logs and lifetime; text is stdin data, never shell source."""
+         return_stderr=False, output=None, stdout_pcm=None):
+    """Bound logs, optional PCM stdout and lifetime; text is never shell source."""
     timeout = _timeout(timeout)
     _cancelled(cancelled)
     started = time.monotonic()
@@ -245,15 +246,30 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
         input_path = Path(temporary) / 'stdin.bin'
         with input_path.open('xb') as captured:
             captured.write(data)
-        with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+        with input_path.open('rb') as incoming, ExitStack() as captured:
+            stdout_path = _output(stdout_pcm) if stdout_pcm is not None else None
+            outgoing = captured.enter_context(stdout_path.open('x+b') if stdout_path is not None
+                                              else tempfile.TemporaryFile())
+            errors = captured.enter_context(tempfile.TemporaryFile())
+            identity = os.fstat(outgoing.fileno())
+            # The old Windows standalone Piper writes WAV through a text-mode
+            # stdout. Its worst-case CRT expansion doubles the bounded container.
+            stdout_limit = 2 * (MAX_PCM_BYTES + 4096) if stdout_path is not None else MAX_LOG_BYTES
+
+            def check_streams():
+                if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                    raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+                if os.fstat(outgoing.fileno()).st_size > stdout_limit:
+                    kind = 'PCM stdout' if stdout_path is not None else 'diagnostic'
+                    raise RuntimeError('The local engine exceeded its ' + kind + ' byte budget.')
+
             process = start_owned_process([str(item) for item in command], stdin_file=incoming,
                                           stdout=outgoing, stderr=errors, env=env, cwd=cwd)
             try:
                 while True:
                     check()
                     status = process.poll()
-                    if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
-                        raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+                    check_streams()
                     if output is not None:
                         try:
                             info = Path(output).lstat()
@@ -269,13 +285,28 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
                     # Engine diagnostics can contain book text, local paths or keys.
                     # The normal application error carries only a bounded exit status.
                     raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
-                stream = errors if return_stderr else outgoing
-                stream.seek(0)
-                result = stream.read(MAX_LOG_BYTES + 1)
-                check()
-                return result
             finally:
                 _stop(process)
+            # A leader exit alone does not settle inherited output handles.
+            # Recheck only after the existing owner has stopped all descendants.
+            check()
+            outgoing.flush()
+            errors.flush()
+            check_streams()
+            if stdout_path is not None:
+                from .jobs import regular_file
+                current = regular_file(stdout_path)
+                if ((current.st_dev, current.st_ino) != (identity.st_dev, identity.st_ino)
+                        or current.st_nlink != 1):
+                    raise ValueError('The owned PCM stdout file was replaced or linked.')
+                os.fsync(outgoing.fileno())
+                if not return_stderr:
+                    return b''  # PCM remains in the owned file, never a log-size byte string.
+            stream = errors if return_stderr else outgoing
+            stream.seek(0)
+            result = stream.read(MAX_LOG_BYTES + 1)
+            check()
+            return result
 
 
 _SAPI_SCRIPT = r'''
@@ -622,6 +653,71 @@ class FliteEngine:
         return target
 
 
+def _piper_stdin_text(text):
+    """Match Windows CRT input and OUTPUT_FILE's getline-and-space gathering."""
+    if '\x1a' in text:
+        raise EngineUnavailable('Windows standalone Piper input cannot contain CTRL-Z.')
+    lines = text.replace('\r\n', '\n').split('\n')
+    if lines[-1] == '':
+        lines.pop()  # A trailing delimiter does not produce a final getline result.
+    return ' '.join(lines)
+
+
+def _piper_windows_wave(source, decoded, *, cancelled=lambda: False):
+    """Admit binary stdout, or reverse only the old Windows CRT LF expansion.
+
+    rhasspy/piper 38917ffd8c0e219c6581d73e07b30ef1d572fce1 main.cpp
+    writes WAV stdout through std::cout without _O_BINARY; only its separate
+    OUTPUT_RAW branch selects binary mode. Valid binary output is retained unchanged. Only an invalid whole
+    WAV may undergo the strict inverse; the decoded result must independently
+    pass the same complete PCM/container admission before it can be published.
+    """
+    from .jobs import verified_reader
+
+    if sys.platform != 'win32':
+        raise ValueError('CRT stdout decoding is limited to Windows standalone Piper.')
+    _cancelled(cancelled)
+    source = local_path(source)
+    limit = MAX_PCM_BYTES + 4096
+    with verified_reader(source) as incoming:
+        if os.fstat(incoming.fileno()).st_size > 2 * limit:
+            raise ValueError('Piper stdout exceeds the configured PCM capture budget.')
+        try:
+            _wave_info(source, cancelled=cancelled)
+        except (ValueError, wave.Error, EOFError):
+            pass
+        else:
+            return source
+        decoded = _output(decoded)
+        pending, written = b'', 0
+        with decoded.open('xb') as output:
+            while True:
+                _cancelled(cancelled)
+                block = incoming.read(1024 * 1024)
+                if not block:
+                    break
+                block = pending + block
+                pending = b'\r' if block.endswith(b'\r') else b''
+                if pending:
+                    block = block[:-1]
+                if b'\n' in block.replace(b'\r\n', b''):
+                    raise ValueError('Piper stdout has an unpaired LF outside CRT framing.')
+                block = block.replace(b'\r\n', b'\n')
+                written += len(block)
+                if written > limit:
+                    raise ValueError('Decoded Piper stdout exceeds the configured PCM budget.')
+                output.write(block)
+            written += len(pending)
+            if written > limit:
+                raise ValueError('Decoded Piper stdout exceeds the configured PCM budget.')
+            output.write(pending)
+            output.flush()
+            os.fsync(output.fileno())
+        _cancelled(cancelled)
+        _wave_info(decoded, cancelled=cancelled)
+    return decoded
+
+
 class PiperEngine:
     """Explicit local Piper CLI/model profile, with a reviewed asset manifest."""
     id = 'piper'
@@ -729,6 +825,8 @@ class PiperEngine:
         if self.module_worker is not None:
             identity.update(adapter='piper-module-pcm-gain-2',
                             worker_sha256=digest_file(self.module_worker, cancelled=cancelled))
+        elif sys.platform == 'win32':
+            identity['windows_transport'] = 'piper-wav-stdout-crt-1'
         _cancelled(cancelled)
         return identity
 
@@ -770,14 +868,23 @@ class PiperEngine:
                 command.extend(('-I', '-S', '-B', '-X', 'utf8', self.module_worker, self.language))
                 environment.update(OMP_NUM_THREADS='1', OMP_THREAD_LIMIT='1', ORT_DISABLE_TELEMETRY='1',
                                    OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+            windows_stdout = sys.platform == 'win32' and self.module_worker is None
             command.extend(('--model', model.relative_to(self.manifest.root).as_posix(),
-                            '--config', config.relative_to(self.manifest.root).as_posix(), '--output_file', temporary,
+                            '--config', config.relative_to(self.manifest.root).as_posix(),
+                            '--output_file', '-' if windows_stdout else temporary,
                             '--length_scale', format(2 ** (-rate / 10), '.8g')))
             speaker = self._speaker_by_voice[voice]
             if speaker is not None:
                 command.extend(('--speaker', str(speaker)))
-            _run(command, data=text.encode('utf-8'), timeout=self.timeout, cancelled=cancelled,
-                 env=environment, cwd=self.manifest.root, output=temporary)
+            if windows_stdout:
+                captured = Path(staging) / 'stdout.wav'
+                _run(command, data=_piper_stdin_text(text).encode('utf-8'), timeout=self.timeout,
+                     cancelled=cancelled, env=environment, cwd=self.manifest.root,
+                     output=temporary, stdout_pcm=captured)
+                temporary = _piper_windows_wave(captured, temporary, cancelled=cancelled)
+            else:
+                _run(command, data=text.encode('utf-8'), timeout=self.timeout, cancelled=cancelled,
+                     env=environment, cwd=self.manifest.root, output=temporary)
             _wave_info(temporary, cancelled=cancelled)
             if volume < 1:
                 adjusted = temporary.with_name('gain.wav')

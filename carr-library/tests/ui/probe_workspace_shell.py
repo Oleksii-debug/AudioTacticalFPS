@@ -14,6 +14,7 @@ class Control:
         self.destroyed = self.focused = self.hidden = False
         self.name, self.label = '', kw.get('label', '')
     def SetSizer(self, x): pass
+    def SetMinSize(self, size): pass
     def SetName(self, x): self.name = x
     def SetLabel(self, x): self.label = x
     def Bind(self, *args): pass
@@ -55,7 +56,7 @@ def load():
     wx = ModuleType('wx')
     for name in ('Frame', 'Panel', 'Choice', 'Button', 'TextCtrl', 'StaticText', 'BoxSizer', 'Notebook'):
         setattr(wx, name, Control)
-    for name in ('VERTICAL', 'EXPAND', 'TE_READONLY', 'EVT_BUTTON', 'EVT_CLOSE', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
+    for name in ('VERTICAL', 'EXPAND', 'TE_READONLY', 'TE_MULTILINE', 'EVT_BUTTON', 'EVT_CLOSE', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
         setattr(wx, name, 1)
     wx.MessageBox = lambda *args: 0
     pkg = ModuleType('shell_probe')

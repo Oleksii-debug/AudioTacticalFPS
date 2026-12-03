@@ -17,7 +17,7 @@ class Control:
     def __init__(self, *args, **kwargs):
         self.value, self.selection, self.options = '', Item(valid=False), []
     def __getattr__(self, name):
-        if name in ('SetName', 'Add', 'Bind', 'SetSizer', 'EnsureVisible', 'Expand', 'SetFocus'):
+        if name in ('SetName', 'Add', 'Bind', 'SetSizer', 'EnsureVisible', 'Expand', 'SetFocus', 'SetMinSize'):
             return lambda *a, **k: None
         raise AttributeError(name)
     def SetValue(self, value): self.value = value
@@ -36,7 +36,7 @@ class Control:
 wx = types.ModuleType('wx')
 for name in ('Panel', 'TreeCtrl', 'TextCtrl', 'Choice', 'BoxSizer', 'StaticText', 'Button'):
     setattr(wx, name, Control)
-for name in ('TR_DEFAULT_STYLE', 'TR_SINGLE', 'TE_READONLY', 'VERTICAL', 'EXPAND',
+for name in ('TR_DEFAULT_STYLE', 'TR_SINGLE', 'TE_READONLY', 'TE_MULTILINE', 'VERTICAL', 'EXPAND',
              'EVT_BUTTON', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'YES'):
     setattr(wx, name, 1)
 wx.MessageBox = lambda *a: wx.YES

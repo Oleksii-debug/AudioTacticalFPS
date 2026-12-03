@@ -23,6 +23,7 @@ class Control:
     def SetName(self, name): self.name = name
     def Bind(self, event, handler): pass
     def SetSizer(self, layout): pass
+    def SetMinSize(self, size): pass
     def Add(self, *args): pass
     def Clear(self): self.items.clear(); self.index = -1
     def Append(self, label): self.items.append(label)
@@ -37,7 +38,7 @@ class Control:
 
 wx = types.SimpleNamespace(**{name: Control for name in (
     'Panel', 'Choice', 'ListBox', 'TextCtrl', 'BoxSizer', 'StaticText', 'Button')},
-    LB_SINGLE=1, TE_READONLY=2, VERTICAL=4, EXPAND=8, EVT_BUTTON=16,
+    LB_SINGLE=1, TE_READONLY=2, TE_MULTILINE=512, VERTICAL=4, EXPAND=8, EVT_BUTTON=16,
     EVT_CHOICE=32, YES_NO=64, NO_DEFAULT=128, ICON_QUESTION=256, YES=1,
     MessageBox=lambda *args: 1)
 path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/catalog_panel.py'

@@ -110,7 +110,9 @@ class CatalogPanel(wx.Panel):
             self._catalog_buttons.append((button, label))
             button.Bind(wx.EVT_BUTTON, action)
             layout.Add(button)
-        self.status = labeled('Catalog operation status', wx.TextCtrl, style=wx.TE_READONLY)
+        self.status = labeled('Catalog operation status', wx.TextCtrl,
+                              style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self.status.SetMinSize((-1, 48))
         self.SetSizer(layout)
         self.filter.Bind(wx.EVT_CHOICE, self.refresh)
         self.refresh()

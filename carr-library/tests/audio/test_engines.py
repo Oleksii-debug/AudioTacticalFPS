@@ -49,7 +49,7 @@ def test_piper_local_cli_applies_pcm_volume(tmp_path, monkeypatch, cli):
         assert _carrier(registry, engine.voice_id, 'uk', lambda: False) == (expected_voice, expected_identity)
         assert verify.call_count == 1
 
-    def local_cli(command, *, data, output, cwd, env, **kwargs):
+    def local_cli(command, *, data, output, cwd, env, stdout_pcm=None, **kwargs):
         assert '--volume' not in command and '--output_file' in command and '--speaker' not in command
         start = command.index('--model')
         assert cwd == tmp_path and command[start:start + 4] == ['--model', 'voice.onnx', '--config', 'voice.json']
@@ -62,7 +62,8 @@ def test_piper_local_cli_applies_pcm_volume(tmp_path, monkeypatch, cli):
         else:
             assert start == 1
         assert data.decode('utf-8') == 'Тест.'
-        wav(output, struct.pack('<4h', -32768, -1000, 1000, 32766))
+        wav(stdout_pcm if stdout_pcm is not None else output,
+            struct.pack('<4h', -32768, -1000, 1000, 32766))
         return b''
 
     monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
@@ -339,11 +340,11 @@ def test_res02_piper_speaker_selection_is_exact_and_cache_distinct(tmp_path, mon
     assert [registry.cache_identity(v.id)['speaker_id'] for v in voices] == [2, 0, 1]
     assert all(v.languages == ('uk-UA',) for v in voices)
     rendered = []
-    def local_cli(command, *, data, output, **kwargs):
+    def local_cli(command, *, data, output, stdout_pcm=None, **kwargs):
         assert command.count('--speaker') == 1
         rendered.append(int(command[command.index('--speaker') + 1]))
         assert data.decode('utf-8') == 'Замок.'
-        wav(output)
+        wav(stdout_pcm if stdout_pcm is not None else output)
         return b''
     monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
     for i, voice in enumerate(voices):
@@ -400,9 +401,9 @@ def test_res02_ukrainian_text_inventory_is_bound_before_either_cli(tmp_path, mon
         {'num_speakers': 3, 'phoneme_type': 'text',
          'phoneme_id_map': {char: [index] for index, char in enumerate(inventory)}}, cli)
     sent = []
-    def local_cli(command, *, data, output, **kwargs):
+    def local_cli(command, *, data, output, stdout_pcm=None, **kwargs):
         sent.append(data.decode('utf-8'))
-        wav(output)
+        wav(stdout_pcm if stdout_pcm is not None else output)
         return b''
     monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
     target = tmp_path / 'result.wav'

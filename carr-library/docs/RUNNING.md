@@ -54,11 +54,11 @@ checks succeed. If installation fails or is interrupted, extract the package to
 a fresh program folder and run `Setup.cmd` there. Keep research data in its
 existing separate location; the installer does not overwrite an environment.
 
-A private complete package may include the verified Microsoft C++ runtime
-supplement required by wxPython and ONNX Runtime. Its original licenses and
-source provenance accompany the files. This supplement is for the account
-holder's private local installation; it does not grant public redistribution
-rights. See `packaging/NATIVE_RUNTIME.md` in the source distribution.
+The complete package checks the system Microsoft C++ prerequisite used by
+wxPython and ONNX Runtime. If it is missing, **Setup.cmd** offers the pinned
+official Microsoft installer with its normal license and administrator prompts.
+The same check is available through the included setup helper; see
+**LOCAL_NATIVE_SETUP.txt**.
 
 The complete package includes local Tesseract OCR with pinned English,
 Ukrainian and Slovak models and an orientation model. The launcher selects the
@@ -489,11 +489,11 @@ in `packaging/windows-python.json`, sourced from uv 0.13.9's official download
 metadata. The bundler checks that SHA256 before unpacking with Python's standard
 tarfile data filter and retains the runtime's license files. Runtime downloads
 are build-time only.
-For the complete private installation, attach the verified native runtime with
-`packaging/add_native_runtime.py` after building the bundle. Follow
-`packaging/NATIVE_RUNTIME.md` for the exact pinned supplement and command.
-The application verifies and activates that separate DLL directory before
-loading wxPython or ONNX Runtime, preserving the original Python runtime files.
+The complete transferable profile includes **Setup.cmd**, its checked
+prerequisite helper and the exact Microsoft installer manifest. It uses the
+verified system runtime after setup and preserves the publisher's Python files.
+The complete build, installed checks and delivery assembly are defined in
+`.github/workflows/resonance-owner-delivery.yml`.
 
 To include semantic search, resolve/download `windows-semantic-cp311.lock`
 instead and pass `--model-dir` and `--model-manifest` to the bundler. It applies
@@ -534,8 +534,7 @@ notices and build records are in `ocr/licenses` and `ocr/provenance`;
 matching source archives, recipes and patches are retained in the included
 `ocr-corresponding-source.tar`. Keep these files with the package when
 redistributing it.
-Microsoft VC runtime terms, private-install notice and exact file provenance
-are retained in `native-runtime/licenses` and `native-runtime/provenance`.
-Microsoft DLL bytes are not
-included in the source repository. The private-install permission for this
-prepared package does not establish permission for public binary distribution.
+The included **LOCAL_NATIVE_SETUP.txt** describes the Microsoft prerequisite.
+Its official installer is downloaded to the user's computer after explicit
+consent and presents Microsoft's own installation terms. The complete
+transferable profile retains the pinned setup manifest and verification helper.

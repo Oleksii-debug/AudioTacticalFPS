@@ -2,6 +2,40 @@
 from uuid import uuid4
 
 import wx
+from carr_library.ui.studio_dialog_language import dialog_translator
+
+
+_TOPIC_UK = {
+    'Research topics and sections': 'Теми й розділи дослідження',
+    'Topic name': 'Назва теми',
+    'Move to parent topic': 'Перемістити до батьківської теми',
+    'Topic operation status': 'Стан операцій із темами',
+    'Create root topic': 'Створити кореневу тему',
+    'Create child topic': 'Створити дочірню тему',
+    'Rename selected topic': 'Перейменувати вибрану тему',
+    'Move selected topic': 'Перемістити вибрану тему',
+    'Move selected topic up': 'Перемістити вибрану тему вгору',
+    'Move selected topic down': 'Перемістити вибрану тему вниз',
+    'Archive selected topic': 'Архівувати вибрану тему',
+    'Refresh topics': 'Оновити теми',
+    'Topics and sections': 'Теми й розділи',
+    'Root (no parent)': 'Корінь (без батьківської теми)',
+    '{count} active topics.': 'Активних тем: {count}.',
+    'Topics unavailable. Refresh after checking the active library.':
+        'Теми недоступні. Перевірте активну бібліотеку й оновіть теми.',
+    'Topic change rejected. Review the selection and try again.':
+        'Зміну теми відхилено. Перевірте вибір і повторіть спробу.',
+    'Choose a destination topic first.': 'Спочатку виберіть тему призначення.',
+    'This topic is already first in its section.': 'Ця тема вже перша у своєму розділі.',
+    'This topic is already last in its section.': 'Ця тема вже остання у своєму розділі.',
+    'Topic moved up.': 'Тему переміщено вгору.',
+    'Topic moved down.': 'Тему переміщено вниз.',
+    'Select a topic first.': 'Спочатку виберіть тему.',
+    'Archive the selected topic and hide its sections?':
+        'Архівувати вибрану тему й приховати її розділи?',
+    'Confirm archive': 'Підтвердження архівування',
+    'Selection changed. Archive cancelled.': 'Вибір змінився. Архівування скасовано.',
+}
 
 
 class TopicPanel(wx.Panel):
@@ -12,20 +46,24 @@ class TopicPanel(wx.Panel):
         self.rows = {}
         self.items = {}
         self.parents = []
-        self.tree = wx.TreeCtrl(self, style=wx.TR_DEFAULT_STYLE | wx.TR_SINGLE)
-        self.tree.SetName('Research topics and sections')
-        self.name = wx.TextCtrl(self)
-        self.name.SetName('Topic name')
-        self.destination = wx.Choice(self)
-        self.destination.SetName('Move to parent topic')
-        self.status = wx.TextCtrl(self, style=wx.TE_READONLY)
-        self.status.SetName('Topic operation status')
+        self._topic_labels = []
+        self._topic_buttons = []
+        self._topic_status = None
         layout = wx.BoxSizer(wx.VERTICAL)
-        layout.Add(self.tree, 1, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label='Topic name'))
-        layout.Add(self.name, 0, wx.EXPAND)
-        layout.Add(wx.StaticText(self, label='Move to parent topic'))
-        layout.Add(self.destination, 0, wx.EXPAND)
+
+        def labeled(label, factory, proportion=0, **kwargs):
+            caption = wx.StaticText(self, label=self._text(label))
+            control = factory(self, **kwargs)
+            self._topic_labels.append((caption, control, label))
+            layout.Add(caption)
+            control.SetName(self._text(label))
+            layout.Add(control, proportion, wx.EXPAND)
+            return control
+
+        self.tree = labeled('Research topics and sections', wx.TreeCtrl, 1,
+                            style=wx.TR_DEFAULT_STYLE | wx.TR_SINGLE)
+        self.name = labeled('Topic name', wx.TextCtrl)
+        self.destination = labeled('Move to parent topic', wx.Choice)
         for label, handler in [('Create root topic', self.create_root),
                                ('Create child topic', self.create_child),
                                ('Rename selected topic', self.rename),
@@ -34,12 +72,52 @@ class TopicPanel(wx.Panel):
                                ('Move selected topic down', self.move_down),
                                ('Archive selected topic', self.archive),
                                ('Refresh topics', self.refresh)]:
-            button = wx.Button(self, label=label)
+            button = wx.Button(self, label=self._text(label))
+            button.SetName(self._text(label))
+            self._topic_buttons.append((button, label))
             button.Bind(wx.EVT_BUTTON, handler)
             layout.Add(button)
-        layout.Add(self.status, 0, wx.EXPAND)
+        self.status = labeled('Topic operation status', wx.TextCtrl,
+                              style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self.status.SetMinSize((-1, 48))
         self.SetSizer(layout)
         self.refresh()
+
+    def _text(self, message, **values):
+        return dialog_translator(self, _TOPIC_UK)(message, **values)
+
+    def _set_topic_status(self, message, **values):
+        rendered = self._text(message, **values)
+        self.status.SetValue(rendered)
+        self._topic_status = (message, values, rendered)
+
+    def apply_topic_language(self):
+        """Relabel the current view without refreshing identities or moving focus."""
+        for caption, control, label in self._topic_labels:
+            text = self._text(label)
+            caption.SetLabel(text)
+            control.SetName(text)
+        for button, label in self._topic_buttons:
+            text = self._text(label)
+            button.SetLabel(text)
+            button.SetName(text)
+        root = self.tree.GetRootItem()
+        if root.IsOk():
+            self.tree.SetItemText(root, self._text('Topics and sections'))
+        if self.parents and self.parents[0] is None and self.destination.GetCount() == len(self.parents):
+            selected = self.destination.GetSelection()
+            text = self._text('Root (no parent)')
+            if self.destination.GetString(0) != text:
+                self.destination.SetString(0, text)
+            if self.destination.GetSelection() != selected:
+                self.destination.SetSelection(selected)
+        if self._topic_status is not None:
+            message, values, rendered = self._topic_status
+            if self.status.GetValue() == rendered:
+                self._set_topic_status(message, **values)
+            else:
+                self._topic_status = None
+        self.Layout()
 
     def _check(self, service):
         if service.workspace != self.workspace:
@@ -64,9 +142,9 @@ class TopicPanel(wx.Panel):
         children = {}
         for row in rows:
             children.setdefault(row.parent, []).append(row)
-        root = self.tree.AddRoot('Topics and sections')
+        root = self.tree.AddRoot(self._text('Topics and sections'))
         self.parents = [None]
-        self.destination.Append('Root (no parent)')
+        self.destination.Append(self._text('Root (no parent)'))
         pending = [(root, row, 0) for row in reversed(children.get(None, []))]
         while pending:
             parent, row, depth = pending.pop()
@@ -92,10 +170,10 @@ class TopicPanel(wx.Panel):
                 self._check(service)
                 rows = service.list_topics()
             self._populate(rows, selected)
-            self.status.SetValue(f'{len(rows)} active topics.')
+            self._set_topic_status('{count} active topics.', count=len(rows))
         except Exception:
             self._clear()
-            self.status.SetValue('Topics unavailable. Refresh after checking the active library.')
+            self._set_topic_status('Topics unavailable. Refresh after checking the active library.')
 
     def _change(self, operation, *, require_selection=True, destination=None):
         selected = self._selected()
@@ -110,7 +188,7 @@ class TopicPanel(wx.Panel):
                 target = operation(service, selected, live)
         except Exception:
             self.refresh()
-            self.status.SetValue('Topic change rejected. Review the selection and try again.')
+            self._set_topic_status('Topic change rejected. Review the selection and try again.')
             return False
         self.refresh(selected=target)
         self.tree.SetFocus()
@@ -144,7 +222,7 @@ class TopicPanel(wx.Panel):
     def move(self, event=None):
         index = self.destination.GetSelection()
         if not 0 <= index < len(self.parents):
-            self.status.SetValue('Choose a destination topic first.')
+            self._set_topic_status('Choose a destination topic first.')
             return
         parent = self.parents[index]
         def operation(service, selected, rows):
@@ -163,8 +241,8 @@ class TopicPanel(wx.Panel):
             index = next(i for i, row in enumerate(siblings) if row.id == selected)
             destination = index + direction
             if not 0 <= destination < len(siblings):
-                edge = 'first' if direction < 0 else 'last'
-                message = f'This topic is already {edge} in its section.'
+                message = ('This topic is already first in its section.' if direction < 0
+                           else 'This topic is already last in its section.')
                 return selected
             siblings[index], siblings[destination] = siblings[destination], siblings[index]
             # Existing imports may have tied or sparse positions. Renumber only
@@ -176,7 +254,7 @@ class TopicPanel(wx.Panel):
             return selected
 
         if self._change(operation):
-            self.status.SetValue(message)
+            self._set_topic_status(message)
         else:
             self.tree.SetFocus()
 
@@ -189,14 +267,14 @@ class TopicPanel(wx.Panel):
     def archive(self, event=None):
         selected = self._selected()
         if selected not in self.rows:
-            self.status.SetValue('Select a topic first.')
+            self._set_topic_status('Select a topic first.')
             return
-        if wx.MessageBox('Archive the selected topic and hide its sections?',
-                         'Confirm archive', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        if wx.MessageBox(self._text('Archive the selected topic and hide its sections?'),
+                         self._text('Confirm archive'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
                          self) != wx.YES:
             return
         if selected != self._selected():
-            self.status.SetValue('Selection changed. Archive cancelled.')
+            self._set_topic_status('Selection changed. Archive cancelled.')
             return
         def operation(service, selected, rows):
             service.archive(selected)
