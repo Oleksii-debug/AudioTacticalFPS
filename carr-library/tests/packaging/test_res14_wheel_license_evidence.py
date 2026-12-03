@@ -961,3 +961,48 @@ def test_canonical_notice_root_admitted(tmp_path, name):
         archive.writestr("other/LICENSES/hidden.txt", b"unrelated")
     _, missing, rows = audit._license_members(wheel, BytesParser().parsebytes(b"\n"))
     assert missing == [] and [row["path"] for row in rows] == [name]
+
+
+@pytest.mark.parametrize("source", ["wheel-metadata:License-Expression", "wheel-metadata:License",
+    "wheel-metadata:License-reviewed-alias", "reviewed-upstream:LICENSE", "reviewed-embedded:LICENSE"])
+@pytest.mark.parametrize("mutation", ["exact", "uppercase", "other-algorithm", "duplicate", "duplicate-case",
+    "conflicting", "missing", "wrong"])
+def test_qualified_source_has_one_selected_digest(monkeypatch, source, mutation):
+    from email.parser import BytesParser
+    digest = "a" * 64
+    identity = ("fixture", "1.0", digest)
+    component = {"name": identity[0], "version": identity[1], "licenses": [{"expression": "MIT"}],
+        "properties": [{"name": "carr:license-source", "value": source}],
+        "hashes": [{"alg": "SHA-256", "content": digest}]}
+    header, notices, files = "", [], []
+    if source == "wheel-metadata:License-Expression":
+        header = "License-Expression: MIT\n"
+    elif source == "wheel-metadata:License":
+        header = "License: MIT\n"
+    elif source == "wheel-metadata:License-reviewed-alias":
+        header = "License: MIT License\n"
+        monkeypatch.setitem(audit._REVIEWED_LEGACY_LICENSE_ALIASES, identity, ("MIT License", "MIT"))
+    elif source == "reviewed-upstream:LICENSE":
+        record = {"file": "fixture-LICENSE.txt"}
+        notices = [record]
+        monkeypatch.setitem(audit._REVIEWED_UPSTREAM_LICENSES, identity, ("MIT", record))
+    elif source == "reviewed-embedded:LICENSE":
+        files = [{"path": "fixture/LICENSE", "sha256": "c" * 64, "text_candidate": True, "nonblank": True}]
+        monkeypatch.setitem(audit._REVIEWED_EMBEDDED_LICENSES, identity, ("MIT", (("fixture/LICENSE", "c" * 64),)))
+    hashes = component["hashes"]
+    if mutation == "uppercase":
+        hashes[0]["content"] = digest.upper()
+    elif mutation == "other-algorithm":
+        hashes.append({"alg": "SHA-512", "content": "d" * 128})
+    elif mutation in ("duplicate", "duplicate-case", "conflicting"):
+        hashes.append({"alg": "SHA-256", "content": {"duplicate": digest, "duplicate-case": digest.upper(), "conflicting": "b" * 64}[mutation]})
+    elif mutation == "missing":
+        hashes.clear()
+    elif mutation == "wrong":
+        hashes[0]["content"] = "b" * 64
+    metadata = BytesParser().parsebytes((header + "\n").encode())
+    if mutation in ("exact", "uppercase", "other-algorithm"):
+        audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [])
+    else:
+        with pytest.raises(ValueError, match="selected digest"):
+            audit._validate_wheel_license_declaration(component, metadata, digest, notices, files, [])

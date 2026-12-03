@@ -116,6 +116,7 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.bound_library = frame.library
         self.bound_workspace,self.bound_topic = services.workspace,services.topic
         self.results = {}
+        self._selected_edition = None
         super().__init__(parent, services.search, services.load_context,
                          verified_copy=services.verified_copy)
         caption = self._caption
@@ -144,13 +145,26 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.filters[key] = control
             form.Add(wx.StaticText(self, label=caption(label)))
             form.Add(control, 0, wx.EXPAND)
+        form.Add(wx.StaticText(self, label=caption('Selected edition for search')))
+        self.edition_scope = wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE)
+        self.edition_scope.SetName(caption('Selected edition for search'))
+        self.edition_scope.SetMinSize((-1, 62))
+        form.Add(self.edition_scope, 0, wx.EXPAND)
+        form.Add(wx.StaticText(self, label=caption('Edition search filter')))
+        self.clear_edition = wx.Button(self, label=caption('Clear selected edition'))
+        self.clear_edition.SetName(caption('Clear selected edition'))
+        self.clear_edition.Bind(wx.EVT_BUTTON, self.clear_selected_edition)
+        form.Add(self.clear_edition, 0, wx.EXPAND)
+        self._update_edition_scope()
         self.GetSizer().Insert(0, form, 0, wx.EXPAND | wx.ALL, 4)
         self.collection.MoveBeforeInTabOrder(self.query)
         previous = self.collection
         for control in self.filters.values():
             control.MoveAfterInTabOrder(previous)
             previous = control
-        self.query.MoveAfterInTabOrder(previous)
+        self.edition_scope.MoveAfterInTabOrder(previous)
+        self.clear_edition.MoveAfterInTabOrder(self.edition_scope)
+        self.query.MoveAfterInTabOrder(self.clear_edition)
         self.advanced_builder = wx.Button(self, label=caption('Build &advanced query'))
         self.advanced_builder.SetName(search_accessible_name(caption('Build &advanced query')))
         self.advanced_builder.Bind(wx.EVT_BUTTON, self.on_build_query)
@@ -182,6 +196,50 @@ class DesktopSearchPanel(PagedSearchPanel):
             control.Bind(wx.EVT_CHOICE, self.on_options_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, self.on_options_changed)
+
+    def set_workspace(self, workspace):
+        if self.model.workspace != workspace:
+            self._selected_edition = None
+            self.results.clear()
+            self._navigation().reset()
+            self._paging_controls()
+        super().set_workspace(workspace)
+        if hasattr(self, 'edition_scope'):
+            self._update_edition_scope()
+
+    def _update_edition_scope(self):
+        from carr_library.ui.edition_search import edition_search_summary
+
+        selected = self._selected_edition
+        self.edition_scope.ChangeValue(edition_search_summary(selected, self._caption))
+        self.edition_scope.SetInsertionPoint(0)
+        self.clear_edition.Enable(selected is not None)
+        caption = (self._caption('Search words or phrase in selected edition: {title}',
+                                 title=selected.title or self._caption('Not specified'))
+                   if selected is not None else self._caption('Search words or phrase'))
+        self.field_labels['Search words or phrase'].SetLabel(caption)
+        self.query.SetName(caption)
+
+    def set_selected_edition(self, edition):
+        if (self.model.workspace != self.bound_workspace or
+                self.frame.library is not self.bound_library):
+            raise ValueError(self._caption('The library changed. Open its Search section again.'))
+        self._selected_edition = edition
+        self.on_options_changed()
+        self._update_edition_scope()
+        self.status.ChangeValue(self._caption(
+            'Search is limited to the selected edition. Other filters still apply. Enter a query and press Enter.'))
+        self.query.SetFocus()
+
+    def clear_selected_edition(self, event=None):
+        if self.frame.working:
+            self.frame.report(self._caption('An operation is already running. Wait or choose Cancel current operation.'))
+            return
+        self._selected_edition = None
+        self.on_options_changed()
+        self._update_edition_scope()
+        self.status.ChangeValue(self._caption('Selected edition cleared. Other search filters are unchanged.'))
+        self.query.SetFocus()
 
     def on_build_query(self, event=None):
         if self.frame.working:
@@ -289,6 +347,9 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.collection.SetFocus()
             return
         options['collection'] = self.collection_ids[index]
+        selected_edition = getattr(self, '_selected_edition', None)
+        if selected_edition is not None:
+            options['edition_id'] = selected_edition.edition_id
         navigation = self._navigation()
         try:
             continuation = navigation.target(direction)
@@ -680,6 +741,7 @@ class DesktopFrame(WorkspaceFrame):
             ('Exit\tAlt+F4', lambda e: self.Close())]),
             ('&Research', [('Export active topic\tCtrl+E', self.export_topic),
                 ('Search saved research\tCtrl+Shift+F', lambda event: search_saved_research(self, event)),
+                ('Search selected edition', self.search_selected_edition),
                 ('Build advanced query\tCtrl+Alt+Q', self.build_advanced_query),
                 ('Edit selected evidence tags',self.edit_tags),
                 ('Save a topic search', self.save_query), ('Run a saved topic search', self.run_saved_query),
@@ -730,6 +792,10 @@ class DesktopFrame(WorkspaceFrame):
         install_trust_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
+
+    def search_selected_edition(self, event=None):
+        from .edition_search import search_selected_edition
+        search_selected_edition(self)
 
     def build_advanced_query(self, event=None):
         if self.working:
@@ -1084,9 +1150,15 @@ class DesktopFrame(WorkspaceFrame):
             self.report(f'Library folder was not opened: {exc}')
 
     def new_library(self, event):
-        name = text_dialog(self, 'New library', 'Library name')
+        from .studio_dialog_language import dialog_translator
+        tr = dialog_translator(self, {
+            'New library': 'Нова бібліотека',
+            'Library name': 'Назва бібліотеки',
+            'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+        })
+        name = text_dialog(self, tr('New library'), tr('Library name'))
         if name is not None:
-            description = text_dialog(self, 'New library', 'Library description (optional)',
+            description = text_dialog(self, tr('New library'), tr('Library description (optional)'),
                                       multiline=True)
             if description is None:
                 return

@@ -1,4 +1,8 @@
-"""Desktop launcher and installed-package diagnostic entrypoint."""
+"""Desktop launcher and installed-package diagnostic entrypoint.
+
+CLI JSON uses ASCII escapes so redirected legacy Windows pipes preserve every
+Unicode value after decoding, independently of the console's active code page.
+"""
 import argparse
 from dataclasses import asdict
 import json
@@ -145,6 +149,7 @@ def main(argv=None):
     parser.add_argument('--author', help='Source author filter for --search')
     parser.add_argument('--language', help='Exact language code filter for --search')
     parser.add_argument('--edition', help='Exact edition filter for --search')
+    parser.add_argument('--edition-id', help='Stable source edition ID within one --workspace for --search')
     parser.add_argument('--limit-per-library', type=int, default=20,
                         help='Maximum results from each selected library, 1 to 100')
     parser.add_argument('--search-pages', action='store_true',
@@ -187,6 +192,9 @@ def main(argv=None):
     args.ocr_profile = args.ocr_profile or 'fast'
     if args.search is not None and not args.workspaces:
         parser.error('--search requires at least one --workspace; use --list-libraries to find its ID.')
+    if args.edition_id is not None and (args.search is None or not args.workspaces
+                                      or len(set(args.workspaces)) != 1):
+        parser.error('--edition-id requires --search and exactly one --workspace.')
     if args.workspaces and args.search is None and args.lookup_doi is None:
         parser.error('--workspace is used with --search or --lookup-doi.')
     native_handle = None
@@ -219,10 +227,10 @@ def main(argv=None):
                 result = asdict(store.install(args.ocr_profile, args.install_ocr_models, selected))
             else:
                 result = store.select(args.ocr_profile, args.verify_ocr_models).fingerprint()
-            print(json.dumps(result, ensure_ascii=False, indent=2))
+            print(json.dumps(result, ensure_ascii=True, indent=2))
             return 0
         if args.self_test:
-            print(json.dumps(self_test(), ensure_ascii=False))
+            print(json.dumps(self_test(), ensure_ascii=True))
             return 0
         if args.restore:
             if not args.data_dir or not args.manifest_sha256:
@@ -262,7 +270,7 @@ def main(argv=None):
             from .acquisition.cli import run
             return run(app, args)
         if args.list_libraries:
-            print(json.dumps([asdict(row) for row in app.workspaces()], ensure_ascii=False, indent=2))
+            print(json.dumps([asdict(row) for row in app.workspaces()], ensure_ascii=True, indent=2))
             return 0
         if args.search is not None:
             from .search.federated import FederatedSearch
@@ -272,6 +280,8 @@ def main(argv=None):
                 author=args.author, language=args.language, edition=args.edition,
                 limit_per_library=args.limit_per_library, on_status=notices.append,
                 timeout=args.search_timeout if args.search_timeout is not None else 60.0)
+            if args.edition_id is not None:
+                options['edition_id'] = args.edition_id
             page = None
             if args.search_pages or args.search_cursor is not None:
                 page = service.search_page(args.workspaces, args.search, **options,
@@ -294,7 +304,7 @@ def main(argv=None):
                     scanned_segments=page.scanned_segments,
                     ordering='Selected libraries in order; source windows in edition/segment order; '
                              'relevance is local to each bounded window.')
-            print(json.dumps(report, ensure_ascii=False, indent=2))
+            print(json.dumps(report, ensure_ascii=True, indent=2))
             return 0
         if args.backup:
             checksum = app.backup(args.backup, capacity_profile=args.backup_capacity_profile)
