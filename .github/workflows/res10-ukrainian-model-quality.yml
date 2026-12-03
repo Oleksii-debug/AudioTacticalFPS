@@ -1,0 +1,134 @@
+name: RES-10 Ukrainian OCR model quality diagnostic
+on:
+  push:
+    branches:
+      - 'resonance/res10-model-quality-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_THREAD_LIMIT: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Identify source and prepare only diagnostic dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res10-model-quality-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > res10-model-quality-results/tested-commit.txt
+          git rev-parse HEAD:carr-library > res10-model-quality-results/product-tree.txt
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr fonts-dejavu-core
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          req = [x for x in p['dependencies'] if x.lower().startswith('pillow==')]
+          if len(req) != 1:
+              raise SystemExit('Require one exact project Pillow pin')
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *req])
+          PY
+          tesseract --version | tee res10-model-quality-results/tesseract.txt
+          python -m pip list --format=json > res10-model-quality-results/dependencies.json
+      - name: Fetch public model inputs by immutable upstream revisions
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/res10-model-inputs"
+          cd "$RUNNER_TEMP/res10-model-inputs"
+          fetch() {
+            curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
+              --max-time 120 --max-filesize 15000000 --retry 2 -o "$1" "$2"
+          }
+          fetch fast.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/ukr.traineddata
+          fetch best.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/ukr.traineddata
+          fetch hybrid.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata/ced78752cc61322fb554c280d13360b35b8684e4/ukr.traineddata
+          test "$(git hash-object fast.traineddata)" = d02cf90b2911a3da66dac6ae380bcefb18dd7663
+          test "$(git hash-object best.traineddata)" = be88f63252a3d9e81cdac161e11e4e8498129cfa
+          test "$(git hash-object hybrid.traineddata)" = 65bebacefa7a1df86456df3a7476fdbee252ca85
+          # Never package model files or make them a runtime fallback.
+      - name: Execute each pinned native profile independently
+        run: |
+          set -euo pipefail
+          root="$PWD/res10-model-quality-results"
+          run_profile() {
+            profile="$1"
+            input="$2"
+            mkdir -p "$root/$profile"
+            set +e
+            python -B scripts/qualification/res10/ukrainian_ocr_quality.py \
+              --model "$profile" "$RUNNER_TEMP/res10-model-inputs/$input.traineddata" \
+              --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+              --font /usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf \
+              --output "$root/$profile" 2>&1 | tee "$root/$profile/execution.log"
+            code=$?
+            set -e
+            printf '%s\n' "$code" > "$root/$profile/exit-code.txt"
+          }
+          run_profile fast fast
+          run_profile best best
+          run_profile hybrid-lstm hybrid
+          run_profile hybrid-legacy hybrid
+      - name: Report execution separately from required glyph quality
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path('res10-model-quality-results')
+          profiles = ('fast', 'best', 'hybrid-lstm', 'hybrid-legacy')
+          rows = []
+          for name in profiles:
+              folder = root / name
+              code = int((folder / 'exit-code.txt').read_text())
+              report = folder / 'ukrainian-ocr-quality.json'
+              if code != 0 or not report.is_file():
+                  rows.append({'profile': name, 'execution': 'FAIL', 'exit_code': code, 'glyph_quality': 'NOT_RUN'})
+                  continue
+              p = json.loads(report.read_text(encoding='utf-8'))['profiles'][0]
+              if p['profile'] != name or p['runs'] != 32 or len(p['cases']) != 32:
+                  raise SystemExit('Incomplete or mismatched native receipt')
+              rows.append({'profile': name, 'execution': 'PASS', 'exit_code': code,
+                           'alphabet': p['alphabet_status'], 'glyph_quality': p['synthetic_ghe_status'],
+                           'expected_ghe': p['expected_ghe'], 'matched_ghe': p['matched_ghe'],
+                           'false_ghe': p['false_ghe'], 'runs': p['runs']})
+          execution = all(r['execution'] == 'PASS' for r in rows)
+          quality = any(r['glyph_quality'] == 'PASS' for r in rows)
+          report = {'execution': 'PASS' if execution else 'FAIL',
+                    'candidate_glyph_gate': 'PASS' if quality else 'FAIL', 'profiles': rows}
+          (root / 'verdict.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
+              out.write('Native diagnostic (not a product release or model promotion):\n\n')
+              out.write('| Profile | Execution | Alphabet | Glyph quality |\n|---|---|---|---|\n')
+              for row in rows:
+                  out.write(f"| {row['profile']} | {row['execution']} | {row.get('alphabet', 'NOT_RUN')} | {row['glyph_quality']} |\n")
+          if not execution or not quality:
+              raise SystemExit('Required glyph quality not qualified; preserve the explicit FAIL/NOT_RUN evidence.')
+          PY
+      - name: Preserve synthetic receipts, never model binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-model-quality-${{ github.sha }}
+          path: carr-library/res10-model-quality-results/
+          if-no-files-found: error
+          retention-days: 7
