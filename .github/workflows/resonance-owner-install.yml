@@ -81,7 +81,45 @@ jobs:
           if (Test-Path -LiteralPath $plan) { throw 'Unconfirmed setup created its proposed output.' }
           $work = Join-Path $env:RUNNER_TEMP 'Owner Resonance Україна'
           "RESONANCE_OWNER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          & $bootstrap -I -B -X utf8 $helper --download --with-audio --output $work 2>&1 | Tee-Object 'owner-install-results/actual-owner-setup.txt'
+          $runSetup = @'
+          import os, subprocess, sys, tempfile, time
+          from pathlib import Path
+          from carr_library.audio.windows_job import JobProcess
+          base, work, log = map(Path, sys.argv[1:])
+          cmd = Path(os.environ['SystemRoot']) / 'System32' / 'cmd.exe'
+          if work.exists() or not (base / 'SetupOnThisPC.cmd').is_file():
+              raise RuntimeError('The shipped setup requires its complete base and a new output folder.')
+          process = None
+          with tempfile.TemporaryFile(mode='w+b') as incoming, log.open('xb') as outgoing:
+              incoming.write(b'YES\r\n\r\n')
+              incoming.flush()
+              incoming.seek(0)
+              try:
+                  process = JobProcess([str(cmd), '/d', '/c', '.\\SetupOnThisPC.cmd', '--output', str(work)],
+                      cwd=str(base), env=dict(os.environ), stdin_file=incoming,
+                      stdout=outgoing, stderr=outgoing)
+                  deadline = time.monotonic() + 1120
+                  while True:
+                      if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
+                          raise RuntimeError('The interactive owner setup exceeded its log allowance.')
+                      remaining = deadline - time.monotonic()
+                      if remaining <= 0:
+                          raise TimeoutError('The interactive owner setup exceeded its execution allowance.')
+                      try:
+                          code = process.wait(timeout=min(1, remaining))
+                          break
+                      except subprocess.TimeoutExpired:
+                          pass
+                  if os.fstat(outgoing.fileno()).st_size > 16 * 1024 * 1024:
+                      raise RuntimeError('The interactive owner setup exceeded its log allowance.')
+              finally:
+                  if process is not None:
+                      process.close()
+          if code:
+              raise RuntimeError('SetupOnThisPC.cmd failed; inspect ' + str(log))
+          print('Shipped SetupOnThisPC.cmd completed with explicit YES; owned child family closed.')
+          '@
+          $runSetup | python -I -B -X utf8 - $base $work (Join-Path (Resolve-Path 'owner-install-results').Path 'actual-owner-setup.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $work 'local-install-receipt.json') 'owner-install-results/local-install-receipt.json'
           $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
@@ -257,7 +295,7 @@ jobs:
           '@
           $ready | python -I -B -X utf8 - $base 'owner-install-results/assembly.json' $env:GITHUB_SHA 'owner-install-results/ready-archive-inventory.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; unicode_start_menu_shortcut='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; shipped_interactive_setup='PASS'; unicode_start_menu_shortcut='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain verified owner installation files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

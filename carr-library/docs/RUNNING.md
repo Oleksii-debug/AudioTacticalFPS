@@ -7,66 +7,88 @@ reference. Unknown printed page numbers remain explicitly unknown.
 
 This is a development build. Windows and NVDA acceptance are recorded separately
 from automated checks; a successful installation is not an accessibility verdict.
-The prepared Windows bundle is for your private installation. Its Microsoft
-runtime terms are included; publishing or redistributing that binary package
-requires the applicable Microsoft redistribution grant.
+The complete Windows transfer package prepares a private local installation.
+Its additional Microsoft runtime and FFmpeg are acquired on that computer after
+confirmation. Their original terms remain with the installed components;
+the local installation is separate from the transferable download.
 
 ## Початок роботи українською
 
-1. Повністю розпакуйте отриманий архів у нову папку.
-2. Відкрийте `Install.cmd`. Програма покаже місце встановлення та потрібні
-   компоненти. Введіть `YES`, щоб почати встановлення.
-3. Дочекайтеся повідомлення «Встановлення завершено». Запускайте програму через
-   **Резонанс — Resonance** в меню «Пуск» або через `ResearchLibrary.cmd` у
-   папці програми, яку покаже інсталятор.
-4. Зберігайте бібліотеки, записи та резервні копії в окремих папках. Початкове
-   місце для бібліотек — `%LOCALAPPDATA%\Universal Research Library`.
+1. Повністю розпакуйте отриманий архів у нову локальну папку. Відкрийте
+   папку, у якій лежить `SetupOnThisPC.cmd`.
+2. Запустіть `SetupOnThisPC.cmd` клавішею Enter. Майстер покаже нову папку
+   встановлення й перелік завантажень. Введіть `YES`, щоб підтвердити
+   встановлення програми та підготовку локального аудіо.
+3. Дочекайтеся повідомлення «Встановлення завершено». Запускайте програму
+   через **Резонанс — Resonance** в меню «Пуск» або відкрийте файл запуску
+   за точним шляхом, який покаже майстер. Він розташований у новій
+   установленій папці `bundle`.
+4. Зберігайте всю створену папку встановлення: поруч із `bundle` містяться
+   локальне аудіо та запис про його підготовку. Програма підключає цей
+   аудіокомпонент автоматично.
+5. Зберігайте бібліотеки, записи й резервні копії окремо від програмних
+   файлів. Початкова папка бібліотек —
+   `%LOCALAPPDATA%\Universal Research Library`.
 
-Під час першого встановлення потрібне завантаження двох перевірених компонентів.
-Після встановлення локальні функції працюють без доступу до інтернету.
-Якщо встановлення перерване, повторно відкрийте `Install.cmd`: буде обрана нова
-папка програми, а журнали попередньої спроби залишаться для перевірки.
+Python, залежності програми, OCR і модель пошуку вже включені до повного
+комплекту. Під час першого встановлення потрібен інтернет для показаних
+системних компонентів і FFmpeg. Голоси та інші моделі мають окремі налаштування.
+Після підготовки локальні функції використовують установлені компоненти.
 
-## Windows offline package
+Якщо встановлення перерване, збережіть нову папку та її журнали. Знову
+відкрийте `SetupOnThisPC.cmd` із початкового розпакованого комплекту:
+майстер запропонує іншу нову папку. Для перевірки успішного встановлення
+відкривайте `CheckInstallation.cmd` саме з установленої папки `bundle`.
+Докладні кроки є в `LOCAL_INSTALL_SETUP_UK.txt`.
+
+Якщо у вашому старішому або скороченому комплекті немає
+`SetupOnThisPC.cmd`, дотримуйтеся його окремої інструкції та запускайте
+`Install.cmd`. Цей спосіб не виконує повної підготовки аудіо.
+
+## Windows package: complete installation
 
 The Windows x64 package targets CPython 3.11 and includes its own Python runtime.
-Extract the complete package into a new folder, then open `Install.cmd`.
-For the owner-local package, the installer displays the destination and asks
-you to type `YES` before retrieving two small, hash-checked setup components.
-It then installs into a new folder under
-`%LOCALAPPDATA%\Programs\Resonance`, using only the included, verified wheels.
-No package index or administrator access is required. The extracted package
-stays unchanged; your existing research data stays in its own location.
+Extract the complete archive into a new local folder, then open
+**SetupOnThisPC.cmd**. Review the new destination and listed downloads and
+type **YES** to install the program and prepare its local audio component.
 
-After installation, open **Резонанс — Resonance** from the Windows Start menu.
-The shortcut includes the build identifier. The installer also prints the exact
-program folder; `ResearchLibrary.cmd` in that folder starts the same application.
-Use this installed shortcut or program folder for normal use and after updates.
-The terminal stays visible if
-startup fails, so a screen reader can read the error. Installation and
-`CheckInstallation.cmd` verify that native desktop and document components can
-load before reporting success, then run the synthetic application self-test.
-When OCR is included, the checks also recognize a generated test image.
-These checks do not change your research data.
+The setup obtains the pinned helper wheel, native runtime supplement and
+FFmpeg directly from their recorded sources, checking exact sizes and hashes.
+It installs the application from the included wheels into a new folder under
+`%LOCALAPPDATA%\Resonance\installations`. It does not require a separately
+installed Python or administrator access. The extracted download remains
+unchanged; existing research data remains in its separate location.
 
-The launchers require the installation-complete marker created after all install
-checks succeed. If installation fails or is interrupted, read the displayed
-setup log and run `Install.cmd` again. The owner-local installer selects a new
-program folder and preserves the earlier attempt for diagnosis. Keep research
-data in its existing separate location; installation does not overwrite an
-environment.
+After the completion message, open **Резонанс — Resonance** from the Windows
+Start menu. The shortcut includes the build identifier. The setup also prints
+the exact installed launcher: `ResearchLibrary.exe`, or `ResearchLibrary.cmd`
+when the native launcher is absent, in the new `bundle` folder. Use that
+shortcut or the printed installed path for normal use and after updates.
+Retain the whole installation folder, including the adjacent `audio` folder
+and `local-install-receipt.json`; automatic audio discovery uses that receipt.
 
-A package that already includes the native runtime installs its environment
-inside the extracted program folder. This variant needs no setup download.
-An already completed in-place installation continues to use that same folder.
-The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. The package manifest identifies the included runtime components.
+The launchers require the installation-complete marker written after the
+installer's checks succeed. The installer and `CheckInstallation.cmd` check
+native desktop and document components, run the synthetic application self-test
+and, when OCR is included, recognize a generated test image. These checks do
+not change your research data. Run `CheckInstallation.cmd` from the installed
+`bundle` folder. The command launcher keeps its terminal visible on failure
+so its error can be read.
 
-A private complete package may include the verified Microsoft C++ runtime
-supplement required by wxPython and ONNX Runtime. Its original licenses and
-source provenance accompany the files. This supplement is for the account
-holder's private local installation; it does not grant public redistribution
-rights. See `packaging/NATIVE_RUNTIME.md` in the source distribution.
+If setup fails or is interrupted, keep the newly created folder and logs.
+Run **SetupOnThisPC.cmd** again from the original extracted package; it proposes
+a different new installation folder and does not replace an existing environment.
+
+### Older or smaller packages
+
+If a package has no `SetupOnThisPC.cmd`, follow its own installation
+instructions and use `Install.cmd`. The owner-local core installer retrieves
+two small native setup inputs after confirmation and installs into a new folder
+under `%LOCALAPPDATA%\Programs\Resonance`. Its separate audio setup is described
+below. A package that already includes the native runtime installs its
+environment inside the extracted program folder without that setup download.
+A wheel-only package requires CPython 3.11 through the Windows `py` launcher.
+The package manifest identifies the included components.
 
 The complete package includes local Tesseract OCR with pinned English,
 Ukrainian and Slovak models and an orientation model. The launcher selects the
@@ -77,10 +99,10 @@ is needed. See `packaging/OCR_RUNTIME.md` in the source distribution for the
 review and runtime verification details.
 
 The default data location is `%LOCALAPPDATA%\Universal Research Library`.
-The portable launcher identifies its program folder. The application rejects
-library data and backup/restore destinations inside that folder, including paths
-that resolve there through an alias or junction. Existing saved library locations
-use the same check. Choose a separate location for your research and backups.
+The launcher identifies its program folder. The application rejects library
+data and backup/restore destinations inside that folder, including paths that
+resolve there through an alias or junction. Existing saved library locations
+use the same check. Choose a separate location for research and backups.
 
 To remove an owner-local installation, close the application and check your
 selected library, backup and export locations first. Delete its exact program
@@ -89,18 +111,21 @@ The extracted download is a separate folder. Earlier builds may have allowed
 research or backups inside the program folder. Copy any such personal files to
 a separate location and verify the copy before deleting that folder. Never delete
 a folder containing your only research copy. The application does not silently
-move existing data. The installer refuses to replace an existing environment.
+move existing data.
 
-## Optional local audio setup
+## Optional separate local audio setup
 
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
-external destination. Only explicit confirmation starts preparation. This flow
-keeps the installation seal and library unchanged and downloads no voices or
-models. After successful verification, choose the reported executable through
-**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
-runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+**SetupOnThisPC.cmd** already prepares FFmpeg and the installed application
+selects it automatically. The steps below apply when audio was omitted or when
+using the separate core installation route.
+
+From the installed program folder, run **SetupLocalAudio.cmd** to review the
+pinned FFmpeg FULL archive and a new external destination. Only confirmation
+starts preparation. After successful verification, choose the reported executable
+through **Audio Studio → Production → Choose FFmpeg executable** and retain
+the whole runtime directory with its notices. Existing configured runtimes can
+be selected through that same dialog. This separate setup does not install
+voices or models. See [local audio setup](LOCAL_AUDIO_SETUP.md).
 
 ## Installation from a source checkout
 
@@ -539,8 +564,8 @@ notices and build records are in `ocr/licenses` and `ocr/provenance`;
 matching source archives, recipes and patches are retained in the included
 `ocr-corresponding-source.tar`. Keep these files with the package when
 redistributing it.
-Microsoft VC runtime terms, private-install notice and exact file provenance
-are retained in `native-runtime/licenses` and `native-runtime/provenance`.
-Microsoft DLL bytes are not
-included in the source repository. The private-install permission for this
-prepared package does not establish permission for public binary distribution.
+After owner-local preparation, Microsoft VC runtime terms, the private-install
+notice and exact file provenance are retained in `native-runtime/licenses`
+and `native-runtime/provenance` inside the installed bundle. The complete
+transfer package and source repository omit that supplemental runtime.
+A private local installation does not establish public redistribution rights.
