@@ -14,6 +14,9 @@ on:
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
+      - 'carr-library/tests/audio/test_res03_stem_routing.py'
+      - 'carr-library/tests/audio/test_res03_completion_receipt.py'
+      - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'
       - 'carr-library/tests/audio/test_res03_stem_geometry.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
@@ -36,6 +39,9 @@ on:
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
+      - 'carr-library/tests/audio/test_res03_stem_routing.py'
+      - 'carr-library/tests/audio/test_res03_completion_receipt.py'
+      - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'
       - 'carr-library/tests/audio/test_res03_stem_geometry.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
@@ -169,6 +175,12 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/audio/test_res03_stem_routing.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py --junitxml=res03-source-results/combined-receipts.xml 2>&1 | tee res03-source-results/combined-receipts.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/combined-receipts.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) > 0
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
       - name: Fixture language authority and delivery regression
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
