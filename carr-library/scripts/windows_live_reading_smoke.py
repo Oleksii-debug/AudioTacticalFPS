@@ -37,6 +37,52 @@ def _qualified_voice_identity(voice, language, settings, excerpt):
             'language': language, 'advertised_languages': list(voice.languages)}
 
 
+def _ready_for_initial_refresh(window):
+    """Wait for the real saved-choice discovery, never enable its controls."""
+    if window.future is not None:
+        return False
+    if window.closed or window.close_pending or window.session is not None or window.playing:
+        raise AssertionError('The native reader did not settle to an idle startup state.')
+    button = window.controls['voices']
+    if not button.IsThisEnabled():
+        raise AssertionError('The idle native reader refresh button is intrinsically disabled.')
+    return button.IsEnabled()
+
+
+def _voice_choice_state(window, not_found):
+    """Require a fresh unselected catalogue or the exact prior explicit choice."""
+    from dataclasses import asdict
+    from carr_library.audio.playback_processing import PlaybackControls
+    from carr_library.reader.live_speech import SpeechSettings
+
+    if window.session is not None or window.playing or window.player.path is not None:
+        raise AssertionError('Voice discovery started an implicit speech or playback session.')
+    saved, index = window._saved_choice, window.voice.GetSelection()
+    if saved is None:
+        if index != not_found:
+            raise AssertionError('Fresh voice discovery selected an implicit voice.')
+        return 'fresh'
+    voice = next((row for row in window.voice_rows
+                  if row.available and row.id == saved['speech']['voice']), None)
+    compatible = voice is not None
+    if compatible:
+        try:
+            SpeechSettings(**saved['speech']).check_voice(voice)
+            PlaybackControls(**saved['playback'])
+        except (TypeError, ValueError):
+            compatible = False
+    if not compatible:
+        if index != not_found:
+            raise AssertionError('An unavailable saved voice was replaced implicitly.')
+        return 'unavailable'
+    if (not 0 <= index < len(window.voice_rows)
+            or window.voice_rows[index].id != saved['speech']['voice']
+            or asdict(window._settings()) != saved['speech']
+            or asdict(window._playback_settings()[0]) != saved['playback']):
+        raise AssertionError('Native voice restoration changed the prior explicit settings.')
+    return 'restored'
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
@@ -73,7 +119,8 @@ def main():
         print('PASS:', name, flush=True)
 
     def press(button):
-        if not isinstance(button, wx.Button) or not button.IsEnabled():
+        if (not isinstance(button, wx.Button) or not button.IsThisEnabled()
+                or not button.IsEnabled()):
             raise AssertionError('Expected an enabled native live-reader button.')
         event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
         event.SetEventObject(button)
@@ -112,10 +159,16 @@ def main():
                 if monotonic() >= deadline:
                     raise TimeoutError('The native reader sequence exceeded its deadline.')
                 window, phase = state['window'], state['phase']
-                if window is None or not window.dialog.IsModal():
+                if (window is None or not window.dialog.IsModal()
+                        or not window.dialog.IsShownOnScreen()):
                     schedule()
                     return
                 if phase == 'ready':
+                    if not _ready_for_initial_refresh(window):
+                        schedule()
+                        return
+                    state['initial_choice'] = _voice_choice_state(window, wx.NOT_FOUND)
+                    metrics['initial_choice'] = state['initial_choice']
                     check('named read-only native source control', isinstance(window.text, wx.TextCtrl)
                           and not window.text.IsEditable()
                           and window.dialog.GetName() == reading_text(window, 'Live source reading'))
@@ -138,7 +191,9 @@ def main():
                     check('selected UI language reaches source, settings and action accessible names',
                           window.controls['read'].GetName() == ('Читати вголос' if args.ui_language == 'uk' else 'Read aloud')
                           and all('&' not in control.GetName() for control in controls)
-                          and window.language.GetValue() == 'en')
+                          and window.language.GetValue() == (
+                               window._saved_choice['speech']['language']
+                               if state['initial_choice'] == 'restored' else 'en'))
                     check('native emoji and newline selection identifies exact source',
                           selected_source_offsets(window.text, source) == (first, last))
                     for offset in (0, source.index('😀'), source.index('😀') + 1, first, last, len(source)):
@@ -156,7 +211,14 @@ def main():
                         return
                     selection = _english_sapi_selection(window.voice_rows)
                     check('actual installed English SAPI voice enumerated', selection is not None)
-                    check('voice enumeration requires explicit selection', window.voice.GetSelection() == wx.NOT_FOUND)
+                    choice_state = _voice_choice_state(window, wx.NOT_FOUND)
+                    check('voice enumeration retains its exact fresh or restored state',
+                          choice_state == state['initial_choice'])
+                    if choice_state == 'fresh':
+                        check('voice enumeration requires explicit selection',
+                              window.voice.GetSelection() == wx.NOT_FOUND)
+                    else:
+                        check('voice enumeration preserves only the prior explicit settings', True)
                     index, language = selection
                     state['selected_voice'] = window.voice_rows[index]
                     state['selected_language'] = language
@@ -165,7 +227,8 @@ def main():
                     event = wx.CommandEvent(wx.EVT_CHOICE.typeId, window.voice.GetId())
                     event.SetEventObject(window.voice)
                     window.voice.GetEventHandler().ProcessEvent(event)
-                    check('unsupported SAPI pitch control stays disabled', not window.pitch.IsEnabled())
+                    check('unsupported SAPI pitch control stays disabled',
+                          not window.pitch.IsThisEnabled() and not window.pitch.IsEnabled())
                     check('independent playback pitch remains available for SAPI',
                           isinstance(window.playback_pitch, wx.TextCtrl) and window.playback_pitch.IsEnabled())
                     window.playback_speed.ChangeValue('1.5')

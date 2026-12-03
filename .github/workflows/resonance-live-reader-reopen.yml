@@ -1,0 +1,208 @@
+name: Resonance installed live-reader reopen
+run-name: Live reader fresh and retained choices / ${{ github.sha }}
+on:
+  push:
+    branches: [resonance/live-reader-reopen-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-live-reader-reopen.yml
+      - carr-library/scripts/windows_live_reading_smoke.py
+      - carr-library/scripts/qualify_live_reader_reopen.py
+      - carr-library/scripts/qualify_live_reader_installed_identity.py
+      - carr-library/scripts/prepare_live_reader_core.ps1
+      - carr-library/tests/ui/test_audio_native_probe_policy.py
+permissions:
+  contents: read
+jobs:
+  installed-reopen:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve exact committed source bytes
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { throw 'Could not preserve source bytes.' }
+
+      - name: Check out the reviewed qualification
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: qualification
+          persist-credentials: false
+
+      - name: Check out the immutable application
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 40a08a18e8a8e3a0015772be4c4caa520f004896
+          path: application
+          persist-credentials: false
+
+      - name: Set up the existing build host
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Verify source identities and compile without writing bytecode
+        env:
+          QUALIFICATION_COMMIT: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:RUNNER_TEMP 'live-reader-reopen-evidence'
+          if (Test-Path -LiteralPath $evidence) { throw 'Evidence must be new.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "LIVE_READER_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $verify = @'
+          import ast, hashlib, pathlib, subprocess, sys
+          root = pathlib.Path(sys.argv[1]).resolve()
+          source = pathlib.Path(sys.argv[2]).resolve()
+          commit = sys.argv[3]
+          def git(path, *args):
+              return subprocess.check_output(['git', '--no-replace-objects', '-C', str(path), *args], timeout=15).decode().strip()
+          assert git(root, 'rev-parse', 'HEAD') == commit
+          assert git(source, 'rev-parse', 'HEAD') == '40a08a18e8a8e3a0015772be4c4caa520f004896'
+          assert git(source, 'rev-parse', 'HEAD^{tree}') == '23588b5dc40f56c55212aa80db1ff586567489ee'
+          for directory in (root, source): git(directory, 'diff', '--exit-code', 'HEAD', '--')
+          pins = {
+              'carr-library/scripts/windows_live_reading_smoke.py': '208720cb3ee06e08973ca334939307250b45ff9a',
+              'carr-library/tests/ui/test_audio_native_probe_policy.py': 'd451a35982769876226703b68162d43ff48bbcde',
+              'carr-library/scripts/qualify_live_reader_reopen.py': 'ba7800c2fcadfe4ea428b1b8d732f1f3bb1e7a23',
+              'carr-library/scripts/qualify_live_reader_installed_identity.py': '019f42b2cd83e7219fecc2443bbc811bab238113',
+              'carr-library/scripts/prepare_live_reader_core.ps1': '06c56e8eb8e9f0b04f16ee18dc4c3540e95a6560',
+          }
+          for name, expected in pins.items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == expected
+              if name.endswith('.py'):
+                  ast.parse(raw, filename=name)
+                  compile(raw, name, 'exec')
+          assert git(source, 'rev-parse', 'HEAD:carr-library/scripts/windows_live_reading_smoke.py') == 'a1445f26dfaae2dfa9c06a5d7aedfbbfc466d15e'
+          print('PASS: exact application, qualification and Python3.11 source syntax')
+          '@
+          $verify | python -I -B -X utf8 - (Join-Path $env:GITHUB_WORKSPACE 'qualification') (Join-Path $env:GITHUB_WORKSPACE 'application') $env:QUALIFICATION_COMMIT 2>&1 | Tee-Object (Join-Path $evidence 'source-identity.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Source binding failed.' }
+          $tokens = $null; $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/prepare_live_reader_core.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -ne 0) { throw 'CORE preparation PowerShell failed to parse.' }
+
+      - name: Run complete existing probe and saved-preference source contracts
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')
+          try {
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            if ($LASTEXITCODE -ne 0) { throw 'The existing source dependency closure failed.' }
+            python -m pip install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4
+            if ($LASTEXITCODE -ne 0) { throw 'Source test tooling failed.' }
+            python -m pip check
+            if ($LASTEXITCODE -ne 0) { throw 'Source test dependency check failed.' }
+            $log = Join-Path $env:LIVE_READER_EVIDENCE 'complete-source-contracts.txt'
+            python -B scripts/ci_check.py --jobs 2 tests/ui/test_audio_native_probe_policy.py tests/ui/test_live_reading_preferences.py 2>&1 | Tee-Object $log
+            if ($LASTEXITCODE -ne 0) { throw 'Complete source contracts failed.' }
+            $text = Get-Content -LiteralPath $log -Raw
+            if ($text -notmatch 'PASS: tests/ui/test_audio_native_probe_policy.py: junit_passed=69, failed=0, skipped=0, pytest_exit=0') { throw 'The complete69 probe cases did not pass.' }
+            if ($text -notmatch 'Required suites complete: 2; passed=2; failed=0') { throw 'The complete source module gate did not pass.' }
+          } finally { Pop-Location }
+
+      - name: Prepare sealed CORE18 with CPython3.11.18
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'
+          $work = Join-Path $env:RUNNER_TEMP 'live-reader-core'
+          & (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/prepare_live_reader_core.ps1') -ApplicationCheckout $source -Work $work -Evidence (Join-Path $env:LIVE_READER_EVIDENCE 'core')
+          if ($LASTEXITCODE -ne 0) { throw 'Installed CORE preparation failed.' }
+
+      - name: Prepare the unchanged pinned FFmpeg runtime
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library')
+          try {
+            $audioRoot = Join-Path $env:RUNNER_TEMP 'live-reader-audio'
+            if (Test-Path -LiteralPath $audioRoot) { throw 'Audio input workspace must be new.' }
+            New-Item -ItemType Directory -Path $audioRoot | Out-Null
+            $pin = Get-Content -LiteralPath packaging/audio-runtime/source-lock.json -Raw | ConvertFrom-Json
+            $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+            Invoke-WebRequest -Uri $pin.archive.url -OutFile $archive
+            if ((Get-Item -LiteralPath $archive).Length -ne $pin.archive.size_bytes -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.archive.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+            $audio = Join-Path $audioRoot 'audio-runtime'
+            python -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native 2>&1 | Tee-Object (Join-Path $env:LIVE_READER_EVIDENCE 'audio-preparation.json')
+            if ($LASTEXITCODE -ne 0) { throw 'Actual pinned FFmpeg preparation failed.' }
+            "CARR_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          } finally { Pop-Location }
+
+      - name: Execute fresh and repeated installed native dialogs under denied egress
+        timeout-minutes: 8
+        env:
+          QUALIFICATION_COMMIT: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $core = Get-Content -LiteralPath (Join-Path $env:LIVE_READER_EVIDENCE 'core/core-state.json') -Raw | ConvertFrom-Json
+          $bundle = $core.bundle
+          $audio = Split-Path -Parent $env:CARR_FFMPEG
+          $programs = @(
+            (Join-Path $bundle 'runtime/python.exe'), (Join-Path $bundle 'runtime/pythonw.exe'),
+            (Join-Path $bundle '.venv/Scripts/python.exe'), (Join-Path $bundle '.venv/Scripts/pythonw.exe'),
+            (Join-Path $audio 'ffmpeg.exe'), (Join-Path $audio 'ffprobe.exe'),
+            (Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'),
+            (Join-Path $env:SystemRoot 'SysWOW64/WindowsPowerShell/v1.0/powershell.exe')
+          ) | ForEach-Object { (Resolve-Path -LiteralPath $_).Path }
+          if ($programs.Count -ne 8 -or @($programs | Sort-Object -Unique).Count -ne 8) { throw 'The native program inventory changed.' }
+          $rules = @()
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
+          try {
+            Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -ErrorAction Stop
+            $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop)
+            if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Native egress profiles are disabled.' }
+            foreach ($direction in @('Inbound','Outbound')) {
+              foreach ($program in $programs) {
+                $name = 'resonance-live-reader-' + [Guid]::NewGuid().ToString('N')
+                New-NetFirewallRule -Name $name -DisplayName $name -Program $program -Direction $direction -Action Block -Enabled True -Profile Any -ErrorAction Stop | Out-Null
+                $rules += $name
+              }
+            }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne 16 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Native firewall rules are not active.' }
+            foreach ($direction in @('Inbound','Outbound')) {
+              $rows = @($active | Where-Object { $_.Direction -eq $direction })
+              $actual = @($rows | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+              if ($rows.Count -ne 8 -or @(Compare-Object ($programs | Sort-Object) ($actual | Sort-Object)).Count -ne 0) { throw 'Native firewall program coverage differs.' }
+            }
+            @{ status='PASS'; programs=$programs; directions=@('Inbound','Outbound'); rule_count=16; profiles=@($profiles.Name) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:LIVE_READER_EVIDENCE 'native-firewall.json') -Encoding utf8
+            Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+            & $core.installed_python -I -B -X utf8 (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_live_reader_reopen.py') --source-root (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') --qualification-root (Join-Path $env:GITHUB_WORKSPACE 'qualification') --qualification-commit $env:QUALIFICATION_COMMIT --bundle $bundle --source-proof $core.source_proof --source-proof-sha256 $core.source_proof_sha256 --output (Join-Path $env:LIVE_READER_EVIDENCE 'native') --ffmpeg $env:CARR_FFMPEG 2>&1 | Tee-Object (Join-Path $env:LIVE_READER_EVIDENCE 'native-parent.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The complete installed native repeat sequence failed.' }
+            & (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/prepare_live_reader_core.ps1') -ApplicationCheckout (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library') -Work (Join-Path $env:RUNNER_TEMP 'live-reader-core') -Evidence (Join-Path $env:LIVE_READER_EVIDENCE 'core') -Stage Verify
+            if ($LASTEXITCODE -ne 0) { throw 'The final full source-wheel verification failed.' }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+            foreach ($profile in $profilesBefore) { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop }
+          }
+
+      - name: Retain bounded source and native evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-reader-reopen-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/live-reader-reopen-evidence/**/*.json
+            ${{ runner.temp }}/live-reader-reopen-evidence/**/*.txt
+          if-no-files-found: error
+          retention-days: 30
