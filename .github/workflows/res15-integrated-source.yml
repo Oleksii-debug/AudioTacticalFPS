@@ -150,7 +150,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py tests/audio/test_res04_neutral_timing.py 2>&1 | Tee-Object res15-source-results/production.txt
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_production.py tests/e2e/test_audio_cli.py tests/audio/test_production_integrity.py tests/audio/test_project_backup.py tests/audio/test_audio_backup.py tests/audio/test_res04_neutral_timing.py tests/audio/test_res03_measured_mapping_cancel.py 2>&1 | Tee-Object res15-source-results/production.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Reader lifecycle
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -201,7 +201,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         timeout-minutes: 12
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res14_update_metadata_admission.py tests/security/test_res14_update_path_identity.py 2>&1 | Tee-Object res15-source-results/delivery-receiver.txt
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res14_delivery_shared_admission.py tests/packaging/test_res14_update_metadata_admission.py tests/security/test_res14_update_path_identity.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py 2>&1 | Tee-Object res15-source-results/delivery-receiver.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual Flite and FFmpeg production through local synthetic HTTP
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
@@ -554,7 +554,7 @@ jobs:
           python -m pip check
           python -m pip list --format=json > res15-linux-results/finalization-dependencies.json
           PYTHONPATH="$PWD/src:$PWD" python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
-          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py 2>&1 | tee res15-linux-results/finalization.txt
+          python -B scripts/ci_check.py --jobs 2 tests/catalog/test_res10_archive_streaming_matrix.py tests/catalog/test_archive_portability.py tests/e2e/test_res10_archive_directory_import.py tests/e2e/test_epub_import.py tests/audio/test_res03_narration_planner_compat.py tests/audio/test_res03_speech_boundaries.py tests/ui/test_audio_playback_controls.py tests/ui/test_res07_session_guards.py tests/ui/test_transcription_dialog.py tests/assistant/test_res09_local_header_budget.py tests/e2e/test_res06_local_llm_wait.py tests/audio/test_res03_measured_mapping_cancel.py tests/packaging/test_res14_pdfium_sbom_identity.py tests/ui/test_res14_pdfium_credits.py 2>&1 | tee res15-linux-results/finalization.txt
           python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res09_gateway_loopback.py 2>&1 | tee res15-linux-results/translation-loopback.txt
       - name: Preserve POSIX evidence
         if: always()
