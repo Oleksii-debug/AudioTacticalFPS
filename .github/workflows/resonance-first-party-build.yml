@@ -38,7 +38,6 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       MKL_NUM_THREADS: '1'
-      CARR_FIRST_PARTY_ROOT: ${{ runner.temp }}/resonance-first-party-${{ github.sha }}-${{ github.run_attempt }}
       CARR_FIRST_PARTY_SOURCE: ${{ github.sha }}
     steps:
       - name: Preserve committed source bytes
@@ -55,6 +54,8 @@ jobs:
         timeout-minutes: 4
         run: |
           set -euo pipefail
+          export CARR_FIRST_PARTY_ROOT="$RUNNER_TEMP/resonance-first-party-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT"
+          printf 'CARR_FIRST_PARTY_ROOT=%s\n' "$CARR_FIRST_PARTY_ROOT" >> "$GITHUB_ENV"
           mkdir -p "$CARR_FIRST_PARTY_ROOT/logs"
           python -m pip install --disable-pip-version-check --only-binary=:all: \
             setuptools==84.2.1 wheel==0.48.0 packaging==26.4 \
