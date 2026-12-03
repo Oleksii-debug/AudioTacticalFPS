@@ -313,7 +313,8 @@ def _native_hash_namespace(platform):
 
 def test_windows_native_hash_admits_filename_only_execute_bits(tmp_path):
     """Real file reads with the documented Windows path/fstat mode difference."""
-    executable = tmp_path / 'inert-fixture.exe'
+    root = tmp_path.resolve(strict=True)
+    executable = root / 'inert-fixture.exe'
     raw = b'original inert executable bytes; this fixture is never executed'
     executable.write_bytes(raw)
     executable.chmod(stat.S_IMODE(executable.stat().st_mode) | 0o111)
@@ -356,8 +357,9 @@ def test_native_identity_keeps_all_other_metadata_and_posix_execute_bits():
 
 
 def test_native_hash_still_refuses_a_different_opened_file(tmp_path):
-    selected = tmp_path / 'selected.exe'
-    different = tmp_path / 'different.exe'
+    root = tmp_path.resolve(strict=True)
+    selected = root / 'selected.exe'
+    different = root / 'different.exe'
     raw = b'identical content does not grant another file identity'
     selected.write_bytes(raw)
     different.write_bytes(raw)
