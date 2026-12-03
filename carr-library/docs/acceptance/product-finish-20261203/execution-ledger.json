@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T10:10:04Z",
-  "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-  "consumer_candidate": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+  "updated_utc": "2026-12-03T11:08:25Z",
+  "product_runtime_source": "32b6027a10069f673a260b73959c40b52c67f147",
+  "consumer_candidate": "32b6027a10069f673a260b73959c40b52c67f147",
   "completed": [
     {
       "scope": "Linux and Windows complete archive/rights/playback contracts",
@@ -327,91 +327,90 @@
       "review": "main-qa-joint-review.json",
       "equivalence": "main-qa-followup-source-equivalence.json",
       "execution": "IN_PROGRESS in unchanged complete main run47081645768; no new PASS inferred."
+    },
+    {
+      "scope": "Complete installed owner contracts including corrected Unicode OCR fixture",
+      "status": "DONE",
+      "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+      "run_id": 47069253579,
+      "job_id": 144124144489,
+      "receipt": "owner-241/failure-record.json",
+      "source_cases": 274,
+      "source_subtests": 19,
+      "installed_cases": 105,
+      "installed_modules": 7,
+      "managed_ocr_cases": 7,
+      "failed": 0,
+      "skipped": 0,
+      "limit": "These exact installed/source scopes passed before the independent Search Center checkbox speech failure. Overall owner241 remainsFAIL; no consumer archive was produced."
+    },
+    {
+      "scope": "Real installed Literature controls with actual NVDA in English and Ukrainian",
+      "status": "DONE",
+      "source": "f66eb79b80e33f2c680008792863e0738e19832c",
+      "run_id": 47068105250,
+      "job_id": 144120221950,
+      "receipt": "literature-f66/qualification.json",
+      "raw_log": "literature-f66/job.log",
+      "original_receipt": "literature-f66/nvda-announcements.json",
+      "source_cases": 25,
+      "actual_scenarios": 2,
+      "fresh_speech_observations": 12,
+      "failed": 0,
+      "skipped": 0,
+      "consumer_scope_binding": "literature-f66-consumer32b-equivalence.json",
+      "dependency_proof": "literature-f66-dependency-proof.json",
+      "limit": "Exact executed f66 Literature scenario. All16 consumed product/QA/install inputs match32b. This does not execute a32b wheel or qualify changed Search Center controls; manual/acoustic/Braille remainNOT_RUN."
+    },
+    {
+      "scope": "Exact native Search Center checklist accessibility correction and independent review",
+      "status": "DONE",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "receipt": "search-center-checkbox-source-review.json",
+      "source_blob": "dc8592325b1a741262835489b65738771532b80d",
+      "tests_blob": "4b6dbd7021f75962489064a6102caf5785a5b592",
+      "limit": "Source implementation and independent reviews only; original44 cases preserved and17 added, all61 await complete actual qualification."
+    },
+    {
+      "scope": "Narrow optional traceback watchdog correction and independent review",
+      "status": "DONE",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "receipt": "main-optional-watchdog-source-review.json",
+      "limit": "Only optional120-second dump is suppressed for exact Windows CPython3.11.9 and one exact module; fatal handlers,600-second owned deadline and all acceptance gates retained. Real9-case backup execution remains pending."
     }
   ],
   "pending": [
     {
       "scope": "Complete owner installation, actual research NVDA and directly verified consumer archive",
-      "status": "IN_PROGRESS",
-      "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
-      "run_id": 47069253579,
-      "job_id": 144124144489,
-      "expected_archive_name": "Resonance-Windows-241cdd9ea47a.zip",
-      "required_research_nvda": "Both EN and UK, all twelve unchanged actual generated-speech observations per language, installed module/source identity.",
-      "runtime_equivalence": "owner-ocr-source-comparison.json",
-      "required_managed_ocr": "All seven unchanged actual managed OCR import/review/restore/orientation cases in the Unicode installed profile through the existing production run_ocr helper."
-    },
-    {
-      "scope": "Complete main qualification including stopped-import and audio rollback corrections",
-      "status": "IN_PROGRESS",
-      "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
-      "run_id": 47081645768,
-      "required_stopped_import": "Complete 37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
-      "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins.",
-      "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
-      "runtime_equivalence": "main-qa-followup-source-equivalence.json",
-      "components": {
-        "native_commands": {
-          "status": "DONE",
-          "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-          "job_id": 144084180049,
-          "receipt": "main-final-native-commands.json",
-          "source_cases": 302,
-          "source_modules": 10,
-          "native_steps": 13,
-          "failed": 0,
-          "skipped": 0
-        },
-        "integrated_windows": {
-          "status": "QUEUED",
-          "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
-          "run_id": 47081645768,
-          "observed_utc": "2026-12-03T10:02:28Z",
-          "required": "All unchanged full-main gates, with the two exact QA defects corrected.",
-          "job_id": 144166853464
-        },
-        "linux": {
-          "status": "DONE",
-          "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-          "job_id": 144084180482,
-          "receipt": "main-final-linux.json",
-          "source_cases": 5315,
-          "source_modules": 196,
-          "failed": 0,
-          "skipped": 0,
-          "deselected": 0
-        }
-      },
+      "status": "QUEUED",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47091522117,
+      "job_id": 144201446017,
+      "expected_archive_name": "Resonance-Windows-32b6027a1006.zip",
+      "required_research_nvda": "Both EN and UK, all twelve unchanged generated-speech observations per language, actual installed module/source identity and native checked state.",
+      "source_comparison": "consumer32b-source-comparison.json",
       "previous_attempt": {
-        "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
-        "run_id": 47057419232,
-        "windows_job_id": 144084180461,
+        "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+        "run_id": 47069253579,
         "status": "FAIL",
-        "receipt": "main-593-windows-failure.json"
+        "receipt": "owner-241/failure-record.json"
       },
-      "followup": "Same full workflow and all three jobs; three QA files only, all product and package inputs identical to593/241.",
-      "linux_job_id": 144166852902,
-      "windows_job_id": 144166853464,
-      "commands_job_id": 144166853578,
-      "earlier_incomplete_case": {
-        "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
-        "module": "tests/storage/test_streamed_source_backup.py",
-        "receipt": "main-8178-windows-failure.json",
-        "assessment": "main-8178-faulthandler-assessment.json",
-        "decision": "Keep current fe040 source and complete strict workflow unchanged; no extra retry or speculative runtime correction."
-      }
+      "required_managed_ocr": "All seven unchanged installed Unicode OCR cases; all105 owner installed cases and native acceptance groups must pass on32b."
     },
     {
-      "scope": "Actual NVDA with exact full synthetic owner caption after pinned dictionary diagnosis",
-      "status": "IN_PROGRESS",
-      "source": "f66eb79b80e33f2c680008792863e0738e19832c",
-      "run_id": 47068105250,
-      "consumer_source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
-      "source_proof": "nvda-caption-source-proof.json",
-      "required": "All 25 source admission cases and both actual six-observation EN/UK Spy cases, unchanged speech/native/source authority validators.",
-      "original_failure": "nvda-original-artifact-diagnosis.json",
-      "consumer_inputs": "All production, packaging, sealed guides and owner/main inputs are byte-identical to f66/593. Consumer additionally fixes one managed-OCR QA fixture and preserves documentary evidence.",
-      "job_id": 144120221950
+      "scope": "Complete current main qualification including Search Center, stopped-import and audio rollback",
+      "status": "QUEUED",
+      "source": "32b6027a10069f673a260b73959c40b52c67f147",
+      "run_id": 47091535246,
+      "commands_job_id": 144201495567,
+      "windows_job_id": 144201495952,
+      "linux_job_id": 144201495958,
+      "required_source_contracts": "Complete61-case labels and complete52-method ci_check contracts; no new execution inferred from static review.",
+      "required_stopped_import": "All37 publication cases including three real cancel/crash/timeout hot-journal recoveries in the installed bundle.",
+      "required_audio_rollback": "Both complete modules and all9 exact cases on Linux/Windows source and in installed bundle.",
+      "required_streamed_backup": "Complete original9-case module under unchanged600-second owned deadline with full JUnit and zero failure/skip.",
+      "workflow_unchanged": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "source_comparison": "consumer32b-source-comparison.json"
     }
   ],
   "failed_preserved": [
@@ -546,14 +545,26 @@
       "assessment": "main-8178-faulthandler-assessment.json",
       "status": "FAIL",
       "stage": "Integrated source gate43"
+    },
+    {
+      "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+      "run_id": 47069253579,
+      "job_id": 144124144489,
+      "status": "FAIL",
+      "stage": "Actual installed Search Center checkbox-state speech in both languages",
+      "receipt": "owner-241/failure-record.json",
+      "raw_log": "owner-241/job.log",
+      "reason": "Real Space unchecks the source, but the standard owner-drawn list accessibility exposes LISTITEM withoutCHECKED and produces no required unchecked-state speech; unchanged predicate times out.",
+      "archive": "NOT_RUN"
     }
   ],
   "consumer_artifact": "NOT_CREATED",
   "limits": [
-    "No summed unique case claim across overlapping suites",
-    "No actual private model inference or physical/manual accessibility claim",
-    "All current consumer/source qualification states must be refreshed before final delivery",
-    "Earlier successful source/installed scopes retain their exact original source IDs. They are not relabelled as 593 execution. Exactly three runtime files differ from 8eb/a17; all 504 other runtime files are unchanged."
+    "No summed unique case claim across overlapping suites.",
+    "No actual private model inference or physical/manual accessibility claim.",
+    "New32b owner/main qualification must complete before delivery.",
+    "Earlier scopes retain their exact source IDs. Exactly three runtime files differ from8eb; all504 other runtime files remain unchanged.",
+    "Successfulf66 Literature qualification applies only through the reviewed unchanged16-input closure, not to the new Search Center or execution of a32b wheel."
   ],
   "earlier_diagnostic_runs": [
     {
@@ -632,6 +643,24 @@
       "reason_not_final": "Exact shared managed-OCR test fixture bypass observed on a17 and corrected by a QA-only change in consumer 241. Production/build inputs are unchanged.",
       "receipt": "owner-593/failure-record.json",
       "current_stage": "Installed managed OCR fixture preflight"
+    },
+    {
+      "source": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+      "run_id": 47069253579,
+      "status_last_observed": "FAIL",
+      "observed_utc": "2026-12-03T11:08:25Z",
+      "cancelled": false,
+      "receipt": "owner-241/failure-record.json",
+      "reason_not_final": "Actual native Search Center state accessibility defect corrected narrowly in32b after preserving original diagnostics."
+    },
+    {
+      "source": "fe040a101140db52c12532fe94d3f3f506e3b573",
+      "run_id": 47081645768,
+      "status_last_observed": "IN_PROGRESS",
+      "observed_utc": "2026-12-03T11:07:53Z",
+      "cancelled": false,
+      "reason_not_final": "Contains accepted Argos and SBOM corrections but predates the actual owner241 Search Center accessibility correction. Preserve terminal result diagnostically.",
+      "current_stage": "Linux portable contracts running; Windows/native job state not refreshed in this observation."
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
@@ -644,7 +673,7 @@
     {
       "path": "carr-library/src/carr_library/ui/federated_search.py",
       "before": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
-      "after": "f3531199c85109ee8eef923da98ebeb7b2a6d95b"
+      "after": "dc8592325b1a741262835489b65738771532b80d"
     },
     {
       "path": "carr-library/src/carr_library/audio/jobs.py",
@@ -652,5 +681,11 @@
       "after": "9bda7272486d550604322ab7e888fcb3627bd2e5"
     }
   ],
-  "source_integrity_review": "owner-ocr-source-comparison.json"
+  "source_integrity_review": "consumer32b-source-comparison.json",
+  "consumer_delivery": {
+    "source": "32b6027a10069f673a260b73959c40b52c67f147",
+    "expected_archive": "Resonance-Windows-32b6027a1006.zip",
+    "status": "NOT_CREATED",
+    "run_id": 47091522117
+  }
 }
