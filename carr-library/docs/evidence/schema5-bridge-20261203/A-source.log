@@ -1,0 +1,1525 @@
+RUN: required suite: tests/security/test_schema5_capacity_review.py
+RUN: required suite: tests/storage/test_schema5_capacity_backup.py
+RUN: required suite: tests/storage/test_backup_boundary.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/storage/test_backup_boundary.py::test_backup_rejects_existing_sidecar[-wal] PASSED [ 16%]
+tests/storage/test_backup_boundary.py::test_backup_rejects_existing_sidecar[-shm] PASSED [ 33%]
+tests/storage/test_backup_boundary.py::test_backup_rejects_existing_sidecar[-journal] PASSED [ 50%]
+tests/storage/test_backup_boundary.py::test_foreign_wal_rejected PASSED  [ 66%]
+tests/storage/test_backup_boundary.py::test_late_sidecar_rejected PASSED [ 83%]
+tests/storage/test_backup_boundary.py::test_backup_live_wal_is_standalone PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-qpwoyrre/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/storage/test_backup_boundary.py::test_backup_live_wal_is_standalone
+0.00s setup    tests/storage/test_backup_boundary.py::test_backup_rejects_existing_sidecar[-wal]
+0.00s call     tests/storage/test_backup_boundary.py::test_foreign_wal_rejected
+0.00s setup    tests/storage/test_backup_boundary.py::test_backup_rejects_existing_sidecar[-shm]
+0.00s setup    tests/storage/test_backup_boundary.py::test_foreign_wal_rejected
+============================== 6 passed in 0.07s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASS: tests/storage/test_backup_boundary.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42
+RUN: required suite: tests/storage/test_backup_content_revalidation.py
+collected 2 items
+
+tests/security/test_schema5_capacity_review.py::test_real_tuf_review_binds_explicit_capacity_without_new_publisher_authority ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/storage/test_schema5_capacity_backup.py::test_selected_capacity_roundtrip_keeps_genuine_v5_source_and_private_reference PASSED [ 50%]
+tests/security/test_schema5_capacity_review.py::test_invalid_local_capacity_selection_fails_before_cache_or_library_io PASSED [100%]PASSED [ 14%]
+tests/storage/test_schema5_capacity_backup.py::test_default_limits_and_archive_shape_remain_ordinary_and_invalid_selection_is_early 
+
+------------- generated xml file: /tmp/carr-ci-5d3m2p1o/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s setup    tests/security/test_schema5_capacity_review.py::test_real_tuf_review_binds_explicit_capacity_without_new_publisher_authority
+0.04s call     tests/security/test_schema5_capacity_review.py::test_real_tuf_review_binds_explicit_capacity_without_new_publisher_authority
+0.02s setup    tests/security/test_schema5_capacity_review.py::test_invalid_local_capacity_selection_fails_before_cache_or_library_io
+0.00s call     tests/security/test_schema5_capacity_review.py::test_invalid_local_capacity_selection_fails_before_cache_or_library_io
+0.00s teardown tests/security/test_schema5_capacity_review.py::test_real_tuf_review_binds_explicit_capacity_without_new_publisher_authority
+============================== 2 passed in 0.27s ===============================
+PASSED [ 28%]
+tests/storage/test_schema5_capacity_backup.py::test_actual_partial_import_in_large_capacity_archive_resumes_same_v5_job PASS: tests/security/test_schema5_capacity_review.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.77
+RUN: required suite: tests/storage/test_backup_assistant_state.py
+collected 3 items
+
+tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup PASSED [ 33%]
+tests/storage/test_backup_content_revalidation.py::test_final_byte_verification_obeys_cancellation_before_publication ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 66%]
+tests/storage/test_backup_content_revalidation.py::test_unchanged_preferences_roundtrip_and_read_only_verify PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-wvlmid1s/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup
+0.04s call     tests/storage/test_backup_content_revalidation.py::test_unchanged_preferences_roundtrip_and_read_only_verify
+0.03s call     tests/storage/test_backup_content_revalidation.py::test_final_byte_verification_obeys_cancellation_before_publication
+0.00s setup    tests/storage/test_backup_content_revalidation.py::test_equal_metadata_content_change_cannot_publish_a_complete_backup
+0.00s setup    tests/storage/test_backup_content_revalidation.py::test_final_byte_verification_obeys_cancellation_before_publication
+============================== 3 passed in 0.39s ===============================
+PASS: tests/storage/test_backup_content_revalidation.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/storage/test_backup_productivity_state.py
+PASSED [ 42%]
+tests/storage/test_schema5_capacity_backup.py::test_rehashed_profile_confusion_is_refused_before_restore collected 28 items
+
+tests/storage/test_backup_assistant_state.py::test_active_checkpoint_roundtrip_preserves_bytes_and_requires_new_scope PASSED [ 57%]
+tests/storage/test_schema5_capacity_backup.py::test_capacity_does_not_admit_newer_source_formats_or_larger_originals ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 71%]
+tests/storage/test_schema5_capacity_backup.py::test_online_snapshot_cancellation_and_selected_bound_leave_no_published_database PASSED [ 85%]
+tests/storage/test_schema5_capacity_backup.py::test_actual_catalog_over_ordinary_file_limit_restores_under_selected_capacity PASSED [  3%]
+tests/storage/test_backup_assistant_state.py::test_assistant_backup_includes_its_running_checkpoint_without_self_deadlock PASSED [  7%]
+tests/storage/test_backup_assistant_state.py::test_snapshot_and_checkpoint_writers_use_the_same_guard PASSED [ 10%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-json] collected 6 items
+
+tests/storage/test_backup_productivity_state.py::test_both_keymap_generations_and_uncommitted_evidence_roundtrip PASSED [ 14%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-duplicate] PASSED [ 17%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-plan_hash] PASSED [ 21%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-scope] PASSED [ 16%]
+tests/storage/test_backup_productivity_state.py::test_malformed_new_productivity_state_is_not_silently_omitted[keyboard-shortcuts.json] PASSED [ 25%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-source] PASSED [ 33%]
+tests/storage/test_backup_productivity_state.py::test_malformed_new_productivity_state_is_not_silently_omitted[evidence-drafts.json] PASSED [ 50%]
+tests/storage/test_backup_productivity_state.py::test_malformed_new_productivity_state_is_not_silently_omitted[progress-preferences.json] PASSED [ 66%]
+tests/storage/test_backup_productivity_state.py::test_managed_reading_studio_handoff_retains_exact_source_scope[False] PASSED [ 28%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-artifact] PASSED [ 32%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-intent] PASSED [ 83%]
+tests/storage/test_backup_productivity_state.py::test_managed_reading_studio_handoff_retains_exact_source_scope[True] PASSED [ 35%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-control] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-3vakqo99/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s call     tests/storage/test_backup_productivity_state.py::test_both_keymap_generations_and_uncommitted_evidence_roundtrip
+0.07s call     tests/storage/test_backup_productivity_state.py::test_managed_reading_studio_handoff_retains_exact_source_scope[False]
+0.06s call     tests/storage/test_backup_productivity_state.py::test_managed_reading_studio_handoff_retains_exact_source_scope[True]
+0.01s call     tests/storage/test_backup_productivity_state.py::test_malformed_new_productivity_state_is_not_silently_omitted[keyboard-shortcuts.json]
+0.01s call     tests/storage/test_backup_productivity_state.py::test_malformed_new_productivity_state_is_not_silently_omitted[progress-preferences.json]
+============================== 6 passed in 0.64s ===============================
+PASSED [ 39%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-json] PASS: tests/storage/test_backup_productivity_state.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+RUN: required suite: tests/storage/test_backup_pending_integration.py
+PASSED [ 42%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-duplicate] PASSED [ 46%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-plan_hash] PASSED [ 50%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-scope] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 53%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-source] PASSED [ 57%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-artifact] PASSED [ 60%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-intent] collected 16 items
+
+tests/storage/test_backup_pending_integration.py::test_v5_keeps_published_reading_and_unpublished_source_and_rebacks_up PASSED [ 64%]
+tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-control] PASSED [ 67%]
+tests/storage/test_backup_assistant_state.py::test_unknown_or_linked_namespace_entries_fail_before_publication[orphan] PASSED [ 71%]
+tests/storage/test_backup_assistant_state.py::test_unknown_or_linked_namespace_entries_fail_before_publication[unknown] PASSED [ 75%]
+tests/storage/test_backup_assistant_state.py::test_unknown_or_linked_namespace_entries_fail_before_publication[directory] PASSED [ 78%]
+tests/storage/test_backup_assistant_state.py::test_unknown_or_linked_namespace_entries_fail_before_publication[linked-job] PASSED [ 82%]
+tests/storage/test_backup_assistant_state.py::test_unknown_or_linked_namespace_entries_fail_before_publication[linked-temp] PASSED [ 85%]
+tests/storage/test_backup_assistant_state.py::test_unknown_or_linked_namespace_entries_fail_before_publication[hardlink] PASSED [ 89%]
+tests/storage/test_backup_assistant_state.py::test_shared_sidecar_budgets_and_assistant_specific_budget PASSED [ 92%]
+tests/storage/test_backup_assistant_state.py::test_archived_and_historical_source_results_are_kept PASSED [ 96%]
+tests/storage/test_backup_assistant_state.py::test_unresolved_failed_request_is_preserved_without_becoming_a_source_claim PASSED [  6%]PASSED [100%]
+tests/storage/test_backup_pending_integration.py::test_current_html_queue_uses_canonical_retained_format_registry 
+
+------------- generated xml file: /tmp/carr-ci-_lhmt4wl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s call     tests/storage/test_backup_assistant_state.py::test_active_checkpoint_roundtrip_preserves_bytes_and_requires_new_scope
+0.08s call     tests/storage/test_backup_assistant_state.py::test_assistant_backup_includes_its_running_checkpoint_without_self_deadlock
+0.07s setup    tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[backup-control]
+0.06s setup    tests/storage/test_backup_assistant_state.py::test_active_checkpoint_roundtrip_preserves_bytes_and_requires_new_scope
+0.06s call     tests/storage/test_backup_assistant_state.py::test_corrupt_or_rebound_checkpoint_is_never_published[restore-intent]
+============================== 28 passed in 1.99s ==============================
+PASS: tests/storage/test_backup_assistant_state.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.22
+RUN: required suite: tests/storage/test_backup_recovery_and_verify.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 12%]
+tests/storage/test_backup_pending_integration.py::test_verify_only_copies_private_journal_and_cannot_create_source_wal PASSED [ 18%]
+tests/storage/test_backup_pending_integration.py::test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes collected 13 items
+
+tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[current-v5] PASSED [  7%]
+tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[compatible-v3] PASSED [ 15%]
+tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[compatible-v4] PASSED [ 23%]
+tests/storage/test_backup_recovery_and_verify.py::test_busy_keymap_uses_its_own_nonblocking_writer_lock PASSED [ 30%]PASSED [ 25%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_hashes_sidecars_without_creating_duplicate_copies 
+tests/storage/test_backup_pending_integration.py::test_pending_import_writer_cannot_change_queue_during_snapshot PASSED [ 31%]
+tests/storage/test_backup_pending_integration.py::test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing PASSED [ 38%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_or_corrupt_registered_state_cannot_be_verified[evidence-drafts.json] PASSED [ 46%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_or_corrupt_registered_state_cannot_be_verified[keyboard-shortcuts.json] PASSED [ 53%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_or_corrupt_registered_state_cannot_be_verified[reading-state.json] PASSED [ 61%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[1] PASSED [ 37%]
+tests/storage/test_backup_pending_integration.py::test_missing_pinned_queue_source_refuses_complete_backup PASSED [ 69%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[2] PASSED [ 43%]
+tests/storage/test_backup_pending_integration.py::test_interrupted_pending_publication_keeps_restore_incomplete PASSED [ 76%]
+tests/storage/test_backup_recovery_and_verify.py::test_verify_preserves_supported_old_formats[3] PASSED [ 50%]
+tests/storage/test_backup_pending_integration.py::test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup[canonical-state-v3] PASSED [ 84%]
+tests/storage/test_backup_recovery_and_verify.py::test_saved_reading_handoff_keeps_original_and_historical_revision_after_restore PASSED [ 56%]
+tests/storage/test_backup_pending_integration.py::test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup[canonical-state-pending-v4] PASSED [ 92%]
+tests/storage/test_backup_recovery_and_verify.py::test_resigned_saved_reading_reference_requires_exact_historical_source PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5q40c_zi/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.13s call     tests/storage/test_backup_recovery_and_verify.py::test_saved_reading_handoff_keeps_original_and_historical_revision_after_restore
+0.10s call     tests/storage/test_backup_recovery_and_verify.py::test_resigned_saved_reading_reference_requires_exact_historical_source
+0.10s call     tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[current-v5]
+0.05s setup    tests/storage/test_backup_recovery_and_verify.py::test_verify_hashes_sidecars_without_creating_duplicate_copies
+0.05s setup    tests/storage/test_backup_recovery_and_verify.py::test_recovery_notes_and_keymap_keep_exact_bindings[current-v5]
+============================== 13 passed in 1.28s ==============================
+PASS: tests/storage/test_backup_recovery_and_verify.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.57
+RUN: required suite: tests/storage/test_backup_reading_state.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 62%]
+tests/storage/test_backup_pending_integration.py::test_historical_and_current_manifest_families_cannot_be_blended[canonical-v3] PASSED [ 68%]
+tests/storage/test_backup_pending_integration.py::test_historical_and_current_manifest_families_cannot_be_blended[canonical-v4] PASSED [ 75%]
+tests/storage/test_backup_pending_integration.py::test_inert_history_payload_requires_inner_provenance_even_with_new_outer_hash PASSED [ 81%]
+tests/storage/test_backup_pending_integration.py::test_ancestor_aliases_cannot_be_hidden_before_component_validation[source] PASSED [ 87%]
+tests/storage/test_backup_pending_integration.py::test_ancestor_aliases_cannot_be_hidden_before_component_validation[restore_target] collected 40 items
+
+tests/storage/test_backup_reading_state.py::test_complete_backup_preserves_reader_projects_drafts_and_shortcuts PASSED [ 93%]
+tests/storage/test_backup_pending_integration.py::test_ancestor_aliases_cannot_be_hidden_before_component_validation[backup_target] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-p1w8cfxe/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.56s call     tests/storage/test_backup_pending_integration.py::test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes
+0.50s call     tests/storage/test_backup_pending_integration.py::test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup[canonical-state-pending-v4]
+0.45s call     tests/storage/test_backup_pending_integration.py::test_v5_keeps_published_reading_and_unpublished_source_and_rebacks_up
+0.32s call     tests/storage/test_backup_pending_integration.py::test_current_html_queue_uses_canonical_retained_format_registry
+0.22s call     tests/storage/test_backup_pending_integration.py::test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing
+============================== 16 passed in 2.89s ==============================
+PASS: tests/storage/test_backup_pending_integration.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.18
+PASSED [  2%]
+tests/storage/test_backup_reading_state.py::test_changed_sidecar_cannot_restore_even_when_still_valid_json[reading-state] RUN: required suite: tests/storage/test_backup_schema_identity.py
+PASSED [  5%]
+tests/storage/test_backup_reading_state.py::test_changed_sidecar_cannot_restore_even_when_still_valid_json[narration] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [  7%]
+tests/storage/test_backup_reading_state.py::test_changed_sidecar_cannot_restore_even_when_still_valid_json[draft] PASSED [ 10%]
+tests/storage/test_backup_reading_state.py::test_changed_sidecar_cannot_restore_even_when_still_valid_json[keybindings] PASSED [ 12%]
+tests/storage/test_backup_reading_state.py::test_changed_sidecar_cannot_restore_even_when_still_valid_json[ocr] collected 27 items
+
+tests/storage/test_backup_schema_identity.py::test_historical_backup_names_exact_schema_and_restores_research PASSED [ 15%]
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[workspace-missing-workspace] PASSED [ 17%]
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[edition-missing-edition] PASSED [  3%]
+tests/storage/test_backup_schema_identity.py::test_fingerprint_is_layout_identity_not_database_content PASSED [  7%]
+tests/storage/test_backup_schema_identity.py::test_legacy_backup_restores_exact_current_schema[1] PASSED [ 20%]
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[revision-missing-revision] PASSED [ 11%]
+tests/storage/test_backup_schema_identity.py::test_legacy_backup_restores_exact_current_schema[2] PASSED [ 14%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[ALTER TABLE workspace_meta RENAME TO workspace_profile-1] PASSED [ 22%]
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[asset_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 18%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[ALTER TABLE workspace_meta RENAME TO workspace_profile-2] PASSED [ 25%]
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[text_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 22%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[ALTER TABLE workspace_meta RENAME TO workspace_profile-3] PASSED [ 25%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[CREATE TABLE unknown_extension(value TEXT)-1] PASSED [ 27%]
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[index-2] PASSED [ 29%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[CREATE TABLE unknown_extension(value TEXT)-2] PASSED [ 33%]PASSED [ 30%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[CREATE TABLE unknown_extension(value TEXT)-3] 
+tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[kind-physical_page] PASSED [ 37%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[DROP TRIGGER source_metadata_no_update-1] PASSED [ 32%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[truncated-reading-state.json] PASSED [ 40%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[DROP TRIGGER source_metadata_no_update-2] PASSED [ 35%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[truncated-keybindings.json] PASSED [ 44%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[DROP TRIGGER source_metadata_no_update-3] PASSED [ 37%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[truncated-ocr-language-presets.json] PASSED [ 40%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[symlink-reading-state.json] PASSED [ 48%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[PRAGMA user_version=99-1] PASSED [ 42%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[symlink-keybindings.json] PASSED [ 51%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[PRAGMA user_version=99-2] PASSED [ 45%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[symlink-ocr-language-presets.json] PASSED [ 55%]
+tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[PRAGMA user_version=99-3] PASSED [ 47%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[hardlink-reading-state.json] PASSED [ 59%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[missing_fingerprint] PASSED [ 50%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[hardlink-keybindings.json] PASSED [ 62%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[wrong_fingerprint] PASSED [ 52%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[hardlink-ocr-language-presets.json] PASSED [ 66%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[nonstring_fingerprint] PASSED [ 55%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[directory-reading-state.json] PASSED [ 70%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[unknown_version] PASSED [ 57%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[directory-keybindings.json] PASSED [ 74%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[boolean_version] PASSED [ 77%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[unexpected_field] PASSED [ 60%]
+tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[directory-ocr-language-presets.json] PASSED [ 81%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[legacy_extra_field] PASSED [ 62%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[unknown] PASSED [ 85%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[duplicate_asset] PASSED [ 65%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[traversal] PASSED [ 88%]
+tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[boolean_asset_size] PASSED [ 92%]
+tests/storage/test_backup_schema_identity.py::test_duplicate_json_keys_are_rejected[schema_fingerprint] PASSED [ 67%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[absolute] PASSED [ 96%]
+tests/storage/test_backup_schema_identity.py::test_duplicate_json_keys_are_rejected[database_size] PASSED [100%]PASSED [ 70%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[windows-path] 
+
+------------- generated xml file: /tmp/carr-ci-9q1jlp2s/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s setup    tests/storage/test_backup_schema_identity.py::test_historical_backup_names_exact_schema_and_restores_research
+0.08s setup    tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[CREATE TABLE unknown_extension(value TEXT)-1]
+0.07s setup    tests/storage/test_backup_schema_identity.py::test_duplicate_json_keys_are_rejected[schema_fingerprint]
+0.06s setup    tests/storage/test_backup_schema_identity.py::test_manifest_fields_are_strict_before_writable_open[boolean_asset_size]
+0.06s setup    tests/storage/test_backup_schema_identity.py::test_different_layout_is_rejected_before_writable_open[PRAGMA user_version=99-2]
+============================== 27 passed in 1.70s ==============================
+PASS: tests/storage/test_backup_schema_identity.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.92
+RUN: required suite: tests/storage/test_backup_source_binding_review.py
+PASSED [ 72%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[duplicate] PASSED [ 75%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[bool-size] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 77%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[wrong-shape] PASSED [ 80%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[extra-root] PASSED [ 82%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[missing-file] collected 3 items
+
+tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[workspace] PASSED [ 85%]
+tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[extra-narration-file] PASSED [ 87%]
+tests/storage/test_backup_reading_state.py::test_database_and_reader_snapshot_share_real_writer_lock PASSED [ 33%]
+tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[original-text] PASSED [ 90%]
+tests/storage/test_backup_reading_state.py::test_interrupted_sidecar_publication_never_looks_complete[backup] PASSED [ 66%]
+tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[narration-directory-link] PASSED [100%]PASSED [ 92%]
+tests/storage/test_backup_reading_state.py::test_interrupted_sidecar_publication_never_looks_complete[restore] 
+
+------------- generated xml file: /tmp/carr-ci-nawt1eju/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s call     tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[workspace]
+0.05s call     tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[original-text]
+0.05s call     tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[narration-directory-link]
+0.00s setup    tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[workspace]
+0.00s setup    tests/storage/test_backup_source_binding_review.py::test_trusted_manifest_does_not_replace_source_binding_checks[original-text]
+============================== 3 passed in 0.59s ===============================
+PASSED [ 95%]
+tests/storage/test_backup_reading_state.py::test_legacy_backups_remain_usable_without_inventing_reading_state[1] PASS: tests/storage/test_backup_source_binding_review.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.97
+RUN: required suite: tests/storage/test_backup_v3_compatibility.py
+PASSED [ 97%]
+tests/storage/test_backup_reading_state.py::test_legacy_backups_remain_usable_without_inventing_reading_state[2] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-m2xcyfoa/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/storage/test_backup_reading_state.py::test_complete_backup_preserves_reader_projects_drafts_and_shortcuts
+0.08s setup    tests/storage/test_backup_reading_state.py::test_invalid_live_sidecar_aborts_backup_without_changing_library[hardlink-ocr-language-presets.json]
+0.08s setup    tests/storage/test_backup_reading_state.py::test_sidecar_manifest_and_namespace_are_strict_before_database_open[absolute]
+0.07s call     tests/storage/test_backup_reading_state.py::test_resigned_bookmark_must_match_exact_historical_source[text_sha256-0000000000000000000000000000000000000000000000000000000000000000]
+0.07s setup    tests/storage/test_backup_reading_state.py::test_complete_backup_preserves_reader_projects_drafts_and_shortcuts
+============================== 40 passed in 3.36s ==============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASS: tests/storage/test_backup_reading_state.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.68
+RUN: required suite: tests/storage/test_backup_unified_audio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[reading_state] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-01lwwmou/junit.xml --------------
+============================= slowest 5 durations ==============================
+7.23s call     tests/storage/test_schema5_capacity_backup.py::test_actual_catalog_over_ordinary_file_limit_restores_under_selected_capacity
+0.38s call     tests/storage/test_schema5_capacity_backup.py::test_actual_partial_import_in_large_capacity_archive_resumes_same_v5_job
+0.08s call     tests/storage/test_schema5_capacity_backup.py::test_selected_capacity_roundtrip_keeps_genuine_v5_source_and_private_reference
+0.05s call     tests/storage/test_schema5_capacity_backup.py::test_online_snapshot_cancellation_and_selected_bound_leave_no_published_database
+0.04s call     tests/storage/test_schema5_capacity_backup.py::test_default_limits_and_archive_shape_remain_ordinary_and_invalid_selection_is_early
+============================== 7 passed in 8.23s ===============================
+PASSED [ 11%]PASS: tests/storage/test_schema5_capacity_backup.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.60
+
+tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[sidecars] RUN: required suite: tests/storage/test_complete_pending_backup.py
+PASSED [ 22%]
+tests/storage/test_backup_v3_compatibility.py::test_earlier_v3_explicit_absence_does_not_create_reading_state PASSED [ 33%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[both_shapes] collected 18 items
+
+tests/storage/test_backup_unified_audio.py::test_one_v5_snapshot_preserves_reader_editor_and_canonical_studio[1] PASSED [ 44%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[neither_shape] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 55%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[foreign_filename] PASSED [ 66%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[false_absence] PASSED [ 77%]
+tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[source_digest] PASSED [  5%]PASSED [ 88%]
+tests/storage/test_backup_v3_compatibility.py::test_both_reading_snapshot_api_names_preserve_identical_bytes 
+tests/storage/test_backup_unified_audio.py::test_one_v5_snapshot_preserves_reader_editor_and_canonical_studio[2] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-8z1hbv_b/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[reading_state]
+0.05s setup    tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[reading_state]
+0.04s call     tests/storage/test_backup_v3_compatibility.py::test_v3_shapes_restore_exact_same_saved_source[sidecars]
+0.04s call     tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[false_absence]
+0.04s call     tests/storage/test_backup_v3_compatibility.py::test_legacy_shape_does_not_hide_extra_files_or_forge_provenance[source_digest]
+============================== 9 passed in 0.79s ===============================
+collected 2 items
+
+tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import PASSED [ 11%]
+tests/storage/test_backup_unified_audio.py::test_canonical_render_lock_prevents_snapshot_before_database_access[1] PASS: tests/storage/test_backup_v3_compatibility.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.02
+RUN: required suite: tests/storage/test_crash_backup.py
+PASSED [ 16%]
+tests/storage/test_backup_unified_audio.py::test_canonical_render_lock_prevents_snapshot_before_database_access[2] PASSED [ 22%]
+tests/storage/test_backup_unified_audio.py::test_unaccounted_external_cache_hard_link_is_rejected[1] PASSED [ 27%]
+tests/storage/test_backup_unified_audio.py::test_unaccounted_external_cache_hard_link_is_rejected[2] PASSED [ 33%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[1-workspace] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 38%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[1-source_text] collected 5 items
+
+tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit PASSED [ 20%]
+tests/storage/test_crash_backup.py::test_process_exit_before_backup_copy PASSED [ 44%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[1-offset] PASSED [ 40%]
+tests/storage/test_crash_backup.py::test_backup_history_and_no_clobber PASSED [ 60%]
+tests/storage/test_crash_backup.py::test_backup_competing_destination PASSED [ 80%]
+tests/storage/test_crash_backup.py::test_backup_failed_check_never_publishes PASSED [100%]PASSED [ 50%]
+tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch PASSED [ 50%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[1-recovery_source] 
+
+------------- generated xml file: /tmp/carr-ci-iglm6rc2/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/storage/test_crash_backup.py::test_process_exit_before_revision_commit
+0.06s call     tests/storage/test_crash_backup.py::test_process_exit_before_backup_copy
+0.00s call     tests/storage/test_crash_backup.py::test_backup_history_and_no_clobber
+0.00s call     tests/storage/test_crash_backup.py::test_backup_competing_destination
+0.00s call     tests/storage/test_crash_backup.py::test_backup_failed_check_never_publishes
+============================== 5 passed in 0.19s ===============================
+PASS: tests/storage/test_crash_backup.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42
+RUN: required suite: tests/storage/test_canonical_common_backup.py
+PASSED [ 55%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[1-project_id] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 61%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-workspace] PASSED [100%]PASSED [ 66%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-source_text] 
+
+------------- generated xml file: /tmp/carr-ci-lfxs1ms0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.39s call     tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+0.32s call     tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+0.00s setup    tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+0.00s setup    tests/storage/test_complete_pending_backup.py::test_complete_backup_preserves_prepared_request_before_first_worker_launch
+0.00s teardown tests/storage/test_complete_pending_backup.py::test_complete_backup_survives_lost_original_and_resumes_identical_import
+============================== 2 passed in 0.97s ===============================
+PASS: tests/storage/test_complete_pending_backup.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.22
+RUN: required suite: tests/storage/test_legacy_reading_backup.py
+PASSED [ 72%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-offset] collected 37 items
+
+tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 77%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-recovery_source] PASSED [ 83%]
+tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-project_id] PASSED [  2%]
+tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-legacy-v5] PASSED [ 88%]
+tests/storage/test_backup_unified_audio.py::test_v3_does_not_guess_a_concurrent_unpublished_audio_schema[1] collected 16 items
+
+tests/storage/test_legacy_reading_backup.py::test_historical_positions_survive_actual_backup_restore_and_rebackup PASSED [  5%]
+tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common] PASSED [ 94%]
+tests/storage/test_backup_unified_audio.py::test_v3_does_not_guess_a_concurrent_unpublished_audio_schema[2] PASSED [100%]PASSED [  6%]
+tests/storage/test_legacy_reading_backup.py::test_unimported_canonical_reader_session_is_preserved_through_backup_restore_and_import 
+
+------------- generated xml file: /tmp/carr-ci-ac7b7pqi/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/storage/test_backup_unified_audio.py::test_one_v5_snapshot_preserves_reader_editor_and_canonical_studio[1]
+0.11s call     tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-recovery_source]
+0.10s call     tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-project_id]
+0.10s call     tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-offset]
+0.08s call     tests/storage/test_backup_unified_audio.py::test_resigned_audio_metadata_cannot_retarget_historical_sources[2-source_text]
+============================== 18 passed in 2.05s ==============================
+PASS: tests/storage/test_backup_unified_audio.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.38
+RUN: required suite: tests/storage/test_library_backup.py
+PASSED [ 12%]
+tests/storage/test_legacy_reading_backup.py::test_active_canonical_reader_writer_prevents_complete_backup PASSED [ 18%]
+tests/storage/test_legacy_reading_backup.py::test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup[source-anchor] PASSED [ 25%]
+tests/storage/test_legacy_reading_backup.py::test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup[envelope] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 31%]
+tests/storage/test_legacy_reading_backup.py::test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup[hardlink] PASSED [ 37%]
+tests/storage/test_legacy_reading_backup.py::test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup[unknown-file] PASSED [ 43%]
+tests/storage/test_legacy_reading_backup.py::test_new_canonical_session_during_copy_prevents_partial_complete_snapshot PASSED [ 50%]
+tests/storage/test_legacy_reading_backup.py::test_old_project_format_survives_beside_imported_provenance PASSED [  8%]
+tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-legacy-v5] PASSED [ 56%]
+tests/storage/test_legacy_reading_backup.py::test_missing_history_fails_before_backup_publication PASSED [ 62%]
+tests/storage/test_legacy_reading_backup.py::test_valid_hashes_cannot_rebind_a_history_to_another_library PASSED [ 68%]
+tests/storage/test_legacy_reading_backup.py::test_project_origin_must_match_retained_selected_revision PASSED [ 75%]
+tests/storage/test_legacy_reading_backup.py::test_source_bytes_are_reauthenticated_before_historical_activation collected 38 items
+
+tests/storage/test_library_backup.py::test_full_backup_restores_independent_libraries_and_immutable_research PASSED [ 81%]
+tests/storage/test_legacy_reading_backup.py::test_archived_workspace_is_retained_but_not_silently_activated PASSED [  2%]
+tests/storage/test_library_backup.py::test_backup_copies_only_registered_assets PASSED [ 87%]
+tests/storage/test_legacy_reading_backup.py::test_managed_audio_handoff_and_backup_preserve_the_same_compact_history PASSED [  5%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[database] PASSED [ 93%]
+tests/storage/test_legacy_reading_backup.py::test_a_forged_audio_handoff_cannot_supply_a_different_retained_history PASSED [  7%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[asset] PASSED [100%]PASSED [ 10%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[manifest] 
+
+------------- generated xml file: /tmp/carr-ci-35hgg60c/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.16s call     tests/storage/test_legacy_reading_backup.py::test_historical_positions_survive_actual_backup_restore_and_rebackup
+0.15s call     tests/storage/test_legacy_reading_backup.py::test_unimported_canonical_reader_session_is_preserved_through_backup_restore_and_import
+0.11s call     tests/storage/test_legacy_reading_backup.py::test_managed_audio_handoff_and_backup_preserve_the_same_compact_history
+0.08s call     tests/storage/test_legacy_reading_backup.py::test_archived_workspace_is_retained_but_not_silently_activated
+0.05s call     tests/storage/test_legacy_reading_backup.py::test_old_project_format_survives_beside_imported_provenance
+============================== 16 passed in 1.45s ==============================
+PASSED [ 13%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[extra] PASSED [ 10%]
+tests/storage/test_canonical_common_backup.py::test_empty_common_v4_inventory_is_a_valid_checked_snapshot PASS: tests/storage/test_legacy_reading_backup.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.72
+RUN: required suite: tests/storage/test_owned_v5_backup.py
+PASSED [ 15%]
+tests/storage/test_library_backup.py::test_corrupt_or_incomplete_backup_never_publishes_restore[missing] PASSED [ 13%]
+tests/storage/test_canonical_common_backup.py::test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database[exact-history] PASSED [ 18%]
+tests/storage/test_library_backup.py::test_no_overwrite_and_no_nested_destination PASSED [ 21%]
+tests/storage/test_library_backup.py::test_interrupted_publication_is_explicitly_unopenable ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 16%]
+tests/storage/test_canonical_common_backup.py::test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database[foreign-anchor] PASSED [ 23%]
+tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip PASSED [ 18%]
+tests/storage/test_canonical_common_backup.py::test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes[common] PASSED [ 21%]
+tests/storage/test_canonical_common_backup.py::test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes[legacy-v5] PASSED [ 26%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[.draft.lock] PASSED [ 24%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[sidecars-and-state] collected 3 items
+
+tests/storage/test_owned_v5_backup.py::test_genuine_v5_backup_and_restore_under_one_unreleased_owner PASSED [ 28%]
+tests/storage/test_library_backup.py::test_backup_refuses_active_project_writers_before_database_snapshot[render] PASSED [ 27%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[null-pending] PASSED [ 31%]
+tests/storage/test_library_backup.py::test_copy_holds_draft_narration_and_renderer_locks PASSED [ 29%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[core-file] PASSED [ 32%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[core-child] PASSED [ 34%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[replace] PASSED [ 35%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[unknown-root] PASSED [ 36%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_file] PASSED [ 37%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[case-alias] PASSED [ 40%]
+tests/storage/test_canonical_common_backup.py::test_common_manifest_cannot_mix_authorities_or_hide_foreign_names[generated-without-consent] PASSED [ 39%]
+tests/storage/test_library_backup.py::test_noncooperating_changes_abort_before_publication[new_project] PASSED [ 43%]
+tests/storage/test_canonical_common_backup.py::test_declared_foreign_bytes_are_still_hash_checked[common] PASSED [ 42%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget0] PASSED [ 45%]
+tests/storage/test_canonical_common_backup.py::test_declared_foreign_bytes_are_still_hash_checked[legacy-v5] PASSED [ 33%]
+tests/storage/test_owned_v5_backup.py::test_cancelled_backup_does_not_release_the_outer_writer PASSED [ 48%]
+tests/storage/test_canonical_common_backup.py::test_restore_budget_counts_both_live_readers_and_exact_original_archive[files] PASSED [ 44%]
+tests/storage/test_library_backup.py::test_sidecar_budgets_fail_before_snapshot_and_restore[budget1] PASSED [ 51%]
+tests/storage/test_canonical_common_backup.py::test_restore_budget_counts_both_live_readers_and_exact_original_archive[bytes] PASSED [ 54%]
+tests/storage/test_canonical_common_backup.py::test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps PASSED [ 47%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[bytes] PASSED [ 56%]
+tests/storage/test_canonical_common_backup.py::test_cancellation_after_historical_payload_copy_keeps_source_and_destination_absent PASSED [ 66%]
+tests/storage/test_owned_v5_backup.py::test_backup_refuses_foreign_and_expired_owners_before_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9ibem2pp/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.62s call     tests/storage/test_owned_v5_backup.py::test_genuine_v5_backup_and_restore_under_one_unreleased_owner
+0.22s call     tests/storage/test_owned_v5_backup.py::test_cancelled_backup_does_not_release_the_outer_writer
+0.03s call     tests/storage/test_owned_v5_backup.py::test_backup_refuses_foreign_and_expired_owners_before_publication
+0.02s setup    tests/storage/test_owned_v5_backup.py::test_genuine_v5_backup_and_restore_under_one_unreleased_owner
+0.02s setup    tests/storage/test_owned_v5_backup.py::test_cancelled_backup_does_not_release_the_outer_writer
+============================== 3 passed in 1.22s ===============================
+PASSED [ 59%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes0] PASSED [ 62%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes1] PASSED [ 64%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes2] PASSED [ 67%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes3] PASSED [ 70%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes4] PASSED [ 72%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes5] PASSED [ 75%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes6] PASSED [ 78%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes7] PASSED [ 81%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes8] PASSED [ 83%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes9] PASSED [ 86%]
+tests/storage/test_canonical_common_backup.py::test_distinct_canonical_progress_schema_is_exact_and_bounded[changes10] PASSED [ 89%]
+tests/storage/test_canonical_common_backup.py::test_canonical_progress_mapping_preserves_choices_without_admitting_voice[off] PASSED [ 91%]
+tests/storage/test_canonical_common_backup.py::test_canonical_progress_mapping_preserves_choices_without_admitting_voice[beep] PASSED [ 94%]
+tests/storage/test_canonical_common_backup.py::test_canonical_progress_mapping_preserves_choices_without_admitting_voice[speech] PASSED [ 97%]
+tests/storage/test_canonical_common_backup.py::test_canonical_progress_mapping_preserves_choices_without_admitting_voice[beep_speech] PASSED [100%]PASSED [ 50%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[size] PASS: tests/storage/test_owned_v5_backup.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.48
+RUN: required suite: tests/storage/test_library_backup_reading_state.py
+
+
+------------- generated xml file: /tmp/carr-ci-ufc2h2xh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.59s call     tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common]
+0.56s call     tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-legacy-v5]
+0.30s call     tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common]
+0.17s call     tests/storage/test_canonical_common_backup.py::test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database[exact-history]
+0.17s call     tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-legacy-v5]
+============================== 37 passed in 3.38s ==============================
+PASSED [ 52%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[missing] PASS: tests/storage/test_canonical_common_backup.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.64
+RUN: required suite: tests/storage/test_recording_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 55%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[extra] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 57%]
+tests/storage/test_library_backup.py::test_bad_sidecars_rejected_before_writable_storage[hardlink] PASSED [ 60%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[../outside.wav] collected 54 items
+
+tests/storage/test_library_backup_reading_state.py::test_application_backup_restores_exact_bookmarks_and_resume_for_both_libraries PASSED [ 63%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[/tmp/outside.wav] collected 13 items
+
+tests/storage/test_recording_backup.py::test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup PASSED [ 65%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/../outside.wav] PASSED [  1%]
+tests/storage/test_library_backup_reading_state.py::test_unverified_physical_pdf_bookmark_keeps_location_and_review_status PASSED [ 68%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/profiles/private.wav] PASSED [ 71%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/CON.wav] PASSED [  7%]
+tests/storage/test_recording_backup.py::test_active_capture_guard_refuses_snapshot_without_misclassifying_worker PASSED [ 73%]
+tests/storage/test_library_backup.py::test_untrusted_manifest_cannot_publish_external_or_private_paths[audio-projects/11111111111111111111111111111111/a\\b.wav] PASSED [ 15%]
+tests/storage/test_recording_backup.py::test_forged_recording_metadata_is_rejected_by_actual_snapshot[path] PASSED [ 23%]
+tests/storage/test_recording_backup.py::test_forged_recording_metadata_is_rejected_by_actual_snapshot[runtime-digest] PASSED [ 76%]
+tests/storage/test_library_backup.py::test_windows_path_aliases_rejected_before_publication PASSED [ 30%]
+tests/storage/test_recording_backup.py::test_forged_recording_metadata_is_rejected_by_actual_snapshot[source-schema] PASSED [ 38%]
+tests/storage/test_recording_backup.py::test_forged_recording_metadata_is_rejected_by_actual_snapshot[unknown] PASSED [ 46%]
+tests/storage/test_recording_backup.py::test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup PASSED [ 78%]
+tests/storage/test_library_backup.py::test_external_hardlinked_audio_never_enters_backup PASSED [ 53%]
+tests/storage/test_recording_backup.py::test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected PASSED [ 61%]
+tests/storage/test_recording_backup.py::test_recording_inventory_counts_transients_and_enforces_byte_budget PASSED [ 69%]
+tests/storage/test_recording_backup.py::test_verified_recording_enters_existing_studio_as_an_independent_owned_asset PASSED [ 81%]
+tests/storage/test_library_backup.py::test_unicode_audio_aliases_cannot_merge_on_restore PASSED [ 84%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[False] PASSED [ 86%]
+tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[True] PASSED [ 76%]
+tests/storage/test_recording_backup.py::test_project_creation_cancel_preserves_original_and_publishes_no_partial_project PASSED [ 84%]
+tests/storage/test_recording_backup.py::test_original_recording_reference_and_copied_pcm_remain_hash_bound PASSED [ 92%]
+tests/storage/test_recording_backup.py::test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime PASSED [ 89%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[False] PASSED [100%]PASSED [ 92%]
+tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True] 
+
+------------- generated xml file: /tmp/carr-ci-bje4yf8x/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.34s call     tests/storage/test_recording_backup.py::test_verified_recording_enters_existing_studio_as_an_independent_owned_asset
+0.31s call     tests/storage/test_recording_backup.py::test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup
+0.08s call     tests/storage/test_recording_backup.py::test_active_capture_guard_refuses_snapshot_without_misclassifying_worker
+0.07s call     tests/storage/test_recording_backup.py::test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime
+0.04s call     tests/storage/test_recording_backup.py::test_original_recording_reference_and_copied_pcm_remain_hash_bound
+============================== 13 passed in 1.43s ==============================
+PASS: tests/storage/test_recording_backup.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.69
+RUN: required suite: tests/storage/test_transcription_backup.py
+PASSED [  3%]
+tests/storage/test_library_backup_reading_state.py::test_historical_and_archived_bindings_are_preserved_without_retargeting PASSED [ 94%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[False] PASSED [ 97%]PASSED [  5%]
+tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True] 
+tests/storage/test_library_backup_reading_state.py::test_absent_state_is_explicit_and_unrelated_sidecars_are_not_copied ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [  7%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[workspace-another-workspace-backup] PASSED [  9%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[workspace-another-workspace-restore] PASSED [100%]PASSED [ 11%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[edition-another-edition-backup] 
+
+------------- generated xml file: /tmp/carr-ci-lxf0c8_8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.24s call     tests/storage/test_library_backup.py::test_copy_holds_draft_narration_and_renderer_locks
+0.19s call     tests/storage/test_library_backup.py::test_linked_project_parent_is_never_traversed[False]
+0.13s call     tests/storage/test_library_backup.py::test_v4_exact_reading_and_audio_drafts_roundtrip
+0.09s call     tests/storage/test_library_backup.py::test_sidecar_publication_interruption_keeps_completion_marker_absent[True]
+0.09s call     tests/storage/test_library_backup.py::test_streamed_audio_copy_can_cancel_without_publication[True]
+============================== 38 passed in 4.33s ==============================
+PASSED [ 12%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[edition-another-edition-restore] PASS: tests/storage/test_library_backup.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.62
+RUN: required suite: tests/ingest/test_asset_copy.py
+PASSED [ 14%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[revision-another-revision-backup] PASSED [ 16%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[revision-another-revision-restore] collected 27 items
+
+tests/storage/test_transcription_backup.py::test_prepared_job_survives_lost_original_restore_and_rebackup ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 18%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[kind-physical_page-backup] collected 9 items
+
+tests/ingest/test_asset_copy.py::test_historical_and_deduplicated_copy PASSED [ 11%]
+tests/ingest/test_asset_copy.py::test_no_consent_no_copy PASSED          [ 22%]
+tests/ingest/test_asset_copy.py::test_preflight[missing] PASSED          [ 33%]
+tests/ingest/test_asset_copy.py::test_preflight[corrupt] PASSED [ 20%]PASSED          [ 44%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[kind-physical_page-restore] 
+tests/ingest/test_asset_copy.py::test_preflight[unsealed] PASSED         [ 55%]
+tests/ingest/test_asset_copy.py::test_preflight[count] PASSED            [ 66%]
+tests/ingest/test_asset_copy.py::test_preflight[bytes] PASSED            [ 77%]
+tests/ingest/test_asset_copy.py::test_no_clobber_or_overlap PASSED       [ 88%]
+tests/ingest/test_asset_copy.py::test_incomplete_or_unexpected_copy_rejected PASSED [100%]PASSED [  3%]
+tests/storage/test_transcription_backup.py::test_complete_output_is_readable_after_relocation_without_runtime_or_original[text-output] 
+
+------------- generated xml file: /tmp/carr-ci-qqwowpbu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ingest/test_asset_copy.py::test_historical_and_deduplicated_copy
+0.00s setup    tests/ingest/test_asset_copy.py::test_historical_and_deduplicated_copy
+0.00s call     tests/ingest/test_asset_copy.py::test_incomplete_or_unexpected_copy_rejected
+0.00s setup    tests/ingest/test_asset_copy.py::test_preflight[count]
+0.00s setup    tests/ingest/test_asset_copy.py::test_no_consent_no_copy
+============================== 9 passed in 0.09s ===============================
+PASSED [ 22%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[index-999-backup] PASS: tests/ingest/test_asset_copy.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/ingest/test_catalog_asset_copy.py
+PASSED [ 24%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[index-999-restore] PASSED [  7%]
+tests/storage/test_transcription_backup.py::test_complete_output_is_readable_after_relocation_without_runtime_or_original[empty-no-speech-output] PASSED [ 25%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[text_sha256-0000000000000000000000000000000000000000000000000000000000000000-backup] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 27%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[text_sha256-0000000000000000000000000000000000000000000000000000000000000000-restore] collected 8 items
+
+tests/ingest/test_catalog_asset_copy.py::test_catalog_only_and_duplicate_workspaces PASSED [ 12%]
+tests/ingest/test_catalog_asset_copy.py::test_mime_drift_rejected PASSED [ 25%]
+tests/ingest/test_catalog_asset_copy.py::test_size_drift_rejected PASSED [ 37%]
+tests/ingest/test_catalog_asset_copy.py::test_wrong_edition_binding PASSED [ 50%]
+tests/ingest/test_catalog_asset_copy.py::test_unsealed_revision PASSED   [ 62%]
+tests/ingest/test_catalog_asset_copy.py::test_missing_catalog_original PASSED [ 75%]
+tests/ingest/test_catalog_asset_copy.py::test_unexpected_or_corrupt_output PASSED [ 87%]
+tests/ingest/test_catalog_asset_copy.py::test_consent_limits_no_clobber PASSED [ 29%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[asset_sha256-0000000000000000000000000000000000000000000000000000000000000000-backup] PASSED [100%]PASSED [ 11%]
+tests/storage/test_transcription_backup.py::test_current_and_historical_execution_bytes_are_preserved_without_reactivation 
+
+------------- generated xml file: /tmp/carr-ci-2l1yg4gm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ingest/test_catalog_asset_copy.py::test_catalog_only_and_duplicate_workspaces
+0.01s setup    tests/ingest/test_catalog_asset_copy.py::test_mime_drift_rejected
+0.00s call     tests/ingest/test_catalog_asset_copy.py::test_wrong_edition_binding
+0.00s call     tests/ingest/test_catalog_asset_copy.py::test_consent_limits_no_clobber
+0.00s setup    tests/ingest/test_catalog_asset_copy.py::test_wrong_edition_binding
+============================== 8 passed in 0.10s ===============================
+PASSED [ 31%]
+tests/storage/test_library_backup_reading_state.py::test_saved_location_must_match_the_exact_copied_database[asset_sha256-0000000000000000000000000000000000000000000000000000000000000000-restore] PASS: tests/ingest/test_catalog_asset_copy.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/ingest/test_writer_guard.py
+PASSED [ 33%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[empty] PASSED [ 35%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[truncated] PASSED [ 37%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[invalid_utf8] PASSED [ 14%]
+tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[unpublished-stage] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 38%]
+tests/storage/test_library_backup_reading_state.py::test_invalid_live_reading_state_cannot_be_silently_omitted_from_backup[unknown_field] collected 12 items
+
+tests/ingest/test_writer_guard.py::test_process_contention_and_release PASSED [ 40%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[changed_bytes] PASSED [ 42%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[missing] PASSED [ 44%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[unexpected_file] PASSED [ 18%]
+tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[posix-link-crash-window] PASSED [  8%]
+tests/ingest/test_writer_guard.py::test_process_death_releases_hard_lock PASSED [ 46%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[invalid_json] PASSED [ 48%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[duplicate_key] PASSED [ 16%]
+tests/ingest/test_writer_guard.py::test_nonempty_lock_preserved PASSED   [ 25%]
+tests/ingest/test_writer_guard.py::test_hardlink_preserved PASSED        [ 33%]
+tests/ingest/test_writer_guard.py::test_sqlite_writer_exception_releases_lock PASSED [ 41%]
+tests/ingest/test_writer_guard.py::test_invalid_timeout[True] PASSED     [ 50%]
+tests/ingest/test_writer_guard.py::test_invalid_timeout[-1] PASSED       [ 58%]
+tests/ingest/test_writer_guard.py::test_invalid_timeout[31] PASSED       [ 66%]
+tests/ingest/test_writer_guard.py::test_invalid_timeout[nan] PASSED      [ 75%]
+tests/ingest/test_writer_guard.py::test_invalid_timeout[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [ 83%]
+tests/ingest/test_writer_guard.py::test_bad_database_names_rejected_before_import PASSED [ 91%]
+tests/ingest/test_writer_guard.py::test_real_ingest_session PASSED [ 50%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[unknown_state_field] PASSED       [100%]PASSED [ 51%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[oversized] 
+
+------------- generated xml file: /tmp/carr-ci-agr2bzyq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.35s call     tests/ingest/test_writer_guard.py::test_process_contention_and_release
+0.16s call     tests/ingest/test_writer_guard.py::test_process_death_releases_hard_lock
+0.05s call     tests/ingest/test_writer_guard.py::test_real_ingest_session
+0.00s call     tests/ingest/test_writer_guard.py::test_bad_database_names_rejected_before_import
+0.00s call     tests/ingest/test_writer_guard.py::test_sqlite_writer_exception_releases_lock
+============================== 12 passed in 0.70s ==============================
+PASSED [ 22%]
+tests/storage/test_transcription_backup.py::test_external_hardlink_alias_cannot_enter_an_archive PASS: tests/ingest/test_writer_guard.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.08
+RUN: required suite: tests/storage/test_pending_backup.py
+PASSED [ 25%]
+tests/storage/test_transcription_backup.py::test_missing_or_foreign_intent_stage_fails_before_publication PASSED [ 53%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[wrong_size] PASSED [ 29%]
+tests/storage/test_transcription_backup.py::test_inference_content_and_engine_bindings_are_checked PASSED [ 55%]
+tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[wrong_digest] PASSED [ 33%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[raw-config-sha] PASSED [ 37%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[status-run] PASSED [ 40%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[accepted-exit] PASSED [ 44%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[input-bytes] PASSED [ 57%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-../reading-state.json] PASSED [ 48%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[output-bytes] PASSED [ 51%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[captured-output-settings] PASSED [ 55%]
+tests/storage/test_transcription_backup.py::test_saved_completion_rejects_changed_binding_or_data[accepted-input-count] PASSED [ 59%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-/reading-state.json] PASSED [ 59%]
+tests/storage/test_transcription_backup.py::test_saved_completion_cannot_follow_foreign_absolute_or_relative_output ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 62%]
+tests/storage/test_transcription_backup.py::test_unregistered_preparation_or_input_is_not_silently_omitted PASSED [ 66%]
+tests/storage/test_transcription_backup.py::test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup PASSED [ 70%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[../outside.lock] PASSED [ 74%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[nested/worker.lock] PASSED [ 77%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[.worker:stream.lock] PASSED [ 81%]
+tests/storage/test_transcription_backup.py::test_native_lock_name_is_one_checked_local_basename[worker.lock] PASSED [ 85%]
+tests/storage/test_transcription_backup.py::test_actual_independent_worker_lock_blocks_complete_backup PASSED [ 61%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-reading-state.json:secret] PASSED [ 62%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[filename-api-keys.json] PASSED [ 64%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[size_bytes-True] PASSED [ 88%]
+tests/storage/test_transcription_backup.py::test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words PASSED [ 66%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[size_bytes-0] collected 37 items
+
+tests/storage/test_pending_backup.py::test_actual_partial_import_restores_original_and_resumes_same_job PASSED [ 68%]
+tests/storage/test_library_backup_reading_state.py::test_reading_manifest_is_an_exact_allowlist[sha256-not-a-digest] PASSED [ 70%]
+tests/storage/test_library_backup_reading_state.py::test_v3_reading_presence_must_be_explicit[missing_descriptor] PASSED [ 92%]
+tests/storage/test_transcription_backup.py::test_managed_inference_group_is_bound_to_historical_input_root PASSED [ 96%]
+tests/storage/test_transcription_backup.py::test_nested_owner_named_json_output_is_retained_as_data PASSED [ 72%]
+tests/storage/test_library_backup_reading_state.py::test_v3_reading_presence_must_be_explicit[undeclared_file] PASSED [ 74%]
+tests/storage/test_library_backup_reading_state.py::test_v3_reading_presence_must_be_explicit[invalid_descriptor] PASSED [ 75%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[hardlink-backup] PASSED [ 77%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[hardlink-restore] PASSED [ 79%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[symlink-backup] PASSED [100%]PASSED [ 81%]
+tests/storage/test_library_backup_reading_state.py::test_linked_reading_file_is_rejected_without_touching_external_target[symlink-restore] 
+
+------------- generated xml file: /tmp/carr-ci-rz12p7k5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.53s call     tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[posix-link-crash-window]
+0.34s call     tests/storage/test_transcription_backup.py::test_nested_owner_named_json_output_is_retained_as_data
+0.30s call     tests/storage/test_transcription_backup.py::test_only_valid_intent_staging_and_owned_link_pair_are_copied[unpublished-stage]
+0.29s call     tests/storage/test_transcription_backup.py::test_current_and_historical_execution_bytes_are_preserved_without_reactivation
+0.28s call     tests/storage/test_transcription_backup.py::test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words
+============================== 27 passed in 3.24s ==============================
+PASSED [ 83%]
+tests/storage/test_library_backup_reading_state.py::test_reading_snapshot_and_database_share_the_existing_writer_guard PASSED [ 85%]PASS: tests/storage/test_transcription_backup.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.67
+
+tests/storage/test_library_backup_reading_state.py::test_publication_uses_captured_bytes_after_source_path_changes RUN: required suite: tests/security/test_schema_transition_review.py
+PASSED [  2%]
+tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates PASSED [ 87%]
+tests/storage/test_library_backup_reading_state.py::test_staging_disk_failure_does_not_publish_a_partial_destination[backup] PASSED [ 88%]
+tests/storage/test_library_backup_reading_state.py::test_staging_disk_failure_does_not_publish_a_partial_destination[restore] PASSED [ 90%]
+tests/storage/test_library_backup_reading_state.py::test_interruption_while_publishing_reading_state_keeps_restore_unopenable ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 92%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_backup_restores_without_fabricating_reading_state[1] PASSED [ 94%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_backup_restores_without_fabricating_reading_state[2] collected 37 items
+
+tests/security/test_schema_transition_review.py::test_actual_tuf_review_preserves_v5_and_has_no_update_authority PASSED [ 96%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_manifest_cannot_smuggle_an_unbound_reading_file[1] PASSED [  2%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path0-True] PASSED [ 98%]
+tests/storage/test_library_backup_reading_state.py::test_legacy_manifest_cannot_smuggle_an_unbound_reading_file[2] PASSED [  5%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path1-carr-application] PASSED [  8%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path2-arbitrary-sql] PASSED [100%]PASSED [ 10%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path3-other] PASSED [ 13%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path4-preview] PASSED [ 16%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path5-True] PASSED [ 18%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path6-True] 
+
+------------- generated xml file: /tmp/carr-ci-10dt9k_u/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.20s call     tests/storage/test_library_backup_reading_state.py::test_unverified_physical_pdf_bookmark_keeps_location_and_review_status
+0.20s call     tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[unexpected_file]
+0.17s call     tests/storage/test_library_backup_reading_state.py::test_staging_disk_failure_does_not_publish_a_partial_destination[restore]
+0.10s call     tests/storage/test_library_backup_reading_state.py::test_application_backup_restores_exact_bookmarks_and_resume_for_both_libraries
+0.10s call     tests/storage/test_library_backup_reading_state.py::test_incomplete_tampered_or_unexpected_state_never_publishes_restore[oversized]
+============================== 54 passed in 6.18s ==============================
+PASSED [ 21%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path7-1] PASSED [ 24%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path8-0000000000000000000000000000000000000000] PASSED [  5%]
+tests/storage/test_pending_backup.py::test_prepared_request_and_running_batch_remain_bound_after_restore PASSED [ 27%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path9-5.0] PASSED [ 29%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path10-0000000000000000000000000000000000000000000000000000000000000000] PASS: tests/storage/test_library_backup_reading_state.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.57
+RUN: required suite: tests/security/test_schema_transition_package.py
+PASSED [ 32%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path11-5] PASSED [ 35%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path12-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 37%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path13-../escape.zip] PASSED [ 40%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path14-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 43%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path15-True] PASSED [ 45%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path16-99] PASSED [ 48%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path17-0000000000000000000000000000000000000000] PASSED [ 51%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path18-other] PASSED [ 54%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path19-invalid\x7fcontrol] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 56%]
+tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path20-invalid\ud800text] PASSED [ 59%]
+tests/security/test_schema_transition_review.py::test_signed_plan_envelope_is_bounded_and_exact[duplicate] PASSED [  8%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[missing] PASSED [ 10%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[changed] PASSED [ 62%]
+tests/security/test_schema_transition_review.py::test_signed_plan_envelope_is_bounded_and_exact[extra-command] PASSED [ 13%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[symlink] PASSED [ 64%]
+tests/security/test_schema_transition_review.py::test_signed_plan_envelope_is_bounded_and_exact[metadata-bool] PASSED [ 16%]
+tests/storage/test_pending_backup.py::test_missing_or_replaced_planned_source_never_makes_complete_backup[hardlink] PASSED [ 67%]
+tests/security/test_schema_transition_review.py::test_signed_plan_envelope_is_bounded_and_exact[oversized] PASSED [ 18%]
+tests/storage/test_pending_backup.py::test_empty_pending_component_and_no_unreferenced_retained_bytes PASSED [ 70%]
+tests/security/test_schema_transition_review.py::test_signed_nonadvancing_application_is_not_a_transition PASSED [ 21%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[schema] PASSED [ 72%]
+tests/security/test_schema_transition_review.py::test_unknown_publisher_and_tampered_plan_cannot_supply_review PASSED [ 24%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_hash] PASSED [ 75%]
+tests/security/test_schema_transition_review.py::test_review_does_not_construct_app_or_open_original_with_storage PASSED [ 27%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_locator] PASSED [ 78%]
+tests/security/test_schema_transition_review.py::test_selected_noncanonical_database_is_refused_unchanged[v6] PASSED [ 29%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[checkpoint_text] PASSED [ 81%]
+tests/security/test_schema_transition_review.py::test_selected_noncanonical_database_is_refused_unchanged[unknown-v5-layout] PASSED [ 32%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[job_identity] PASSED [ 83%]
+tests/security/test_schema_transition_review.py::test_pending_database_sidecars_are_not_opened_or_removed[-wal] PASSED [ 86%]
+tests/security/test_schema_transition_review.py::test_pending_database_sidecars_are_not_opened_or_removed[-shm] PASSED [ 35%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[workspace] PASSED [ 89%]
+tests/security/test_schema_transition_review.py::test_pending_database_sidecars_are_not_opened_or_removed[-journal] PASSED [ 37%]
+tests/storage/test_pending_backup.py::test_journal_tampering_rejected_before_restore_publication[fake_complete] collected 14 items
+
+tests/security/test_schema_transition_package.py::test_fresh_plan_and_application_share_one_snapshot_and_preserve_live_v5 PASSED [ 91%]
+tests/security/test_schema_transition_review.py::test_replaced_live_database_invalidates_observation PASSED [ 40%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[hash] PASSED [ 94%]
+tests/security/test_schema_transition_review.py::test_current_v6_host_cannot_relabel_itself_as_bridge PASSED [ 43%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[size] PASSED [ 97%]
+tests/security/test_schema_transition_review.py::test_policy6_and_library_nested_cache_are_refused PASSED [100%]PASSED [ 45%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[traversal] PASSED [  7%]
+tests/security/test_schema_transition_package.py::test_plan_is_reauthenticated_even_when_package_is_cached PASSED [ 48%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[extra] PASSED [ 14%]
+tests/security/test_schema_transition_package.py::test_a_changed_review_never_downloads_application_bytes[plan] PASSED [ 51%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[symlink] PASSED [ 21%]
+tests/security/test_schema_transition_package.py::test_a_changed_review_never_downloads_application_bytes[application] PASSED [ 54%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[foreign_request] 
+
+------------- generated xml file: /tmp/carr-ci-1ewxszhh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s setup    tests/security/test_schema_transition_review.py::test_actual_tuf_review_preserves_v5_and_has_no_update_authority
+0.05s setup    tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path16-99]
+0.04s call     tests/security/test_schema_transition_review.py::test_actual_tuf_review_preserves_v5_and_has_no_update_authority
+0.04s setup    tests/security/test_schema_transition_review.py::test_signed_plan_envelope_is_bounded_and_exact[duplicate]
+0.03s setup    tests/security/test_schema_transition_review.py::test_signed_wrong_transition_or_target_is_rejected_without_data_writes[path0-True]
+============================== 37 passed in 1.45s ==============================
+PASSED [ 28%]
+tests/security/test_schema_transition_package.py::test_a_changed_review_never_downloads_application_bytes[private-note] PASSED [ 56%]
+tests/storage/test_pending_backup.py::test_component_tampering_and_source_retargeting_rejected[retarget] PASSED [ 59%]
+tests/storage/test_pending_backup.py::test_backup_never_follows_symlinked_journal_ancestor PASSED [ 35%]
+tests/security/test_schema_transition_package.py::test_a_changed_review_never_downloads_application_bytes[forged-review] PASSED [ 62%]
+tests/storage/test_pending_backup.py::test_cancelled_snapshot_and_restore_are_explicit PASSED [ 42%]
+tests/security/test_schema_transition_package.py::test_publisher_or_target_failure_cannot_issue_transition_authority[unknown-publisher] PASSED [ 64%]
+tests/storage/test_pending_backup.py::test_noncanonical_and_duplicate_json_are_not_accepted PASS: tests/security/test_schema_transition_review.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.21
+RUN: required suite: tests/security/test_schema_transition_data.py
+PASSED [ 50%]
+tests/security/test_schema_transition_package.py::test_publisher_or_target_failure_cannot_issue_transition_authority[plan-bytes] PASSED [ 57%]
+tests/security/test_schema_transition_package.py::test_publisher_or_target_failure_cannot_issue_transition_authority[application-bytes] PASSED [ 67%]
+tests/storage/test_pending_backup.py::test_manifest_limits_and_exact_source_bindings PASSED [ 64%]
+tests/security/test_schema_transition_package.py::test_ordinary_v1_schema_equality_remains_strict_after_transition_download PASSED [ 70%]
+tests/storage/test_pending_backup.py::test_journal_online_backup_includes_committed_wal PASSED [ 72%]
+tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt PASSED [ 71%]
+tests/security/test_schema_transition_package.py::test_plain_review_or_rebound_fields_cannot_supply_transition_authority PASSED [ 78%]
+tests/security/test_schema_transition_package.py::test_corrupt_cached_package_is_retained_and_refused PASSED [ 85%]
+tests/security/test_schema_transition_package.py::test_cancellation_after_actual_target_download_never_issues_a_capability ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 92%]
+tests/security/test_schema_transition_package.py::test_ordinary_managed_apply_rejects_the_inner_transition_package_before_staging PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-y0w3u9cj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s setup    tests/security/test_schema_transition_package.py::test_plain_review_or_rebound_fields_cannot_supply_transition_authority
+0.07s setup    tests/security/test_schema_transition_package.py::test_ordinary_managed_apply_rejects_the_inner_transition_package_before_staging
+0.06s call     tests/security/test_schema_transition_package.py::test_fresh_plan_and_application_share_one_snapshot_and_preserve_live_v5
+0.06s setup    tests/security/test_schema_transition_package.py::test_a_changed_review_never_downloads_application_bytes[private-note]
+0.05s call     tests/security/test_schema_transition_package.py::test_ordinary_managed_apply_rejects_the_inner_transition_package_before_staging
+============================== 14 passed in 1.29s ==============================
+collected 7 items
+
+tests/security/test_schema_transition_data.py::test_real_v5_backup_and_independent_root_preserve_the_live_owner PASS: tests/security/test_schema_transition_package.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.88
+RUN: required suite: tests/security/test_schema_transition_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 75%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[attempt] PASSED [ 14%]
+tests/security/test_schema_transition_data.py::test_missing_or_foreign_owner_cannot_prepare_data PASSED [ 28%]
+tests/security/test_schema_transition_data.py::test_changed_live_data_requires_a_new_review_before_preparation PASSED [ 42%]
+tests/security/test_schema_transition_data.py::test_existing_work_is_never_overwritten collected 17 items
+
+tests/security/test_schema_transition_publication.py::test_success_is_complete_no_replace_and_synced_after_cleanup PASSED [  5%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[create] PASSED [ 11%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[write] PASSED [ 17%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[flush] PASSED [ 23%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[fsync] PASSED [ 29%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[close] PASSED [ 35%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[link] PASSED [ 41%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[unlink] PASSED [ 47%]
+tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[directory-sync] PASSED [ 52%]
+tests/security/test_schema_transition_publication.py::test_primary_exception_survives_later_cleanup_failures[write] PASSED [ 58%]
+tests/security/test_schema_transition_publication.py::test_primary_exception_survives_later_cleanup_failures[fsync] PASSED [ 64%]
+tests/security/test_schema_transition_publication.py::test_primary_exception_survives_later_cleanup_failures[close] PASSED [ 70%]
+tests/security/test_schema_transition_publication.py::test_primary_exception_survives_later_cleanup_failures[link] PASSED [ 76%]
+tests/security/test_schema_transition_publication.py::test_primary_exception_survives_later_cleanup_failures[unlink] PASSED [ 82%]
+tests/security/test_schema_transition_publication.py::test_short_write_is_not_published PASSED [ 88%]
+tests/security/test_schema_transition_publication.py::test_existing_record_is_preserved_and_cleanup_is_still_synced PASSED [ 94%]
+tests/security/test_schema_transition_publication.py::test_interruption_remains_primary_when_cleanup_also_fails PASSED [100%]PASSED [ 57%]
+tests/security/test_schema_transition_data.py::test_stop_before_preparation_keeps_data_and_destinations_unchanged PASSED [ 71%]
+tests/security/test_schema_transition_data.py::test_backup_refusal_retains_only_owned_incomplete_preparation PASSED [ 78%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[revision] PASSED [ 85%]
+tests/security/test_schema_transition_data.py::test_preparation_rejects_a_retargeted_review 
+
+------------- generated xml file: /tmp/carr-ci-0s6k420v/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/security/test_schema_transition_publication.py::test_success_is_complete_no_replace_and_synced_after_cleanup
+0.00s setup    tests/security/test_schema_transition_publication.py::test_primary_exception_survives_later_cleanup_failures[fsync]
+0.00s call     tests/security/test_schema_transition_publication.py::test_success_is_complete_no_replace_and_synced_after_cleanup
+0.00s call     tests/security/test_schema_transition_publication.py::test_existing_record_is_preserved_and_cleanup_is_still_synced
+0.00s setup    tests/security/test_schema_transition_publication.py::test_each_record_fault_fails_without_a_success_receipt[create]
+============================== 17 passed in 0.38s ==============================
+PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-qnx1wn2c/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.57s call     tests/security/test_schema_transition_data.py::test_real_v5_backup_and_independent_root_preserve_the_live_owner
+0.04s setup    tests/security/test_schema_transition_data.py::test_existing_work_is_never_overwritten
+0.03s setup    tests/security/test_schema_transition_data.py::test_real_v5_backup_and_independent_root_preserve_the_live_owner
+0.03s setup    tests/security/test_schema_transition_data.py::test_preparation_rejects_a_retargeted_review
+0.03s setup    tests/security/test_schema_transition_data.py::test_missing_or_foreign_owner_cannot_prepare_data
+============================== 7 passed in 1.23s ===============================
+PASS: tests/security/test_schema_transition_publication.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.87
+RUN: required suite: tests/security/test_schema_transition_database_copy.py
+PASS: tests/security/test_schema_transition_data.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.77
+RUN: required suite: tests/security/test_schema_transition_managed.py
+PASSED [ 81%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[sha256] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/security/test_schema_transition_database_copy.py::test_copy_write_failure_survives_both_owned_stream_closures PASSED [100%]PASSED [ 83%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[completed] 
+
+------------- generated xml file: /tmp/carr-ci-ydwiwdb3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/security/test_schema_transition_database_copy.py::test_copy_write_failure_survives_both_owned_stream_closures
+0.00s call     tests/security/test_schema_transition_database_copy.py::test_copy_write_failure_survives_both_owned_stream_closures
+0.00s teardown tests/security/test_schema_transition_database_copy.py::test_copy_write_failure_survives_both_owned_stream_closures
+============================== 1 passed in 0.39s ===============================
+PASS: tests/security/test_schema_transition_database_copy.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.93
+RUN: required suite: tests/ingest/test_writer_lease.py
+collected 36 items
+
+tests/security/test_schema_transition_managed.py::test_success_publishes_only_db_after_independent_health_and_commits_last ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 86%]
+tests/storage/test_pending_backup.py::test_malformed_publication_candidate_cannot_enter_backup[manifest] collected 10 items
+
+tests/ingest/test_writer_lease.py::test_borrow_keeps_actual_lock_and_existing_path_contract PASSED [  2%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[bootstrap] PASSED [ 10%]
+tests/ingest/test_writer_lease.py::test_expired_and_forged_borrows_never_open_a_guard PASSED [ 20%]
+tests/ingest/test_writer_lease.py::test_borrow_is_bound_to_the_exact_library_root PASSED [ 30%]
+tests/ingest/test_writer_lease.py::test_borrow_cannot_cross_threads_or_be_serialized PASSED [ 40%]
+tests/ingest/test_writer_lease.py::test_exception_in_borrow_does_not_release_outer_owner PASSED [ 89%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source] PASSED [ 50%]
+tests/ingest/test_writer_lease.py::test_borrow_preserves_timeout_validation[True] PASSED [ 60%]
+tests/ingest/test_writer_lease.py::test_borrow_preserves_timeout_validation[-1] PASSED [ 70%]
+tests/ingest/test_writer_lease.py::test_borrow_preserves_timeout_validation[31] PASSED [ 80%]
+tests/ingest/test_writer_lease.py::test_borrow_preserves_timeout_validation[nan] PASSED [ 90%]
+tests/ingest/test_writer_lease.py::test_borrow_preserves_timeout_validation[10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-eiahww3e/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.43s call     tests/ingest/test_writer_lease.py::test_borrow_keeps_actual_lock_and_existing_path_contract
+0.20s call     tests/ingest/test_writer_lease.py::test_exception_in_borrow_does_not_release_outer_owner
+0.00s call     tests/ingest/test_writer_lease.py::test_expired_and_forged_borrows_never_open_a_guard
+0.00s call     tests/ingest/test_writer_lease.py::test_borrow_cannot_cross_threads_or_be_serialized
+0.00s call     tests/ingest/test_writer_lease.py::test_borrow_preserves_timeout_validation[-1]
+============================== 10 passed in 0.70s ==============================
+PASSED [  5%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[health] PASS: tests/ingest/test_writer_lease.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.97
+RUN: required suite: tests/storage/test_owned_v5_constructor.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [  8%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[wrapper] collected 4 items
+
+tests/storage/test_owned_v5_constructor.py::test_borrowed_constructor_retains_outer_owner_after_success PASSED [ 25%]
+tests/storage/test_owned_v5_constructor.py::test_borrowed_constructor_failure_does_not_release_outer_owner PASSED [ 50%]
+tests/storage/test_owned_v5_constructor.py::test_foreign_and_revoked_constructor_owners_cannot_create_directories PASSED [ 75%]
+tests/storage/test_owned_v5_constructor.py::test_constructor_cannot_borrow_a_different_threads_writer_owner PASSED [100%]PASSED [ 11%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[missing-wrapper] PASSED [ 91%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result] 
+
+------------- generated xml file: /tmp/carr-ci-lnsvludx/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s setup    tests/storage/test_owned_v5_constructor.py::test_borrowed_constructor_retains_outer_owner_after_success
+0.02s setup    tests/storage/test_owned_v5_constructor.py::test_borrowed_constructor_failure_does_not_release_outer_owner
+0.02s setup    tests/storage/test_owned_v5_constructor.py::test_foreign_and_revoked_constructor_owners_cannot_create_directories
+0.02s setup    tests/storage/test_owned_v5_constructor.py::test_constructor_cannot_borrow_a_different_threads_writer_owner
+0.01s call     tests/storage/test_owned_v5_constructor.py::test_borrowed_constructor_retains_outer_owner_after_success
+============================== 4 passed in 0.52s ===============================
+PASS: tests/storage/test_owned_v5_constructor.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.93
+RUN: required suite: tests/operations/test_schema_maintenance_gate.py
+PASSED [ 13%]
+tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[anchor] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 94%]
+tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[missing-source] collected 5 items
+
+tests/operations/test_schema_maintenance_gate.py::test_default_gate_stays_nonreentrant_and_releases_after_failure PASSED [ 20%]PASSED [ 16%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[changed-private-note] 
+tests/operations/test_schema_maintenance_gate.py::test_maintenance_borrows_only_same_thread_root_and_held_native_gate PASSED [ 40%]
+tests/operations/test_schema_maintenance_gate.py::test_idle_refuses_real_live_operation_and_preserves_its_owner PASSED [ 60%]
+tests/operations/test_schema_maintenance_gate.py::test_complete_v5_backup_borrows_resource_policy_gate_without_releasing_it PASSED [ 80%]
+tests/operations/test_schema_maintenance_gate.py::test_snapshot_failure_keeps_maintenance_gate_until_outer_exit PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-5352343a/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/operations/test_schema_maintenance_gate.py::test_complete_v5_backup_borrows_resource_policy_gate_without_releasing_it
+0.09s call     tests/operations/test_schema_maintenance_gate.py::test_idle_refuses_real_live_operation_and_preserves_its_owner
+0.04s call     tests/operations/test_schema_maintenance_gate.py::test_maintenance_borrows_only_same_thread_root_and_held_native_gate
+0.03s call     tests/operations/test_schema_maintenance_gate.py::test_snapshot_failure_keeps_maintenance_gate_until_outer_exit
+0.02s call     tests/operations/test_schema_maintenance_gate.py::test_default_gate_stays_nonreentrant_and_releases_after_failure
+============================== 5 passed in 0.73s ===============================
+PASSED [ 19%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[changed-source] PASS: tests/operations/test_schema_maintenance_gate.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+RUN: required suite: tests/packaging/test_schema_bridge_host.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 97%]
+tests/storage/test_pending_backup.py::test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot PASSED [100%]collected 35 items
+
+tests/packaging/test_schema_bridge_host.py::test_parent_alias_is_refused_before_host_loading[existing] PASSED [  2%]
+tests/packaging/test_schema_bridge_host.py::test_parent_alias_is_refused_before_host_loading[new-recovery] PASSED [  5%]
+tests/packaging/test_schema_bridge_host.py::test_only_absent_recovery_leaf_is_allowed_and_existing_identities_are_resolved PASSED [  8%]
+tests/packaging/test_schema_bridge_host.py::test_both_host_containment_directions_are_refused[host-inside-owner] PASSED [ 11%]
+tests/packaging/test_schema_bridge_host.py::test_both_host_containment_directions_are_refused[owner-inside-host] PASSED [ 14%]
+tests/packaging/test_schema_bridge_host.py::test_both_host_containment_directions_are_refused[equal] 
+
+------------- generated xml file: /tmp/carr-ci-aucic6ib/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.09s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[source]
+1.02s call     tests/storage/test_pending_backup.py::test_planned_batch_without_requests_captures_external_bytes_and_duplicates
+0.94s call     tests/storage/test_pending_backup.py::test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt
+0.71s call     tests/storage/test_pending_backup.py::test_actual_partial_import_restores_original_and_resumes_same_job
+0.66s call     tests/storage/test_pending_backup.py::test_completed_docx_request_cannot_rebind_its_published_source[result]
+============================== 37 passed in 9.03s ==============================
+PASSED [ 17%]
+tests/packaging/test_schema_bridge_host.py::test_fdopen_transfer_failure_closes_the_actual_descriptor[OSError] PASSED [ 20%]
+tests/packaging/test_schema_bridge_host.py::test_fdopen_transfer_failure_closes_the_actual_descriptor[KeyboardInterrupt] PASSED [ 22%]
+tests/packaging/test_schema_bridge_host.py::test_fdopen_transfer_failure_closes_the_actual_descriptor[SystemExit] PASSED [ 25%]
+tests/packaging/test_schema_bridge_host.py::test_hardlinked_host_file_is_not_accepted_as_an_independent_helper PASSED [ 28%]
+tests/packaging/test_schema_bridge_host.py::test_host_requires_complete_installed_package_equality_before_loading_helpers PASSED [ 31%]
+tests/packaging/test_schema_bridge_host.py::test_extra_missing_and_adjacent_override_files_cannot_change_host_authority[extra] PASSED [ 34%]
+tests/packaging/test_schema_bridge_host.py::test_extra_missing_and_adjacent_override_files_cannot_change_host_authority[missing] PASS: tests/storage/test_pending_backup.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.46
+PASSED [ 37%]
+tests/packaging/test_schema_bridge_host.py::test_extra_missing_and_adjacent_override_files_cannot_change_host_authority[override] RUN: required suite: tests/security/test_schema_transition_command.py
+PASSED [ 22%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-token] PASSED [ 40%]
+tests/packaging/test_schema_bridge_host.py::test_real_current_namespaces_retain_exact_installed_package_authority ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 42%]
+tests/packaging/test_schema_bridge_host.py::test_real_namespace_cannot_gain_a_foreign_or_second_import_portion[foreign-only] PASSED [ 25%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-stage] PASSED [ 45%]
+tests/packaging/test_schema_bridge_host.py::test_real_namespace_cannot_gain_a_foreign_or_second_import_portion[second-portion] PASSED [ 48%]
+tests/packaging/test_schema_bridge_host.py::test_real_namespace_cannot_gain_a_foreign_or_second_import_portion[duplicate-portion] collected 22 items
+
+tests/security/test_schema_transition_command.py::test_review_returns_exact_non_executable_values_without_writable_library PASSED [  4%]
+tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[plan_sha256] PASSED [ 51%]
+tests/packaging/test_schema_bridge_host.py::test_a_regular_current_module_cannot_drop_its_file_origin PASSED [ 27%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-helper] PASSED [  9%]
+tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[package_sha256] PASSED [ 54%]
+tests/packaging/test_schema_bridge_host.py::test_foreign_loaded_file_is_still_refused PASSED [ 13%]
+tests/security/test_schema_transition_command.py::test_apply_rechecks_each_explicit_review_digest_before_any_setup[library_sha256] PASSED [ 57%]
+tests/packaging/test_schema_bridge_host.py::test_namespace_directory_must_belong_to_complete_reviewed_inventory PASSED [ 18%]
+tests/security/test_schema_transition_command.py::test_command_runs_actual_paired_transition_with_real_resource_and_writer_owners PASSED [ 60%]
+tests/packaging/test_schema_bridge_host.py::test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper_admission[source] PASSED [ 62%]
+tests/packaging/test_schema_bridge_host.py::test_actual_wrapper_refuses_mutable_cache_inside_reviewed_host_before_helper_admission[installed] PASSED [ 65%]
+tests/packaging/test_schema_bridge_host.py::test_actual_wheel_oracle_binds_full_installed_package_and_all_host_helpers PASSED [ 30%]
+tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-extra] PASSED [ 68%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[helper] PASSED [ 71%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[oracle] PASSED [ 74%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[both-packages] PASSED [ 22%]
+tests/security/test_schema_transition_command.py::test_real_live_reservation_refuses_apply_and_remains_owned PASSED [ 33%]
+tests/security/test_schema_transition_managed.py::test_cancellation_after_child_health_restores_a_and_preserves_live_bytes PASSED [ 77%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[extra-both] PASSED [ 27%]
+tests/security/test_schema_transition_command.py::test_recovery_preserves_postcommit_edits_without_any_v5_library_constructor PASSED [ 80%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[bootstrap-source] PASSED [ 82%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[bootstrap-installed] PASSED [ 36%]
+tests/security/test_schema_transition_managed.py::test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6[before-replace] PASSED [ 85%]
+tests/packaging/test_schema_bridge_host.py::test_working_files_and_wheel_cannot_relabel_uncommitted_bytes_as_reviewed_source[wheel] PASSED [ 88%]
+tests/packaging/test_schema_bridge_host.py::test_private_helper_capture_uses_exact_bytes_and_rejects_subsequent_replacement PASSED [ 31%]
+tests/security/test_schema_transition_command.py::test_wrong_installed_bridge_is_refused_before_plan_or_data_processing[review] PASSED [ 91%]
+tests/packaging/test_schema_bridge_host.py::test_package_loader_executes_verified_source_instead_of_matching_timestamp_pyc PASSED [ 94%]
+tests/packaging/test_schema_bridge_host.py::test_package_source_is_verified_before_execution_and_namespace_cannot_escape PASSED [ 97%]
+tests/packaging/test_schema_bridge_host.py::test_exact_loader_imports_the_real_bridge_closure_and_genuine_namespaces PASSED [ 36%]
+tests/security/test_schema_transition_command.py::test_wrong_installed_bridge_is_refused_before_plan_or_data_processing[apply] PASSED [ 40%]
+tests/security/test_schema_transition_command.py::test_missing_protected_anchor_never_provisions_or_starts_setup PASSED [ 38%]
+tests/security/test_schema_transition_managed.py::test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6[after-replace] PASSED [ 45%]
+tests/security/test_schema_transition_command.py::test_recovery_refuses_new_replay_inputs_before_touching_roots[extra0] PASSED [ 50%]
+tests/security/test_schema_transition_command.py::test_recovery_refuses_new_replay_inputs_before_touching_roots[extra1] PASSED [ 54%]
+tests/security/test_schema_transition_command.py::test_recovery_refuses_new_replay_inputs_before_touching_roots[extra2] PASSED [ 59%]
+tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[large-source-v2] PASSED [ 63%]
+tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[LARGE-SOURCE-V1] PASSED [ 41%]
+tests/security/test_schema_transition_managed.py::test_atomic_publication_failure_restores_exact_v5_and_retains_failed_v6[directory-sync] PASSED [ 68%]
+tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-7sms5el6/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.51s call     tests/packaging/test_schema_bridge_host.py::test_exact_loader_imports_the_real_bridge_closure_and_genuine_namespaces
+0.22s call     tests/packaging/test_schema_bridge_host.py::test_real_current_namespaces_retain_exact_installed_package_authority
+0.16s call     tests/packaging/test_schema_bridge_host.py::test_real_namespace_cannot_gain_a_foreign_or_second_import_portion[second-portion]
+0.15s call     tests/packaging/test_schema_bridge_host.py::test_real_namespace_cannot_gain_a_foreign_or_second_import_portion[duplicate-portion]
+0.14s call     tests/packaging/test_schema_bridge_host.py::test_real_namespace_cannot_gain_a_foreign_or_second_import_portion[foreign-only]
+============================== 35 passed in 2.47s ==============================
+PASSED [ 72%]
+tests/security/test_schema_transition_command.py::test_cli_preserves_all_three_review_digests_and_explicit_profile PASSED [ 77%]
+tests/security/test_schema_transition_command.py::test_explicit_bounded_health_timeout_reaches_the_fixed_child_runner PASS: tests/packaging/test_schema_bridge_host.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.78
+RUN: required suite: tests/operations/test_resources.py
+PASSED [ 44%]
+tests/security/test_schema_transition_managed.py::test_fresh_recovery_reads_pending_v6_without_constructing_old_library_app ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 81%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[0] collected 19 items
+
+tests/operations/test_resources.py::test_declared_cpu_memory_capacity_and_release_on_exception PASSED [  5%]
+tests/operations/test_resources.py::test_request_above_policy_never_waits_or_starts PASSED [ 10%]
+tests/operations/test_resources.py::test_exclusive_configured_gpus_and_device_ids PASSED [ 86%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[1801] PASSED [ 15%]
+tests/operations/test_resources.py::test_real_free_disk_and_same_volume_commitments PASSED [ 47%]
+tests/security/test_schema_transition_managed.py::test_data_restore_precedes_any_program_or_wrapper_recovery PASSED [ 21%]
+tests/operations/test_resources.py::test_multiple_output_directories_are_admitted_as_one_atomic_request PASSED [ 90%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[True] PASSED [ 26%]
+tests/operations/test_resources.py::test_waiting_cancellation_is_prompt_and_adds_no_reservation PASSED [ 31%]
+tests/operations/test_resources.py::test_active_timeout_is_stop_signal_never_forced_reclaim PASSED [ 95%]
+tests/security/test_schema_transition_command.py::test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity[1.5] PASSED [ 36%]
+tests/operations/test_resources.py::test_policy_persistence_cannot_invalidate_live_work PASSED [ 42%]
+tests/operations/test_resources.py::test_one_runtime_coordinator_cannot_bind_two_policies PASSED [ 47%]
+tests/operations/test_resources.py::test_capacity_freed_after_deadline_does_not_start_late_worker PASSED [100%]PASSED [ 52%]
+tests/operations/test_resources.py::test_actual_spawned_process_crash_releases_without_pid_reaping 
+
+------------- generated xml file: /tmp/carr-ci-907cmm4g/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.31s call     tests/security/test_schema_transition_command.py::test_recovery_preserves_postcommit_edits_without_any_v5_library_constructor
+0.30s call     tests/security/test_schema_transition_command.py::test_explicit_bounded_health_timeout_reaches_the_fixed_child_runner
+0.26s call     tests/security/test_schema_transition_command.py::test_command_runs_actual_paired_transition_with_real_resource_and_writer_owners
+0.09s setup    tests/security/test_schema_transition_command.py::test_unknown_capacity_never_weakens_the_default_command_policy[LARGE-SOURCE-V1]
+0.09s setup    tests/security/test_schema_transition_command.py::test_review_returns_exact_non_executable_values_without_writable_library
+============================== 22 passed in 2.80s ==============================
+PASSED [ 50%]
+tests/security/test_schema_transition_managed.py::test_committed_recovery_preserves_new_edition_and_private_note_edits PASS: tests/security/test_schema_transition_command.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.12
+RUN: required suite: tests/operations/test_policy.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 57%]
+tests/operations/test_resources.py::test_actual_process_contention_has_no_overlapping_admission PASSED [ 52%]
+tests/security/test_schema_transition_managed.py::test_unexpected_precommit_v6_edits_are_retained_for_review_not_overwritten collected 19 items
+
+tests/operations/test_policy.py::test_native_fields_preserve_exact_unedited_byte_allowances PASSED [  5%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[missing] PASSED [ 10%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[negative] PASSED [ 15%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[nan] PASSED [ 21%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[fraction] PASSED [ 26%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[zero] PASSED [ 31%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[duplicate] PASSED [ 36%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[path] PASSED [ 42%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[uppercase] PASSED [ 47%]
+tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[oversized] PASSED [ 52%]
+tests/operations/test_policy.py::test_boolean_native_allowances_are_rejected[cpu] PASSED [ 57%]
+tests/operations/test_policy.py::test_boolean_native_allowances_are_rejected[memory_mib] PASSED [ 63%]
+tests/operations/test_policy.py::test_boolean_native_allowances_are_rejected[disk_gib] PASSED [ 68%]
+tests/operations/test_policy.py::test_boolean_native_allowances_are_rejected[free_mib] PASSED [ 73%]
+tests/operations/test_policy.py::test_boolean_native_allowances_are_rejected[max_leases] PASSED [ 78%]
+tests/operations/test_policy.py::test_policy_round_trip_excludes_runtime_leases_and_local_engine_profiles PASSED [ 55%]
+tests/security/test_schema_transition_managed.py::test_reviewed_plan_is_refreshed_under_owners_and_revocation_prevents_staging PASSED [ 84%]
+tests/operations/test_policy.py::test_policy_snapshot_waits_on_same_native_admission_gate_and_can_cancel PASSED [ 89%]
+tests/operations/test_policy.py::test_backup_rejects_unknown_durable_resource_state_instead_of_silently_omitting_it PASSED [ 94%]
+tests/operations/test_policy.py::test_policy_decoder_rejects_duplicates_and_hidden_executable_fields PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2zpwqruv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.16s call     tests/operations/test_policy.py::test_policy_round_trip_excludes_runtime_leases_and_local_engine_profiles
+0.01s call     tests/operations/test_policy.py::test_backup_rejects_unknown_durable_resource_state_instead_of_silently_omitting_it
+0.01s call     tests/operations/test_policy.py::test_policy_snapshot_waits_on_same_native_admission_gate_and_can_cancel
+0.00s call     tests/operations/test_policy.py::test_invalid_gpu_policy_never_persists[nan]
+0.00s setup    tests/operations/test_policy.py::test_native_fields_preserve_exact_unedited_byte_allowances
+============================== 19 passed in 0.46s ==============================
+PASSED [ 58%]
+tests/security/test_schema_transition_managed.py::test_mismatched_recovery_root_never_modifies_either_library PASS: tests/operations/test_policy.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+RUN: required suite: tests/operations/test_portable_policy_location.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/operations/test_portable_policy_location.py::test_complete_library_copy_uses_its_own_policy_and_no_original_runtime PASSED [ 61%]
+tests/security/test_schema_transition_managed.py::test_recovery_history_cannot_silently_skip_a_publication_phase PASSED [ 10%]
+tests/operations/test_portable_policy_location.py::test_legacy_absolute_application_binding_migrates_without_opening_old_root PASSED [ 20%]
+tests/operations/test_portable_policy_location.py::test_legacy_binding_migration_waits_for_actual_native_reservation_owner PASSED [ 63%]
+tests/operations/test_resources.py::test_bad_live_metadata_stops_admission_and_unlock_recovers PASSED [ 68%]
+tests/operations/test_resources.py::test_failed_publication_releases_native_lock PASSED [ 30%]
+tests/operations/test_portable_policy_location.py::test_application_migration_never_adopts_an_arbitrary_policy_binding[another-policy.json] PASSED [ 73%]
+tests/operations/test_resources.py::test_released_lock_leaf_may_disappear_before_native_acquisition[construction] PASSED [ 78%]
+tests/operations/test_resources.py::test_released_lock_leaf_may_disappear_before_native_acquisition[acquisition] PASSED [ 84%]
+tests/operations/test_resources.py::test_unowned_lock_replacement_still_rejects_a_hardlink_alias PASSED [ 89%]
+tests/operations/test_resources.py::test_runtime_leases_outside_backup_state_and_truthful_capabilities PASSED [ 40%]
+tests/operations/test_portable_policy_location.py::test_application_migration_never_adopts_an_arbitrary_policy_binding[/elsewhere/custom.json] PASSED [ 94%]
+tests/operations/test_resources.py::test_paths_do_not_follow_links_and_invalid_requests_are_rejected PASSED [ 50%]
+tests/operations/test_portable_policy_location.py::test_generic_coordinator_cannot_rebind_an_application_policy PASSED [100%]PASSED [ 60%]
+tests/operations/test_portable_policy_location.py::test_existing_null_binding_is_corruption_even_without_a_live_lease[False-False] PASSED [ 70%]
+tests/operations/test_portable_policy_location.py::test_existing_null_binding_is_corruption_even_without_a_live_lease[False-True] PASSED [ 80%]
+tests/operations/test_portable_policy_location.py::test_existing_null_binding_is_corruption_even_without_a_live_lease[True-False] PASSED [ 90%]
+tests/operations/test_portable_policy_location.py::test_existing_null_binding_is_corruption_even_without_a_live_lease[True-True] 
+
+------------- generated xml file: /tmp/carr-ci-vdsp4eoy/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.68s call     tests/operations/test_resources.py::test_actual_process_contention_has_no_overlapping_admission
+0.37s call     tests/operations/test_resources.py::test_actual_spawned_process_crash_releases_without_pid_reaping
+0.04s call     tests/operations/test_resources.py::test_exclusive_configured_gpus_and_device_ids
+0.04s call     tests/operations/test_resources.py::test_active_timeout_is_stop_signal_never_forced_reclaim
+0.03s call     tests/operations/test_resources.py::test_policy_persistence_cannot_invalidate_live_work
+============================== 19 passed in 1.51s ==============================
+PASSED [100%]PASS: tests/operations/test_resources.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.82
+
+
+------------- generated xml file: /tmp/carr-ci-dr3lfzve/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/operations/test_portable_policy_location.py::test_legacy_binding_migration_waits_for_actual_native_reservation_owner
+0.03s call     tests/operations/test_portable_policy_location.py::test_existing_null_binding_is_corruption_even_without_a_live_lease[True-True]
+0.03s call     tests/operations/test_portable_policy_location.py::test_complete_library_copy_uses_its_own_policy_and_no_original_runtime
+0.03s call     tests/operations/test_portable_policy_location.py::test_existing_null_binding_is_corruption_even_without_a_live_lease[True-False]
+0.02s call     tests/operations/test_portable_policy_location.py::test_legacy_absolute_application_binding_migrates_without_opening_old_root
+============================== 10 passed in 0.27s ==============================
+RUN: required suite: tests/security/test_updates.py
+PASS: tests/operations/test_portable_policy_location.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+RUN: required suite: tests/security/test_installation.py
+PASSED [ 63%]
+tests/security/test_schema_transition_managed.py::test_closed_wal_source_rolls_back_to_its_exact_genuine_v5_bytes ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review PASSED [  4%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom0] PASSED [  8%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom1] PASSED [ 13%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom2] PASSED [ 17%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom3] PASSED [ 21%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom4] PASSED [ 26%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom5] PASSED [ 30%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom6] PASSED [ 34%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom7] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [ 39%]
+tests/security/test_updates.py::test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name PASSED [ 43%]
+tests/security/test_updates.py::test_tuf_rejects_expired_and_rolled_back_timestamp PASSED [ 47%]
+tests/security/test_updates.py::test_tuf_rejects_mixed_metadata_and_tampered_target PASSED [ 52%]
+tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[True] PASSED [ 56%]
+tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[False] PASSED [ 60%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[https://example.invalid/targets/release.zip] PASSED [ 65%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file://host/metadata/root.json] PASSED [ 69%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/../../outside] PASSED [ 73%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/%2e%2e/outside] PASSED [ 78%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip?redirect=http://invalid] PASSED [ 82%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip#fragment] PASSED [ 86%]
+tests/security/test_updates.py::test_cancelled_download_leaves_no_published_package PASSED [ 91%]
+tests/security/test_updates.py::test_linked_repository_target_rejected PASSED [ 95%]
+tests/security/test_updates.py::test_fetcher_resource_cap_is_independent_of_signed_length PASSED [100%]PASSED [ 66%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-publication--wal] 
+
+------------- generated xml file: /tmp/carr-ci-48hblf5q/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review
+0.01s call     tests/security/test_updates.py::test_tuf_rejects_expired_and_rolled_back_timestamp
+0.01s call     tests/security/test_updates.py::test_tuf_rejects_mixed_metadata_and_tampered_target
+0.01s call     tests/security/test_updates.py::test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name
+0.01s call     tests/security/test_updates.py::test_linked_repository_target_rejected
+============================== 23 passed in 0.28s ==============================
+PASS: tests/security/test_updates.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.57
+RUN: required suite: tests/security/test_managed_installation.py
+collected 21 items
+
+tests/security/test_installation.py::test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library PASSED [ 69%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-publication--shm] ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/res11-bridge-final-venv-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /dev/shm/res11-bridge-final-20261203/carr-library
+configfile: pyproject.toml
+collecting ... PASSED [  4%]
+tests/security/test_installation.py::test_failed_health_restores_a_and_keeps_checked_backup PASSED [  9%]
+tests/security/test_installation.py::test_process_death_between_renames_recovers_a_without_touching_data[old-moved] PASSED [ 72%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-publication--journal] PASSED [ 14%]
+tests/security/test_installation.py::test_process_death_between_renames_recovers_a_without_touching_data[new-active] collected 33 items
+
+tests/security/test_managed_installation.py::test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall PASSED [ 19%]
+tests/security/test_installation.py::test_crash_after_protected_commit_finalizes_b_instead_of_rolling_back PASSED [ 75%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-rollback--wal] PASSED [ 23%]
+tests/security/test_installation.py::test_protected_store_failure_rolls_back_without_losing_data PASSED [  3%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[bootstrap] PASSED [ 28%]
+tests/security/test_installation.py::test_active_work_refuses_update_before_any_stage_or_backup PASSED [ 33%]
+tests/security/test_installation.py::test_changed_package_and_redirected_recovery_paths_are_rejected PASSED [ 77%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-rollback--shm] PASSED [  6%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[wrapper] PASSED [ 38%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[../outside] PASSED [ 42%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[/absolute] PASSED [ 47%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[C:/alternate] PASSED [ 52%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[safe/../outside] PASSED [ 57%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[CON.txt] PASSED [ 61%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[a//b] PASSED [ 66%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[a/./b] PASSED [ 71%]
+tests/security/test_installation.py::test_even_signed_archive_cannot_escape_staging[trailing.] PASSED [ 76%]
+tests/security/test_installation.py::test_budget_and_link_members_rejected PASSED [  9%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[missing-wrapper] PASSED [ 80%]
+tests/security/test_installation.py::test_plain_checksum_cannot_masquerade_as_a_tuf_verified_package PASSED [ 85%]
+tests/security/test_installation.py::test_forged_zip_directory_count_is_bounded_before_zipinfo_allocation PASSED [ 90%]
+tests/security/test_installation.py::test_aliased_parent_directories_are_refused_even_when_signed PASSED [ 95%]
+tests/security/test_installation.py::test_failed_preupdate_backup_never_activates_candidate PASSED [ 80%]
+tests/security/test_schema_transition_managed.py::test_unexpected_live_sidecars_are_never_overwritten_or_removed[before-rollback--journal] PASSED [ 12%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[health] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-t0qs3abz/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.13s setup    tests/security/test_installation.py::test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library
+0.12s call     tests/security/test_installation.py::test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library
+0.08s setup    tests/security/test_installation.py::test_failed_preupdate_backup_never_activates_candidate
+0.08s call     tests/security/test_installation.py::test_crash_after_protected_commit_finalizes_b_instead_of_rolling_back
+0.07s call     tests/security/test_installation.py::test_protected_store_failure_rolls_back_without_losing_data
+============================== 21 passed in 1.43s ==============================
+PASSED [ 15%]
+tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[anchor] PASS: tests/security/test_installation.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.88
+PASSED [ 83%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[program] PASSED [ 18%]
+tests/security/test_managed_installation.py::test_running_application_prevents_managed_update_before_any_app_changes PASSED [ 21%]
+tests/security/test_managed_installation.py::test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten PASSED [ 24%]
+tests/security/test_managed_installation.py::test_recovery_reopens_missing_app_gap_and_restores_original_wrapper PASSED [ 86%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[data-schema] PASSED [ 27%]
+tests/security/test_managed_installation.py::test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure[finish-marker] PASSED [ 30%]
+tests/security/test_managed_installation.py::test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure[final-journal] PASSED [ 33%]
+tests/security/test_managed_installation.py::test_same_process_lease_borrow_requires_live_pid_thread_root_and_exclusivity PASSED [ 88%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[wrapper] PASSED [ 36%]
+tests/security/test_managed_installation.py::test_modified_authenticated_setup_is_refused_before_standard_installer PASSED [ 39%]
+tests/security/test_managed_installation.py::test_shared_application_handle_cannot_be_relabelled_as_exclusive_maintenance PASSED [ 42%]
+tests/security/test_managed_installation.py::test_standard_update_accepts_exact_legacy_seven_helper_inventory PASSED [ 45%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>0] PASSED [ 91%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_status_rechecks_real_a_and_current_v5[restore-marker] PASSED [ 48%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>1] PASSED [ 51%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>2] PASSED [ 54%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>3] PASSED [ 57%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>4] PASSED [ 60%]
+tests/security/test_managed_installation.py::test_upgrade_proof_rejects_retargeted_or_ambiguous_fields[<lambda>5] PASSED [ 63%]
+tests/security/test_managed_installation.py::test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim PASSED [ 94%]
+tests/security/test_schema_transition_managed.py::test_rolled_back_terminal_validation_keeps_later_valid_v5_user_edits PASSED [ 66%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[flag] PASSED [ 69%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[audio] PASSED [ 72%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[audio-runtime] PASSED [ 75%]
+tests/security/test_managed_installation.py::test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup[uppercase-namespace] PASSED [ 78%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[compiled/ResonanceSetup.exe] PASSED [ 97%]
+tests/security/test_schema_transition_managed.py::test_explicit_large_profile_is_bound_through_package_backup_pairing_and_recovery PASSED [ 81%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[ResonanceSetup.iss] PASSED [ 84%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[helpers/maintenance.py] PASSED [ 87%]
+tests/security/test_managed_installation.py::test_update_target_refuses_changed_compiler_inputs_or_result[payload/README.txt] PASSED [ 90%]
+tests/security/test_managed_installation.py::test_update_target_last_publication_boundary_preserves_other_bytes[cancel] PASSED [100%]PASSED [ 93%]
+tests/security/test_managed_installation.py::test_update_target_last_publication_boundary_preserves_other_bytes[mutate-target] 
+
+------------- generated xml file: /tmp/carr-ci-l49i9urv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.37s call     tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[anchor]
+0.34s call     tests/security/test_schema_transition_managed.py::test_program_or_anchor_failure_restores_genuine_v5_before_complete_a[wrapper]
+0.33s call     tests/security/test_schema_transition_managed.py::test_success_publishes_only_db_after_independent_health_and_commits_last
+0.31s call     tests/security/test_schema_transition_managed.py::test_closed_wal_source_rolls_back_to_its_exact_genuine_v5_bytes
+0.31s call     tests/security/test_schema_transition_managed.py::test_child_changes_or_unbound_receipts_never_publish_live_data[receipt-stage]
+============================= 36 passed in 11.72s ==============================
+PASSED [ 96%]
+tests/security/test_managed_installation.py::test_update_target_last_publication_boundary_preserves_other_bytes[destination-race] PASS: tests/security/test_schema_transition_managed.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.22
+PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ufk70x7m/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s call     tests/security/test_managed_installation.py::test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall
+0.12s call     tests/security/test_managed_installation.py::test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure[final-journal]
+0.09s call     tests/security/test_managed_installation.py::test_failed_managed_activation_restores_all_of_a_without_retargeting_data[wrapper]
+0.09s setup    tests/security/test_managed_installation.py::test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall
+0.09s call     tests/security/test_managed_installation.py::test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim
+============================== 33 passed in 3.09s ==============================
+PASS: tests/security/test_managed_installation.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.43
+Required suites complete: 43; passed=43; failed=0

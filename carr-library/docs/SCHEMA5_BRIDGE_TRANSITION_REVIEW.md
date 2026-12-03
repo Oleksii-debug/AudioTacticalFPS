@@ -1,12 +1,15 @@
 # Schema5 bridge: signed transition review only
 
-This source candidate is based on exact historical
-`665acf2c1fdb5a30a05ef31c482eb02dcaf1e141`, with the actual canonical schema5
-reader/writer, backup implementation and ordinary updater unchanged. It adds a
-small first production layer for a later managed5 → 6 coordinator.
+This lineage starts at exact historical canonical5 source
+`665acf2c1fdb5a30a05ef31c482eb02dcaf1e141`. Its schema1–5 DDL and ordinary
+updater equality remain unchanged. The connected bridge also adds retained
+writer/admission ownership, explicit recognized backup capacity, paired
+program/data recovery and an external source-bound operator command.
 
-It is not a built or qualified bridge release. No version was relabelled,
-no distribution was published, and no setup or installed product was run.
+This page describes the non-executable review and preparation layers. See
+[the managed bridge command](SCHEMA5_BRIDGE_MANAGED_UPDATE.md) for the full
+transaction and invocation. This is not a built or native-qualified release;
+no installed product or setup is claimed by source tests.
 
 ## What is implemented
 
@@ -25,7 +28,8 @@ migrations, target mismatches and wrong fingerprints are rejected.
 The returned `SchemaTransitionReview` and `ApplicationTargetReview` are separate
 frozen display values. Neither is `Release` or `VerifiedPackage`; neither can be
 used by the ordinary update transaction as admission authority. There is no
-apply, migration, B-download or rollback method. The internal schema6 policy is
+apply, migration, B-download or rollback method on these review types. The
+internal schema6 policy is
 a separate immutable validation value; the ordinary schema5 client's policy
 is never reassigned.
 
@@ -37,14 +41,13 @@ The observation includes the source-byte digest and file identity; the original
 must remain stat-stable and without pending sidecars through review.
 
 This is an **observation, not a data lease, verified backup, semantic audit of
-all research content, or permission to restore anything**. A future coordinator
-must obtain actual ownership and independently revalidate it. In particular,
+all research content, or permission to restore anything**. The paired coordinator must obtain
+actual ownership and independently revalidate it. In particular,
 stat stability does not protect against a hostile process that can replace
 the user's files.
 
 The caller's bridge source commit comes from trusted build context. Comparing
-it to the plan is not installed-program verification. The future coordinator
-must additionally match the actual managed installation proof, program bytes,
+it to the plan is not installed-program verification. The paired coordinator additionally matches the actual managed installation proof, program bytes,
 protected anchor, and this bridge lineage before any mutation.
 
 A current canonical6 runtime is explicitly refused. An old released V5 client
@@ -82,15 +85,18 @@ signed malformed envelopes, replay, publisher/byte tampering, no upgrading
 constructor, wrong database layouts/sidecars, changed database identity, and
 rejection on a schema6 host.
 
-**Execution is NOT_RUN:** the executor disconnected before this candidate was
-created. Independent code review is requested. No PASS or native migration
-claim follows from the source code or test names.
+The clean exact connected source at
+`fd81073ab143dc236b3b6ea2e6bca3503ed32cbb` passed all 43 required Linux source
+modules: **752 passed, zero failures and zero skips**. The complete command,
+module inventory and per-module results are retained in
+[qualification evidence](evidence/schema5-bridge-20261203/A-qualification.json).
+Actual built/installed Windows transition and rollback remain NOT_RUN.
 
 The earlier genuine-A reproduction and complete recoverable fixture bytes are
 preserved separately in unreferenced commit
 `da634a80029b6044a7846892126db6653a4c06fa`.
 That reproduction established the actual existing managed transition gap;
-this candidate only starts closing its admission layer.
+the connected command now implements the missing paired source-level path.
 
 ## Data ownership layer
 
@@ -111,12 +117,12 @@ The accompanying tests exercise actual independent-process contention through
 nested borrows, exceptions and backup/return; cross-thread/serialization/root
 refusal; real V5 source/reference/private-note preservation; checked backup and
 separate restore; cancellation; and the original unowned backup route.
-**These new ownership/backup tests also remain NOT_RUN during the outage.**
-No native-lock or backup PASS is inferred from the implementation.
+These ownership/backup cases passed in the actual Linux source gate above.
+This does not establish Windows installed-process behavior.
 
 This token is cooperative local coordination, not a hostile-filesystem lock,
-durable authority or protected update state. The later coordinator must keep
-its context alive and recheck ownership before each mutation.
+durable authority or protected update state. The paired coordinator keeps
+its context alive and rechecks ownership before each mutation.
 
 ## Independent data-root preparation
 
@@ -144,25 +150,23 @@ The new source tests exercise a real V5 backup/restore and a normal independent
 child application reading the staged root while admission to the live root
 remains blocked. They also cover stale review, owner/root mismatch, existing
 work preservation, cancellation and incomplete-source backup refusal.
-**Execution remains NOT_RUN** during the outage; neither a B health process nor
-V6 migration is claimed by these tests.
+These preparation cases passed in the actual Linux source gate above.
+Their separate V5 child does not stand in for installed B's Windows admission.
 
-## Next production layer
+## Connected coordinator
 
-The minimal remaining sequence is to authenticate B's staged-root maintenance
-helper and add a separate managed program/data journal around the existing
-wrapper transaction. B may be activated with its managed marker still pending,
-but health must open only the prepared staging root and use its normal data
-guard. A waits for that process to exit before verifying the complete V6 result.
+`ManagedSchemaTransition` now authenticates B from a fresh TUF snapshot,
+pairs the captured program/wrapper with genuine pre-B data, starts the fixed
+installed B helper and independently validates its staged output. It retains
+both native owners, replaces only the database, advances the protected anchor
+last and preserves later V6 edits during committed recovery.
 
-Publication must replace only `library.sqlite` under the retained live-root
-writer owner. Never swap the live directory or its inside-root lock file.
-Retain the exact old V5 database on the same filesystem before publishing V6.
-The durable journal must bind both program/wrapper and database phases, reject
-foreign changes, and restore V5 data before restoring A on precommit failure.
+Precommit rollback restores exact V5 bytes before A's program and complete
+marker. Terminal recovery revalidates the actual program/wrapper and canonical
+data instead of treating a journal status as proof. Recovery never constructs
+V5 LibraryApp on live V6. The ordinary v1 updater continues refusing unequal
+schemas, including the inner real schema6 package used only for bounded unpack.
 
-Protected-anchor commit occurs only after B and live V6 are both healthy.
-After commit, recovery finishes B and never discards later V6 edits. A must
-not construct its old LibraryApp on live V6 during recovery. This coordinator,
-the authenticated B helper, actual V6 staging/commit and a built bridge release
-are still not implemented by this source candidate.
+The exact external command, two-package wheel/source binding, selected capacity,
+bounded health timeout, and remaining Windows release gate are documented in
+[SCHEMA5_BRIDGE_MANAGED_UPDATE.md](SCHEMA5_BRIDGE_MANAGED_UPDATE.md).
