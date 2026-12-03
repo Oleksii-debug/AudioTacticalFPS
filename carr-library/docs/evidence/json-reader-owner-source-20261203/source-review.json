@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS_EXECUTION_NOT_RUN",
+  "product": {
+    "commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+    "tree": "078d8a32a0f6df88dbb72e3aa7cf1a84dfce8d1e"
+  },
+  "fixtures": [
+    {
+      "path": "carr-library/tests/audio/test_job_integrity.py",
+      "old": "423c7c0e48126d6c5f718a2208071c5309f7ed04",
+      "new": "6e8ef3b94b49c2a23fdd52dcc9f158bc2bcd2a37"
+    },
+    {
+      "path": "carr-library/tests/storage/test_state_json_reader.py",
+      "old": "9c9fcf8f8e9d88f7bd8ca531f771f702c9e02b67",
+      "new": "7a4aac4898cf57687ec190b02dcc4218a556e288"
+    }
+  ],
+  "checks": [
+    "Both full modules preserve all unrelated bytes and every original test name.",
+    "Only the two obsolete contextmanager doubles are replaced by fileno/read/close stream owners.",
+    "Real file append mutations, the exact read count3 and refusal before JSON decoding remain unchanged.",
+    "Each corrected case additionally requires one actual underlying stream and its closed state.",
+    "Production jobs d542 is unchanged; its read_json_bytes uses _close_stage_resource with the returned owned stream.",
+    "Actual imported silence/concatenate/wav_info implementations are stdlib PCM routines in ffmpeg.py2895; no external FFmpeg or model dependency is needed by these selected cases."
+  ],
+  "gate": {
+    "basis_controller": "c65adc71d80e8000c9337af2b9295e40a4ddf7b8",
+    "product_pins": {
+      "carr-library/tests/audio/test_job_integrity.py": "6e8ef3b94b49c2a23fdd52dcc9f158bc2bcd2a37",
+      "carr-library/tests/storage/test_state_json_reader.py": "7a4aac4898cf57687ec190b02dcc4218a556e288",
+      "carr-library/src/carr_library/audio/jobs.py": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "carr-library/src/carr_library/audio/ffmpeg.py": "2895e13568f04be6b6627eb71205c50ca9066729",
+      "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/scripts/ci_check.py": "8d34103e95bd52863b54789f56646abaeefdfc5f",
+      "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "carr-library/tests/conftest.py": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e"
+    },
+    "suites": {
+      "tests/audio/test_job_integrity.py": 26,
+      "tests/storage/test_state_json_reader.py": 34
+    },
+    "required_nodes": [
+      "tests/audio/test_job_integrity.py::test_json_read_stays_bounded_when_file_grows_after_stat",
+      "tests/storage/test_state_json_reader.py::test_in_place_mutation_during_read_is_rejected_before_json_decoding"
+    ],
+    "host": "Exact CPython3.11.9 in fresh virtual environments on Windows2022 and Ubuntu24.04",
+    "unchanged": [
+      "Owned process lifecycle and quiescent cleanup",
+      "Native Windows redirector/physical interpreter route readback",
+      "CPU/memory/deadline/log bounds",
+      "Complete immutable source snapshot before/after",
+      "Declared core/build/test dependencies and isolated source origin checks",
+      "Strict JUnit zero-failure/zero-skip/exit0 and corrected literal collecting-prefix parsing"
+    ],
+    "new_model_calls": 0,
+    "old270_repeated": false
+  },
+  "source_execution": "NOT_RUN",
+  "native_models": "NOT_RUN"
+}
