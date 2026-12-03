@@ -321,3 +321,37 @@ def test_primary_failure_survives_failure_receipt_error(prepared, monkeypatch):
     with pytest.raises(ValueError, match='primary download failure') as error:
         setup._prepare(prepared.bundle)
     assert any('receipt' in note for note in error.value.__notes__)
+
+
+def test_system_powershell_rebuilds_module_path_without_changing_parent(tmp_path, monkeypatch):
+    system = tmp_path / 'synthetic Windows/System32'
+    executable = system / 'WindowsPowerShell/v1.0/powershell.exe'
+    executable.parent.mkdir(parents=True)
+    executable.write_bytes(b'NONEXECUTABLE SYSTEM-SHELL FIXTURE')
+    monkeypatch.setattr(setup, '_system_directory', lambda: system)
+    calls = []
+    result = SimpleNamespace(returncode=3010, stdout='synthetic response')
+    monkeypatch.setattr(setup, 'subprocess', SimpleNamespace(
+        run=lambda command, **options: calls.append((command, options)) or result))
+    selected = tmp_path / 'reviewed Microsoft installer.exe'
+    log = tmp_path / 'ordinary installer.log'
+    for key in ('PSModulePath', 'PSMODULEPATH', 'psmodulepath'):
+        inherited = {key: 'incompatible pwsh modules', 'ProgramFiles': 'kept',
+                     'CARR_NATIVE_INSTALLER': 'ambient installer'}
+        before = dict(inherited)
+        monkeypatch.setattr(setup, 'os', SimpleNamespace(environ=inherited))
+        for capture in (True, False):
+            assert setup._powershell('EXACT EXISTING SCRIPT', path=selected,
+                                     log=log, capture=capture) is result
+            command, options = calls[-1]
+            assert command == [str(executable), '-NoLogo', '-NoProfile',
+                               '-NonInteractive', '-Command', 'EXACT EXISTING SCRIPT']
+            assert not any(name.upper() == 'PSMODULEPATH' for name in options['env'])
+            assert options['env']['ProgramFiles'] == 'kept'
+            assert options['env']['CARR_NATIVE_INSTALLER'] == str(selected)
+            assert options['env']['CARR_NATIVE_INSTALL_LOG'] == str(log)
+            assert options['capture_output'] is capture and options['text'] is capture
+            assert options['encoding'] == ('utf-8' if capture else None)
+            assert options['timeout'] == (90 if capture else None)
+            assert inherited == before
+    assert len(calls) == 6

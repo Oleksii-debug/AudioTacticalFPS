@@ -128,3 +128,46 @@ def test_another_selected_model_cannot_qualify_the_bundled_model(tmp_path):
     with pytest.raises(AssertionError, match='another directory'):
         desktop.selected_model(SimpleNamespace(library=SimpleNamespace(semantic_ranker=ranker)),
                                tmp_path, {'checks': []})
+
+
+def test_cim_child_observation_uses_system_modules_without_changing_parent(tmp_path, monkeypatch):
+    import json
+
+    row = dict(ProcessId=102, ParentProcessId=101, ExecutablePath='selected/python.exe',
+               CommandLine='original command line')
+    for key in ('PSModulePath', 'PSMODULEPATH', 'psmodulepath'):
+        inherited = {'SystemRoot': str(tmp_path / 'synthetic Windows'),
+                     key: 'incompatible pwsh modules', 'APPDATA': 'parent profile'}
+        before, calls = dict(inherited), []
+        monkeypatch.setattr(launcher, 'os', SimpleNamespace(environ=inherited))
+
+        def checked(command, **options):
+            calls.append((command, options))
+            return json.dumps(row).encode('utf-8-sig')
+
+        monkeypatch.setattr(launcher, 'subprocess', SimpleNamespace(check_output=checked))
+        assert launcher._native_children(101) == [row]
+        assert len(calls) == 1
+        command, options = calls[0]
+        assert command[:4] == [str(Path(inherited['SystemRoot']) /
+            'System32/WindowsPowerShell/v1.0/powershell.exe'),
+            '-NoProfile', '-NonInteractive', '-Command']
+        assert "ParentProcessId = 101 AND Name = 'python.exe'" in command[4]
+        assert 'ProcessId,ParentProcessId,ExecutablePath,CommandLine' in command[4]
+        assert options['timeout'] == 10
+        assert not any(name.upper() == 'PSMODULEPATH' for name in options['env'])
+        assert options['env']['APPDATA'] == 'parent profile'
+        assert inherited == before
+
+
+def test_cim_child_observation_keeps_inventory_and_byte_limits(monkeypatch):
+    monkeypatch.setattr(launcher, 'os', SimpleNamespace(environ={'SystemRoot': 'Windows'}))
+    for raw, message in ((b'X' * 65537, 'fixed bound'), (b'[{},{}]', 'unexpected child inventory')):
+        monkeypatch.setattr(launcher, 'subprocess',
+                            SimpleNamespace(check_output=lambda *args, _raw=raw, **kwargs: _raw))
+        with pytest.raises(RuntimeError, match=message):
+            launcher._native_children(101)
+    for raw in (b'', b' \n', b'null', b'[]'):
+        monkeypatch.setattr(launcher, 'subprocess',
+                            SimpleNamespace(check_output=lambda *args, _raw=raw, **kwargs: _raw))
+        assert launcher._native_children(101) == []

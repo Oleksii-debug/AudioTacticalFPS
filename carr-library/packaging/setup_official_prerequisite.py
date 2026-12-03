@@ -217,7 +217,10 @@ def _system_directory():
 def _powershell(script, *, path, log=None, capture=True):
     executable = _system_directory() / 'WindowsPowerShell' / 'v1.0' / 'powershell.exe'
     _plain(executable, private=False)
-    environment = dict(os.environ, CARR_NATIVE_INSTALLER=str(path))
+    # Windows PowerShell must build its own module path below a pwsh parent.
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() != 'PSMODULEPATH'}
+    environment['CARR_NATIVE_INSTALLER'] = str(path)
     if log is not None:
         environment['CARR_NATIVE_INSTALL_LOG'] = str(log)
     command = [str(executable), '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script]

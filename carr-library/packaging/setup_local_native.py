@@ -278,8 +278,10 @@ def _run_owned(command, *, cwd, log, timeout=1800):
     from carr_library.audio.windows_job import JobProcess
     from carr_library.audio.capture_types import AudioCleanupPending
     from carr_library.audio.cleanup import pending_cleanup
+    # The shortcut child uses Windows PowerShell, even below a pwsh parent.
     environment = {key: value for key, value in os.environ.items()
-                   if not key.upper().startswith(('PYTHON', 'PIP_', 'CARR_'))}
+                   if not key.upper().startswith(('PYTHON', 'PIP_', 'CARR_'))
+                   and key.upper() != 'PSMODULEPATH'}
     environment.update(PIP_NO_INDEX='1', PIP_CONFIG_FILE=os.devnull,
                        ORT_DISABLE_TELEMETRY='1', HF_HUB_OFFLINE='1',
                        HF_HUB_DISABLE_TELEMETRY='1', TRANSFORMERS_OFFLINE='1', DO_NOT_TRACK='1')

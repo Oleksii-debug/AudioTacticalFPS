@@ -456,3 +456,35 @@ def test_incomplete_in_place_core_never_becomes_a_completed_root(core, monkeypat
     assert {path: path.read_bytes() for path in environment.rglob('*') if path.is_file()} == before
     assert (core.root / 'bundle-manifest.json').read_bytes() == core.raw
     assert list(core.local.iterdir()) == []
+
+
+def test_owned_shortcut_shell_omits_pwsh_modules_and_retains_job_cleanup(tmp_path, monkeypatch):
+    from carr_library.audio import windows_job
+
+    inherited = {'PSModulePath': 'pwsh modules', 'psmodulepath': 'another casing',
+                 'PYTHONPATH': 'ambient Python', 'PIP_INDEX_URL': 'ambient index',
+                 'CARR_PROGRAM_DIR': 'ambient program', 'SystemRoot': 'kept Windows'}
+    before = dict(inherited)
+    monkeypatch.setattr(setup, 'os', SimpleNamespace(environ=inherited, devnull=os.devnull))
+    events, calls = [], []
+    child = SimpleNamespace(poll=lambda: events.append('poll owned child') or 0,
+                            close=lambda: events.append('close owned job') or True)
+
+    def launch(command, **options):
+        calls.append((command, options))
+        events.append('launch owned child')
+        return child
+
+    monkeypatch.setattr(windows_job, 'JobProcess', launch)
+    command = ['selected-system-powershell.exe', '-NoProfile', '-EncodedCommand', 'UNCHANGED']
+    setup._run_owned(command, cwd=tmp_path, log=tmp_path / 'shortcut.log', timeout=30)
+    assert len(calls) == 1 and calls[0][0] == command
+    options = calls[0][1]
+    assert options['cwd'] == tmp_path and options['stdin_pipe'] is False
+    assert options['stdout'] is options['stderr'] and options['stdout'].closed
+    assert not any(key.upper() == 'PSMODULEPATH' for key in options['env'])
+    assert not {'PYTHONPATH', 'PIP_INDEX_URL', 'CARR_PROGRAM_DIR'} & set(options['env'])
+    assert options['env']['SystemRoot'] == 'kept Windows'
+    assert options['env']['PIP_NO_INDEX'] == '1'
+    assert events == ['launch owned child', 'poll owned child', 'close owned job']
+    assert inherited == before

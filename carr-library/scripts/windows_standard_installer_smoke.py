@@ -90,8 +90,10 @@ def stop_owned_process(child):
 
 
 def owned_process(command, *, cwd, log, timeout=1200, success=True):
+    # The shortcut inspector must load Windows PowerShell's own modules.
     environment = {k: v for k, v in os.environ.items()
-                   if not k.upper().startswith(('PYTHON', 'PIP_'))}
+                   if not k.upper().startswith(('PYTHON', 'PIP_'))
+                   and k.upper() != 'PSMODULEPATH'}
     environment.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
                        PIP_NO_INDEX='1', DO_NOT_TRACK='1')
     with log.open('xb') as stream:
