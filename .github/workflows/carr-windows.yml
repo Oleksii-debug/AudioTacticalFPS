@@ -1,13 +1,8 @@
-name: CARR Windows integrated desktop
+name: CARR integrated desktop / Windows 2025
 
 on:
-  pull_request:
-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9]
-    paths:
-      - carr-library/**
-      - .github/workflows/carr-windows.yml
   push:
-    branches: [carr/finish-desktop-20261126, carr/academic-research-e021-20261126, carr/academic-workbench-20261126, carr-library, carr/academic-research-workbench, carr/academic-search-20261126, carr/notebook-release-ascii-e021-20261126, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/final-product-20261203']
+    branches: ['delivery/resonance-integrated-windows2025-578a909']
     paths:
       - carr-library/**
       - .github/workflows/carr-windows.yml
@@ -16,16 +11,19 @@ on:
 permissions:
   contents: read
 
-# Keep distinct source acceptance runs alive while development continues.
-# Duplicate push/PR runs of the same source still coalesce.
+env:
+  PRODUCT_SOURCE_COMMIT: '578a9091d3faf6b6f04ff3ed11699261656d0014'
+  PRODUCT_SOURCE_TREE: '45f81b51ac136be54258ed519e510659b3fd3675'
+
+# A separate runner lane retains every gate against the same frozen product.
 concurrency:
-  group: carr-windows-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  group: carr-integrated-windows2025-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   integrated-desktop:
-    name: Windows x64 / CPython 3.11 / integrated desktop
-    runs-on: windows-2022
+    name: Windows 2025 x64 / CPython 3.11 / integrated desktop
+    runs-on: windows-2025
     # Preserve all source, optional-component and installed/native acceptance gates.
     timeout-minutes: 150
     defaults:
@@ -43,10 +41,10 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - name: Check out the exact event commit
+      - name: Check out the frozen final product commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
           persist-credentials: false
 
       - name: Set up native x64 CPython
@@ -54,6 +52,31 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
+
+      - name: Verify the frozen product and record the actual runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $env:PRODUCT_SOURCE_COMMIT) { throw 'Wrong product checkout.' }
+          $productTree = (git rev-parse HEAD:carr-library).Trim()
+          if ($LASTEXITCODE -ne 0 -or $productTree -cne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong product tree.' }
+          New-Item -ItemType Directory -Force 'ci-results' | Out-Null
+          $platform = Get-CimInstance -ClassName Win32_OperatingSystem
+          [ordered]@{
+            schema = 'carr-source-and-runner/1'
+            source_commit = $sourceCommit
+            source_product_tree = $productTree
+            workflow_commit = $env:GITHUB_SHA
+            workflow_job = $env:GITHUB_JOB
+            runner_label = 'windows-2025'
+            runner_os = $env:RUNNER_OS
+            runner_arch = $env:RUNNER_ARCH
+            image_os = $env:ImageOS
+            image_version = $env:ImageVersion
+            operating_system = $platform.Caption
+            operating_system_version = $platform.Version
+            operating_system_build = $platform.BuildNumber
+          } | ConvertTo-Json | Out-File 'ci-results/product-source-and-runner.json' -Encoding utf8
 
       - name: Compile the exact source and regression entrypoints
         run: |
@@ -1418,14 +1441,14 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: carr-windows-${{ github.sha }}-${{ github.run_attempt }}
+          name: carr-windows2025-${{ env.PRODUCT_SOURCE_COMMIT }}-${{ github.sha }}-${{ github.run_attempt }}
           path: carr-library/ci-results/
           if-no-files-found: warn
           retention-days: 7
 
   keyboard-native:
-    name: Windows x64 / native commands and draft recovery
-    runs-on: windows-2022
+    name: Windows 2025 x64 / native commands and draft recovery
+    runs-on: windows-2025
     timeout-minutes: 12
     defaults:
       run:
@@ -1439,10 +1462,10 @@ jobs:
       HF_HUB_DISABLE_TELEMETRY: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - name: Check out the exact event commit
+      - name: Check out the frozen final product commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
           persist-credentials: false
 
       - name: Set up native x64 CPython
@@ -1450,6 +1473,31 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
+
+      - name: Verify the frozen product and record the actual runner
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceCommit = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sourceCommit -cne $env:PRODUCT_SOURCE_COMMIT) { throw 'Wrong product checkout.' }
+          $productTree = (git rev-parse HEAD:carr-library).Trim()
+          if ($LASTEXITCODE -ne 0 -or $productTree -cne $env:PRODUCT_SOURCE_TREE) { throw 'Wrong product tree.' }
+          New-Item -ItemType Directory -Force 'keyboard-results' | Out-Null
+          $platform = Get-CimInstance -ClassName Win32_OperatingSystem
+          [ordered]@{
+            schema = 'carr-source-and-runner/1'
+            source_commit = $sourceCommit
+            source_product_tree = $productTree
+            workflow_commit = $env:GITHUB_SHA
+            workflow_job = $env:GITHUB_JOB
+            runner_label = 'windows-2025'
+            runner_os = $env:RUNNER_OS
+            runner_arch = $env:RUNNER_ARCH
+            image_os = $env:ImageOS
+            image_version = $env:ImageVersion
+            operating_system = $platform.Caption
+            operating_system_version = $platform.Version
+            operating_system_build = $platform.BuildNumber
+          } | ConvertTo-Json | Out-File 'keyboard-results/product-source-and-runner.json' -Encoding utf8
 
       - name: Install the pinned desktop and record the tested source
         run: |
@@ -1566,7 +1614,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: carr-keyboard-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          name: carr-keyboard-windows2025-${{ env.PRODUCT_SOURCE_COMMIT }}-${{ github.sha }}-${{ github.run_attempt }}
           path: carr-library/keyboard-results/
           if-no-files-found: warn
           retention-days: 7
@@ -1588,15 +1636,44 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
     steps:
-      - name: Check out the exact event commit
+      - name: Check out the frozen final product commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ env.PRODUCT_SOURCE_COMMIT }}
           persist-credentials: false
       - name: Set up CPython
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
+      - name: Verify the frozen product and record the actual runner
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import platform
+          from pathlib import Path
+          import subprocess
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library'], text=True).strip()
+          if source != os.environ['PRODUCT_SOURCE_COMMIT'] or tree != os.environ['PRODUCT_SOURCE_TREE']:
+              raise SystemExit('The product checkout or tree differs from the frozen final product.')
+          report = dict(
+              schema='carr-source-and-runner/1',
+              source_commit=source, source_product_tree=tree,
+              workflow_commit=os.environ['GITHUB_SHA'], workflow_job=os.environ['GITHUB_JOB'],
+              runner_label='ubuntu-24.04', runner_os=os.environ['RUNNER_OS'],
+              runner_arch=os.environ['RUNNER_ARCH'],
+              image_os=os.environ.get('ImageOS'), image_version=os.environ.get('ImageVersion'),
+              operating_system=platform.platform(),
+              operating_system_version=platform.version(),
+              operating_system_release=platform.release(),
+              operating_system_distribution=platform.freedesktop_os_release())
+          output = Path('portable-shared-results')
+          output.mkdir(exist_ok=True)
+          (output / 'product-source-and-runner.json').write_text(
+              json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          PY
       - name: Install the actual local speech and conversion tools required by portable acceptance
         run: |
           set -euo pipefail
@@ -1844,7 +1921,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: portable-shared-${{ github.event.pull_request.head.sha || github.sha }}
+          name: portable-shared-ubuntu2404-${{ env.PRODUCT_SOURCE_COMMIT }}-${{ github.sha }}-${{ github.run_attempt }}
           path: carr-library/portable-shared-results/
           if-no-files-found: error
           retention-days: 7
