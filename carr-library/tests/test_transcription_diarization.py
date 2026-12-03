@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 import wave
@@ -78,6 +79,19 @@ if mode == 'failure':
 '''
 
 
+def python_child_options(options):
+    # The synthetic peer is this test interpreter, not the admitted native
+    # binary. Hosted shared-Python builds may need their own local libpython.
+    # Preserve the captured production environment unchanged for assertions.
+    result = dict(options)
+    if sys.platform.startswith('linux'):
+        library = sysconfig.get_config_var('LIBDIR')
+        if library:
+            environment = options.get('env')
+            result['env'] = dict(os.environ if environment is None else environment, LD_LIBRARY_PATH=library)
+    return result
+
+
 def write_wav(path, *, frames=80000, rate=16000, channels=1):
     with wave.open(str(path), 'wb') as output:
         output.setnchannels(channels)
@@ -116,12 +130,12 @@ def environment(tmp_path, monkeypatch, project):
         calls.append((tuple(args), kwargs))
         assert args[0] == str(executable)
         assert kwargs['owned_tree'] is True
-        return actual_run([sys.executable, str(worker), *args[1:]], **kwargs)
+        return actual_run([sys.executable, str(worker), *args[1:]], **python_child_options(kwargs))
     monkeypatch.setattr(native.capture_process, 'run_process', protocol)
     def seal(mode='success'):
         model.write_text(json.dumps({'mode': mode}), encoding='utf-8')
         value['files'] = {path.name: sha256(path.read_bytes()).hexdigest()
-                          for path in (executable, model)}
+                          for path in pack.iterdir() if path != manifest}
         manifest.write_text(json.dumps(value), encoding='utf-8')
         return sha256(manifest.read_bytes()).hexdigest()
     pin = seal()
@@ -257,7 +271,9 @@ def test_runtime_changed_after_inspection_is_rechecked_before_launch(environment
     def progress(phase):
         if phase == 'detecting_speakers':
             env['model'].write_text('changed after initial inspection')
-    with pytest.raises((ValueError, RuntimeError)):
+    # A Windows FILE_SHARE_READ lease can refuse the attempted mutation before
+    # checksum validation. That also satisfies the no-unreviewed-launch contract.
+    with pytest.raises((ValueError, RuntimeError, OSError)):
         env['run'](progress=progress)
     assert env['calls'] == []
     assert_clean(env)
@@ -485,7 +501,7 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
     def routed(args, **kwargs):
         if args[0] == str(decoder):
             decoded_calls.append(tuple(args))
-            return env['process_runner']([sys.executable, str(decoder_script), *args[1:]], **kwargs)
+            return env['process_runner']([sys.executable, str(decoder_script), *args[1:]], **python_child_options(kwargs))
         return native_runner(args, **kwargs)
     monkeypatch.setattr(native.capture_process, 'run_process', routed)
     revised = env['run']()
@@ -528,3 +544,87 @@ def test_empty_time_cue_does_not_acquire_a_detected_speaker(environment):
     revised = env['run']()
     assert revised['cues'][0]['speakers'] == []
     assert revised['cues'][1]['speakers'] == ['speaker_2']
+
+
+def test_stop_during_actual_immutable_copy_uses_public_cancellation_contract(environment, monkeypatch):
+    env = environment
+    actual = native.publish_new
+    checks = []
+    stop = threading.Event()
+    def copying(source, destination, *, cancelled, expected_identity):
+        def stop_during_copy():
+            checks.append(True)
+            if len(checks) >= 5:
+                stop.set()
+            return stop.is_set() or cancelled()
+        return actual(source, destination, cancelled=stop_during_copy, expected_identity=expected_identity)
+    monkeypatch.setattr(native, 'publish_new', copying)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run'](cancelled=stop.is_set)
+    assert isinstance(captured.value.__cause__, native.RenderCancelled)
+    assert len(checks) >= 5 and env['calls'] == []
+    assert_clean(env)
+
+
+def test_stop_inside_existing_media_probe_uses_public_cancellation_contract(environment, monkeypatch):
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring FFprobe')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    @contextmanager
+    def processors(**kwargs):
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+    def stopped_probe(*args, **kwargs):
+        assert len(env['broker'].snapshot()['leases']) == 1
+        raise native.AudioCancelled('Stopped during the existing FFprobe boundary')
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', stopped_probe)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run']()
+    assert isinstance(captured.value.__cause__, native.AudioCancelled)
+    assert env['calls'] == []
+    assert_clean(env)
+
+
+@pytest.mark.parametrize('frames,duration_ms,accepted', [
+    (80007, 5000, True), (80008, 5001, True),
+    (80007, 5001, False), (80008, 5000, False),
+])
+def test_decoded_duration_uses_source_contract_half_up_millisecond_rounding(
+        environment, frames, duration_ms, accepted):
+    env = environment
+    write_wav(env['media'], frames=frames)
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    env['project']['duration_ms'] = duration_ms
+    if accepted:
+        assert env['run']()['duration_ms'] == duration_ms
+        assert len(env['calls']) == 1
+    else:
+        with pytest.raises(ValueError, match='duration'):
+            env['run']()
+        assert env['calls'] == []
+    assert_clean(env)
+
+
+def test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization(environment):
+    env = environment
+    auxiliary = env['pack'] / 'auxiliary-runtime.cfg'
+    original = b'original reviewed runtime configuration'
+    auxiliary.write_bytes(original)
+    pin = env['seal']()
+    observed = auxiliary.stat()
+    attempted = []
+    def progress(phase):
+        if phase != 'validating_speakers':
+            return
+        attempted.append(True)
+        # Windows refuses the write through the retained read lease; on POSIX
+        # restore bytes and mtime so only the lifetime change-time guard can see it.
+        auxiliary.write_bytes(b'changed configuration used during native execution')
+        auxiliary.write_bytes(original)
+        os.utime(auxiliary, ns=(observed.st_atime_ns, observed.st_mtime_ns))
+    with pytest.raises((OSError, RuntimeError, ValueError)):
+        env['run'](pin=pin, progress=progress)
+    assert attempted and len(env['calls']) == 1
+    assert auxiliary.read_bytes() == original
+    assert all(not cue['speakers'] for cue in env['project']['cues'])
+    assert_clean(env)

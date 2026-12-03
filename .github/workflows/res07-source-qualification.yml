@@ -37,8 +37,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: res07-source-${{ github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: false
+  # Only this active product branch supersedes its own earlier candidates.
+  # Other PRs and manual qualification retain their original per-SHA grouping.
+  group: res07-source-${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'resonance/res07-speakers-product-20261203') && github.event.pull_request.head.ref || github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'resonance/res07-speakers-product-20261203' }}
 
 jobs:
   process-boundary:

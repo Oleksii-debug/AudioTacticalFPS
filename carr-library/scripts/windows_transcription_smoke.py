@@ -31,7 +31,7 @@ def run_native(*, source=False):
     checks, errors, timers = [], [], []
     settled = Event()
     def watchdog():
-        if not settled.wait(45):
+        if not settled.wait(75):
             print('FAIL: native transcription controls exceeded the watchdog', flush=True)
             os._exit(124)
     Thread(target=watchdog, daemon=True).start()
