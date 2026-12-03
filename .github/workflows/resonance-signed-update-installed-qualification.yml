@@ -1,0 +1,269 @@
+name: Resonance installed signed-update native UI with explicit synthetic owner
+
+on:
+  push:
+    branches: ['resonance/signed-update-installed-native-7c61-20261203']
+    paths:
+      - .github/workflows/resonance-signed-update-installed-qualification.yml
+      - .github/scripts/invoke-signed-update-native.ps1
+      - carr-library/scripts/signed_update_native_fixture.py
+      - carr-library/scripts/windows_signed_update_gui_smoke.py
+      - carr-library/tests/packaging/test_signed_update_native_fixture.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-installed-signed-update-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-native:
+    runs-on: windows-2022
+    timeout-minutes: 65
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: product/carr-library
+    env:
+      PRODUCT_SHA: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
+      PRODUCT_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
+      FIXTURE_BLOB: ce885b4e18b40af051f1f2b21642021f1e31ac47
+      GUI_BLOB: ab09d90ae2170e8c7c688b6b6b7cb737d91c2911
+      UTILITY_BLOB: 2791de9b993ce9ac3f583e5312af509939dabfb9
+      UNWIND_BLOB: c88ce3e36a60f9de1ef16062d19a36fb3bb5ab82
+      TRUSTED_LOCK_BLOB: 4fce5cfaf49662e94c9394a748f3c9eb818375da
+      TRUSTED_SBOM_BLOB: 740ac0c7d0ef7b01108c565c744be9c852a534ce
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve the exact immutable source bytes
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Bind both complete checkouts and compile all new diagnostics before acquisition
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $product = Join-Path $env:GITHUB_WORKSPACE 'product'
+          $tooling = Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          if ((git -C $product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected immutable application source.' }
+          if ((git -C $product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Unexpected complete application source tree.' }
+          if ((git -C $tooling rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected immutable diagnostic source.' }
+          foreach ($path in @($product,$tooling)) {
+            if (@(git -C $path status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Use a clean immutable checkout.' }
+          }
+          $fixed = @{
+            'scripts/windows_local_companion_gui_smoke.py'=$env:UTILITY_BLOB
+            'tests/ui/native_nvda_research_smoke.py'=$env:UNWIND_BLOB
+            'packaging/windows-trusted-client-cp311.lock'=$env:TRUSTED_LOCK_BLOB
+            'packaging/windows-trusted-client-sbom.cdx.json'=$env:TRUSTED_SBOM_BLOB
+          }
+          foreach ($name in $fixed.Keys) {
+            if ((git hash-object $name).Trim() -cne $fixed[$name] -or $LASTEXITCODE -ne 0) { throw ('A fixed original source input changed: ' + $name) }
+          }
+          if ((git hash-object (Join-Path $tooling 'carr-library/scripts/signed_update_native_fixture.py')).Trim() -cne $env:FIXTURE_BLOB -or $LASTEXITCODE -ne 0) { throw 'Synthetic fixture source changed.' }
+          if ((git hash-object (Join-Path $tooling 'carr-library/scripts/windows_signed_update_gui_smoke.py')).Trim() -cne $env:GUI_BLOB -or $LASTEXITCODE -ne 0) { throw 'Native GUI source changed.' }
+          python -I -B -X utf8 -c "import struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; print('Control3.11.9/x64 only; actual GUI uses full-f3173.11.18.')"
+          if ($LASTEXITCODE -ne 0) { throw 'Unexpected control host.' }
+          $syntax = @'
+          import os,pathlib
+          root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/'tooling/carr-library'
+          for name in ('scripts/signed_update_native_fixture.py','scripts/windows_signed_update_gui_smoke.py',
+                       'tests/packaging/test_signed_update_native_fixture.py'):
+              path=root/name
+              compile(path.read_bytes(),str(path),'exec')
+          print('PASS: new Python diagnostic syntax; native execution remains pending.')
+          '@
+          $syntax | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'New diagnostic Python syntax failed.' }
+          $tokens=$null; $parseErrors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $tooling '.github/scripts/invoke-signed-update-native.ps1'),[ref]$tokens,[ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count -ne 0) { throw ($parseErrors | Out-String) }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-signed-update-native'
+          if (Test-Path -LiteralPath $work) { throw 'Use a new owned native update workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          foreach ($name in @('evidence','wheelhouse','application','cache')) {
+            New-Item -ItemType Directory -Path (Join-Path $work $name) | Out-Null
+          }
+          "UPDATE_NATIVE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require real fixture and shared-native source contracts under the unchanged strict runner
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work=$env:UPDATE_NATIVE_WORK
+          python -m pip --isolated install --only-binary=:all: pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source/build tooling installation failed.' }
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r packaging/windows-trusted-client-cp311.lock --dest (Join-Path $work 'wheelhouse')
+          if ($LASTEXITCODE -ne 0) { throw 'The exact21 reviewed Windows trusted-client wheels were not acquired.' }
+          python -m pip --isolated install --no-index --find-links (Join-Path $work 'wheelhouse') --no-deps --require-hashes -r packaging/windows-trusted-client-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'The exact21 source-contract dependencies were not installed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'The control dependency closure is inconsistent.' }
+          Push-Location (Join-Path $env:GITHUB_WORKSPACE 'tooling/carr-library')
+          try {
+            foreach ($suite in @(
+              @('tests/packaging/test_signed_update_native_fixture.py',19,'fixture-contracts.txt'),
+              @('tests/ui/test_local_companion_native_contracts.py',94,'shared-native-contracts.txt'))) {
+              $log=Join-Path $work ('evidence/' + $suite[2])
+              python -I -B -X utf8 scripts/ci_check.py $suite[0] 2>&1 | Tee-Object $log
+              if ($LASTEXITCODE -ne 0) { throw ('Strict actual source contracts failed: ' + $suite[0]) }
+              python -I -B -X utf8 -c "import pathlib,re,sys; s=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); p=r'^PASS: '+re.escape(sys.argv[2])+r': junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),'; assert re.findall(p,s,re.M)==[(sys.argv[3],'0','0','0')]" $log $suite[0] $suite[1]
+              if ($LASTEXITCODE -ne 0) { throw 'The exact strict source case count or no-skip policy differed.' }
+            }
+          } finally { Pop-Location }
+
+      - name: Build one complete full-f317 native installation with its explicit synthetic owner profile
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference='Stop'
+          $work=$env:UPDATE_NATIVE_WORK
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling/carr-library'
+          $fixture=Join-Path $tooling 'scripts/signed_update_native_fixture.py'
+          $product=(Get-Location).Path
+          python -I -B -X utf8 -c "import json,pathlib,shutil,sys; free=shutil.disk_usage(pathlib.Path(sys.argv[1])).free; required=8*1024**3; print(json.dumps({'free_bytes':free,'required_bytes':required})); assert free>=required" $work
+          if ($LASTEXITCODE -ne 0) { throw 'Insufficient disk for the actual source bundle, target and two prepared new folders.' }
+          python -I -B -X utf8 $fixture prepare --work (Join-Path $work 'synthetic-authority') --source-commit $env:PRODUCT_SHA --source-tree $env:PRODUCT_TREE --checkout $product --port 18443 2>&1 | Tee-Object (Join-Path $work 'evidence/fixture-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The explicit synthetic TLS/TUF owner profile could not be prepared.' }
+          $statePath=Join-Path $work 'synthetic-authority/fixture.json'
+          $state=Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+          $profile=Join-Path $work 'synthetic-authority/owner-source.json'
+          if ((Get-FileHash -LiteralPath $profile -Algorithm SHA256).Hash.ToLowerInvariant() -cne $state.profile_sha256) { throw 'The exact synthetic owner profile changed.' }
+          $fixtureHash=(Get-FileHash -LiteralPath $statePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "UPDATE_NATIVE_FIXTURE_SHA256=$fixtureHash" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          Copy-Item -LiteralPath $statePath -Destination (Join-Path $work 'evidence/fixture.json') -ErrorAction Stop
+          python -m pip --isolated wheel --no-build-isolation --no-deps --wheel-dir (Join-Path $work 'application') .
+          if ($LASTEXITCODE -ne 0) { throw 'The exact application wheel did not build.' }
+          $wheels=@(Get-ChildItem -LiteralPath (Join-Path $work 'application') -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Require exactly one actual application wheel.' }
+          $wheel=$wheels[0].FullName
+          $identity=@'
+          import json,os,pathlib,runpy,sys
+          source=pathlib.Path.cwd()
+          value=runpy.run_path(str(source/'packaging/source_wheel.py'))['verify_application_wheel'](
+              pathlib.Path(sys.argv[1]),source.parent,os.environ['PRODUCT_SHA'])
+          assert value['source_tree']==os.environ['PRODUCT_TREE']
+          pathlib.Path(sys.argv[2]).write_text(json.dumps(value,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(value,sort_keys=True))
+          '@
+          $identity | python -I -B -X utf8 - $wheel (Join-Path $work 'evidence/application-source-wheel.json')
+          if ($LASTEXITCODE -ne 0) { throw 'The first-party wheel differs from the exact committed source.' }
+          $pythonLock=Get-Content -LiteralPath packaging/windows-python.json -Raw | ConvertFrom-Json
+          if ($pythonLock.download.sha256 -cne 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f') { throw 'Original standalone Python identity changed.' }
+          $archive=Join-Path $work 'cache/python.tar.gz'
+          Invoke-WebRequest -Uri $pythonLock.download.url -OutFile $archive -TimeoutSec 600
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $pythonLock.download.sha256) { throw 'Standalone Python checksum differs.' }
+          $nativeLock=Get-Content -LiteralPath packaging/native-runtime/source-lock.json -Raw | ConvertFrom-Json
+          if ($nativeLock.package.sha256 -cne 'fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b') { throw 'Original native supplement identity changed.' }
+          $nativePackage=Join-Path $work 'cache/native-runtime.conda'
+          Invoke-WebRequest -Uri $nativeLock.package.url -OutFile $nativePackage -TimeoutSec 180
+          if ((Get-Item -LiteralPath $nativePackage).Length -ne $nativeLock.package.size -or
+              (Get-FileHash -LiteralPath $nativePackage -Algorithm SHA256).Hash.ToLowerInvariant() -cne $nativeLock.package.sha256) { throw 'Native supplement original size or hash differs.' }
+          python -I -B -X utf8 packaging/prepare_native_runtime.py --package $nativePackage --output (Join-Path $work 'native-runtime') 2>&1 | Tee-Object (Join-Path $work 'evidence/native-runtime-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Native supplement preparation failed.' }
+          python -I -B -X utf8 packaging/build_windows_bundle.py --wheel $wheel --wheelhouse (Join-Path $work 'wheelhouse') --lock packaging/windows-trusted-client-cp311.lock --sbom packaging/windows-trusted-client-sbom.cdx.json --python-archive $archive --source-commit $env:PRODUCT_SHA --update-source $profile --update-source-sha256 $state.profile_sha256 --output (Join-Path $work 'core') 2>&1 | Tee-Object (Join-Path $work 'evidence/core-build.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The complete exact21 bundle and sealed synthetic profile failed.' }
+          python -I -B -X utf8 packaging/add_native_runtime.py --bundle (Join-Path $work 'core') --native-runtime (Join-Path $work 'native-runtime') --output (Join-Path $work 'bundle') 2>&1 | Tee-Object (Join-Path $work 'evidence/native-bundle.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'The original native supplement could not be attached.' }
+          Copy-Item -LiteralPath (Join-Path $work 'bundle/bundle-manifest.json') -Destination (Join-Path $work 'original-bundle-manifest.json') -ErrorAction Stop
+          python -I -B -X utf8 $fixture publish --work (Join-Path $work 'synthetic-authority') --bundle (Join-Path $work 'bundle') --checkout $product 2>&1 | Tee-Object (Join-Path $work 'evidence/fixture-target.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Real synthetic TUF signing or complete target inverse verification failed.' }
+          Copy-Item -LiteralPath (Join-Path $work 'synthetic-authority/target.json') -Destination (Join-Path $work 'evidence/target.json') -ErrorAction Stop
+
+      - name: Exercise actual installed EN and UK signed-update controls with owned temporary user CA and OS egress denial
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference='Stop'
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          & (Join-Path $tooling '.github/scripts/invoke-signed-update-native.ps1') -Work $env:UPDATE_NATIVE_WORK -Product (Get-Location).Path -Tooling (Join-Path $tooling 'carr-library') -FixtureSha256 $env:UPDATE_NATIVE_FIXTURE_SHA256
+          if ($LASTEXITCODE -ne 0) { throw 'Actual installed signed-update qualification failed.' }
+          foreach ($name in @('product','tooling')) {
+            git -C (Join-Path $env:GITHUB_WORKSPACE $name) diff --exit-code HEAD -- .
+            if ($LASTEXITCODE -ne 0) { throw 'Native qualification changed tracked source.' }
+          }
+
+      - name: Preserve bounded actual text receipts and source identity without publishing fixture keys or binaries
+        if: always()
+        timeout-minutes: 3
+        env:
+          QUALIFICATION_JOB_STATUS: ${{ job.status }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if (-not $env:UPDATE_NATIVE_WORK -or -not (Test-Path -LiteralPath $env:UPDATE_NATIVE_WORK)) {
+            if ($env:QUALIFICATION_JOB_STATUS -ceq 'success') { throw 'A successful run must retain its actual evidence workspace.' }
+            Write-Host 'No owned native workspace was created; no qualification is claimed.'
+            exit 0
+          }
+          $retain=@'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['UPDATE_NATIVE_WORK'])/'evidence'
+          names=('fixture-contracts.txt','shared-native-contracts.txt','fixture-preparation.txt','fixture.json',
+                 'application-source-wheel.json','native-runtime-preparation.txt','core-build.txt','native-bundle.txt',
+                 'fixture-target.txt','target.json','offline-install.txt','production-pip-check.txt',
+                 'production-native-checks.txt','production-self-test.txt','en.txt','en/qualification.json','en/watchdog.json',
+                 'uk.txt','uk/qualification.json','uk/watchdog.json','installed-integrity.json','native-platform.json')
+          required=set(names)-{'en/watchdog.json','uk/watchdog.json'}
+          remaining=2*1024**2
+          total=0
+          def stamp(info):
+              return info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns
+          for name in names:
+              path=root/name
+              if not path.exists() and not path.is_symlink():
+                  if os.environ['QUALIFICATION_JOB_STATUS']=='success' and name in required:
+                      raise RuntimeError('A required successful receipt is missing: '+name)
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}))
+                  continue
+              for parent in (path.parent,*path.parent.parents):
+                  info=parent.lstat()
+                  assert stat.S_ISDIR(info.st_mode) and not getattr(info,'st_file_attributes',0)&0x400
+                  if parent==root: break
+              info=path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not stat.S_ISLNK(info.st_mode) and info.st_nlink==1
+              assert not getattr(info,'st_file_attributes',0)&0x400 and info.st_size<=16*1024**2
+              total+=info.st_size
+              assert total<=32*1024**2
+              digest=hashlib.sha256()
+              with path.open('rb') as stream:
+                  held=os.fstat(stream.fileno())
+                  assert stamp(held)==stamp(info)
+                  for block in iter(lambda:stream.read(1024**2),b''): digest.update(block)
+                  if name.endswith('.json'):
+                      assert info.st_size<=256*1024 and info.st_size<=remaining
+                      limit=info.st_size
+                  else:
+                      limit=min(info.st_size,32768,remaining)
+                  stream.seek(info.st_size-limit)
+                  raw=stream.read(limit)
+                  assert stamp(os.fstat(stream.fileno()))==stamp(held)
+              assert stamp(path.lstat())==stamp(info)
+              if name.endswith('.json'): json.loads(raw.decode('utf-8-sig'))
+              remaining-=len(raw)
+              print(json.dumps({'kind':'qualification_text','path':name,'bytes':info.st_size,
+                  'sha256':digest.hexdigest(),'retained_bytes':len(raw),'complete':len(raw)==info.st_size,
+                  'source_commit':os.environ['PRODUCT_SHA'],'source_tree':os.environ['PRODUCT_TREE'],
+                  'tooling_commit':os.environ['GITHUB_SHA'],'text':raw.decode('utf-8',errors='backslashreplace')},ensure_ascii=True))
+          '@
+          $retain | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded source-bound qualification retention failed.' }
