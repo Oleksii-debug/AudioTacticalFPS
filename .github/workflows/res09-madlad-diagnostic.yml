@@ -2,14 +2,15 @@ name: RES-09 MADLAD CPU candidate (diagnostic only)
 
 on:
   push:
-    branches: [res09/madlad-finalization-20261203]
+    branches: [res09/madlad-finalization-20261203, res09/madlad-finalization-audit-20261203]
 permissions:
   contents: read
 concurrency:
-  group: res09-madlad-finalization-20261203
+  group: res09-madlad-finalization-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   runtime:
+    if: github.ref_name == 'res09/madlad-finalization-20261203'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
@@ -135,4 +136,76 @@ jobs:
           name: res09-madlad-evidence-${{ github.sha }}
           path: res09-madlad-evidence/
           if-no-files-found: warn
+          retention-days: 7
+
+  audit:
+    if: github.ref_name == 'res09/madlad-finalization-audit-20261203'
+    name: Audit original model artifact and print frozen bilingual cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      SOURCE_SHA: d809b88a0fb10ad445434c73e93b191e86458d98
+      ARTIFACT_ID: '15672023286'
+      ARTIFACT_SHA256: 'sha256:ea96d3c0febc1fa9c2b3482512f31f2861ed02e88355aba2a41ef97fb832d815'
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: audit-tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d809b88a0fb10ad445434c73e93b191e86458d98
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare read-only audit dependencies without installing the application
+        run: |
+          set -euo pipefail
+          mkdir -p model-artifact-audit
+          git -C product rev-parse HEAD > model-artifact-audit/product-commit.txt
+          test "$(cat model-artifact-audit/product-commit.txt)" = "$SOURCE_SHA"
+          git -C audit-tools rev-parse HEAD > model-artifact-audit/audit-commit.txt
+          cp audit-tools/carr-library/scripts/res09_historical_audit/audit_current.py model-artifact-audit/audit-source.py
+          python -m venv "$RUNNER_TEMP/model-audit-env"
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          p = tomllib.loads(Path('product/carr-library/pyproject.toml').read_text(encoding='utf-8'))['project']
+          reqs = list(p['dependencies'])
+          for group in ('test', 'sync', 'trusted-client'):
+              reqs.extend(p['optional-dependencies'][group])
+          Path('model-artifact-audit/requirements.txt').write_text('\n'.join(dict.fromkeys(reqs))+'\n')
+          PY
+          "$RUNNER_TEMP/model-audit-env/bin/python" -m pip install -r model-artifact-audit/requirements.txt
+          "$RUNNER_TEMP/model-audit-env/bin/python" -m pip check
+          "$RUNNER_TEMP/model-audit-env/bin/python" -m pip list --format=json > model-artifact-audit/dependencies.json
+      - name: Verify the exact original ZIP and audit preserved application output
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-redirs 4 --max-time 120 --max-filesize 104857600 -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/$ARTIFACT_ID/zip" -o "$GITHUB_WORKSPACE/model-artifact-audit/original-model-evidence.zip"
+          cd product/carr-library
+          PYTHONPATH="$PWD/src:$PWD/scripts:$PWD/scripts/res09_historical_audit" "$RUNNER_TEMP/model-audit-env/bin/python" "$GITHUB_WORKSPACE/model-artifact-audit/audit-source.py" "$GITHUB_WORKSPACE/model-artifact-audit/original-model-evidence.zip" 2>&1 | tee "$GITHUB_WORKSPACE/model-artifact-audit/audit.log"
+      - name: Preserve independently audited original evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-madlad-current-audit-${{ github.sha }}
+          path: model-artifact-audit/
+          if-no-files-found: error
           retention-days: 7
