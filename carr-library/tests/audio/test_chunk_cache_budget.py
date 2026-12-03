@@ -136,8 +136,9 @@ def test_cancellation_between_companion_publications_cleans_only_new_links(tmp_p
     publish = jobs.publish_new
 
     def first_then_cancel(source_path, destination, **kwargs):
-        publish(source_path, destination, **kwargs)
+        ownership = publish(source_path, destination, **kwargs)
         stopped[0] = True
+        return ownership
 
     monkeypatch.setattr(jobs, 'publish_new', first_then_cancel)
     before = contents(staged.parent)

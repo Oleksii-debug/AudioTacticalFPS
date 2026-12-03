@@ -1,4 +1,4 @@
-"""Installed Windows Save All and close boundaries with real wx controls/stores.
+"""Windows Save All, Ctrl+S and close boundaries with real wx controls/stores.
 
 Only synthetic source text is used. This is native event/storage evidence;
 screen-reader speech, power failure and device playback are not qualified here.
@@ -7,6 +7,7 @@ from argparse import ArgumentParser
 from contextlib import contextmanager
 import json
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -14,16 +15,60 @@ from time import monotonic
 import traceback
 
 
-def main():
+def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--native', action='store_true')
-    args = parser.parse_args()
+    parser.add_argument('--source-only', action='store_true')
+    parser.add_argument('--expected-source-commit')
+    parser.add_argument('--language', choices=('en', 'uk'), default='en')
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args(argv)
+    if bool(args.expected_source_commit) != args.source_only:
+        parser.error('--source-only and --expected-source-commit must be supplied together.')
     if not args.native or os.name != 'nt':
         print(json.dumps({'status': 'NOT_RUN', 'reason': 'Explicit native Windows run required.',
                           'nvda': 'NOT_RUN'}), flush=True)
         return 77
+    context = proof = None
+    if args.source_only:
+        # Reuse the incremental backup probe's exact clean-source admission.
+        project = Path(__file__).resolve().parents[2]
+        sys.path.insert(0, str(project / 'scripts'))
+        from windows_incremental_backup_smoke import source_checkout, source_module_proof, _blob
+        context = source_checkout(project / 'src', args.expected_source_commit)
+        script = Path(__file__).resolve(strict=True)
+        relative = script.relative_to(context['repository']).as_posix()
+        if _blob(script.read_bytes()) != context['inventory'].get(relative):
+            raise AssertionError('Save All probe differs from its committed bytes.')
+        sys.path.insert(0, str(context['source']))
+        proof = source_module_proof
+        proof(context, [name for name in sys.modules
+                        if name == 'carr_library' or name.startswith('carr_library.')])
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
+    try:
+        result = run_native(args, context, proof)
+        if context is not None:
+            repeated = source_checkout(context['source'], args.expected_source_commit)
+            assert repeated['tree'] == context['tree']
+            result['source_commit'] = context['commit']
+            result['source_tree'] = context['tree']
+            result['source_modules'] = proof(context, [
+                name for name in sys.modules
+                if name == 'carr_library' or name.startswith('carr_library.')])
+            result['installed_package'] = 'NOT_RUN'
+    finally:
+        if native_handle is not None:
+            native_handle.close()
+    payload = json.dumps(result, ensure_ascii=False, sort_keys=True) + '\n'
+    if args.output is not None:
+        with args.output.open('x', encoding='utf-8', newline='\n') as stream:
+            stream.write(payload)
+    print(payload, end='', flush=True)
+    return 0
+
+
+def run_native(args, context, proof):
     import wx
     from carr_library.application import LibraryApp
     from carr_library.reader.narration import NarrationStore, new_project
@@ -50,9 +95,13 @@ def main():
     native_loop = wx.GUIEventLoop()
     activation = wx.EventLoopActivator(native_loop)
     check('real Windows native controls', wx.Platform == '__WXMSW__')
-    check('save implementation loaded from installed package', all(
-        'site-packages' in [part.casefold() for part in Path(module.__file__).parts]
-        for module in (productivity, coordinator_module)))
+    if context is None:
+        check('save implementation loaded from installed package', all(
+            'site-packages' in [part.casefold() for part in Path(module.__file__).parts]
+            for module in (productivity, coordinator_module)))
+    else:
+        verified = proof(context, [productivity.__name__, coordinator_module.__name__])
+        check('save implementation loaded from exact source', len(verified) == 2)
 
     def pump(predicate, seconds=12):
         deadline = monotonic() + seconds
@@ -78,7 +127,7 @@ def main():
         hit, = library.search(workspace, 'Exact')
         library.save_hit(workspace, topic, hit.ref, hit.revision, 'Baseline note')
         source_bytes = library.assets.resolve(imported['asset']).read_bytes()
-        frame = DesktopFrame(library)
+        frame = DesktopFrame(library, ui_language=args.language)
         gui.SetTopWindow(frame)
         frame.Show()
         releases, timers = [], []
@@ -178,6 +227,35 @@ def main():
                       set(coordinator.participants) == {'research.note'})
                 panel.transaction = real_transaction
 
+            # Dispatch the actual native menu IDs selected by their default
+            # accelerators. This is native event delivery, not physical keys.
+            file_menu = frame.menu_bar.GetMenu(0)
+            def save_command(shortcut, flags):
+                items = [item for item in file_menu.GetMenuItems()
+                         if item.GetItemLabel().partition('\t')[2].casefold() == shortcut.casefold()]
+                check('unique native menu shortcut: ' + shortcut, len(items) == 1)
+                entry = wx.AcceleratorEntry()
+                check('native wx accelerator parses: ' + shortcut,
+                      entry.FromString(shortcut)
+                      and entry.GetKeyCode() == ord('S') and entry.GetFlags() == flags)
+                return items[0]
+
+            current_item = save_command('Ctrl+S', wx.ACCEL_CTRL)
+            all_item = save_command('Ctrl+Shift+S', wx.ACCEL_CTRL | wx.ACCEL_SHIFT)
+            check('current and all commands have distinct native identities',
+                  current_item.GetId() != all_item.GetId())
+            current_note = 'Ctrl+S durable note — Україна.'
+            panel.note.SetValue(current_note)
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, current_item.GetId())
+            event.SetEventObject(frame)
+            check('Ctrl+S menu event reaches the native handler',
+                  frame.GetEventHandler().ProcessEvent(event))
+            pump(lambda: not frame.working and not panel._dirty())
+            check('Ctrl+S durably commits the current note',
+                  library.evidence(workspace, topic)[0].note == current_note)
+            check('Ctrl+S preserves the retained original',
+                  library.assets.resolve(imported['asset']).read_bytes() == source_bytes)
+
             # The main Exit/Close path must also wait, without blocking its UI thread.
             entered, release = Event(), Event()
             releases.append(release)
@@ -190,10 +268,8 @@ def main():
                     yield service
             panel.transaction = final_transaction
             panel.note.SetValue('Final note before native main-window close')
-            file_menu = frame.menu_bar.GetMenu(0)
-            item = next(item for item in file_menu.GetMenuItems()
-                        if 'Save &all changes' in item.GetItemLabel())
-            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, all_item.GetId())
+            event.SetEventObject(frame)
             check('existing File Save All command reaches the native handler',
                   frame.GetEventHandler().ProcessEvent(event))
             pump(entered.is_set)
@@ -207,9 +283,12 @@ def main():
             check('all save operations preserve immutable retained source bytes',
                   library.assets.resolve(imported['asset']).read_bytes() == source_bytes)
             check('no native callback failed', not failures)
-            print(json.dumps({'status': 'PASS', 'checks': len(checks), 'wx': wx.version(),
-                              'native_events': 'PASS', 'durable_stores': 'PASS',
-                              'deferred_close': 'PASS', 'nvda': 'NOT_RUN'}, sort_keys=True), flush=True)
+            result = {'status': 'PASS', 'checks': len(checks), 'check_names': checks,
+                      'wx': wx.version(), 'language': args.language,
+                      'mode': 'source-only' if context is not None else 'installed',
+                      'native_events': 'PASS', 'durable_stores': 'PASS',
+                      'deferred_close': 'PASS', 'ctrl_s': 'PASS',
+                      'physical_keyboard': 'NOT_RUN', 'nvda': 'NOT_RUN'}
         finally:
             for release in releases:
                 release.set()
@@ -224,7 +303,7 @@ def main():
             if frame:
                 frame.Destroy()
             gui.Yield()
-    return 0
+    return result
 
 
 if __name__ == '__main__':
