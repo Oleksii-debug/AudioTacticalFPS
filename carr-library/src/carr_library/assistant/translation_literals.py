@@ -1,7 +1,7 @@
 """Conservative exact literal spans for Markdown paragraphs.
 
 This is not a full Markdown parser. It protects matched equal-length backtick
-runs, narrow uppercase identifiers and explicit HTTP(S)/mailto URI autolinks.
+runs, narrow uppercase identifiers and explicit HTTP(S)/mailto URI or email autolinks.
 It does not recognize arbitrary identifiers or terminology.
 """
 import re
@@ -11,7 +11,13 @@ MAX_BACKTICK_RUNS = 20_000
 LINE_BREAK_CHARACTERS = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 MAX_IDENTIFIER_SPANS = 10_000
 MAX_AUTOLINK_SPANS = 10_000
-_AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)")
+_AUTOLINK_START = re.compile(r"<(?ai:https?://|mailto:)?")
+# Conservative ASCII email autolinks: existing backtick precedence is retained.
+_EMAIL_AUTOLINK = re.compile(
+    r"[a-zA-Z0-9.!#$%&'*+/=?^_{|}~-]+@"
+    r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+    r"(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*"
+)
 # Retain #934's underscore form. The actual MADLAD run 47003707014
 # corrupted QX-17; protect short uppercase code/number labels as well.
 # Do not capture general hyphenated words, paths or filenames.
@@ -144,8 +150,8 @@ def inline_parts(value, *, cancelled=lambda: False):
             raise ValueError('Choose a smaller Markdown paragraph within the identifier allowance.')
         start, end = _expand_whitespace(value, start, end, check)
         extra.append((start, end))
-    # Narrow Markdown URI autolinks. Preserve only explicit angle-delimited
-    # HTTP(S)/mailto tokens, not bare URLs, HTML or arbitrary link syntax.
+    # Narrow Markdown autolinks: explicit angle-delimited HTTP(S)/mailto
+    # or ASCII email tokens, not bare addresses, HTML or arbitrary link syntax.
     # Existing code spans win; do not spend the URI allowance inside them.
     covered = 0
     autolinks = 0
@@ -168,6 +174,8 @@ def inline_parts(value, *, cancelled=lambda: False):
             if (end - match.end()) % 1024 == 0:
                 check()
         if end == match.end() or end == len(value) or value[end] != '>':
+            continue
+        if match.end() == start + 1 and not _EMAIL_AUTOLINK.fullmatch(value, start + 1, end):
             continue
         end += 1
         if covered < len(ranges) and ranges[covered][0] < end:
