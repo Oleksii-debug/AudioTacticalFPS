@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Actual installed Windows desktop, Piper Studio, independent restoration and 15 complete installed audio/export modules at ddc only.",
+  "source_commit": "ddc791a4ab570c35ef10052428a0cd8567b7ba97",
+  "source_tree": "cd66b9ba7163636da727d3acda04c9daaac9e417",
+  "run_id": 47056221092,
+  "job_id": 144080146491,
+  "artifact_id": 15704682154,
+  "artifact_bytes": 3301887,
+  "artifact_sha256": "511d0f1cb4213361adab104508729db6fa9f09d6d072244790f756310419ca4e",
+  "whole_application_run_status": "SUCCESS",
+  "desktop": {
+    "status": "PASS",
+    "checks": [
+      "real installed main entrypoint",
+      "actual wxMSW event loop",
+      "visible Ukrainian DesktopFrame and menus",
+      "isolated SQLite data and preferences",
+      "exact installed module origins and candidate bytes",
+      "ordinary owned window shutdown",
+      "main returned zero",
+      "SQLite integrity"
+    ],
+    "installed_modules": 265
+  },
+  "piper": {
+    "status": "PASS",
+    "elapsed_seconds": 55.7349999999999,
+    "kernel_offline": false,
+    "actual_synthesis_calls": [
+      {
+        "text_sha256": "2e7a6c34b4f93283f6c1df7ce9d1bb47e3e56e047123cd044f5cea74371cacba",
+        "voice": "local-28dca62319993ffa5559379fcd5e9ef2:2db87c35283d31308dc477b1:speaker:0",
+        "language": "uk-UA",
+        "pcm_sha256": "6f05df6b45879d566239a75ea2d995de6dd05312d35946f89a68f6b370cc6fbb",
+        "elapsed_seconds": 1.5620000000001255
+      },
+      {
+        "text_sha256": "279167b163abbf8828ea7d2f401ad47bb4cace4b217a4f9f6a5ae0e49a798437",
+        "voice": "local-28dca62319993ffa5559379fcd5e9ef2:2db87c35283d31308dc477b1:speaker:1",
+        "language": "uk-UA",
+        "pcm_sha256": "4f1d058e34dc944314876510ae93f5cc45ff45f49be4e26b88a37637a0868a2a",
+        "elapsed_seconds": 1.5789999999999509
+      },
+      {
+        "text_sha256": "1306967cb8a03d1059ae4279b90009121235a3c07ddfd76ee314d2ca27b54f23",
+        "voice": "local-28dca62319993ffa5559379fcd5e9ef2:2db87c35283d31308dc477b1:speaker:2",
+        "language": "uk-UA",
+        "pcm_sha256": "c816d6f9e62ec91980362239ea8644c2253db0abd5cedad297a88ccbcb0857c4",
+        "elapsed_seconds": 1.609000000000151
+      },
+      {
+        "text_sha256": "82235dfc77ab9dc29441a576aaa2e94d75ad37731c63c7ba0cb63db8bfbd8ea6",
+        "voice": "flite:awb",
+        "language": "en",
+        "pcm_sha256": "07762ab41a69c2b4fdd9e028b9c46c6e36d1d8abacedd8986b4c8d5ed1ab1653",
+        "elapsed_seconds": 0.39000000000010004
+      },
+      {
+        "text_sha256": "9004ab538eeb6d87e5584782039e9859de88aba97474231c7c0fbd607dcaf802",
+        "voice": "local-28dca62319993ffa5559379fcd5e9ef2:2db87c35283d31308dc477b1:speaker:1",
+        "language": "uk-UA",
+        "pcm_sha256": "d2cc6e15350671276a11afc35f60eedd59176fbc7da25710cb8e0793a2869f92",
+        "elapsed_seconds": 1.7960000000000491
+      }
+    ],
+    "phases": [
+      {
+        "name": "register_and_discover",
+        "status": "PASS"
+      },
+      {
+        "name": "unsupported_mixed_text_rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "save_and_reopen_exact_scene",
+        "status": "PASS"
+      },
+      {
+        "name": "real_three_speaker_bilingual_render",
+        "status": "PASS"
+      },
+      {
+        "name": "completed_render_reuse",
+        "status": "PASS"
+      },
+      {
+        "name": "selective_real_speech_rerender",
+        "status": "PASS"
+      },
+      {
+        "name": "backup_restore_and_cache_reuse",
+        "status": "PASS"
+      },
+      {
+        "name": "installed_studio_module_origins",
+        "status": "PASS"
+      }
+    ],
+    "independent_restore": {
+      "name": "backup_restore_and_cache_reuse",
+      "status": "PASS",
+      "archive_sha256": "555c0f463c5c60d9856e6433f179e1d55af339aa6d40ade2058137df6eae5977",
+      "files": 98,
+      "bytes": 48271456,
+      "synthesis_calls": 0,
+      "original_audio_detached": true,
+      "restored_output_confined": true
+    },
+    "installed_module_origins": {
+      "status": "PASS",
+      "modules": 64,
+      "manifest_sha256": "5705bc1d86fdf9c9fae0d33c952408d5b4f1b8c3ecc5f99bedda8f215bfa6193"
+    }
+  },
+  "installed_audio_export": {
+    "modules": 15,
+    "passed": 1020,
+    "failed": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "module": "tests/audio/test_res08_aac_cache_upgrade.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res08_aac_timescale.py",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res08_aac_mov_timescale.py",
+        "passed": 200,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_mp3_gapless.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_mp3_boundary.py",
+        "passed": 186,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_content.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_archive_pair_freshness.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/assistant/test_res09_quality_literal_slices.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res01_direct_stage_authority.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_strict_completion_stop.py",
+        "passed": 104,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_output_inventory.py",
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_book_provenance_inventory.py",
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_recording_publication.py",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_short_fixed_effects.py",
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/audio/test_res04_stem_publication_authority.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ]
+  },
+  "network_boundary": "The successful Windows workflow verified outbound firewall rules. The original selected executable inventory is retained. Piper kernel_offline is false on Windows; no Linux kernel-denial claim.",
+  "raw_files": [
+    {
+      "name": "installed-desktop.json",
+      "bytes": 29594,
+      "sha256": "8d8b2c9d51c8e9957fcd01ee38c64110e8949c827aedbb81c20ef30ef0e2ce38",
+      "git_blob": "de33b468fe8b037eed592617417a7c5c892ec406"
+    },
+    {
+      "name": "installed-piper-result.json",
+      "bytes": 59305,
+      "sha256": "516afaae42d0615b571e552d2b563bb88bb9b9acc85c8dd42740c23914ff5d01",
+      "git_blob": "3af3fe2905faa548912ba140e43900f8e6d5eab3"
+    },
+    {
+      "name": "installed-piper-studio.txt",
+      "bytes": 1601,
+      "sha256": "e9e16481f71c2aa5f8cf4c56cc3c149d4070b1c335c6698071ce24a458042c8f",
+      "git_blob": "14ba9b6d4ef12bdc48618560131128f7ccadbb19"
+    },
+    {
+      "name": "installed-audio-export-contracts.txt",
+      "bytes": 150529,
+      "sha256": "1cf5dd9a06b773e114b7ed1b7ca630ba8d8d19ae9f438499e4536603cc3e986f",
+      "git_blob": "cbdf9dc40cc2809d1cbb3ef93b40f3a4fe5d1b9f"
+    },
+    {
+      "name": "installed-piper-blocked-programs.json",
+      "bytes": 440,
+      "sha256": "7e6adfb58a98e2e3619e21a2b605bf6cc6dd31f1789b48c106ad9d89578901b2",
+      "git_blob": "daf16e000b17db4908caaf50c073ab283ac80940"
+    }
+  ],
+  "not_run": [
+    "8ffd owner bootstrap and first-run installer handoff",
+    "Physical listening and devices",
+    "Signed release"
+  ],
+  "provenance": "Generated archival index. The five original textual artifact members were read as bytes and decoded with strict UTF-8 without newline translation; source SHA256/Git-blob identities and complete GitHub readback match. The original artifact ZIP was downloaded once and verified by the root agent. No source edits, test reruns, runtime binaries, model or audio payloads are included in this evidence commit."
+}
