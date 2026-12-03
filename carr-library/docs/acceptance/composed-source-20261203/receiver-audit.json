@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "product": {
-    "commit": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
-    "tree": "e455bdb5ab3344798fc4259098c387fc750e4ef9",
+    "commit": "108a821544a566965b49283c86c586fa2ad6abfb",
+    "tree": "a5904abdea123bbc6dfde1d4b19a4728f44d54d9",
     "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "011d1eeff6c0721a71201848bb98a08d028baf7c"
@@ -17,7 +17,10 @@
   ],
   "matrix_jobs": 2,
   "workers_per_job": 2,
-  "job_timeout_minutes": 45,
+  "job_timeout_minutes": {
+    "ubuntu-24.04": 45,
+    "windows-2022": 180
+  },
   "execution": "NOT_RUN",
   "yaml_parser_execution": "NOT_RUN",
   "python_parser_execution": "NOT_RUN",
@@ -593,23 +596,27 @@
     "execution": "NOT_RUN"
   },
   "current_common_step_budget": {
-    "change": "Common aggregate step 28 to 32 minutes only",
-    "reason": "Eleven additional complete common modules join the same bounded two-worker runner. The actual previous 186-module phase used 1568.349 seconds of its 1680-second aggregate step.",
-    "original_control": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e",
-    "original_run": 47115109734,
-    "original_job": 144283884068,
-    "original_common_command_started_utc": "2026-12-03T13:32:51.3764567Z",
-    "original_common_pass_summary_utc": "2026-12-03T13:58:59.7257014Z",
-    "observed_primary_log_interval_seconds": 1568.349,
-    "phase_json_internal_duration": "NOT_EXPOSED_IN_PRIMARY_SUMMARY",
-    "original_status": "PASS",
-    "original_common_modules": 186,
-    "selected_common_modules": 197,
-    "job_minutes": 45,
+    "change": "Windows aggregate common deadline 32 to 120 minutes and whole-job deadline45 to180; Linux common32/job45 remain unchanged.",
+    "reason": "Actual original Windows common run exhausted32minutes after116of251 whole modules had started.112 completed PASS plus one fixture-failed module and one600-second module timeout; two were still running and135had not started. Normal completed module durations already total3244.45 worker-seconds; academic consumed600 more. A two-worker32minute aggregate cannot cover the unchanged complete inventory.",
+    "original_control": "4fe643454d0a5564e67a9fe69db8e2a93f063abd",
+    "original_run": 47160063345,
+    "original_job": 144444747479,
+    "original_common_sha256": "aed8204a9a3edb02d996ade06b5129680052c268f449b73aa80532d210917e61",
+    "original_evidence_commit": "87764e73af887850c9aab72da6284409c8950415",
+    "source_fixture_change": "The same academic on-disk DDL/workspace seed is committed once before the original caller snapshot; every107testbody retained. Improvement is not assumed before measurement.",
+    "selected_common_modules": 252,
     "workers": 2,
     "individual_suite_seconds": 600,
     "faulthandler_seconds": 120,
-    "oracles": "UNCHANGED",
+    "step_minutes": {
+      "ubuntu-24.04": 32,
+      "windows-2022": 120
+    },
+    "job_minutes": {
+      "ubuntu-24.04": 45,
+      "windows-2022": 180
+    },
+    "oracles": "UNCHANGED; every complete strict module must pass all cases with zero skips; exact mixed-platform obligations remain mandatory.",
     "new_execution": "NOT_RUN"
   },
   "current_canonical_union_573": {
@@ -1250,8 +1257,83 @@
   },
   "preserve_running_source_owner": {
     "concurrency_cancel_in_progress": false,
-    "reason": "Queue the next fixed-source qualification until the current owned source run settles; do not interrupt its test processes or artifact retention.",
-    "prior_control": "4fe643454d0a5564e67a9fe69db8e2a93f063abd",
-    "prior_run": 47160063345
+    "reason": "Queue the next exact-source qualification until the current owned source run and artifacts settle.",
+    "prior_control": "fc8b8a152df1d957508c3937900fba4b1341e2f2",
+    "prior_run": 47166237287
+  },
+  "previous_common_step_budget": {
+    "change": "Common aggregate step 28 to 32 minutes only",
+    "reason": "Eleven additional complete common modules join the same bounded two-worker runner. The actual previous 186-module phase used 1568.349 seconds of its 1680-second aggregate step.",
+    "original_control": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e",
+    "original_run": 47115109734,
+    "original_job": 144283884068,
+    "original_common_command_started_utc": "2026-12-03T13:32:51.3764567Z",
+    "original_common_pass_summary_utc": "2026-12-03T13:58:59.7257014Z",
+    "observed_primary_log_interval_seconds": 1568.349,
+    "phase_json_internal_duration": "NOT_EXPOSED_IN_PRIMARY_SUMMARY",
+    "original_status": "PASS",
+    "original_common_modules": 186,
+    "selected_common_modules": 197,
+    "job_minutes": 45,
+    "workers": 2,
+    "individual_suite_seconds": 600,
+    "faulthandler_seconds": 120,
+    "oracles": "UNCHANGED",
+    "new_execution": "NOT_RUN"
+  },
+  "retained_slot_and_fixture_followup": {
+    "source_parent": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+    "product": {
+      "commit": "108a821544a566965b49283c86c586fa2ad6abfb",
+      "tree": "a5904abdea123bbc6dfde1d4b19a4728f44d54d9",
+      "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "011d1eeff6c0721a71201848bb98a08d028baf7c"
+    },
+    "candidates": [
+      "7b4f375ca3280122834346e33887d8224245532a",
+      "1bacc03319a78a697339d5c3338b0e27305063fd"
+    ],
+    "current_actual_linux": {
+      "control": "fc8b8a152df1d957508c3937900fba4b1341e2f2",
+      "run": 47166237287,
+      "job": 144475478437,
+      "status": "FAIL",
+      "common": {
+        "modules": 252,
+        "passed": 9562,
+        "failed": 4,
+        "skipped": 0
+      },
+      "platform": {
+        "modules": 3,
+        "passed": 50,
+        "failed": 1,
+        "skipped": 0
+      },
+      "proof": "daf8937f6716b0da28b86fc7b2676888be6f74b2"
+    },
+    "corrected_full_modules": [
+      {
+        "path": "tests/test_res12_broker_io_cleanup.py",
+        "cases": 13
+      },
+      {
+        "path": "tests/test_res12_native_lock_nontruncating.py",
+        "cases": 7
+      },
+      {
+        "path": "tests/research/test_academic_library.py",
+        "cases": 107
+      }
+    ],
+    "all292modules_retained": true,
+    "case_selections_removed": 0,
+    "product_source_and_bootstrap_unchanged": true,
+    "strict_runner_unchanged": true,
+    "academic_peer": "semantic_quality exact1bacc CLEAR",
+    "slot_review": "readiness_inventory authored; root independently reviewed complete2modules and exact changed assertions.",
+    "execution": "NOT_RUN",
+    "application_build_install": "NOT_RUN"
   }
 }

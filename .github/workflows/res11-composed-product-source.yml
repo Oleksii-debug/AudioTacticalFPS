@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRODUCT_SHA: 'd934d9c88d237d10798a71eeafd4c65baa3dfbdc'
+  PRODUCT_SHA: '108a821544a566965b49283c86c586fa2ad6abfb'
   PYTHONDONTWRITEBYTECODE: '1'
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
   PYTHONUNBUFFERED: '1'
@@ -33,7 +33,7 @@ jobs:
   source:
     name: Composed source / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.job_minutes }}
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -41,8 +41,12 @@ jobs:
         include:
           - os: ubuntu-24.04
             bootstrap_python: '3.11.18'
+            common_minutes: 32
+            job_minutes: 45
           - os: windows-2022
             bootstrap_python: '3.11.9'
+            common_minutes: 120
+            job_minutes: 180
     defaults:
       run:
         shell: bash
@@ -59,7 +63,7 @@ jobs:
       - name: Check out the immutable composed product
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'd934d9c88d237d10798a71eeafd4c65baa3dfbdc'
+          ref: '108a821544a566965b49283c86c586fa2ad6abfb'
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -226,7 +230,7 @@ jobs:
       - name: Require all 252 common complete offline modules
         id: common
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
-        timeout-minutes: 32
+        timeout-minutes: ${{ matrix.common_minutes }}
         run: |
           set -euo pipefail
           "$COMPOSED_PYTHON" -I -B -X utf8 control/carr-library/scripts/qualify_composed_source.py \
