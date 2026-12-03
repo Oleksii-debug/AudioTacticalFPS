@@ -67,7 +67,7 @@ def test_server_arguments_retain_the_existing_qualified_cpu_configuration(tmp_pa
     argv = owner.server_command(tmp_path, 18089)
     assert argv == [
         str(tmp_path / "server/llama-server.exe"), "--host", "127.0.0.1", "--port", "18089",
-        "--model", str(tmp_path / "model" / owner.MODEL_FIRST), "--alias", owner.MODEL_ID,
+        "--model", "model/" + owner.MODEL_FIRST, "--alias", owner.MODEL_ID,
         "--ctx-size", "4096", "--threads", "2", "--n-gpu-layers", "0",
         "--temp", "0", "--seed", "42", "--n-predict", "512",
     ]
@@ -216,7 +216,8 @@ def tiny_companion(tmp_path, monkeypatch):
         "native_source_lock_sha256": "a" * 64,
     }
     manifest = {
-        "schema": "resonance-qwen-companion/1", "product_sha": owner.PRODUCT_SHA,
+        "schema": "resonance-qwen-companion/2", "product_sha": owner.PRODUCT_SHA,
+        "launch_profile": "qwen-b6000-relative-model-path/1",
         "runtime_revision": "b6000", "model_repository": owner.MODEL_REPOSITORY,
         "model_revision": owner.MODEL_REVISION, "files": {name: sha(raw) for name, raw in data.items()},
         "license_accepted": True, "trusted_runtime": True, "distribution": "owner-local-only",
@@ -238,6 +239,7 @@ def test_complete_companion_admission_binds_manifest_bytes(tiny_companion):
     root, manifest, _ = tiny_companion
     result = owner.verify(root)
     assert result["files"] == len(manifest["files"])
+    assert result["launch_profile"] == "qwen-b6000-relative-model-path/1"
     assert result["manifest_sha256"] == sha((root / owner.MANIFEST).read_bytes())
     with pytest.raises(ValueError, match="manifest changed"):
         owner.verify(root, expected_sha256="0" * 64)
@@ -459,6 +461,8 @@ def test_shipped_recipe_keeps_original_support_and_current_publication(tmp_path)
     assert len(names) == 37
     assert local_planner_runtime.BUILDER_BLOB == builder._blob(
         (root / "packaging/build_qwen_companion.py").read_bytes())
+    assert local_planner_runtime.CONTROLLER_BLOB == owner._blob(
+        (root / "scripts/qwen_companion.py").read_bytes())
     assert (root / "src/carr_library/file_publication.py").read_bytes() == (
         PROJECT / "src/carr_library/file_publication.py").read_bytes()
     _raw, lock = builder._read_lock()
@@ -502,3 +506,93 @@ def test_shipped_fallback_uses_only_the_independently_pinned_support(tmp_path, m
     target = tmp_path / "copied" / name
     builder._source(selected, target, lock["support_blobs"][name])
     assert target.read_bytes() == original
+
+
+@pytest.mark.parametrize("change", ["original-schema", "missing-profile", "other-profile",
+                                    "non-string-profile", "unlisted-cwd"])
+def test_relative_launch_requires_its_new_exact_profile(tiny_companion, change):
+    root, manifest, seal = tiny_companion
+    if change == "original-schema":
+        manifest["schema"] = "resonance-qwen-companion/1"
+    elif change == "missing-profile":
+        manifest.pop("launch_profile")
+    elif change == "other-profile":
+        manifest["launch_profile"] = "unreviewed-launch"
+    elif change == "non-string-profile":
+        manifest["launch_profile"] = True
+    else:
+        manifest["cwd"] = "../unreviewed"
+    seal()
+    with pytest.raises(ValueError, match="reviewed owner profile"):
+        owner.verify(root)
+
+
+def test_actual_owned_child_reads_relative_shards_from_unicode_root_and_keeps_state_external(tmp_path, monkeypatch):
+    """Real CPython child/paths; native model, listener and Windows host are explicit seams."""
+    root = (tmp_path / "Перенесений Qwen — Ω")
+    (root / "model").mkdir(parents=True)
+    root = root.resolve(strict=True)
+    first = owner.MODEL_FIRST
+    second = first.replace("-00001-of-", "-00002-of-")
+    expected = {first: b"synthetic first shard", second: b"synthetic second shard"}
+    for name, data in expected.items():
+        (root / "model" / name).write_bytes(data)
+    baseline = {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob("*") if p.is_file()}
+    session = owner.CompanionSession(root, tmp_path.resolve(strict=True) / "external-state")
+    monkeypatch.setattr(owner, "_host", lambda selected: None)
+    monkeypatch.setattr(owner, "refuse_occupied_port", lambda port: None)
+    monkeypatch.setenv("SystemRoot", os.environ.get("SystemRoot", str(tmp_path / "Windows")))
+    verified = []
+    def verify(selected, **options):
+        assert selected == root
+        assert {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob("*") if p.is_file()} == baseline
+        verified.append(selected)
+        return {"manifest_sha256": "a" * 64, "launch_profile": owner.LAUNCH_PROFILE}
+    monkeypatch.setattr(owner, "verify", verify)
+    original_command = owner.server_command
+    child_code = (
+        "import hashlib,json,os,pathlib,sys,time\n"
+        "first=pathlib.Path(sys.argv[1]);second=first.with_name(first.name.replace('-00001-of-','-00002-of-'))\n"
+        "row={'cwd':str(pathlib.Path.cwd().resolve()),'argument':sys.argv[1],"
+        "'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (first,second)},"
+        "'temporary':{name:os.environ[name] for name in ('TMP','TEMP','TMPDIR')}}\n"
+        "print(json.dumps(row,ensure_ascii=True),flush=True)\n"
+        "time.sleep(30)\n"
+    )
+    def command(selected, port):
+        actual = original_command(selected, port)
+        return [sys.executable, "-I", "-B", "-c", child_code, actual[actual.index("--model") + 1]]
+    monkeypatch.setattr(owner, "server_command", command)
+    monkeypatch.setattr(owner, "listener_owners", lambda port: (
+        {("127.0.0.1", session.child.pid)}
+        if session.child is not None and session.child.poll() is None else set()))
+    observed = {}
+    def readiness(*args, **options):
+        path = session.state / "stdout.log"
+        if not path.exists():
+            return None
+        try:
+            row = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            return None
+        observed.update(row)
+        return _catalog()["data"][0]
+    monkeypatch.setattr(owner, "readiness", readiness)
+    try:
+        ready = session.start()
+        assert ready["status"] == "READY"
+        assert observed["cwd"] == str(root)
+        assert observed["argument"] == "model/" + first
+        assert observed["files"] == {name: sha(data) for name, data in expected.items()}
+        assert observed["temporary"] == {name: str(session.state) for name in ("TMP", "TEMP", "TMPDIR")}
+        assert not session.state.is_relative_to(root)
+        assert verified == [root, root]
+        assert {p.relative_to(root).as_posix(): p.read_bytes()
+                for p in root.rglob("*") if p.is_file()} == baseline
+    finally:
+        session.stop()
+    assert session.child is None and session.stopped["family_quiescent"] is True
+    assert all(not reader.is_alive() for reader in session.readers)
+    assert json.loads((session.state / "stopped.json").read_bytes()) == session.stopped

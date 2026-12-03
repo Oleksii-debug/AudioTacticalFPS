@@ -247,7 +247,15 @@ def build(*, product_root, python_archive, server_archive, native_package, model
             "зберігаються окремо; зміна файлів пакета порушує його перевірену цілісність.\n",
             encoding="utf-8")
         COMMON._json(records / "preparation.json", {
-            "schema": "resonance-qwen-preparation/1", "status": "PREPARED",
+            "schema": "resonance-qwen-preparation/2", "status": "PREPARED",
+            "launch_profile": CONTROLLER.LAUNCH_PROFILE,
+            "controller_git_blob": _blob(launcher_raw),
+            "original_controller_git_blob": CONTROLLER.ORIGINAL_CONTROLLER_BLOB,
+            "native_path_observation": {
+                "run": 47163580307, "job": 144457426156,
+                "receipt_sha256": "050c6ec9da7e39a583cde67859030c323ff907f7795747a524d777cecb01cbbb",
+                "scope": "INERT_SPLIT_MODEL_PATHS_ONLY", "native_binary_modification": "NONE",
+            },
             "product_support_sha": lock["product_sha"], "runtime": runtime_report,
             "python_archive_sha256": lock["python_archive_sha256"],
             "model_repository": lock["model"]["repository"], "model_revision": lock["model"]["revision"],
@@ -260,7 +268,8 @@ def build(*, product_root, python_archive, server_archive, native_package, model
         names = _complete_inventory(stage, manifest, cancelled=lambda: False)
         files = {name: _digest_snapshot(stage / name, require_unlinked=True)[0] for name in sorted(names)}
         COMMON._json(manifest, {
-            "schema": "resonance-qwen-companion/1", "product_sha": lock["product_sha"],
+            "schema": CONTROLLER.MANIFEST_SCHEMA, "product_sha": lock["product_sha"],
+            "launch_profile": CONTROLLER.LAUNCH_PROFILE,
             "runtime_revision": lock["runtime"]["revision"],
             "model_repository": lock["model"]["repository"], "model_revision": lock["model"]["revision"],
             "files": files, "license_accepted": True, "trusted_runtime": True,

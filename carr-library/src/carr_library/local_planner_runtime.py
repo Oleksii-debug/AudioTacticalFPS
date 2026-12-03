@@ -36,9 +36,9 @@ from .providers import ProviderProfile
 # folder, newly assembled inventory or remembered record cannot extend this set.
 QUALIFIED_MANIFESTS = frozenset()
 DIRECTORY = "tools/planner-setup/builder"
-CONTROLLER_BLOB = "89e26b288c200c99c31c6493bd9553f74c0132aa"
+CONTROLLER_BLOB = "55553bfa69c7066d45e7e7ff69eb4612acbf842f"
 PROCESS_HELPER_BLOB = "b5ebe9e69ac0374a6708114f57648bf0804c38e0"
-BUILDER_BLOB = "ea79d333d7cd9eb9b0cf2a490b6c6c75e9acdff0"
+BUILDER_BLOB = "ef53941adf8fe0d652262c9a75d2c1ebb62d476d"
 INPUT_LOCK_SHA256 = "426e86d4a46ccf3b7aede47c2d2ca5653f9a0080e53db33cdf6ca38ab5f9f97a"
 ORIGIN = "http://127.0.0.1:18089/v1"
 MODEL = "qwen2.5-7b-instruct-q4_k_m"
