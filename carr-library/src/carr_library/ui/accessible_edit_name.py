@@ -17,7 +17,6 @@ import ctypes
 import os
 import sys
 import uuid
-import weakref
 
 _OBJID_CLIENT = 0xFFFFFFFC
 _CHILDID_SELF = 0
@@ -197,14 +196,14 @@ class _EditNameBinding:
     """Tie annotations to this particular live wx control, never a reused HWND."""
 
     def __init__(self, control, api):
-        self.control = weakref.ref(control)
+        self.control = control
         self.hwnd = int(control.GetHandle())
         self.api = api
         self.closed = False
         self.api.owner(self.hwnd)
 
     def _same_control(self, control):
-        if self.closed or self.control() is not control or int(control.GetHandle()) != self.hwnd:
+        if self.closed or self.control is not control or int(control.GetHandle()) != self.hwnd:
             raise RuntimeError("The annotated edit control was destroyed or replaced.")
         self.api.owner(self.hwnd)
 
@@ -218,9 +217,11 @@ class _EditNameBinding:
 
     def destroyed(self, event):
         primary = None
+        own_event = False
         try:
-            control = self.control()
-            if control is not None and event.GetEventObject() is control and not self.closed:
+            control = self.control
+            own_event = control is not None and event.GetEventObject() is control and not self.closed
+            if own_event:
                 try:
                     self._same_control(control)
                 finally:
@@ -231,6 +232,10 @@ class _EditNameBinding:
             primary = error
             raise
         finally:
+            if own_event:
+                # Keep the Python wrapper alive until the native destroy event,
+                # then break the control/binding cycle even when cleanup fails.
+                self.control = None
             try:
                 event.Skip()
             except BaseException as error:

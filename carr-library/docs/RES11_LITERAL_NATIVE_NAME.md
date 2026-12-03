@@ -41,7 +41,8 @@ notification. A partial failure attempts to clear both names. The original
 failure survives secondary cleanup failures.
 
 A single control-owned wx destroy handler clears exactly those annotations
-while its HWND is alive, then prevents reuse. COM interface pointers are
+while its HWND is alive, then prevents reuse and releases its exact Python
+control wrapper. COM interface pointers are
 released within the operation on the same thread. An existing apartment is
 observed and retained; only an apartment initialized here is uninitialized
 here. Control doubles and other platforms retain ordinary SetName/SetLabelText
@@ -77,3 +78,7 @@ Primary contracts:
 Exact Microsoft header blobs used for ABI inspection: oleacc.h
 179b03fa7f84399055a7e6638b9d2d67c7ac75e6; UIAutomationCoreApi.h
 675367b41c8961fb92ec47c4a84246ef1356b6e8.
+
+The pinned wxWidgets3.2.8 MSW destructor sends the destroy event before
+DestroyChildren/DestroyWindow (src/msw/window.cpp blob
+44530f7f990b2905e59d29276db0338eed0c31e3).

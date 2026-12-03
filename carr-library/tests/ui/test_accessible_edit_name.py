@@ -291,6 +291,7 @@ def test_update_reset_and_destruction_use_one_binding_without_changing_query_or_
     handler(destroyed)
     handler(destroyed)
     assert destroyed.skips == 2
+    assert getattr(edit, names._BINDING).control is None
     assert [row for row in api.calls if row[0] == "clear"] == [("clear", 73)]
     with pytest.raises(RuntimeError, match="destroyed or replaced"):
         names.set_accessible_edit_name(edit, "stale")
