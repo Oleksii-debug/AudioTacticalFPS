@@ -1,0 +1,50 @@
+{
+  "schema": "res02-installed-desktop-canonical-root-source-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_source": "430eb31605d7d1e82b79928663272a839814cd64",
+  "candidates": [
+    {
+      "path": "carr-library/scripts/windows_installed_desktop_smoke.py",
+      "baseline": "e7622023525b03c3949c99a02a8b93c058d2d090",
+      "candidate": "245338272dba6f6fc634a842d7e89f0d239a9918",
+      "delta": "One line canonicalizes the existing owned TemporaryDirectory root with resolve(strict=True) before deriving child/log/environment paths."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_desktop_probe.py",
+      "baseline": "5afdd9e0b8da8e81ecacf912efff94076ee1b33e",
+      "candidate": "1db320d6512199c015be6bfed1561ad65fcba330",
+      "delta": "All baseline bytes retained as exact prefix; two full-main cases appended via one parametrized test."
+    }
+  ],
+  "evidence": {
+    "original_failure_log_blob": "2451b97d651fd097188c038c567036e3bc9156cd",
+    "actual_observed": [
+      "Installed child completed actual MiniLM inference, native desktop event loop, saved Ukrainian preference, owned window shutdown, and SQLite integrity.",
+      "Parent failed the existing preference-profile containment assertion; canonical settings_path is shown in the retained JSON.",
+      "Pip output includes RUNNER~1 while saved settings path uses runneradmin."
+    ],
+    "inference": "A Windows short-name alias is consistent with the observed failure, but the parent root spelling was not logged and that exact spelling is not asserted as observed."
+  },
+  "review_checks": {
+    "production_one_line_reverse_byte_identical": true,
+    "old_tests_exact_byte_prefix": true,
+    "existing_profile_environment_reused": "e9fda613e44772d77d568a8642263a1156c815cd: profile_environment already resolves the owned root with strict=True.",
+    "child_root_and_settings_already_canonical": true,
+    "all_containment_hash_origin_restart_and_failure_checks_preserved": true,
+    "real_path_resolve_not_stubbed": true,
+    "positive_case": "Existing segment/../owned directory exercises actual canonical/lexical distinction; complete main must reach ordinary launcher with language uk and preserve saved preference hash.",
+    "negative_case": "A genuinely foreign sibling profile must still fail containment before any ordinary-launch call.",
+    "native_boundary_doubles": "Only admission/child/ordinary-process boundaries are controlled in the portable regression; full real native child and launcher code remain unchanged in the qualification script.",
+    "selected_module": "tests/packaging/test_installed_desktop_probe.py",
+    "expected_cases_from_source": 21,
+    "prior_cases_from_source": 19,
+    "new_cases_from_source": 2
+  },
+  "execution": {
+    "compile": "NOT_RUN",
+    "portable_tests": "NOT_RUN",
+    "corrected_windows_native": "NOT_RUN"
+  },
+  "conclusion": "No deterministic source blocker found. This fixes the parent probe's path representation mismatch without accepting another preference root or weakening any current native qualification assertion."
+}

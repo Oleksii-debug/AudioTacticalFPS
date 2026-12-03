@@ -1,0 +1,77 @@
+{
+  "schema": "res14-installed-desktop-parent-path-triage/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_utc": "2026-12-03T13:39:54Z",
+  "source_commit": "0e0b3e03cefdfefa403d2d23846c8c3862c43c66",
+  "run_id": 47112735342,
+  "job_id": 144275675723,
+  "job_conclusion": "failure",
+  "failed_step": "Install the prepared FULL profile offline and execute semantic and OCR models",
+  "raw": {
+    "blob": "2451b97d651fd097188c038c567036e3bc9156cd",
+    "sha256": "1afa2b1e6b91618384a8f70ee6ceffd5d9186f8e452380d35bc92e181ff80272",
+    "bytes": 165963
+  },
+  "actual_failure": {
+    "script": "carr-library/scripts/windows_installed_desktop_smoke.py",
+    "script_blob": "e7622023525b03c3949c99a02a8b93c058d2d090",
+    "condition": "settings.resolve().is_relative_to(private)",
+    "error": "The accepted language belongs to an external preference profile.",
+    "settings_path": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\res10 installed desktop la3te8lv\\local\\Universal Research Library\\settings.json",
+    "child_status": "PASS before parent containment failed",
+    "semantic_inference": "PASS",
+    "main_return_code": 0,
+    "saved_language": "uk",
+    "parent_private_path_printed": false,
+    "short_temp_alias_elsewhere_in_job": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp",
+    "inference": "The parent compares canonical child settings against a lexical TemporaryDirectory root. The child and profile_environment already canonicalize that root. The observed Windows job uses short-name temp paths elsewhere; the exact parent spelling is not logged."
+  },
+  "completed_before_failure": {
+    "offline_install": "PASS",
+    "pip_check": "PASS",
+    "native_checks": "PASS",
+    "synthetic_ocr_recognition": "RESEARCH",
+    "application_self_test": "PASS",
+    "cmd_launcher_cases": 4,
+    "native_exe_ordinary_launch": "PASS",
+    "desktop_real_event_loop": "PASS",
+    "desktop_visible_language_change": "PASS",
+    "desktop_preference_write": "PASS",
+    "desktop_ordinary_window_shutdown": "PASS"
+  },
+  "not_completed": {
+    "saved_ukrainian_ordinary_exe_restart": "NOT_RUN",
+    "later_three_model_modules": "NOT_RUN",
+    "standard_exe_lifecycle": "NOT_RUN",
+    "standard_installed_voice_nvda_musicgen": "NOT_RUN",
+    "final_product_upload": "NOT_RUN",
+    "private_core_manifest_binding": "UNBOUND"
+  },
+  "artifact_metadata": {
+    "id": 15724780822,
+    "bytes": 41181,
+    "sha256": "39c2a9f6bfbaba2bbc2655b0ff59d113a05d24d602cd85b2d7e1a6f955f14172",
+    "independent_archive_download": "NOT_RUN"
+  },
+  "correction": {
+    "current_source": "430eb31605d7d1e82b79928663272a839814cd64",
+    "current_baselines_match_failure_source": true,
+    "script_blob": "245338272dba6f6fc634a842d7e89f0d239a9918",
+    "tests_blob": "1db320d6512199c015be6bfed1561ad65fcba330",
+    "script_delta": "Path(temporary) -> Path(temporary).resolve(strict=True)",
+    "reverse_byte_equality": true,
+    "existing_test_bytes_unchanged": true,
+    "source_cases_before": 19,
+    "source_cases_after": 21,
+    "new_cases": [
+      "owned lexical alias reaches ordinary restart",
+      "canonical foreign preferences remain rejected"
+    ],
+    "product_runtime_changed": false,
+    "workflow_changed": false,
+    "compile": "NOT_RUN",
+    "corrected_source_execution": "NOT_RUN",
+    "corrected_native_execution": "NOT_RUN"
+  },
+  "retained_verdict": "Original native job and overall run remain FAILURE; no final product or private CORE acceptance is claimed."
+}
