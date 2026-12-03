@@ -1,0 +1,33 @@
+RUN: required suite: tests/packaging/test_full_bundle_evidence.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2c4d37d21fca/runtime-final/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2c4d37d21fca/full-transfer-final-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/packaging/test_full_bundle_evidence.py::test_original_metadata_retained_without_binary_or_unlisted_capture[bundled-audio] PASSED [  7%]
+tests/packaging/test_full_bundle_evidence.py::test_original_metadata_retained_without_binary_or_unlisted_capture[owner-local-audio] PASSED [ 14%]
+tests/packaging/test_full_bundle_evidence.py::test_false_audio_flag_cannot_hide_sealed_audio_payload PASSED [ 21%]
+tests/packaging/test_full_bundle_evidence.py::test_changed_sealed_metadata_refuses_publication[ocr/ocr-manifest.json] PASSED [ 28%]
+tests/packaging/test_full_bundle_evidence.py::test_changed_sealed_metadata_refuses_publication[native-runtime/native-manifest.json] PASSED [ 35%]
+tests/packaging/test_full_bundle_evidence.py::test_changed_sealed_metadata_refuses_publication[audio-runtime/ffmpeg-runtime.json] PASSED [ 42%]
+tests/packaging/test_full_bundle_evidence.py::test_changed_sealed_metadata_refuses_publication[application-source.json] PASSED [ 50%]
+tests/packaging/test_full_bundle_evidence.py::test_exact_source_identity_required_before_publication[source_commit] PASSED [ 57%]
+tests/packaging/test_full_bundle_evidence.py::test_exact_source_identity_required_before_publication[source_tree] PASSED [ 64%]
+tests/packaging/test_full_bundle_evidence.py::test_changed_wheel_refuses_metadata_publication PASSED [ 71%]
+tests/packaging/test_full_bundle_evidence.py::test_resealed_wrong_application_proof_is_not_accepted PASSED [ 78%]
+tests/packaging/test_full_bundle_evidence.py::test_existing_evidence_is_never_replaced PASSED [ 85%]
+tests/packaging/test_full_bundle_evidence.py::test_failed_capture_does_not_publish_partial_evidence PASSED [ 92%]
+tests/packaging/test_full_bundle_evidence.py::test_workflow_captures_after_final_native_bundle_and_before_installation PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9soixqxk/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/packaging/test_full_bundle_evidence.py::test_original_metadata_retained_without_binary_or_unlisted_capture[bundled-audio]
+0.02s call     tests/packaging/test_full_bundle_evidence.py::test_existing_evidence_is_never_replaced
+0.02s call     tests/packaging/test_full_bundle_evidence.py::test_changed_sealed_metadata_refuses_publication[application-source.json]
+0.01s call     tests/packaging/test_full_bundle_evidence.py::test_original_metadata_retained_without_binary_or_unlisted_capture[owner-local-audio]
+0.01s setup    tests/packaging/test_full_bundle_evidence.py::test_existing_evidence_is_never_replaced
+============================== 14 passed in 0.35s ==============================
+PASS: tests/packaging/test_full_bundle_evidence.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+Required suites complete: 1; passed=1; failed=0

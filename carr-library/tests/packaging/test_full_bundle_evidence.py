@@ -41,13 +41,15 @@ def capture():
 
 
 @pytest.fixture
-def bundle(tmp_path):
+def bundle(tmp_path, request):
+    audio = getattr(request, 'param', True)
     root = tmp_path / 'bundle Ω'
     root.mkdir()
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT.parent, text=True).strip()
     tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], cwd=ROOT.parent, text=True).strip()
     wheel = 'wheelhouse/universal_research_library-1.0-py3-none-any.whl'
-    payload = {name: encoded({'synthetic': True, 'label': 'Український текст'}) for name in METADATA}
+    payload = {name: encoded({'synthetic': True, 'label': 'Український текст'}) for name in METADATA
+               if audio or name != 'audio-runtime/ffmpeg-runtime.json'}
     payload['install.lock'] = b'fixture==1.0 --hash=sha256:' + b'0' * 64 + b'\n'
     payload[wheel] = b'Synthetic first-party wheel identity; never executed.\n'
     payload['application-source.json'] = encoded({
@@ -61,12 +63,13 @@ def bundle(tmp_path):
     manifest = dict(schema=1, target='Windows x64 / CPython 3.11', source_commit=commit,
                     source_tree=tree, bundled_python=True, bundled_model=True,
                     bundled_ocr=True, bundled_native_runtime=True,
-                    bundled_launcher=True, bundled_audio_runtime=True,
+                    bundled_launcher=True, bundled_audio_runtime=audio,
                     files={name: hashlib.sha256(content).hexdigest() for name, content in payload.items()})
     (root / 'bundle-manifest.json').write_bytes(encoded(manifest))
     return root, tmp_path / 'evidence', commit
 
 
+@pytest.mark.parametrize('bundle', [True, False], indirect=True, ids=['bundled-audio', 'owner-local-audio'])
 def test_original_metadata_retained_without_binary_or_unlisted_capture(capture, bundle):
     root, output, commit = bundle
     # Even adjacent JSON and binary files must not become public artifacts.
@@ -79,7 +82,9 @@ def test_original_metadata_retained_without_binary_or_unlisted_capture(capture, 
 
     result = capture(root, output, commit, project=ROOT)
 
-    expected = {'bundle-manifest.json', *METADATA}
+    included_audio = json.loads(before['bundle-manifest.json'])['bundled_audio_runtime']
+    expected = {'bundle-manifest.json', *(name for name in METADATA
+                if included_audio or name != 'audio-runtime/ffmpeg-runtime.json')}
     actual = {path.relative_to(output).as_posix(): path.read_bytes()
               for path in output.rglob('*') if path.is_file()}
     assert set(actual) == expected
@@ -90,7 +95,19 @@ def test_original_metadata_retained_without_binary_or_unlisted_capture(capture, 
     assert result['manifest_sha256'] == hashlib.sha256(before['bundle-manifest.json']).hexdigest()
     assert result['source_commit'] == commit
     assert result['metadata_files'] == len(expected)
+    assert result['bundled_audio_runtime'] is included_audio
     assert not list(output.parent.glob('bundle-metadata-*'))
+
+
+def test_false_audio_flag_cannot_hide_sealed_audio_payload(capture, bundle):
+    root, output, commit = bundle
+    path = root / 'bundle-manifest.json'
+    manifest = json.loads(path.read_bytes())
+    manifest['bundled_audio_runtime'] = False
+    path.write_bytes(encoded(manifest))
+    with pytest.raises(ValueError, match='declared owner-local audio profile'):
+        capture(root, output, commit, project=ROOT)
+    assert not output.exists()
 
 
 @pytest.mark.parametrize('name', ['ocr/ocr-manifest.json', 'native-runtime/native-manifest.json',
@@ -168,7 +185,7 @@ def test_failed_capture_does_not_publish_partial_evidence(capture, bundle, monke
 
 def test_workflow_captures_after_final_native_bundle_and_before_installation():
     workflow = WORKFLOW.read_text(encoding='utf-8')
-    final_bundle = workflow.index('packaging/add_native_runtime.py --bundle')
+    final_bundle = workflow.index('& $corePython -I -B -X utf8 $nativeSetup --download --output $bundle')
     capture = workflow.index("$captureBundleMetadata | & $env:CARR_PYTHON")
     install = workflow.index("& $bundledPython -I -B (Join-Path $bundle 'install_windows.py')")
     assert final_bundle < capture < install
