@@ -1,0 +1,131 @@
+name: Observe signed-update owned worker current directory
+
+on:
+  push:
+    branches: ['resonance/signed-update-worker-cwd-7c61-20261203']
+    paths: ['.github/workflows/resonance-signed-update-worker-cwd-observation.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-signed-update-worker-cwd-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SOURCE_SHA: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
+      SOURCE_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve original source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Reproduce original native current-directory boundary with harmless owned children
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -cne $env:SOURCE_SHA -or (git rev-parse HEAD^{tree}) -cne $env:SOURCE_TREE) { throw 'Unexpected source identity.' }
+          $script = @'
+          import hashlib,json,os,pathlib,platform,stat,sys,time,traceback
+          assert os.name=='nt' and sys.version_info[:3]==(3,11,9) and platform.architecture()[0]=='64bit'
+          product=pathlib.Path.cwd()/'carr-library'
+          pins={
+            'src/carr_library/__init__.py':'e1c00d8eef35e3406c7bf4240adea8fd61a2793f',
+            'src/carr_library/audio/__init__.py':'fa4f87daacff1691f322fa3f67ea92bf0983dd50',
+            'src/carr_library/audio/capture_types.py':'a94b63e644f800b80b0cb507d52377c8416052bb',
+            'src/carr_library/audio/capture_process.py':'5f51c4c5ae0d1f6a067ce2ba5c690df4cafcaa27',
+            'src/carr_library/audio/windows_job.py':'64953a31f6949c9f85ff5a2c6426f6126715e473',
+            'src/carr_library/audio/cleanup.py':'f73a023a1078cce32138bfe0d8ba88076f40da4c',
+          }
+          def source_identity():
+              result={}
+              for name,expected in pins.items():
+                  raw=(product/name).read_bytes()
+                  actual=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+                  assert actual==expected, (name,actual)
+                  result[name]=actual
+              return result
+          original_sources=source_identity()
+          sys.path.insert(0,str(product/'src'))
+          from carr_library.audio.capture_process import run_process,wait_for_cleanup
+          from carr_library.audio.capture_types import AudioBudget,AudioCleanupPending
+          import carr_library.audio.windows_job as windows_job
+          assert pathlib.Path(run_process.__code__.co_filename).resolve()==(product/'src/carr_library/audio/capture_process.py').resolve()
+          assert pathlib.Path(windows_job.__file__).resolve()==(product/'src/carr_library/audio/windows_job.py').resolve()
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'resonance-signed-update-native'
+          root.mkdir(parents=False,exist_ok=False)
+          # Same directory shape as the actual failed installed EN download.
+          # Both digests below identify inert synthetic path components only.
+          repository=(root/'account-en'/'Universal Research Library'/'Cache'/'signed-updates'/('a'*64)/'repository')
+          target=repository/'downloads'/'partial'/('b'*64)
+          target.mkdir(parents=True,exist_ok=False)
+          request=target/'request.json'
+          raw=b'{"scope":"INERT_CURRENT_DIRECTORY_OBSERVATION_ONLY"}\n'
+          with request.open('xb') as stream: stream.write(raw)
+          digest=hashlib.sha256(raw).hexdigest()
+          def identity(path):
+              info=path.lstat()
+              assert not stat.S_ISLNK(info.st_mode) and not getattr(info,'st_file_attributes',0)&0x400
+              return info.st_dev,info.st_ino,info.st_size,info.st_mtime_ns
+          retained={str(path):identity(path) for path in (root,repository,target,request)}
+          child="import hashlib,json,os,pathlib,sys; p=pathlib.Path(sys.argv[1]); raw=p.read_bytes(); assert hashlib.sha256(raw).hexdigest()==sys.argv[2]; print(json.dumps({'status':'PASS','cwd':os.getcwd(),'request_bytes':len(raw),'request_sha256':sys.argv[2]}))"
+          command=[str(pathlib.Path(sys.executable).resolve()),'-I','-B','-X','utf8','-c',child,str(request),digest]
+          cases=[]
+          for label,cwd in [('original_repository',repository),('original_target',target),('same_request_repository_retry',repository),('interpreter_directory',pathlib.Path(sys.executable).resolve().parent)]:
+              row={'label':label,'cwd':str(cwd),'cwd_characters':len(str(cwd)),'cwd_utf16_units':len(str(cwd).encode('utf-16-le'))//2}
+              started=time.monotonic()
+              try:
+                  result=run_process(command,cwd=str(cwd),owned_tree=True,watch=(root,),
+                      budget=AudioBudget(timeout=10,max_output_bytes=65536,max_log_bytes=8192,
+                          max_staging_files=128,reserve_disk_bytes=1024*1024,threads=1))
+                  assert result.returncode==0 and not result.stderr
+                  actual=json.loads(result.stdout)
+                  assert actual['status']=='PASS' and actual['request_sha256']==digest and actual['request_bytes']==len(raw)
+                  assert os.path.samefile(actual['cwd'],cwd)
+                  row.update(status='PASS',result=actual,owned_cleanup='PASS_AFTER_EXISTING_RUNNER')
+              except AudioCleanupPending as error:
+                  wait_for_cleanup(error)
+                  raise
+              except OSError as error:
+                  row.update(status='REFUSED',error_type=type(error).__name__,error=str(error),
+                      winerror=getattr(error,'winerror',None),errno=error.errno,
+                      owned_cleanup='ORIGINAL_CONSTRUCTOR_FAILURE_PATH')
+              row['elapsed']=time.monotonic()-started
+              cases.append(row)
+          assert retained=={str(path):identity(path) for path in (root,repository,target,request)}
+          assert request.read_bytes()==raw and source_identity()==original_sources
+          report={'schema':'resonance-owned-worker-current-directory-observation/1',
+              'source_commit':os.environ['SOURCE_SHA'],'source_tree':os.environ['SOURCE_TREE'],
+              'scope':'MODEL_FREE_ORIGINAL_NATIVE_PROCESS_DIAGNOSTIC','host_python':sys.version,
+              'source_blobs':original_sources,'command':command,'request_sha256':digest,
+              'request_bytes':len(raw),'request_path_characters':len(str(request)),
+              'cases':cases,'source_and_input_unchanged':True,'network':'NONE','certificate_mutation':'NONE',
+              'application_qualification':'NOT_RUN','production_change':'NONE'}
+          encoded=(json.dumps(report,ensure_ascii=True,sort_keys=True,indent=2)+'\n').encode('ascii')
+          assert len(encoded)<=64*1024
+          output=root/'current-directory-observation.json'
+          with output.open('xb') as stream: stream.write(encoded)
+          print(json.dumps({'kind':'native_cwd_observation','bytes':len(encoded),'sha256':hashlib.sha256(encoded).hexdigest(),'report':report},ensure_ascii=True,sort_keys=True))
+          assert [row['status'] for row in cases]==['PASS','REFUSED','PASS','PASS'], cases
+          assert cases[1]['winerror']==267 and cases[1]['cwd_characters']==259, cases[1]
+          '@
+          $script | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Observed original current-directory behavior did not match the retained failure hypothesis.' }
+          git diff --exit-code HEAD -- .
+          if ($LASTEXITCODE -ne 0) { throw 'The observation changed original source.' }
