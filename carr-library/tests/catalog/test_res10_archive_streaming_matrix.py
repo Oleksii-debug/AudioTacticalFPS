@@ -105,7 +105,8 @@ def end_at(data):
 
 @pytest.mark.parametrize('suffix', sorted(office.FORMATS))
 @pytest.mark.parametrize('zip64', [False, True])
-@pytest.mark.parametrize('comment,prefix', [(b'',b''),(b'Archive comment',b''),(b'X'*65535,b'prefix')])
+@pytest.mark.parametrize('comment,prefix', [(b'',b''),(b'Archive comment',b''),(b'X'*65535,b'prefix')],
+                         ids=['no-comment', 'short-comment', 'maximum-comment-with-prefix'])
 def test_valid_directory(suffix, zip64, comment, prefix):
     raw = make_directory(suffix, zip64, comment, prefix)
     with zipfile.ZipFile(BytesIO(raw)) as archive:
