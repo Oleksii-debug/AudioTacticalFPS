@@ -50,6 +50,34 @@ function Root-Keys($Rows) {
 function Same-RootInventory($Left, $Right) {
   return ((@(Root-Keys $Left) -join "`n") -ceq (@(Root-Keys $Right) -join "`n"))
 }
+
+function Write-OwnedCaJson([string]$Name, $Value) {
+  $path = Join-Path $evidence ('ca/' + $Name)
+  $raw = [Text.UTF8Encoding]::new($false).GetBytes(($Value | ConvertTo-Json -Depth 12))
+  if ($raw.Length -gt 262144) { throw 'The owned certificate phase record exceeds its bound.' }
+  $temporary = $path + '.part'
+  $stream = [IO.File]::Open($temporary,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+  try { $stream.Write($raw,0,$raw.Length); $stream.Flush($true) }
+  finally { $stream.Dispose() }
+  [IO.File]::Move($temporary,$path)
+  return (Hash-Bytes $raw)
+}
+function Write-OwnedCaPhase([string]$Mode, [string]$Phase, $BeforeRoots, $AfterRoots) {
+  $row = @{
+    schema='resonance-owned-current-user-ca-child/1'; mode=$Mode; pid=$PID
+    scope='CurrentUser/Root'; thumbprint=$state.tls_thumbprint
+    der_sha256=$state.tls_der_sha256; subject=$certificate.Subject
+    before=@($BeforeRoots); after=$AfterRoots
+    status=$(if ($Phase -ceq 'start') {'STARTED'} else {'PASS'})
+    source_commit=$env:PRODUCT_SHA; source_tree=$env:PRODUCT_TREE; tooling_commit=$env:GITHUB_SHA
+    fixture_sha256=$FixtureSha256; baseline_sha256=$caBaselineSha256
+    platform_script_blob=$env:PLATFORM_BLOB
+    platform=@{ rules=@($rules); programs=@($expectedPrograms)
+      original_profiles=@($profilesBefore | ForEach-Object { @{ name=[string]$_.Name; enabled=[string]$_.Enabled } }) }
+  }
+  Write-OwnedCaJson ($Mode + '-' + $Phase + '.json') $row | Out-Null
+}
+
 function Observe-OwnFirewall([string]$HostPython) {
   if ((Get-Service MpsSvc -ErrorAction Stop).Status -ne 'Running') { throw 'The actual Windows firewall service is not running.' }
   $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop | Select-Object Name,Enabled)
@@ -128,6 +156,11 @@ if (@($rootBefore | Where-Object { $_.thumbprint -ceq $state.tls_thumbprint }).C
   $certificate.Dispose()
   throw 'Refuse to adopt or remove an already existing user trust root.'
 }
+$caBaseline = @{
+  schema='resonance-owned-current-user-ca-baseline/1'
+  thumbprint=$state.tls_thumbprint; der_sha256=$state.tls_der_sha256; roots=$rootBefore
+}
+$caBaselineSha256 = Write-OwnedCaJson 'baseline.json' $caBaseline
 Push-Location $Product
 try {
   Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True -ErrorAction Stop
@@ -156,6 +189,7 @@ try {
       throw 'The synthetic root appeared before the owned add operation.'
     }
     $mayOwnCertificate = $true
+    Write-OwnedCaPhase 'add' 'start' $rootBefore $null
     $store.Add($certificate)
   } finally { $store.Close(); $store.Dispose() }
   $admitted = @(Read-CurrentUserRoots)
@@ -165,6 +199,7 @@ try {
     throw 'CurrentUser trust changed beyond the exact owned synthetic root.'
   }
   $certificateAdded = $true
+  Write-OwnedCaPhase 'add' 'done' $rootBefore $admitted
   foreach ($language in @('en','uk')) {
     $account = Join-Path $Work ('account-' + $language)
     if (Test-Path -LiteralPath $account) { throw 'Use a new isolated locale account.' }
@@ -235,7 +270,10 @@ print(json.dumps({'status':'PASS','source_commit':os.environ['PRODUCT_SHA'],'sou
       if ($own.Count -gt 1) { throw 'More than one certificate matches the owned thumbprint.' }
       if ($own.Count -eq 1) {
         if ((Hash-Bytes $own[0].RawData) -cne $state.tls_der_sha256) { throw 'The owned certificate bytes changed; preserve ambiguous state.' }
+        $removeBefore = @(Read-CurrentUserRoots)
+        Write-OwnedCaPhase 'remove' 'start' $removeBefore $null
         $store.Remove($own[0])
+        Write-OwnedCaPhase 'remove' 'done' $removeBefore @(Read-CurrentUserRoots)
       }
     } catch { $cleanup.Add('Owned CurrentUser root removal: ' + $_.Exception.Message) }
     finally { $store.Close(); $store.Dispose() }

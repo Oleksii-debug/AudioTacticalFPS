@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/resonance-signed-update-installed-qualification.yml
       - .github/scripts/invoke-signed-update-native.ps1
+      - .github/scripts/signed_update_consent_runner.py
+      - .github/scripts/restore-signed-update-policy.ps1
       - carr-library/scripts/signed_update_native_fixture.py
       - carr-library/scripts/windows_signed_update_gui_smoke.py
       - carr-library/tests/packaging/test_signed_update_native_fixture.py
@@ -30,6 +32,13 @@ jobs:
       PRODUCT_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
       FIXTURE_BLOB: ce885b4e18b40af051f1f2b21642021f1e31ac47
       GUI_BLOB: ab09d90ae2170e8c7c688b6b6b7cb737d91c2911
+      CA_SHA: f896b4978df93c884ebf340b89e24b171b182159
+      CA_TREE: 713bd578ece1b066a8f8b3dccd6492426d1ff44f
+      CONSENT_BLOB: 431c5b4056128ccab9b921c946f7f4c6dfea5a60
+      CA_CHILD_BLOB: 133afa57ac3fd7e9ea87e2cbb3f8b0afc6a5d4ad
+      PLATFORM_BLOB: fe54f7e1ffbb864e3378a92885afcd0e94eccecf
+      OBSERVER_BLOB: 5fd2460715c72ab583981c9cbbf9aab87eddb1fe
+      RESTORE_POLICY_BLOB: 4e6ff7d579c8128f7cd6f74feaa9ee09ee06fb56
       UTILITY_BLOB: 2791de9b993ce9ac3f583e5312af509939dabfb9
       UNWIND_BLOB: c88ce3e36a60f9de1ef16062d19a36fb3bb5ab82
       TRUSTED_LOCK_BLOB: 4fce5cfaf49662e94c9394a748f3c9eb818375da
@@ -57,6 +66,12 @@ jobs:
           ref: ${{ env.PRODUCT_SHA }}
           path: product
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: ${{ env.CA_SHA }}
+          path: ca-tooling
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11.9'
@@ -70,7 +85,12 @@ jobs:
           if ((git -C $product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected immutable application source.' }
           if ((git -C $product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Unexpected complete application source tree.' }
           if ((git -C $tooling rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected immutable diagnostic source.' }
-          foreach ($path in @($product,$tooling)) {
+          $caTooling=Join-Path $env:GITHUB_WORKSPACE 'ca-tooling'
+          if ((git -C $caTooling rev-parse HEAD).Trim() -cne $env:CA_SHA -or $LASTEXITCODE -ne 0 -or
+              (git -C $caTooling rev-parse 'HEAD^{tree}').Trim() -cne $env:CA_TREE -or $LASTEXITCODE -ne 0) {
+            throw 'The actual-qualified immutable CA helper checkout changed.'
+          }
+          foreach ($path in @($product,$tooling,$caTooling)) {
             if (@(git -C $path status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Use a clean immutable checkout.' }
           }
           $fixed = @{
@@ -84,6 +104,18 @@ jobs:
           }
           if ((git hash-object (Join-Path $tooling 'carr-library/scripts/signed_update_native_fixture.py')).Trim() -cne $env:FIXTURE_BLOB -or $LASTEXITCODE -ne 0) { throw 'Synthetic fixture source changed.' }
           if ((git hash-object (Join-Path $tooling 'carr-library/scripts/windows_signed_update_gui_smoke.py')).Trim() -cne $env:GUI_BLOB -or $LASTEXITCODE -ne 0) { throw 'Native GUI source changed.' }
+          $extra=@{
+            '.github/scripts/invoke-signed-update-native.ps1'=$env:PLATFORM_BLOB
+            '.github/scripts/signed_update_consent_runner.py'=$env:OBSERVER_BLOB
+            '.github/scripts/restore-signed-update-policy.ps1'=$env:RESTORE_POLICY_BLOB
+          }
+          foreach ($name in $extra.Keys) {
+            if ((git hash-object (Join-Path $tooling $name)).Trim() -cne $extra[$name] -or $LASTEXITCODE -ne 0) { throw ('Fixed native orchestration changed: '+$name) }
+          }
+          if ((git hash-object (Join-Path $caTooling '.github/scripts/current_user_ca_observation.py')).Trim() -cne $env:CONSENT_BLOB -or $LASTEXITCODE -ne 0 -or
+              (git hash-object (Join-Path $caTooling '.github/scripts/owned_current_user_ca.ps1')).Trim() -cne $env:CA_CHILD_BLOB -or $LASTEXITCODE -ne 0) {
+            throw 'The exact actual-qualified CA sources changed.'
+          }
           python -I -B -X utf8 -c "import struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; print('Control3.11.9/x64 only; actual GUI uses full-f3173.11.18.')"
           if ($LASTEXITCODE -ne 0) { throw 'Unexpected control host.' }
           $syntax = @'
@@ -93,13 +125,19 @@ jobs:
                        'tests/packaging/test_signed_update_native_fixture.py'):
               path=root/name
               compile(path.read_bytes(),str(path),'exec')
+          path=root.parent/'.github/scripts/signed_update_consent_runner.py'
+          compile(path.read_bytes(),str(path),'exec')
           print('PASS: new Python diagnostic syntax; native execution remains pending.')
           '@
           $syntax | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { throw 'New diagnostic Python syntax failed.' }
-          $tokens=$null; $parseErrors=$null
-          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $tooling '.github/scripts/invoke-signed-update-native.ps1'),[ref]$tokens,[ref]$parseErrors) | Out-Null
-          if ($parseErrors.Count -ne 0) { throw ($parseErrors | Out-String) }
+          foreach ($script in @((Join-Path $tooling '.github/scripts/invoke-signed-update-native.ps1'),
+              (Join-Path $tooling '.github/scripts/restore-signed-update-policy.ps1'),
+              (Join-Path $caTooling '.github/scripts/owned_current_user_ca.ps1'))) {
+            $tokens=$null; $parseErrors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile($script,[ref]$tokens,[ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count -ne 0) { throw ($parseErrors | Out-String) }
+          }
           $work = Join-Path $env:RUNNER_TEMP 'resonance-signed-update-native'
           if (Test-Path -LiteralPath $work) { throw 'Use a new owned native update workspace.' }
           New-Item -ItemType Directory -Path $work | Out-Null
@@ -107,6 +145,10 @@ jobs:
             New-Item -ItemType Directory -Path (Join-Path $work $name) | Out-Null
           }
           "UPDATE_NATIVE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -I -B -X utf8 (Join-Path $caTooling '.github/scripts/current_user_ca_observation.py') --self-test 2>&1 | Tee-Object (Join-Path $work 'evidence/ca-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All31 exact CA admission/input contracts are required.' }
+          python -I -B -X utf8 (Join-Path $tooling '.github/scripts/signed_update_consent_runner.py') --ca-tooling $caTooling --self-test 2>&1 | Tee-Object (Join-Path $work 'evidence/observer-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All14 exact phase/authority/acknowledgment contracts are required.' }
 
       - name: Require real fixture and shared-native source contracts under the unchanged strict runner
         timeout-minutes: 15
@@ -196,12 +238,64 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
-          & (Join-Path $tooling '.github/scripts/invoke-signed-update-native.ps1') -Work $env:UPDATE_NATIVE_WORK -Product (Get-Location).Path -Tooling (Join-Path $tooling 'carr-library') -FixtureSha256 $env:UPDATE_NATIVE_FIXTURE_SHA256
+          $caTooling=Join-Path $env:GITHUB_WORKSPACE 'ca-tooling'
+          $powershell=Join-Path $PSHOME 'pwsh.exe'
+          if ((Get-AuthenticodeSignature -LiteralPath $powershell).Status -ne 'Valid') { throw 'The existing native PowerShell host signature is not valid.' }
+          python -I -B -X utf8 (Join-Path $tooling '.github/scripts/signed_update_consent_runner.py') --ca-tooling $caTooling --product (Get-Location).Path --tooling $tooling --work $env:UPDATE_NATIVE_WORK --fixture-sha256 $env:UPDATE_NATIVE_FIXTURE_SHA256 --powershell $powershell 2>&1 | Tee-Object (Join-Path $env:UPDATE_NATIVE_WORK 'evidence/native-consent.txt')
           if ($LASTEXITCODE -ne 0) { throw 'Actual installed signed-update qualification failed.' }
-          foreach ($name in @('product','tooling')) {
+          foreach ($name in @('product','tooling','ca-tooling')) {
             git -C (Join-Path $env:GITHUB_WORKSPACE $name) diff --exit-code HEAD -- .
             if ($LASTEXITCODE -ne 0) { throw 'Native qualification changed tracked source.' }
           }
+
+
+      - name: Independently restore only the exact owned CA and original firewall state after native observation
+        if: always()
+        timeout-minutes: 2
+        env:
+          PRIOR_JOB_STATUS: ${{ job.status }}
+        run: |
+          $ErrorActionPreference='Stop'
+          if (-not $env:UPDATE_NATIVE_WORK -or -not (Test-Path -LiteralPath (Join-Path $env:UPDATE_NATIVE_WORK 'evidence/ca/add-start.json'))) {
+            if ($env:PRIOR_JOB_STATUS -ceq 'success') { throw 'A successful native run needs its exact admitted CA phase.' }
+            Write-Host 'No admitted Add phase exists; independent cleanup is NOT_CONFIRMED and no native pass is claimed.'
+            exit 0
+          }
+          $work=$env:UPDATE_NATIVE_WORK
+          $tooling=Join-Path $env:GITHUB_WORKSPACE 'tooling'
+          $caTooling=Join-Path $env:GITHUB_WORKSPACE 'ca-tooling'
+          $powershell=Join-Path $PSHOME 'pwsh.exe'
+          if ((Get-AuthenticodeSignature -LiteralPath $powershell).Status -ne 'Valid') { throw 'The existing cleanup host signature changed.' }
+          python -I -B -X utf8 (Join-Path $tooling '.github/scripts/signed_update_consent_runner.py') --ca-tooling $caTooling --cleanup-request --product (Get-Location).Path --tooling $tooling --work $work --fixture-sha256 $env:UPDATE_NATIVE_FIXTURE_SHA256 --powershell $powershell 2>&1 | Tee-Object (Join-Path $work 'evidence/ca/cleanup-admission.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Only the originally admitted owned phase may authorize restoration.' }
+          $requestPath=Join-Path $work 'evidence/ca/cleanup-request.json'
+          $requestSha=(Get-FileHash -LiteralPath $requestPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $request=Get-Content -LiteralPath $requestPath -Raw | ConvertFrom-Json
+          $primary=$null
+          try {
+            python -I -B -X utf8 (Join-Path $caTooling '.github/scripts/current_user_ca_observation.py') --checkout (Get-Location).Path --tooling $caTooling --fixture (Join-Path $work 'synthetic-authority') --powershell $powershell --output (Join-Path $work 'evidence/ca/independent-root') --restore-baseline (Join-Path $work 'evidence/ca/baseline.json') --baseline-sha256 $request.baseline_sha256 2>&1 |
+              Tee-Object (Join-Path $work 'evidence/ca/independent-root.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The exact original Root inventory could not be independently restored.' }
+            $check=Get-Content -LiteralPath (Join-Path $work 'evidence/ca/independent-root/qualification.json') -Raw | ConvertFrom-Json
+            if ($check.status -cne 'PASS' -or $check.root_cleanup -cne 'PASS' -or $check.operation -cne 'restore-only' -or
+                $check.source_commit -cne $env:PRODUCT_SHA -or $check.source_tree -cne $env:PRODUCT_TREE -or
+                $check.thumbprint -cne $request.thumbprint -or $check.der_sha256 -cne $request.der_sha256 -or
+                $check.baseline_sha256 -cne $request.baseline_sha256 -or
+                (@($check.operations.mode) -join ',') -cne 'remove,inventory' -or
+                @($check.operations | Where-Object { $_.status -cne 'PASS' -or $_.owned_cleanup -cne 'PASS' }).Count -ne 0 -or
+                @($check.cleanup_errors).Count -ne 0 -or $check.PSObject.Properties.Name -contains 'added') {
+              throw 'The independent readback is incomplete or exceeds exact restoration-only authority.'
+            }
+          } catch { $primary=$_ }
+          finally {
+            try {
+              & (Join-Path $tooling '.github/scripts/restore-signed-update-policy.ps1') -Work $work -RequestSha256 $requestSha
+            } catch {
+              if ($null -eq $primary) { $primary=$_ }
+              else { Write-Host ('Independent firewall restoration also failed: '+$_.Exception.Message) }
+            }
+          }
+          if ($null -ne $primary) { throw $primary }
 
       - name: Preserve bounded actual text receipts and source identity without publishing fixture keys or binaries
         if: always()
@@ -222,7 +316,11 @@ jobs:
                  'application-source-wheel.json','native-runtime-preparation.txt','core-build.txt','native-bundle.txt',
                  'fixture-target.txt','target.json','offline-install.txt','production-pip-check.txt',
                  'production-native-checks.txt','production-self-test.txt','en.txt','en/qualification.json','en/watchdog.json',
-                 'uk.txt','uk/qualification.json','uk/watchdog.json','installed-integrity.json','native-platform.json')
+                 'uk.txt','uk/qualification.json','uk/watchdog.json','installed-integrity.json','native-platform.json',
+                 'ca-contracts.txt','observer-contracts.txt','native-consent.txt','ca/qualification.json',
+                 'ca/baseline.json','ca/add-start.json','ca/add-done.json','ca/remove-start.json','ca/remove-done.json',
+                 'ca/platform.stdout.txt','ca/platform.stderr.txt','ca/cleanup-admission.txt','ca/cleanup-request.json',
+                 'ca/independent-root.txt','ca/independent-root/qualification.json','ca/independent-firewall.json')
           required=set(names)-{'en/watchdog.json','uk/watchdog.json'}
           remaining=2*1024**2
           total=0
