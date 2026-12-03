@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "status": "PREPARED_NOT_EXECUTED",
+  "product_parent": "d934d9c88d237d10798a71eeafd4c65baa3dfbdc",
+  "scope": "Only construction of a fresh on-disk academic test database; all test bodies, cases, production code, DDL, SQLite pragmas and source-runner deadlines remain unchanged.",
+  "prior_original": {
+    "control": "4fe643454d0a5564e67a9fe69db8e2a93f063abd",
+    "run_id": 47160063345,
+    "windows_job_id": 144444747479,
+    "common_log_sha256": "aed8204a9a3edb02d996ade06b5129680052c268f449b73aa80532d210917e61",
+    "observation": "Whole academic module exhausted 600 seconds after the 2000-reference case passed; no individual final case is identified as hanging. Common outer 32-minute budget ended after 116 of 251 modules had started."
+  },
+  "current_linux": {
+    "control": "fc8b8a152df1d957508c3937900fba4b1341e2f2",
+    "run_id": 47166237287,
+    "job_id": 144475478437,
+    "academic": {
+      "passed": 107,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 23.24
+    },
+    "module_slowest_observed": "All five printed slowest cases were database fixture setup, 0.45–0.50 seconds on Linux.",
+    "full_gate": "FAIL_SEPARATE_RETAINED_LOCK_FIXTURE_CASES",
+    "windows": "IN_PROGRESS_NO_ACCEPTANCE_CLAIM"
+  },
+  "diagnosis": {
+    "observed_source": "The raw sqlite3 connection uses isolation_level=None and executescript(SCHEMAS[current]) without a transaction in the script. It then commits four workspace inserts independently.",
+    "change": "BEGIN IMMEDIATE is placed inside executescript; identical schema and two workspace records are committed once before opening the unchanged caller-owned test snapshot.",
+    "primary_reference": "https://docs.python.org/3.11/library/sqlite3.html#sqlite3.Cursor.executescript",
+    "performance_effect": "NOT_MEASURED_YET"
+  },
+  "source": {
+    "path": "tests/research/test_academic_library.py",
+    "old_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "bytes": 39250,
+    "sha256": "0924773c6823e45d7077d5bb7dc3b2c2ee9296315386a3a3cc3eed2c6801faf1"
+  },
+  "qualification": {
+    "existing_cases": 107,
+    "new_cases": 0,
+    "all_existing_test_bodies_byte_identical": true,
+    "source_execution": "NOT_RUN",
+    "product_build": "NOT_RUN",
+    "product_install": "NOT_RUN"
+  }
+}
