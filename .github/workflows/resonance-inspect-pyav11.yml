@@ -1,0 +1,210 @@
+name: Inspect original Windows PyAV11 evidence
+on:
+  push:
+    branches: [resonance/inspect-pyav11-764ac38-20261203]
+    paths: [.github/workflows/resonance-inspect-pyav11.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read and independently bind the original native receipts without execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          import struct
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          ARTIFACT_ID = 15712838638
+          EXPECTED_SIZE = 67538
+          EXPECTED_SHA = "e8f995ec0870687852b00239b85432ed1611e3803d3c1113ffd6f58d767965b7"
+          SOURCE = "0535674ff4c82150907ea85058972683ab4cf7ba"
+          SCRIPT_SHA = "b448e65335a606f42ab8c496aa9c72bca46da8eeceea7fea6afc6594f4624114"
+          LOCK_SHA = "fa9b7758db2aae827b25987a832181b23417d379d79877e9085b1ac635d17c86"
+          FFMPEG = ("avcodec", "avdevice", "avfilter", "avformat", "avutil", "swresample", "swscale")
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON field in the original receipt.")
+                  result[key] = value
+              return result
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON value in the original receipt.")
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          request = Request(
+              "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/"
+              + str(ARTIFACT_ID) + "/zip",
+              headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-PyAV-evidence-inspection"})
+          response = None
+          try:
+              response = opener.open(request, timeout=30)
+          except HTTPError as error:
+              if error.code != 302:
+                  error.close()
+                  raise RuntimeError("The GitHub artifact API did not return the expected download.") from None
+              location = error.headers.get("Location", "")
+              error.close()
+              parsed = urlsplit(location)
+              require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                      and not parsed.password and not parsed.fragment,
+                      "The artifact redirect is not an ordinary HTTPS download.")
+              request = Request(location, headers={"User-Agent": "Resonance-PyAV-evidence-inspection"})
+              try:
+                  response = opener.open(request, timeout=30)
+              except (HTTPError, URLError, TimeoutError):
+                  raise RuntimeError("The original artifact object could not be retrieved.") from None
+          except (URLError, TimeoutError):
+              raise RuntimeError("The GitHub artifact API could not be reached.") from None
+          finally:
+              del token
+          try:
+              with response:
+                  raw = response.read(EXPECTED_SIZE + 1)
+          except (OSError, TimeoutError):
+              raise RuntimeError("The original artifact download did not complete.") from None
+          require(len(raw) == EXPECTED_SIZE and hashlib.sha256(raw).hexdigest() == EXPECTED_SHA,
+                  "The original artifact bytes differ from the successful native run.")
+          
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              entries = archive.infolist()
+              names = [row.filename for row in entries]
+              require(len(entries) == 31 and len(set(names)) == len(names),
+                      "The original31-member evidence inventory differs.")
+              require(sum(row.file_size for row in entries) <= 8 * 1024**2,
+                      "The evidence exceeds its read-only inspection bound.")
+              files, reports = {}, {}
+              for entry in entries:
+                  name = PurePosixPath(entry.filename)
+                  require(len(name.parts) == 1 and not name.is_absolute()
+                          and name.name not in ("", ".", "..") and "\\" not in entry.filename
+                          and not entry.is_dir() and not entry.flag_bits & 1
+                          and stat.S_IFMT(entry.external_attr >> 16) in (0, stat.S_IFREG)
+                          and 0 <= entry.file_size <= 2 * 1024**2,
+                          "Unexpected evidence archive member.")
+                  data = archive.read(entry)
+                  require(len(data) == entry.file_size, "Truncated evidence archive member.")
+                  files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  if entry.filename.endswith(".json"):
+                      reports[entry.filename] = json.loads(data.decode("utf-8-sig"),
+                          object_pairs_hook=unique, parse_constant=bad_constant)
+          
+              report = reports["qualification.json"]
+              smoke = reports["native-smoke.json"]
+              built = reports["built-wheel.json"]
+              source = reports["source-binding.json"]
+              members = reports["installed-wheel-members.json"]
+              sdk = reports["sdk-inventory.json"]
+              require(report["status"] == smoke["status"] == "PASS"
+                      and report["source_commit"] == source["source_commit"] == SOURCE
+                      and report["script_sha256"] == source["script_sha256"] == SCRIPT_SHA
+                      and report["lock_sha256"] == source["lock_sha256"] == LOCK_SHA,
+                      "The native receipt does not bind to the exact qualified source.")
+              require(report["native_import_decode"] == smoke and report["built_wheel"] == built,
+                      "The aggregate and native/build receipts disagree.")
+              require(report["python"].startswith("3.11.9") and smoke["python"].startswith("3.11.9"),
+                      "The original Windows host version differs from its actual log.")
+              require(report["actual_musicgen_inference"] == smoke["actual_musicgen_inference"] == "NOT_RUN"
+                      and report["app55_distribution_modified"] is False
+                      and report["model_downloads"] is False and report["native_payload_uploads"] is False
+                      and report["native_binary_redistribution"] == "NOT_QUALIFIED",
+                      "The original native-only scope changed.")
+              require(built["filename"] == "av-11.0.0-cp311-cp311-win_amd64.whl"
+                      and built["sdk_bytes_unchanged"] is True
+                      and built["source_archive_sha256"] ==
+                          "48223f000a252070f8e700ff634bb7fb3aa1b7bc7e450373029fbdd6f369ac31",
+                      "The original source-build identity changed.")
+              require(smoke["distributions"] == {"pip": "24.3.1", "setuptools": "68.2.2",
+                      "wheel": "0.43.0", "numpy": "1.26.4", "av": "11.0.0"},
+                      "The native runtime distribution inventory changed.")
+              pcm = b"".join(struct.pack("<hh", ((i * 113) % 20001) - 10000,
+                                        ((i * 71) % 16001) - 8000) for i in range(16000))
+              geometry = {"frames": 16000, "rate": 16000, "channels": 2,
+                          "pcm_sha256": hashlib.sha256(pcm).hexdigest()}
+              require(smoke["wav_decode"] == smoke["flac_encode_decode"] == geometry
+                      and smoke["synthetic_audio_only"] is True,
+                      "The exact original WAV/FLAC PCM roundtrip differs.")
+              prefix = PureWindowsPath(smoke["installed_prefix"])
+              require(prefix.is_absolute(), "The native runtime prefix is not absolute.")
+              require(PureWindowsPath(smoke["av_origin"]).is_relative_to(prefix)
+                      and PureWindowsPath(smoke["numpy_origin"]).is_relative_to(prefix),
+                      "The native imports escaped the recorded clean runtime.")
+              require(type(members) is list and len(members) == smoke["installed_wheel_members"]
+                      and len({row["path"] for row in members}) == len(members),
+                      "The original installed PyAV inventory differs.")
+              lookup = {}
+              for row in members:
+                  path = PurePosixPath(row["path"])
+                  require(not path.is_absolute() and ".." not in path.parts
+                          and "\\" not in row["path"], "Unexpected original wheel path.")
+                  if path.name.lower().endswith(".dll"):
+                      lookup.setdefault(path.name.casefold(), []).append(row)
+              native = smoke["loaded_ffmpeg_dependencies"]
+              require(type(native) is list and native, "No original native DLL observations.")
+              for row in native:
+                  path = PureWindowsPath(row["path"])
+                  require(path.is_relative_to(prefix), "A native dependency escaped the clean prefix.")
+                  matches = lookup.get(path.name.casefold(), [])
+                  require(len(matches) == 1 and matches[0]["sha256"] == row["sha256"]
+                          and path == prefix / "Lib/site-packages" / PureWindowsPath(matches[0]["path"]),
+                          "The loaded native DLL does not match its installed repaired-wheel member.")
+              require(all(any(PureWindowsPath(row["path"]).name.casefold().startswith(name + "-")
+                              for row in native) for name in FFMPEG),
+                      "One of the seven required FFmpeg libraries is missing.")
+              require(sdk["regular_files"] == len(sdk["files"]) == 569,
+                      "The original SDK inventory is incomplete.")
+              processes = ("create-build-environment", "install-build-tools", "build-tools-pip-check",
+                           "compiler-version", "build-av11", "delvewheel-repair", "delvewheel-show",
+                           "create-clean-runtime", "install-clean-runtime", "runtime-pip-check",
+                           "native-import-decode")
+              for name in processes:
+                  value = reports[name + ".json"]
+                  accepted = (0, 2) if name == "compiler-version" else (0,)
+                  require(value["returncode"] in accepted
+                          and value["log_sha256"] == files[name + ".log"]["sha256"],
+                          "An original owned process or its bound log differs.")
+              require(sdk["uncompressed_bytes"] == 136648617
+                      and sdk["sha256"] == "0868cf987e736608f36ad3e3e88b115e326bafb5f2e4318d6796bd8a52c4c1dd"
+                      and reports["source-inventory.json"]["sha256"] ==
+                          "48223f000a252070f8e700ff634bb7fb3aa1b7bc7e450373029fbdd6f369ac31",
+                      "The original SDK/source archive identities differ.")
+              result = {"artifact_inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
+                  "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
+                  "original_qualification_commit": SOURCE, "original_status": "PASS",
+                  "original_windows_python": "3.11.9", "original_native_only": True,
+                  "original_installed_wheel_members": len(members),
+                  "original_loaded_ffmpeg_dependencies": len(native),
+                  "wav_flac_pcm": geometry, "members": files,
+                  "new_native_execution": "NOT_RUN", "musicgen_inference": "NOT_RUN",
+                  "model_or_binary_publication": "NONE"}
+              print("PYAV_EVIDENCE_JSON_BEGIN", flush=True)
+              print(json.dumps({"inspection": result, "reports": reports},
+                               ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
+              print("PYAV_EVIDENCE_JSON_END", flush=True)
+          PY
