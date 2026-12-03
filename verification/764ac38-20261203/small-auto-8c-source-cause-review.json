@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-small-worker-exit-source-review/1",
+  "reviewed_source_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "actual_run_reference": "installed-asr-small-8c-r2; parent-reported terminal auto worker returncode -9 after 179.62 seconds; current review did not independently read local termination receipt",
+  "review_kind": "read-only exact remote source; no local rerun",
+  "reviewed": [
+    {
+      "path": "carr-library/scripts/qualification/res07/run_product_smoke.py",
+      "git_blob": "49ddfee1987bec97e7bdc367d23778f693301e69",
+      "finding": "service.run timeout is explicitly 1200 seconds"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "git_blob": "48be6440d287c311a8a5543e73d3d93f03a8fb0d",
+      "finding": "Resource admission timeout is 60 seconds with no run_timeout. Execution deadline derives from caller; worker exit poll occurs before stop_owned_process. Deadline failure is separately classified deadline_exceeded."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "git_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "finding": "start_owned_process introduces no deadline. POSIX starts subprocess.Popen with start_new_session=True; no preexec/setrlimit in this path. SIGTERM/SIGKILL occur only in explicit cleanup."
+    },
+    {
+      "path": "carr-library/scripts/supplied_asr_v43_bridge.py",
+      "git_blob": "c874820df429274e8433d67e549ff46bd82aac4d",
+      "finding": "Exact private prepared source is SHA-bound. Bridge calls supplied Worker.run; no 180-second/CPU execution timeout in bridge."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/admission.py",
+      "git_blob": "821b046791e2d247acfce68d283be61119a7e380",
+      "finding": "Transcription request reserves declared whole-pool CPU/memory and computed disk, without setting OS process limits."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "git_blob": "7e490f51850d38a0dcca2aaa727fd2eeac73067b",
+      "finding": "Broker performs cooperative admission/leases, no process killing; transcription does not pass an execution run_timeout."
+    }
+  ],
+  "unobserved": [
+    "actual inherited /proc process limits",
+    "exact private supplied_v43.py resource/timer statements",
+    "kernel memory/cgroup kill evidence",
+    "failed run's local termination receipt independently read"
+  ],
+  "conclusion": "No product-owned 180-second termination was found in the inspected exact source path. Native returncode -9 alone does not establish CPU exhaustion, OOM, or decode runaway.",
+  "changes_made": false,
+  "new_inference_launched": false
+}

@@ -1,0 +1,130 @@
+{
+  "parent": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "tree": "1ed927f66a93d9b5c4d9407874ec8551d83b45c7",
+  "leaves": 3111,
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "sha": "18d252e0d8a45eda56b96243861e275a94e89fa4",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "e9c9e5ce0bb007ba1da8e7715e48cf1cd10e3b90"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mp3_gapless.py",
+      "sha": "655eda9fb6c8c098a4bda98b80f368a16e29f2f9",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "cacbc88cbcccc913c8ac70152fea51d514176b12"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_mp3_boundary.py",
+      "sha": "361d93902c34ded18eb77910b63de0484011bdcb",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "c4a8182cbe69fce4dbaee4c463327e07f8c2f07b"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res04_mp3_gapless.py",
+      "sha": "e35bc28d57e8c38ae40c1477a7694144b9766014",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "198b9f6caea74f58b364a9779bf04ca9d309dd06"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "sha": "36be94a47a7c3922ebce04935017f42c491ecde1",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_corpus_dialog.py",
+      "sha": "399bf1c8b85530c265d30493ad3065b50250dcc6",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "e775a0dd7c0c55e1909bc175eb9281e63b6787c4"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_profiles.py",
+      "sha": "1fbc15bbdff40cbc2821381bac9e008d9410f07e",
+      "mode": "100644",
+      "type": "blob",
+      "previous_sha": "0b5ce6651bb8f630fc69819e221b2f40d43d37b8"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "399b97f1eb00cb58deca240ede04f40e538ecceb",
+      "previous_sha": "5556a6d0004019bb2ce3e737271e7bb0faa29013"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de8bbc15a5dba97220d6f53710fa625c7807443c",
+      "previous_sha": "72cde36a2949dc1a3ad4b01c88693beca51f4d83"
+    },
+    {
+      "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b71e5868102b040a8618738e5af1c1dfaafb5b12",
+      "previous_sha": "c3c96a335f86745d16ed5e5633f186961ef4b5ec"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b78a0449131c286a1f5fbc5935ee530218ce61ae",
+      "previous_sha": "1abd049ae0dfa1b694b932aeccdda51972324741"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d0828081e726c8e827a4cb142d43df35d4838be",
+      "previous_sha": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2"
+    }
+  ],
+  "native_exact_forward_and_inverse": true,
+  "budget_exact_inverse": true,
+  "review": "72a3d829f7c96697825bf4dabc9beb1a4979e71c",
+  "python_compile": "NOT_RUN: executor unavailable",
+  "native_windows": "NOT_RUN",
+  "product_status": "IN_PROGRESS",
+  "measured_ci_budget": {
+    "source_run": 47027603239,
+    "job": 143984268022,
+    "installed_tests": 5441,
+    "failed_tests": 0,
+    "skipped_tests": 0,
+    "test_seconds": 3062.54,
+    "observed_failure": "60-minute workflow step expired after tests and sealed-bundle check, before remaining proof completed",
+    "changes": [
+      {
+        "before": "    # Preserve all source, optional-component and installed/native acceptance gates.\n    timeout-minutes: 180\n",
+        "after": "    # Preserve all source, optional-component and installed/native acceptance gates.\n    timeout-minutes: 240\n"
+      },
+      {
+        "before": "      - name: Build, install and exercise the complete bundle with runtime egress blocked\n        timeout-minutes: 60\n",
+        "after": "      - name: Build, install and exercise the complete bundle with runtime egress blocked\n        timeout-minutes: 90\n"
+      }
+    ],
+    "preserved": "All product/service/runtime/per-module timeouts, test assertions, firewall cleanup and later acceptance gates are unchanged."
+  },
+  "actual_prior_patch_tests": {
+    "mp3": {
+      "passed": 280,
+      "skipped": 0,
+      "independent_geometry_cases": 432,
+      "reference": "d4495ad517e8649455fa7f366509d3f089b65eb7"
+    },
+    "accessibility": {
+      "passed": 157,
+      "skipped": 0,
+      "reference": "a101060fa629788acfcd35093050244bdeb18f2a"
+    }
+  }
+}

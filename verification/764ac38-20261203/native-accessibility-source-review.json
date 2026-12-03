@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "status": "IMPLEMENTED_AND_SOURCE_REVIEWED",
+  "source_packet": "03d064e14f239b8eff31da9a74222c441ff256e5",
+  "provider_review": "7f067be6c621291b75b7dfef817b564ff1addc54",
+  "caller_and_workflow_review": "72a3d829f7c96697825bf4dabc9beb1a4979e71c",
+  "pinned_scrolled_window_proof": "616b58e09a7f407344ef82eceb4649e40f9c88f4",
+  "base_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "required_production_fix": "1b0514a8de3f579a3425b008a0ff0fecb65d363f",
+  "new_production_edits": false,
+  "files": [
+    {
+      "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "baseline": "5556a6d0004019bb2ce3e737271e7bb0faa29013",
+      "candidate": "399b97f1eb00cb58deca240ede04f40e538ecceb"
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "baseline": "72cde36a2949dc1a3ad4b01c88693beca51f4d83",
+      "candidate": "de8bbc15a5dba97220d6f53710fa625c7807443c"
+    },
+    {
+      "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+      "baseline": "c3c96a335f86745d16ed5e5633f186961ef4b5ec",
+      "candidate": "b71e5868102b040a8618738e5af1c1dfaafb5b12"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "baseline": "1abd049ae0dfa1b694b932aeccdda51972324741",
+      "candidate": "b78a0449131c286a1f5fbc5935ee530218ce61ae"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "baseline": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2",
+      "candidate": "24757c25fcf7823c5a85bb0712ac0c93d7c39258"
+    }
+  ],
+  "traversal": {
+    "explicit_transcription_widgets": 46,
+    "conservative_including_two_spin_children_and_container": 49,
+    "observer_distinct_handle_limit": 64,
+    "pinned_panel_adds_tab_traversal": true,
+    "additional_style_flag_required": false
+  },
+  "acceptance": {
+    "existing_production_ui_cases": {
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0
+    },
+    "new_contract_cases_added": 13,
+    "new_contract_execution": "NOT_RUN",
+    "python_3_11_compile": "NOT_RUN",
+    "native_windows_tab_msaa_uia": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "reason": "Executor disconnected before new probe compilation/execution; no new execution result inferred.",
+    "uk_transcription_outer_deadline_seconds": 6,
+    "existing_deadlines_preserved": true
+  },
+  "next_required_execution": [
+    "Compile the four changed Python files with Python 3.11 syntax admission.",
+    "Run the complete existing test_audio_native_probe_policy.py module against the candidate.",
+    "Run the two already admitted installed transcription native gates and the new source-bound --voice-only native gate on Windows."
+  ]
+}

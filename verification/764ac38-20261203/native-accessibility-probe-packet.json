@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "base_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "production_fix_local_parent": "1b0514a8de3f579a3425b008a0ff0fecb65d363f",
+  "scope": "Native provider/Tab verification only for the three reviewed accessibility files.",
+  "files": [
+    {
+      "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+      "base_blob": "5556a6d0004019bb2ce3e737271e7bb0faa29013",
+      "transforms": [
+        {
+          "before": "import ctypes\n",
+          "after": "import ctypes\nimport hashlib\n"
+        },
+        {
+          "before": "def native(output, timeout):\n",
+          "after": "def require_provider_observations(response, targets, child_pid):\n    \"\"\"Reject diagnostic-only client success unless every native target agrees.\"\"\"\n    if (not isinstance(response, dict) or response.get('client_pid') != child_pid\n            or child_pid == os.getpid() or response.get('initialization_errors') != {}\n            or not isinstance(response.get('rows'), list)\n            or len(response['rows']) != len(targets)):\n        raise AssertionError('The accessibility client did not return its exact target inventory.')\n    for row, target in zip(response['rows'], targets):\n        if not isinstance(row, dict) or any(row.get(key) != value for key, value in target.items()):\n            raise AssertionError('The accessibility client returned another native target.')\n        for layer in ('uia', 'msaa'):\n            observation = row.get(layer)\n            if (not isinstance(observation, dict) or observation.get('result') != 'OBSERVED'\n                    or observation.get('name') != target['expected_native_name']):\n                raise AssertionError('The native ' + layer + ' caption was not observed exactly.')\n        if (row['uia'].get('enabled') is not True\n                or type(row['msaa'].get('state')) is not int\n                or row['msaa']['state'] & 1):\n            raise AssertionError('The native accessibility target is disabled.')\n\n\nclass NativeControlObservation:\n    \"\"\"Advance bounded native Tab/provider checks from the caller's event turns.\n\n    The caller keeps the existing modal watchdog and must close this observer\n    in its cleanup path. No nested event loop or direct target focus is used.\n    \"\"\"\n    LOG_LIMIT = 1024 * 1024\n\n    def __init__(self, wx, dialog, controls, records, *, timeout=8):\n        if sys.platform != 'win32':\n            raise RuntimeError('Native accessibility observations require Windows.')\n        from carr_library.audio import capture_process\n\n        self.wx, self.dialog, self.owner = wx, dialog, capture_process\n        self.process = self.output = self.errors = None\n        self.closed, self.done, self.index = False, False, 0\n        self.deadline = time.monotonic() + timeout\n        self.waiting = None\n        self.seen, self.departed = set(), False\n        self.controls = list(controls)\n        if not 1 <= len(self.controls) <= 5 or len({key for key, _, _ in self.controls}) != len(self.controls):\n            raise ValueError('Supply one bounded inventory of distinct native controls.')\n        self.api = ctypes.WinDLL('user32', use_last_error=True)\n        self.api.GetForegroundWindow.argtypes = []\n        self.api.GetForegroundWindow.restype = wintypes.HWND\n        self.api.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]\n        self.api.GetWindowThreadProcessId.restype = wintypes.DWORD\n        self.dialog_hwnd = int(dialog.GetHandle())\n        self.simulator = wx.UIActionSimulator()\n        self.targets = [{'control': key, 'hwnd': int(control.GetHandle()),\n                         'expected_wx_name': control.GetName(), 'expected_native_name': caption,\n                         'app_pid': os.getpid(), 'dialog_hwnd': self.dialog_hwnd}\n                        for key, control, caption in self.controls]\n        self.record = {'status': 'RUNNING', 'targets': self.targets, 'tab_observations': [],\n                       'provider_helper_sha256': hashlib.sha256(\n                           Path(__file__).read_bytes()).hexdigest(),\n                       'native_keyboard': 'NOT_RUN', 'native_provider_names': 'NOT_RUN'}\n        records.append(self.record)\n\n    def _pid(self, hwnd):\n        pid = wintypes.DWORD()\n        if not self.api.GetWindowThreadProcessId(hwnd, ctypes.byref(pid)):\n            raise AssertionError('A native accessibility window no longer exists.')\n        return pid.value\n\n    def _live(self):\n        if (self.closed or not self.dialog or not self.dialog.IsModal()\n                or int(self.dialog.GetHandle()) != self.dialog_hwnd\n                or self.api.GetForegroundWindow() != self.dialog_hwnd\n                or self._pid(self.dialog_hwnd) != os.getpid()):\n            raise AssertionError('Native accessibility observation lost its owned foreground modal.')\n        for (_, control, _), target in zip(self.controls, self.targets):\n            if (not control or int(control.GetHandle()) != target['hwnd']\n                    or self._pid(target['hwnd']) != os.getpid()\n                    or self.wx.GetTopLevelParent(control) != self.dialog\n                    or control.GetName() != target['expected_wx_name']\n                    or not control.IsEnabled() or not control.IsShownOnScreen()):\n                raise AssertionError('A native accessibility target changed ownership or presentation.')\n        focus = self.wx.Window.FindFocus()\n        if (focus is None or self.wx.GetTopLevelParent(focus) != self.dialog\n                or self._pid(focus.GetHandle()) != os.getpid()):\n            raise AssertionError('Native Tab focus left the owned modal.')\n        return focus\n\n    def _logs(self):\n        for stream in (self.output, self.errors):\n            if stream is not None and os.fstat(stream.fileno()).st_size > self.LOG_LIMIT:\n                raise AssertionError('The native provider client exceeded its output bound.')\n\n    def _start_client(self):\n        from tempfile import TemporaryFile\n        self.output, self.errors = TemporaryFile('w+b'), TemporaryFile('w+b')\n        self.process = self.owner.start_owned_process(\n            [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),\n             '--client', json.dumps(self.targets, ensure_ascii=False)],\n            stdout=self.output, stderr=self.errors)\n        self.record['client_pid'] = self.process.pid\n\n    def advance(self):\n        \"\"\"Return True only after native traversal, provider checks and child cleanup.\"\"\"\n        if self.done:\n            return True\n        try:\n            if time.monotonic() >= self.deadline:\n                raise TimeoutError('Native Tab/provider observation exceeded its deadline.')\n            focus = self._live()\n            if self.index < len(self.controls):\n                key, control, _ = self.controls[self.index]\n                if self.waiting is not None:\n                    if int(focus.GetHandle()) == self.waiting:\n                        return False\n                    self.waiting = None\n                if focus == control and self.departed:\n                    self.record['tab_observations'].append({\n                        'control': key, 'hwnd': int(control.GetHandle()), 'app_pid': os.getpid(),\n                        'dialog_hwnd': self.dialog_hwnd, 'navigation': 'native Tab',\n                        'native_focus': 'PASS', 'foreground_owner': 'PASS'})\n                    self.index += 1\n                    self.seen, self.departed = set(), False\n                    return False\n                previous = int(focus.GetHandle())\n                if previous in self.seen or len(self.seen) >= 64:\n                    raise AssertionError('Native Tab navigation cycled before reaching ' + key)\n                self.seen.add(previous)\n                self.waiting = previous\n                try:\n                    if not self.simulator.KeyDown(self.wx.WXK_TAB):\n                        raise RuntimeError('Windows refused native Tab input.')\n                finally:\n                    if not self.simulator.KeyUp(self.wx.WXK_TAB):\n                        raise RuntimeError('Windows refused to release native Tab.')\n                self.departed = True\n                return False\n            if focus != self.controls[-1][1]:\n                raise AssertionError('The final native target lost keyboard focus before provider inspection.')\n            if self.process is None:\n                self._start_client()\n                return False\n            self._logs()\n            code = self.process.poll()\n            if code is None:\n                return False\n            self.record['client_exit'] = code\n            self.close()\n            if code != 0:\n                raise AssertionError('The native accessibility client failed.')\n            response = json.loads(self.record['client_stdout'])\n            self.record['provider_response'] = response\n            require_provider_observations(response, self.targets, self.record['client_pid'])\n            if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != self.record['provider_helper_sha256']:\n                raise AssertionError('The native provider helper changed during observation.')\n            self.done = True\n            self.record.update(status='PASS', native_keyboard='PASS', native_provider_names='PASS')\n            return True\n        except BaseException as error:\n            self.record.update(status='FAIL', error={'type': type(error).__name__, 'message': str(error)})\n            self.close()\n            raise\n\n    def close(self):\n        if self.closed:\n            return\n        try:\n            if self.process is not None:\n                self.owner.stop_owned_process(self.process)\n            for label, stream in (('client_stdout', self.output), ('client_stderr', self.errors)):\n                if stream is not None:\n                    stream.seek(0)\n                    self.record[label] = stream.read(self.LOG_LIMIT).decode('utf-8', 'replace')\n            self._logs()\n        finally:\n            self.closed = True\n            for stream in (self.output, self.errors):\n                if stream is not None:\n                    stream.close()\n            if not self.done and self.record['status'] == 'RUNNING':\n                self.record['status'] = 'NOT_COMPLETED'\n\n\ndef native(output, timeout):\n"
+        }
+      ],
+      "candidate_blob": "399b97f1eb00cb58deca240ede04f40e538ecceb",
+      "unchanged_client": true
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "base_blob": "72cde36a2949dc1a3ad4b01c88693beca51f4d83",
+      "transforms": [
+        {
+          "before": "from pathlib import Path\n",
+          "after": "from pathlib import Path\nimport runpy\n"
+        },
+        {
+          "before": "def run_native(*, source=False):\n",
+          "after": "def run_native(*, source=False, provider_observations=None):\n"
+        },
+        {
+          "before": "    from carr_library.transcription_receipt import validate_settings\n",
+          "after": "    from carr_library.transcription_receipt import validate_settings\n\n    if provider_observations is None:\n        provider_observations = []\n    provider = runpy.run_path(str(Path(__file__).resolve().parents[1]\n                                 / 'tests/ui/probe_catalog_quality_providers.py'))\n    observers = []\n\n    def observe_fields(view, language):\n        check('native runtime identities remain read-only in ' + language,\n              not view.manifest.IsEditable() and not view.runtime_identity.IsEditable())\n        observer = provider['NativeControlObservation'](wx, view.dialog, (\n            ('manifest', view.manifest, view._t('Explicitly selected local runtime manifest')),\n            ('runtime_identity', view.runtime_identity,\n             view._t('Prepared runtime identity; exact match required at Start')),\n            ('source_list', view.source_list,\n             view._t('Selected sources; prepared jobs show retained relative input names')),\n            ('jobs_list', view.jobs_list,\n             view._t('Saved jobs; review their frozen settings before starting')),\n            ('outputs', view.outputs, view._t('Verified outputs')),\n        ), provider_observations)\n        observer.record.update(ui_language=language,\n            values_before={'manifest': view.manifest.GetValue(),\n                           'runtime_identity': view.runtime_identity.GetValue()})\n        observers.append(observer)\n        return observer\n\n    def observed_fields(view, observer):\n        if not observer.advance():\n            return False\n        values = {'manifest': view.manifest.GetValue(),\n                  'runtime_identity': view.runtime_identity.GetValue()}\n        observer.record['values_after'] = values\n        check('native Tab preserves readonly runtime identities in ' + observer.record['ui_language'],\n              values == observer.record['values_before']\n              and not view.manifest.IsEditable() and not view.runtime_identity.IsEditable())\n        return True\n"
+        },
+        {
+          "before": "                if state['phase'] == 2:\n",
+          "after": "                if state['phase'] == 'accessibility':\n                    if not observed_fields(view, state['observer']):\n                        schedule()\n                        return\n                    state['phase'] = 2\n                    press(view, 'start')\n                    schedule()\n                    return\n                if state['phase'] == 2:\n"
+        },
+        {
+          "before": "                    view.manifest.ChangeValue(view.manifest_path)\n                    view.controls()\n                    state['phase'] = 2\n                    press(view, 'start')\n",
+          "after": "                    view.manifest.ChangeValue(view.manifest_path)\n                    view.controls()\n                    state['phase'] = 'accessibility'\n                    state['observer'] = observe_fields(view, 'en')\n"
+        },
+        {
+          "before": "                    check('Ukrainian native transcription title and accessible window name',\n",
+          "after": "                    if 'observer' not in localized:\n                        localized['observer'] = observe_fields(view, 'uk')\n                    if not observed_fields(view, localized['observer']):\n                        timers.append(wx.CallLater(25, poll_localized))\n                        return\n                    check('Ukrainian native transcription title and accessible window name',\n"
+        },
+        {
+          "before": "            for timer in timers:\n                timer.Stop()\n            executor.shutdown(wait=True, cancel_futures=True)\n",
+          "after": "            for timer in timers:\n                timer.Stop()\n            for observer in observers:\n                try:\n                    observer.close()\n                except Exception:\n                    errors.append(traceback.format_exc())\n            executor.shutdown(wait=True, cancel_futures=True)\n"
+        },
+        {
+          "before": "    return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',\n",
+          "after": "    if errors:\n        raise AssertionError('\\n'.join(errors))\n    check('both native languages completed exact Tab and provider observations',\n          [row.get('ui_language') for row in provider_observations] == ['en', 'uk']\n          and all(row.get('status') == 'PASS' for row in provider_observations))\n    return dict(status='PASS', checks=checks, provider_observations=provider_observations,\n                inference='NOT_RUN', nvda='NOT_RUN',\n"
+        },
+        {
+          "before": "    try:\n        result = run_native(source=options.source)\n    except Exception:\n        result = {'status': 'FAIL', 'error': traceback.format_exc(), 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}\n",
+          "after": "    provider_observations = []\n    try:\n        result = run_native(source=options.source, provider_observations=provider_observations)\n    except Exception:\n        result = {'status': 'FAIL', 'error': traceback.format_exc(),\n                  'provider_observations': provider_observations, 'inference': 'NOT_RUN', 'nvda': 'NOT_RUN'}\n"
+        },
+        {
+          "before": "    def observed_fields(view, observer):\n",
+          "after": "    def close_observers():\n        for observer in observers:\n            try:\n                observer.close()\n            except Exception:\n                errors.append(traceback.format_exc())\n\n    def observed_fields(view, observer):\n"
+        },
+        {
+          "before": "            errors.append(traceback.format_exc())\n            for window in wx.GetTopLevelWindows():\n",
+          "after": "            errors.append(traceback.format_exc())\n            close_observers()\n            for window in wx.GetTopLevelWindows():\n"
+        },
+        {
+          "before": "                state['active'] = False\n                view.session.cancel.set()\n                if view.dialog.IsModal():\n",
+          "after": "                state['active'] = False\n                view.session.cancel.set()\n                close_observers()\n                if view.dialog.IsModal():\n"
+        },
+        {
+          "before": "\n                except Exception:\n                    errors.append(traceback.format_exc())\n                    view.session.cancel.set()\n                    if view.dialog.IsModal():\n",
+          "after": "\n                except Exception:\n                    errors.append(traceback.format_exc())\n                    view.session.cancel.set()\n                    close_observers()\n                    if view.dialog.IsModal():\n"
+        },
+        {
+          "before": "            for observer in observers:\n                try:\n                    observer.close()\n                except Exception:\n                    errors.append(traceback.format_exc())\n            executor.shutdown",
+          "after": "            close_observers()\n            executor.shutdown"
+        }
+      ],
+      "candidate_blob": "de8bbc15a5dba97220d6f53710fa625c7807443c"
+    },
+    {
+      "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+      "base_blob": "c3c96a335f86745d16ed5e5633f186961ef4b5ec",
+      "transforms": [
+        {
+          "before": "import platform\nimport re\n",
+          "after": "import platform\nimport re\nimport runpy\n"
+        },
+        {
+          "before": "from threading import Event\n",
+          "after": "from threading import Event\nfrom time import monotonic\n"
+        },
+        {
+          "before": "def _native_voice_checks(wx, app, frame, language, root, check):\n",
+          "after": "def _native_voice_checks(wx, app, frame, language, root, check, provider, observations):\n"
+        },
+        {
+          "before": "    old_progress = getattr(frame, 'operation_progress', absent)\n    view = None\n",
+          "after": "    old_progress = getattr(frame, 'operation_progress', absent)\n    view = None\n    observers = []\n"
+        },
+        {
+          "before": "            for state in ('busy', 'projecting', 'closing', 'stale'):\n",
+          "after": "            view.session.busy = True\n            view.controls()\n            view.report(snapshot_title)\n            check(prefix + 'busy.readonly_enabled', view.details.IsEnabled() and view.status.IsEnabled()\n                  and not view.details.IsEditable() and not view.status.IsEditable())\n            check(prefix + 'busy.mutable_fields_locked', all(not control.IsEnabled()\n                  for key, control in view.fields.items() if key not in ('details', 'status')))\n            values = {'details': view.details.GetValue(), 'status': view.status.GetValue()}\n            observer = provider['NativeControlObservation'](wx, view.dialog, (\n                ('details', view.details, translate('Reference identity, measured quality and provenance')),\n                ('status', view.status, translate('Voice profile operation status')),\n            ), observations)\n            observer.record.update(scenario='busy-voice-reference', ui_language=language,\n                                   values_before=values)\n            observers.append(observer)\n\n            def observed():\n                if not observer.advance():\n                    later(observed)\n                    return\n                after = {'details': view.details.GetValue(), 'status': view.status.GetValue()}\n                observer.record['values_after'] = after\n                check(prefix + 'busy.native_tab_preserves_identity_and_progress',\n                      view.session.busy and after == values\n                      and not view.details.IsEditable() and not view.status.IsEditable()\n                      and all(not control.IsEnabled() for key, control in view.fields.items()\n                              if key not in ('details', 'status')))\n                view.session.busy = False\n                view.controls()\n                exercise_states(finish)\n\n            later(observed)\n\n        def exercise_states(finish):\n            for state in ('busy', 'projecting', 'closing', 'stale'):\n"
+        },
+        {
+          "before": "    finally:\n        frame.library = old_library\n        frame.run_job = old_job\n        frame.working = old_working\n",
+          "after": "    finally:\n        primary, cleanup_errors = sys.exc_info()[1], []\n        for observer in observers:\n            try:\n                observer.close()\n            except Exception as error:\n                observer.record['cleanup_error'] = {'type': type(error).__name__, 'message': str(error)}\n                cleanup_errors.append(error)\n        frame.library = old_library\n        frame.run_job = old_job\n        frame.working = old_working\n"
+        },
+        {
+          "before": "                view.dialog.Destroy()\n            app.Yield()\n\n\ndef _native_page_context_checks",
+          "after": "                view.dialog.Destroy()\n            app.Yield()\n        if cleanup_errors:\n            if primary is None:\n                raise cleanup_errors[0]\n            primary.add_note('Native provider cleanup also failed: ' + str(cleanup_errors[0]))\n\n\ndef _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations):\n    \"\"\"Open the production corpus modal with the existing small-PCM review format.\"\"\"\n    import wave\n    from carr_library.audio.voiceworkshop_review import VoiceWorkshopReview\n    from carr_library.ui.voice_corpus_dialog import show_voice_corpus_review\n\n    audio = Path(root) / 'native-corpus-audio'\n    audio.mkdir()\n    source = Path(root) / 'native-corpus.json'\n    recording = audio / 'synthetic.wav'\n    with wave.open(str(recording), 'wb') as stream:\n        stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))\n        stream.writeframes(b'\\0\\0' * 8000)\n    source.write_text(json.dumps([{\n        'id': 'native-candidate', 'audio_path': str(recording), 'source_sha256': 'a' * 64,\n        'speaker': 'Synthetic owner', 'session': 'Native review fixture', 'text': 'Аудіотест.',\n        'speaker_verified': False, 'text_verified': False, 'clean_verified': False,\n        'review_status': 'pending', 'language_id': 'uk',\n    }], ensure_ascii=False), encoding='utf-8')\n    before = {path.name: sha256(path.read_bytes()).hexdigest() for path in (source, recording)}\n    review = VoiceWorkshopReview(source, audio)\n    state = {'active': True, 'observer': None, 'dialog': None, 'close_requested': False}\n    errors, timers = [], []\n    deadline = monotonic() + 15\n\n    def owned_modals():\n        return [window for window in wx.GetTopLevelWindows()\n                if isinstance(window, wx.Dialog) and window.GetParent() is frame\n                and window.GetTitle() == 'Voice corpus review']\n\n    def abort(error):\n        errors.append(error)\n        for dialog in owned_modals():\n            if dialog.IsModal():\n                dialog.EndModal(wx.ID_CANCEL)\n\n    def poll():\n        if not state['active']:\n            return\n        try:\n            if monotonic() >= deadline:\n                raise TimeoutError('Native voice corpus accessibility did not settle before its deadline.')\n            matches = owned_modals()\n            if len(matches) != 1 or not matches[0].IsModal():\n                raise AssertionError('The production voice corpus modal was not uniquely opened.')\n            dialog = state['dialog'] = matches[0]\n            if state['observer'] is None:\n                controls = []\n                for key, caption in (\n                        ('position', 'Candidate number, session and review state'),\n                        ('status', 'Voice corpus review status')):\n                    found = [window for window in dialog.GetChildren()\n                             if isinstance(window, wx.TextCtrl) and window.GetName() == caption]\n                    check('corpus.' + key + '.readonly_control',\n                          len(found) == 1 and not found[0].IsEditable())\n                    controls.append((key, found[0], caption))\n                state['controls'] = controls\n                state['values'] = {key: control.GetValue() for key, control, _ in controls}\n                state['observer'] = provider['NativeControlObservation'](\n                    wx, dialog, controls, observations)\n                state['observer'].record.update(scenario='voice-corpus-review', ui_language='en',\n                                                values_before=state['values'])\n            if not state['observer'].advance():\n                timers.append(wx.CallLater(20, poll))\n                return\n            after = {key: control.GetValue() for key, control, _ in state['controls']}\n            state['observer'].record['values_after'] = after\n            check('corpus.native_tab_preserves_readonly_identity_and_status',\n                  after == state['values'] and all(not control.IsEditable()\n                  for _, control, _ in state['controls']))\n            simulator = wx.UIActionSimulator()\n            state['close_requested'] = True\n            try:\n                if not simulator.KeyDown(wx.WXK_ESCAPE):\n                    raise RuntimeError('Windows refused the corpus close key.')\n            finally:\n                if not simulator.KeyUp(wx.WXK_ESCAPE):\n                    raise RuntimeError('Windows refused to release the corpus close key.')\n        except BaseException as error:\n            abort(error)\n\n    watchdog = wx.CallLater(15000, lambda: abort(\n        TimeoutError('The native voice corpus modal exceeded its deadline.')))\n    timers.append(wx.CallLater(20, poll))\n    try:\n        show_voice_corpus_review(SimpleNamespace(dialog=frame, operation_progress=None), review)\n    finally:\n        state['active'] = False\n        watchdog.Stop()\n        for timer in timers:\n            timer.Stop()\n        try:\n            if state['observer'] is not None:\n                state['observer'].close()\n        finally:\n            app.Yield()\n    if errors:\n        raise errors[0]\n    check('corpus.native_escape_closed_owned_modal', state['close_requested'] and not owned_modals())\n    check('corpus.review_and_synthetic_sources_unchanged', not review.dirty and review.output is None\n          and before == {path.name: sha256(path.read_bytes()).hexdigest() for path in (source, recording)})\n\n\ndef _native_page_context_checks"
+        },
+        {
+          "before": "    from carr_library.ui import voice_profiles as voice_profiles_module, voice_profile_labels\n",
+          "after": "    from carr_library.ui import voice_profiles as voice_profiles_module, voice_profile_labels, voice_corpus_dialog\n    from carr_library.audio import voiceworkshop_review\n"
+        },
+        {
+          "before": "               context_module, anchors_module, desktop_app, paged_search_panel, search_paging, scope_bindings)\n",
+          "after": "               context_module, anchors_module, desktop_app, paged_search_panel, search_paging, scope_bindings,\n               voice_corpus_dialog, voiceworkshop_review)\n"
+        },
+        {
+          "before": "    def check(identity, condition):\n",
+          "after": "    provider_path = Path(__file__).resolve().parents[1] / 'tests/ui/probe_catalog_quality_providers.py'\n    for path in (Path(__file__).resolve(), provider_path):\n        relative = path.relative_to(project).as_posix()\n        committed = subprocess.check_output(['git', '-C', str(project), 'show',\n                                            actual + ':carr-library/' + relative])\n        if path.read_bytes() != committed:\n            raise RuntimeError('A native accessibility probe differs from its committed bytes.')\n        result.setdefault('helper_files', {})[relative] = sha256(committed).hexdigest()\n    provider = runpy.run_path(str(provider_path))\n    observations = result.setdefault('provider_observations', [])\n    if args.voice_only:\n        result['native_scenarios'] = ['voice', 'voice_corpus']\n        result['domain_inputs'] = {\n            'voice': 'Existing synthetic typed ReferenceReview and busy-state projection; no inference or playback.',\n            'voice_corpus': 'Actual VoiceWorkshopReview over generated silent PCM; no listening, approval or export.'}\n\n    def check(identity, condition):\n"
+        },
+        {
+          "before": "            try:\n                citation = citation_styles_dialog.create_citation_styles_dialog(parent,\n",
+          "after": "            try:\n                if args.voice_only:\n                    _native_voice_checks(wx, app, frame, language, root, check, provider, observations)\n                    if language == 'en':\n                        _native_voice_corpus_checks(wx, app, frame, root, check, provider, observations)\n                    continue\n                citation = citation_styles_dialog.create_citation_styles_dialog(parent,\n"
+        },
+        {
+          "before": "                _native_federated_checks(wx, app, frame, language, root, check)\n                _native_voice_checks(wx, app, frame, language, root, check)\n",
+          "after": "                _native_federated_checks(wx, app, frame, language, root, check)\n                _native_voice_checks(wx, app, frame, language, root, check, provider, observations)\n"
+        },
+        {
+          "before": "    if not result['checks'] or any(item['status'] != 'PASS' for item in result['checks']):\n",
+          "after": "    expected = ([('busy-voice-reference', 'en'), ('voice-corpus-review', 'en'),\n                 ('busy-voice-reference', 'uk')] if args.voice_only else\n                [('busy-voice-reference', 'en'), ('busy-voice-reference', 'uk')])\n    check('native_provider_inventory_complete',\n          [(row.get('scenario'), row.get('ui_language')) for row in observations] == expected\n          and all(row.get('status') == 'PASS' for row in observations))\n    if not result['checks'] or any(item['status'] != 'PASS' for item in result['checks']):\n"
+        },
+        {
+          "before": "    parser.add_argument('--output', required=True, type=Path)\n",
+          "after": "    parser.add_argument('--output', required=True, type=Path)\n    parser.add_argument('--voice-only', action='store_true',\n                        help='Only the source-bound voice-reference and corpus accessibility scenarios.')\n"
+        },
+        {
+          "before": "                             'automated_input': 'native command events and programmatic focus; no physical keyboard',\n",
+          "after": "                             'automated_input': 'native command events, native Tab and Escape for voice accessibility; no physical keyboard',\n"
+        },
+        {
+          "before": "        result['error'] = {'type': type(error).__name__, 'message': str(error)}\n",
+          "after": "        result['error'] = {'type': type(error).__name__, 'message': str(error),\n                           'notes': list(getattr(error, '__notes__', ()))}\n"
+        },
+        {
+          "before": "                  *, timeout_ms=15000):\n",
+          "after": "                  *, timeout_ms=15000, before_abort=None):\n"
+        },
+        {
+          "before": "    def abort(error):\n        errors.append(error)\n        if window.IsModal():\n",
+          "after": "    def abort(error):\n        errors.append(error)\n        if before_abort is not None:\n            try:\n                before_abort()\n            except BaseException as cleanup_error:\n                errors.append(cleanup_error)\n        if window.IsModal():\n"
+        },
+        {
+          "before": "    observers = []\n\n    def run_inert",
+          "after": "    observers = []\n\n    def close_observers():\n        failures = []\n        for observer in observers:\n            try:\n                observer.close()\n            except Exception as error:\n                observer.record['cleanup_error'] = {'type': type(error).__name__, 'message': str(error)}\n                failures.append(error)\n        if failures:\n            raise failures[0]\n\n    def run_inert"
+        },
+        {
+          "before": "                      exercise, check, prefix.rstrip('.'), timeout_ms=15000)\n",
+          "after": "                      exercise, check, prefix.rstrip('.'), timeout_ms=15000,\n                      before_abort=close_observers)\n"
+        },
+        {
+          "before": "    def abort(error):\n        errors.append(error)\n        for dialog in owned_modals():\n",
+          "after": "    def abort(error):\n        errors.append(error)\n        if state['observer'] is not None:\n            try:\n                state['observer'].close()\n            except BaseException as cleanup_error:\n                errors.append(cleanup_error)\n        for dialog in owned_modals():\n"
+        }
+      ],
+      "candidate_blob": "b71e5868102b040a8618738e5af1c1dfaafb5b12"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "base_blob": "1abd049ae0dfa1b694b932aeccdda51972324741",
+      "transforms": [
+        {
+          "before": "f kind == 'clip':\n            probe = _probe('windows_clip_editor_smoke.py')\n            probe.drive_editor(harness.wx, harness.show, harness.frame, parse_script(PLAN), 'edit', lambda x: None)\n        else:\n            probe = _probe('windows_publication_smoke.py')\n            probe.drive_metadata(harness.wx, harness.show, harness.frame, 'epub', lambda x: None)\n    harness.replay_late_callbacks()\n",
+          "after": "f kind == 'clip':\n            probe = _probe('windows_clip_editor_smoke.py')\n            probe.drive_editor(harness.wx, harness.show, harness.frame, parse_script(PLAN), 'edit', lambda x: None)\n        else:\n            probe = _probe('windows_publication_smoke.py')\n            probe.drive_metadata(harness.wx, harness.show, harness.frame, 'epub', lambda x: None)\n    harness.replay_late_callbacks()\n\n\ndef _provider_observations():\n    \"\"\"Synthetic response contracts; no Windows provider or keyboard is executed.\"\"\"\n    import os\n    path = Path(__file__).with_name('probe_catalog_quality_providers.py')\n    spec = spec_from_file_location('native_provider_observation_contract', path)\n    module = module_from_spec(spec)\n    spec.loader.exec_module(module)\n    target = dict(control='outputs', hwnd=43210, app_pid=os.getpid(), dialog_hwnd=43100,\n                  expected_wx_name='Outputs accepted after receipt and byte verification',\n                  expected_native_name='Verified outputs')\n    child_pid = os.getpid() + 10000\n    response = dict(client_pid=child_pid, initialization_errors={}, rows=[dict(target,\n        uia=dict(result='OBSERVED', name='Verified outputs', enabled=True,\n                 role=50008, focusable=True, has_focus=True),\n        msaa=dict(result='OBSERVED', name='Verified outputs', role=33, state=0x100004))])\n    return module, [target], child_pid, response\n\n\ndef test_native_provider_contract_accepts_static_caption_instead_of_wx_name():\n    module, targets, child_pid, response = _provider_observations()\n    module.require_provider_observations(response, targets, child_pid)\n    response['rows'][0]['msaa']['name'] = targets[0]['expected_wx_name']\n    with pytest.raises(AssertionError, match='caption'):\n        module.require_provider_observations(response, targets, child_pid)\n\n\n@pytest.mark.parametrize('fault', (\n    'initialization', 'uia_error', 'msaa_error', 'other_pid', 'other_hwnd',\n    'other_caption', 'missing_target', 'extra_target', 'disabled_uia',\n    'disabled_msaa', 'untyped_state', 'forged_expected_caption',\n))\ndef test_native_provider_contract_rejects_diagnostic_or_unbound_observation(fault):\n    from copy import deepcopy\n    module, targets, child_pid, response = _provider_observations()\n    row = response['rows'][0]\n    if fault == 'initialization':\n        response['initialization_errors']['msaa'] = 'Synthetic provider initialization error'\n    elif fault in ('uia_error', 'msaa_error'):\n        row[fault.split('_')[0]] = dict(result='ERROR', error='Synthetic provider read error')\n    elif fault == 'other_pid':\n        response['client_pid'] += 1\n    elif fault == 'other_hwnd':\n        row['hwnd'] += 1\n    elif fault == 'other_caption':\n        row['uia']['name'] = 'Unrelated native control'\n    elif fault == 'missing_target':\n        response['rows'].clear()\n    elif fault == 'extra_target':\n        response['rows'].append(deepcopy(row))\n    elif fault == 'disabled_uia':\n        row['uia']['enabled'] = False\n    elif fault == 'disabled_msaa':\n        row['msaa']['state'] |= 1\n    elif fault == 'untyped_state':\n        row['msaa']['state'] = str(row['msaa']['state'])\n    else:\n        row['expected_native_name'] = 'Forged caption'\n        row['uia']['name'] = row['msaa']['name'] = 'Forged caption'\n    with pytest.raises(AssertionError):\n        module.require_provider_observations(response, targets, child_pid)\n"
+        }
+      ],
+      "candidate_blob": "b78a0449131c286a1f5fbc5935ee530218ce61ae"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "base_blob": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2",
+      "transforms": [
+        {
+          "before": "      - name: Exercise native advanced query builder and source search\n",
+          "after": "      - name: Exercise source voice review keyboard and native accessibility\n        timeout-minutes: 3\n        run: |\n          $ErrorActionPreference = 'Stop'\n          & $env:CARR_PYTHON -B -X utf8 scripts/ci_check.py tests/ui/test_audio_native_probe_policy.py 2>&1 | Tee-Object 'ci-results/native-provider-contracts.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          $source = (git rev-parse HEAD).Trim()\n          $sourceRoot = (Resolve-Path 'src').Path\n          $priorSourcePath = [Environment]::GetEnvironmentVariable('PYTHONPATH', 'Process')\n          try {\n            $env:PYTHONPATH = $sourceRoot + [IO.Path]::PathSeparator + (Get-Location).Path\n            & $env:CARR_PYTHON -B -X utf8 scripts/windows_dialog_locale_smoke.py --voice-only --expected-source-root $sourceRoot --expected-source-commit $source --output ci-results/source-voice-accessibility.json 2>&1 | Tee-Object 'ci-results/source-voice-accessibility.txt'\n            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          } finally {\n            if ($null -eq $priorSourcePath) { Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue }\n            else { $env:PYTHONPATH = $priorSourcePath }\n          }\n\n      - name: Exercise native advanced query builder and source search\n"
+        }
+      ],
+      "candidate_blob": "24757c25fcf7823c5a85bb0712ac0c93d7c39258"
+    }
+  ],
+  "exact_unique_forward_and_inverse": true,
+  "remote_readback_exact": true,
+  "provider_client_byte_identical_to_baseline": true,
+  "existing_deadlines_unchanged": true,
+  "voice_origin": "SOURCE_ONLY, exact checkout commit/module/helper bytes",
+  "transcription_origin": "Existing source/installed modes; already admitted installed gates preserved",
+  "native_msaa": "NOT_RUN",
+  "native_keyboard": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "python_3_11_compile": "NOT_RUN: executor unavailable",
+  "new_contract_cases": 13,
+  "new_contract_execution": "NOT_RUN: executor unavailable",
+  "prior_ui_logic_qualification": "157 PASS on three-file production change; does not qualify the new probe code",
+  "review": {
+    "provider": "7f067be6c621291b75b7dfef817b564ff1addc54",
+    "wx_tab_traversal": "616b58e09a7f407344ef82eceb4649e40f9c88f4",
+    "callers": "PENDING"
+  }
+}

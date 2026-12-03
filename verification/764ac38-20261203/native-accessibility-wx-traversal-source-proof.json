@@ -1,0 +1,75 @@
+{
+  "schema": "resonance-pinned-wx-scrolled-tab-review/1",
+  "wxwidgets_commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+  "application_blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+  "application_path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+  "question": "Does the explicit wx.VSCROLL constructor leave this populated ScrolledWindow without automatic native tab traversal?",
+  "conclusion": "No missing production style flag is established. The pinned implementation adds wxTAB_TRAVERSAL when ordinary focusable child controls are added to the panel.",
+  "trace": [
+    {
+      "path": "include/wx/scrolwin.h",
+      "blob": "f4ac9b802f39e9ee6568c7192d9e62573f104bc4",
+      "symbols": [
+        "wxScrolledWindow : wxScrolled<wxPanel>",
+        "wxScrolled<T>::Create",
+        "wxCreateScrolled"
+      ],
+      "finding": "The initial scroll style is forwarded to the panel; Create only supplies missing scroll directions."
+    },
+    {
+      "path": "include/wx/panel.h",
+      "blob": "d07724ae7bf8079990c08185a39a68a993234272",
+      "symbol": "wxPanelBase : wxNavigationEnabled<wxWindow>",
+      "finding": "The panel inherits the navigation-enabled AddChild implementation."
+    },
+    {
+      "path": "include/wx/msw/panel.h",
+      "blob": "0a1b9804736f76bc8dcf9767d5fdfd4eb843094a",
+      "symbol": "wxPanel : wxPanelBase",
+      "finding": "The MSW panel forwards Create without replacing inherited AddChild."
+    },
+    {
+      "path": "src/common/panelcmn.cpp",
+      "blob": "504e67aad9bfb8715255ec31ef503539f1abc6d0",
+      "symbol": "wxPanelBase::Create",
+      "finding": "Panel construction forwards its style to wxWindow::Create."
+    },
+    {
+      "path": "include/wx/containr.h",
+      "blob": "1c32c01f6d5ca034cefa499a021ae00b986d9f42",
+      "symbol": "wxNavigationEnabled<W>::AddChild",
+      "finding": "After adding a child, UpdateCanFocusChildren returning true triggers ToggleWindowStyle(wxTAB_TRAVERSAL) when this flag is absent."
+    },
+    {
+      "path": "src/common/containr.cpp",
+      "blob": "55aceb4dcd410c92d205273964d5e847515d7a62",
+      "symbols": [
+        "wxControlContainerBase::UpdateCanFocusChildren",
+        "wxControlContainerBase::HasAnyFocusableChildren"
+      ],
+      "finding": "The return condition is any ordinary client-area child accepting focus recursively; it is not a constructor default or a documentation promise."
+    },
+    {
+      "path": "src/msw/window.cpp",
+      "blob": "44530f7f990b2905e59d29276db0338eed0c31e3",
+      "symbols": [
+        "wxWindowMSW::MSWGetStyle",
+        "wxWindowMSW::SetWindowStyleFlag",
+        "wxWindowMSW::MSWProcessMessage"
+      ],
+      "finding": "A non-top-level window with wxTAB_TRAVERSAL receives WS_EX_CONTROLPARENT. Native message handling checks both flags before dialog navigation."
+    }
+  ],
+  "application_application": "The transcription body creates ordinary TextCtrl/Button/list controls and does not subsequently reset its window style; the automatic child path applies.",
+  "recommendation": "Keep the current production scrolling style. Use the new actual native Tab/provider probe to qualify field reachability; do not add a speculative style-only change.",
+  "execution": "SOURCE_REVIEW_ONLY; no native Windows execution was performed.",
+  "source_urls": [
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/scrolwin.h",
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/panel.h",
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/msw/panel.h",
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/common/panelcmn.cpp",
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/include/wx/containr.h",
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/common/containr.cpp",
+    "https://github.com/wxWidgets/wxWidgets/blob/896e4f587615b832ce27b8325357cb504997e1d3/src/msw/window.cpp"
+  ]
+}

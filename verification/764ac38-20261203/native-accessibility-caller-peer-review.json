@@ -1,0 +1,51 @@
+{
+  "schema": "resonance-independent-native-a11y-caller-review/1",
+  "paths": [
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "baseline": "72cde36a2949dc1a3ad4b01c88693beca51f4d83",
+      "candidate": "de8bbc15a5dba97220d6f53710fa625c7807443c",
+      "added_lines": 75,
+      "removed_lines": 6
+    },
+    {
+      "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+      "baseline": "c3c96a335f86745d16ed5e5633f186961ef4b5ec",
+      "candidate": "b71e5868102b040a8618738e5af1c1dfaafb5b12",
+      "added_lines": 213,
+      "removed_lines": 8
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "baseline": "f7f9afdc697e3afeaa489e4a600e07c0fa3ea7d2",
+      "candidate": "24757c25fcf7823c5a85bb0712ac0c93d7c39258",
+      "single_insertion_characters": 1212,
+      "restored_baseline_exact": true
+    }
+  ],
+  "shared_observer": "399b97f1eb00cb58deca240ede04f40e538ecceb",
+  "shared_observer_review": "7f067be6c621291b75b7dfef817b564ff1addc54",
+  "pinned_tab_style_review": "616b58e09a7f407344ef82eceb4649e40f9c88f4",
+  "reviewed_api": {
+    "path": "carr-library/src/carr_library/audio/voiceworkshop_review.py",
+    "blob": "2417c7e0ba5e63a643d6e8432000be7c2668da4f"
+  },
+  "findings": [
+    "The added observers advance from the existing modal timers. The original native scenarios and action assertions remain in their original order around the new observations.",
+    "Transcription observes five native controls in English and Ukrainian, requires unchanged readonly values, includes provider failures in the final report, and closes pending provider children before its explicit callback/global-exception EndModal paths.",
+    "Voice reference checks keep the synthetic busy state while the real details and status controls are reached by native Tab. All editable/consent fields remain disabled, readonly values remain identical, and the prior disabled-handler and no-domain-mutation checks continue afterward.",
+    "The optional before_abort hook is used by the voice modal; cleanup precedes its explicit watchdog/callback EndModal. Existing callers without the hook retain their old behavior.",
+    "The corpus probe uses a private generated one-second PCM file and the existing VoiceWorkshopReview API. Its absolute clip path remains within the owned audio root. No real reference, playback, approval, save or export is invoked.",
+    "Corpus discovery binds the unique production modal parent/title and exact TextCtrl names; native Escape is required to close it. Error paths retain the original error and stop the observer before explicit EndModal.",
+    "The voice-only source route preserves exact source commit/module checks and adds committed-byte checks for both scripts before loading the shared observer.",
+    "The new workflow step uses explicit UTF-8 and restores PYTHONPATH, propagates both contract/native exits, and leaves all preexisting installed transcription and other workflow steps byte-identical."
+  ],
+  "concrete_blockers_found": [],
+  "limits": [
+    "Compilation, complete updated contract execution, and actual Windows UIA/MSAA/Tab behavior remain NOT_RUN in this review.",
+    "The corpus scenario is English because that existing production API is English; no Ukrainian corpus or new localization acceptance is claimed.",
+    "The unchanged Ukrainian transcription outer deadline is six seconds; the observer's eight-second default does not extend that bound. Actual Windows execution must satisfy the stricter caller deadline.",
+    "These probes do not establish NVDA generated speech, physical keyboard, hearing, Braille, inference, playback or cloning quality.",
+    "The separately observed old main-job full-bundle timeout is not resolved or altered by this candidate."
+  ]
+}

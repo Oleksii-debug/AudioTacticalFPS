@@ -1,0 +1,120 @@
+{
+  "status": "QUALIFIED_PATCH_PASS",
+  "base_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "commit": "57e08e01ea7a8ca3047fba778699697430c67bbc",
+  "tree": "e3c433ac3ae214a091e3327aa26b295ef4659a5f",
+  "worktree": "/resonance-mp3-repair-8c-764ac38-r2",
+  "source_status": "CLEAN",
+  "paths": {
+    "carr-library/src/carr_library/audio/ffmpeg.py": {
+      "git_blob": "18d252e0d8a45eda56b96243861e275a94e89fa4",
+      "sha256": "e5ed190b600b4cc195f3856a0f27e57b767495c02e506d255a1c25bc90cafd2e"
+    },
+    "carr-library/src/carr_library/audio/mp3_gapless.py": {
+      "git_blob": "655eda9fb6c8c098a4bda98b80f368a16e29f2f9",
+      "sha256": "77f29be3534319105498f3d337be0f3ea7c6b6aa2c00e1b4735b33c7f1e25985"
+    },
+    "carr-library/tests/audio/test_res04_mp3_boundary.py": {
+      "git_blob": "361d93902c34ded18eb77910b63de0484011bdcb",
+      "sha256": "7cdc56686ef3281c40bba1c51127f60070b6bad7e5d7e4c9bc3fe008be899f64"
+    },
+    "carr-library/tests/audio/test_res04_mp3_gapless.py": {
+      "git_blob": "e35bc28d57e8c38ae40c1477a7694144b9766014",
+      "sha256": "b3f9718d121116efe2ea175ab71b365839aeaa8d195f586549fdf91d63e1f2fc"
+    }
+  },
+  "strict": {
+    "source_base_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+    "candidate_patch_sha256": "0432c0c204d530872f623cfbe2313f5b50caca72818f23b9bfccfc29cc1e6554",
+    "source_python_files": 2097,
+    "source_unchanged_during_tests": true,
+    "exit_code": 0,
+    "elapsed_seconds": 50.96494427699872,
+    "command": [
+      "ci_check.py",
+      "--jobs",
+      "1",
+      "tests/audio/test_res04_mp3_gapless.py",
+      "tests/audio/test_res04_mp3_boundary.py"
+    ],
+    "strict_original_ci_check_unchanged": true,
+    "only_wrapper_change": "Copy final JUnit inside original context before normal cleanup."
+  },
+  "modules": [
+    {
+      "name": "test_res04_mp3_gapless",
+      "passed": 94,
+      "failed": 0,
+      "skipped": 0,
+      "junit_sha256": "ed4663a1846d537102a92e4688fe1a41702ee1e1823de01a1ba90d86b8fafc5f"
+    },
+    {
+      "name": "test_res04_mp3_boundary",
+      "passed": 186,
+      "failed": 0,
+      "skipped": 0,
+      "junit_sha256": "4950494d9fd75816d64e6178c0dae987257936dc09135a9ea6912885ee72a58e"
+    }
+  ],
+  "total_strict_passed": 280,
+  "strict_failed": 0,
+  "strict_skipped": 0,
+  "exact_probe": {
+    "label": "candidate",
+    "source_base_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+    "source_files": {
+      "carr-library/scripts/probe_mp3_gapless.py": "af31ce8c1273f6361b6e3c87947bce6e9bc428717900e8d856b0ce3787cc8a06",
+      "carr-library/src/carr_library/audio/ffmpeg.py": "e5ed190b600b4cc195f3856a0f27e57b767495c02e506d255a1c25bc90cafd2e",
+      "carr-library/src/carr_library/audio/mp3_gapless.py": "77f29be3534319105498f3d337be0f3ea7c6b6aa2c00e1b4735b33c7f1e25985"
+    },
+    "source_unchanged": true,
+    "candidate_patch_sha256": "0432c0c204d530872f623cfbe2313f5b50caca72818f23b9bfccfc29cc1e6554",
+    "exit_code": 0,
+    "total": 432,
+    "passed": 432,
+    "failed": 0,
+    "elapsed_seconds": 43.548012564999226,
+    "command": [
+      "/workspace/scratch/060ec3625a11/venv/bin/python",
+      "-B",
+      "-X",
+      "utf8",
+      "/resonance-mp3-repair-8c-764ac38-r2/carr-library/scripts/probe_mp3_gapless.py",
+      "--ffmpeg",
+      "/usr/bin/ffmpeg",
+      "--ffprobe",
+      "/usr/bin/ffprobe",
+      "--workers",
+      "2",
+      "--report",
+      "/workspace/scratch/764ac38e8fce/final-evidence/mp3-repair-8c/candidate-432.json"
+    ],
+    "report_sha256": "3279bf6415e57d110df0db2b31c5e48ccf6e3c4bb5f1e548d00a9dad67d5301d",
+    "windows_pinned_runtime": "NOT_RUN"
+  },
+  "baseline_exact_probe": {
+    "total": 432,
+    "passed": 288,
+    "failed": 144,
+    "report_sha256": "5cf83aa733eec80c361cb642f7655346a5c4c1abe8ee4f351c44dee5219ce5ff"
+  },
+  "prior_candidate_failure": {
+    "blob": "393361fcca1ab8a9cef054b7385eabde211d95ab",
+    "short_cases_failed": 36,
+    "retained": "attempt-1/"
+  },
+  "original_full_piper_failure_blob": "3b0c6dfefc40b5ba6eb3664490bf2acce14c6c4b",
+  "same_rate_mp3_cache_revision": 2,
+  "synthesis_chunks_preserved": true,
+  "resampled_96000_cache_unchanged": true,
+  "short_legacy_low_rate_frames_1_to_46": "Original bytes and mtime retained after validation; original 0..46 extra-frame interchange bound retained. All other same-rate boundary cases are exact.",
+  "primary_sources": {
+    "old_muxer": "FFmpeg/FFmpeg n7.1.5 libavformat/mp3enc.c blob5695eeec9ed10ed5ed1e42b6accf3dd0c23f88fb",
+    "new_muxer": "FFmpeg/FFmpeg74e4393595cf2b5857f0da925c4e0dd74ea306e5 libavformat/mp3enc.c blob4ea54f72c3b31570cf3d8002bd84064a21132daf",
+    "old_decoder": "FFmpeg/FFmpeg n7.1.5 libavcodec/decode.c blob0ab0f4bb4d380dc3be87fe13a981f808e11262fa"
+  },
+  "full_Piper_after_repair": "NOT_RUN_PENDING_COMPOSED_CANDIDATE",
+  "Windows_pinned_runtime": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "human_listening": "NOT_RUN"
+}

@@ -1,8 +1,8 @@
 {
   "schema": "resonance-development-evidence-index/1",
-  "recorded_at": "2026-12-03 06:32:57 UTC",
-  "application_candidate": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
-  "application_tree": "40c7a70388b84befe33796f92f46a80323baf5b7",
+  "recorded_at": "2026-12-03T08:04:00Z",
+  "application_candidate": "f3db684e293f0568d367c6f5820b4aa93d75ecd5",
+  "application_tree": "1ed927f66a93d9b5c4d9407874ec8551d83b45c7",
   "purpose": "Make preserved Git blob evidence reachable from an independent branch. This branch is not the application build candidate and does not alter its source.",
   "whole_product_status": "IN_PROGRESS",
   "files": [
@@ -545,6 +545,138 @@
       "blob": "f7ca475002863b9bd52f3ce31a200168fe562545",
       "scope": "1ae9cb1",
       "description": "2,618 strict earlier passes and18 native reports before overall collection failure; source/installed/quality limits retained"
+    },
+    {
+      "file": "piper-production-8c-original-failure.json",
+      "blob": "3b0c6dfefc40b5ba6eb3664490bf2acce14c6c4b",
+      "scope": "8c95a7d",
+      "description": "Original strict Piper geometry failure, untouched outputs metadata and diagnostics"
+    },
+    {
+      "file": "mp3-repair-rejected-first-candidate.json",
+      "blob": "393361fcca1ab8a9cef054b7385eabde211d95ab",
+      "scope": "8c95a7d plus first candidate",
+      "description": "Preserved unsafe first repair and its 36 short-boundary failures"
+    },
+    {
+      "file": "mp3-repair-final-qualification.json",
+      "blob": "d4495ad517e8649455fa7f366509d3f089b65eb7",
+      "scope": "57e08e0",
+      "description": "280 passing MP3 cases and432 unchanged geometry cases; exact patch carried into f3"
+    },
+    {
+      "file": "accessibility-production-qualification.json",
+      "blob": "a101060fa629788acfcd35093050244bdeb18f2a",
+      "scope": "1b0514a",
+      "description": "157 unchanged source tests for three production UI fixes"
+    },
+    {
+      "file": "accessibility-production-evidence.zip",
+      "blob": "c7bfc8c9a50faa5403d8cf17ce0c681f227072fc",
+      "scope": "1b0514a",
+      "description": "Actual production UI source checks, no native Windows claim"
+    },
+    {
+      "file": "accessibility-production-transforms.json",
+      "blob": "8e0586f6f11dd31f9a833809496b3da99e3fcad8",
+      "scope": "1b0514a",
+      "description": "Seven exact reversible production UI transformations"
+    },
+    {
+      "file": "accessibility-production-peer-review.json",
+      "blob": "c99975a8056f60e1b4de0d38d7b652d8998e1ec4",
+      "scope": "1b0514a",
+      "description": "Independent production UI source review"
+    },
+    {
+      "file": "native-accessibility-probe-packet.json",
+      "blob": "03d064e14f239b8eff31da9a74222c441ff256e5",
+      "scope": "f3db684",
+      "description": "Five-file native verification packet; compile/execution pending"
+    },
+    {
+      "file": "native-accessibility-source-review.json",
+      "blob": "3a624a679610f075f38259087302ab13f58cf9f5",
+      "scope": "f3db684",
+      "description": "Completed source review, explicitly no native execution"
+    },
+    {
+      "file": "native-accessibility-caller-peer-review.json",
+      "blob": "72a3d829f7c96697825bf4dabc9beb1a4979e71c",
+      "scope": "f3db684",
+      "description": "Independent final caller ownership and cleanup review"
+    },
+    {
+      "file": "native-accessibility-provider-peer-review.json",
+      "blob": "7f067be6c621291b75b7dfef817b564ff1addc54",
+      "scope": "f3db684",
+      "description": "Independent native observer/provider contract review"
+    },
+    {
+      "file": "native-accessibility-wx-traversal-source-proof.json",
+      "blob": "616b58e09a7f407344ef82eceb4649e40f9c88f4",
+      "scope": "pinned wx source",
+      "description": "Automatic wx panel Tab traversal source verification"
+    },
+    {
+      "file": "f3-composition-and-budget-review.json",
+      "blob": "9f037ebaddee1438f0d4c5e916b4a28b51278006",
+      "scope": "f3db684",
+      "description": "Exact12-path3111-leaf tree and two measured CI budget changes"
+    },
+    {
+      "file": "wheel-8c-qualification.json",
+      "blob": "6081ae02c381e4d70402d16cb87f274040d38c41",
+      "scope": "8c95a7d",
+      "description": "Actual wheel build,457 Python/544 installed member identity and pip checks"
+    },
+    {
+      "file": "wheel-8c-evidence.zip",
+      "blob": "fdf96680a68b5a3684910b0e1a6d509ba7e00c0e",
+      "scope": "8c95a7d",
+      "description": "23-file actual wheel verification archive"
+    },
+    {
+      "file": "focused-source-8c-qualification.json",
+      "blob": "8bd272b7d1a3fc82356a4df8ddb62516083ef33d",
+      "scope": "8c95a7d",
+      "description": "552 actual focused source cases plus scoped snapshot and LocalAudio checks"
+    },
+    {
+      "file": "focused-source-8c-evidence.zip",
+      "blob": "79284cd78fdee5b2564bcc636b7ae990ee37ad15",
+      "scope": "8c95a7d",
+      "description": "35-file actual focused source evidence archive"
+    },
+    {
+      "file": "windows-full-1ae9-budget-failure.log",
+      "blob": "2acafb0fbc88990ec16d5cb5f4adcdd4434c8dd0",
+      "scope": "1ae9cb1",
+      "description": "Original complete Windows job log;5441 tests pass, step timeout, overallFAIL"
+    },
+    {
+      "file": "windows-full-1ae9-budget-failure.json",
+      "blob": "9dffb3f98ff24307906108fec337f8c8de8d728d",
+      "scope": "1ae9cb1",
+      "description": "Measured60-minute exhaustion and finite90/240 CI orchestration proposal"
+    },
+    {
+      "file": "windows-small-b4fb-natural-uk.log",
+      "blob": "3ba13dc33436a794e609ef6bdf0c097e43781875",
+      "scope": "b4fbcca",
+      "description": "Original direct Windows Small and three-row natural Ukrainian log"
+    },
+    {
+      "file": "windows-small-b4fb-natural-uk-review.json",
+      "blob": "72b1edea5007bcdb1681de14db6d3fcc25764a4c",
+      "scope": "b4fbcca",
+      "description": "Narrow16.279% WER evidence and exact unchanged helper inputs; not current product qualification"
+    },
+    {
+      "file": "small-auto-8c-source-cause-review.json",
+      "blob": "2b0db5e41f1a886ddaf8c90f658c921d84c77f83",
+      "scope": "8c95a7d",
+      "description": "Source-only review of actual native worker exit-9; cause unresolved"
     }
   ],
   "boundaries": [
@@ -553,16 +685,19 @@
     "Actual ASR execution and export do not qualify acoustic accuracy.",
     "No supplied private worker, model weights or native runtime binaries are added. Authored synthetic output evidence is included.",
     "The actual640 Windows Argos failure is retained. The fix is integrated; the corrected native case has not yet run. Prior Windows Piper acceptance is bound to321e686, not the new installed candidate.",
-    "Current8c retains all efe product bytes and adds only the qualified Dordiai fixture import. Full3,111 leaves/modes and parent were checked before expected-efe fast-forward. Corrected execution remains pending.",
     "Actual1ae9 managed/privateOCR completed successfully with their recorded native/signing/quality limits. Their results are not executions of current8c.",
-    "The1ae9 audio job is overallFAIL despite its earlier2,618 strict passes and18 native reports; its final collection error is preserved and corrected only in current source."
+    "The1ae9 audio job is overallFAIL despite its earlier2,618 strict passes and18 native reports; its final collection error is preserved and corrected only in current source.",
+    "f3 is an exactly reviewed12-path composition of independently tested MP3/UI changes and new native probes. The four new Python probe/test files were not compiled or executed before submission because the executor was unavailable.",
+    "Only outer CI budgets changed after measured1ae9 step exhaustion: full step90 minutes and integrated job240 minutes. All product and per-module deadlines remain unchanged.",
+    "Exact8c Small is overallFAIL: en/uk/multilingual produced44 accepted exports; auto native worker exited-9 after8 of11 progress events. Failure cause remains unknown, and the later whole-executor outage is a distinct event.",
+    "The direct Windows Small natural-UK evidence is three public rows at sourceb4fb. It is not the current installed product or private-worker qualification."
   ],
-  "previous_checkpoint": "a8737212197ec3b4a6ce1879c7428fb529f3a02e",
+  "previous_checkpoint": "89eb56db1565aa3b613e1fca1334a537dfca72c0",
   "current_runs": {
-    "main": 47050315710,
-    "managed_update": 47050315730,
-    "private_ocr": 47050315976,
-    "audio": 47050315697,
+    "main": 47062762442,
+    "managed_update": 47062762411,
+    "private_ocr": 47062762401,
+    "audio": 47062762280,
     "initial_status": "QUEUED"
   }
 }

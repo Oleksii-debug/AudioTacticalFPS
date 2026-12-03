@@ -1,0 +1,47 @@
+{
+  "schema": "resonance-independent-three-dialog-accessibility-review/1",
+  "source_commit": "8c95a7db3d9700114717ce034ae8ba12c4bb2116",
+  "author_transform_packet": "8e0586f6f11dd31f9a833809496b3da99e3fcad8",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "base": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+      "candidate": "36be94a47a7c3922ebce04935017f42c491ecde1",
+      "hunks": 4,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_corpus_dialog.py",
+      "base": "e775a0dd7c0c55e1909bc175eb9281e63b6787c4",
+      "candidate": "399bf1c8b85530c265d30493ad3065b50250dcc6",
+      "hunks": 2,
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_profiles.py",
+      "base": "0b5ce6651bb8f630fc69819e221b2f40d43d37b8",
+      "candidate": "1fbc15bbdff40cbc2821381bac9e008d9410f07e",
+      "hunks": 1,
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "source_evidence": "b7180774fc7ef38b66881723854f748c7e53113a",
+  "findings": [
+    "All seven unique transformations and complete inverse reconstructions independently match the exact candidate/base blobs.",
+    "The transcription helper changes both the readonly manifest and prepared identity fields, preserves readonly data and existing labels, and adds multiline native keyboard eligibility.",
+    "The source list caption is created immediately before its list; existing saved-job and output captions move before their corresponding lists. No focusable control construction order changes.",
+    "The two corpus identity/status fields keep their correct existing native captions and readonly semantics, gaining multiline focus eligibility; callbacks and form data are unchanged.",
+    "Voice profile controls retain enablement only for the existing readonly details/status fields during busy states. Editable inputs, consent/review checkboxes and all action-button locks retain the existing idle conditions."
+  ],
+  "conclusion": "No concrete source-level blocker found.",
+  "boundaries": {
+    "new_tests": 0,
+    "source_edits_by_reviewer": false,
+    "native_msaa": "NOT_RUN",
+    "native_nvda": "NOT_RUN",
+    "own_execution_of_new_candidates": "NOT_RUN"
+  }
+}

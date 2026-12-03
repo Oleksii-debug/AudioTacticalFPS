@@ -1,0 +1,31 @@
+{
+  "schema": "resonance-independent-native-observer-review/1",
+  "path": "carr-library/tests/ui/probe_catalog_quality_providers.py",
+  "baseline_blob": "5556a6d0004019bb2ce3e737271e7bb0faa29013",
+  "candidate_blob": "399b97f1eb00cb58deca240ede04f40e538ecceb",
+  "checks": {
+    "full_inverse_exact": true,
+    "original_client_exact": true,
+    "one_hashlib_import": true
+  },
+  "reviewed_dependencies": {
+    "capture_process_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+    "windows_core_lock_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "comtypes": "1.5.0"
+  },
+  "findings": [
+    "Win32 HWND and DWORD pointer declarations preserve native handle width; target and foreground process identities remain bound to the owned modal.",
+    "Native Tab key-down/key-up occurs on one event turn and the observer waits for a different actual focused HWND before accepting traversal; cycles and deadline expiry fail.",
+    "Readonly fields remain subject to actual keyboard reachability; the observer does not call SetFocus or enter a nested event loop.",
+    "The independent child uses the existing owned-process API and UTF-8 isolated interpreter; bounded regular files avoid anonymous-pipe GUI blockage.",
+    "The response validator rejects initialization errors, mismatched inventories, non-OBSERVED rows, wrong UIA/MSAA names and disabled native states.",
+    "Close stops the exact owned family before reading and closing bounded diagnostic logs; a completed child with invalid provider rows cannot become PASS.",
+    "The existing native catalog client and original probe behavior are byte-identical."
+  ],
+  "concrete_blockers_found": [],
+  "remaining": [
+    "Review the caller integrations against their actual modal/timer and busy-state lifetimes when provided.",
+    "Compile and native Windows execution remain NOT_RUN; source review is not native accessibility acceptance.",
+    "NVDA generated speech, physical keyboard, hearing and Braille are outside this observer's evidence."
+  ]
+}
