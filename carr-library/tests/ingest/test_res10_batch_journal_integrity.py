@@ -202,6 +202,8 @@ def test_mutated_same_size_journal_rejected(tmp_path, monkeypatch, version):
             return self
         def __exit__(self, *args):
             return self.stream.__exit__(*args)
+        def close(self):
+            self.stream.close()
         def fileno(self):
             return self.stream.fileno()
         def read(self, *args):

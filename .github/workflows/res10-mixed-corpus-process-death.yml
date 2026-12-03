@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - 'resonance/res10-crash-*'
+      - 'resonance/res10-journal-binding-*'
+      - 'resonance/res10-journal-requal-*'
   workflow_dispatch:
 permissions:
   contents: read
@@ -67,6 +69,9 @@ jobs:
           export RES10_CRASH_REPORT="$PWD/res10-crash-results/report.json"
           python -B scripts/ci_check.py --jobs 1 \
             scripts/qualification/res10/test_process_death_corpus.py \
+            tests/e2e/test_import_batches.py \
+            tests/e2e/test_res10_batch_result_binding.py \
+            tests/ingest/test_res10_batch_journal_integrity.py \
             2>&1 | tee res10-crash-results/strict-source.txt
           test -s "${RES10_CRASH_REPORT%.json}-48.json"
           test -s "${RES10_CRASH_REPORT%.json}-96.json"
