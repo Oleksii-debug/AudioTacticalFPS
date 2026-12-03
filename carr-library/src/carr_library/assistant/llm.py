@@ -243,6 +243,14 @@ def parse_local_proposal(value, scope):
     if document['steps'] == []:
         summary = text(document['summary'], 'clarification', maximum=16384)
         raise PlanNeedsInput('Review the local model clarification: ' + summary)
+    # The wire prompt requires an explicit arguments object even for zero-argument
+    # tools. Do not silently use the generic/manual plan parser's legacy default.
+    # Let that parser enforce shape and count before iterating an oversized array.
+    steps = document['steps']
+    if (type(steps) is list and len(steps) <= scope.max_steps
+            and any(type(step) is dict and 'tool' in step and 'arguments' not in step
+                    for step in steps)):
+        raise ValueError('Every local model step must contain an explicit arguments object.')
     return Plan.from_dict(document, scope=scope)
 
 
