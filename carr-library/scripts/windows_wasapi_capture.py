@@ -403,8 +403,11 @@ class _WaveSink:
         self.header = prefix
         try:
             require(self.stream.write(prefix) == len(prefix), "The WAV header write was incomplete.")
-        except BaseException:
-            self.stream.close()
+        except BaseException as primary:
+            try:
+                self.stream.close()
+            except BaseException as cleanup:
+                primary.add_note("Owned WAV close also failed: " + str(cleanup))
             raise
         return self
 
@@ -418,6 +421,7 @@ class _WaveSink:
             offset += written
 
     def __exit__(self, kind, primary, tb):
+        pending = primary
         try:
             if self.audio_bytes % 2:
                 require(self.stream.write(b"\0") == 1, "The WAV alignment write failed.")
@@ -448,10 +452,16 @@ class _WaveSink:
             self.wav_bytes, self.wav_sha256 = expected_size, digest.hexdigest()
         except BaseException as cleanup:
             if primary is None:
+                pending = cleanup
                 raise
             primary.add_note("Owned partial WAV finalization also failed: " + str(cleanup))
         finally:
-            self.stream.close()
+            try:
+                self.stream.close()
+            except BaseException as cleanup:
+                if pending is None:
+                    raise
+                pending.add_note("Owned WAV close also failed: " + str(cleanup))
         return False
 
 

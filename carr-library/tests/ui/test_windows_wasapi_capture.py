@@ -335,6 +335,48 @@ class WasapiContracts(unittest.TestCase):
                 with capture.WasapiLoopbackCapture("explicit-render-id", self.path):
                     pass
 
+    def test_wav_header_failure_survives_a_secondary_close_failure(self):
+        owned = self.path.open("x+b", buffering=0)
+        class Broken:
+            def write(self, data):
+                raise OSError("primary header write")
+            def close(self):
+                owned.close()
+                raise OSError("secondary close")
+        with patch.object(Path, "open", return_value=Broken()):
+            with self.assertRaisesRegex(OSError, "primary header write") as caught:
+                with capture._WaveSink(self.path, capture.MixFormat.parse(pcm())):
+                    self.fail("a failed header must not enter the body")
+        self.assertTrue(owned.closed)
+        self.assertTrue(any("secondary close" in note for note in caught.exception.__notes__))
+
+    def test_wav_body_and_finalization_failures_survive_close_failure(self):
+        for phase in ("body", "finalization"):
+            with self.subTest(phase=phase):
+                path = self.path.with_name(phase + ".wav")
+                owned = path.open("x+b", buffering=0)
+                class Broken:
+                    writes = 0
+                    def __getattr__(self, name):
+                        return getattr(owned, name)
+                    def write(self, data):
+                        self.writes += 1
+                        if phase == "finalization" and self.writes > 1 and owned.tell() == 0:
+                            raise OSError("primary finalization")
+                        return owned.write(data)
+                    def close(self):
+                        owned.close()
+                        raise OSError("secondary close")
+                expected = ValueError if phase == "body" else OSError
+                with patch.object(Path, "open", return_value=Broken()):
+                    with self.assertRaisesRegex(expected, "primary " + phase) as caught:
+                        with capture._WaveSink(path, capture.MixFormat.parse(pcm())) as sink:
+                            sink.write(sample_packet().data)
+                            if phase == "body":
+                                raise ValueError("primary body")
+                self.assertTrue(owned.closed)
+                self.assertTrue(any("secondary close" in note for note in caught.exception.__notes__))
+
     def test_limits_reject_ambiguous_or_unbounded_requests(self):
         for endpoint, seconds, size in (("", 1, 1), ("id\0tail", 1, 1),
             ("id", float("nan"), 1), ("id", 181, 1), ("id", True, 1),
