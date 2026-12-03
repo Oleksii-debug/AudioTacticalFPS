@@ -1207,3 +1207,221 @@ def test_progress_binding_failure_runs_operation_once_without_masking_result(
         done.assert_called_once_with({'state': 'complete'})
         failed.assert_not_called()
         assert output.read_bytes() == b'One actual publication'
+
+
+@pytest.fixture
+def text_entry_protocol(classes):
+    """Run the real entry helper and translators with only native widgets replaced."""
+    env, _ = classes
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/desktop_app.py'
+    parsed = ast.parse(source.read_text(encoding='utf-8'))
+    nodes = [node for node in parsed.body
+             if (isinstance(node, ast.FunctionDef) and node.name == 'text_dialog')
+             or (isinstance(node, ast.Assign) and any(
+                 isinstance(target, ast.Name) and target.id == '_TEXT_DIALOG_UK'
+                 for target in node.targets))]
+    wx = env['wx']
+    wx.OK, wx.CANCEL, wx.TE_MULTILINE, wx.ID_CANCEL = 2, 4, 8, 0
+    pending = []
+
+    def queue(value, result=wx.ID_OK):
+        dialog = Mock()
+        dialog.ShowModal.return_value = result
+        dialog.GetValue.return_value = value
+        dialog.buttons = {wx.ID_OK: Mock(), wx.ID_CANCEL: Mock()}
+        dialog.FindWindow.side_effect = dialog.buttons.get
+        pending.append(dialog)
+        return dialog
+
+    wx.TextEntryDialog = Mock(side_effect=lambda *args, **kwargs: pending.pop(0))
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), env)
+    return SimpleNamespace(call=env['text_dialog'], queue=queue, wx=wx)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+@pytest.mark.parametrize('title,label,uk_title,uk_label,multiline', [
+    ('New library', 'Library name', 'Нова бібліотека', 'Назва бібліотеки', False),
+    ('New library', 'Library description (optional)', 'Нова бібліотека',
+     'Опис бібліотеки (необов’язково)', True),
+    ('Rename library', 'Library name', 'Перейменувати бібліотеку', 'Назва бібліотеки', False),
+    ('Describe library', 'Library description (optional)', 'Редагувати опис бібліотеки',
+     'Опис бібліотеки (необов’язково)', True),
+    ('Add original text', 'Source title', 'Додати оригінальний текст', 'Назва джерела', False),
+    ('Original source text', 'Enter the original text exactly. Notes belong in Evidence and Notes.',
+     'Оригінальний текст джерела',
+     'Введіть оригінальний текст дослівно. Нотатки додавайте в розділі «Джерельні свідчення й нотатки».', True),
+    ('Independent page review', 'Reviewer name', 'Незалежна перевірка сторінки', 'Ім’я рецензента', False),
+    ('Evidence tags', 'One tag per line. Leave empty to remove tags.', 'Мітки джерельного свідчення',
+     'Одна мітка в рядку. Залиште поле порожнім, щоб видалити мітки.', True),
+    ('Verify backup', 'Paste the manifest checksum saved when this backup was created.',
+     'Перевірити резервну копію',
+     'Вставте контрольну суму маніфесту, збережену під час створення цієї резервної копії.', False),
+], ids=['new-name', 'new-description', 'rename', 'describe', 'source-title',
+        'source-text', 'reviewer', 'evidence-tags', 'backup-checksum'])
+def test_text_entry_fixed_captions_keep_values_and_stock_button_ids(
+        text_entry_protocol, language, title, label, uk_title, uk_label, multiline):
+    entry = text_entry_protocol
+    parent = SimpleNamespace(ui_language=language)
+    dialog = entry.queue('Library name')
+    result = entry.call(parent, title, label, 'New library', multiline=multiline)
+    expected_title, expected_label = (uk_title, uk_label) if language == 'uk' else (title, label)
+    entry.wx.TextEntryDialog.assert_called_once_with(
+        parent, expected_label, expected_title, 'New library',
+        style=entry.wx.OK | entry.wx.CANCEL | (entry.wx.TE_MULTILINE if multiline else 0))
+    assert result == 'Library name'
+    for identity, english, ukrainian in (
+            (entry.wx.ID_OK, '&OK', 'Гаразд (&O)'),
+            (entry.wx.ID_CANCEL, '&Cancel', 'Скасувати (&C)')):
+        expected = ukrainian if language == 'uk' else english
+        dialog.buttons[identity].SetLabel.assert_called_once_with(expected)
+        name = ('Гаразд' if identity == entry.wx.ID_OK else 'Скасувати') if language == 'uk' else english[1:]
+        dialog.buttons[identity].SetName.assert_called_once_with(name)
+    assert [call.args[0] for call in dialog.FindWindow.call_args_list] == [
+        entry.wx.ID_OK, entry.wx.ID_CANCEL]
+    dialog.ShowModal.assert_called_once_with()
+    dialog.GetValue.assert_called_once_with()
+    dialog.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+def test_library_creation_and_rename_keep_literal_user_values(
+        classes, text_entry_protocol, tmp_path, language):
+    entry = text_entry_protocol
+    value = frame(classes)
+    value.ui_language = language
+    value.library = LibraryApp(tmp_path / 'library')
+    value._open_workspace, value.refresh_scopes = Mock(), Mock()
+    initial_name = 'Library name'
+    initial_description = 'Library description (optional)\nОпис {literal} & Cafe\u0301'
+    first = entry.queue(initial_name)
+    second = entry.queue(initial_description)
+    value.new_library(None)
+    workspace, = value.library.workspaces()
+    assert (workspace.name, workspace.description) == (initial_name, initial_description)
+    value._open_workspace.assert_called_once_with(workspace.id)
+    expected_title = 'Нова бібліотека' if language == 'uk' else 'New library'
+    assert [call.args[2] for call in entry.wx.TextEntryDialog.call_args_list] == [
+        expected_title, expected_title]
+    assert [call.args[3] for call in entry.wx.TextEntryDialog.call_args_list] == ['', '']
+
+    entry.wx.TextEntryDialog.reset_mock()
+    value._workspace = Mock(return_value=workspace.id)
+    renamed_name = 'New library'
+    renamed_description = 'Evidence tags\nОпис {original} & original'
+    third = entry.queue(renamed_name)
+    fourth = entry.queue(renamed_description)
+    value.rename_library(None)
+    renamed, = value.library.workspaces()
+    assert (renamed.id, renamed.name, renamed.description) == (
+        workspace.id, renamed_name, renamed_description)
+    assert [call.args[3] for call in entry.wx.TextEntryDialog.call_args_list] == [
+        initial_name, initial_description]
+    assert [call.args[2] for call in entry.wx.TextEntryDialog.call_args_list] == (
+        ['Перейменувати бібліотеку', 'Редагувати опис бібліотеки'] if language == 'uk'
+        else ['Rename library', 'Describe library'])
+    value.refresh_scopes.assert_called_once_with()
+    value.report.assert_not_called()
+    for dialog in (first, second, third, fourth):
+        dialog.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_add_original_text_passes_the_untranslated_exact_input_to_the_service(
+        classes, text_entry_protocol, language):
+    entry = text_entry_protocol
+    value = frame(classes)
+    value.ui_language = language
+    value.library = Mock()
+    value._workspace = Mock(return_value='workspace-original')
+    value.run_job = Mock()
+    title = 'Source title'
+    original = '  Enter the original text exactly. Notes belong in Evidence and Notes.\r\nОригінал {literal} & Cafe\u0301  \n'
+    first = entry.queue(title)
+    second = entry.queue(original)
+    value.add_text(None)
+    value.library.add_text.assert_not_called()
+    job_title, operation, _ = value.run_job.call_args.args
+    assert job_title == 'Saving original text'
+    operation()
+    value.library.add_text.assert_called_once_with('workspace-original', title, original)
+    value.report.assert_not_called()
+    first.Destroy.assert_called_once_with()
+    second.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('cancel_phase', ['name', 'description'])
+def test_new_library_cancellation_never_creates_a_partial_library(
+        classes, text_entry_protocol, tmp_path, language, cancel_phase):
+    entry = text_entry_protocol
+    value = frame(classes)
+    value.ui_language = language
+    value.library = LibraryApp(tmp_path / 'library')
+    value._open_workspace = Mock()
+    first = entry.queue('Library name', result=(
+        entry.wx.ID_CANCEL if cancel_phase == 'name' else entry.wx.ID_OK))
+    dialogs = [first]
+    if cancel_phase == 'description':
+        dialogs.append(entry.queue('Library description (optional)', result=entry.wx.ID_CANCEL))
+    value.new_library(None)
+    assert tuple(value.library.workspaces()) == ()
+    value._open_workspace.assert_not_called()
+    value.report.assert_not_called()
+    dialogs[-1].GetValue.assert_not_called()
+    assert entry.wx.TextEntryDialog.call_count == len(dialogs)
+    for dialog in dialogs:
+        dialog.Destroy.assert_called_once_with()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk', 'unknown'])
+def test_text_entry_unknown_captions_and_unmodified_text_are_literal(text_entry_protocol, language):
+    entry = text_entry_protocol
+    parent = SimpleNamespace(ui_language=language)
+    title = 'New library {title} & Cafe\u0301'
+    label = 'Library name {label}\r\n& Джерело'
+    original = '  New library\r\n{value} & Cafe\u0301  \n'
+    returned = '  Library name\r\n{answer} & оригінал  \n'
+    entry.queue(returned)
+    assert entry.call(parent, title, label, original, multiline=True) == returned
+    entry.wx.TextEntryDialog.assert_called_once_with(
+        parent, label, title, original, style=entry.wx.OK | entry.wx.CANCEL | entry.wx.TE_MULTILINE)
+
+
+@pytest.mark.parametrize('child_language,parent_language,expected_title', [
+    ('unknown', 'uk', 'Нова бібліотека'),
+    ('en', 'uk', 'New library'),
+    ('uk', 'en', 'Нова бібліотека'),
+])
+def test_text_entry_inherits_the_nearest_supported_parent_language(
+        text_entry_protocol, child_language, parent_language, expected_title):
+    entry = text_entry_protocol
+    ancestor = SimpleNamespace(ui_language=parent_language)
+    child = SimpleNamespace(ui_language=child_language, GetParent=lambda: ancestor)
+    dialog = entry.queue('New library')
+    assert entry.call(child, 'New library', 'Library name') == 'New library'
+    assert entry.wx.TextEntryDialog.call_args.args[2] == expected_title
+    expected_button = 'Гаразд (&O)' if expected_title == 'Нова бібліотека' else '&OK'
+    dialog.buttons[entry.wx.ID_OK].SetLabel.assert_called_once_with(expected_button)
+    assert (child.ui_language, ancestor.ui_language) == (child_language, parent_language)
+
+
+def test_text_entry_parent_cycle_falls_back_to_english_without_changing_settings(text_entry_protocol):
+    entry = text_entry_protocol
+    parent = SimpleNamespace(ui_language='unknown')
+    parent.GetParent = lambda: parent
+    entry.queue('Exact input')
+    assert entry.call(parent, 'New library', 'Library name') == 'Exact input'
+    assert entry.wx.TextEntryDialog.call_args.args[:3] == (parent, 'Library name', 'New library')
+    assert parent.ui_language == 'unknown'
+
+
+@pytest.mark.parametrize('stage', ['modal', 'value'])
+def test_text_entry_failure_still_destroys_the_native_dialog(text_entry_protocol, stage):
+    entry = text_entry_protocol
+    dialog = entry.queue('Original input')
+    error = RuntimeError('Native entry {literal} failure')
+    (dialog.ShowModal if stage == 'modal' else dialog.GetValue).side_effect = error
+    with pytest.raises(RuntimeError) as raised:
+        entry.call(SimpleNamespace(ui_language='uk'), 'New library', 'Library name')
+    assert raised.value is error
+    dialog.Destroy.assert_called_once_with()

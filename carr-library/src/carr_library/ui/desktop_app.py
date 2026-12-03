@@ -60,8 +60,32 @@ from .trust_status import install_trust_actions
 from .about_dialog import install_about_actions
 
 
+_TEXT_DIALOG_UK = {
+    'New library': 'Нова бібліотека',
+    'Library name': 'Назва бібліотеки',
+    'Library description (optional)': 'Опис бібліотеки (необов’язково)',
+    'Rename library': 'Перейменувати бібліотеку',
+    'Describe library': 'Редагувати опис бібліотеки',
+    'Add original text': 'Додати оригінальний текст',
+    'Source title': 'Назва джерела',
+    'Original source text': 'Оригінальний текст джерела',
+    'Enter the original text exactly. Notes belong in Evidence and Notes.':
+        'Введіть оригінальний текст дослівно. Нотатки додавайте в розділі «Джерельні свідчення й нотатки».',
+    'Independent page review': 'Незалежна перевірка сторінки',
+    'Reviewer name': 'Ім’я рецензента',
+    'Evidence tags': 'Мітки джерельного свідчення',
+    'One tag per line. Leave empty to remove tags.':
+        'Одна мітка в рядку. Залиште поле порожнім, щоб видалити мітки.',
+    'Verify backup': 'Перевірити резервну копію',
+    'Paste the manifest checksum saved when this backup was created.':
+        'Вставте контрольну суму маніфесту, збережену під час створення цієї резервної копії.',
+}
+
+
 def text_dialog(parent, title, label, value='', *, multiline=False):
-    dialog = wx.TextEntryDialog(parent, label, title, value,
+    from .studio_dialog_language import dialog_translator
+    tr = dialog_translator(parent, _TEXT_DIALOG_UK)
+    dialog = wx.TextEntryDialog(parent, tr(label), tr(title), value,
         style=wx.OK | wx.CANCEL | (wx.TE_MULTILINE if multiline else 0))
     try:
         from .research_actions import localize_dialog_buttons
