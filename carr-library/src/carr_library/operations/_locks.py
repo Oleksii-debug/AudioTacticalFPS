@@ -144,23 +144,27 @@ class NativeLock:
             # validates its non-truncating descriptor after the open boundary.
             _unheld_path(self.path, require_empty=True)
             try:
-                self.lock.acquire(timeout=0)
-            except Timeout:
-                return False
-            if type(self.lock) is not self.expected:
-                self.lock.release(force=True)
-                raise ResourceStateError('The selected filesystem has no supported native file locks.')
-            try:
-                info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
-            except (OSError, ValueError) as exc:
-                self._close_only()
-                raise ResourceStateError('A native resource lock could not be validated.') from exc
-            if (info.st_dev, info.st_ino) != (held.st_dev, held.st_ino):
-                self._close_only()
-                raise ResourceStateError('A native resource lock was replaced during admission.')
-            if info.st_size != 0 or held.st_size != 0:
-                self._close_only()
-                raise ResourceStateError('A native resource lock contains unexpected data.')
+                try:
+                    self.lock.acquire(timeout=0)
+                except Timeout:
+                    return False
+                if type(self.lock) is not self.expected:
+                    raise ResourceStateError('The selected filesystem has no supported native file locks.')
+                try:
+                    info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
+                except (OSError, ValueError) as exc:
+                    raise ResourceStateError('A native resource lock could not be validated.') from exc
+                if (info.st_dev, info.st_ino) != (held.st_dev, held.st_ino):
+                    raise ResourceStateError('A native resource lock was replaced during admission.')
+                if info.st_size != 0 or held.st_size != 0:
+                    raise ResourceStateError('A native resource lock contains unexpected data.')
+            except BaseException:
+                # Validation can be interrupted after the OS lock is held.
+                # Preserve the primary error even if closing also fails; never
+                # invoke a pathname-based release on an unvalidated leaf.
+                with _close_stage_resource(self, label='Native admission descriptor',
+                                           close=lambda item: item._close_only()):
+                    raise
             return True
 
     def _close_only(self):
@@ -180,14 +184,18 @@ class NativeLock:
             if not self.lock.is_locked:
                 return
             try:
-                info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
-                unchanged = ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
-                             and info.st_size == held.st_size == 0)
-            except (OSError, ValueError):
-                unchanged = False
-            if not unchanged:
-                self._close_only()
-                raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.')
+                try:
+                    info, held = regular(self.path), os.fstat(self.lock._context.lock_file_fd)
+                    unchanged = ((info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+                                 and info.st_size == held.st_size == 0)
+                except (OSError, ValueError):
+                    unchanged = False
+                if not unchanged:
+                    raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.')
+            except BaseException:
+                with _close_stage_resource(self, label='Native release descriptor',
+                                           close=lambda item: item._close_only()):
+                    raise
             if self._retain_path:
                 # A fixed admission gate does not need pathname cleanup. Closing
                 # its native descriptor releases ownership without an unlink race.
