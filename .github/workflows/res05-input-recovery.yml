@@ -1,13 +1,13 @@
-name: RES-05 exact public metadata recovery
+name: RES-05 exact public metadata recovery on macOS
 on:
   push:
-    branches: ['evidence/res05-input-recovery-20261203']
+    branches: ['evidence/res05-input-recovery-macos-20261203']
     paths: ['.github/workflows/res05-input-recovery.yml']
 permissions:
   contents: read
 jobs:
   recover-public-metadata:
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
