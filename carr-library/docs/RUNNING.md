@@ -15,13 +15,18 @@ requires the applicable Microsoft redistribution grant.
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
+`Setup.cmd` when it is included. It checks the Microsoft runtime prerequisites,
+asks for explicit consent before acquiring a missing prerequisite, and then
+calls `Install.cmd`. If it reports that Windows needs a restart, restart and
+open `Setup.cmd` again. A package without that helper uses `Install.cmd` directly.
+Installation creates a local
 environment inside that folder and uses only included, hash-checked wheels.
 It does not contact a package index and does not require administrator access.
 The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
 launcher. Its manifest identifies whether Python is included.
 
-After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
+After installation, open `ResearchLibrary.exe` when included, or
+`ResearchLibrary.cmd`. The command launcher keeps its terminal visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
 load before reporting success, then run the synthetic application self-test.
@@ -62,14 +67,28 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
-to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
+The core transfer archive excludes the FFmpeg runtime. Choose **Tools → Set up
+local audio…**, also available through command search, to review the current
+pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
 external destination. Only explicit confirmation starts preparation. This flow
 keeps the installation seal and library unchanged and downloads no voices or
 models. After successful verification, choose the reported executable through
 **Audio Studio → Production → Choose FFmpeg executable** and retain the whole
 runtime directory with its notices. Existing configured runtimes can be selected
 through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+The same fixed helper can be opened as **SetupLocalAudio.cmd** in the application
+folder.
+
+Choose **Tools → Set up Ukrainian voices…** for the separate local Piper setup.
+After reviewing and confirming the download, use **Local engine profiles** to
+review and save the resulting `piper-manifest.json`. Reopen a reading or Studio
+window to load its registered voices. See [the Ukrainian voice setup guide](UKRAINIAN_VOICES_SETUP.txt).
+
+Choose **Tools → Set up local model…** to prepare the pinned local Qwen model,
+then **Tools → Start local model…** to open its reviewed `qwen-runtime.json`.
+Keep that server window open while using the explicitly configured local
+translation profile. Model preparation, server launch and provider registration
+remain separate choices. See [local model setup](LOCAL_MODEL_SETUP_EN.txt).
 
 ## Installation from a source checkout
 

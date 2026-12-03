@@ -1,7 +1,7 @@
 """Typed native-handler contracts; no private runtime or inference is simulated."""
 from collections import deque
 from pathlib import Path
-from threading import Event
+from threading import Event, Thread
 from types import SimpleNamespace
 from unittest.mock import Mock
 import sys
@@ -116,17 +116,48 @@ def test_whisper_language_labels_keep_exact_frozen_codes():
     assert ui.settings_from_controls(control) == setting
 
 
-def test_modal_close_requests_stop_and_waits_for_its_operation(tmp_path):
+def test_modal_close_before_worker_entry_never_calls_service(tmp_path):
     session, frame, pump, reports, closed = session_fixture(tmp_path)
     delivered = Mock()
-    def operation():
-        assert session.stopped()
-        raise InterruptedError('Synthetic acknowledged stop.')
+    operation = Mock()
     assert session.submit('Preparing', operation, delivered, kind='prepare')
     assert session.request_close() is False
     assert session.cancel.is_set() and not closed and session.busy
     session.request_stop.assert_called_once()
     frame.finish()
+    pump()
+    assert closed == [True] and session.closed and not session.busy
+    operation.assert_not_called()
+    delivered.assert_not_called()
+
+
+@pytest.mark.parametrize('deliver', [False, True])
+def test_modal_close_waits_for_entered_worker_to_acknowledge_stop(tmp_path, deliver):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    entered, release, acknowledged = Event(), Event(), Event()
+    delivered = Mock()
+
+    def operation():
+        entered.set()
+        assert release.wait(5), 'Fixture worker was not released.'
+        assert session.stopped()
+        acknowledged.set()
+        raise InterruptedError('Synthetic acknowledged stop.')
+
+    assert session.submit('Reading jobs', operation, delivered, kind='list')
+    worker = Thread(target=frame.finish, kwargs={'deliver': deliver})
+    worker.start()
+    try:
+        assert entered.wait(5), 'Fixture worker did not enter the service.'
+        assert session.request_close() is False
+        pump()
+        assert session.busy and not session.closed and not closed
+        assert not acknowledged.is_set() and worker.is_alive()
+        session.request_stop.assert_called_once()
+    finally:
+        release.set()
+        worker.join(5)
+    assert not worker.is_alive() and acknowledged.is_set()
     pump()
     assert closed == [True] and session.closed and not session.busy
     delivered.assert_not_called()

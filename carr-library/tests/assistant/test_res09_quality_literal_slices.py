@@ -1,6 +1,6 @@
 """Frozen review corpus must admit exact literal IDs, not literal-only fake output."""
 import pytest
-from test_res09_quality_cases import quality, sections
+from tests.assistant.test_res09_quality_cases import quality, sections
 
 
 def split_identifier(rows, case_id, token, *, outputs=('translated left', 'translated right')):

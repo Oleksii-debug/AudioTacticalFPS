@@ -68,6 +68,66 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
 
+
+    def test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle(self):
+        names = {
+            "CheckInstallation.cmd", "Install.cmd", "ResearchLibrary.cmd",
+            "Setup.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
+            "SetupLocalModel.cmd", "StartLocalModel.cmd",
+        }
+        packaging = ROOT / "packaging"
+        self.assertEqual({path.name for path in packaging.glob("*.cmd")}, names)
+        self.build()
+        installer.verify(self.output)
+        files = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        for name in sorted(names):
+            with self.subTest(command=name):
+                # A Windows checkout can normalize line endings. Read the actual
+                # Git object as well so it cannot hide a broken Linux-built ZIP.
+                committed = subprocess.check_output(
+                    ["git", "-C", str(ROOT.parent), "show",
+                     "HEAD:carr-library/packaging/" + name])
+                source = (packaging / name).read_bytes()
+                sealed = (self.output / name).read_bytes()
+                for location, raw in (("git", committed), ("template", source),
+                                      ("bundle", sealed)):
+                    with self.subTest(location=location):
+                        self.assertFalse(raw.startswith(b"\xef\xbb\xbf"))
+                        self.assertTrue(raw.endswith(b"\r\n"))
+                        self.assertIn(b"\r\n", raw)
+                        normalized = raw.replace(b"\r\n", b"\n")
+                        self.assertNotIn(b"\r", normalized)
+                        self.assertEqual(raw.count(b"\n"), raw.count(b"\r\n"))
+                self.assertEqual(source, committed)
+                self.assertEqual(sealed, source)
+                self.assertEqual(files[name], hashlib.sha256(sealed).hexdigest())
+
+    def test_piper_setup_closure_is_sealed_without_model_or_runtime_payload(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            "SetupUkrainianVoices.cmd": ROOT / "packaging/SetupUkrainianVoices.cmd",
+            "UKRAINIAN_VOICES_SETUP.txt": ROOT / "docs/UKRAINIAN_VOICES_SETUP.txt",
+            "tools/piper-setup/setup_local_piper.py": ROOT / "packaging/setup_local_piper.py",
+            "tools/piper-setup/prepare_native_runtime.py": ROOT / "packaging/prepare_native_runtime.py",
+            "tools/piper-setup/native-runtime/source-lock.json": ROOT / "packaging/native-runtime/source-lock.json",
+            "tools/piper-setup/native-runtime/pe-compatibility.json": ROOT / "packaging/native-runtime/pe-compatibility.json",
+            "tools/piper-setup/native-runtime/README.txt": ROOT / "packaging/native-runtime/README.txt",
+        }
+        expected.update({"tools/piper-setup/runtime-notices/" + path.name: path
+                         for path in (ROOT / "packaging/runtime-notices").iterdir()})
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        actual = {name for name in manifest if name.startswith("tools/piper-setup/")}
+        self.assertEqual(actual, {name for name in expected if name.startswith("tools/piper-setup/")})
+        helper = self.output / "tools/piper-setup/setup_local_piper.py"
+        helper.write_bytes(helper.read_bytes() + b"\n# changed after admission\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()
@@ -81,6 +141,33 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertTrue(plan.endswith(raw))
         self.assertEqual(plan.count(b"--find-links file:///"), 2)
         installer.verify(root)
+
+    def test_local_model_setup_and_start_have_complete_sealed_source_closure(self):
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            name: ROOT / "packaging" / name
+            for name in ("SetupLocalModel.cmd", "StartLocalModel.cmd")
+        }
+        expected.update({name: ROOT / "docs" / name
+                         for name in ("LOCAL_MODEL_SETUP_UK.txt", "LOCAL_MODEL_SETUP_EN.txt")})
+        expected["tools/qwen-setup/setup_local_model.py"] = ROOT / "packaging/setup_local_model.py"
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN_LICENSE.txt", "QWEN_MODEL_CARD.md"):
+            expected["tools/qwen-setup/" + name] = ROOT / "packaging/qwen-setup" / name
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/qwen-setup/")},
+                         {name for name in expected if name.startswith("tools/qwen-setup/")})
+        self.assertFalse(any(name.endswith(".gguf") for name in manifest))
+        self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
+        helper = self.output / "tools/qwen-setup/source-lock.json"
+        helper.write_bytes(helper.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
 
     def test_actual_sealed_builder_manifest_reaches_native_installation_checks(self):
         # Build and verify the real bundle format with public synthetic wheels.
