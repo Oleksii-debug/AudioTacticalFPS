@@ -119,12 +119,14 @@ def exact_json(raw):
 
 
 def wizard_labels(language, application_version):
-    # Pinned Inno is-6_7_4 defaults DisableWelcomePage=yes and
-    # AppVerName=AppName + " " + AppVersion; WizardForm uses that exact title.
+    # Pinned Inno is-6_7_4 expands the language's NameAndVersion custom
+    # message when AppVerName is unset: "%1 version %2" / "%1, версія %2".
+    # DisableWelcomePage=yes makes WizardForm use that exact expanded title.
     require(type(application_version) is str and
             re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}(?:[a-z0-9.]*)?", application_version),
             "The actual build receipt must contain the compiler's application version.")
-    return {**LABELS[language], "wizard": LABELS[language]["wizard"] + " " + application_version}
+    separator = {"en": " version ", "uk": ", версія "}[language]
+    return {**LABELS[language], "wizard": LABELS[language]["wizard"] + separator + application_version}
 
 
 def admit_build(record, setup_sha256, core_python_sha256, native_manifest_sha256):

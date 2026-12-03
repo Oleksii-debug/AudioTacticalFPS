@@ -3,6 +3,7 @@
 These actual-file and native-observation fixtures do not execute Windows,
 synthesize an installer result, or replace the separate native lifecycle gate.
 """
+import ast
 import hashlib
 from pathlib import Path
 import runpy
@@ -69,8 +70,8 @@ def test_exact_core_only_compiled_build_is_admitted():
 
 def test_exact_wizard_caption_uses_the_original_compiler_version_and_refuses_missing_version():
     record = build()
-    for language, title in (("en", "Setup - Resonance 0.1.0"),
-                            ("uk", "Встановлення — Resonance 0.1.0")):
+    for language, title in (("en", "Setup - Resonance version 0.1.0"),
+                            ("uk", "Встановлення — Resonance, версія 0.1.0")):
         labels = C["wizard_labels"](language, record["application_version"])
         assert labels["wizard"] == title
         assert labels["consent"] == C["LABELS"][language]["consent"]
@@ -300,3 +301,38 @@ def test_expired_native_wait_cannot_execute_its_predicate():
         C["wait_for"](lambda: called.append(True), "original deadline", time.monotonic() - 1,
                       SimpleNamespace(Yield=lambda: None))
     assert called == []
+
+
+@pytest.mark.parametrize(("language", "title"), [
+    ("en", "Setup - Resonance version 0.2.0.dev3"),
+    ("uk", "Встановлення — Resonance, версія 0.2.0.dev3"),
+])
+def test_real_initial_predicate_requires_the_pinned_language_title(language, title):
+    # These strings come from the exact is-6_7_4 NameAndVersion and
+    # SetupWindowTitle messages used by the retained unmodified compiler.
+    # Execute the actual qualifier predicate; this is a source contract, not
+    # an observation of Windows or a substitute for its native wizard gate.
+    tree = ast.parse((HERE / "scripts/windows_local_native_setup_gui_smoke.py").read_text(encoding="utf-8"))
+    flow = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "run_locale")
+    predicate = next(node for node in ast.walk(flow)
+                     if isinstance(node, ast.FunctionDef) and node.name == "wizard_ready")
+    rows = []
+    scope = {"native": SimpleNamespace(rows=lambda: rows),
+             "labels": C["wizard_labels"](language, "0.2.0.dev3"), "require": C["require"]}
+    exec(compile(ast.fix_missing_locations(ast.Module(body=[predicate], type_ignores=[])),
+                 "actual_initial_wizard_predicate", "exec"), scope)
+    ready = scope["wizard_ready"]
+    expected = {"hwnd": 100, "class_name": "TWizardForm", "text": title,
+                "visible": True, "enabled": True}
+    old = dict(expected, hwnd=200, text=C["LABELS"][language]["wizard"] + " 0.2.0.dev3")
+    rows[:] = [old]
+    assert ready() is None
+    for field, wrong in (("class_name", "TApplication"), ("visible", False), ("enabled", False),
+                         ("text", title.replace("0.2.0.dev3", "0.2.0.dev4"))):
+        rows[:] = [dict(expected, **{field: wrong})]
+        assert ready() is None
+    rows[:] = [old, expected]
+    assert ready() == expected["hwnd"]
+    rows.append(dict(expected, hwnd=300))
+    with pytest.raises(AssertionError, match="additional live setup wizard"):
+        ready()
