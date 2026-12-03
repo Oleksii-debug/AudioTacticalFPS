@@ -1,5 +1,60 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 
+## 03.12.2026 — #1673 прийнято і фактично інтегровано у cloud-handoff
+
+**DONE (source/integration scope only).** [PR #1673](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1673) merged by GitHub at `f233e5107d1205534effe1d013cd5bfe91b17a0b`; receiver `e0da4d2d26d92a2c8b9c861e03fd24260f3ae587`, exact tested donor `ed6e7b50f81bb47b4b39d3daa9e23306c6daa305`, ancestor `555a5a7fbb7e449f1cb56745e6758da709a3cfe3`. All four recursive trees verified (3529 / 3536 / 3536 / 3543 non-tree entries, no truncation). 3490 unchanged, 29 receiver-only, 24 donor-only, zero divergent paths; **all 3543 merged leaf records exactly match the three-way expectation including mode/type/SHA**. No direct writes to main/canonical carr-library. #99 merged to canonical, #152/#173/#199–202 open at audit. Previous RES-15 receiver PR chain superseded for the integrated scope; no new production implementation.
+
+Six primary logs independently read, exact checkout printed twice per job, 264 distinct-per-job strict receipts (not 264 unique files across jobs) all exit=0, failed=0, skipped=0. Direct executions and subtests separate; no cross-job aggregation:
+
+| Job | Strict suites | Strict PASS | Additional direct PASS | Subtests (separate) |
+|---|---:|---:|---:|---:|
+| [Windows integrated](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138337569/job/144366561204) | 213 | 11190 | 51 | 35 |
+| [Linux integrated](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138337569/job/144366560351) | 19 | 769 | 152 | 8 |
+| [Windows recovery](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138337696/job/144366559897) | 10 | 369 | 0 | 0 |
+| [Linux recovery](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138337696/job/144366560439) | 10 | 369 | 0 | 0 |
+| [Windows import/citation](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138337586/job/144366559715) | 6 | 427 | 0 | 0 |
+| [Linux import/citation](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138337586/job/144366560720) | 6 | 427 | 0 | 0 |
+
+Commands from exact CI under carr-library: `python -B scripts/ci_check.py --jobs 2 <selected suites>`, `python -X utf8 scripts/ci_check.py --jobs 2 <recovery or import suites>`, `python -B scripts/ci_check.py --allow-loopback tests/assistant/test_res06_real_studio_production.py`; exact selections, dependencies and raw receipts in linked logs/workflows. Mixed corpus source route document→library→search→citation PASS (1 per OS); local synthetic HTTP + real Flite/FFmpeg scenario→voices→scene→export/reopen PASS (16 Windows, role replay 2); no authorized neural clone or physical listening claim. New exact merged source check [47151111731](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47151111731) QUEUED at audit on branch resonance/res15-qualification-f233e51-merged-exact; separate recovery and schema workflows not yet confirmed on merged SHA. No transfer of donor verdicts to merged SHA.
+
+### Актуальний зріз 18 вимог
+
+Усі рядки: базовий integrated SHA `f233e5107d1205534effe1d013cd5bfe91b17a0b`; доказ нижче — **лише донор** `ed6e7b50f81bb47b4b39d3daa9e23306c6daa305` (Windows strict, unless explicitly per OS). Критерії/звичайні входи взяті з чинних канонічних рядків цієї самої матриці. Усі 18 фінальних gate OPEN, merged runtime NOT_RUN at audit; не підсумовувати overlapping counts.
+
+| № | Модуль / звичайний вхід | Критерій | Перевірений доказ | Незакрита дія |
+|---|---|---|---|---|
+| 1 | audio/kx47_voice_profile.py, kx47_named_voice.py, kx47_omnivoice.py; ui/voice_profiles.py | Дозволений WAV, один профіль, усі підтверджені рушієм доступні мови (мінімум дві у приймальному сценарії), редагована репліка, стійкість | OmniVoice runtime inventory 19, output signal 89, dordiai output identity 3, named manifest 64, dry stem 93 PASS; profile/PCM contracts, не acoustic inference. | OPEN — Actual two-language inference, allowed reference, listening, rights |
+| 2 | reader/speech_normalization.py, reader/reading_state.py; ui/reading_desk.py, speech_preparation.py | Точний оригінал, вимова, SAPI/Piper, багатомовна навігація | Live Flite reader 2 PASS, speech normalization 228, Piper stress protocol 200 PASS; не SAPI 4/5 або повна вимова. | OPEN — SAPI 4/5, Piper, pronunciation, native reading and NVDA |
+| 3 | audio/production.py, book_audio.py; ui/audio_studio.py, book_batch_dialog.py | Ролі, дублі, глави, таймінг, WAV/MP3, вибірковий перерендер | Production 32, stem inventory 124, marker receipt 463, completion receipt 27, real Flite/FFmpeg Studio 16, role render replay 2 PASS; fixture scope. | OPEN — Script→voices→takes→scene→export→restore on multiple long materials |
+| 4 | audio/ffmpeg.py, recording.py; ui/audio_studio.py, audio_effects.py, recording_dialog.py | Фізичний запис, фейди/ефекти, кадри, LUFS/true peak, доріжки | Neutral timing 67, native positioned EOF 432, capture settlement 64, output inventory 51, effect placement 10 PASS; hardware capture/listening not established. | OPEN — Full scene DSP, effect undo, physical microphone and listening |
+| 5 | audio/music.py; ui/audio_generation.py | Локальні процедурні, MIDI й нейронні маршрути, кеш, відновлення | MusicGen context 84, FluidSynth clock 183, generation intent 76 PASS; tests of contracts, не реальна генерація MusicGen/ACE-Step. | OPEN — Real Windows FluidSynth/SoundFont, ACE-Step, long neural generation and rights |
+| 6 | assistant/production.py, llm.py; ui/assistant_dialog.py | Типізований план, ручна згода, спільний сервіс і відновлення | Prompt Studio contract 222, real local synthetic HTTP + Flite/FFmpeg 16, local LLM wait 24 PASS; real LLM planning not established by this job. | OPEN — Complete production service→studio→manual approval and real local LLM |
+| 7 | transcription_service.py, transcription_quality.py; ui/transcription_dialog.py | Наданий Whisper, таймкоди, TXT/SRT/VTT/JSON, WER, мови/мовці | Bridge integrity 29, terminal finalization 21, transcription service 51 і diagnostics 27 PASS (окремий recovery job); не WER/DER. | OPEN — Actual Whisper/diarization, mixed UA/EN, recovery and acoustic metrics |
+| 8 | audio/player.py, media_conversion.py; ui/playback_controls.py, media_conversion.py | Навігація точними кадрами, швидкість, закладки, відеопотік | Cancel boundaries 193, terminal commands 68, Windows payload authority 8, master playback preflight 742 PASS; фізичне відтворення не встановлено. | OPEN — Native player/device, speed/queue/bookmarks, Vorbis incompatible profiles and Windows encoder |
+| 9 | assistant/translation_local.py; ui/translation_dialog.py | UA↔EN, оригінал, похідна, терміни, довга черга | Wire binding 48, observer schema 224, escaped shared index 52, local gateway loopback 19 PASS; не якість перекладу. | OPEN — Full export/store/recovery, actual UA↔EN local model and quality |
+| 10 | extract/, ingest/; ui/import_center.py, ocr_options.py | Змішані PDF/OCR, формати, точність і незмінні оригінали | Mixed corpus 1, EPUB 13, archive stream 352, portability 54, OCR orientation contract 157 PASS; незалежна OCR-точність не встановлена. | OPEN — Mixed PDF/OCR, source layers and exact citations on assembled tree |
+| 11 | catalog/, storage/, ingest/; ui/catalog_panel.py, import_center.py | Ізольовані бібліотеки, дублікати, масштаб і відновлення | Mixed corpus 1, retained assets 51, registration 10, archive directory import 1 PASS; не повне масштабне приймання. | OPEN — Scale benchmark, isolation, import recovery and restoration |
+| 12 | search/, semantic.py, semantic_cache.py; ui/search_panel.py, advanced_search.py | Дослівний, логічний, тематичний, семантичний і міжмовний пошук | Model-free evaluation 30, retrieval metrics 35, federated search UI 198, semantic cache 22 PASS; не незалежна якість MiniLM. | OPEN — Held-out ranking, multilingual search and assembled library path |
+| 13 | research/saved_evidence.py, citations/; ui/research_actions.py, word_citations_dialog.py | Точне джерело/ревізія/сторінка, нотатки, Word/CSL/RIS/Zotero | Academic workflow 6 + 4, research 5, revision snapshot 6, Word transport boundaries 29, Word UI 40 PASS; не native Word/Zotero. | OPEN — Document→library→search→citation→Word/Zotero, independent exact offsets |
+| 14 | providers.py, assistant/translation_local.py; ui/api_connections.py | Згода, ключі, еgress, бюджет і без подвійних витрат | Vault 32 direct checks, HTTP framing 119, delivery admission 57 PASS; loopback/credential scope, не платні провайдери. | OPEN — Exact integrated provider ledger, consent, vault, no duplicate charge |
+| 15 | library_backup.py, pending_backup.py, audio/backup.py, operations/; ui/save_all.py | Ctrl+S/Save All, збої, черги, відновлення без replay | Project backup 34, audio backup 2, resource stage ownership 10, pending cancel admission 104, recovery 369 PASS per OS (overlap). | OPEN — Save All, crash/ENOSPC, complete job graph and verified restore |
+| 16 | ui/menu_localization.py, command_registry.py, language_matrix.py; audio/daisy.py | UA/EN, усі меню, Alt, фокус, UIA/MSAA/NVDA, DAISY/EPUB/BRF | Main menu language 18, Studio output locale 30, search action locale 18, NVDA console 10 per OS PASS; не фактичне озвучення NVDA. | OPEN — All menus, physical Alt/focus, UIA/MSAA, NVDA, DAISY/EPUB/Braille |
+| 17 | security/, managed_installation.py, delivery_contract.py; ui/trust_status.py | Підпис, метадані, ключі, оновлення/відкат, SBOM і права | Wheel license evidence 507, update metadata 26, update path identity 55, installer bytecode fixture 13 PASS; не підписаний інсталятор. | OPEN — Exact rights/SBOM, signatures, update, native rollback and recoverability |
+| 18 | language_qualification/catalog.py; ui/language_matrix.py | 135 ідентичностей; окремі декларації/виконання для кожної можливості | Catalog 32, UI 14, language boundary 8 PASS; не 135 кваліфікованих мов. | OPEN — 135 canonical identities, separate per-feature/per-engine execution, no invented languages |
+
+| Мовна можливість | Заявлена підтримка | Фактичний bounded evidence (exact donor) |
+|---|---|---|
+| Інтерфейс | UK/EN першого релізу | Main menu language 18, locale source tests; current actual NVDA NOT_RUN |
+| TTS | Встановлений рушій і мовні ресурси | Flite 2 live + production 16 (not language catalog) |
+| Клонування | Один дозволений профіль для доступних цільових мов рушія | Profile, signal and manifest source checks; real multilingual clone NOT_RUN |
+| Вимова | Engine/dictionary-specific | 228 normalization, 200 Piper stress contracts; listening NOT_RUN |
+| OCR | Моделі/мови встановленого OCR | Orientation/staging source checks; actual language accuracy NOT_RUN |
+| ASR | Моделі/мови встановленого ASR | Service/terminal source checks; WER/DER on donor NOT_RUN |
+| Переклад | Локальна модель і доступна пара | Local loopback 19 PASS, wire/observer contracts; quality NOT_RUN |
+| Пошук | Лексичний та локальний семантичний | Mixed corpus and model-free checks; held-out multilingual relevance not accepted |
+
+Next independent gates: exact post-merge source result; actual authorized voice/ASR/OCR/music/translation qualifications and hearing; complete Windows/NVDA/signing/rollback. Final application build/install NOT_RUN by owner instruction.
+
 ## 03.12.2026 — прийнятий exact #1662, збереження новішого RES-10
 
 Frozen receiver `555a5a7fbb7e449f1cb56745e6758da709a3cfe3`, donor #1662 `ccf29c9c4918b6fc9b99588fb5074068ccad2a1d`, ancestor `9cf10b2e68fbad0f4b62d29578b1cd3e90add984`. Повні recursive trees (3514/3529/3521 non-tree entries; truncated=false): 3484 однакових, 27 receiver-only, 24 donor-only, 1 divergent. Єдиний перетин — `tests/e2e/test_res10_archive_directory_import.py`: новий receiver і donor однаково використовують CURRENT_SCHEMA_VERSION, відрізняються тільки діагностичним print. Збережено receiver blob `a8cf3497882c0bcc49822116baf8dbc5e68434d0` без зміни будь-якого assertion. #99 merged; #152/#173/#199–202 open. Не повторювати реалізації #1657/#1662.
