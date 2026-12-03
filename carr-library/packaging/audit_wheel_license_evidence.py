@@ -92,7 +92,10 @@ def _copy_wheel_snapshot(path, snapshot=None):
 
 def _wheelhouse_entries(wheelhouse, expected_count):
     # Bound enumeration by the admitted lock, before any wheel is copied.
-    entries = list(islice(wheelhouse.iterdir(), expected_count + 1))
+    # Path.iterdir on CPython 3.11 may materialize os.listdir first.
+    # Use scandir directly so the iterator itself is also bounded.
+    with os.scandir(wheelhouse) as directory:
+        entries = [Path(entry.path) for entry in islice(directory, expected_count + 1)]
     if len(entries) != expected_count:
         raise ValueError("wheelhouse inventory is incomplete or excessive")
     return sorted(entries)
