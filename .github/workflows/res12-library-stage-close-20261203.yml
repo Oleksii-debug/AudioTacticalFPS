@@ -1,0 +1,63 @@
+name: RES12 library backup writer close exact-source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-library-stage-close-20261203.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 599a956c263bcacc94bab148e27abcd9ab3644c8
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          test "$(git rev-parse HEAD)" = 599a956c263bcacc94bab148e27abcd9ab3644c8
+          git rev-parse HEAD
+          git rev-parse 'HEAD^{tree}'
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = 5e91ddbfe13c24149eb74eb9e73f144f7634c80f
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = 88b0af2bb0abafdbb7d33c40c8f6c85b100bf6fb
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_backup_writer_close.py)" = c2d5bd9f24901dff233579b26ddb037c80e7174a
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Run existing and new source tests
+        run: |
+          python scripts/ci_check.py tests/storage/test_res12_backup_writer_close.py tests/storage/test_library_backup.py tests/storage/test_pending_backup.py tests/storage/test_backup_boundary.py tests/storage/test_backup_pending_integration.py
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 893253022ee0059d5daf1b6fafe2b24c757c1ed9
+          persist-credentials: false
+      - name: Require specific negative control failures on original source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 893253022ee0059d5daf1b6fafe2b24c757c1ed9
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = a8b121f4ac18a32649714a7e40bd38f3040eb4ea
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = 30183740a3417b97b3b00df7456503bb81f19a82
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_backup_writer_close.py)" = c2d5bd9f24901dff233579b26ddb037c80e7174a
+          status=0
+          python -m pytest -q tests/storage/test_res12_backup_writer_close.py --junitxml=baseline.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('baseline.xml').getroot()
+          cases = root.findall('.//testcase')
+          assert len(cases) == 14, len(cases)
+          failures = [c.attrib['name'] for c in cases if c.find('failure') is not None]
+          assert len(failures) == 6 and all(name.endswith(('-dual]', '-stop]')) for name in failures), failures
+          assert not any(c.find('error') is not None or c.find('skipped') is not None for c in cases)
+          print('Baseline 8 PASS, 6 expected failures:', failures)
+          PY
