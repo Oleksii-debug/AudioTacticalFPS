@@ -63,7 +63,10 @@ def test_catalog_action_uses_exact_edition_and_preserves_query_and_filters(scope
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('reset', ['clear', 'library'])
-def test_selected_query_updates_and_resets_the_same_native_label(scoped, language, reset):
+def test_selected_query_updates_and_resets_the_same_native_label(scoped, language, reset, monkeypatch):
+    from carr_library.ui import literal_static_text
+    literal_update = Mock(wraps=literal_static_text.set_literal_static_text)
+    monkeypatch.setattr(literal_static_text, 'set_literal_static_text', literal_update)
     panel = scoped.panel
     panel.frame.ui_language = language
     label = panel.field_labels['Search words or phrase']
@@ -72,6 +75,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     expected = search_caption('Search words or phrase in selected edition: {title}', language).format(
         title=scoped.selected.title)
     label.SetLabelText.assert_called_once_with(expected)
+    literal_update.assert_called_once_with(label, expected)
     panel.query.SetName.assert_called_once_with(expected)
     assert panel._selected_edition == scoped.selected
     panel.query.SetFocus.reset_mock()
@@ -86,6 +90,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     expected = search_caption('Search words or phrase', language)
     assert panel.field_labels['Search words or phrase'] is label
     label.SetLabelText.assert_called_with(expected)
+    literal_update.assert_called_with(label, expected)
     panel.query.SetName.assert_called_with(expected)
     assert panel._selected_edition is None
     panel.query.ChangeValue.assert_not_called()
@@ -93,16 +98,20 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_literal_source_title_does_not_become_a_native_mnemonic(scoped, language):
+def test_literal_source_title_does_not_become_a_native_mnemonic(scoped, language, monkeypatch):
+    from carr_library.ui import literal_static_text
+    literal_update = Mock(wraps=literal_static_text.set_literal_static_text)
+    monkeypatch.setattr(literal_static_text, 'set_literal_static_text', literal_update)
     panel = scoped.panel
     panel.frame.ui_language = language
-    row = replace(scoped.selected, title='AT&T & Джерело {title}')
+    row = replace(scoped.selected, title='Однакова назва — Prameň & AT&T {title}')
     panel.set_selected_edition(row)
     expected = search_caption('Search words or phrase in selected edition: {title}', language).format(
         title=row.title)
     label = panel.field_labels['Search words or phrase']
     label.SetLabelText.assert_called_once_with(expected)
     label.SetLabel.assert_not_called()
+    literal_update.assert_called_once_with(label, expected)
     panel.query.SetName.assert_called_once_with(expected)
     assert panel._selected_edition == row
 
