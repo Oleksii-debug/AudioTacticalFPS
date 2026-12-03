@@ -24,7 +24,16 @@ SCHEMA = "resonance-omnivoice-cpu-companion/1"
 PYTHON_ARCHIVE_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 SOURCE_COMMIT = "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4"
 GGML_COMMIT = "0d403add5cb6329935290f02462e1072045aacd2"
-QUALIFIED_MANIFESTS = frozenset()
+# Fixed whole companion qualified by the actual full-f317 installed worker on
+# source 761bed66978c1151f17ad1da355a84763b5c04ef, private run 47144007248:
+# two original EN/UK renders plus live native cancellation and complete integrity.
+# Raw installed receipt SHA256:
+# d1407e04671fa733eeb31c9c2848682ed043670aadf2d946601f37a5bd93dfa3
+# This permits exact-package CPU use; listening, voice similarity and linguistic
+# quality were not attested by that functional qualification.
+QUALIFIED_MANIFESTS = frozenset((
+    "5dafcae882f2643995f64ce6b2ece4049754fcf161fbda629245f1d74ae91779",
+))
 MANIFEST = "companion-manifest.json"
 BINDING = "binding/unified_model.py"
 CATALOG = "catalog/omnivoice_languages.tsv"

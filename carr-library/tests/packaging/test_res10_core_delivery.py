@@ -438,3 +438,92 @@ def test_receipt_dependency_count_matches_the_exact_optional_spelling_selection(
     with pytest.raises(ValueError, match="successful Windows receipt"):
         core.deliver_core(*prepared)
     assert not output.exists()
+
+
+def _trusted_profile(prepared, monkeypatch, *, spelling=False):
+    """Real approved SBOM/profile and real ZIP publication; payloads remain inert."""
+    _rich_profile(prepared, monkeypatch, model=False, launcher=False, spelling=spelling)
+    bundle, evidence, _commit, _output = prepared
+    builder = load("build_windows_bundle")
+    raw = (ROOT / "packaging/windows-semantic-trusted-client-sbom.cdx.json").read_bytes()
+    if spelling:
+        component = json.loads((ROOT / "packaging/spellcheck-sbom.json").read_bytes())
+        raw = builder.spellcheck_sbom_bytes(json.loads(raw), {
+            "component": component["components"][0],
+            "dependency": component["dependencies"][0],
+        })
+    name = "runtime-sbom.cdx.json"
+    (bundle / name).write_bytes(raw)
+    base = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    documents = _proof_documents(evidence)
+    for value in (base, documents[core.PROOFS[0]], documents[core.PROOFS[1]]):
+        value["files"][name] = sha(raw)
+    (bundle / "bundle-manifest.json").write_bytes(encoded(base))
+    documents[core.PROOFS[3]]["full_dependency_count"] = 57 + int(spelling)
+    _rebind_proof_bytes(evidence, documents)
+    return raw
+
+
+@pytest.mark.parametrize("spelling", [False, True])
+def test_exact_trusted_core_keeps_every_byte_and_original_native_transfer_boundary(
+        prepared, monkeypatch, spelling):
+    raw = _trusted_profile(prepared, monkeypatch, spelling=spelling)
+    bundle, evidence, commit, output = prepared
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()}
+    core.deliver_core(*prepared)
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob("*") if p.is_file()} == before
+    with ZipFile(next(output.glob("*-Application-*.zip"))) as archive:
+        assert archive.read("Universal-Research-Library/runtime-sbom.cdx.json") == raw
+        assert not any(name.casefold().startswith("universal-research-library/native-runtime/")
+                       for name in archive.namelist())
+    receipt = json.loads((output / "windows-qualification.json").read_bytes())
+    assert receipt["full_dependency_count"] == 57 + int(spelling)
+
+
+@pytest.mark.parametrize("spelling,count", [(False, 55), (False, 58), (True, 56), (True, 57)])
+def test_exact_trusted_inventory_cannot_borrow_a_different_dependency_count(
+        prepared, monkeypatch, spelling, count):
+    _trusted_profile(prepared, monkeypatch, spelling=spelling)
+    _bundle, evidence, _commit, output = prepared
+    documents = _proof_documents(evidence)
+    documents[core.PROOFS[3]]["full_dependency_count"] = count
+    _rebind_proof_bytes(evidence, documents)
+    with pytest.raises(ValueError, match="successful Windows receipt"):
+        core.deliver_core(*prepared)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("mutation", ["missing", "changed", "base-substitution"])
+def test_trusted_receipt_requires_its_exact_sealed_extended_sbom(prepared, monkeypatch, mutation):
+    _trusted_profile(prepared, monkeypatch)
+    bundle, evidence, _commit, output = prepared
+    name = "runtime-sbom.cdx.json"
+    base = json.loads((bundle / "bundle-manifest.json").read_bytes())
+    documents = _proof_documents(evidence)
+    if mutation == "missing":
+        (bundle / name).unlink()
+        for value in (base, documents[core.PROOFS[0]], documents[core.PROOFS[1]]):
+            value["files"].pop(name)
+    else:
+        raw = ((bundle / name).read_bytes() + b"\n" if mutation == "changed" else
+               (ROOT / "packaging/windows-semantic-sbom.cdx.json").read_bytes())
+        (bundle / name).write_bytes(raw)
+        for value in (base, documents[core.PROOFS[0]], documents[core.PROOFS[1]]):
+            value["files"][name] = sha(raw)
+    (bundle / "bundle-manifest.json").write_bytes(encoded(base))
+    _rebind_proof_bytes(evidence, documents)
+    with pytest.raises(ValueError, match="successful Windows receipt"):
+        core.deliver_core(*prepared)
+    assert not output.exists()
+
+
+def test_extended_core_lock_preserves_all_base_pins_and_only_adds_the_trust_client():
+    builder = load("build_windows_bundle")
+    base = builder.read_lock(ROOT / "packaging/windows-semantic-cp311.lock")
+    extended = builder.read_lock(ROOT / "packaging/windows-semantic-trusted-client-cp311.lock")
+    assert len(base) == 55 and len(extended) == 57
+    assert set(extended) - set(base) == {"securesystemslib", "tuf"}
+    assert {name: extended[name] for name in base} == base
+    bom = builder.load_runtime_sbom(
+        (ROOT / "packaging/windows-semantic-trusted-client-sbom.cdx.json").read_bytes())
+    builder.validate_runtime_sbom(bom, extended)

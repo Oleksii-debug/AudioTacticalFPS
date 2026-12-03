@@ -4,7 +4,9 @@ Only source, receipts and hashes cross the delivery boundary. The installed
 bundle's exact native supplement remains on the computer that prepared it.
 Existing native activation, offline installation and transfer gates are reused.
 Optional pinned model, launcher and spelling payloads remain part of the exact
-unchanged core; this relationship adds no inference or accessibility claim.
+unchanged core. The explicitly reviewed trusted-client extension preserves all
+55 base dependencies and adds only its two exact pins. This relationship adds
+no inference, accessibility, configured update server or signing claim.
 """
 from __future__ import annotations
 
@@ -61,14 +63,37 @@ def _native_inventory(verifier, raw):
             dict(expected, **{native_runtime.MANIFEST: _sha(raw)}).items()}
 
 
+def _dependency_count(verifier, core):
+    """Recognize only the exact reviewed extended SBOM; preserve the original base."""
+    spelling = "spelling-component.json" in core["files"]
+    builder = _module("build_windows_bundle")
+    base = builder.read_lock(HERE / "windows-semantic-cp311.lock")
+    extended = builder.read_lock(HERE / "windows-semantic-trusted-client-cp311.lock")
+    if (len(base) != 55 or len(extended) != 57
+            or set(extended) - set(base) != {"securesystemslib", "tuf"}
+            or any(extended.get(name) != pin for name, pin in base.items())):
+        raise ValueError("The extended core must preserve every reviewed base dependency.")
+    raw = _read(verifier, HERE, "windows-semantic-trusted-client-sbom.cdx.json")
+    bom = builder.load_runtime_sbom(raw)
+    builder.validate_runtime_sbom(bom, extended)
+    if spelling:
+        component = verifier._decode_metadata(_read(verifier, HERE, "spellcheck-sbom.json"))
+        raw = builder.spellcheck_sbom_bytes(bom, {
+            "component": component["components"][0],
+            "dependency": component["dependencies"][0],
+        })
+    # The full sealed bytes, not the receipt's claimed count, select this profile.
+    if core["files"].get("runtime-sbom.cdx.json") == _sha(raw):
+        return len(extended) + int(spelling)
+    return len(base) + int(spelling)
+
+
 def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit):
     core = verifier._manifest(HERE, core_raw)
     local = verifier._manifest(HERE, local_raw)
     receipt = verifier._decode_metadata(receipt_raw)
     package = _module("res10_private_package")
-    # The reviewed base remains 55 dependencies. Spelling is the separately
-    # pinned code-only component, not a replacement or a different base lock.
-    dependency_count = 55 + int("spelling-component.json" in core["files"])
+    dependency_count = _dependency_count(verifier, core)
     if (type(receipt) is not dict or type(receipt.get("schema")) is not int or receipt["schema"] != 1
             or receipt.get("status") != "PASS" or receipt.get("platform") != "win32"
             or receipt.get("source_commit") != commit or local.get("source_commit") != commit
