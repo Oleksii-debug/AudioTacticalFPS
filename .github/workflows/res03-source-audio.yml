@@ -21,6 +21,7 @@ on:
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
       - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'
+      - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/tests/audio/test_res03_narration_planner_compat.py'
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
@@ -46,6 +47,7 @@ on:
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
       - 'carr-library/tests/audio/test_res03_narration_cross_contract.py'
+      - 'carr-library/tests/audio/test_res03_publication_timeline.py'
       - 'carr-library/tests/audio/test_res03_narration_planner_compat.py'
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
@@ -137,6 +139,17 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/ui/test_res03_dialogue_cursor_boundaries.py --junitxml=res03-source-results/cursor.xml 2>&1 | tee res03-source-results/cursor.txt
+      - name: Exact publication timeline offsets and cancellation
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_timeline.py --junitxml=res03-source-results/publication-timeline.xml 2>&1 | tee res03-source-results/publication-timeline.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-timeline.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 67, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
+          PY
       - name: Native render cancellation preserves accepted book exports
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
