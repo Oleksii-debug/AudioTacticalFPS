@@ -206,3 +206,10 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
 |---|---|---|---|
 | `DONE` | Явна прив’язка NVDA helper до коміту джерела без підміни коміту workflow; строгий checkout та installed-file verifier | [Source `c454bdf`](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c454bdf46282911cbec92b048d3b95dc69b95b13), [первинні докази](acceptance/res13-source-identity-20261203/README_UK.md) | **9 source PASS, 0 FAIL, 0 SKIP**, Linux CPython 3.13.5; тільки нові stdlib-контракти. Попередні 202 reader-тести не повторено. Windows/NVDA native, фізичне слухання й повна поставка мають окреме приймання; цим записом не приймаються. |
+
+
+## RES-01: локальні регресії Dordiai — 2026-12-03
+
+| Scope | Status | Exact evidence |
+|---|---|---|
+| Вихідний код і справжні синтетичні дочірні процеси Dordiai | **DONE** | `cc117db34ba23d0a64855fee85eb59e9a42890c4`: 76/76 PASS, 0 failures/errors/skips; baseline `c454` + точний тест `0cfe`: усі 10 очікуваних failures. Linux CPython 3.13.5 / pytest 9.0.2; [первинні журнали й межі](acceptance/res01-dordiai-source-20261203/README-uk.md). Windows і приватні голоси: NOT_RUN у цьому свідченні. |

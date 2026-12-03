@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "LOCAL_SOURCE_AND_ACTUAL_SYNTHETIC_CHILD_CONTRACTS",
+  "source_commit": "cc117db34ba23d0a64855fee85eb59e9a42890c4",
+  "source_tree": "f5917ed080fc07a61a436d38ba9b226da21afead",
+  "rows": [
+    {
+      "name": "baseline",
+      "status": "PASS",
+      "exit_code": 1,
+      "tests": 10,
+      "failures": 10,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1.7608081460020912,
+      "command": [
+        "/workspace/scratch/7b05b2134a5c/test-env/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/audio/test_dordiai_discovery.py",
+        "-q",
+        "-k",
+        "selected_native_voice_never or locale_renderer_cannot or runtime_changed_by_worker",
+        "--junitxml=/tmp/resonance-7b05-dordiai-local-20261203-0508/evidence/baseline.xml"
+      ],
+      "origin": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]\n/tmp/resonance-7b05-dordiai-local-20261203-0508/baseline/carr-library/src/carr_library/__init__.py\n"
+    },
+    {
+      "name": "candidate",
+      "status": "PASS",
+      "exit_code": 0,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 5.349209727002744,
+      "command": [
+        "/workspace/scratch/7b05b2134a5c/test-env/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "tests/audio/test_dordiai_discovery.py",
+        "tests/audio/test_dordiai_process.py",
+        "tests/audio/test_engines.py",
+        "-q",
+        "-k",
+        "dordiai",
+        "--junitxml=/tmp/resonance-7b05-dordiai-local-20261203-0508/evidence/candidate.xml"
+      ],
+      "origin": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]\n/tmp/resonance-7b05-dordiai-local-20261203-0508/candidate/carr-library/src/carr_library/__init__.py\n"
+    }
+  ],
+  "Windows_execution": "NOT_RUN",
+  "actual_private_models": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "post_run_source_check": {
+    "candidate_clean": true,
+    "baseline_only_changed_test": "carr-library/tests/audio/test_dordiai_discovery.py"
+  },
+  "candidate_cases": [
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_constructor_and_real_discovery_accept_actual_flat_catalog_shape",
+      "time": "0.057"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_constructor_discovery_and_existing_pcm_transport_work_together",
+      "time": "0.164"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata0]",
+      "time": "0.098"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata1]",
+      "time": "0.126"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata2]",
+      "time": "0.091"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata3]",
+      "time": "0.092"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata4]",
+      "time": "0.092"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata5]",
+      "time": "0.092"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_renderer_and_voice_publish_measured_pcm[uk-metadata0]",
+      "time": "0.125"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_renderer_and_voice_publish_measured_pcm[en-metadata1]",
+      "time": "0.161"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_renderer_and_voice_publish_measured_pcm[sk-metadata2]",
+      "time": "0.124"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_renderer_and_voice_publish_measured_pcm[sk-metadata3]",
+      "time": "0.123"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_selected_renderer_and_voice_publish_measured_pcm[ja-metadata4]",
+      "time": "0.121"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_locale_renderer_cannot_substitute_language_or_speaker[metadata0]",
+      "time": "0.091"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_locale_renderer_cannot_substitute_language_or_speaker[metadata1]",
+      "time": "0.091"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_locale_renderer_cannot_substitute_language_or_speaker[metadata2]",
+      "time": "0.091"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_runtime_changed_by_worker_cannot_publish_audio",
+      "time": "0.127"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_missing_resources_do_not_advertise_catalog_targets",
+      "time": "0.037"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_managed_package_overlays_and_required_roles_are_respected",
+      "time": "0.038"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_unsupported_voice_language_fails_before_render",
+      "time": "0.040"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_wrong_model_catalog_path_is_rejected_before_any_process",
+      "time": "0.002"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_missing_required_installed_helper_fails_before_discovery",
+      "time": "0.002"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[non-json]",
+      "time": "0.005"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[array-root]",
+      "time": "0.004"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[wrong-protocol]",
+      "time": "0.004"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[duplicate-voices]",
+      "time": "0.017"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[invalid-voice-id]",
+      "time": "0.016"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[invalid-language]",
+      "time": "0.005"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[empty-languages]",
+      "time": "0.005"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_malformed_discovery_response_never_publishes_voices[oversized-response]",
+      "time": "0.004"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_discovery_cancels_a_real_hung_helper_process",
+      "time": "0.157"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_discovery_timeout_is_bounded",
+      "time": "0.128"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_discovery_does_not_allow_network_or_child_processes[import socket; socket.socket()]",
+      "time": "0.036"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_discovery_does_not_allow_network_or_child_processes[import subprocess; subprocess.Popen([\"unexpected-child\"] )]",
+      "time": "0.036"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_discovery_redacts_helper_errors",
+      "time": "0.035"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_oversized_real_process_output_is_stopped",
+      "time": "0.037"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_source_runtime_change_after_discovery_does_not_leave_usable_cached_voice",
+      "time": "0.037"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_actual_native_selector_preserves_the_builtin_profile_directory",
+      "time": "0.074"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_actual_native_selector_pins_the_exact_managed_prompt",
+      "time": "0.077"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_cannot_leave_reviewed_voice_resources",
+      "time": "0.075"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_changed_asset_after_native_metadata_discovery_stops_before_synthesis",
+      "time": "0.079"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[/models/voices/prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/voices/../prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/voices//prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/voices/./prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/voices\\\\prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/voices/C:prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/other/prompt]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[models/voices]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_rejects_unbounded_or_redirected_asset_paths[False]",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_discovery",
+      "name": "test_native_selector_reply_retains_selected_profile_and_no_command_data",
+      "time": "0.000"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_exact_reviewed_pipe_command_executes_actual_native_child",
+      "time": "0.106"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_native_child_is_still_denied_without_manifest_policy",
+      "time": "0.099"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_native_policy_keeps_other_arguments_programs_cwd_and_environment_denied",
+      "time": "0.102"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_native_permission_does_not_open_python_network_access",
+      "time": "0.098"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_changed_child_asset_cannot_start[pocket-ru.exe]",
+      "time": "0.100"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_changed_child_asset_cannot_start[config.yaml]",
+      "time": "0.100"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_hardlinked_child_is_not_admitted",
+      "time": "0.099"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_only_reviewed_manifest_assets_can_enable_native_russian",
+      "time": "0.041"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_malformed_native_admission_never_executes_worker[policy0]",
+      "time": "0.095"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_malformed_native_admission_never_executes_worker[policy1]",
+      "time": "0.099"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_malformed_native_admission_never_executes_worker[policy2]",
+      "time": "0.099"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_malformed_native_admission_never_executes_worker[policy3]",
+      "time": "0.097"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_malformed_native_admission_never_executes_worker[policy4]",
+      "time": "0.103"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_exact_managed_prompt_directory_executes_and_other_directory_is_denied",
+      "time": "0.101"
+    },
+    {
+      "classname": "tests.audio.test_dordiai_process",
+      "name": "test_managed_prompt_changed_after_admission_cannot_start_child",
+      "time": "0.100"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_real_process_protocol_streams_pcm_and_requests_next",
+      "time": "0.067"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply0]",
+      "time": "0.052"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply1]",
+      "time": "0.052"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply2]",
+      "time": "0.053"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply3]",
+      "time": "0.052"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply4]",
+      "time": "0.053"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_protocol_rejects_invalid_or_empty_pcm[reply5]",
+      "time": "0.052"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_worker_denies_network_before_external_code",
+      "time": "0.062"
+    },
+    {
+      "classname": "tests.audio.test_engines",
+      "name": "test_dordiai_cancels_worker_that_never_reads_large_unicode_request",
+      "time": "0.154"
+    }
+  ]
+}

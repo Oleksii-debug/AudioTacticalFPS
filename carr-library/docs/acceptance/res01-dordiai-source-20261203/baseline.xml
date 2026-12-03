@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="10" time="1.418" timestamp="2026-12-03T05:10:12.764632+00:00" hostname="10e91d98536f"><testcase classname="tests.audio.test_dordiai_discovery" name="test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata0]" time="0.170"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_ne...0261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev0/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev0')
+metadata = {'engine': 'baseline', 'profile': 'fixture-alpha'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'baseline', 'profile': 'fixture-alpha'},
+        {'engine': 'profile', 'profile': 'some-other-profile'},
+        {'engine': 'profile'},
+        {'profile': 'fixture-alpha'},
+        {'engine': False, 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    ])
+    def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata)
+        target = tmp_path / 'selected-voice.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:172: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata1]" time="0.114"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_ne...0261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev1/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev1')
+metadata = {'engine': 'profile', 'profile': 'some-other-profile'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'baseline', 'profile': 'fixture-alpha'},
+        {'engine': 'profile', 'profile': 'some-other-profile'},
+        {'engine': 'profile'},
+        {'profile': 'fixture-alpha'},
+        {'engine': False, 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    ])
+    def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata)
+        target = tmp_path / 'selected-voice.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:172: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata2]" time="0.116"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_ne...0261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev2/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev2')
+metadata = {'engine': 'profile'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'baseline', 'profile': 'fixture-alpha'},
+        {'engine': 'profile', 'profile': 'some-other-profile'},
+        {'engine': 'profile'},
+        {'profile': 'fixture-alpha'},
+        {'engine': False, 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    ])
+    def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata)
+        target = tmp_path / 'selected-voice.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:172: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata3]" time="0.133"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_ne...0261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev3/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev3')
+metadata = {'profile': 'fixture-alpha'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'baseline', 'profile': 'fixture-alpha'},
+        {'engine': 'profile', 'profile': 'some-other-profile'},
+        {'engine': 'profile'},
+        {'profile': 'fixture-alpha'},
+        {'engine': False, 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    ])
+    def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata)
+        target = tmp_path / 'selected-voice.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:172: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata4]" time="0.117"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_ne...0261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev4/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev4')
+metadata = {'engine': False, 'profile': 'fixture-alpha'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'baseline', 'profile': 'fixture-alpha'},
+        {'engine': 'profile', 'profile': 'some-other-profile'},
+        {'engine': 'profile'},
+        {'profile': 'fixture-alpha'},
+        {'engine': False, 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    ])
+    def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata)
+        target = tmp_path / 'selected-voice.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:172: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_selected_native_voice_never_publishes_fallback_or_unbound_pcm[metadata5]" time="0.113"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_ne...0261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev5/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_selected_native_voice_nev5')
+metadata = {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'baseline', 'profile': 'fixture-alpha'},
+        {'engine': 'profile', 'profile': 'some-other-profile'},
+        {'engine': 'profile'},
+        {'profile': 'fixture-alpha'},
+        {'engine': False, 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:en', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+    ])
+    def test_selected_native_voice_never_publishes_fallback_or_unbound_pcm(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata)
+        target = tmp_path / 'selected-voice.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:172: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_locale_renderer_cannot_substitute_language_or_speaker[metadata0]" time="0.117"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_s...0261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_su0/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_su0')
+metadata = {'engine': 'native-locale:sk', 'profile': 'fixture-alpha'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'native-locale:sk', 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:pl', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+        {'engine': 'native-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'another-speaker'},
+    ])
+    def test_locale_renderer_cannot_substitute_language_or_speaker(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata, language='sk')
+        target = tmp_path / 'wrong-locale.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile|speaker'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:203: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_locale_renderer_cannot_substitute_language_or_speaker[metadata1]" time="0.114"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_s...0261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_su1/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_su1')
+metadata = {'engine': 'native-locale:pl', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'native-locale:sk', 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:pl', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+        {'engine': 'native-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'another-speaker'},
+    ])
+    def test_locale_renderer_cannot_substitute_language_or_speaker(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata, language='sk')
+        target = tmp_path / 'wrong-locale.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile|speaker'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:203: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_locale_renderer_cannot_substitute_language_or_speaker[metadata2]" time="0.115"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_s...0261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_su2/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_locale_renderer_cannot_su2')
+metadata = {'engine': 'native-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'another-speaker'}
+
+    @pytest.mark.parametrize('metadata', [
+        {'engine': 'native-locale:sk', 'profile': 'fixture-alpha'},
+        {'engine': 'native-locale:pl', 'profile': 'fixture-alpha', 'speaker': 'fixture-alpha'},
+        {'engine': 'native-locale:sk', 'profile': 'fixture-alpha', 'speaker': 'another-speaker'},
+    ])
+    def test_locale_renderer_cannot_substitute_language_or_speaker(installed, tmp_path, metadata):
+        provider = renderer_worker(installed, metadata, language='sk')
+        target = tmp_path / 'wrong-locale.wav'
+&gt;       with pytest.raises(EngineUnavailable, match='renderer|profile|speaker'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.engines.EngineUnavailable'&gt;
+
+tests/audio/test_dordiai_discovery.py:203: Failed</failure></testcase><testcase classname="tests.audio.test_dordiai_discovery" name="test_runtime_changed_by_worker_cannot_publish_audio" time="0.116"><failure message="Failed: DID NOT RAISE &lt;class 'carr_library.audio.model_manifest.ModelManifestError'&gt;">installed = (PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_runtime_changed_by_worke...0261203-0508/tmp/pytest-of-agent/pytest-0/test_runtime_changed_by_worker0/Installed synthetic voices/runtime Україна'))
+tmp_path = PosixPath('/tmp/resonance-7b05-dordiai-local-20261203-0508/tmp/pytest-of-agent/pytest-0/test_runtime_changed_by_worker0')
+
+    def test_runtime_changed_by_worker_cannot_publish_audio(installed, tmp_path):
+        provider = renderer_worker(installed, {'engine': 'profile', 'profile': 'fixture-alpha'}, mutate=True)
+        target = tmp_path / 'changed-runtime.wav'
+&gt;       with pytest.raises(ModelManifestError, match='Checksum mismatch'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'carr_library.audio.model_manifest.ModelManifestError'&gt;
+
+tests/audio/test_dordiai_discovery.py:212: Failed</failure></testcase></testsuite></testsuites>
