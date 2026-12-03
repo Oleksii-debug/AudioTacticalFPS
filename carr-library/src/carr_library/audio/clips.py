@@ -172,11 +172,67 @@ class ClipEditor:
                     return index
         raise ValueError('The clip directive no longer matches its parsed chapter.')
 
+    def _preserve_implicit_clip_ids(self, edits):
+        """Keep parser-derived IDs stable across this captured set of clip edits."""
+        def tokens(line):
+            value = line.strip()
+            if value.startswith('[') and value.endswith(']'):
+                parts = shlex.split(value[1:-1], posix=True)
+                if parts and parts[0] == 'clip':
+                    return parts
+            return ()
+
+        def implicit(parts):
+            return parts and not any(part.startswith('id=') for part in parts[2:])
+
+        # All existing replacements consume exactly one line; append is a
+        # zero-width insertion. Added clips already have explicit identities.
+        edits = list(edits)
+        changed = {start: index for index, (start, end, _) in enumerate(edits)
+                   if end == start + 1}
+        if not any(implicit(tokens(self.lines[row])) for row in changed):
+            return edits
+        shifted = False
+        for scene, (start, end) in zip(self.plan.scenes, self.ranges):
+            ordinal = 0
+            if not scene.clips:
+                continue
+            for row in range(start, end):
+                parts = tokens(self.lines[row])
+                if not parts:
+                    continue
+                clip = scene.clips[ordinal]
+                ordinal += 1
+                if not implicit(parts):
+                    continue
+                if row in changed:
+                    index = changed[row]
+                    _, _, replacement = edits[index]
+                    new = tokens(replacement[0]) if replacement else ()
+                    identity = 'id=' + clip.id
+                    if not shifted and new and identity in new[2:]:
+                        # In-place edit/split/crossfade keeps the original
+                        # implicit serial slot, including later spoken IDs.
+                        kept = '[' + shlex.join([*new[:2], *(p for p in new[2:] if p != identity)]) + ']'
+                        edits[index] = (row, row + 1,
+                            [kept + _line_ending(replacement[0]), *replacement[1:]])
+                        continue
+                    shifted = True
+                elif shifted:
+                    # A removed implicit slot would renumber this untouched
+                    # clip. Pin its captured identity without changing other
+                    # tokens, whitespace, or the original line ending.
+                    line = self.lines[row]
+                    close = line.rfind(']')
+                    edits.append((row, row + 1, [line[:close] + ' id=' + clip.id + line[close:]]))
+        return edits
+
     def _replace(self, edits):
         # Index edits are computed from one captured parse, never a refreshed UI
-        # list index. Preserve every unrelated source line and its line ending.
+        # list index. Preserve unrelated lines except when an implicit clip
+        # needs its existing ID pinned after a structural edit.
         lines = list(self.lines)
-        for start, end, replacement in sorted(edits, reverse=True):
+        for start, end, replacement in sorted(self._preserve_implicit_clip_ids(edits), reverse=True):
             lines[start:end] = replacement
         result = ''.join(lines)
         plan = parse_script(result, title=self.title, voice=self.voice, language=self.language)
