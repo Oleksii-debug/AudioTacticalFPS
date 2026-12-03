@@ -500,6 +500,38 @@ def test_topic_choice_paths_preserve_hierarchy_and_reject_cycles():
         _topic_labels(topics, 'w')
 
 
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_native_search_fields_follow_their_own_msaa_labels(center, monkeypatch, language):
+    from carr_library.ui.search_labels import search_caption
+    wx = MagicMock()
+    created = []
+    def control(kind, *args, **kwargs):
+        widget = MagicMock()
+        widget.GetLabel.return_value = kwargs.get('label', '')
+        created.append((kind, widget))
+        return widget
+    for kind in ('StaticText', 'CheckListBox', 'TextCtrl', 'Choice', 'Button', 'ListBox'):
+        getattr(wx, kind).side_effect = lambda *args, kind=kind, **kwargs: control(kind, *args, **kwargs)
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    center.frame.ui_language = language
+    center.frame.active = (center.one, None)
+    native = NativeSearchCenter(center.frame, center.app.workspaces())
+    fields = [
+        ('Libraries to search (Space selects)', native.libraries_control),
+        ('Search query (Enter starts search)', native.query),
+        ('Retrieval method', native.retrieval),
+        ('Result presentation', native.presentation),
+        ('Maximum results per library', native.limit),
+        *[(label, native.filters[key]) for key, label in (
+            ('author', 'Author contains'), ('title', 'Title contains'),
+            ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))],
+    ]
+    for label, widget in fields:
+        index = next(i for i, (_, item) in enumerate(created) if item is widget)
+        assert index > 0 and created[index - 1][0] == 'StaticText'
+        assert created[index - 1][1].GetLabel() == search_caption(label, language)
+
+
 def test_equivalent_topic_labels_save_to_each_original_destination(center):
     topics = tuple(center.app.create_topic(center.two, name, parent=center.root)
                    for name in ('Café', 'Cafe\u0301'))
