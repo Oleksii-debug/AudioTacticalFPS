@@ -128,3 +128,70 @@ def test_another_selected_model_cannot_qualify_the_bundled_model(tmp_path):
     with pytest.raises(AssertionError, match='another directory'):
         desktop.selected_model(SimpleNamespace(library=SimpleNamespace(semantic_ranker=ranker)),
                                tmp_path, {'checks': []})
+
+
+@pytest.mark.parametrize('foreign_profile', [False, True], ids=['owned-alias', 'foreign-profile'])
+def test_parent_canonicalizes_owned_temporary_root_without_accepting_foreign_preferences(
+        tmp_path, monkeypatch, foreign_profile):
+    import json
+    from hashlib import sha256
+
+    # This existing '..' alias exercises the same lexical/canonical distinction
+    # as a Windows short-name temporary path, without requiring symlink privilege.
+    root = tmp_path.resolve(strict=True)
+    (root / 'segment').mkdir()
+    (root / 'owned').mkdir()
+    temporary = root / 'segment' / '..' / 'owned'
+    settings = (root / ('foreign' if foreign_profile else 'owned') /
+                'local' / 'Universal Research Library' / 'settings.json')
+    bundle = root / 'bundle'
+    bundle.mkdir()
+    (bundle / 'bundle-manifest.json').write_text('{"bundled_launcher": true}', encoding='utf-8')
+    report_file = root / 'report.json'
+    launches = []
+
+    class OwnedTemporary:
+        def __enter__(self):
+            return str(temporary)
+
+        def __exit__(self, *unused):
+            return False
+
+    def completed_child(command, **unused):
+        settings.parent.mkdir(parents=True, exist_ok=True)
+        settings.write_bytes(b'{"ui_language": "uk"}\n')
+        child_report = Path(command[command.index('--report') + 1])
+        child_report.write_text(json.dumps({
+            'status': 'PASS', 'checks': [], 'settings_path': str(settings),
+            'settings_sha256': sha256(settings.read_bytes()).hexdigest(),
+        }), encoding='utf-8')
+        return SimpleNamespace(returncode=0)
+
+    def ordinary_launch(actual_bundle, **options):
+        launches.append((actual_bundle, options['language']))
+        return {'status': 'PASS'}
+
+    original_subprocess = desktop.subprocess
+    monkeypatch.setattr(desktop, 'sys', SimpleNamespace(
+        platform='win32', executable=str(root / 'controller-python.exe')))
+    monkeypatch.setattr(desktop, 'admit', lambda args: (bundle, 'fixture-manifest'))
+    monkeypatch.setattr(desktop, 'TemporaryDirectory', lambda **unused: OwnedTemporary())
+    monkeypatch.setattr(desktop, 'subprocess', SimpleNamespace(
+        run=completed_child, DEVNULL=original_subprocess.DEVNULL,
+        STDOUT=original_subprocess.STDOUT))
+    monkeypatch.setattr(desktop, 'load_script', lambda name: SimpleNamespace(
+        profile_environment=launcher.profile_environment,
+        observe_ordinary_launch=ordinary_launch))
+
+    exit_code = desktop.main(['--bundle', str(bundle), '--source-commit', 'fixture',
+                              '--report', str(report_file)])
+    report = json.loads(report_file.read_bytes())
+    if foreign_profile:
+        assert exit_code == 1 and report['status'] == 'FAIL'
+        assert report['error'] == 'The accepted language belongs to an external preference profile.'
+        assert launches == []
+    else:
+        assert exit_code == 0 and report['status'] == 'PASS'
+        assert launches == [(bundle, 'uk')]
+        assert report['ordinary_launch'] == {'status': 'PASS'}
+        assert report['settings_sha256'] == sha256(settings.read_bytes()).hexdigest()

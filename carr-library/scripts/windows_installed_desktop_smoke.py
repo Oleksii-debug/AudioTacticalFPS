@@ -334,7 +334,7 @@ def main(argv=None):
             child(args, report)
         else:
             with TemporaryDirectory(prefix='res10 installed desktop ') as temporary:
-                private = Path(temporary)
+                private = Path(temporary).resolve(strict=True)
                 child_report, log = private / 'result.json', private / 'native.log'
                 launcher = load_script('packaging/native-launcher/probe_installed_windows.py')
                 environment = launcher.profile_environment(private)
