@@ -40,7 +40,7 @@ def receipt(tmp_path):
     result['measurement_artifact'] = 'master.wav'
     result['encoded_measurements'] = {
         'artifact': 'master.mp3', 'format': 'mp3', 'sha256': records[0]['sha256'],
-        'integrated_lufs': None, 'true_peak_dbfs': None, 'loudness_range_lu': None,
+        'integrated_lufs': None, 'true_peak_dbfs': None, 'loudness_range_lu': 0.0,
         'status': 'unmeasurable', 'true_peak_over_full_scale': None,
         'measurement': 'FFmpeg loudnorm decoded input measurements',
     }
