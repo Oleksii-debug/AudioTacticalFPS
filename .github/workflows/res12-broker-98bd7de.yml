@@ -1,0 +1,69 @@
+name: RES12 broker native release exact-source qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-broker-98bd7de.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 98bd7de750336c017e5becbaaef256e669434c8e
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 98bd7de750336c017e5becbaaef256e669434c8e
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = d80a5ca812dad36b0039b2fdb7a9eecdd059b5f0
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_broker_io_cleanup.py)" = 23bf419e3a3ebb8919ef5366c5336b6dcd443df1
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Execute new regressions and adjacent source contracts
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_broker_io_cleanup.py --junitxml=broker.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('broker.xml').findall('.//testcase')
+          assert len(cases) == 13, len(cases)
+          assert not any(c.find(t) is not None for c in cases for t in ('failure','error','skipped'))
+          print('Exact broker cases:', len(cases), 'PASS')
+          PY
+          python scripts/ci_check.py tests/test_res12_resource_boundaries.py
+      - name: Negative control on original broker source
+        run: |
+          set -euo pipefail
+          git restore --source=33c2b7091a08893f562e0d82f5c544a17ab8aba5 -- src/carr_library/operations/broker.py
+          test "$(git hash-object src/carr_library/operations/broker.py)" = a8c381bb7c2dc9a4665f7dda87279acb6d73fcf3
+          status=0
+          python -m pytest -ra -q tests/test_res12_broker_io_cleanup.py --junitxml=baseline.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('baseline.xml').findall('.//testcase')
+          expected = {'test_gate_primary[disk]', 'test_gate_primary[stop]',
+                      'test_stale_probe_primary[disk]', 'test_stale_probe_primary[stop]',
+                      'test_publication_primary[disk]', 'test_publication_primary[stop]',
+                      'test_gate_release_failure_after_publication_rolls_back',
+                      'test_job_primary[disk]', 'test_job_primary[stop]',
+                      'test_receipt_sync_primary', 'test_release_does_not_repeat_native_release'}
+          failures = {c.attrib['name'] for c in cases if c.find('failure') is not None}
+          assert len(cases) == 13 and failures == expected, failures
+          assert not any(c.find(t) is not None for c in cases for t in ('error','skipped'))
+          print('Expected negative controls:', sorted(failures))
+          PY
