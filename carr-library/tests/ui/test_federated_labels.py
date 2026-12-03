@@ -395,3 +395,24 @@ def test_native_checklist_installs_after_initial_checks_and_notifies_before_scop
     view._libraries_changed(N(GetInt=lambda: 0))
     assert calls == [('install', (0,)), ('state', 0, False), ('scope',)]
     assert view.libraries_control.checked == set()
+
+    for invalidation_also_fails in (False, True):
+        calls.clear()
+        failure = RuntimeError('native state notification failed')
+        def notify_failed(control, index):
+            calls.append(('state', index, control.IsChecked(index)))
+            raise failure
+        def invalidate():
+            calls.append(('scope',))
+            if invalidation_also_fails:
+                raise ValueError('invalidation secondary')
+        monkeypatch.setattr(module, 'notify_check_list_change', notify_failed)
+        controller.options_changed = invalidate
+        view.libraries_control.Check(0, True)
+        with pytest.raises(RuntimeError, match='native state notification failed') as caught:
+            view._libraries_changed(N(GetInt=lambda: 0))
+        assert caught.value is failure
+        assert calls == [('state', 0, True), ('scope',)]
+        assert view.libraries_control.checked == {0}
+        if invalidation_also_fails:
+            assert any('invalidation secondary' in note for note in failure.__notes__)

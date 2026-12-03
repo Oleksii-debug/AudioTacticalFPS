@@ -622,8 +622,25 @@ class NativeSearchCenter:
         self.window.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
 
     def _libraries_changed(self, event):
-        notify_check_list_change(self.libraries_control, event.GetInt())
-        self.controller.options_changed()
+        primary = None
+        try:
+            notify_check_list_change(self.libraries_control, event.GetInt())
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            # The native check already changed. Accessibility delivery must
+            # never retain results or continuation for the previous scope.
+            try:
+                self.controller.options_changed()
+            except BaseException as error:
+                if primary is None:
+                    raise
+                try:
+                    primary.add_note("Source-scope invalidation also failed: "
+                                     + type(error).__name__ + ": " + str(error))
+                except BaseException:
+                    pass
 
     def _destroyed(self, event):
         if event.GetEventObject() is self.window:
