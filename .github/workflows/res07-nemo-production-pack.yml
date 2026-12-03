@@ -127,6 +127,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:NEMO_PACK_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:NEMO_PACK_EVIDENCE 'dependencies.json') -Encoding utf8
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all three receiver firewall boundary contracts
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $contracts = @'
+          import importlib.util, json, pathlib, sys, unittest
+          path = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          spec = importlib.util.spec_from_file_location("_nemo_production_receiver_contracts", path)
+          module = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = module
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          if suite.countTestCases() != 3:
+              raise SystemExit("The complete receiver-contract inventory changed.")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          receipt = dict(schema=1, kind="nemo-production-pack-receiver-contracts",
+              tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
+              skipped=len(result.skipped), native_execution="NOT_RUN",
+              application_build_install="NOT_RUN")
+          receipt["status"] = ("PASS" if result.testsRun == 3 and result.wasSuccessful()
+                               and not result.skipped else "FAIL")
+          print("NEMO_RECEIVER_CONTRACTS " + json.dumps(receipt, sort_keys=True), flush=True)
+          if receipt["status"] != "PASS":
+              raise SystemExit("All three complete receiver contracts must pass without skips.")
+          '@
+          $contracts | & $env:NEMO_PACK_PYTHON -I -B -X utf8 - control/carr-library/tests/packaging/test_nemo_production_pack_qualification.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require all three complete production pack source modules
         timeout-minutes: 22
         run: |
@@ -269,6 +296,33 @@ jobs:
           & $env:NEMO_PACK_PYTHON -I -B -X utf8 -c "import importlib.metadata as m, importlib.util as u; assert m.version('pytest') == '9.0.2'; assert not list(m.distributions(name='universal-research-library')); assert not list(m.distributions(name='carr-library')); assert u.find_spec('carr_library') is None; assert u.find_spec('bootstrap') is None"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:NEMO_PACK_PYTHON -I -B -X utf8 -m pip list --format=json | Set-Content -LiteralPath (Join-Path $env:NEMO_PACK_EVIDENCE 'dependencies.json') -Encoding utf8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all three receiver firewall boundary contracts
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $contracts = @'
+          import importlib.util, json, pathlib, sys, unittest
+          path = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          spec = importlib.util.spec_from_file_location("_nemo_production_receiver_contracts", path)
+          module = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = module
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          if suite.countTestCases() != 3:
+              raise SystemExit("The complete receiver-contract inventory changed.")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          receipt = dict(schema=1, kind="nemo-production-pack-receiver-contracts",
+              tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
+              skipped=len(result.skipped), native_execution="NOT_RUN",
+              application_build_install="NOT_RUN")
+          receipt["status"] = ("PASS" if result.testsRun == 3 and result.wasSuccessful()
+                               and not result.skipped else "FAIL")
+          print("NEMO_RECEIVER_CONTRACTS " + json.dumps(receipt, sort_keys=True), flush=True)
+          if receipt["status"] != "PASS":
+              raise SystemExit("All three complete receiver contracts must pass without skips.")
+          '@
+          $contracts | & $env:NEMO_PACK_PYTHON -I -B -X utf8 - control/carr-library/tests/packaging/test_nemo_production_pack_qualification.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require all three complete production pack source modules
         timeout-minutes: 22
