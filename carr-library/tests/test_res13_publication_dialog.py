@@ -1,0 +1,192 @@
+"""Synthetic event-loop tests; not a claim about native wx or NVDA."""
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from carr_library.ui.audio_publication import show_publication_options
+
+
+@pytest.fixture
+def native(monkeypatch):
+    wx = SimpleNamespace(ID_OK=1, ID_CANCEL=2, OK=1, CANCEL=2,
+                         EVT_BUTTON=3, DEFAULT_DIALOG_STYLE=4, RESIZE_BORDER=8,
+                         VERTICAL=0, ALL=16, EXPAND=32, ALIGN_RIGHT=64,
+                         TE_MULTILINE=128, TE_READONLY=256, pending=[],
+                         early_cancel=False, dialog=None, focused=None)
+
+    class Control:
+        def __init__(self, parent, value='', label=''):
+            self.parent, self.value, self.label = parent, value, label
+            self.name = ''
+
+        def SetName(self, value):
+            self.name = value
+
+        def SetLabel(self, value):
+            self.label = value
+
+        def GetValue(self):
+            assert not self.parent.destroyed, 'read from destroyed control'
+            return self.value
+
+        def ChangeValue(self, value):
+            assert not self.parent.destroyed
+            self.value = value
+
+        def SetFocus(self):
+            assert not self.parent.destroyed
+            wx.focused = self
+
+    class Dialog:
+        def __init__(self, parent, **kwargs):
+            wx.dialog = self
+            self.destroyed, self.modal = False, False
+            self.code, self.ends, self.handler = wx.ID_CANCEL, 0, None
+            self.buttons = {i: Control(self) for i in (wx.ID_OK, wx.ID_CANCEL)}
+
+        def SetName(self, name):
+            self.name = name
+
+        def SetSizer(self, sizer):
+            pass
+
+        def SetEscapeId(self, identifier):
+            self.escape = identifier
+
+        def CreateStdDialogButtonSizer(self, flags):
+            return object()
+
+        def FindWindow(self, identifier):
+            return self.buttons[identifier]
+
+        def Bind(self, event, handler, **kwargs):
+            self.handler = handler
+
+        def IsModal(self):
+            assert not self.destroyed, 'queried destroyed dialog'
+            return self.modal
+
+        def EndModal(self, code):
+            self.ends += 1
+            assert self.modal and not self.destroyed, 'duplicate or late EndModal'
+            self.modal, self.code = False, code
+
+        def ShowModal(self):
+            self.modal = True
+            if wx.early_cancel:
+                self.EndModal(wx.ID_CANCEL)
+            else:
+                while wx.pending and self.modal:
+                    wx.pending.pop(0)()
+                if self.modal:
+                    self.EndModal(wx.ID_CANCEL)
+            return self.code
+
+        def Destroy(self):
+            self.destroyed = True
+
+    class Sizer:
+        def __init__(self, direction):
+            pass
+
+        def Add(self, *args):
+            pass
+
+    wx.Dialog, wx.BoxSizer = Dialog, Sizer
+    wx.StaticText = Control
+    wx.TextCtrl = lambda parent, value, style=0: Control(parent, value=value)
+    wx.CallAfter = lambda callback, *args: wx.pending.append(lambda: callback(*args))
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    return wx
+
+
+def open_dialog(native, locale, fmt, callback, **kwargs):
+    parent = SimpleNamespace(ui_language=locale)
+    result = show_publication_options(parent, fmt, on_ready=callback, **kwargs)
+    assert native.dialog.destroyed
+    assert native.dialog.escape == native.ID_CANCEL
+    return result
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+def test_first_reviewed_metadata_is_the_only_settlement(native, locale, fmt):
+    def ready(dialog, fields, status):
+        fields['language'].value = 'uk-UA'
+        fields['creator'].value = 'Автор — author'
+        if fmt == 'daisy-2.02':
+            fields['publisher'].value = 'Видавець'
+        dialog.handler(None)
+        fields['creator'].value = 'Not reviewed'
+        dialog.handler(None)
+    result = open_dialog(native, locale, fmt, ready)
+    assert result['creator'] == 'Автор — author'
+    assert result['language'] == 'uk-UA'
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+@pytest.mark.parametrize('fmt', ['epub', 'daisy-2.02'])
+def test_pending_ready_and_confirm_are_inert_after_early_cancel(native, locale, fmt):
+    native.early_cancel = True
+    invoked = []
+    assert open_dialog(native, locale, fmt, lambda *args: invoked.append(args)) is None
+    native.pending.pop(0)()
+    native.dialog.handler(None)
+    assert invoked == []
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale,message', [('en', 'Enter a publisher for DAISY 2.02.'),
+                                            ('uk', 'Вкажіть видавця для DAISY 2.02.')])
+@pytest.mark.parametrize('blank', ['', ' \t '])
+def test_required_publisher_error_is_specific_and_recoverable(native, locale, message, blank):
+    def ready(dialog, fields, status):
+        fields['publisher'].value = blank
+        dialog.handler(None)
+        assert dialog.modal
+        assert native.focused is status
+        assert status.value == message
+        fields['publisher'].value = 'Видавець'
+        dialog.handler(None)
+    result = open_dialog(native, locale, 'daisy-2.02', ready)
+    assert result['publisher'] == 'Видавець'
+    assert native.dialog.ends == 1
+
+
+@pytest.mark.parametrize('locale,expected', [('en', 'DAISY 2.02 requires'), ('uk', 'DAISY 2.02 потребує')])
+def test_daisy_language_validation_keeps_dialog_open(native, locale, expected):
+    def ready(dialog, fields, status):
+        fields['language'].value = 'zh-Hant-TW'
+        fields['publisher'].value = 'Publisher'
+        dialog.handler(None)
+        assert dialog.modal and native.focused is status
+        assert status.value.startswith(expected)
+        fields['language'].value = 'uk'
+        dialog.handler(None)
+    assert open_dialog(native, locale, 'daisy-2.02', ready)['language'] == 'uk'
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+def test_epub_keeps_extended_language_and_optional_creator(native, locale):
+    def ready(dialog, fields, status):
+        assert set(fields) == {'language', 'creator'}
+        assert native.focused is fields['language']
+        assert '&' not in dialog.buttons[native.ID_OK].name
+        assert '&' not in dialog.buttons[native.ID_CANCEL].name
+        dialog.handler(None)
+    assert open_dialog(native, locale, 'epub', ready, language='zh-Hant-TW') == {
+        'language': 'zh-Hant-TW', 'creator': ''}
+
+
+@pytest.mark.parametrize('locale', ['en', 'uk'])
+def test_cancel_after_validation_never_returns_metadata(native, locale):
+    def ready(dialog, fields, status):
+        fields['creator'].value = '\x01'
+        dialog.handler(None)
+        assert dialog.modal and native.focused is status
+        dialog.EndModal(native.ID_CANCEL)
+        dialog.handler(None)
+    assert open_dialog(native, locale, 'epub', ready) is None
+    assert native.dialog.ends == 1
