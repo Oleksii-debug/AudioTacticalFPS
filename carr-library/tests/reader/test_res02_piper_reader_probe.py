@@ -12,7 +12,7 @@ for folder in (Path(__file__).resolve().parents[2] / 'scripts', Path(__file__).p
     if (folder / 'res02_piper_reader_probe.py').is_file():
         sys.path.insert(0, str(folder))
         break
-from res02_piper_reader_probe import FIRST, SECOND, TEXT, validate_reader_pcm
+from res02_piper_reader_probe import FIRST, SECOND, TEXT, MAX_PCM_BYTES, validate_reader_pcm
 
 
 class ReaderEvidence(unittest.TestCase):
@@ -106,6 +106,33 @@ class ReaderEvidence(unittest.TestCase):
         self.path.write_bytes(self.path.read_bytes()[:-2])
         self.excerpt.sha256 = self.digest()
         with self.assertRaisesRegex(AssertionError, 'incomplete'):
+            self.check()
+
+    def test_artifact_exact_verified_bytes(self):
+        target = self.path.with_name('preserved.wav')
+        record = validate_reader_pcm(self.excerpt, TEXT, FIRST, 'uk', artifact=target)
+        self.assertEqual(target.read_bytes(), self.path.read_bytes())
+        self.assertEqual(record['wav'], target.name)
+        self.assertEqual(record['wav_sha256'], self.digest())
+
+    def test_artifact_is_create_only(self):
+        target = self.path.with_name('preserved.wav')
+        target.write_bytes(b'old evidence')
+        with self.assertRaises(FileExistsError):
+            validate_reader_pcm(self.excerpt, TEXT, FIRST, 'uk', artifact=target)
+        self.assertEqual(target.read_bytes(), b'old evidence')
+
+    def test_invalid_pcm_does_not_publish_artifact(self):
+        target = self.path.with_name('preserved.wav')
+        self.excerpt.sha256 = '0' * 64
+        with self.assertRaisesRegex(AssertionError, 'PCM digest'):
+            validate_reader_pcm(self.excerpt, TEXT, FIRST, 'uk', artifact=target)
+        self.assertFalse(target.exists())
+
+    def test_pcm_byte_budget(self):
+        with self.path.open('r+b') as stream:
+            stream.truncate(MAX_PCM_BYTES + 1)
+        with self.assertRaisesRegex(AssertionError, 'byte budget'):
             self.check()
 
     def test_exact_second_utterance(self):
