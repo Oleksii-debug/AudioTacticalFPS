@@ -5,6 +5,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata as metadata
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import re
 import subprocess
 import sys
 import traceback
+import xml.etree.ElementTree as ET
 
 CONTROL = Path(__file__).resolve().parents[1]
 MANIFEST = CONTROL / "tests/composed_source_cases.json"
@@ -22,7 +24,7 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=152, linux=1, windows=2, windows_media=5, loopback=3)
+EXPECTED_GROUP_COUNTS = dict(common=185, linux=2, windows=2, windows_media=7, loopback=3, mixed=2)
 
 
 def stamp():
@@ -61,12 +63,32 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 160 or len(set(offline)) != 160
+    if (len(offline) != 196 or len(set(offline)) != 196
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=160, common=152, linux_offline=153,
-                                  windows_offline=159, loopback=3):
+    if manifest["counts"] != dict(unique_offline=198, strict_unique_offline=196,
+                                  common=185, linux_offline=189,
+                                  windows_offline=196, loopback=3, mixed=2):
         raise ValueError("The reviewed platform inventory counts changed.")
+    if manifest["strict_counts"] != dict(unique_offline=196, common=185, linux_offline=187,
+                                         windows_offline=194, loopback=3):
+        raise ValueError("The strict zero-skip inventory counts changed.")
+    if set(groups["mixed"]).intersection(offline + groups["loopback"]):
+        raise ValueError("A mixed module duplicates a strict module.")
+    mixed = manifest["mixed_platform"]
+    nodes = mixed["node_ids"]
+    if (type(nodes) is not list or len(nodes) != 16 or len(set(nodes)) != 16
+            or any(type(node) is not str or node.split("::", 1)[0] not in groups["mixed"]
+                   or re.fullmatch(r"[a-zA-Z0-9_/\[\].:-]+", node) is None for node in nodes)):
+        raise ValueError("The complete mixed node inventory changed.")
+    for name, passed, skipped in (("linux", 15, 1), ("windows", 9, 7)):
+        row = mixed[name]
+        if (row["expected_passed"] != passed or row["expected_skipped"] != skipped
+                or type(row["expected_skip_ids"]) is not list
+                or len(row["expected_skip_ids"]) != skipped
+                or len(set(row["expected_skip_ids"])) != skipped
+                or not set(row["expected_skip_ids"]).issubset(nodes)):
+            raise ValueError("The exact native-platform skip obligations changed.")
     return manifest
 
 
@@ -116,7 +138,10 @@ def runtime(project):
         raise AssertionError("The application distribution must remain absent: " + name)
     for name, expected in (("pillow", "13.0.0"), ("numpy", "2.3.5"),
                            ("py3langid", "0.4.0"), ("reportlab", "4.4.9"),
-                           ("charset-normalizer", "3.5.3")):
+                           ("charset-normalizer", "3.5.3"), ("scipy", "1.16.3"),
+                           ("pyannote-core", "6.1.0"), ("pandas", "2.3.3"),
+                           ("sortedcontainers", "2.4.0"), ("python-dateutil", "2.9.0.post0"),
+                           ("pytz", "2025.2"), ("tzdata", "2025.2"), ("six", "1.17.0")):
         if metadata.version(name) != expected:
             raise AssertionError("An admitted source-test dependency pin changed: " + name)
     if any(name == "carr_library" or name.startswith("carr_library.") for name in sys.modules):
@@ -135,6 +160,23 @@ def runtime(project):
         origins[module.__name__] = dict(path=str(file), sha256=digest(file))
     if revisions.CURRENT_SCHEMA_VERSION != 6:
         raise AssertionError("The current source qualification must preserve schema 6.")
+    # Imports are mandatory: optional importorskip branches in the selected
+    # complete numerical modules may not silently omit their real roundtrips.
+    import numpy
+    import scipy
+    from scipy.optimize import linear_sum_assignment
+    import pandas
+    from pyannote.core import Annotation, Segment
+    import sortedcontainers
+    import dateutil
+    import pytz
+    import tzdata
+    import six
+    numerical = dict(numpy=numpy.__version__, scipy=scipy.__version__,
+                     pandas=pandas.__version__, pyannote_core=metadata.version("pyannote-core"),
+                     sortedcontainers=sortedcontainers.__version__,
+                     dateutil=dateutil.__version__, pytz=pytz.__version__,
+                     tzdata=tzdata.__version__, six=six.__version__)
     native = None
     if os.name == "nt":
         import wx
@@ -145,6 +187,7 @@ def runtime(project):
                 dont_write_bytecode=sys.dont_write_bytecode, utf8_mode=sys.flags.utf8_mode,
                 application_distribution="ABSENT", source_origins=origins,
                 schema=revisions.CURRENT_SCHEMA_VERSION, native_dependencies=native,
+                numerical_dependencies=numerical,
                 dependencies=sorted((dict(name=item.metadata["Name"], version=item.version)
                                      for item in metadata.distributions()),
                                     key=lambda item: item["name"].lower()))
@@ -234,8 +277,164 @@ def run_group(project, evidence, phase, manifest, report):
     report["status"] = "PASS"
 
 
+
+def validate_mixed_junit(raw, suite, platform_name, manifest, returncode):
+    """Admit only the complete, reviewed native-platform obligations."""
+    if type(returncode) is not int or returncode != 0:
+        raise AssertionError("The complete mixed module did not exit successfully.")
+    if type(raw) is not bytes or not raw or len(raw) > 256 * 1024:
+        raise AssertionError("The original mixed JUnit is absent or exceeds its bound.")
+    contract = manifest["mixed_platform"]
+    if platform_name not in ("linux", "windows") or suite not in manifest["groups"]["mixed"]:
+        raise AssertionError("Unexpected platform-obligation scope.")
+    expected = {node for node in contract["node_ids"] if node.startswith(suite + "::")}
+    skipped = set(contract[platform_name]["expected_skip_ids"]) & expected
+    root = ET.fromstring(raw)
+    if root.tag not in ("testsuites", "testsuite"):
+        raise AssertionError("Unexpected JUnit document.")
+    if any(True for _ in root.iter("failure")) or any(True for _ in root.iter("error")):
+        raise AssertionError("A mixed-platform case failed or errored.")
+    rows = []
+    classname = suite[:-3].replace("/", ".")
+    for case in root.iter("testcase"):
+        if case.get("classname") != classname or not case.get("name"):
+            raise AssertionError("A mixed case has the wrong source identity.")
+        node = suite + "::" + case.attrib["name"]
+        skips = case.findall("skipped")
+        if len(skips) > 1 or any(item.get("type") != "pytest.skip" for item in skips):
+            raise AssertionError("XFAIL or malformed skip evidence is not a platform obligation.")
+        rows.append(dict(nodeid=node, status="SKIPPED" if skips else "PASSED",
+                         skip_reason=skips[0].get("message", "") if skips else None))
+    if (len(rows) != len(expected) or len({row["nodeid"] for row in rows}) != len(rows)
+            or {row["nodeid"] for row in rows} != expected):
+        raise AssertionError("The complete mixed module omitted, duplicated or added a node.")
+    if {row["nodeid"] for row in rows if row["status"] == "SKIPPED"} != skipped:
+        raise AssertionError("The actual native-platform skip set differs from the reviewed set.")
+    return dict(status="PASS", suite=suite, passed=len(rows) - len(skipped),
+                failed=0, skipped=len(skipped), pytest_exit=returncode, node_results=rows)
+
+
+def run_mixed_worker(project, evidence, manifest, report, index):
+    """Use the shipped runner's offline child and native-family owner unchanged."""
+    suite = manifest["groups"]["mixed"][index]
+    report["required_suites"] = [suite]
+    report["network_scope"] = "OFFLINE"
+    path = project / "scripts/ci_check.py"
+    spec = importlib.util.spec_from_file_location("_composed_required_runner", path)
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    if runner.ROOT.resolve(strict=True) != project:
+        raise AssertionError("Required-process runner has the wrong source root.")
+    environment = dict(os.environ)
+    for name in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTHONPATH", "CARR_CI_ALLOW_LOOPBACK"):
+        environment.pop(name, None)
+    environment.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+                       PYTHONPATH=os.pathsep.join((str(project / "src"), str(project))),
+                       PYTHONDONTWRITEBYTECODE="1", PYTHONUTF8="1",
+                       ORT_DISABLE_TELEMETRY="1", HF_HUB_DISABLE_TELEMETRY="1",
+                       HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", DO_NOT_TRACK="1")
+    junit = evidence / ("mixed-" + str(index) + "-junit.xml")
+    temporary = evidence / ("mixed-" + str(index) + "-pytest")
+    if junit.exists() or temporary.exists():
+        raise AssertionError("Each complete mixed module requires fresh evidence paths.")
+    command = [sys.executable, "-B", "-X", "utf8", "-c",
+               "REQUIRE_ALL_COLLECTED = True\n" + runner.PYTEST_CHILD,
+               "offline", "source", str(project), "-o", "addopts=",
+               "-o", "xfail_strict=true", "-o", "faulthandler_timeout=120",
+               "-o", "junit_family=xunit2", "-vv", "--durations=5",
+               "--junitxml", str(junit), "--basetemp", str(temporary),
+               "--", str(project / suite)]
+    report["command"] = command
+    # The original helper retains its private output spools and native family
+    # until settlement, including an exited leader and surviving descendants.
+    returncode = runner._run_test_process(command, env=environment, cwd=project)
+    report["pytest_exit"] = returncode
+    if junit.stat().st_size > 256 * 1024:
+        raise AssertionError("Original mixed JUnit exceeds its read bound.")
+    raw = junit.read_bytes()
+    report["junit"] = dict(path=junit.name, bytes=len(raw),
+                           sha256=hashlib.sha256(raw).hexdigest())
+    platform_name = "windows" if os.name == "nt" else "linux"
+    row = validate_mixed_junit(raw, suite, platform_name, manifest, returncode)
+    report["module_results"] = [row]
+    report.update(status="PASS", modules=1, passed=row["passed"], failed=0,
+                  skipped=row["skipped"])
+
+
+def run_mixed(project, evidence, manifest, control_commit, report):
+    """Execute both complete modules independently and retain each original verdict."""
+    modules = manifest["groups"]["mixed"]
+    report.update(required_suites=modules, network_scope="OFFLINE", module_results=[],
+                  workers=[])
+    first_failure = None
+    for index, suite in enumerate(modules):
+        worker = dict(suite=suite, index=index, status="FAIL")
+        report["workers"].append(worker)
+        command = [sys.executable, "-I", "-B", "-X", "utf8", str(Path(__file__).resolve()),
+                   "--phase", "mixed-worker", "--mixed-suite", str(index),
+                   "--project", str(project), "--evidence", str(evidence),
+                   "--control-commit", control_commit]
+        worker["command"] = command
+        log = evidence / ("mixed-" + str(index) + ".log")
+        try:
+            # The child uses ci_check's settled owned-process helper. Do not
+            # kill that owner from an outer subprocess deadline.
+            with log.open("xb") as output:
+                result = subprocess.run(command, cwd=project, stdout=output,
+                                        stderr=subprocess.STDOUT, check=False)
+            worker["exit_code"] = result.returncode
+            if log.stat().st_size > 64 * 1024**2:
+                raise AssertionError("Original mixed worker log exceeds its read bound.")
+            raw = log.read_bytes()
+            worker["log"] = dict(path=log.name, bytes=len(raw),
+                                  sha256=hashlib.sha256(raw).hexdigest())
+            print(raw.decode("utf-8", errors="replace"), end="", flush=True)
+            receipt_path = evidence / ("mixed-" + str(index) + "-worker.json")
+            if receipt_path.stat().st_size > 256 * 1024:
+                raise AssertionError("Mixed worker evidence exceeds its read bound.")
+            child = json.loads(receipt_path.read_text(encoding="utf-8"))
+            worker["receipt"] = dict(path=receipt_path.name, sha256=digest(receipt_path))
+            if (result.returncode != 0 or child.get("status") != "PASS"
+                    or child.get("phase") != "mixed-worker"
+                    or child.get("required_suites") != [suite]
+                    or child.get("identity_before") != report["identity_before"]
+                    or child.get("identity_after") != report["identity_before"]):
+                raise AssertionError("A complete mixed worker or its source identity failed.")
+            junit_path = evidence / ("mixed-" + str(index) + "-junit.xml")
+            if junit_path.stat().st_size > 256 * 1024:
+                raise AssertionError("Mixed JUnit evidence exceeds its read bound.")
+            junit = junit_path.read_bytes()
+            if child.get("junit") != dict(path=junit_path.name, bytes=len(junit),
+                                          sha256=hashlib.sha256(junit).hexdigest()):
+                raise AssertionError("Mixed JUnit changed after the worker observed it.")
+            row = validate_mixed_junit(junit, suite,
+                    "windows" if os.name == "nt" else "linux", manifest, child.get("pytest_exit"))
+            if child.get("module_results") != [row]:
+                raise AssertionError("Mixed worker verdict differs from its complete JUnit.")
+            report["module_results"].append(row)
+            worker["status"] = "PASS"
+        except BaseException as exc:
+            worker["error"] = type(exc).__name__ + ": " + str(exc)
+            if first_failure is None:
+                first_failure = exc
+            else:
+                first_failure.add_note("Another complete mixed module failed: " + worker["error"])
+    rows = report["module_results"]
+    report.update(modules=len(rows), passed=sum(row["passed"] for row in rows),
+                  failed=sum(row["failed"] for row in rows),
+                  skipped=sum(row["skipped"] for row in rows))
+    expected = manifest["mixed_platform"]["windows" if os.name == "nt" else "linux"]
+    if first_failure is not None:
+        raise first_failure
+    if (len(rows) != 2 or report["passed"] != expected["expected_passed"]
+            or report["skipped"] != expected["expected_skipped"]):
+        raise AssertionError("Complete platform obligations do not match the reviewed totals.")
+    report["expected_skip_ids"] = expected["expected_skip_ids"]
+    report["status"] = "PASS"
+
+
 def finalize(evidence, manifest, control_commit, report):
-    phases = ("identity", "common", "platform", "media", "loopback")
+    phases = ("identity", "common", "platform", "media", "loopback", "mixed")
     records = {}
     for phase in phases:
         row = json.loads((evidence / (phase + ".json")).read_text(encoding="utf-8"))
@@ -245,12 +444,23 @@ def finalize(evidence, manifest, control_commit, report):
                 or row.get("identity_before", {}).get("control_commit") != control_commit):
             raise AssertionError("A required exact-source group is missing or unsuccessful: " + phase)
         records[phase] = row
-    tested = [x for phase in ("common", "platform", "media", "loopback")
+    tested = [x for phase in ("common", "platform", "media", "loopback", "mixed")
               for x in records[phase].get("module_results", [])]
-    required = [x for phase in ("common", "platform", "media", "loopback")
+    required = [x for phase in ("common", "platform", "media", "loopback", "mixed")
                 for x in group_modules(manifest, phase)]
     if sorted(x["suite"] for x in tested) != sorted(required):
         raise AssertionError("Final group inventory is incomplete or duplicated.")
+    strict = [x for phase in ("common", "platform", "media", "loopback")
+              for x in records[phase].get("module_results", [])]
+    if any(x["failed"] != 0 or x["skipped"] != 0 or x["pytest_exit"] != 0 for x in strict):
+        raise AssertionError("A strict complete module contains an unaccepted failure or skip.")
+    obligation = manifest["mixed_platform"]["windows" if os.name == "nt" else "linux"]
+    if (records["mixed"].get("expected_skip_ids") != obligation["expected_skip_ids"]
+            or records["mixed"].get("passed") != obligation["expected_passed"]
+            or records["mixed"].get("skipped") != obligation["expected_skipped"]):
+        raise AssertionError("Final platform obligations differ from their exact node contract.")
+    report["platform_skip_obligations"] = obligation
+    report["strict_groups_skipped"] = 0
     report.update(status="PASS", groups={key: row["status"] for key, row in records.items()},
                   totals=dict(modules=len(tested), offline_modules=len(required) - 3,
                               loopback_modules=3, passed=sum(x["passed"] for x in tested),
@@ -265,11 +475,17 @@ def finalize(evidence, manifest, control_commit, report):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", required=True,
-                        choices=("identity", "common", "platform", "media", "loopback", "final"))
+                        choices=("identity", "common", "platform", "media", "loopback", "mixed",
+                                 "mixed-worker", "final"))
+    parser.add_argument("--mixed-suite", type=int, choices=(0, 1))
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--control-commit", required=True)
     args = parser.parse_args(argv)
+    if (args.phase == "mixed-worker") != (args.mixed_suite is not None):
+        parser.error("--mixed-suite is required only for an individual mixed worker.")
+    report_name = ("mixed-" + str(args.mixed_suite) + "-worker"
+                   if args.phase == "mixed-worker" else args.phase)
     evidence = args.evidence.resolve(strict=True)
     project = args.project.resolve(strict=True)
     report = dict(schema=1, phase=args.phase, status="FAIL", started_at=stamp(),
@@ -284,6 +500,10 @@ def main(argv=None):
         if args.phase == "identity":
             report["runtime"] = runtime(project)
             report["status"] = "PASS"
+        elif args.phase == "mixed":
+            run_mixed(project, evidence, manifest, args.control_commit, report)
+        elif args.phase == "mixed-worker":
+            run_mixed_worker(project, evidence, manifest, report, args.mixed_suite)
         elif args.phase == "final":
             finalize(evidence, manifest, args.control_commit, report)
         else:
@@ -293,7 +513,7 @@ def main(argv=None):
         report["status"] = "FAIL"
         report["error"] = type(exc).__name__ + ": " + str(exc)
         report["error_notes"] = list(getattr(exc, "__notes__", ()))
-        (evidence / (args.phase + "-failure.txt")).write_text(traceback.format_exc(), encoding="utf-8")
+        (evidence / (report_name + "-failure.txt")).write_text(traceback.format_exc(), encoding="utf-8")
     finally:
         try:
             report["identity_after"] = identity(project, inventory(), args.control_commit)
@@ -303,7 +523,7 @@ def main(argv=None):
             if failure is None:
                 failure = exc
         report["finished_at"] = stamp()
-        save(evidence / (args.phase + ".json"), report)
+        save(evidence / (report_name + ".json"), report)
         print(json.dumps(dict(phase=args.phase, status=report["status"],
                               modules=report.get("modules"), passed=report.get("passed"),
                               failed=report.get("failed"), skipped=report.get("skipped"),

@@ -2,18 +2,20 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
-    "tree": "33b6db5464faa02cf7a1519cadce4a3fa4730692",
-    "source_tree": "38a087b48ec625c40bf0ad6512976a6f0c967bfb",
+    "commit": "61346b0298b55f4aed6bb66627043f5b180d6a21",
+    "tree": "8fa19cb3052568da8d6d829cb6e955f04bc29338",
+    "source_tree": "39cf154e4aede4eaaf25f56150a637b5f56435de",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
   },
   "counts": {
-    "unique_offline": 160,
-    "common": 152,
-    "linux_offline": 153,
-    "windows_offline": 159,
-    "loopback": 3
+    "unique_offline": 198,
+    "strict_unique_offline": 196,
+    "common": 185,
+    "linux_offline": 189,
+    "windows_offline": 196,
+    "loopback": 3,
+    "mixed": 2
   },
   "groups": {
     "common": [
@@ -168,10 +170,44 @@
       "tests/ingest/test_publication_config_compatibility.py",
       "tests/test_transcription_service.py",
       "tests/test_transcription_terminal_diagnostics.py",
-      "tests/security/test_schema_transition_admission_snapshot.py"
+      "tests/security/test_schema_transition_admission_snapshot.py",
+      "scripts/qualification/res07/test_rttm_observation.py",
+      "tests/audio/test_clips.py",
+      "tests/audio/test_kx47_omnivoice.py",
+      "tests/audio/test_omnivoice_output_signal.py",
+      "tests/audio/test_res01_ci_scope.py",
+      "tests/audio/test_res01_named_publication.py",
+      "tests/audio/test_res01_portable_receipt.py",
+      "tests/packaging/test_res14_staged_wheel_runtime.py",
+      "scripts/qualification/res07/test_der_capacity_oracle.py",
+      "tests/audio/test_res01_omnivoice_reference_runtime_matrix.py",
+      "tests/audio/test_res01_source_provenance.py",
+      "tests/audio/test_res03_dialogue_pcm_binding.py",
+      "tests/audio/test_res03_dialogue_range_cancel.py",
+      "tests/audio/test_res03_publication_timeline.py",
+      "tests/audio/test_res03_publication_verify_boundary.py",
+      "tests/audio/test_res04_clip_directive_fields.py",
+      "tests/audio/test_res04_clipboard_scope.py",
+      "tests/audio/test_res04_implicit_clip_identity.py",
+      "tests/audio/test_res04_monitor_acquisition.py",
+      "tests/audio/test_res04_monitor_header_bound.py",
+      "tests/audio/test_res04_retained_lra.py",
+      "tests/e2e/test_res14_approval_types.py",
+      "tests/search/test_res11_diagnostic_execution_identity.py",
+      "tests/search/test_res11_projection_admission.py",
+      "tests/search/test_res11_prominence_score_bounds.py",
+      "tests/search/test_res11_receipt_metric_bounds.py",
+      "tests/test_excerpt_cleanup.py",
+      "tests/test_res11_literal_cleanup.py",
+      "tests/audio/test_chunk_cache_budget.py",
+      "tests/audio/test_res12_reader_close.py",
+      "tests/audio/test_res12_uncertain_receipt.py",
+      "tests/test_res12_broker_io_cleanup.py",
+      "tests/test_res12_native_validation_cleanup.py"
     ],
     "linux": [
-      "tests/storage/test_res12_descriptor_close.py"
+      "tests/storage/test_res12_descriptor_close.py",
+      "tests/test_res12_native_lock_nontruncating.py"
     ],
     "windows": [
       "tests/ui/test_keyboard_labels.py",
@@ -182,18 +218,27 @@
       "scripts/qualification/res07/test_verify_subtitle_exports.py",
       "scripts/qualification/res07/test_score_video_observation.py",
       "tests/audio/test_publication.py",
-      "tests/audio/test_production_integrity.py"
+      "tests/audio/test_production_integrity.py",
+      "tests/audio/test_res04_loudness_measurement.py",
+      "tests/audio/test_res04_positioned_ducking_native.py"
     ],
     "loopback": [
       "tests/packaging/test_local_model_setup.py",
       "tests/loopback/test_translation_qwen_adapter.py",
       "tests/security/test_update_https.py"
+    ],
+    "mixed": [
+      "tests/storage/test_res12_restore_writer_close.py",
+      "tests/test_res12_persistent_admission_gate.py"
     ]
   },
   "scheduling": {
     "linux_only": {
-      "module": "tests/storage/test_res12_descriptor_close.py",
-      "reason": "Complete module contains POSIX directory-fsync cases; it is not scheduled on Windows. Windows owner behavior remains covered by its other complete modules."
+      "modules": [
+        "tests/storage/test_res12_descriptor_close.py",
+        "tests/test_res12_native_lock_nontruncating.py"
+      ],
+      "reason": "Complete modules exercise POSIX directory-fsync or native held-leaf replacement semantics. They are explicitly NOT_SCHEDULED on Windows; the two mixed modules retain their actual platform guards and exact separate skip obligations."
     },
     "windows_only": {
       "modules": [
@@ -208,7 +253,9 @@
         "scripts/qualification/res07/test_verify_subtitle_exports.py",
         "scripts/qualification/res07/test_score_video_observation.py",
         "tests/audio/test_publication.py",
-        "tests/audio/test_production_integrity.py"
+        "tests/audio/test_production_integrity.py",
+        "tests/audio/test_res04_loudness_measurement.py",
+        "tests/audio/test_res04_positioned_ducking_native.py"
       ],
       "reason": "Run against the product's reviewed pinned Windows FFmpeg runtime. This receiver has no reviewed Linux FFmpeg archive pin; these complete media modules are explicitly NOT_SCHEDULED on Linux."
     }
@@ -222,7 +269,10 @@
     "mutex": "fb31f09bca16d2c52090c4114e3a6c3f5f3d8081",
     "accessible_name": "7c486b4777a9291b8256ed6e103608f7915d2a8a",
     "publication_asr_compatibility": "4110ff9924e3d284cbf14f6486b7c50567a43a19",
-    "retained_admission": "b70834a5330a77b69118d55c3f4cf22053636179"
+    "retained_admission": "b70834a5330a77b69118d55c3f4cf22053636179",
+    "final_source_union": "61346b0298b55f4aed6bb66627043f5b180d6a21",
+    "final_source_union_proposal_blob": "92838698d730224c0546dd5a94d936bc18f6226e",
+    "native_validation_cleanup": "7df5f0b69d4d19f53dab67070d44e2bd42eaffcd"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -232,5 +282,53 @@
     "actual_semantic_model": "NOT_RUN",
     "asr_model_inference": "NOT_RUN",
     "managed_windows_update": "NOT_RUN"
+  },
+  "strict_counts": {
+    "unique_offline": 196,
+    "common": 185,
+    "linux_offline": 187,
+    "windows_offline": 194,
+    "loopback": 3
+  },
+  "mixed_platform": {
+    "node_ids": [
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[normal]",
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[write]",
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[write_close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[flush_close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[sync_close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_database_restore_writer_close[stop_close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[normal]",
+      "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[sync]",
+      "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[sync_close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[stop_close]",
+      "tests/storage/test_res12_restore_writer_close.py::test_windows_directory_sync_is_noop",
+      "tests/test_res12_persistent_admission_gate.py::test_gate_reuses_one_empty_leaf",
+      "tests/test_res12_persistent_admission_gate.py::test_late_gate_substitution_preserves_foreign_file",
+      "tests/test_res12_persistent_admission_gate.py::test_early_gate_substitution_fails_closed"
+    ],
+    "linux": {
+      "expected_skip_ids": [
+        "tests/storage/test_res12_restore_writer_close.py::test_windows_directory_sync_is_noop"
+      ],
+      "expected_passed": 15,
+      "expected_skipped": 1
+    },
+    "windows": {
+      "expected_skip_ids": [
+        "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[normal]",
+        "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[sync]",
+        "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[close]",
+        "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[sync_close]",
+        "tests/storage/test_res12_restore_writer_close.py::test_shared_directory_sync_close[stop_close]",
+        "tests/test_res12_persistent_admission_gate.py::test_late_gate_substitution_preserves_foreign_file",
+        "tests/test_res12_persistent_admission_gate.py::test_early_gate_substitution_fails_closed"
+      ],
+      "expected_passed": 9,
+      "expected_skipped": 7
+    },
+    "admission": "Require exactly the real collected node IDs and the listed platform skips, zero failures/errors, positive passing cases and exit0. Any other missing case or skip fails the separate platform-obligations group. Do not report overall zero skips; the unchanged strict groups retain zero-skip admission."
   }
 }

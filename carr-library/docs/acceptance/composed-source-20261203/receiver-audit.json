@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "product": {
-    "commit": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
-    "tree": "33b6db5464faa02cf7a1519cadce4a3fa4730692",
-    "source_tree": "38a087b48ec625c40bf0ad6512976a6f0c967bfb",
+    "commit": "61346b0298b55f4aed6bb66627043f5b180d6a21",
+    "tree": "8fa19cb3052568da8d6d829cb6e955f04bc29338",
+    "source_tree": "39cf154e4aede4eaaf25f56150a637b5f56435de",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
     "ci_check_blob": "889d7f304b532f5a2d97a91b92f55e72a642527a"
   },
@@ -397,37 +397,42 @@
     }
   ],
   "followup": {
-    "control_parent": "f065eb545fc4c0079140a085171e44a20c94a104",
-    "product_parent": "d3d61c1ea130b6ec2531c26c45b7719e8ee7c2cb",
-    "product_composition": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
-    "scope": "Only the reviewed retained ResourceBroker admission mutex snapshot and its complete eight-case module are added to the frozen product.",
-    "donor": "b70834a5330a77b69118d55c3f4cf22053636179",
-    "exact_product_changes": [
-      {
-        "path": "carr-library/src/carr_library/security/schema_transition_snapshot.py",
-        "before": "0fa7e416668006b4a93f7da8761dd1f0fc9e5c74",
-        "after": "7745ab621d563ad4f57b1b53c150cc337bdf18b8"
-      },
-      {
-        "path": "carr-library/tests/security/test_schema_transition_admission_snapshot.py",
-        "before": null,
-        "after": "3e9af4623af237f8208a06b44200d56b2287a022"
-      }
-    ],
-    "complete_module_added": "tests/security/test_schema_transition_admission_snapshot.py",
+    "control_parent": "c362fba5742790c340b696a7d81be5b051b0d207",
+    "previous_executed_control": "485435c6144bda630e2853a71868e760102bfc93",
+    "reviewed_union": "61346b0298b55f4aed6bb66627043f5b180d6a21",
+    "additional_canonical_cleanup": "7df5f0b69d4d19f53dab67070d44e2bd42eaffcd",
+    "product_binding": "Draft identity remains61346 until root composes canonical cleanup and reviewed Qwen performance source; this draft must not be published or run as qualification.",
     "counts": {
-      "unique_offline": 160,
-      "common": 152,
-      "linux_offline": 153,
-      "windows_offline": 159,
+      "strict_unique_offline": 196,
+      "complete_mixed_offline": 2,
+      "unique_offline": 198,
+      "common": 185,
+      "linux_offline": 189,
+      "windows_offline": 196,
       "loopback": 3,
-      "linux_total": 156,
-      "windows_total": 162
+      "linux_total": 192,
+      "windows_total": 199
     },
-    "retained": "All previous 159 unique offline modules and three allowlisted loopback modules, exact platform scheduling, third-party locks, strict ci_check, source guards, two workers, two jobs and 45-minute limits are unchanged.",
-    "trigger_behavior": "Same exact existing branch and workflow; no new trigger or application build/install receiver.",
-    "earlier_result": "Original f065/d3 Linux155/5610 PASS and separate running Windows result stay bound to their original source. No result is transferred.",
-    "execution": "NOT_RUN",
+    "retained": "Every original160 offline full module and three allowlisted loopback modules; unchanged product ci_check.py/PYTEST_CHILD/network and owned-process semantics, both job/platform partition, two workers and45-minute job bounds.",
+    "strict_rule": "All196 strict offline modules retain zero-failure/zero-skip admission. Seven complete real-media modules run only with the pinned verified Windows FFmpeg runtime; Linux omission stays explicit.",
+    "mixed_rule": "Both complete modules execute unfiltered. All16 observed JUnit node identities, exact platform skip IDs and0failure/error plus actualpytestexit0 are mandatory. Reused PYTEST_CHILD also rejects XFAIL, XPASS and deselection. Linux15PASS/1platformskip; Windows9PASS/7platformskips. No overall zero-skip claim.",
+    "numerical_dependencies": {
+      "commit": "c362fba5742790c340b696a7d81be5b051b0d207",
+      "lock": "carr-library/packaging/composed-oracle-cp311.lock",
+      "blob": "07db9c47ef0f2bd2f1116b25239be775a24334dc",
+      "numpy": "2.3.5 unchanged",
+      "packages": 8,
+      "wheel_hashes": 10,
+      "download_import_execution": "NOT_RUN"
+    },
+    "receiver_contracts": {
+      "module": "tests/packaging/test_composed_source_obligations.py",
+      "complete_cases": 8,
+      "execution": "NOT_RUN"
+    },
+    "earlier_results": "B485 Linux156/5618PASS and Windows161/5912completed plus incomplete Qwen loopback FAIL remain tied to8d4 and their original logs. Nothing transfers to the final source.",
+    "trigger_behavior": "Only the same exact existing branch workflow. All62 inherited workflow blobs/definitions remain unchanged from the previously audited receiver.",
     "publication": "NOT_RUN"
-  }
+  },
+  "source_binding": "PENDING_FINAL_CANONICAL_AND_TRANSLATION_COMPOSITION"
 }
