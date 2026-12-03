@@ -12,6 +12,8 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
+from evaluate_retrieval import load_gold
+
 
 MAX_BYTES = 1024 * 1024
 AXES = ('topic', 'answer')
@@ -27,7 +29,7 @@ def _unique(pairs):
 
 
 def project(raw, axis):
-    if axis not in AXES or not 0 < len(raw) <= MAX_BYTES:
+    if type(raw) is not bytes or axis not in AXES or not 0 < len(raw) <= MAX_BYTES:
         raise ValueError('Invalid axis or fixture size.')
     data = json.loads(raw, object_pairs_hook=_unique)
     if (type(data) is not dict or set(data) != {'schema', 'documents', 'queries'}
@@ -63,10 +65,12 @@ def project(raw, axis):
         queries.append({'language': q['language'], 'text': q['text'], 'relevant': q[axis]})
     if any(not all(counts.values()) for counts in categories.values()):
         raise ValueError('Every language needs all three intent categories.')
-    # The existing v1 evaluator remains the authority for text, query parser,
-    # language, identity and model admission. No alternative search engine.
+    # Admit the exact serialized projection using the existing evaluator
+    # before publication, including its byte bound and unique query inputs.
     result = {'schema': 'carr-retrieval-gold/1', 'documents': data['documents'], 'queries': queries}
-    return (json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + '\n').encode('utf-8'), categories
+    projected = (json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2) + '\n').encode('utf-8')
+    load_gold(projected)
+    return projected, categories
 
 
 def main():
