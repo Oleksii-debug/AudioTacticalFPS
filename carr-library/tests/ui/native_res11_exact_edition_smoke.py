@@ -72,7 +72,7 @@ def run_probe(language, timeout):
         texts = tuple(f'Railway selected source {index:03d} — Україна.' for index in range(105))
         original = '\f'.join(texts)
         twin_text = 'Railway same title, different original edition.'
-        title = 'Однакова назва — Prameň'
+        title = 'Однакова назва & Prameň'
         assert library.add_text(workspace, title, original, edition='2026', language='uk')['state'] == 'complete'
         assert library.add_text(workspace, title, twin_text, edition='2026', language='uk')['state'] == 'complete'
         assert library.add_text(foreign, 'Foreign source', 'Railway foreign workspace.')['state'] == 'complete'
@@ -115,6 +115,9 @@ def run_probe(language, timeout):
             checked('metadata summary retained', title in search.edition_scope.GetValue() and '2026' in search.edition_scope.GetValue())
             checked('clear enabled after selection', search.clear_edition.IsEnabled())
             checked('query native caption names selected source', title in search.query.GetName())
+            checked('rendered native query label retains literal source ampersand',
+                    search.field_labels['Search words or phrase'].GetLabelText() == search.query.GetName()
+                    and title in search.field_labels['Search words or phrase'].GetLabelText())
             assert simulator.KeyDown(wx.WXK_SHIFT)
             try:
                 assert simulator.KeyDown(wx.WXK_TAB)
@@ -150,6 +153,9 @@ def run_probe(language, timeout):
             checked('clear focuses query and resets exact source', wx.Window.FindFocus() is search.query and search._selected_edition is None)
             checked('clear invalidates all prior result pages', not search.model.hits and not search.results and search._navigation().number == 0)
             checked('clear disabled and original query label restored', not search.clear_edition.IsEnabled() and search.query.GetName() == search_caption('Search words or phrase', language))
+            checked('clear restores the rendered native query label',
+                    search.field_labels['Search words or phrase'].GetLabelText()
+                    == search_caption('Search words or phrase', language))
             click(search.go)
             later(lambda: settled(broad_done))
 
