@@ -3,6 +3,7 @@ from math import ceil
 
 _UK = {
     "Discovering installed local voices": "Пошук установлених локальних голосів",
+    "Translating reading text to Unicode Braille locally": "Локальне перетворення тексту на шрифт Брайля Unicode",
     "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
     "Preparing local KX-47 voice processing": "Підготовка локальної обробки голосу KX-47",
     "Verifying saved audiobook bytes and provenance": "Перевірка байтів і походження збереженої аудіокнижки",
