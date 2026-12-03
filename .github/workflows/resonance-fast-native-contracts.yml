@@ -1,9 +1,9 @@
 name: Resonance fast native source contracts
-run-name: Native source contracts / 79a7a49197f9 / ${{ github.sha }}
+run-name: Native source contracts / 64596b139219 / ${{ github.sha }}
 
 on:
   push:
-    branches: [resonance/fast-native-contracts-79a7-20261203-764ac38]
+    branches: [resonance/fast-native-stat-20261203-764ac38]
     paths: [.github/workflows/resonance-fast-native-contracts.yml]
   workflow_dispatch:
 
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   required-source-contracts:
-    name: SOURCE contracts / ${{ matrix.os }} / 33 provider and 49 native-child cases
+    name: SOURCE contracts / ${{ matrix.os }} / 33 provider and 66 native-child cases
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     strategy:
@@ -41,7 +41,7 @@ jobs:
       - name: Check out only the exact application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 79a7a49197f9400184aceb567b2a54c003c2b473
+          ref: 64596b139219bb6d1f8748b8a32e00a56e315c11
           path: application
           persist-credentials: false
 
@@ -58,12 +58,12 @@ jobs:
           root = pathlib.Path(os.environ['GITHUB_WORKSPACE']) / 'application'
           evidence = pathlib.Path(os.environ['RUNNER_TEMP']) / 'resonance-fast-native-evidence'
           evidence.mkdir(exist_ok=False)
-          expected_commit = '79a7a49197f9400184aceb567b2a54c003c2b473'
-          expected_tree = '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
+          expected_commit = '64596b139219bb6d1f8748b8a32e00a56e315c11'
+          expected_tree = 'cc507a760a07b5d4d04bed372f691f327088a731'
           expected = {
               'carr-library/scripts/ci_check.py': '1dbe916f0a915bc60e405c68296e4f17c41d027b',
-              'carr-library/src/carr_library/audio/dordiai_worker.py': 'c8476256ff6b2ab038ef53a4cff200acafc7f614',
-              'carr-library/tests/audio/test_dordiai_native_child.py': 'a553ed74f3b29c1e485f0a3e6f42b90d306931f4',
+              'carr-library/src/carr_library/audio/dordiai_worker.py': '184fb64c0e66015455abab882973db95e133a53c',
+              'carr-library/tests/audio/test_dordiai_native_child.py': '0f82709d73d6741735b55ce014affb47b43efda0',
               'carr-library/tests/ui/probe_catalog_quality_providers.py': 'b99373dfc40558a732aae67e9600eb3f9e678f27',
               'carr-library/tests/ui/test_audio_native_probe_policy.py': '98492286dd138d2a86bf21b3c2425c127c88e12e',
           }
@@ -162,7 +162,7 @@ jobs:
           printf '%s\n' "$result" > "$evidence/required-exit.txt"
           exit "$result"
 
-      - name: Preserve the unchanged-source proof and strict 33 plus 49 verdict
+      - name: Preserve the unchanged-source proof and strict 33 plus 66 verdict
         if: always()
         shell: python
         run: |
@@ -186,7 +186,7 @@ jobs:
           (evidence / 'source-after.json').write_text(json.dumps(dict(source_commit=before['source_commit'],
               source_tree=before['source_tree'], files=after), indent=2, sort_keys=True) + '\n', encoding='utf-8')
           expected_cases = {'tests/ui/test_audio_native_probe_policy.py': 33,
-                            'tests/audio/test_dordiai_native_child.py': 49}
+                            'tests/audio/test_dordiai_native_child.py': 66}
           raw = (evidence / 'required.txt').read_bytes()
           if len(raw) > 72 * 1024 * 1024:
               raise RuntimeError('Required-suite receipt exceeds the unchanged two-module stream allowance.')
@@ -211,19 +211,19 @@ jobs:
               qualification_commit=before['qualification_commit'], run_id=before['run_id'],
               run_attempt=before['run_attempt'], runner_os=before['runner_os'],
               source_unchanged=True, scope='SOURCE required contracts; synthetic child and provider policy',
-              required_modules=expected_cases, expected_cases=82, ci_check_exit=exit_code, checks=checks,
+              required_modules=expected_cases, expected_cases=99, ci_check_exit=exit_code, checks=checks,
               ci_check_log_sha256=hashlib.sha256(raw).hexdigest(),
               unchanged_per_module_timeout_seconds=600, gui_and_nvda='NOT_RUN', engine_models='NOT_RUN')
           (evidence / 'qualification.json').write_text(json.dumps(receipt, indent=2, sort_keys=True) + '\n', encoding='utf-8')
           print(json.dumps(receipt, sort_keys=True))
           if not ok:
-              raise SystemExit('The complete 33 plus 49 source cases did not all pass.')
+              raise SystemExit('The complete 33 plus 66 source cases did not all pass.')
 
       - name: Retain source-specific receipts and complete required-suite output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: native-source-contracts-${{ runner.os }}-79a7a49197f9-${{ github.run_attempt }}
+          name: native-source-contracts-${{ runner.os }}-64596b139219-${{ github.run_attempt }}
           path: ${{ runner.temp }}/resonance-fast-native-evidence/
           if-no-files-found: error
           retention-days: 7
