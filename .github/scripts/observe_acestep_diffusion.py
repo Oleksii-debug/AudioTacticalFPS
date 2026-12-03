@@ -521,7 +521,8 @@ class Trace:
                 fields = ("seed", "infer_steps", "infer_method", "shift", "sampler_mode",
                           "audio_cover_strength", "cover_noise_strength", "retake_variance",
                           "velocity_norm_threshold", "velocity_ema_factor", "dcw_enabled", "dcw_mode",
-                          "dcw_scaler", "dcw_high_scaler", "dcw_wavelet")
+                          "dcw_scaler", "dcw_high_scaler", "dcw_wavelet",
+                          "diffusion_guidance_scale", "use_adg", "cfg_interval_start", "cfg_interval_end")
                 self.report["generation"] = {key: v[key] for key in fields}
                 self.report["generation"]["repaint_mask_present"] = v["repaint_mask"] is not None
                 self.silence, row = self.tensor(v["silence_latent"][:, :250, :], "original-silence.f32le")
@@ -804,7 +805,7 @@ def instrument(music, qualifier, destination, rows):
                     finally:
                         stream.seek(position)
                     observations.append({"returncode": process.returncode,
-                        "elapsed_seconds": time.monotonic() - started, "total_stderr_bytes": size,
+                        "elapsed_seconds": time.monotonic() - started, "owned_cleanup_completed": True, "total_stderr_bytes": size,
                         "retained_bytes": len(tail), "tail_sha256": sha256(tail).hexdigest(),
                         "stderr_tail": tail.decode("utf-8", "backslashreplace"), "worker_sha256": WORKER_SHA,
                         "diagnostic_bootstrap_sha256": rows[0]["bootstrap_sha256"],
