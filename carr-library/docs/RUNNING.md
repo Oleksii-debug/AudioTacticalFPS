@@ -21,6 +21,15 @@ It does not contact a package index and does not require administrator access.
 The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
 launcher. Its manifest identifies whether Python is included.
 
+When a transferable package includes **SetupLocalNative.cmd** and has no
+`native-runtime` folder, run that command before **Install.cmd**. It uses the
+included Python, explains the two small pinned downloads and asks for **YES**.
+It prepares a complete local copy in a new folder and prints that folder's
+**Install.cmd** path. Continue installation from the new copy. The extracted
+source package and existing research data remain unchanged. The setup command
+also accepts exact previously downloaded inputs; see
+[local native setup](LOCAL_NATIVE_SETUP.md).
+
 After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can

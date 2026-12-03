@@ -1,0 +1,323 @@
+name: RES-14 transferable core and real owner-local Windows installation
+
+on:
+  push:
+    branches: ['resonance/res14-owner-local-*', 'carr/v3-acceptance-product-e28-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/res14-owner-local-package.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res14-owner-local-package-${{ github.repository }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-ocr-package:
+    runs-on: windows-2022
+    timeout-minutes: 125
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_THREAD_LIMIT: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Prepare the declared build tools and separate test wheels
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:EXPECTED_SOURCE_SHA) { throw 'Checkout does not match the requested source.' }
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Assemble the exact transferable core through existing pinned builders
+        timeout-minutes: 25
+        run: |
+          python -B packaging/res10_private_package.py assemble --transfer-core --work $env:RES10_PACKAGE_WORK --source-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the native supplement locally from the shipped setup route
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $core = Join-Path $work 'bundle'
+          $local = Join-Path $work 'owner-local-bundle'
+          $evidence = Join-Path $work 'public-evidence'
+          $bootstrap = Join-Path $core 'runtime/python.exe'
+          & $bootstrap -I -B -X utf8 (Join-Path $core 'tools/native-setup/setup_local_native.py') --bundle $core --output $local --download 2>&1 | Tee-Object (Join-Path $evidence 'owner-local-setup.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path -LiteralPath (Join-Path $local '.venv')) { throw 'Preparation unexpectedly installed the application.' }
+          Copy-Item -LiteralPath (Join-Path $core 'bundle-manifest.json') -Destination (Join-Path $evidence 'core-bundle-manifest.json')
+          Copy-Item -LiteralPath (Join-Path $local 'bundle-manifest.json') -Destination (Join-Path $evidence 'bundle-manifest.json')
+          New-Item -ItemType Directory -Force (Join-Path $evidence 'native-runtime') | Out-Null
+          Copy-Item -LiteralPath (Join-Path $local 'native-runtime/native-manifest.json') -Destination (Join-Path $evidence 'native-runtime/native-manifest.json')
+
+      - name: Install offline and require actual installed OCR, controls and recovery
+        timeout-minutes: 30
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $bundle = Join-Path $work 'owner-local-bundle'
+          $evidence = Join-Path $work 'public-evidence'
+          $bootstrap = Join-Path $bundle 'runtime/python.exe'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $ocr = Join-Path $bundle 'ocr'
+          $env:CARR_OCR_DIR = $ocr
+          $env:CARR_CI_OCR_DIR = $ocr
+          $env:TESSDATA_PREFIX = Join-Path $ocr 'tessdata'
+          $env:PATH = "$ocr;$env:PATH"
+          $ruleNames = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled Windows firewall profiles.' }
+            foreach ($program in @($bootstrap, (Join-Path $bundle 'runtime/pythonw.exe'), $installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $ocr 'tesseract.exe'))) {
+              $ruleName = 'res10-package-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $ruleName -DisplayName $ruleName -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $ruleNames += $ruleName
+              $active = @(Get-NetFirewallRule -Name $ruleName -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The installed executable outbound block is not active.' }
+            }
+            & $bootstrap -I -B -X utf8 (Join-Path $bundle 'install_windows.py') 2>&1 | Tee-Object (Join-Path $evidence 'offline-install.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $evidence 'production-pip-check.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library.native_checks --bundle-root $bundle 2>&1 | Tee-Object (Join-Path $evidence 'production-native-checks.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -m carr_library --self-test 2>&1 | Tee-Object (Join-Path $evidence 'production-self-test.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # Test-only packages extend the disposable installed environment after
+            # its production checks; they are absent from the shipped file inventory.
+            & $installed -I -B -X utf8 -m pip install --no-index --only-binary=:all: --find-links (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 -c "import importlib.metadata as m,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); assert len(pins)==55 and {n:m.version(n) for n in pins}==pins"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $suites = @('tests/test_res10_ocr_empty_candidates.py', 'tests/extract/test_runtime_identity.py', 'tests/extract/test_automatic_ocr_native.py', 'tests/extract/test_ocr_evidence_fidelity.py', 'tests/e2e/test_managed_ocr_import.py', 'tests/e2e/test_import_worker_publication.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/storage/test_pending_backup_ocr.py', 'tests/ingest/test_automatic_ocr_persistence.py', 'tests/packaging/test_ocr_language_detector_inventory.py')
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $qualify = @'
+          import hashlib, importlib.util, json, pathlib, sys
+          bundle, evidence = map(pathlib.Path, sys.argv[1:3])
+          spec = importlib.util.spec_from_file_location('trusted_bundle_verifier', pathlib.Path('packaging/install_windows.py').resolve())
+          verifier = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(verifier)
+          raw = verifier._read_metadata(bundle, bundle / 'bundle-manifest.json', verifier.MAX_MANIFEST)
+          assert raw == (evidence / 'bundle-manifest.json').read_bytes()
+          verifier.verify(bundle, manifest_bytes=raw)
+          manifest = json.loads(raw)
+          assert manifest['source_commit'] == sys.argv[3]
+          assert manifest['bundled_ocr'] and manifest['bundled_python'] and manifest['bundled_native_runtime']
+          assert not manifest['bundled_model'] and not manifest['bundled_audio_runtime'] and not manifest['bundled_launcher']
+          result = dict(schema=1, status='PASS', platform=sys.platform, source_commit=sys.argv[3],
+                        manifest_sha256=hashlib.sha256(raw).hexdigest(), scope='private OCR and document library',
+                        full_dependency_count=55, offline_install='PASS', production_native_checks='PASS',
+                        shipped_launchers='PASS', installed_desktop='PASS',
+                        installed_contracts='PASS', native_ocr_controls='PASS', installed_payload_integrity='PASS',
+                        nvda='NOT_RUN', signed_release='NOT_RUN')
+          (evidence / 'qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())
+          '@
+            $qualify | & $installed -I -B -X utf8 - $bundle $evidence $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
+          }
+
+      - name: Bind exact core bytes to the actual local installation and verify the transfer
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $core = Join-Path $work 'bundle'
+          $local = Join-Path $work 'owner-local-bundle'
+          $evidence = Join-Path $work 'public-evidence'
+          $binding = Join-Path $work 'core-evidence'
+          $delivery = Join-Path $work 'private-core-delivery'
+          python -B packaging/res10_private_package.py bind-core --core $core --installed-bundle $local --qualification (Join-Path $evidence 'qualification.json') --source-commit $env:GITHUB_SHA --output $binding 2>&1 | Tee-Object (Join-Path $evidence 'core-binding.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B packaging/res10_private_package.py deliver-core --bundle $core --evidence $binding --source-commit $env:GITHUB_SHA --output $delivery 2>&1 | Tee-Object (Join-Path $evidence 'core-delivery.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($name in @('core-bundle-manifest.json', 'local-bundle-manifest.json', 'native-runtime-manifest.json', 'windows-qualification.json', 'core-installation-binding.json')) {
+            Copy-Item -LiteralPath (Join-Path $binding $name) -Destination (Join-Path $evidence $name)
+          }
+          Copy-Item -LiteralPath (Join-Path $delivery 'delivery-verification.json') -Destination (Join-Path $evidence 'core-delivery-verification.json')
+          # The verified ZIPs remain local to this Windows qualification host.
+          # Public artifacts retain only the first-party wheel and fixed evidence files.
+
+      - name: Prepare exact local speech inputs for the installed Studio
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $bundle = Join-Path $work 'owner-local-bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $evidence = Join-Path $work 'public-evidence'
+          $runtime = Join-Path $work 'piper-studio-runtime'
+          & $installed -I -B -X utf8 scripts/prepare_piper_studio_runtime.py --destination $runtime 2>&1 | Tee-Object (Join-Path $evidence 'installed-piper-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pin = & $installed -I -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $work 'installed-audio-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audio = Join-Path $work 'installed-audio-runtime'
+          & $installed -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audio --verify-native 2>&1 | Tee-Object (Join-Path $evidence 'installed-audio-preparation.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audio 'ffmpeg-runtime.json') -Destination (Join-Path $evidence 'installed-ffmpeg-runtime.json')
+          "CARR_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $audio | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Require actual installed Piper Studio, independent restoration and exact exports offline
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $bundle = Join-Path $work 'owner-local-bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $evidence = Join-Path $work 'public-evidence'
+          $runtime = Join-Path $work 'piper-studio-runtime'
+          $result = Join-Path $work 'installed-piper-result'
+          $programs = @($installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'))
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline speech qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected installed speech executable is missing.' }
+              $name = 'res14-installed-piper-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The selected executable outbound block is not active.' }
+            }
+            $programs | ConvertTo-Json | Set-Content (Join-Path $evidence 'installed-piper-blocked-programs.json')
+            & $installed -I -B -X utf8 scripts/qualify_piper_studio.py --bundle $bundle --source-commit $env:GITHUB_SHA --manifest (Join-Path $runtime 'manifest.json') --ffmpeg $env:CARR_FFMPEG --output $result 2>&1 | Tee-Object (Join-Path $evidence 'installed-piper-studio.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $suites = @('tests/audio/test_res08_aac_mov_timescale.py', 'tests/audio/test_res08_aac_cache_upgrade.py', 'tests/audio/test_res08_aac_timescale.py', 'tests/audio/test_res04_mp3_gapless.py', 'tests/audio/test_res04_mp3_boundary.py', 'tests/audio/test_res04_strict_completion_stop.py')
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-audio-export-contracts.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            if (Test-Path -LiteralPath (Join-Path $result 'result.json')) { Copy-Item -LiteralPath (Join-Path $result 'result.json') -Destination (Join-Path $evidence 'installed-piper-result.json') }
+            if (Test-Path -LiteralPath (Join-Path $result 'failure.txt')) { Copy-Item -LiteralPath (Join-Path $result 'failure.txt') -Destination (Join-Path $evidence 'installed-piper-failure.txt') }
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
+
+      - name: Prepare official portable NVDA for the installed application
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $evidence = Join-Path $work 'public-evidence'
+          $archive = Join-Path $work 'nvda_2026.3.1.exe'
+          $portable = Join-Path $work 'installed-nvda-portable'
+          if (Test-Path -LiteralPath $portable) { throw 'Refusing to overwrite an existing NVDA directory.' }
+          $url = 'https://download.nvaccess.org/releases/2026.3.1/nvda_2026.3.1.exe'
+          $expected = '6f80a5b0ca720a7d0d314b5be212f37388bbe81a1107ac3298c1821a1cd3f052'
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          $observed = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($observed -ne $expected) { throw 'Official NVDA installer hash mismatch.' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $archive
+          if ($signature.Status -ne 'Valid') { throw 'NVDA installer Authenticode validation failed.' }
+          [ordered]@{
+            version = '2026.3.1'; url = $url; sha256 = $observed
+            bytes = (Get-Item -LiteralPath $archive).Length
+            authenticode = $signature.Status.ToString()
+            signer = $signature.SignerCertificate.Subject
+            source_commit = '08788e99cd9db570966063b549d2cd1f7496493a'
+            purpose = 'Temporary CI screen reader; not included in the delivered product'
+          } | ConvertTo-Json | Tee-Object (Join-Path $evidence 'installed-nvda-release.json')
+          $portableArgument = '--portable-path="' + $portable + '"'
+          $setup = Start-Process -FilePath $archive -ArgumentList @('--create-portable-silent', $portableArgument) -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "NVDA portable preparation failed: $($setup.ExitCode)" }
+          if (!(Test-Path -LiteralPath (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA executable is absent.' }
+          "NVDA_TEST_INSTALLER=$archive" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_TEST_EXECUTABLE=$(Join-Path $portable 'nvda.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require actual NVDA speech and native keyboard input on the installed desktop in English and Ukrainian
+        timeout-minutes: 16
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $bundle = Join-Path $work 'owner-local-bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $evidence = Join-Path $work 'public-evidence'
+          $programs = @($installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), $env:NVDA_TEST_EXECUTABLE, $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'))
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Installed NVDA qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected installed accessibility executable is missing.' }
+              $name = 'res14-installed-nvda-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The selected executable outbound block is not active.' }
+            }
+            $programs | ConvertTo-Json | Set-Content (Join-Path $evidence 'installed-nvda-blocked-programs.json')
+            foreach ($language in @('en', 'uk')) {
+              $result = Join-Path $evidence ('installed-nvda-' + $language)
+              & $installed -I -B -X utf8 scripts/windows_nvda_smoke.py --bundle $bundle --nvda-exe $env:NVDA_TEST_EXECUTABLE --nvda-installer $env:NVDA_TEST_INSTALLER --output $result --ui-language $language --source-commit $env:GITHUB_SHA 2>&1 | Tee-Object (Join-Path $evidence ('installed-nvda-' + $language + '.txt'))
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
+
+      - name: Upload first-party wheel and textual qualification only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res14-owner-local-package-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/universal_research_library-*.whl
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/*.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/*.txt
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-en/result.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-en/nvda-observations.jsonl
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-en/nvda.log
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-uk/result.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-uk/nvda-observations.jsonl
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-uk/nvda.log
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/ocr/ocr-manifest.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/native-runtime/native-manifest.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/notices/wheels/SOURCES.json
+          if-no-files-found: error
+          retention-days: 7

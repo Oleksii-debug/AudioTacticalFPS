@@ -641,7 +641,8 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en',
+                 remember_ui_language=None):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -649,6 +650,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
+        self.remember_ui_language = remember_ui_language
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self.cancel_event = threading.Event()
         self.working = False
@@ -713,6 +715,18 @@ class DesktopFrame(WorkspaceFrame):
             self.report(tr('Choose one item from the list.'))
             return
         self.set_interface_language(UI_LANGUAGES[selection])
+        remember = getattr(self, 'remember_ui_language', None)
+        if remember is not None:
+            try:
+                remember(self.ui_language)
+            except (OSError, ValueError, RuntimeError) as exc:
+                self.report(('Мову змінено для цього сеансу, але зберегти вибір не вдалося: '
+                             if self.ui_language == 'uk' else
+                             'The language changed for this session, but could not be saved: ') + str(exc))
+                return
+            self.report('Українську мову збережено для наступних запусків.' if self.ui_language == 'uk' else
+                        'English is saved for future launches.')
+            return
         self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
                     'English menus are active for this session.')
 

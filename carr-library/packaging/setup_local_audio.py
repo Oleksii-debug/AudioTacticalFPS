@@ -2,7 +2,8 @@
 
 Adapted from the canonical source-only setup flow. A plan never downloads or
 prepares a runtime. --interactive asks for YES; --download is explicit consent.
-The runtime stays outside the installation and no engine setting is changed.
+The runtime stays outside the installation. Explicit --activate also remembers
+the verified local runtime for the application's existing audio discovery.
 """
 from __future__ import annotations
 
@@ -258,7 +259,7 @@ def _prepare(output, record, *, archive=None):
             'registration_changed': False}
 
 
-def _show_plan(record, output, archive):
+def _show_plan(record, output, archive, *, activate=False):
     print('Resonance: local FFmpeg FULL setup')
     print('Version: ' + runtime.FFMPEG_VERSION + '; archive SHA-256: ' + record['sha256'])
     print('New external runtime folder: ' + str(output))
@@ -269,6 +270,8 @@ def _show_plan(record, output, archive):
         print('Existing local archive: ' + str(archive) + '; no download.')
     print('Original licenses and documents remain with the local runtime.')
     print('No documents, voices, credentials or library settings are sent or registered.')
+    if activate:
+        print('After successful verification, select this local audio runtime for future application launches.')
     print('This local preparation does not authorize redistribution of the audio runtime.')
 
 
@@ -277,6 +280,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='New folder outside the application installation.')
     parser.add_argument('--archive', type=Path, help='Existing exact FULL archive; interactive preparation uses no network.')
+    parser.add_argument('--activate', action='store_true',
+                        help='Remember the verified audio runtime for future application launches after preparation.')
     consent = parser.add_mutually_exclusive_group()
     consent.add_argument('--interactive', action='store_true', help='Require YES before download or preparation.')
     consent.add_argument('--download', action='store_true', help='Explicitly download and prepare the reviewed archive.')
@@ -287,7 +292,7 @@ def main(argv=None):
         record = inputs()
         output = _external_output(args.output if args.output is not None else _default_output())
         archive = local_path(args.archive) if args.archive is not None else None
-        _show_plan(record, output, archive)
+        _show_plan(record, output, archive, activate=args.activate)
         if not args.download:
             if not args.interactive:
                 print('Plan only: no archive is downloaded and no runtime folder is created.')
@@ -298,7 +303,18 @@ def main(argv=None):
                 return 0
         report = _prepare(output, record, archive=archive)
         print('The pinned files were prepared and verified. No audio program was executed.')
-        print('Open Audio Studio, Production, then Choose FFmpeg executable:')
+        if args.activate:
+            from carr_library.preferences import remember_audio_runtime
+            try:
+                remember_audio_runtime(report['runtime'])
+            except (OSError, ValueError, RuntimeError) as error:
+                print('Preparation completed, but the audio selection could not be saved: ' + str(error), file=sys.stderr)
+                print('The verified runtime is retained. Select its FFmpeg executable in Audio Studio:')
+                print(report['ffmpeg'])
+                return 1
+            print('Local audio is now configured. Reopen Audio Studio or restart the application to use it.')
+        else:
+            print('Open Audio Studio, Production, then Choose FFmpeg executable:')
         print(report['ffmpeg'])
         print('Keep the entire runtime folder. FFprobe is beside FFmpeg:')
         print(report['ffprobe'])
