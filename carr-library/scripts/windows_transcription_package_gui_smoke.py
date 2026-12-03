@@ -13,6 +13,7 @@ The separate private seven-input/28-export qualification is not repeated here.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import asdict
 from hashlib import sha1, sha256
 import json
@@ -207,11 +208,98 @@ def retain_window_snapshot(locale, observation):
     rows.append(observation)
 
 
+
+@contextmanager
+def held_qualified_package(path, *, expected_identity, observation):
+    """Hold the fixed original ZIP through native chooser metadata updates.
+
+    This qualification-only reader keeps the original Windows read handle with
+    FILE_SHARE_READ (no write/delete sharing), exact file/path identity and the
+    independently qualified complete byte hash before and after the GUI. The
+    ordinary production verified_reader is unchanged. Native FileDialog was
+    observed to update only ChangeTime in run 47164233582; retain that fact as
+    metadata, never as authority for changed archive bytes.
+    """
+    from carr_library.audio.jobs import _open_payload_file, file_identity, regular_file
+    from carr_library.native_file_metadata import stream_change_time
+
+    path = Path(path)
+    initial = regular_file(path)
+    if (file_identity(initial) != expected_identity or initial.st_nlink != 1
+            or initial.st_size != ARCHIVE_BYTES):
+        raise ValueError("The independently qualified ZIP identity changed before opening.")
+    observation.update(schema="resonance-qualified-asr-held-bytes/1", status="IN_PROGRESS",
+        open_contract="WINDOWS_FILE_SHARE_READ" if os.name == "nt" else "POSIX_NOFOLLOW_READ_ONLY",
+        production_verified_reader="UNCHANGED",
+        native_change_time_scope="OBSERVED_METADATA_ONLY",
+        causal_observation_run=47164233582, causal_observation_job=144459772856,
+        causal_receipt_sha256="4cbace6d5e3233beb1da691d2aac1bef083d023647dfde62b66f655e02b1b266")
+
+    with _open_payload_file(path) as stream:
+        def snapshot():
+            opened, named = os.fstat(stream.fileno()), regular_file(path)
+            if (file_identity(opened) != expected_identity or file_identity(named) != expected_identity
+                    or opened.st_nlink != 1 or named.st_nlink != 1):
+                raise ValueError("The independently qualified ZIP handle or path changed.")
+            native_before = stream_change_time(stream)
+            stream.seek(0)
+            digest, count = sha256(), 0
+            while block := stream.read(min(1024**2, ARCHIVE_BYTES + 1 - count)):
+                count += len(block)
+                digest.update(block)
+                if count > ARCHIVE_BYTES:
+                    raise ValueError("The independently qualified ZIP grew during verification.")
+            opened_after, named_after = os.fstat(stream.fileno()), regular_file(path)
+            native_after = stream_change_time(stream)
+            if (file_identity(opened_after) != expected_identity
+                    or file_identity(named_after) != expected_identity
+                    or opened_after.st_nlink != 1 or named_after.st_nlink != 1
+                    or native_after != native_before):
+                raise ValueError("The independently qualified ZIP changed during its bounded hash read.")
+            if count != ARCHIVE_BYTES or digest.hexdigest() != ARCHIVE_SHA256:
+                raise ValueError("The private archive differs from its independently retained original.")
+            stream.seek(0)
+            return {"bytes": count, "sha256": digest.hexdigest(),
+                    "identity": list(expected_identity), "native_change_time": native_after}
+
+        observation["before"] = snapshot()
+        failure = None
+        try:
+            yield stream
+        except BaseException as error:
+            failure = error
+            raise
+        finally:
+            try:
+                observation["after"] = snapshot()
+                observation["native_change_time_changed"] = (
+                    observation["after"]["native_change_time"] != observation["before"]["native_change_time"])
+                observation["status"] = "PASS"
+            except BaseException as error:
+                observation["status"] = "REFUSED"
+                observation["error"] = type(error).__name__ + ": " + str(error)[:1024]
+                if failure is None:
+                    raise
+                failure.add_note("The final held-package proof also refused: " + observation["error"])
+
+
 def require_report(report):
     """A partial sequence or a recognition request can never become GUI PASS."""
     if (report.get("package_sha256") != ARCHIVE_SHA256 or report.get("package_bytes") != ARCHIVE_BYTES
             or report.get("runtime_manifest_sha256") != MANIFEST_SHA256):
         raise AssertionError("The native GUI evidence belongs to another private package.")
+    package_proof = report.get("held_package", {})
+    if (package_proof.get("status") != "PASS"
+            or package_proof.get("schema") != "resonance-qualified-asr-held-bytes/1"
+            or package_proof.get("open_contract") != "WINDOWS_FILE_SHARE_READ"
+            or package_proof.get("production_verified_reader") != "UNCHANGED"):
+        raise AssertionError("The final independently pinned held-package proof is missing.")
+    first, last = package_proof.get("before", {}), package_proof.get("after", {})
+    if (any(row.get("sha256") != ARCHIVE_SHA256 or row.get("bytes") != ARCHIVE_BYTES
+            for row in (first, last))
+            or type(first.get("identity")) is not list or len(first["identity"]) != 5
+            or first["identity"] != last.get("identity")):
+        raise AssertionError("The fixed original ZIP bytes or identity changed during the actual GUI.")
     before = report.get("installed_before")
     if (type(before) is not dict or before.get("source_commit") != report.get("source_commit")
             or before.get("source_tree") != report.get("source_tree")
@@ -239,7 +327,7 @@ def require_report(report):
 
 
 def run_probe(args, report, persist):
-    from carr_library.audio.jobs import checked_directory, file_identity, regular_file, verified_reader
+    from carr_library.audio.jobs import checked_directory, file_identity, regular_file
     from carr_library.audio.model_manifest import LocalModelManifest, local_path
     from carr_library.native_runtime import activate_bundled_runtime
     from carr_library import local_transcription_setup as setup
@@ -872,21 +960,16 @@ def run_probe(args, report, persist):
             persist()
             active["failure"] = None
 
-    with verified_reader(package, expected_identity=file_identity(info)) as held:
-        observed, count = sha256(), 0
-        for block in iter(lambda: held.read(1024**2), b""):
-            observed.update(block)
-            count += len(block)
-        if count != ARCHIVE_BYTES or observed.hexdigest() != ARCHIVE_SHA256:
-            raise ValueError("The private archive differs from its independently retained original.")
-        held.seek(0)
+    package_proof = report["held_package"] = {}
+    with held_qualified_package(package, expected_identity=file_identity(info),
+                                observation=package_proof) as held:
         with ZipFile(held) as archive:
             expanded = sum(row.file_size for row in archive.infolist())
         if not 0 < expanded <= setup.MAX_EXPANDED_BYTES:
             raise ValueError("The fixed package has an unexpected expanded byte count.")
         if shutil.disk_usage(args.work).free < 2 * expanded + 512 * 1024**2:
             raise OSError("The native two-locale qualification lacks space for both real installations.")
-        report["package_sha256"], report["package_bytes"] = observed.hexdigest(), count
+        report["package_sha256"], report["package_bytes"] = ARCHIVE_SHA256, ARCHIVE_BYTES
         report["expanded_bytes_per_installation"] = expanded
         persist()
         with application_lease(prefix=Path(sys.prefix)):
@@ -895,7 +978,7 @@ def run_probe(args, report, persist):
             report["installed_after"] = installed_identity(args.checkout, args.source_commit, args.source_tree)
             if (settings_path.read_bytes() if settings_path.exists() else None) != preferences_before:
                 raise AssertionError("Recognition setup changed unrelated application preferences.")
-            require_report(report)
+    require_report(report)
     complete.set()
     del native_runtime_handle
 

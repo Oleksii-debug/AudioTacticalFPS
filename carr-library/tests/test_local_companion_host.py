@@ -319,3 +319,16 @@ def test_voice_cpu_package_exception_never_extends_to_the_interpreter_or_stdlib(
     value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
     with pytest.raises(ValueError, match="standard library"):
         verify(value, "voice-cpu")
+
+
+@pytest.mark.parametrize("schema", ["resonance-qwen-companion/1", "resonance-qwen-companion/3"])
+def test_planner_host_cannot_treat_another_launch_schema_as_the_relative_profile(tmp_path, installation, schema):
+    value = companion(tmp_path, installation, "planner")
+    value.manifest["schema"] = schema
+    value.checksum = seal(value.root / "companion-manifest.json", value.manifest)
+    with pytest.raises(ValueError, match="another owner profile"):
+        verify(value, "planner")
+    # Even a valid independently supplied inventory pin cannot change the
+    # reviewed launcher schema, and a refusal releases the actual host lease.
+    with installation_lease(installation.root.parent, exclusive=True):
+        pass

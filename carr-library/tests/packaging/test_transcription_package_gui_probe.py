@@ -38,6 +38,12 @@ def observed(probe):
         "package_sha256": probe.ARCHIVE_SHA256, "package_bytes": probe.ARCHIVE_BYTES,
         "runtime_manifest_sha256": probe.MANIFEST_SHA256,
         "installed_before": identity, "installed_after": dict(identity),
+        "held_package": {"schema": "resonance-qualified-asr-held-bytes/1", "status": "PASS",
+            "open_contract": "WINDOWS_FILE_SHARE_READ", "production_verified_reader": "UNCHANGED",
+            "before": {"bytes": probe.ARCHIVE_BYTES, "sha256": probe.ARCHIVE_SHA256,
+                       "identity": [1, 2, probe.ARCHIVE_BYTES, 3, 4]},
+            "after": {"bytes": probe.ARCHIVE_BYTES, "sha256": probe.ARCHIVE_SHA256,
+                      "identity": [1, 2, probe.ARCHIVE_BYTES, 3, 4]}},
         "locales": {"en": deepcopy(locale), "uk": deepcopy(locale)}}
 
 
@@ -596,3 +602,135 @@ def test_actual_directory_generator_refuses_replaced_selected_folder_before_conf
         next(sequence)
     assert inputs == [(68, 20, 1), (13, 20)] and checks == []
     assert (retained / "original.txt").read_bytes() == b"retained"
+
+
+@pytest.fixture
+def tiny_qualified_archive(probe, tmp_path, monkeypatch):
+    """Real tiny bytes test the reader; these pins do not admit a native package."""
+    from hashlib import sha256
+    from carr_library.audio.jobs import file_identity
+    path = tmp_path.resolve(strict=True) / "Original package Ω.zip"
+    raw = b"tiny inert synthetic ZIP-reader fixture\x00\xff" * 7
+    path.write_bytes(raw)
+    monkeypatch.setattr(probe, "ARCHIVE_BYTES", len(raw))
+    monkeypatch.setattr(probe, "ARCHIVE_SHA256", sha256(raw).hexdigest())
+    return path, raw, file_identity(path.stat())
+
+
+def test_fixed_package_is_hashed_twice_on_the_same_original_read_handle(probe, tiny_qualified_archive):
+    path, raw, identity = tiny_qualified_archive
+    evidence = {}
+    with probe.held_qualified_package(path, expected_identity=identity, observation=evidence) as stream:
+        assert stream.read() == raw
+        descriptor = stream.fileno()
+        assert not probe.os.get_inheritable(descriptor)
+        assert evidence["status"] == "IN_PROGRESS"
+    assert stream.closed
+    assert evidence["status"] == "PASS"
+    assert evidence["before"]["identity"] == evidence["after"]["identity"] == list(identity)
+    assert evidence["before"]["sha256"] == evidence["after"]["sha256"] == probe.ARCHIVE_SHA256
+    assert evidence["before"]["bytes"] == evidence["after"]["bytes"] == len(raw)
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize("damage", ["size", "digest"])
+def test_wrong_independent_archive_pin_refuses_before_any_gui_work(
+        probe, tiny_qualified_archive, monkeypatch, damage):
+    path, raw, identity = tiny_qualified_archive
+    if damage == "size":
+        monkeypatch.setattr(probe, "ARCHIVE_BYTES", len(raw) + 1)
+    else:
+        monkeypatch.setattr(probe, "ARCHIVE_SHA256", "0" * 64)
+    entered = False
+    with pytest.raises(ValueError, match="qualified ZIP|independently retained original"):
+        with probe.held_qualified_package(path, expected_identity=identity, observation={}):
+            entered = True
+    assert entered is False and path.read_bytes() == raw
+
+
+def test_metadata_observation_does_not_replace_fixed_byte_authority_or_change_production_reader(
+        probe, tiny_qualified_archive, monkeypatch):
+    from carr_library import native_file_metadata
+    from carr_library.audio.jobs import verified_reader
+    path, raw, identity = tiny_qualified_archive
+    clock = [10]
+    monkeypatch.setattr(native_file_metadata, "stream_change_time", lambda stream: clock[0])
+    evidence = {}
+    with probe.held_qualified_package(path, expected_identity=identity, observation=evidence) as stream:
+        assert stream.read() == raw
+        clock[0] = 11  # Explicit metadata seam; actual Windows evidence is separate.
+    assert evidence["status"] == "PASS" and evidence["native_change_time_changed"] is True
+    assert evidence["before"]["native_change_time"] == 10
+    assert evidence["after"]["native_change_time"] == 11
+    assert evidence["before"]["sha256"] == evidence["after"]["sha256"] == probe.ARCHIVE_SHA256
+    with pytest.raises(RuntimeError, match="input changed while"):
+        with verified_reader(path, expected_identity=identity):
+            clock[0] = 12
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize("mutation", ["same-size-bytes", "replacement"])
+def test_actual_content_or_path_mutation_is_blocked_or_refused_without_changing_pins(
+        probe, tiny_qualified_archive, mutation):
+    path, raw, identity = tiny_qualified_archive
+    evidence, blocked, changed = {}, False, False
+    replacement = path.with_name("replacement.zip")
+    replacement.write_bytes(raw)
+    old = path.stat()
+    try:
+        with probe.held_qualified_package(path, expected_identity=identity, observation=evidence):
+            try:
+                if mutation == "same-size-bytes":
+                    path.write_bytes(b"x" + raw[1:])
+                    probe.os.utime(path, ns=(old.st_atime_ns, old.st_mtime_ns))
+                else:
+                    probe.os.replace(replacement, path)
+                changed = True
+            except PermissionError:
+                assert probe.os.name == "nt"  # Real Windows sharing refusal is the positive prevention.
+                blocked = True
+    except ValueError:
+        assert changed and not blocked and evidence["status"] == "REFUSED"
+    else:
+        assert blocked and not changed and evidence["status"] == "PASS"
+        assert path.read_bytes() == raw
+    assert blocked != changed
+
+
+def test_hard_link_alias_is_never_admitted_as_the_independent_original(probe, tiny_qualified_archive):
+    path, raw, identity = tiny_qualified_archive
+    alias = path.with_name("alias.zip")
+    probe.os.link(path, alias)
+    with pytest.raises(ValueError, match="identity changed before opening"):
+        with probe.held_qualified_package(path, expected_identity=identity, observation={}):
+            raise AssertionError("aliased package must not enter")
+    assert path.read_bytes() == alias.read_bytes() == raw
+
+
+def test_original_gui_error_survives_a_second_final_hash_refusal(probe, tiny_qualified_archive, monkeypatch):
+    path, raw, identity = tiny_qualified_archive
+    original, evidence = RuntimeError("original native GUI failure"), {}
+    with pytest.raises(RuntimeError) as caught:
+        with probe.held_qualified_package(path, expected_identity=identity, observation=evidence) as stream:
+            monkeypatch.setattr(probe, "ARCHIVE_SHA256", "0" * 64)
+            raise original
+    assert caught.value is original and stream.closed
+    assert evidence["status"] == "REFUSED" and "independently retained original" in evidence["error"]
+    assert any("final held-package proof also refused" in note for note in original.__notes__)
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize("damage", ["missing", "incomplete", "sharing", "last-hash", "identity"])
+def test_gui_pass_requires_the_final_fixed_archive_proof(probe, observed, damage):
+    if damage == "missing":
+        del observed["held_package"]
+    elif damage == "incomplete":
+        observed["held_package"]["status"] = "IN_PROGRESS"
+    elif damage == "sharing":
+        observed["held_package"]["open_contract"] = "UNPROVEN"
+    elif damage == "last-hash":
+        observed["held_package"]["after"]["sha256"] = "0" * 64
+    else:
+        observed["held_package"]["after"]["identity"][1] += 1
+    with pytest.raises(AssertionError, match="held-package proof|ZIP bytes or identity"):
+        probe.require_report(observed)

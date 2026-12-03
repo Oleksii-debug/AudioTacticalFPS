@@ -20,7 +20,7 @@ from .native_checks import _manifest
 
 PYTHON_ARCHIVE_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 PYTHON_TARGET = "cpython-3.11.18-windows-x86_64-none"
-SCHEMAS = {"planner": "resonance-qwen-companion/1", "translation": "resonance-madlad-companion/1",
+SCHEMAS = {"planner": "resonance-qwen-companion/2", "translation": "resonance-madlad-companion/1",
            "voice-cpu": "resonance-omnivoice-cpu-companion/1"}
 CONTROLLERS = {"planner": "qwen_companion.py", "translation": "madlad_companion.py"}
 DIRECT_BOOTSTRAPS = {"voice-cpu": ("binding/unified_model.py",)}

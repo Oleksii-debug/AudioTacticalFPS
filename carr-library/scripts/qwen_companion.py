@@ -28,6 +28,9 @@ INPUT_LOCK_SHA256 = "426e86d4a46ccf3b7aede47c2d2ca5653f9a0080e53db33cdf6ca38ab5f
 PROCESS_HELPER_BLOB = "b5ebe9e69ac0374a6708114f57648bf0804c38e0"
 LLAMA_LICENSE_SHA256 = "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d"
 MANIFEST = "companion-manifest.json"
+MANIFEST_SCHEMA = "resonance-qwen-companion/2"
+LAUNCH_PROFILE = "qwen-b6000-relative-model-path/1"
+ORIGINAL_CONTROLLER_BLOB = "89e26b288c200c99c31c6493bd9553f74c0132aa"
 MAX_MANIFEST = 16 * 1024**2
 MAX_TOTAL = 8 * 1024**3
 MAX_LOG = 1024**2
@@ -112,9 +115,10 @@ def verify(root, *, expected_sha256=None, cancelled=lambda: False):
     if expected_sha256 is not None and checksum != expected_sha256:
         raise ValueError("The selected planner companion manifest changed.")
     fields = {"schema", "product_sha", "runtime_revision", "model_repository",
-              "model_revision", "files", "license_accepted", "trusted_runtime", "distribution"}
+              "model_revision", "files", "license_accepted", "trusted_runtime", "distribution", "launch_profile"}
     if (type(raw) is not dict or set(raw) != fields
-            or raw["schema"] != "resonance-qwen-companion/1"
+            or raw["schema"] != MANIFEST_SCHEMA
+            or raw["launch_profile"] != LAUNCH_PROFILE
             or raw["product_sha"] != PRODUCT_SHA
             or raw["runtime_revision"] != "b6000"
             or raw["model_repository"] != MODEL_REPOSITORY
@@ -170,7 +174,8 @@ def verify(root, *, expected_sha256=None, cancelled=lambda: False):
     if (_complete_inventory(root, path, cancelled=cancelled) != set(files)
             or _digest_snapshot(path, cancelled=cancelled, require_unlinked=True)[0] != checksum):
         raise ValueError("The planner manifest or inverse inventory changed during verification.")
-    return {"manifest_sha256": checksum, "files": len(files), "bytes": total}
+    return {"manifest_sha256": checksum, "files": len(files), "bytes": total,
+            "launch_profile": LAUNCH_PROFILE}
 
 
 def _host(root):
@@ -201,10 +206,12 @@ def refuse_occupied_port(port):
 
 def server_command(root, port):
     root = Path(root)
-    # Same engine, shard, alias and CPU inference options as the actual retained
-    # Qwen qualification. No model URL, download option or backend substitution.
+    # Original b6000 narrows Unicode command-line arguments before GGUF loading.
+    # Native observation 47163580307 read both inert shards through this ASCII
+    # relative path with the verified Unicode root as cwd, without binary edits.
+    # The complete two-shard inventory is independently verified before launch.
     return [str(root / "server/llama-server.exe"), "--host", "127.0.0.1", "--port", str(port),
-            "--model", str(root / "model" / MODEL_FIRST), "--alias", MODEL_ID,
+            "--model", "model/" + MODEL_FIRST, "--alias", MODEL_ID,
             "--ctx-size", "4096", "--threads", "2", "--n-gpu-layers", "0",
             "--temp", "0", "--seed", "42", "--n-predict", "512"]
 
@@ -330,8 +337,12 @@ class CompanionSession:
             raise ValueError("Use a new external local planner session directory.")
         self.state.mkdir()
         try:
+            environment = server_environment(self.root)
+            # Native temporary files and captured logs remain outside the sealed
+            # cwd; the original model and all companion files stay immutable.
+            environment.update(TMP=str(self.state), TEMP=str(self.state), TMPDIR=str(self.state))
             self.child = start_owned_process(server_command(self.root, self.port),
-                                             cwd=self.state, env=server_environment(self.root))
+                                             cwd=self.root, env=environment)
             for name in ("stdout", "stderr"):
                 reader = threading.Thread(target=self._drain,
                     args=(getattr(self.child, name), self.state / (name + ".log")), daemon=True)
