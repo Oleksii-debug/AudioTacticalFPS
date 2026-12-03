@@ -312,3 +312,14 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `IN_PROGRESS` | Повний integrated main32b без змін або додаткового повтору. | [Run47091535246](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47091535246), job144201495952: stages1–41 PASS,42 виконується. Main32b кваліфікує незмінний product; новий QA probe/module не видається за виконаний цим старшим source. |
 
 Діагностичний fe040 завершився FAIL: [оригінальний receipt](acceptance/product-finish-20261203/main-fe-windows-failure.json) фіксує239 завершених source-модулів та один incomplete academic-library модуль після600s. Його105 verbose PASS із107 collected не входять до totals завершених модулів. Source-wheel32/32 і large-backup9/9 PASS; stages44–47 NOT_RUN. Причину уповільнення не приписано production без доказу. Поточний32b лишається єдиним main-кандидатом.
+
+
+### 3 грудня 2026 — source admission DONE; виправлено залежний pin owner workflow
+
+`DONE` — на source`d738e0b98393459f4214bd1f39d0dd6f9d8715c2` фактично пройшли всі10 source-модулів:300 PASS+19 subtests, зокрема всі26 нових keyboard cases. Також пройшли105 installed cases і10 native groups. [Первинний receipt](acceptance/product-finish-20261203/owner-d738/failure-record.json) та [незалежний root-розбір усіх17 module rows](acceptance/product-finish-20261203/owner-d738/root-original-verification.json) збережено.
+
+Увесь d738 owner має`FAIL`: до запуску NVDA строгий guard виявив, що workflow ще очікував старий probe blob`2bdec352`, хоча перевірений файл уже мав`a4be90f9`. Попередній статичний review пропустив цю залежність. EN/UK native scenarios,`archive`,`direct upload` та`digest` —`NOT_RUN`; відсутніх speech streams не створено.
+
+`DONE` — [незалежно перевірена правка одного expected blob](acceptance/product-finish-20261203/owner-nvda-pin-independent-review.json). [Повне звірення90aa](acceptance/product-finish-20261203/consumer-90aa-source-equivalence.json) підтверджує: від d738 змінено лише цей owner workflow pin і19 docs/evidence-файлів; продукт, packaging, bootstrap, решта45 workflow та всі16 фактично спожитих f66 входів тотожні. Це не твердження, що wheel/EXE/ZIP різних source commits мають однакові байти або що90aa уже виконав native сценарій.
+
+`IN_PROGRESS` — поточний consumer`90aa27a1d34a980db4d8b989a2ffe6ab52c281c3`, [єдиний новий owner run47108053089](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47108053089), job144259017051. Очікуваний`Resonance-Windows-90aa27a1d34a.zip` ще не створено. Main32b без змін продовжує integrated source stage43; нових main або f66 прогонів не створено.
