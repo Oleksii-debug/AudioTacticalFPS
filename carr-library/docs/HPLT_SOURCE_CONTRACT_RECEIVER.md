@@ -1,8 +1,8 @@
 # HPLT source contracts before public weights
 
-The source receiver qualifies exact candidate **e132e4c99a66b2941668d6d960fcfe0a83be4fb6**, full tree **e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76**. Its application implementation remains **0b27803b2fce1f5b19f05d207a040ceb7c72d724** from the composed d3 source. The candidate adds an explicit HPLT qualification path and leaves saved/default providers, existing Qwen/MADLAD choices and the frozen bilingual corpus unchanged.
+The source receiver qualifies exact candidate **8138ec057754fca3bb67f5ed5871f85230788396**, full tree **e503a1bad1586e19eacebbf9c023e32081db2676**. Its application implementation remains **0b27803b2fce1f5b19f05d207a040ceb7c72d724** from the composed d3 source. The candidate adds an explicit HPLT qualification path and leaves saved/default providers, existing Qwen/MADLAD choices and the frozen bilingual corpus unchanged.
 
-This control contains one source-only Linux/Windows matrix on the unique push branch verification/res09-hplt-contracts-20261203. It has no pull-request, manual, create or workflow-run trigger. All 62 inherited workflow blobs were read and their actual trigger declarations checked; none matches that branch. The source branch was independently re-read at control 3845d6c3426b76c2aca92e54f23b6e3ac7ae145f and its exact-head open-PR query returned an empty list at the time recorded in receiver-audit.json. Those mutable observations must be repeated immediately before publishing this reviewed fast-forward. The receiver trigger and all62 inherited workflow blobs are unchanged.
+This control contains one source-only Linux/Windows matrix on the unique push branch verification/res09-hplt-contracts-20261203. It has no pull-request, manual, create or workflow-run trigger. All 62 inherited workflow blobs were read and their actual trigger declarations checked; none matches that branch. The source branch was independently re-read at control 04d16f669ef4beb424e9a0b96000ef10a22e1445 and its exact-head open-PR query returned an empty list at the time recorded in receiver-audit.json. Those mutable observations must be repeated immediately before publishing this reviewed fast-forward. The receiver trigger and all62 inherited workflow blobs are unchanged.
 
 ## Exact scope and environment
 
@@ -55,3 +55,28 @@ The complete 28 inventory, models, tokenizer, dependency locks, corpus, strict
 runner, deadlines and receiver triggers stay unchanged. No earlier result is
 transferred to this candidate. Its own source execution remains NOT_RUN at
 preparation; model conversion and language quality remain unqualified.
+
+
+## Retained Windows worker admission
+
+The completed04d source run qualified exact e132 on both operating systems:
+28 passed, zero failures/skips per OS. Original runtime98 then passed its own
+28+6 gates but refused readiness before translation. Its bounded native frame
+observed leader6584 and server7884, with only the PID predicate false. The frame
+did not prove job membership. All original bytes remain at
+d1c8a8498eb8aeb88ed38dceea759348e1a57552.
+
+This source candidate observes the server through the exact retained
+JobProcess owner: its native member handle, live state, real job membership,
+and actual current runtime image. Handles retain the owner's original cleanup
+rights and stay owned until normal family settlement. Non-Windows readiness
+continues to require the direct leader PID. Schema, family, status, nonce,
+conversion and endpoint gates precede native admission.
+
+The complete six-method controller module now exercises that native boundary
+inside its existing real Windows live-child case and rejects the real foreign
+parent. Portable boundary doubles retain the actual member-capture and close
+methods. The total source inventory remains28. This candidate has not been
+executed at preparation; earlier results are not transferred. No public model,
+application build/install, provider default or language acceptance is granted
+by this source-only receiver.
