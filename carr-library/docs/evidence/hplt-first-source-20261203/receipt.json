@@ -1,0 +1,108 @@
+{
+  "schema": "res09-hplt-initial-source-observation/1",
+  "run": 47103865019,
+  "controller": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+  "product": "bb24eb674b8006f7af26616f82fceb6dadd6de4f",
+  "product_tree": "11c492edcd8a90ef3934ffce61d8f2c02075d910",
+  "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+  "linux": {
+    "job": 144244338457,
+    "conclusion": "success",
+    "actual_interpreter": "CPython3.11.18 x64",
+    "modules": 4,
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "rows": [
+      {
+        "suite": "tests/packaging/test_res09_hplt_models.py",
+        "passed": 12
+      },
+      {
+        "suite": "tests/assistant/test_res09_hplt_worker.py",
+        "passed": 7
+      },
+      {
+        "suite": "tests/packaging/test_res09_hplt_source_qualification.py",
+        "passed": 6
+      },
+      {
+        "suite": "tests/assistant/test_res09_hplt_application_probe.py",
+        "passed": 3
+      }
+    ],
+    "log": {
+      "file": "linux.original-job.log",
+      "bytes": 83697,
+      "sha256": "f9e425c59ab53164e1ad028b89be34b43db952afbabcc8baf4c18f39799872d4"
+    }
+  },
+  "windows": {
+    "job": 144244338863,
+    "conclusion": "failure",
+    "actual_interpreter": "CPython3.11.18 x64",
+    "bootstrap_interpreter": "CPython3.11.9 used only to fetch/extract the fixed3.11.18 archive",
+    "dependencies_preparation": "PASS",
+    "strict_pytest_modules_executed": 0,
+    "phase": "REFUSED_IN_RUNTIME_INFO_BEFORE_PYTEST",
+    "original_error": "ValueError: The installed Marian converter differs from the reviewed upstream bytes.",
+    "expected_converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
+    "actual_converter_bytes_or_hash_printed": false,
+    "line_ending_cause": "HYPOTHESIS_NOT_ESTABLISHED_BY_ORIGINAL_LOG",
+    "log": {
+      "file": "windows.original-job.log",
+      "bytes": 66462,
+      "sha256": "dde143cdc9ee6e9e25ef2572f6dd36e59dae5f647ef9b75df7174e16f517633a"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15718685536,
+      "name": "res09-hplt-source-linux-e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+      "size_in_bytes": 9919,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15718685536",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15718685536/zip",
+      "expired": false,
+      "created_at": "2026-12-03T12:21:07Z",
+      "expires_at": "2026-12-17T12:21:06Z",
+      "updated_at": "2026-12-03T12:21:07Z",
+      "digest": "sha256:27966dc4f8b2958b7650a944ae32814d85a62f9a8f0374c6f1636610d70697fb",
+      "workflow_run": {
+        "id": 47103865019,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-hplt-contracts-20261203",
+        "head_sha": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7"
+      }
+    },
+    {
+      "id": 15716608340,
+      "name": "res09-hplt-source-windows-e98745e9007fe4d92ebb1eb4c7d7638dab1194c7",
+      "size_in_bytes": 4654,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15716608340",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15716608340/zip",
+      "expired": false,
+      "created_at": "2026-12-03T12:22:16Z",
+      "expires_at": "2026-12-17T12:22:15Z",
+      "updated_at": "2026-12-03T12:22:16Z",
+      "digest": "sha256:1a57f815c1644c327981072f5e75c6622d401cf25c520fef9ecb34f1403b7919",
+      "workflow_run": {
+        "id": 47103865019,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "verification/res09-hplt-contracts-20261203",
+        "head_sha": "e98745e9007fe4d92ebb1eb4c7d7638dab1194c7"
+      }
+    }
+  ],
+  "artifact_zip_independently_downloaded": false,
+  "boundaries": {
+    "weights": "NOT_DOWNLOADED",
+    "conversion": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "linguistic_quality": "NOT_REVIEWED",
+    "later272a_tests": "NOT_RUN",
+    "pass_transferred_to_later_source": false
+  }
+}
