@@ -9,7 +9,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from score_observation import (MAX_ANNOTATION, MAX_MEDIA, SCHEMA, check, read_bound,
-                               require_bound_digests)
+                               require_bound_digests, decode_qualification_json)
 
 
 def _unique(pairs):
@@ -27,9 +27,8 @@ def _reject(value):
 
 def _read_json(path, cancelled):
     digest, data = read_bound(path, MAX_ANNOTATION, cancelled, retain=True)
-    row = json.loads(data.decode('utf-8'), object_pairs_hook=_unique,
-                     parse_constant=_reject)
-    json.dumps(row, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    row = decode_qualification_json(data, object_pairs_hook=_unique,
+                                    parse_constant=_reject, cancelled=cancelled)
     return digest, row
 
 
