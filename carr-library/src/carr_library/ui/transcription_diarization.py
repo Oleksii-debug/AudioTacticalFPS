@@ -11,6 +11,7 @@ from .transcription_dialog import TranscriptionSession, _error_text
 
 _UK = {
     'Detect speakers': 'Розрізнення мовців',
+    'Stopped. The subtitle project was not changed.': 'Операцію зупинено. Проєкт субтитрів не змінено.',
     'Choose the original recording and the installed local speaker model. Review the model, then start. The resulting labels can be corrected in the subtitle editor.': 'Виберіть початковий запис і встановлену локальну модель мовців. Перевірте модель, потім запустіть обробку. Отримані позначення можна виправити в редакторі субтитрів.',
     'Original recording': 'Початковий запис',
     'Speaker runtime manifest': 'Маніфест локального рушія мовців',
@@ -38,6 +39,20 @@ _UK = {
 }
 
 
+def _status_translator(original, translate):
+    def message(text, **values):
+        if text == 'Stopped. Prepared inputs and completed files remain available for review.':
+            return translate('Stopped. The subtitle project was not changed.')
+        return original(text, **values)
+    return message
+
+
+def _speaker_error(error, translate):
+    if isinstance(error, InterruptedError):
+        return translate('Stopped. The subtitle project was not changed.')
+    return _error_text(error, translate)
+
+
 class DiarizationDialog:
     def __init__(self, parent, project, *, frame, private_root, guard=lambda: None):
         import wx
@@ -55,6 +70,7 @@ class DiarizationDialog:
             self.session = TranscriptionSession(frame, dispatch=wx.CallAfter,
                 changed=self.controls, report=self.report,
                 close=lambda: self.dialog.EndModal(wx.ID_CLOSE))
+            self.session.t = _status_translator(self.session.t, self.t)
             self._bind()
             self.controls()
         except BaseException:
@@ -109,7 +125,7 @@ class DiarizationDialog:
         self.buttons['manifest'].Bind(wx.EVT_BUTTON, lambda event: self.choose('manifest'))
         self.buttons['review'].Bind(wx.EVT_BUTTON, self.review)
         self.buttons['start'].Bind(wx.EVT_BUTTON, self.start)
-        self.buttons['stop'].Bind(wx.EVT_BUTTON, lambda event: self.session.stop())
+        self.buttons['stop'].Bind(wx.EVT_BUTTON, self.stop)
         self.buttons['close'].Bind(wx.EVT_BUTTON, self.close)
         self.fields['manifest'].Bind(wx.EVT_TEXT, self.model_changed)
         self.fields['media'].Bind(wx.EVT_TEXT, lambda event: self.controls())
@@ -161,7 +177,7 @@ class DiarizationDialog:
                     self.model_changed()
                 self.controls()
         except Exception as error:
-            self.report(_error_text(error, self.t))
+            self.report(_speaker_error(error, self.t))
 
     def review(self, event=None):
         if self.session.busy:
@@ -177,7 +193,8 @@ class DiarizationDialog:
             def reviewed(value):
                 self.guard()
                 if self.session.stopped():
-                    raise InterruptedError('Speaker model review was stopped.')
+                    self.report(self.t('Stopped. The subtitle project was not changed.'))
+                    return
                 if self.fields['manifest'].GetValue() != path:
                     raise ValueError(self.t('Model selection changed. Review the selected model again.'))
                 self.reviewed, self.reviewed_path = value, path
@@ -193,7 +210,7 @@ class DiarizationDialog:
                 lambda: diarization.inspect_runtime(Path(path), cancelled=self.session.stopped),
                 reviewed, kind='diarization_review')
         except Exception as error:
-            self.report(_error_text(error, self.t))
+            self.report(_speaker_error(error, self.t))
 
     def start(self, event=None):
         if self.session.busy:
@@ -211,7 +228,8 @@ class DiarizationDialog:
             def completed(value):
                 self.guard()
                 if self.session.stopped():
-                    raise InterruptedError('Speaker detection was stopped.')
+                    self.report(self.t('Stopped. The subtitle project was not changed.'))
+                    return
                 subtitles.validate_project(value)
                 if value['id'] != self.project['id'] or value['source'] != self.project['source']:
                     raise ValueError(self.t('The speaker result belongs to a different subtitle project.'))
@@ -225,7 +243,20 @@ class DiarizationDialog:
                     private_root=self.private_root, cancelled=self.session.stopped),
                 completed, kind='diarization')
         except Exception as error:
-            self.report(_error_text(error, self.t))
+            self.report(_speaker_error(error, self.t))
+
+    def stop(self, event=None):
+        session = self.session
+        if session.closed or not session.busy or session.cancel.is_set():
+            return
+        if session.operation_finished:
+            # The child has settled, but its completion may still be queued on
+            # the UI thread. Reject that result without signalling a dead child.
+            session.cancel.set()
+            self.report(self.t('Stopped. The subtitle project was not changed.'))
+        else:
+            session.stop()
+        self.controls()
 
     def close(self, event=None):
         finished = self.session.request_close()
