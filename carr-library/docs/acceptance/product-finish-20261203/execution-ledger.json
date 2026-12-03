@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T06:53:46Z",
-  "product_runtime_source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
-  "consumer_candidate": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+  "updated_utc": "2026-12-03T07:24:08Z",
+  "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "consumer_candidate": "5932694fe086a85bb2c79882ef2018a654ed8c48",
   "completed": [
     {
       "scope": "Linux and Windows complete archive/rights/playback contracts",
@@ -174,23 +174,24 @@
   ],
   "pending": [
     {
-      "scope": "Complete corrected owner installation, actual research NVDA and directly verified consumer archive",
+      "scope": "Complete owner installation, actual research NVDA and directly verified consumer archive",
       "status": "IN_PROGRESS",
-      "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
-      "run_id": 47053398438,
-      "job_id": 144070692041,
-      "expected_archive_name": "Resonance-Windows-8178da1a7a2a.zip",
+      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "run_id": 47057415861,
+      "job_id": 144084168529,
+      "expected_archive_name": "Resonance-Windows-5932694fe086.zip",
       "required_research_nvda": "Both EN and UK, all twelve unchanged actual generated-speech observations per language, installed module/source identity."
     },
     {
-      "scope": "Complete main qualification with held-member, UTF-8, native search-label and stopped-import corrections",
+      "scope": "Complete main qualification including stopped-import and audio rollback corrections",
       "status": "IN_PROGRESS",
-      "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
-      "run_id": 47053402252,
-      "linux_job_id": 144070704489,
-      "windows_job_id": 144070704713,
-      "commands_job_id": 144070704817,
-      "required_stopped_import": "Complete publication module and all three actual cancel/crash/timeout cases in installed bundle; unchanged zero-failure/zero-skip gate."
+      "source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+      "run_id": 47057419232,
+      "linux_job_id": 144084180482,
+      "windows_job_id": 144084180461,
+      "commands_job_id": 144084180049,
+      "required_stopped_import": "Complete37-case publication module and all three actual cancel/crash/timeout cases in installed bundle.",
+      "required_audio_rollback": "Both complete ownership and primary-error modules, all nine exact cases in source Windows/Linux and installed bundle; unchanged zero-failure/zero-skip policy and installed origins."
     },
     {
       "scope": "Actual NVDA after direct process identity correction",
@@ -273,7 +274,7 @@
     "No summed unique case claim across overlapping suites",
     "No actual private model inference or physical/manual accessibility claim",
     "All current consumer/source qualification states must be refreshed before final delivery",
-    "Earlier successful source/installed scopes retain their exact original source IDs. They are not relabelled as8178 execution; 505/507 runtime files are unchanged and the two explicit runtime corrections require current qualification."
+    "Earlier successful source/installed scopes retain their exact original source IDs. They are not relabelled as593 execution. Exactly three runtime files differ from8eb/a17; all504 other runtime files are unchanged."
   ],
   "earlier_diagnostic_runs": [
     {
@@ -317,6 +318,22 @@
       "observed_utc": "2026-12-03T06:52:34Z",
       "reason_not_final": "New8178 includes the reviewed product corrections and installed stopped-import regressions.",
       "cancelled": false
+    },
+    {
+      "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+      "run_id": 47053398438,
+      "status_last_observed": "QUEUED",
+      "observed_utc": "2026-12-03T07:22:36Z",
+      "reason_not_final": "A reachable current audio rollback ownership/primary-error defect was independently confirmed and narrowly corrected in593. Existing research NVDA and all other gates remain unchanged.",
+      "cancelled": false
+    },
+    {
+      "source": "8178da1a7a2ab030281e165e00b3df369dd06d00",
+      "run_id": 47053402252,
+      "status_last_observed": "QUEUED",
+      "observed_utc": "2026-12-03T07:22:36Z",
+      "reason_not_final": "A reachable current audio rollback ownership/primary-error defect was independently confirmed and narrowly corrected in593. Existing research NVDA and all other gates remain unchanged.",
+      "cancelled": false
     }
   ],
   "runtime_base_commit": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
@@ -330,7 +347,12 @@
       "path": "carr-library/src/carr_library/ui/federated_search.py",
       "before": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
       "after": "f3531199c85109ee8eef923da98ebeb7b2a6d95b"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "before": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+      "after": "9bda7272486d550604322ab7e888fcb3627bd2e5"
     }
   ],
-  "source_integrity_review": "final-runtime-fix-source-comparison.json"
+  "source_integrity_review": "audio-final-source-comparison.json"
 }

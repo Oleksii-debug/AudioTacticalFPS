@@ -200,7 +200,7 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 
 ## 3 грудня 2026 — підтверджені runtime-виправлення перед фінальною поставкою
 
-Поточний кандидат — `8178da1a7a2ab030281e165e00b3df369dd06d00`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47053402252) і [owner-встановлення, NVDA та архів](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47053398438). [Повне порівняння](acceptance/product-finish-20261203/final-runtime-fix-source-comparison.json) підтверджує рівно два змінені runtime-файли; інші 505, packaging і запечатані інструкції збережені. Це нова ревізія, а не перенесений PASS a17 або 8eb.
+Попередній кандидат — `8178da1a7a2ab030281e165e00b3df369dd06d00`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47053402252) і [owner-встановлення, NVDA та архів](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47053398438). [Повне порівняння](acceptance/product-finish-20261203/final-runtime-fix-source-comparison.json) підтверджує рівно два змінені runtime-файли; інші 505, packaging і запечатані інструкції збережені. Це нова ревізія, а не перенесений PASS a17 або 8eb.
 
 | Статус | Робота | Доказ і умова завершення |
 |---|---|---|
@@ -209,3 +209,14 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `IN_PROGRESS` | Відновлення гарячого журналу SQLite після зупинки імпорту до запису кандидата публікації. | [Огляд і донорське Windows-приймання](acceptance/product-finish-20261203/stopped-import-source-review.json): точний старий worker, той самий guarded recovery, 89 PASS і два окремо названі попередні OCR skips; усі три нові cancel/crash/timeout випадки PASS. Повний 37-case модуль та ці три назви тепер обов’язкові у встановленій поточній збірці, без skips. Окремий початковий FAIL цілого a17 не вигадується. |
 
 Попередній owner 906 повторив уже виправлену помилку UTF-8 дочірнього діагностичного друку; [його оригінальний журнал і квитанцію](acceptance/product-finish-20261203/owner-906-repeated-failure.json) збережено. Фактичне озвучення official Spy matrix залишається окремим обов’язковим gate: первинний FAIL ac262 не замінено новим дослідницьким сценарієм. Фінальний consumer ZIP ще не створено.
+
+## 3 грудня 2026 — закриття ризику сторонніх файлів під час аудіовідкату
+
+Поточний кандидат — `5932694fe086a85bb2c79882ef2018a654ed8c48`: [повний main](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47057419232) і [owner-встановлення, NVDA та consumer ZIP](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47057415861). [Точне порівняння](acceptance/product-finish-20261203/audio-final-source-comparison.json) показує лише одну додаткову runtime-правку відносно 8178 — `audio/jobs.py`. Усього відносно 8eb/a17 змінено три runtime-файли, інші 504 збережені. Owner workflow, packaging і запечатані інструкції незмінні.
+
+| Статус | Робота | Доказ і межа |
+|---|---|---|
+| `DONE` | Незалежний огляд вузької правки аудіовідкату та всіх її runtime-викликів. | [Root/independent review](acceptance/product-finish-20261203/audio-rollback-root-review.json): точні чотири донорські hunks застосовано до поточного модуля; 438 Python-файлів перевірено на використання результату, усі 18 зовнішніх викликів його ігнорують. Сторонні close/alias зміни не імпортовано. |
+| `IN_PROGRESS` | Аудіовідкат видаляє тільки власні опубліковані копії й зберігає початкову помилку Stop/ENOSPC. | [Початкова причина й donor Windows-приймання](acceptance/product-finish-20261203/audio-rollback-donor-review.json): усі дев’ять релевантних реальних файлових сценаріїв PASS на donor CPython3.13; це не приймання поточного installed CPython3.11. Обидва повні модулі й усі дев’ять назв тепер обов’язкові у Windows/Linux source та встановленому пакеті. |
+
+8178 залишається попереднім діагностичним джерелом і не є фінальною consumer-поставкою. Попередні первинні FAIL, межі donor-приймання та невиконані умови збережено. Новий ZIP `Resonance-Windows-5932694fe086.zip` створюється лише після всіх owner gates; на момент цього запису його ще немає. Після цієї вузької правки runtime зафіксовано: наступні зміни допускаються лише за фактичним збоєм приймання.
