@@ -202,6 +202,24 @@ def loaded_modules(runtime):
     return sorted(rows, key=lambda row: row["path"].casefold())
 
 
+def native_runtime_candidates(runtime):
+    """Observe fixed VC prerequisite locations without installing or loading them."""
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetSystemDirectoryW.argtypes = [wintypes.LPWSTR, wintypes.UINT]
+    kernel.GetSystemDirectoryW.restype = wintypes.UINT
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = kernel.GetSystemDirectoryW(buffer, len(buffer))
+    if not 0 < length < len(buffer):
+        raise ctypes.WinError(ctypes.get_last_error())
+    directories = (runtime, runtime / "DLLs", Path(buffer.value))
+    result = {}
+    for name in ("msvcp140.dll", "msvcp140_1.dll", "vcruntime140.dll", "vcruntime140_1.dll"):
+        result[name] = [{"path": str(path), "sha256": sha(path),
+                         "in_bundled_runtime": path.is_relative_to(runtime)}
+                        for directory in directories if (path := directory / name).is_file()]
+    return result
+
+
 def target_probe(args):
     """Executed only by the acquired Windows interpreter, with no product worker."""
     report = {
@@ -216,6 +234,7 @@ def target_probe(args):
             if event in {"socket.connect", "socket.getaddrinfo", "urllib.Request", "http.client.connect"}:
                 raise PermissionError("Network access is forbidden during local public-model QA.")
         sys.addaudithook(audit)
+        report["vc_runtime_candidates"] = native_runtime_candidates(Path(sys.executable).parent)
         import av
         import ctranslate2
         import faster_whisper
@@ -255,9 +274,14 @@ def target_probe(args):
         modules = loaded_modules(Path(sys.executable).parent)
         external = [row for row in modules if row["vc_or_openmp"] and not row["in_bundled_runtime"]]
         report.update(loaded_native_modules=modules, external_vc_or_openmp_modules=external,
-                      self_contained_native_runtime=not external, status="PASS")
+                      loaded_vc_or_openmp_all_bundled=not external, status="PASS")
     except BaseException as error:
         report.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        if sys.platform == "win32":
+            try:
+                report["loaded_native_modules_on_failure"] = loaded_modules(Path(sys.executable).parent)
+            except Exception as observation_error:
+                report["native_module_observation_error"] = str(observation_error)
         write_json(args.report, report)
         raise
     write_json(args.report, report)
@@ -386,7 +410,7 @@ def host_probe(args):
             report.update(model_inference=inference["model_inference"],
                           model_revision=MODEL_REVISION, transcript=inference["transcript"],
                           external_vc_or_openmp_modules=inference["external_vc_or_openmp_modules"],
-                          self_contained_native_runtime=inference["self_contained_native_runtime"])
+                          loaded_vc_or_openmp_all_bundled=inference["loaded_vc_or_openmp_all_bundled"])
         after = inventory(runtime)
         if before != after:
             raise ValueError("The acquired runtime changed while running the public compatibility probe.")

@@ -169,6 +169,7 @@ def run(args):
     report = {
         "schema": "res07-public-uk-small-observations-v1", "status": "RUNNING",
         "source_commit": args.source_commit, "corpus_revision": CORPUS_REVISION,
+        "uk_probe_script_sha256": BASE.sha(__file__),
         "model_revision": BASE.MODEL_REVISION, "selection": "first three physical test rows",
         "supplied_worker_execution": "NOT_RUN", "full_quality_acceptance": "NOT_CLAIMED",
     }
