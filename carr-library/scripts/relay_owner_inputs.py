@@ -53,6 +53,27 @@ CONTEXT_KEYS = {
     "application_commit", "qualification_commit", "release_id",
     "expires_at_unix", "packet_branch", "packet_path",
 }
+KNOWN_ORPHAN = {
+    "id": 467956780,
+    "tag": "untagged-01065e0c019f2bb54b0d",
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "name": "Resonance owner handoff",
+    "prerelease": True,
+    "context": {
+        "application_commit": "47616c6d0940060fe7286db22a475fbfc279778b",
+        "application_repository": "Oleksii-debug/AudioTacticalFPS",
+        "expires_at_unix": 1796314793,
+        "packet_branch": "resonance/private-library-packet-20261203-764ac38-47139886554-1",
+        "packet_path": "relay-packets/packet.json",
+        "qualification_commit": "584412b7ed58387196d7fd231fe1d7e51b2dc561",
+        "release_id": 467956780,
+        "repository": "Oleksii-debug/AudioTacticalFPS",
+        "run_attempt": "1",
+        "run_id": "47139886554"
+    },
+    "body_bytes": 685,
+    "body_sha512": "d89df3a8efecf7e62b3d03437bdaad657a5edee5ce3702d553e756e9d0cc9a6b798ca4ea0fe300d75db7f1e00adfb8d5e6c79d7d3430f654936fdf4542242aa3"
+}
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
@@ -99,10 +120,12 @@ def blob_hash(raw):
     return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
 
 
-def safe_code(error):
+def safe_code(error, publisher=None):
     if isinstance(error, RelayStopped):
         return "controller_stopped"
-    if isinstance(error, RelayError) and re.fullmatch(r"[a-z0-9_]{1,96}", str(error)):
+    approved = isinstance(error, RelayError) or (
+        publisher is not None and isinstance(error, publisher.DeliveryError))
+    if approved and re.fullmatch(r"[a-z0-9_]{1,96}", str(error)):
         return str(error)
     return "bounded_transport_or_input_failure"
 
@@ -262,6 +285,60 @@ def delete_session(api, publisher, state):
     require(api_optional(api, publisher, suffix) is None, "session_delete_unconfirmed")
 
 
+def session_patch(state, session, before):
+    require(before.get("name") == "Resonance owner handoff" and before.get("prerelease") is True,
+            "session_release_metadata")
+    return {"tag_name": state["tag"], "target_commitish": state["container_commit"],
+            "name": before["name"], "draft": True, "prerelease": True,
+            "make_latest": "false", "body": json_bytes(session).decode("ascii")}
+
+
+def session_metadata(phase, value):
+    # Explicit safe metadata only. Never capture the release body or API headers.
+    row = {key: value.get(key) for key in
+           ("id", "tag_name", "target_commitish", "name", "draft", "prerelease", "published_at")}
+    row["phase"] = phase
+    require(len(json_bytes(row)) <= 2048, "session_metadata_size")
+    return row
+
+
+def cleanup_known_orphan(api, publisher):
+    expected = KNOWN_ORPHAN
+    suffix = "/releases/" + str(expected["id"])
+    value = api_optional(api, publisher, suffix)
+    if value is None:
+        api.hidden(suffix)
+        return {"status": "KNOWN_SESSION_ABSENT", "release_id": expected["id"]}
+
+    def verify(current):
+        publisher.draft_identity(current, expected)
+        require(current.get("name") == expected["name"]
+                and current.get("prerelease") is True, "orphan_release_metadata")
+        body = current.get("body")
+        require(type(body) is str
+                and len(body.encode("utf-8")) == expected["body_bytes"]
+                and hashlib.sha512(body.encode("utf-8")).hexdigest() == expected["body_sha512"],
+                "orphan_body_identity")
+        session = decode(body.encode("utf-8"), MAX_PACKET)
+        require(type(session) is dict
+                and set(session) == {"schema", "context", "key_hex", "nonce_hex"}
+                and session["schema"] == SESSION_SCHEMA
+                and session["context"] == expected["context"], "orphan_session_context")
+        validate_context(session["context"])
+        require(type(session["key_hex"]) is str and type(session["nonce_hex"]) is str
+                and re.fullmatch(r"[0-9a-f]{64}", session["key_hex"])
+                and re.fullmatch(r"[0-9a-f]{48}", session["nonce_hex"]), "orphan_session_shape")
+        require(api.get(suffix + "/assets?per_page=100") == [], "orphan_assets_not_empty")
+
+    verify(value)
+    api.hidden(suffix)
+    verify(api.get(suffix))
+    api.delete(suffix)
+    require(api_optional(api, publisher, suffix) is None, "orphan_delete_unconfirmed")
+    api.hidden(suffix)
+    return {"status": "KNOWN_SESSION_DELETED", "release_id": expected["id"]}
+
+
 def receive_packet(api, publisher, context):
     deadline = time.monotonic() + WAIT_SECONDS
     suffix = "/git/ref/heads/" + quote(context["packet_branch"], safe="/")
@@ -355,10 +432,13 @@ def materialize_files(owner, publisher, private, helpers, files, diagnostics):
     return publisher.read_manifest(input_root, manifest, APPLICATION_COMMIT)
 
 
-def diagnostic_rows(publisher, private, diagnostics, code, stage):
+def diagnostic_rows(publisher, private, diagnostics, code, stage, *, metadata_rows=(), cleanup_code=None):
     path = private / "relay-diagnostics.zip"
     with zipfile.ZipFile(path, "x", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("failure.json", json_bytes({"status": "FAIL", "code": code, "stage": stage}))
+        archive.writestr("failure.json", json_bytes(
+            {"status": "FAIL", "code": code, "stage": stage, "cleanup_code": cleanup_code}))
+        if metadata_rows:
+            archive.writestr("session-metadata.json", json_bytes(list(metadata_rows)))
         for entry in diagnostics:
             # Only explicitly registered stdout/stderr. Never include stdin,
             # decrypted objects, helper sources or session-key material.
@@ -374,7 +454,9 @@ def diagnostic_rows(publisher, private, diagnostics, code, stage):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--cleanup-known-orphan", action="store_true",
+                        help="Delete only the exact failed session467956780 after its closed identity checks.")
+    args = parser.parse_args()
     require(os.environ.get("GITHUB_ACTIONS") == "true" and sys.platform == "linux"
             and sys.flags.isolated and sys.dont_write_bytecode, "actions_runtime_required")
     require(os.environ.get("GITHUB_REPOSITORY") == APPLICATION_REPOSITORY, "repository_scope")
@@ -389,6 +471,16 @@ def main():
     require(type(token) is str and len(token) >= 20, "token_missing")
     publisher, owner = load_bound_tools(commit)
     api = publisher.GitHub(APPLICATION_REPOSITORY, token)
+    if args.cleanup_known_orphan:
+        try:
+            result = cleanup_known_orphan(api, publisher)
+        except Exception as error:
+            print(json.dumps({"status": "KNOWN_SESSION_CLEANUP_FAILED",
+                              "release_id": KNOWN_ORPHAN["id"],
+                              "code": safe_code(error, publisher)}, sort_keys=True), flush=True)
+            return 1
+        print(json.dumps(result, sort_keys=True), flush=True)
+        return 0
     node = shutil.which("node")
     require(node is not None and Path(node).is_absolute(), "node_missing")
     node = str(Path(node).resolve(strict=True))
@@ -399,8 +491,8 @@ def main():
     old_alarm, old_term = signal.getsignal(signal.SIGALRM), signal.getsignal(signal.SIGTERM)
     started = time.monotonic()
     key_state, delivery_state, diagnostic_state = {}, {}, {}
-    context, diagnostics = None, []
-    session_deleted, code, stage = False, None, "session"
+    context, diagnostics, metadata_rows = None, [], []
+    session_deleted, code, cleanup_code, stage = False, None, None, "session"
     key, nonce = bytearray(), bytearray()
 
     def watchdog(_number, _frame):
@@ -434,12 +526,20 @@ def main():
                 key, nonce = bytearray(secrets.token_bytes(32)), bytearray(secrets.token_bytes(24))
                 session = {"schema": SESSION_SCHEMA, "context": context,
                            "key_hex": key.hex(), "nonce_hex": nonce.hex()}
-                reply = api.request("PATCH", api.base + "/releases/" + str(key_state["id"]),
-                                    body={"body": json_bytes(session).decode("ascii")})
+                suffix = "/releases/" + str(key_state["id"])
+                before = api.get(suffix)
+                publisher.draft_identity(before, key_state)
+                metadata_rows.append(session_metadata("before_patch", before))
+                reply = api.request("PATCH", api.base + suffix,
+                                    body=session_patch(key_state, session, before))
+                metadata_rows.append(session_metadata("patch_reply", reply))
+                after = api.get(suffix)
+                metadata_rows.append(session_metadata("after_get", after))
                 publisher.draft_identity(reply, key_state)
+                publisher.draft_identity(after, key_state)
                 guard_session(api, publisher, key_state)
-                require(decode(api.get("/releases/" + str(key_state["id"]))["body"].encode("utf-8"),
-                               MAX_PACKET) == session, "session_body_changed")
+                require(decode(after["body"].encode("utf-8"), MAX_PACKET) == session,
+                        "session_body_changed")
                 print(json.dumps(public_record("SESSION_READY", context)), flush=True)
                 stage = "packet"
                 packet, packet_identity = receive_packet(api, publisher, context)
@@ -468,7 +568,7 @@ def main():
                         and len(delivery_state.get("assets", ())) == len(files), "owner_delivery_incomplete")
                 stage = "complete"
             except BaseException as error:
-                code = safe_code(error)
+                code = safe_code(error, publisher)
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)
                 cleanup_expired = [False]
@@ -487,10 +587,13 @@ def main():
                         delete_session(api, publisher, key_state)
                         session_deleted = True
                     except BaseException:
-                        code = "session_cleanup_unconfirmed"
+                        cleanup_code = "session_cleanup_unconfirmed"
+                        if code is None:
+                            code = cleanup_code
                 if code is not None and key_state.get("id") and not cleanup_expired[0]:
                     try:
-                        rows = diagnostic_rows(publisher, private, diagnostics, code, stage)
+                        rows = diagnostic_rows(publisher, private, diagnostics, code, stage,
+                                               metadata_rows=metadata_rows, cleanup_code=cleanup_code)
                         publisher.publish(api, APPLICATION_COMMIT, rows, run_id, attempt,
                                           remember(diagnostic_state), probe_only=False,
                                           application_repository=APPLICATION_REPOSITORY)
@@ -499,7 +602,7 @@ def main():
                 signal.setitimer(signal.ITIMER_REAL, 0)
             if code is not None:
                 print(json.dumps({"status": "RELAY_FAILED", "code": code, "stage": stage,
-                    "run_id": run_id, "run_attempt": attempt, "source": APPLICATION_COMMIT,
+                    "cleanup_code": cleanup_code, "run_id": run_id, "run_attempt": attempt, "source": APPLICATION_COMMIT,
                     "session_release_id": key_state.get("id"),
                     "session_deleted": session_deleted,
                     "input_release_id": delivery_state.get("id"),

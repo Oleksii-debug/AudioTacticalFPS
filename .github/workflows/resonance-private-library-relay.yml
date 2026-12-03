@@ -24,7 +24,7 @@ concurrency:
 jobs:
   relay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 100
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       PYTHONUTF8: "1"
@@ -66,7 +66,7 @@ jobs:
               raise SystemExit("receiver checkout mismatch")
           modules = (
               ("carr-library/tests/packaging/test_owner_draft_delivery.py", 13),
-              ("carr-library/tests/packaging/test_owner_input_relay.py", 21),
+              ("carr-library/tests/packaging/test_owner_input_relay.py", 26),
           )
           paths = (
               "carr-library/scripts/relay_owner_inputs.py",
@@ -103,6 +103,15 @@ jobs:
           node --check carr-library/scripts/decrypt_owner_packet.cjs
           node --check carr-library/scripts/test_owner_relay_crypto.cjs
           node carr-library/scripts/test_owner_relay_crypto.cjs
+
+      - name: Remove only the exact failed first session key draft
+        timeout-minutes: 5
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 carr-library/scripts/relay_owner_inputs.py --cleanup-known-orphan
 
       - name: Receive exactly eight authenticated owner inputs privately
         timeout-minutes: 86

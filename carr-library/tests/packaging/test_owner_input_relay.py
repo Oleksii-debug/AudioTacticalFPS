@@ -53,6 +53,40 @@ def fixture_pins(value):
             for name, text in value["helpers"].items()}
 
 
+def orphan_fixture():
+    expected = json.loads(json.dumps(relay.KNOWN_ORPHAN))
+    session = dict(schema=relay.SESSION_SCHEMA, context=context(),
+                   key_hex="00" * 32, nonce_hex="11" * 24)
+    session["context"]["release_id"] = expected["id"]
+    expected["context"] = session["context"]
+    body = relay.json_bytes(session).decode("ascii")
+    expected["body_bytes"] = len(body.encode())
+    expected["body_sha512"] = hashlib.sha512(body.encode()).hexdigest()
+    release = dict(id=expected["id"], draft=True, published_at=None,
+                   tag_name=expected["tag"], target_commitish=expected["container_commit"],
+                   name=expected["name"], prerelease=True, body=body)
+    records = {expected["id"]: release}
+    events, assets = [], []
+
+    class API:
+        def get(self, suffix):
+            events.append(("get", suffix))
+            if suffix.endswith("/assets?per_page=100"):
+                return list(assets)
+            if expected["id"] not in records:
+                raise publisher.DeliveryError("http_404")
+            return dict(records[expected["id"]])
+
+        def hidden(self, suffix):
+            events.append(("hidden", suffix))
+
+        def delete(self, suffix):
+            events.append(("delete", suffix))
+            del records[expected["id"]]
+
+    return API(), expected, records, events, assets
+
+
 class Owner:
     def __init__(self, callback=None, code=0, running=False):
         self.callback, self.code, self.running = callback, code, running
@@ -320,8 +354,77 @@ class RelayBoundaryContracts(unittest.TestCase):
         self.assertEqual(relay.safe_code(ValueError("private signed transfer contents")),
                          "bounded_transport_or_input_failure")
         self.assertEqual(relay.safe_code(relay.RelayError("private_child_failed")), "private_child_failed")
+        self.assertEqual(relay.safe_code(publisher.DeliveryError("draft_identity_changed"), publisher),
+                         "draft_identity_changed")
         self.assertEqual(relay.safe_code(relay.RelayError("private signed transfer contents")),
                          "bounded_transport_or_input_failure")
+
+    def test_session_patch_retains_every_private_draft_identity_field(self):
+        state = dict(id=42, tag="resonance-owner-fixed", container_commit="b" * 40)
+        before = dict(id=42, tag_name=state["tag"], target_commitish=state["container_commit"],
+                      name="Resonance owner handoff", draft=True, prerelease=True, published_at=None)
+        session = dict(schema=relay.SESSION_SCHEMA, context=context(),
+                       key_hex="00" * 32, nonce_hex="11" * 24)
+        body = relay.session_patch(state, session, before)
+        self.assertEqual(set(body), {"tag_name", "target_commitish", "name", "draft",
+                                     "prerelease", "make_latest", "body"})
+        self.assertEqual(body["tag_name"], state["tag"])
+        self.assertEqual(body["target_commitish"], state["container_commit"])
+        self.assertIs(body["draft"], True)
+        self.assertIs(body["prerelease"], True)
+        self.assertEqual(body["name"], before["name"])
+        self.assertEqual(body["make_latest"], "false")
+        self.assertEqual(json.loads(body["body"]), session)
+        with self.assertRaisesRegex(relay.RelayError, "session_release_metadata"):
+            relay.session_patch(state, session, {**before, "prerelease": False})
+
+    def test_session_metadata_is_a_body_free_bounded_whitelist(self):
+        raw = dict(id=42, tag_name="original", target_commitish="b" * 40,
+                   name="Resonance owner handoff", draft=True, prerelease=True,
+                   published_at=None, body="private-key-and-nonce",
+                   headers={"Authorization": "private-token"})
+        row = relay.session_metadata("after_get", raw)
+        self.assertEqual(set(row), {"phase", "id", "tag_name", "target_commitish",
+                                   "name", "draft", "prerelease", "published_at"})
+        self.assertNotIn("private", json.dumps(row))
+        with self.assertRaisesRegex(relay.RelayError, "session_metadata_size"):
+            relay.session_metadata("after_get", {**raw, "name": "x" * 3000})
+
+    def test_known_orphan_cleanup_is_guarded_and_confirms_absence(self):
+        api, expected, records, events, _assets = orphan_fixture()
+        with patch.dict(relay.KNOWN_ORPHAN, expected, clear=True):
+            result = relay.cleanup_known_orphan(api, publisher)
+            self.assertEqual(result, dict(status="KNOWN_SESSION_DELETED", release_id=expected["id"]))
+            repeated = relay.cleanup_known_orphan(api, publisher)
+        self.assertEqual(repeated["status"], "KNOWN_SESSION_ABSENT")
+        self.assertEqual(records, {})
+        self.assertEqual(sum(kind == "delete" for kind, _ in events), 1)
+        deleted = next(index for index, event in enumerate(events) if event[0] == "delete")
+        self.assertGreaterEqual(sum(event[0] == "get" for event in events[:deleted]), 4)
+        self.assertTrue(any(event[0] == "hidden" for event in events[:deleted]))
+        self.assertTrue(any(event[0] == "get" for event in events[deleted + 1:]))
+
+    def test_known_orphan_cleanup_refuses_changed_metadata_or_private_body(self):
+        mutations = (("id", 123), ("draft", False), ("published_at", "2026-12-03T00:00:00Z"),
+                     ("tag_name", "another-tag"), ("target_commitish", "e" * 40),
+                     ("name", "different handoff"), ("prerelease", False),
+                     ("body", "another-private-session"))
+        for field, wrong in mutations:
+            with self.subTest(field=field):
+                api, expected, records, events, _assets = orphan_fixture()
+                records[expected["id"]][field] = wrong
+                with patch.dict(relay.KNOWN_ORPHAN, expected, clear=True):
+                    with self.assertRaises((relay.RelayError, publisher.DeliveryError)):
+                        relay.cleanup_known_orphan(api, publisher)
+                self.assertFalse(any(kind == "delete" for kind, _ in events))
+
+    def test_known_orphan_cleanup_cannot_delete_a_draft_with_any_asset(self):
+        api, expected, _records, events, assets = orphan_fixture()
+        assets.append({"id": 1, "name": "must-remain"})
+        with patch.dict(relay.KNOWN_ORPHAN, expected, clear=True):
+            with self.assertRaisesRegex(relay.RelayError, "orphan_assets_not_empty"):
+                relay.cleanup_known_orphan(api, publisher)
+        self.assertFalse(any(kind == "delete" for kind, _ in events))
 
     def test_controller_stop_is_compatible_with_owner_cleanup_and_disarms_repeated_signals(self):
         with patch.object(relay.signal, "setitimer") as timer, \
@@ -333,8 +436,10 @@ class RelayBoundaryContracts(unittest.TestCase):
         handler.assert_called_once_with(relay.signal.SIGTERM, relay.signal.SIG_IGN)
 
     def test_key_draft_is_deleted_after_timeout_or_stop_and_only_private_diagnostics_are_requested(self):
-        for failure in (relay.RelayError("packet_timeout"), relay.RelayStopped()):
-            with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as directory:
+        for failure, cleanup_fails in ((relay.RelayError("packet_timeout"), False),
+                                        (relay.RelayStopped(), False),
+                                        (relay.RelayError("packet_timeout"), True)):
+            with self.subTest(failure=type(failure).__name__, cleanup_fails=cleanup_fails), tempfile.TemporaryDirectory() as directory:
                 releases, deleted, published = {}, [], []
                 counter = [41]
 
@@ -359,6 +464,8 @@ class RelayBoundaryContracts(unittest.TestCase):
                         return dict(releases[release_id])
 
                     def delete(self, suffix):
+                        if cleanup_fails:
+                            raise publisher.DeliveryError("http_403")
                         release_id = int(suffix.rsplit("/", 1)[1])
                         deleted.append(release_id)
                         releases.pop(release_id)
@@ -372,7 +479,8 @@ class RelayBoundaryContracts(unittest.TestCase):
                                  container_commit="d" * 40, assets=[{"name": row["name"]} for row in files],
                                  status="PASS")
                     releases[release_id] = dict(id=release_id, draft=True, published_at=None,
-                        tag_name=state["tag"], target_commitish=state["container_commit"], body="")
+                        tag_name=state["tag"], target_commitish=state["container_commit"],
+                        name="Resonance owner handoff", prerelease=True, body="")
                     published.append([row["name"] for row in files])
                     progress(state)
                     return state
@@ -397,13 +505,16 @@ class RelayBoundaryContracts(unittest.TestCase):
                         patch.object(relay.secrets, "token_bytes", side_effect=(b"k" * 32, b"n" * 24)), \
                         redirect_stdout(output):
                     self.assertEqual(relay.main(), 1)
-                self.assertEqual(deleted, [42])
+                self.assertEqual(deleted, [] if cleanup_fails else [42])
                 self.assertEqual(published, [[], ["relay-diagnostics.zip"]])
                 self.assertNotIn("key_hex", output.getvalue())
                 self.assertNotIn("6b" * 32, output.getvalue())
                 result = json.loads(output.getvalue().splitlines()[-1])
-                self.assertTrue(result["session_deleted"])
+                self.assertEqual(result["session_deleted"], not cleanup_fails)
                 self.assertEqual(result["status"], "RELAY_FAILED")
+                self.assertEqual(result["code"], "packet_timeout" if isinstance(failure, relay.RelayError)
+                                 else "controller_stopped")
+                self.assertEqual(result["cleanup_code"], "session_cleanup_unconfirmed" if cleanup_fails else None)
 
 
 if __name__ == "__main__":
