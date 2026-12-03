@@ -1,0 +1,359 @@
+{
+  "schema": "resonance.playback-cpu-policy-source-acceptance/1",
+  "status": "PASS",
+  "date": "2026-12-03",
+  "scope": "Actual Linux playback processing and live-reader regression on an exact frozen runtime projection plus the single production correction. Windows installed/full product acceptance remains required.",
+  "base_source": {
+    "commit": "d0efe8259212fc55022754ab9bf0f1b025a64cf7",
+    "tree": "ec0ac341049db7823b4f19a3b969defc22347e90",
+    "runtime_files_verified": 525,
+    "unchanged_runtime_files": 524,
+    "changed_runtime_paths": [
+      "carr-library/src/carr_library/audio/playback_processing.py"
+    ],
+    "checkout_HEAD_is_not_claimed_as_base_source": true
+  },
+  "changes": {
+    "carr-library/src/carr_library/audio/playback_processing.py": {
+      "before": {
+        "git_blob": "fe11bf0c53e192af4d0e828d5fe5243b84240133",
+        "bytes": 15490,
+        "sha256": "8206d3c3bc276e62544d6d81448003a587c8bf6db4e40eae761d2b8991129625"
+      },
+      "after": {
+        "git_blob": "35112b96eda948f3450efe59c42751468185cd38",
+        "bytes": 15747,
+        "sha256": "bd20d05c51e8f956f206e09c4ba18a4cd7b6f3dec301e1c9f5822ed6cffeac15"
+      },
+      "exact_inverse_to_original": true
+    },
+    "carr-library/tests/audio/test_playback_processing.py": {
+      "before": {
+        "git_blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+        "bytes": 12092,
+        "sha256": "975d87a5569313842bf0aa4bfab766f543c6e68377fd816370507b2af8176a95"
+      },
+      "after": {
+        "git_blob": "b84f691a387bd90815a663bc527b3fcb49c13939",
+        "bytes": 14200,
+        "sha256": "75e80a17c6ff3d53f7a44a47a76b4d8af802c574ee41af663de4efe1d6b9ec1d"
+      },
+      "all_original_test_bytes_retained": true,
+      "new_parametrized_cases": 2
+    },
+    ".github/workflows/carr-windows.yml": {
+      "before": {
+        "git_blob": "cecf45d3cc2498b93fcef542c854a011ca4eeeef",
+        "bytes": 152198,
+        "sha256": "2bb2433fa2b6ebd49126b5bcfaf6059b53131577e95d669069e66f2223fa37be"
+      },
+      "after": {
+        "git_blob": "2cec3488848f17649009d27ae276f41d3f65fcdf",
+        "bytes": 152198,
+        "sha256": "c1220cd63374dee67ad542f3e8491f71fc51cc1853fa8a5930e1a2efb7616fd1"
+      },
+      "only_change": "Aggregate existing 24-module capture/publication step timeout 10 to 25 minutes, matching the actual completed private main19aa step28; commands, assertions, job count, per-module budget and fail-fast behavior retained."
+    }
+  },
+  "selector_and_calibre_changes_required": false,
+  "failure_reproduction": {
+    "result": "1 FAIL / 1 PASS",
+    "cause": "Default AudioBudget requests 2 CPU slots while a saved or 2-CPU-host cooperative policy allows 1. ResourceBroker rejects the request before FFmpeg processing.",
+    "original_exception": "ResourceUnavailable: Requested cpu_slots exceeds the saved cooperative resource policy.",
+    "cases": [
+      {
+        "name": "test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "FAIL"
+      },
+      {
+        "name": "test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[4-2]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      }
+    ]
+  },
+  "correction": "Copy the frozen audio budget with min(requested threads, policy slots), using that same positive count for the resource reservation and both FFmpeg thread arguments. Do not widen the saved policy or mutate the caller budget.",
+  "actual_processing": {
+    "environment": "Linux CPython 3.12.16, pytest 9.0.2, /usr/bin/ffmpeg 7.1.5-0+deb13u1",
+    "real_input_and_processor": true,
+    "mocked_processor": false,
+    "source_bytes_preserved": true,
+    "owner_and_resource_leases_settled": true,
+    "caller_budget_unchanged": true,
+    "observed_policy_and_native_counts": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        4,
+        2,
+        2,
+        2
+      ]
+    ],
+    "full_module_cases": [
+      {
+        "name": "test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[4-2]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[original]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[double-speed]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[half-speed]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[octave-up]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[octave-down]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[independent-combined]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_volume_mute_and_balance_keep_stereo_source_timing[1-0]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_volume_mute_and_balance_keep_stereo_source_timing[0.25-0]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_volume_mute_and_balance_keep_stereo_source_timing[0-0]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_volume_mute_and_balance_keep_stereo_source_timing[1--1]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_real_volume_mute_and_balance_keep_stereo_source_timing[1-1]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[1]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[17]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[79]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[bool-speed]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[zero-speed]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[fast-speed]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[nan-speed]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[pitch]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[loud]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[negative-volume]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_control_bounds_do_not_become_arbitrary_filters[pan]",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_source_position_mapping_is_inclusive_monotonic_and_rejects_outside_ranges",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_pinned_derivative_cannot_be_discarded_before_player_release",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_delayed_play_checks_pinned_pcm_before_a_native_action",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_final_original_refusal_finishes_before_a_prepared_result_can_escape",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_cancel_after_actual_native_processing_retains_no_private_derivative",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_pending_owned_cleanup_keeps_inputs_stage_and_admission_until_quiescent",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      },
+      {
+        "name": "test_byte_allowance_refuses_before_native_processing",
+        "class": "tests.audio.test_playback_processing",
+        "result": "PASS"
+      }
+    ],
+    "live_reader_cases": [
+      {
+        "name": "test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor",
+        "class": "tests.reader.test_live_playback_controls",
+        "result": "PASS"
+      },
+      {
+        "name": "test_original_playback_does_not_require_or_resolve_an_optional_processor",
+        "class": "tests.reader.test_live_playback_controls",
+        "result": "PASS"
+      },
+      {
+        "name": "test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor",
+        "class": "tests.reader.test_live_playback_controls",
+        "result": "PASS"
+      },
+      {
+        "name": "test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech",
+        "class": "tests.reader.test_live_playback_controls",
+        "result": "PASS"
+      },
+      {
+        "name": "test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners",
+        "class": "tests.reader.test_live_playback_controls",
+        "result": "PASS"
+      },
+      {
+        "name": "test_independent_pcm_byte_allowance_refuses_before_publishing_an_utterance",
+        "class": "tests.reader.test_live_playback_controls",
+        "result": "PASS"
+      }
+    ]
+  },
+  "earlier_adjacent_collection": {
+    "status": "ERROR",
+    "reason": "Local QA environment lacks the separately pinned defusedxml==0.7.1 dependency. Combined live/recorded collection stopped before running cases. Its original log and XML are retained; no recorded-reader PASS claimed. The six dependency-independent live-reader cases were subsequently run successfully.",
+    "cases": [
+      {
+        "name": "tests.reader.test_recorded_playback_controls",
+        "class": "",
+        "result": "ERROR"
+      }
+    ]
+  },
+  "original_windows_symptom": {
+    "run": 47183542918,
+    "job": 144529105820,
+    "producer_commit": "19aaee82d168eee025c6d43586200298003337ce",
+    "step": 29,
+    "status": "FAIL",
+    "check": "actual SAPI utterance became prepared PCM",
+    "underlying_original_error_observed_here": false,
+    "all_24_step28_modules_completed": true,
+    "step28_passed_cases": 484,
+    "final_core_assets_created": false
+  },
+  "evidence_files": {
+    "playback-before.log": {
+      "git_blob": "d16b46bc3bef401485a0b15f953e309abe89443c",
+      "bytes": 2339,
+      "sha256": "c10c0d09d68984e95872dee5b2cbbc3e83a361a695cee61ad3741383185351c1"
+    },
+    "playback-before.xml": {
+      "git_blob": "caaedd1dc044c8fbc26bd50f59388ee2d6d4752c",
+      "bytes": 1752,
+      "sha256": "ad678135b73b26f406193178dd12ce05a07d6172443477ca5215732a2afa90c9"
+    },
+    "playback-after.log": {
+      "git_blob": "9849e28ba6dc6793debcd323a8e84ae2ba2209a0",
+      "bytes": 4432,
+      "sha256": "0204d8a1573835728b9f22dd87e889dda4614d47f9020ec6151ae9cdc7e2533c"
+    },
+    "playback-after.xml": {
+      "git_blob": "398f314e487c4d905eed9cba68ecd55497c18af0",
+      "bytes": 4965,
+      "sha256": "39235879c46aeacb6d12f301fa28f1eb24e2f0cce9f756a2797fc46e564d6a5a"
+    },
+    "playback-live.log": {
+      "git_blob": "7b7647018584542fc183fa2be2e697e4b84eaddd",
+      "bytes": 98,
+      "sha256": "240b5a8c7a6083ff7515069f0328e630a53372b3669f4ef944b61b074a279c8b"
+    },
+    "playback-live.xml": {
+      "git_blob": "4b244d182efd0956b8bdf9d27a19ff0ee8a22726",
+      "bytes": 1233,
+      "sha256": "0ad790dc6ca5496f2e3d90505c9264bf73fdef33e1894288c1c0cd759e20c812"
+    },
+    "playback-adjacent.log": {
+      "git_blob": "7ac376897ce0d0dbaf62b237ead10415d46e0209",
+      "bytes": 1186,
+      "sha256": "c999dd9b209631826ff521e0f59ef2a5232ec036e601ab6961202b16e9dbad7b"
+    },
+    "playback-adjacent.xml": {
+      "git_blob": "a1673f17a9d522be3b139efa7891251c6889c405",
+      "bytes": 1192,
+      "sha256": "d28e52ca99529bd66ee869ad5d60d4f7902185143c764f104dea5869b8128f2d"
+    }
+  },
+  "not_claimed": [
+    "Native Windows correction execution",
+    "Physical NVDA or Braille acceptance",
+    "Final installed full-product acceptance",
+    "New final recipient assets"
+  ]
+}
