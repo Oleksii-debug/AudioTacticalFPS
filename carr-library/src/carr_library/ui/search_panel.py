@@ -24,25 +24,28 @@ class SearchPanel(wx.Panel):
         self.field_labels = {}
         caption = self._caption
 
-        def add(label, ctrl):
+        def add(label, create_control):
+            # Native accessibility derives each field name from its preceding
+            # StaticText. Create the label before the control, not after it.
             # English keys remain stable for host layout and workspace handlers.
             self.field_labels[label] = wx.StaticText(self,label=caption(label))
             layout.Add(self.field_labels[label], 0, wx.ALL, 3)
+            ctrl = create_control()
             ctrl.SetName(caption(label))
             layout.Add(ctrl, 0, wx.EXPAND | wx.ALL, 3)
             return ctrl
 
-        self.query = add('Search words or phrase', wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
-        self.retrieval = add('Search mode', wx.Choice(self, choices=[caption('Literal'), caption('Thematic')]))
+        self.query = add('Search words or phrase', lambda: wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
+        self.retrieval = add('Search mode', lambda: wx.Choice(self, choices=[caption('Literal'), caption('Thematic')]))
         self.retrieval.SetSelection(0)
-        self.result_mode = add('Result mode', wx.Choice(self, choices=[caption('Short quotations'), caption('Thematic excerpts')]))
+        self.result_mode = add('Result mode', lambda: wx.Choice(self, choices=[caption('Short quotations'), caption('Thematic excerpts')]))
         self.result_mode.SetSelection(0)
         self.go = wx.Button(self, label=caption('S&earch'))
         self.go.SetName(search_accessible_name(caption('S&earch')))
         layout.Add(self.go, 0, wx.ALL, 3)
         self.grid = AccessibleGrid(self, self.model, label=caption('Search results'))
         layout.Add(self.grid.control, 1, wx.EXPAND | wx.ALL, 3)
-        self.details = add('Selected result details', wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY))
+        self.details = add('Selected result details', lambda: wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY))
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         for label, handler in [('&More', self.on_more), ('Copy &quote', self.on_quote),
                                ('Copy &citation', self.on_citation)]:
@@ -52,7 +55,7 @@ class SearchPanel(wx.Panel):
             buttons.Add(button, 0, wx.ALL, 3)
         layout.Add(buttons, 0, wx.EXPAND)
         # MSW excludes single-line read-only text controls from Tab navigation.
-        self.status = add('Search status', wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE))
+        self.status = add('Search status', lambda: wx.TextCtrl(self, style=wx.TE_READONLY | wx.TE_MULTILINE))
         self.status.SetMinSize((-1, 56))
         self.go.Bind(wx.EVT_BUTTON, self.on_search)
         self.query.Bind(wx.EVT_TEXT_ENTER, self.on_search)
