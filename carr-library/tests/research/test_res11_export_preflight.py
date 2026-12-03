@@ -5,6 +5,7 @@ import hashlib
 from dataclasses import replace
 import io
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -249,3 +250,131 @@ def test_windows_success_path_closes_once_and_reports_failure(monkeypatch, close
         with pytest.raises(OSError, match='CloseHandle'):
             export._windows_change_time('synthetic.ris')
     assert closed == [42]
+
+
+@pytest.mark.parametrize('kind', [OSError, RuntimeError, TimeoutError, KeyboardInterrupt, SystemExit])
+@pytest.mark.parametrize('phase', ['fsync', 'publish'])
+def test_stage_unlink_preserves_primary(tmp_path, monkeypatch, kind, phase):
+    target = tmp_path / 'evidence.ris'
+    private = tmp_path / 'private'
+    private.mkdir()
+    target.write_bytes(b'original')
+    primary = kind('primary export failure')
+    real_unlink = Path.unlink
+    attempts = []
+
+    def fail(*args, **kwargs):
+        raise primary
+
+    def unlink(path, *args, **kwargs):
+        if path.name.startswith('.research-export-'):
+            attempts.append(path)
+            raise OSError('staging unlink failed')
+        return real_unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(export.os, 'fsync' if phase == 'fsync' else 'replace', fail)
+        patch.setattr(Path, 'unlink', unlink)
+        with pytest.raises(kind) as exc:
+            export._write_payload(target, b'new', private_root=private, cancelled=lambda: False)
+    assert exc.value is primary
+    assert any('staging file cleanup also failed' in n for n in primary.__notes__)
+    assert len(attempts) == 1 and attempts[0].exists()
+    assert target.read_bytes() == b'original'
+    attempts[0].unlink()
+    export._write_payload(target, b'retry', private_root=private, cancelled=lambda: False)
+    assert target.read_bytes() == b'retry'
+
+
+@pytest.mark.parametrize('phase', ['write', 'flush', 'fsync', 'close'])
+def test_stage_close_preserves_primary(tmp_path, monkeypatch, phase):
+    target = tmp_path / 'evidence.ris'
+    private = tmp_path / 'private'
+    private.mkdir()
+    target.write_bytes(b'original')
+    primary = RuntimeError('primary stage failure')
+    secondary = OSError('secondary close failure')
+    factory = export.NamedTemporaryFile
+    closed = []
+
+    class Output:
+        def __init__(self, *args, **kwargs):
+            self.output = factory(*args, **kwargs)
+            self.name = self.output.name
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.close()
+
+        def write(self, data):
+            if phase == 'write':
+                raise primary
+            return self.output.write(data)
+
+        def flush(self):
+            if phase == 'flush':
+                raise primary
+            return self.output.flush()
+
+        def fileno(self):
+            return self.output.fileno()
+
+        def close(self):
+            closed.append(self.name)
+            self.output.close()
+            raise primary if phase == 'close' else secondary
+
+    def fail_fsync(fd):
+        raise primary
+
+    with monkeypatch.context() as patch:
+        patch.setattr(export, 'NamedTemporaryFile', Output)
+        if phase == 'fsync':
+            patch.setattr(export.os, 'fsync', fail_fsync)
+        with pytest.raises(RuntimeError) as exc:
+            export._write_payload(target, b'new', private_root=private, cancelled=lambda: False)
+    assert exc.value is primary
+    if phase != 'close':
+        assert any('staging file close also failed' in n for n in primary.__notes__)
+    assert len(closed) == 1
+    assert not list(tmp_path.glob('.research-export-*'))
+    assert target.read_bytes() == b'original'
+
+
+def test_stage_cancel_with_unlink_failure(tmp_path, monkeypatch):
+    target = tmp_path / 'evidence.ris'
+    private = tmp_path / 'private'
+    private.mkdir()
+    real_unlink = Path.unlink
+
+    def unlink(path, *args, **kwargs):
+        if path.name.startswith('.research-export-'):
+            raise OSError('unlink failed')
+        return real_unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, 'unlink', unlink)
+        with pytest.raises(TimeoutError, match='Export cancelled') as exc:
+            export._write_payload(target, b'new', private_root=private,
+                                  cancelled=lambda: any(tmp_path.glob('.research-export-*')))
+    assert any('staging file cleanup also failed' in n for n in exc.value.__notes__)
+    assert not target.exists()
+    assert len(list(tmp_path.glob('.research-export-*'))) == 1
+
+
+@pytest.mark.parametrize('existing', [False, True])
+def test_stage_success_exact_unicode_and_no_temporary(tmp_path, existing):
+    target = tmp_path / 'evidence.ris'
+    private = tmp_path / 'private'
+    private.mkdir()
+    original = private / 'source.txt'
+    original.write_bytes(b'private source')
+    if existing:
+        target.write_bytes(b'old')
+    payload = 'Джерело – source – prameň\r\n'.encode()
+    result = export._write_payload(target, payload, private_root=private, cancelled=lambda: False)
+    assert result.path == target and result.cleanup_warning is None
+    assert target.read_bytes() == payload and original.read_bytes() == b'private source'
+    assert not list(tmp_path.glob('.research-export-*'))

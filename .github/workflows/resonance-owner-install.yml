@@ -136,6 +136,22 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report 'owner-install-results/native-launcher.json'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $activationCheck = @'
+          import json, os, sys
+          from pathlib import Path
+          from carr_library.audio.runtime import resolve_ffmpeg
+          if "CARR_FFMPEG" in os.environ:
+              raise RuntimeError("Automatic owner-runtime qualification requires no FFmpeg override.")
+          receipt = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          selected = resolve_ffmpeg()
+          expected = Path(receipt["ffmpeg"]).resolve(strict=True)
+          if selected is None or selected.resolve(strict=True) != expected:
+              raise RuntimeError("The installed application did not select the prepared owner audio runtime.")
+          print(json.dumps({"status": "PASS", "source_commit": receipt["source_commit"],
+                            "selected_ffmpeg": str(selected), "automatic_activation": True}))
+          '@
+            & $installed -I -B -c $activationCheck (Join-Path $work 'local-install-receipt.json') 2>&1 | Tee-Object 'owner-install-results/automatic-audio-activation.json'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object 'owner-install-results/native-media-conversion.txt'
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B -m pip install --no-index --only-binary=:all: --find-links (Join-Path $env:RUNNER_TEMP 'owner-test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13
