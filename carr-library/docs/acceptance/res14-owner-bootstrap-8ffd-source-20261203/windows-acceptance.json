@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "scope": "Exact8ffd Windows source suite, native PowerShell parser and real declined-CMD route only",
+  "commit": "8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+  "tree": "8e71a4d42a1fbbda978fbd140380844620c2b800",
+  "template_blob": "d71b73ec31cb3a7ea1f9afd73b2036668c6f46c6",
+  "workflow_blob": "550c4d3351031005b7222c1a7cfd56546229bc55",
+  "run": 47062885157,
+  "job": 144102479619,
+  "os": "Microsoft Windows Server 2022",
+  "source_suite": {
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 2.52,
+    "strict_gate_seconds": 2.97
+  },
+  "native_powershell_parser": "PASS",
+  "actual_declined_cmd": {
+    "status": "PASS",
+    "synthetic_inputs": true,
+    "package_path": "Setup 100% ! Ω",
+    "parent_delayed_expansion": "ON; shipped CMD disables it",
+    "stdin": "Read-only six NO/CRLF bytes",
+    "timeout_seconds": 30,
+    "output_limit_bytes": 65536,
+    "required_exit": 0,
+    "cancelled_text_required": true,
+    "first_download_stage_absent": true,
+    "package_bytes_unchanged": true,
+    "temporary_cache_empty": true
+  },
+  "payload_download": "NOT_STARTED",
+  "product_installation": "NOT_RUN",
+  "actual_final_handoff": "NOT_RUN",
+  "source_log_first": "﻿2026-12-03T09:48:52.2069039Z Current runner version: '2.338.2'\r",
+  "source_log_last": "2026-12-03T09:49:19.9093185Z Cleaning up orphan processes",
+  "observed_utc": "2026-12-03 09:49:30 UTC",
+  "artifact": {
+    "id": 15705543224,
+    "name": "res14-owner-bootstrap-source-windows-2022-8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+    "bytes": 3715,
+    "sha256": "7320d09735e588931d69699168868cdd2fbc4bd199d8c5ae976c9c252adeddf7",
+    "expires_at": "2026-12-10T09:49:17Z",
+    "downloaded": false
+  },
+  "remaining": {
+    "ubuntu_source": "QUEUED at observation; job144102479954",
+    "owner_installation": "QUEUED at observation; separate run47062881584"
+  },
+  "files": [
+    {
+      "path": "windows-job.original.log",
+      "git_blob": "4da1cbc2ad779b957ac9ef55f82c09584e68a115",
+      "utf8_bytes": 48713
+    },
+    {
+      "path": "windows-observation.workflow-run.original.json",
+      "git_blob": "b509da4bd51db1f82c3c616d15b675094ffcad57",
+      "utf8_bytes": 14740
+    },
+    {
+      "path": "windows-observation.artifacts.tool.json",
+      "git_blob": "e75264bb3f0101f375bc4d4cc9bb6da9dc5ac173",
+      "utf8_bytes": 939
+    },
+    {
+      "path": "windows-observation.jobs.tool.json",
+      "git_blob": "37c50791636f447a3fa28778a91c4a4a11a57508",
+      "utf8_bytes": 2521
+    }
+  ],
+  "provenance": "Complete original log and generic-fetch run JSON are preserved exactly. Artifact/job snapshots are unfiltered structured tool outputs serialized with two-space indentation and a final newline. Native source steps were observed SUCCESS in exact job metadata; assertions are retained in the complete original job log. This is not an installed-product receipt."
+}
