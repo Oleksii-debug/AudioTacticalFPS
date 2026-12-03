@@ -1,0 +1,288 @@
+{
+  "schema": "resonance-source-union-review/1",
+  "review": "STRICT_GIT_UNION",
+  "status": "PASS",
+  "baseline": "9ff29c1f945660a59728bbc30bee812c7bd8ed87",
+  "receiver": "6cb6e9e985ab2ab5268f90255c22ece5f002066b",
+  "donor": "b875ad3b8827792078770c2c3b57c27d5d83be60",
+  "merged": "a0749456e7d3a892182245d4f31a3a7688252365",
+  "incoming_paths": 12,
+  "receiver_leaf_paths": 3146,
+  "final_leaf_paths": 3151,
+  "unchanged_receiver_leaf_paths": 3139,
+  "paths": [
+    ".github/workflows/carr-musicgen-qualification.yml",
+    ".github/workflows/res03-source-audio.yml",
+    ".github/workflows/res05-windows-native-library.yml",
+    "carr-library/scripts/check_musicgen_qualification_measurement.py",
+    "carr-library/scripts/extract_res05_soundfont.py",
+    "carr-library/scripts/musicgen_qualification.py",
+    "carr-library/scripts/test_extract_res05_soundfont.py",
+    "carr-library/src/carr_library/audio/production.py",
+    "carr-library/tests/audio/test_res03_receipt_provenance.py",
+    "carr-library/tests/audio/test_res03_stem_inventory.py",
+    "carr-library/tests/audio/test_res05_native_fluidsynth_profile.py",
+    "carr-library/tests/packaging/test_ocr_language_detector_inventory.py"
+  ],
+  "mismatches": [],
+  "execution": "NOT_RUN",
+  "scope": "Read-only Git composition audit only; no runtime, native Windows, model, acoustic, or overall product acceptance.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "merged_tree": "92d54dfbf2a31af8a1cd5c3d494b374a4ca4092e",
+  "parents": [
+    "6cb6e9e985ab2ab5268f90255c22ece5f002066b",
+    "b875ad3b8827792078770c2c3b57c27d5d83be60"
+  ],
+  "retrieval": "Four GitHub Git Trees API responses with recursive=1; every response truncated=false. Commit metadata and compare endpoints read independently.",
+  "checks": {
+    "incoming_path_set_equals_receiver_to_merge_path_set": true,
+    "all_receiver_preimages_equal_merge_base": true,
+    "all_incoming_results_equal_donor": true,
+    "unaffected_receiver_leaf_paths_unchanged": true,
+    "all_file_modes_and_types_preserved": true
+  },
+  "entries": [
+    {
+      "path": ".github/workflows/carr-musicgen-qualification.yml",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "29b91362a73a0a6e770dbce845d9c0e131699ee8"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "29b91362a73a0a6e770dbce845d9c0e131699ee8"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "f2e9e165ab79ffee74b1951077ed096ddf157571"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "f2e9e165ab79ffee74b1951077ed096ddf157571"
+      }
+    },
+    {
+      "path": ".github/workflows/res03-source-audio.yml",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "d53bc44c845e22a5b65287accf531dbe09c4cd46"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "d53bc44c845e22a5b65287accf531dbe09c4cd46"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "5c4a494dc32e267d60db999e43a373f3a95ce88f"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "5c4a494dc32e267d60db999e43a373f3a95ce88f"
+      }
+    },
+    {
+      "path": ".github/workflows/res05-windows-native-library.yml",
+      "baseline": null,
+      "receiver": null,
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "e884015cd2fdadfb589cd184c1d154cef4b7035c"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "e884015cd2fdadfb589cd184c1d154cef4b7035c"
+      }
+    },
+    {
+      "path": "carr-library/scripts/check_musicgen_qualification_measurement.py",
+      "baseline": null,
+      "receiver": null,
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "72572ee6932f24a73adaff2b5496d3743f194f52"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "72572ee6932f24a73adaff2b5496d3743f194f52"
+      }
+    },
+    {
+      "path": "carr-library/scripts/extract_res05_soundfont.py",
+      "baseline": null,
+      "receiver": null,
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "bc58a6552ff3b82441773d4e335c96630566d75e"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "bc58a6552ff3b82441773d4e335c96630566d75e"
+      }
+    },
+    {
+      "path": "carr-library/scripts/musicgen_qualification.py",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "5039e4f53d40eaf96e9dd5cdd8f56a5819559dc8"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "5039e4f53d40eaf96e9dd5cdd8f56a5819559dc8"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "d301f2af5de929a3d7d4d1cceb6e118d14560185"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "d301f2af5de929a3d7d4d1cceb6e118d14560185"
+      }
+    },
+    {
+      "path": "carr-library/scripts/test_extract_res05_soundfont.py",
+      "baseline": null,
+      "receiver": null,
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "f5f226fbbe80ed1e0dcedfde471bd157fd9e096e"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "f5f226fbbe80ed1e0dcedfde471bd157fd9e096e"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "6903cfac35191f23b46417b06b1c5b81928f103c"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "6903cfac35191f23b46417b06b1c5b81928f103c"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "f0ae93e3aa8f7d1b8d352f70367c6a6305cb2551"
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_receipt_provenance.py",
+      "baseline": null,
+      "receiver": null,
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "556770178c4f9928abb7afffcfd4b654846047ab"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "556770178c4f9928abb7afffcfd4b654846047ab"
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_stem_inventory.py",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "abef4d4dc24f93127cf52ecf6815b8156e8ef0f5"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "abef4d4dc24f93127cf52ecf6815b8156e8ef0f5"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "471a812cd4401f266831810bdd24ff37a6820ead"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "471a812cd4401f266831810bdd24ff37a6820ead"
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_res05_native_fluidsynth_profile.py",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "fa26fdd77a81406011b9f7399efadd3b781d4392"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "fa26fdd77a81406011b9f7399efadd3b781d4392"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "18f85c703379788f7b957aa9331f219026ec9d94"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "18f85c703379788f7b957aa9331f219026ec9d94"
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "baseline": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "493b03f781146346cc5764731582b11e0c35ecde"
+      },
+      "receiver": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "493b03f781146346cc5764731582b11e0c35ecde"
+      },
+      "donor": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "a19ad23741f8e4c476bee24fdf8430734310f91b"
+      },
+      "merged": {
+        "type": "blob",
+        "mode": "100644",
+        "sha": "a19ad23741f8e4c476bee24fdf8430734310f91b"
+      }
+    }
+  ],
+  "notes": [
+    "Seven modified paths and five additions; no deletions.",
+    "The only production-code delta is the existing audio/production.py receipt provenance guard. Other incoming paths are qualification scripts, workflows and tests.",
+    "The changed OCR expectation records the existing SPDX license expression representation; it does not change production inventory validation.",
+    "Historical failures are not reclassified as runtime passes by this review."
+  ]
+}
