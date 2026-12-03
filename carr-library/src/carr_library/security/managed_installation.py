@@ -64,7 +64,8 @@ def validate_setup_receipt(setup, raw, *, source_commit, version):
               'nvda_verified', 'setup_sha256', 'setup_bytes', 'toolchain', 'managed_upgrade_protocol'}
     helpers = {'maintenance.py', 'installation_lease.py', 'bundle_verifier.py',
                'windows_job.py', 'cleanup.py', 'capture_types.py', 'managed_installation.py'}
-    if (type(value) is not dict or set(value) != fields
+    optional = {'local_native_preparation'} if type(value) is dict and 'local_native_preparation' in value else set()
+    if (type(value) is not dict or set(value) != (fields | optional)
             or type(value['schema']) is not int or value['schema'] != 1
             or value['status'] != 'BUILT_NOT_INSTALLED'
             or value['managed_upgrade_protocol'] != protocol.PROOF_SCHEMA
@@ -81,6 +82,24 @@ def validate_setup_receipt(setup, raw, *, source_commit, version):
     for checksum in (value['bundle_manifest_sha256'], value['template_sha256'],
                      value['setup_sha256'], *value['maintenance_sha256'].values()):
         protocol.digest(checksum)
+    if optional:
+        plan = value['local_native_preparation']
+        native_fields = {'schema', 'core_manifest_sha256', 'target_manifest_sha256',
+                         'native_manifest_sha256', 'bootstrap_sha256', 'embedded_native_binaries',
+                         'explicit_download_consent_required', 'repair_reuses_exact_owned_runtime',
+                         'native_preparation_verified'}
+        if (type(plan) is not dict or set(plan) != native_fields
+                or type(plan['schema']) is not int or plan['schema'] != 1
+                or plan['target_manifest_sha256'] != value['bundle_manifest_sha256']
+                or plan['core_manifest_sha256'] == plan['target_manifest_sha256']
+                or plan['embedded_native_binaries'] is not False
+                or plan['explicit_download_consent_required'] is not True
+                or plan['repair_reuses_exact_owned_runtime'] is not True
+                or plan['native_preparation_verified'] is not False):
+            raise TrustError('The managed local-native preparation receipt is not the fixed core-only contract.')
+        for key in ('core_manifest_sha256', 'target_manifest_sha256',
+                    'native_manifest_sha256', 'bootstrap_sha256'):
+            protocol.digest(plan[key])
     # The TUF extraction already bounded uncompressed bytes independently from
     # compressed target length. Hash the setup without loading it all into RAM.
     before = file_info(setup)

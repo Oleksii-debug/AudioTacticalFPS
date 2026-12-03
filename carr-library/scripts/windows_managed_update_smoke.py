@@ -26,7 +26,8 @@ from carr_library.application import LibraryApp
 from carr_library.library_backup import restore_backup, verify_backup
 from carr_library.security._files import TrustError, json_bytes, json_value, read_bytes
 from carr_library.security.anchors import Anchor, WindowsVaultAnchor
-from carr_library.security.managed_installation import ManagedUpdateTransaction, WindowsManagedSetupAdapter
+from carr_library.security.managed_installation import (ManagedUpdateTransaction, WindowsManagedSetupAdapter,
+                                                       validate_setup_receipt)
 from carr_library.security.updates import LocalRepositoryClient, UpdatePolicy
 from carr_library.storage.revisions import SCHEMAS
 from carr_library.audio.capture_types import AudioCleanupPending
@@ -111,7 +112,87 @@ def _check_source(app, workspace):
         raise RuntimeError('The original synthetic research source was not preserved.')
 
 
-def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
+def local_native_result(log, build, *, reused):
+    """Read the one actual preparation outcome written by the original Inno."""
+    raw = read_bytes(Path(log), 16 * 1024**2)
+    text = raw.decode('utf-16' if raw.startswith((b'\xff\xfe', b'\xfe\xff')) else 'utf-8-sig')
+    found = []
+    for line in text.splitlines():
+        position = line.find('{')
+        if position < 0 or len(line[position:]) > 65536:
+            continue
+        try:
+            value = json_value(line[position:].strip().encode('utf-8'), maximum=65536)
+        except (ValueError, TypeError):
+            continue
+        if type(value) is dict and value.get('status') in {'PREPARED_NOT_INSTALLED', 'FAIL', 'CANCELLED'}:
+            found.append(value)
+    plan = build['local_native_preparation']
+    if len(found) != 1:
+        raise RuntimeError('Require exactly one actual local-native preparation outcome.')
+    result = found[0]
+    if (type(result.get('schema')) is not int or result['schema'] != 1
+            or result.get('status') != 'PREPARED_NOT_INSTALLED'
+            or result.get('core_manifest_sha256') != plan['core_manifest_sha256']
+            or result.get('bundle_manifest_sha256') != plan['target_manifest_sha256']
+            or result.get('native_manifest_sha256') != plan['native_manifest_sha256']
+            or result.get('reused_installed_runtime') is not reused
+            or type(result.get('owned_pid')) is not int or result['owned_pid'] <= 0
+            or result.get('owned_cleanup') != 'PASS'
+            or result.get('original_core_unchanged') is not True
+            or result.get('installed_application_modified') is not False):
+        raise RuntimeError('The actual local-native acquisition or reuse outcome differs.')
+    return result
+
+
+def native_inventory(root, build, maintenance):
+    native = root / 'app/native-runtime'
+    raw = maintenance.read(native / 'native-manifest.json')
+    expected = build['local_native_preparation']['native_manifest_sha256']
+    if sha256(raw).hexdigest() != expected:
+        raise RuntimeError('The installed native manifest differs from the compiled local plan.')
+    document = json_value(raw, maximum=maintenance.MAX_MANIFEST)
+    if type(document) is not dict or type(document.get('files')) is not dict or len(document['files']) != 8:
+        raise RuntimeError('The original eight native files and their manifest are required.')
+    files = dict(document['files'], **{'native-manifest.json': expected})
+    if maintenance.inventory(native)[0] != files:
+        raise RuntimeError('The owned native supplement changed during managed update acceptance.')
+    return files
+
+
+def observe_setup_reuse(native, root, build, expected_files, rows):
+    """Delegate the actual setup invocation once; grant it no new arguments."""
+    original = native.bundle._run_owned
+
+    def observed(command, **options):
+        if not command or Path(command[0]).name != 'ResonanceSetup.exe':
+            return original(command, **options)
+        arguments = [str(value) for value in command]
+        if (sha_file(command[0]) != build['setup_sha256']
+                or not any(value.startswith('/CARRUPGRADE=') for value in arguments)
+                or any(value.upper().startswith('/CARRLOCALNATIVE') for value in arguments)):
+            raise RuntimeError('Managed B must use its exact setup without fresh download approval.')
+        if native_inventory(root, build, native.maintenance) != expected_files:
+            raise RuntimeError('B lost the exact already owned native supplement before activation.')
+        result = original(command, **options)
+        if result == 0:
+            after = native_inventory(root, build, native.maintenance)
+            if after != expected_files:
+                raise RuntimeError('Managed B changed the original native supplement.')
+            rows.append(dict(status='PASS', setup_sha256=build['setup_sha256'],
+                no_download_approval=True, native_manifest_sha256=build['local_native_preparation']['native_manifest_sha256'],
+                unchanged_native_files=after))
+        return result
+
+    native.bundle._run_owned = observed
+    def restore():
+        if native.bundle._run_owned is observed:
+            native.bundle._run_owned = original
+    return restore
+
+
+def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report, *,
+          approve_local_native_download=False):
     if os.name != 'nt':
         raise RuntimeError('This acceptance requires real Windows; there is no substitute skip.')
     import carr_library
@@ -140,11 +221,28 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     target_report = target_builder.create_update_target(prepared_b, source_b, target)
     if target_report['bundle_manifest_sha256'] == record_a['bundle_manifest_sha256']:
         raise RuntimeError('Supply distinct real A and B bundles; same-build Repair is not an upgrade proof.')
+    local = 'local_native_preparation' in record_a
+    if local != approve_local_native_download or local != ('local_native_preparation' in target_report):
+        raise RuntimeError('Use explicit local-native qualification only for both exact compiled profiles.')
+    record_b = preparation_a = native_files = None
+    if local:
+        record_a = validate_setup_receipt(setup_a, read_bytes(evidence_a, 128 * 1024),
+            source_commit=source_a, version=record_a['application_version'])
+        record_b = validate_setup_receipt(prepared_b / 'compiled/ResonanceSetup.exe',
+            read_bytes(prepared_b / 'setup-build.json', 128 * 1024),
+            source_commit=source_b, version=target_report['application_version'])
+        if (source_a == source_b or record_a['local_native_preparation']['native_manifest_sha256']
+                != record_b['local_native_preparation']['native_manifest_sha256']):
+            raise RuntimeError('The distinct A/B sources must reuse the same original native supplement.')
     common = ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-']
+    fresh_approval = ['/CARRLOCALNATIVE=YES'] if local else []
     print('MANAGED_STAGE install-A', flush=True)
-    standard.owned_process([setup_a, *common, '/DIR=' + str(root),
+    standard.owned_process([setup_a, *common, *fresh_approval, '/DIR=' + str(root),
                             '/LOG=' + str(report / 'install-A.log')],
         cwd=work, log=report / 'install-A-process.log', timeout=1800)
+    if local:
+        preparation_a = local_native_result(report / 'install-A.log', record_a, reused=False)
+        native_files = native_inventory(root, record_a, maintenance)
     standard.inspect_shortcuts(root, report)
     app = LibraryApp(work / 'original synthetic research')
     workspace = app.create_workspace('Managed native update')
@@ -170,7 +268,11 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     anchor = WindowsVaultAnchor('carr/provider/' + profile + '/' + token,
         sha256(str(root).encode('utf-8')).hexdigest(), product=policy.product, profile_id=profile)
     provisioned = finished = False
+    restore_observer = None
+    setup_reuse = []
     try:
+        if local:
+            restore_observer = observe_setup_reuse(native, root, record_b, native_files, setup_reuse)
         # Explicitly provision only this random, temporary native test identity.
         anchor.vault.put(anchor.vault_reference, anchor.vault_binding,
                          anchor.encode(Anchor(1, record_a['setup_sha256'], int(time.time()))))
@@ -230,6 +332,8 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
                 or maintenance.inventory(root / 'app') != old_inventory
                 or anchor.load().sequence != 1):
             raise RuntimeError('Real B refusal did not restore the complete exact A installation.')
+        if local and (len(setup_reuse) != 1 or native_inventory(root, record_a, maintenance) != native_files):
+            raise RuntimeError('The deliberate B refusal did not preserve exact offline native reuse and A rollback.')
         _check_source(app, workspace)
         standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'],
             cwd=work, log=report / 'restored-A-native-check.log', timeout=300)
@@ -237,6 +341,8 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
         accepted = transaction.apply(package)
         if accepted['status'] != 'complete' or anchor.load().sequence != 2:
             raise RuntimeError('The actual managed update did not commit its protected state.')
+        if local and (len(setup_reuse) != 2 or native_inventory(root, record_b, maintenance) != native_files):
+            raise RuntimeError('The committed B did not retain the exact original native supplement.')
         previous = Path(accepted['previous'])
         if (maintenance.inventory(previous / 'app') != old_inventory
                 or read_bytes(previous / maintenance.OWNER, maintenance.MAX_MANIFEST) != old_owner
@@ -257,6 +363,11 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
         standard.owned_process([root / 'maintenance/ResonanceSetup.exe', *common,
             '/LOG=' + str(report / 'repair-B.log')], cwd=work,
             log=report / 'repair-B-process.log', timeout=1800)
+        preparation_b = None
+        if local:
+            preparation_b = local_native_result(report / 'repair-B.log', record_b, reused=True)
+            if native_inventory(root, record_b, maintenance) != native_files:
+                raise RuntimeError('B Repair changed the exact original native supplement.')
         _check_source(app, workspace)
         standard.owned_process([root / 'unins000.exe', *common,
             '/LOG=' + str(report / 'uninstall-B.log')], cwd=work,
@@ -275,10 +386,17 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
             live_app_exclusion='PASS', full_wrapper_rollback='PASS', actual_backup_restore='PASS',
             update='PASS', repair='PASS', uninstall='PASS', user_source_preserved='PASS',
             production_publisher='NOT_CONFIGURED', authenticode='NOT_CLAIMED', nvda='NOT_RUN')
+        if local:
+            result['local_native_preparation'] = dict(fresh_a=preparation_a,
+                managed_b=setup_reuse, repair_b=preparation_b,
+                rollback_native_inventory_unchanged=True, same_original_native_files=native_files,
+                activation_download_approval=False, native_network_trace='NOT_RUN')
         (report / 'managed-update.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n',
                                                   encoding='utf-8')
         return result
     finally:
+        if restore_observer is not None:
+            restore_observer()
         if provisioned and finished:
             # Never delete any preexisting credential or reset a production anchor.
             anchor.vault.delete(anchor.vault_reference, anchor.vault_binding)
@@ -301,9 +419,11 @@ def main(argv=None):
     parser.add_argument('--source-b', required=True)
     parser.add_argument('--work', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--approve-local-native-download', action='store_true')
     args = parser.parse_args(argv)
     result = probe(args.setup_a.absolute(), args.build_a.absolute(), args.prepared_b.absolute(),
-                   args.source_a, args.source_b, args.work.absolute(), args.report.absolute())
+                   args.source_a, args.source_b, args.work.absolute(), args.report.absolute(),
+                   approve_local_native_download=args.approve_local_native_download)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 
