@@ -931,18 +931,20 @@ class JobApproval:
     allow_loopback: bool = False
 
     def __post_init__(self):
-        if not isinstance(self.job_id, str) or not _ID.fullmatch(self.job_id):
+        if type(self.job_id) is not str or not _ID.fullmatch(self.job_id):
             raise ProviderError('Invalid job identity.')
-        if not re.fullmatch('[0-9a-f]{64}', self.profile_fingerprint):
+        if (type(self.profile_fingerprint) is not str
+                or not re.fullmatch('[0-9a-f]{64}', self.profile_fingerprint)):
             raise ProviderError('Approval must bind an exact provider profile.')
-        if not isinstance(self.request_hashes, tuple) or not self.request_hashes or any(
-                not isinstance(h, str) or not re.fullmatch('[0-9a-f]{64}', h) for h in self.request_hashes):
+        if type(self.request_hashes) is not tuple or not self.request_hashes or any(
+                type(h) is not str or not re.fullmatch('[0-9a-f]{64}', h) for h in self.request_hashes):
             raise ProviderError('Approval must bind the exact permitted task data.')
         if type(self.budget_micros) is not int or not 0 <= self.budget_micros <= 10**12:
             raise ProviderError('Invalid approved budget.')
         if type(self.max_calls) is not int or not 1 <= self.max_calls <= 100000:
             raise ProviderError('Invalid approved call count.')
-        if self.mode not in ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID') or not re.fullmatch('[A-Z]{3}', self.currency):
+        if (type(self.mode) is not str or self.mode not in ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')
+                or type(self.currency) is not str or not re.fullmatch('[A-Z]{3}', self.currency)):
             raise ProviderError('Invalid network mode or budget currency.')
         if type(self.allow_loopback) is not bool:
             raise ProviderError('Loopback service authorization must be explicit.')
@@ -994,9 +996,9 @@ class BudgetLedger:
             yield
 
     def reserve(self, identity, approval, request_hash, estimate):
-        if not isinstance(identity, str) or not _ID.fullmatch(identity):
+        if type(identity) is not str or not _ID.fullmatch(identity):
             raise ProviderError('Invalid operation identity.')
-        if (type(approval) is not JobApproval or not isinstance(request_hash, str)
+        if (type(approval) is not JobApproval or type(request_hash) is not str
                 or not re.fullmatch('[0-9a-f]{64}', request_hash)
                 or request_hash not in approval.request_hashes):
             raise ProviderError('Reservation must bind an exact approved request hash.')
