@@ -920,6 +920,11 @@ def run_ui(args, report):
                 controls.pattern(tab, "SelectionItem").Select()
                 controls.until(lambda: controls.pattern(tab, "SelectionItem").CurrentIsSelected or None,
                                "selected actual Production page")
+                trace_native_ui("awaiting-initial-studio-controls")
+                controls.until(lambda: controls.ready_button(studio_window,
+                    (st("Choose FFmpeg executable"),), "ready FFmpeg selection"),
+                    "completed initial Studio discovery", timeout=45)
+                trace_native_ui("initial-studio-controls-ready")
                 controls.button(studio_window, (st("Choose FFmpeg executable"),))
                 controls.picker(st("Choose reviewed local FFmpeg executable"), args.ffmpeg)
                 def selected_ffmpeg():
