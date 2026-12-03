@@ -403,8 +403,16 @@ def admit_build(role, repository, value):
     wheel = admit_file(value["wheel"], 64 * 1024**2)
     wheel_receipt = admit_file(value["wheel_receipt"], 128 * 1024)
     report = decode(read_file(wheel_receipt.path, 128 * 1024), 128 * 1024)
-    object_fields(report, ("source_commit", "wheel_sha256", "project_name", "project_version",
-                           "payload_files", "required_runtime_files"), "wheel source receipt")
+    fields = ("source_commit", "wheel_sha256", "project_name", "project_version",
+              "payload_files", "required_runtime_files")
+    # Genuine A retains its committed six-field oracle. The current B oracle
+    # additionally returns the full repository tree, not the src subtree.
+    if role == "b6":
+        fields += ("source_tree",)
+    object_fields(report, fields, "wheel source receipt")
+    if role == "b6":
+        require(report["source_tree"] == SOURCES[role]["tree"],
+                "The B wheel receipt names another complete source tree.")
     source = SOURCES[role]["commit"]
     require(report["source_commit"] == source and report["wheel_sha256"] == wheel.sha256
             and report["project_name"] == "universal-research-library"

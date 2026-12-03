@@ -55,10 +55,14 @@ values are refused. Receipts and archives have explicit finite bounds.
 
 Each build contains:
 
-- `wheel` and `wheel_receipt`. The receipt is the existing six-field result
-  of the exact committed `packaging/source_wheel.py::verify_application_wheel`
-  oracle. The native controller independently repeats that oracle against Git,
-  rather than trusting the receipt alone.
+- `wheel` and `wheel_receipt`. Genuine A0/A5 use the exact six-field result
+  of their committed `packaging/source_wheel.py::verify_application_wheel`
+  oracle. Current B uses that oracle\'s exact seven-field result, including
+  `source_tree` equal to the full selected Git repository tree. A `src` subtree,
+  a missing tree, extra fields or adding this new field to an old A receipt is
+  refused. The native controller independently repeats the role\'s exact committed
+  oracle against Git and requires the complete returned object to equal the
+  receipt; no field is discarded.
 - `setup` and `setup_receipt`. The actual compiled setup digest, length,
   source commit, application version, bundle digest, toolchain record and all
   seven captured maintenance helper hashes are required. Helper bytes are
@@ -215,7 +219,7 @@ review rather than being removed with a broad recursive cleanup.
 
 ## Portable source contracts and current limits
 
-`tests/schema_transition/test_native_bridge_contract.py` has 13 portable
+`tests/schema_transition/test_native_bridge_contract.py` has 14 portable
 unittest methods with multiple boundary cases. It uses small actual synthetic
 files for artifact/receipt validation and explicit doubles for the controller's
 ownership/error boundary. It never runs a setup, Python product process or
@@ -224,10 +228,16 @@ before any external command, altered installed-host files, rebound/partial
 source proofs, aliases, unrelated fault results, incomplete final sequences,
 postcommit byte loss and lost process/credential ownership.
 
-All four Python files, these portable cases and the actual native sequence are
-**NOT_RUN** at the time this source candidate is prepared. There is no workflow
-or publication in this change. Actual release provenance, production publisher
-authorization, Authenticode qualification, NVDA and deliberate crash-window
-execution are not claimed. The final corrected source identities, complete
-artifact receipts and already admitted native environments remain prerequisites
-for the explicit later installation phase.
+The original 13 portable methods on exact `a8d6142c24745eeebd299548ad8d0e859efd3d61`
+actually passed the independent source-only run `47099262648`, job `144228374772`,
+on CPython 3.11.18. That run executed no application, setup or native updater.
+This later role-specific wheel-receipt correction adds one method with seven
+rejection variants and updates the synthetic B fixture to the actual seven-field
+oracle shape. Its 14-method gate is **NOT_RUN**; no old result is transferred.
+
+The actual native sequence remains **NOT_RUN**. This correction creates no
+workflow or ref. Actual release provenance, production publisher authorization,
+Authenticode qualification, NVDA and deliberate crash-window execution are not
+claimed. The final corrected source identities, complete artifact receipts and
+already admitted native environments remain prerequisites for the explicit
+later installation phase.

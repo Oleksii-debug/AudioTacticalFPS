@@ -93,6 +93,8 @@ class Inputs:
             wheel_report = dict(source_commit=source, wheel_sha256=wheel_spec["sha256"],
                 project_name="universal-research-library", project_version="1.0",
                 payload_files=2, required_runtime_files=2)
+            if role == "b6":
+                wheel_report["source_tree"] = contract.SOURCES[role]["tree"]
             wheel_receipt = write_json(folder / "wheel-source.json", wheel_report)
             setup = folder / "ResonanceSetup.exe"
             setup.write_bytes(("SYNTHETIC NON-EXECUTABLE SETUP " + role).encode())
@@ -226,6 +228,39 @@ class NativeInputContracts(unittest.TestCase):
                     run.assert_not_called()
                 self.assertFalse((fixture.root / "new-work").exists())
                 self.assertFalse((fixture.root / "new-evidence").exists())
+
+    def test_wheel_receipts_require_each_exact_committed_oracle_shape(self):
+        variants = (
+            ("a0", "unexpected-tree"), ("a5", "unexpected-tree"),
+            ("b6", "missing-tree"), ("b6", "wrong-tree"),
+            ("b6", "src-subtree"), ("b6", "boolean-tree"),
+            ("b6", "extra-field"),
+        )
+        for role, mutation in variants:
+            with self.subTest(role=role, mutation=mutation), TemporaryDirectory() as temporary:
+                fixture = Inputs(Path(temporary))
+                # Both legacy six-field A receipts and the actual seven-field B
+                # receipt pass before the independently changed boundary below.
+                contract.admit_inputs(fixture.raw())
+                value = deepcopy(fixture.documents[(role, "wheel_receipt")])
+                if mutation == "unexpected-tree":
+                    value["source_tree"] = contract.SOURCES[role]["tree"]
+                elif mutation == "missing-tree":
+                    value.pop("source_tree")
+                elif mutation == "wrong-tree":
+                    value["source_tree"] = contract.SOURCES["a5"]["tree"]
+                elif mutation == "src-subtree":
+                    value["source_tree"] = contract.SOURCES["b6"]["source_tree"]
+                elif mutation == "boolean-tree":
+                    value["source_tree"] = True
+                else:
+                    value["unreviewed_authority"] = "PASS"
+                fixture.replace(role, "wheel_receipt", value)
+                with patch.object(controller.subprocess, "run",
+                                  side_effect=AssertionError("No command during receipt admission")) as run:
+                    with self.assertRaises(ValueError):
+                        contract.admit_inputs(fixture.raw())
+                    run.assert_not_called()
 
     def test_prepared_host_must_match_both_package_payload_and_interpreter_receipt(self):
         for mutation in ("payload", "python", "source"):
