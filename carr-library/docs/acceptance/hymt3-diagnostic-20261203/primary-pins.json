@@ -1,0 +1,115 @@
+{
+  "schema": "resonance.hy-mt3-primary-pins/1",
+  "scope": "Primary metadata and exact upstream source review only; no model or runtime archive was downloaded, executed, built, or qualified.",
+  "model": {
+    "repository": "tencent/Hy-MT3-1.8B-GGUF",
+    "revision": "02969629feae5b30a9c084179517a5de188f8862",
+    "filename": "Hy-MT3-1.8B-Q8_0.gguf",
+    "bytes": 1908528448,
+    "sha256": "03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8",
+    "url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q8_0.gguf",
+    "pointer_url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/raw/main/Hy-MT3-1.8B-Q8_0.gguf",
+    "observed_pointer_lines": [
+      "version https://git-lfs.github.com/spec/v1",
+      "oid sha256:03e246991a57d31fe01ac203331e032eabd327ffd0098e570411b811f6119af8",
+      "size 1908528448"
+    ],
+    "immutable_files_read": [
+      "LICENSE.txt",
+      "README.md"
+    ],
+    "notice_bytes_status": "Immutable revision and paths verified. Exact HTTP bytes/Git blob identities are NOT yet observed by the reviewer; the same authorized diagnostic must acquire bounded primary API metadata and these two original files, verify revision/repository, integer size and Git blob identity before fetching the model. No byte hashes have been reconstructed from rendered text.",
+    "notices": [
+      {
+        "path": "LICENSE.txt",
+        "url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/LICENSE.txt",
+        "sha256": null,
+        "bytes": null
+      },
+      {
+        "path": "README.md",
+        "url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/README.md",
+        "sha256": null,
+        "bytes": null
+      }
+    ],
+    "license_declaration": "The original LICENSE.txt declares Apache-2.0 without extra restrictions. This records the publisher's declaration, not an independent legal conclusion."
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "tag": "b12774",
+    "source_commit": "171527522610996f5f0acf12334e185156ca8f44",
+    "release_id": 459179102,
+    "prerelease": true,
+    "published_at": "2026-11-26T09:13:58Z",
+    "selection_basis": "The official stable v1.1.0 release body explicitly links nightly build b12774. The selected runtime is that exact nightly archive; v1.1.0's unrelated target_commitish is not used as its source identity.",
+    "release_api": "https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b12774",
+    "stable_release": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.0",
+    "asset": {
+      "id": 795120411,
+      "name": "llama-b12774-bin-win-cpu-x64.zip",
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-win-cpu-x64.zip"
+    },
+    "license": {
+      "path": "LICENSE",
+      "blob": "e7dca554bcb802f98408383a864404e3aa4eacca",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    "support": [
+      {
+        "path": "src/models/hunyuan-dense.cpp",
+        "blob": "574a6412f558b8a06eb3731432ad59291fadc9ac",
+        "bytes": 416,
+        "sha256": "3f34845155ab849427251fd7499e3e5a585c885dc14ae458ffb7579445d4f2a8",
+        "finding": "Native Hunyuan Dense model graph implementation."
+      },
+      {
+        "path": "conversion/hunyuan.py",
+        "blob": "2088953c1aa1a2b215a4dae3663797604f1d4538",
+        "bytes": 22493,
+        "sha256": "b7e22e8227822595c1e43c5dc5c4b7ac9fe4da5ba1c1dec52f0648a18442c59f",
+        "finding": "Registers HunYuanDenseV1ForCausalLM and gguf.MODEL_ARCH.HUNYUAN_DENSE."
+      },
+      {
+        "path": "tools/server/README.md",
+        "blob": "e854ea2ea87769748002b7c360b18b440c0d2fbd",
+        "bytes": 144933,
+        "sha256": "d1c8314335baa568d28ecbf2869a2dd3bc6699d2ecee574fba1650ddc0746ee2",
+        "finding": "Documents hunyuan-dense chat support, model-metadata template selection, /health, /apply-template, /tokenize, and native /completion. Exact endpoint source parsing is separately owned by the diagnostic implementer."
+      }
+    ]
+  },
+  "official_usage": {
+    "readme_url": "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/02969629feae5b30a9c084179517a5de188f8862/README.md",
+    "message_roles": [
+      "user"
+    ],
+    "system_prompt": null,
+    "add_generation_prompt": true,
+    "translation_prompt": "Translate the following text into {target_language_full_English_name}. Note that you should only output the translated result without any additional explanation:\n\n{source_text}",
+    "context_tokens": 8192,
+    "max_new_tokens": 4096,
+    "temperature": 0.7,
+    "top_p": 0.6,
+    "top_k": 20,
+    "repetition_penalty": 1.05,
+    "target_language_names": [
+      "English",
+      "Ukrainian"
+    ],
+    "llama_cli_example_flags": [
+      "--jinja",
+      "-ngl",
+      "0"
+    ],
+    "diagnostic_seed": "Must be fixed and recorded by the diagnostic; publisher's example does not specify a seed.",
+    "qualifications": "Source/metadata support is established. Actual archive layout, Windows CPU load/inference, strict endpoint receipts, and 96-case semantic quality are not yet established."
+  },
+  "prior_failures_preserved": [
+    "HPLT 80-case runtime success does not overturn its actual semantic-quality FAIL.",
+    "Earlier Qwen semantic-quality FAIL remains recorded."
+  ]
+}

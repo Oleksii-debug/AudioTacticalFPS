@@ -1,0 +1,130 @@
+name: RES-09 Hy-MT3 original96 standalone native diagnostic
+on:
+  push:
+    branches: [verification/res09-hymt3-public96-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: res09-hymt3-public96-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 105
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve immutable source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Acquire exact physical CPython3.11.18 without application or ML packages
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git -C control rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Diagnostic source identity mismatch.' }
+          if ((git -C control rev-parse 'HEAD:carr-library/src').Trim() -ne '0b27803b2fce1f5b19f05d207a040ceb7c72d724') { throw 'Ownership source changed.' }
+          if ((git -C control rev-parse 'HEAD:carr-library/bootstrap').Trim() -ne 'f0122ae5349f55ccf39137ca85961e230bfc2212') { throw 'Bootstrap source changed.' }
+          $evidence = Join-Path $env:RUNNER_TEMP 'res09-hymt3-public96-evidence'
+          $stage = Join-Path $env:RUNNER_TEMP 'res09-hymt3-physical-python'
+          if ((Test-Path -LiteralPath $stage) -or (Test-Path -LiteralPath $evidence)) { throw 'Diagnostic directories already exist.' }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "HYMT_EVIDENCE=$evidence" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $extract = @'
+          import hashlib, json, pathlib, shutil, sys, tarfile, urllib.request
+          stage, control = map(pathlib.Path, sys.argv[1:])
+          raw = (control / 'carr-library/packaging/windows-python.json').read_bytes()
+          if hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() != '3945fc762a831fcf59c66a5f8afe88f7fef6c97a':
+              raise SystemExit('Physical controller lock bytes changed.')
+          lock = json.loads(raw)
+          row = lock['download']
+          if (row['major'], row['minor'], row['patch'], row['arch']['family'], row['os']) != (3, 11, 18, 'x86_64', 'windows'):
+              raise SystemExit('Wrong physical controller identity.')
+          if row['sha256'] != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise SystemExit('The reviewed controller archive pin changed.')
+          if shutil.disk_usage(stage).free < 5 * 1024**3:
+              raise SystemExit('At least5 GiB actual free disk is required before controller preparation.')
+          archive = stage / 'python.tar.gz'
+          hashed, total = hashlib.sha256(), 0
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(row['url'], timeout=60) as source, archive.open('xb') as output:
+              while chunk := source.read(1024**2):
+                  total += len(chunk)
+                  if total > 128 * 1024**2:
+                      raise SystemExit('Controller archive byte bound exceeded.')
+                  output.write(chunk)
+                  hashed.update(chunk)
+          if hashed.hexdigest() != row['sha256']:
+              raise SystemExit('Controller archive hash mismatch.')
+          with tarfile.open(archive, 'r:gz') as source:
+              members = source.getmembers()
+              if not 0 < len(members) <= 50000 or sum(item.size for item in members) > 512 * 1024**2:
+                  raise SystemExit('Controller archive inventory exceeds its bound.')
+              seen = set()
+              for item in members:
+                  path = pathlib.PurePosixPath(item.name)
+                  key = str(path).casefold()
+                  if (not path.parts or path.parts[0] != 'python' or path.is_absolute()
+                      or '..' in path.parts or '\\' in item.name or ':' in item.name
+                      or key in seen or not (item.isfile() or item.isdir())):
+                      raise SystemExit('Unsafe or duplicate controller archive entry.')
+                  seen.add(key)
+              source.extractall(stage / 'expanded', filter='data')
+          print(json.dumps(dict(lock=lock,archive_bytes=total,archive_sha256=hashed.hexdigest()), sort_keys=True))
+          '@
+          $extract | python -I -B -X utf8 - $stage (Join-Path $PWD 'control') 2>&1 | Tee-Object (Join-Path $evidence 'physical-runtime-acquisition.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $controller = Join-Path $stage 'expanded/python/python.exe'
+          & $controller -I -B -X utf8 -c "import importlib.util,json,pathlib,struct,sys; assert sys.implementation.name=='cpython'; assert sys.version_info[:3]==(3,11,18); assert struct.calcsize('P')==8; assert sys.prefix==sys.base_prefix; assert pathlib.Path(sys.prefix).resolve()==pathlib.Path(sys.executable).resolve().parent; assert importlib.util.find_spec('carr_library') is None; print(json.dumps(dict(executable=sys.executable,prefix=sys.prefix,python=sys.version,ml_dependencies='NOT_INSTALLED')))" 2>&1 | Tee-Object (Join-Path $evidence 'physical-runtime-identity.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "HYMT_PYTHON=$controller" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Compile and run all23 protocol/source contracts before any model acquisition
+        id: contracts
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compile = @'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          for name in ('res09_hymt3_contract.py','qualify_res09_hymt3.py','check_res09_hymt3.py'):
+              path = root / 'carr-library/scripts' / name
+              compile(path.read_bytes(), str(path), 'exec', dont_inherit=True)
+          print('HYMT_COMPILE PASS3')
+          '@
+          $compile | & $env:HYMT_PYTHON -I -B -X utf8 - (Join-Path $PWD 'control') 2>&1 | Tee-Object (Join-Path $env:HYMT_EVIDENCE 'compile.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:HYMT_PYTHON -I -B -X utf8 control/carr-library/scripts/check_res09_hymt3.py 2>&1 | Tee-Object (Join-Path $env:HYMT_EVIDENCE 'source-contracts.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prove owned physical PID, acquire pinned public originals, execute unchanged96
+        id: model_runtime
+        if: success() && steps.contracts.outcome == 'success'
+        timeout-minutes: 90
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:HYMT_PYTHON -I -B -X utf8 control/carr-library/scripts/qualify_res09_hymt3.py --source-commit $env:GITHUB_SHA --work (Join-Path $env:RUNNER_TEMP 'res09-hymt3-native-work') --evidence (Join-Path $env:HYMT_EVIDENCE 'actual-runtime') --allow-public-model --allow-loopback 2>&1 | Tee-Object (Join-Path $env:HYMT_EVIDENCE 'actual-runtime.log')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain original text evidence only; no model or native payload upload
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-hymt3-public96-${{ github.sha }}
+          path: ${{ runner.temp }}/res09-hymt3-public96-evidence/
+          if-no-files-found: error
+          retention-days: 14
