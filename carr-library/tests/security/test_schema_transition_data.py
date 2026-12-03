@@ -3,6 +3,7 @@ from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import uuid
@@ -50,7 +51,20 @@ def assert_live_fixture_preserved(root, before):
         return {name: raw for name, raw in files.items()
                 if not (name in mutexes and raw == b'')}
 
-    assert payload(tree_bytes(root)) == payload(before)
+    actual = {}
+    for path in root.rglob('*'):
+        if not path.is_file():
+            continue
+        name = str(path.relative_to(root))
+        info = path.lstat()
+        if name in mutexes and info.st_size == 0:
+            # The actual retained Windows lock prevents even an EOF byte read.
+            # Keep this fixture oracle independent of the production snapshot.
+            assert stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            assert not getattr(info, 'st_file_attributes', 0) & 0x400
+            continue
+        actual[name] = path.read_bytes()
+    assert actual == payload(before)
 
 
 def work_path(data):
