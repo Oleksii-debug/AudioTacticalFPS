@@ -465,8 +465,16 @@ class Boundaries(unittest.TestCase):
         toolchain = producer.toolchain_text(self.root / 'zig.exe', self.root / 'source')
         self.assertIn('CMAKE_CXX_COMPILER_ARG1 c++', toolchain)
         self.assertIn('<CMAKE_AR> ar qc', producer.platform_rules_text())
-        self.assertIn('-march=x86-64 -mtune=generic', toolchain)
+        # Zig 0.14.1 maps both flags to its CPU selector; the trailing value
+        # must therefore remain the explicit baseline instead of `generic`.
+        self.assertEqual(toolchain.count('-march=x86-64 -mtune=x86-64'), 2)
+        for language in ('C', 'CXX'):
+            flags = next(line for line in toolchain.splitlines()
+                         if line.startswith('set(CMAKE_' + language + '_FLAGS_INIT '))
+            self.assertIn('-march=x86-64 -mtune=x86-64', flags)
+        self.assertNotIn('-mtune=generic', toolchain)
         self.assertNotIn('-march=native', toolchain)
+        self.assertNotIn('-mtune=native', toolchain)
 
     def test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization(self):
         zig, source = self.root / 'tool with spaces/zig.exe', self.root / 'build-a/source'

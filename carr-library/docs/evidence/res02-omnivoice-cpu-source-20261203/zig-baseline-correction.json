@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CORRECTION_PREPARED_EXECUTION_PENDING",
+  "parent_commit": "787a0b1805837c5b86081fae627b640c2048b949",
+  "parent_tree": "67161710c9bf827ef906e73865cff7d2a3d00fbf",
+  "original_producer": {
+    "commit": "2d31f0970c8c15b4be4ec1b268b86c3e47873d7c",
+    "run": 47080579252,
+    "job": 144210505616,
+    "status": "FAIL",
+    "boundary": "build-a-configure compiler check; no qualified DLL",
+    "portable_jobs": [
+      {
+        "job": 144163148790,
+        "os": "Windows",
+        "passed": 39
+      },
+      {
+        "job": 144163149419,
+        "os": "Linux",
+        "passed": 39
+      }
+    ],
+    "archive_id": 15714422959,
+    "archive_bytes": 1574627,
+    "archive_sha256": "d94194d13afe367290c6b39e57647c7ec439855164fb486727b0037da3dd7345"
+  },
+  "collector": {
+    "commit": "7ba12ae8e182a36f7d2615b5822d0c0af2dd0cd2",
+    "run": 47105985347,
+    "job": 144251813976,
+    "status": "SUCCESS",
+    "original_log_bytes": 37309,
+    "original_log_sha256": "d7b556a96200c5ecd581785bc33fc30fe82303d2c72d067a4158ed16094f0a0e",
+    "repeated_compilation": false
+  },
+  "original_diagnostics": [
+    {
+      "path": "omnivoice-cpu-observations/commands/09-build-a-configure.json",
+      "name": "09-build-a-configure.json",
+      "bytes": 2539,
+      "sha256": "fd38490461c138b7d221610e15fa7e851d0e0884cb5a9a9e659250da34dcde09",
+      "crc_verified": true,
+      "decoding": "utf-8-sig"
+    },
+    {
+      "path": "omnivoice-cpu-observations/commands/09-build-a-configure.stderr.log",
+      "name": "09-build-a-configure.stderr.log",
+      "bytes": 2735,
+      "sha256": "7a8f22c3f3230af58d4ee2ee3c8ef264772239bfb4266dbf6042ab42a7067847",
+      "crc_verified": true,
+      "decoding": "utf-8-sig"
+    },
+    {
+      "path": "omnivoice-cpu-observations/commands/09-build-a-configure.stdout.log",
+      "name": "09-build-a-configure.stdout.log",
+      "bytes": 440,
+      "sha256": "3ba1c5d6795fdd0f2138009f7ac17f79dede3433b39953edb0e95677d36265e9",
+      "crc_verified": true,
+      "decoding": "utf-8-sig"
+    }
+  ],
+  "observation": {
+    "error": "error: unknown target CPU 'generic'",
+    "flags": "-march=x86-64 -mtune=generic",
+    "compiler_identification": "Clang 19.1.7",
+    "interpretation": "Pinned Zig 0.14.1 maps march= and mtune= to .mcpu; the later generic value overwrites target_mcpu.",
+    "not_claimed": "Standalone Clang rejecting generic tuning"
+  },
+  "primary_sources": [
+    {
+      "repository": "ziglang/zig",
+      "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+      "path": "src/clang_options_data.zig",
+      "blob": "88cf41d0d4ff0b145f8ea05db79da08429c9642b",
+      "lines": [
+        7531,
+        7547
+      ],
+      "observation": "Both joined flags use zig_equivalent .mcpu"
+    },
+    {
+      "repository": "ziglang/zig",
+      "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+      "path": "src/main.zig",
+      "blob": "911e1dc1af4c4ed052a9d5310b04161d093d6be7",
+      "lines": [
+        2257,
+        2257
+      ],
+      "observation": ".mcpu => target_mcpu = it.only_arg"
+    },
+    {
+      "repository": "ziglang/zig",
+      "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+      "path": "lib/std/Target/x86.zig",
+      "blob": "76dddb222d9099989303401b7d592bd205fdcab2",
+      "lines": [
+        4455,
+        4457
+      ],
+      "observation": "x86_64 CPU has LLVM spelling x86-64"
+    },
+    {
+      "repository": "llvm/llvm-project",
+      "commit": "cd708029e0b2869e80abe31ddb175f7c35361f90",
+      "path": "llvm/lib/TargetParser/X86TargetParser.cpp",
+      "blob": "a6f3b5ba5d33e332dce13ab3a49e64a1e13dd23c",
+      "lines": [
+        425,
+        449
+      ],
+      "observation": "x86-64 is accepted for architecture and tuning"
+    }
+  ],
+  "change": {
+    "old_flags": "-march=x86-64 -mtune=generic",
+    "new_flags": "-march=x86-64 -mtune=x86-64",
+    "languages": [
+      "C",
+      "CXX"
+    ],
+    "test_methods_before": 39,
+    "test_methods_after": 39,
+    "test_delta": "Extend existing CPU-configuration method to inspect both initializers and reject generic/native tuning",
+    "upstream_sources": "UNCHANGED",
+    "tool_archives": "UNCHANGED",
+    "cpu_isa_backend_options": "UNCHANGED",
+    "command_runner": "UNCHANGED",
+    "workflow_from_parent": "UNCHANGED",
+    "abi_pe_observers": "UNCHANGED",
+    "two_build_binary_equality": "UNCHANGED",
+    "inference_artifact_selector": "UNCHANGED"
+  },
+  "qualification": {
+    "fresh_portable": "NOT_RUN",
+    "fresh_third_party_build": "NOT_RUN",
+    "native_abi": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "application_build": "NOT_RUN",
+    "application_install": "NOT_RUN"
+  }
+}

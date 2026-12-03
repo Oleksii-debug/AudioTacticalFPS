@@ -1,0 +1,28 @@
+CMake Error at D:/a/_temp/omnivoice-cpu-work/cmake-tool/cmake-3.31.8-windows-x86_64/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:67 (message):
+  The C compiler
+
+    "D:/a/_temp/omnivoice-cpu-work/zig-tool/zig-x86_64-windows-0.14.1/zig.exe"
+
+  is not able to compile a simple test program.
+
+  It fails with the following output:
+
+    Change Dir: 'D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-ailr32'
+    
+    Run Build Command(s): D:\a\_temp\omnivoice-cpu-work\ninja-tool\ninja.exe -v cmTC_cdbde
+    [1/2] D:\a\_temp\omnivoice-cpu-work\zig-tool\zig-x86_64-windows-0.14.1\zig.exe cc --target=x86_64-windows-gnu   -march=x86-64 -mtune=generic -ffile-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -fdebug-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -MD -MT CMakeFiles/cmTC_cdbde.dir/testCCompiler.c.obj -MF CMakeFiles\cmTC_cdbde.dir\testCCompiler.c.obj.d -o CMakeFiles/cmTC_cdbde.dir/testCCompiler.c.obj -c D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-ailr32/testCCompiler.c
+    FAILED: [code=1] CMakeFiles/cmTC_cdbde.dir/testCCompiler.c.obj 
+    D:\a\_temp\omnivoice-cpu-work\zig-tool\zig-x86_64-windows-0.14.1\zig.exe cc --target=x86_64-windows-gnu   -march=x86-64 -mtune=generic -ffile-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -fdebug-prefix-map="D:/a/_temp/omnivoice-cpu-work/build-a/source"=/omnivoice -MD -MT CMakeFiles/cmTC_cdbde.dir/testCCompiler.c.obj -MF CMakeFiles\cmTC_cdbde.dir\testCCompiler.c.obj.d -o CMakeFiles/cmTC_cdbde.dir/testCCompiler.c.obj -c D:/a/_temp/omnivoice-cpu-work/build-a/build/CMakeFiles/CMakeScratch/TryCompile-ailr32/testCCompiler.c
+    error: unknown target CPU 'generic'
+    note: valid target CPU values are: nocona, core2, penryn, bonnell, atom, silvermont, slm, goldmont, goldmont-plus, tremont, nehalem, corei7, westmere, sandybridge, corei7-avx, ivybridge, core-avx-i, haswell, core-avx2, broadwell, skylake, skylake-avx512, skx, cascadelake, cooperlake, cannonlake, icelake-client, rocketlake, icelake-server, tigerlake, sapphirerapids, alderlake, raptorlake, meteorlake, arrowlake, arrowlake-s, lunarlake, gracemont, pantherlake, sierraforest, grandridge, graniterapids, graniterapids-d, emeraldrapids, clearwaterforest, knl, knm, k8, athlon64, athlon-fx, opteron, k8-sse3, athlon64-sse3, opteron-sse3, amdfam10, barcelona, btver1, btver2, bdver1, bdver2, bdver3, bdver4, znver1, znver2, znver3, znver4, znver5, x86-64, x86-64-v2, x86-64-v3, x86-64-v4
+    ninja: build stopped: subcommand failed.
+    
+    
+
+  
+
+  CMake will not be able to correctly generate this project.
+Call Stack (most recent call first):
+  CMakeLists.txt:2 (project)
+
+

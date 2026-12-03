@@ -141,11 +141,14 @@ approval or installed-product acceptance. Those remain distinct requirements.
 
 ## Current acceptance
 
-Implementation and immutable source review preparation are complete.
-Python/YAML parsing, all 39 portable tests, actual third-party compilation,
-Windows DLL loading, binary reproducibility and inference are NOT_RUN while the
-executor is unavailable. Existing application _ASSETS and private-profile
-identities are unchanged. No output hashes or runtime PASS are invented.
+The original receiver `2d31f0970c8c15b4be4ec1b268b86c3e47873d7c`
+completed both portable jobs with all 39 tests passing. Its actual Windows
+third-party producer failed during the first CMake compiler check, before any
+qualified DLL or native ABI result. The original failed run remains a failure.
+The baseline correction described below requires fresh portable and actual
+native execution; no successful build, DLL hash, reproducibility or model
+inference is claimed by this source change. Existing application `_ASSETS` and
+private-profile identities remain unchanged.
 
 ## Qualified process-helper source binding
 
@@ -164,10 +167,37 @@ the original `build-a-configure` error to the startup fix. The original producer
 run 47080579252, its two successful 39-case portable jobs and its native
 configuration failure keep their original identities and evidence.
 
-The 39-method test module, official upstream/ggml commits, source lock, Zig,
-CMake, Ninja, ABI/PE observers, exact Python archive and branch triggers remain
-unchanged. The original receiver audit remains a historical151 observation;
-`evidence/res02-omnivoice-cpu-source-20261203/source-helper-rebind.json` records
-this narrow candidate. No compilation flags are changed here. No new execution
-or successful native producer is claimed by the source rebind, and the fixed
-inference artifact selector is not updated by it.
+The helper-only parent `787a0b1805837c5b86081fae627b640c2048b949`
+left all 39 methods, compilation flags, official source/tool pins, ABI/PE
+observers, exact Python archive and branch triggers unchanged. The original
+receiver audit remains a historical151 observation;
+`evidence/res02-omnivoice-cpu-source-20261203/source-helper-rebind.json`
+records that separate identity rebind. It did not update the inference artifact
+selector or claim successful native execution.
+
+
+## Observed Zig baseline-CPU correction
+
+The read-only collector `7ba12ae8e182a36f7d2615b5822d0c0af2dd0cd2`
+completed run 47105985347 and retained the original configure command and both
+streams from producer run 47080579252 / job 144210505616. The original compiler
+invocation contains `-march=x86-64 -mtune=generic`; Zig reports
+`error: unknown target CPU 'generic'` during CMake's first C compiler check.
+
+In the pinned Zig 0.14.1 driver, both `march=` and `mtune=` map to `.mcpu`,
+whose parsed value replaces `target_mcpu`. The trailing `generic` therefore
+replaces the explicit architecture selection. This is a property of this Zig
+driver path; standalone Clang's acceptance of generic tuning is a different
+question. The producer now emits `-march=x86-64 -mtune=x86-64` for both C and
+C++, keeping the explicit portable x86-64 baseline. The existing CPU-configuration
+regression checks both generated language flag initializers and rejects generic
+or native tuning; all 39 complete methods remain selected.
+
+The original command/streams, their literal byte identities, collection receipt
+and original collector log are retained under
+`evidence/res02-omnivoice-cpu-source-20261203/original-configure/`.
+`zig-baseline-correction.json` binds the observation and narrow source change.
+No upstream commit, tool archive, CMake backend/ISA switch, command ownership,
+resource limit, ABI/PE observer, two-build equality requirement or workflow
+trigger is changed by this correction. The actual Windows build must pass afresh
+before a new DLL can be bound to the separate inference consumer.
