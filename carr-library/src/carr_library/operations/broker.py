@@ -13,6 +13,7 @@ import threading
 import time
 from uuid import uuid4
 
+from ..audio.jobs import _close_stage_resource
 from ._state import atomic_json, local_path, read_json, regular, sync_directory
 from ._locks import NativeLock
 from .models import (ResourceLimits, ResourceRequest, ResourceError, ResourceCancelled,
@@ -81,7 +82,20 @@ class ResourceLease:
             return
         if self._pid != os.getpid():
             raise ResourceStateError('A child process cannot release its parent reservation.')
-        try:
+        attempted = False
+
+        def release_once(lock):
+            nonlocal attempted
+            if attempted:
+                return
+            attempted = True
+            try:
+                lock.release()
+            finally:
+                if not lock.held:
+                    self._released = True
+
+        with _close_stage_resource(self._lock, label='Resource reservation lock', close=release_once):
             try:
                 with self.broker._gate(time.monotonic() + 5, lambda: False):
                     path = self.broker.leases_root / (self.id + '.json')
@@ -93,14 +107,11 @@ class ResourceLease:
                         sync_directory(path.parent)
                     # Other callers must not observe a live lock after its
                     # corresponding record has been removed.
-                    self._lock.release()
+                    release_once(self._lock)
             except ResourceTimeout:
                 # Closing the native lock is sufficient to release ownership.
                 # The next admission reaps the now-unlocked stale metadata.
                 self.cleanup_pending = True
-        finally:
-            self._lock.release()
-            self._released = True
 
 
 class ResourceBroker:
@@ -208,7 +219,8 @@ class ResourceBroker:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
             attempted = True
             if lock.acquire():
-                try:
+                with _close_stage_resource(lock, label='Resource admission lock',
+                                           close=lambda item: item.release()):
                     root_info = regular(local_path(self.root, exists=True), directory=True)
                     held[key] = (lock, os.getpid(), (root_info.st_dev, root_info.st_ino))
                     try:
@@ -217,8 +229,6 @@ class ResourceBroker:
                         yield
                     finally:
                         del held[key]
-                finally:
-                    lock.release()
                 return
             if time.monotonic() >= deadline:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
@@ -276,14 +286,13 @@ class ResourceBroker:
             path = self.leases_root / (identity + '.json')
             probe = NativeLock(path.with_suffix('.lock'))
             if probe.acquire():
-                try:
+                with _close_stage_resource(probe, label='Stale resource lock',
+                                           close=lambda item: item.release()):
                     _check_stop(cancelled)
                     if os.path.lexists(path):
                         regular(path)
                         _check_stop(cancelled)
                         path.unlink()
-                finally:
-                    probe.release()
                 continue
             _check_stop(cancelled)
             if not os.path.lexists(path):
@@ -400,45 +409,47 @@ class ResourceBroker:
             request = replace(request, disk_path=disks[0][0] if offset else None,
                               additional_disks=tuple(disks[offset:]))
         deadline, lease, attempted = time.monotonic() + timeout, None, False
-        while lease is None:
-            if cancelled():
-                raise ResourceCancelled('Resource admission was cancelled while waiting.')
-            if attempted and time.monotonic() >= deadline:
-                raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
-            attempted = True
-            with self._gate(deadline, cancelled):
-                limits, active = self.limits, self._active(cancelled=cancelled)
-                _check_stop(cancelled)
-                if any(item['operation_id'] == operation_id for item in active):
-                    raise ResourceConflict('This operation already holds a resource reservation.')
-                reason = self._reason(request, volumes, active, limits)
-                if reason is None:
-                    identity = uuid4().hex
-                    record = {'schema': 'carr-resource-lease/1', 'id': identity, 'operation_id': operation_id,
-                              'owner_pid': os.getpid(), 'owner_token': _process_token(), 'created': time.time(),
-                              'request': request.to_dict(), 'disk_volumes': volumes}
-                    lock = NativeLock(self.leases_root / (identity + '.lock'))
-                    if not lock.acquire():
-                        raise ResourceConflict('Reservation identity is already locked.')
-                    try:
-                        if cancelled():
-                            raise ResourceCancelled('Resource admission was cancelled before publication.')
-                        atomic_json(self.leases_root / (identity + '.json'), record)
-                        lease = ResourceLease(self, record, lock, cancelled, run_timeout)
-                    except BaseException:
-                        lock.release()
-                        raise
-            if lease is None:
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
                 if cancelled():
                     raise ResourceCancelled('Resource admission was cancelled while waiting.')
-                if time.monotonic() >= deadline:
-                    raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
-                time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
-        try:
+                if attempted and time.monotonic() >= deadline:
+                    raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+                attempted = True
+                with self._gate(deadline, cancelled):
+                    limits, active = self.limits, self._active(cancelled=cancelled)
+                    _check_stop(cancelled)
+                    if any(item['operation_id'] == operation_id for item in active):
+                        raise ResourceConflict('This operation already holds a resource reservation.')
+                    reason = self._reason(request, volumes, active, limits)
+                    if reason is None:
+                        identity = uuid4().hex
+                        record = {'schema': 'carr-resource-lease/1', 'id': identity, 'operation_id': operation_id,
+                                  'owner_pid': os.getpid(), 'owner_token': _process_token(), 'created': time.time(),
+                                  'request': request.to_dict(), 'disk_volumes': volumes}
+                        lock = NativeLock(self.leases_root / (identity + '.lock'))
+                        if not lock.acquire():
+                            raise ResourceConflict('Reservation identity is already locked.')
+                        try:
+                            if cancelled():
+                                raise ResourceCancelled('Resource admission was cancelled before publication.')
+                            atomic_json(self.leases_root / (identity + '.json'), record)
+                            lease = ResourceLease(self, record, lock, cancelled, run_timeout)
+                        except BaseException:
+                            with _close_stage_resource(lock, label='Unpublished resource lock',
+                                                       close=lambda item: item.release()):
+                                raise
+                if lease is None:
+                    if cancelled():
+                        raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                    if time.monotonic() >= deadline:
+                        raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
+                    time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
             lease.checkpoint()
             yield lease
-        finally:
-            lease.release()
 
     def snapshot(self, *, timeout=5, cancelled=lambda: False):
         with self._gate(time.monotonic() + _seconds(timeout, 'Snapshot timeout'), cancelled):
