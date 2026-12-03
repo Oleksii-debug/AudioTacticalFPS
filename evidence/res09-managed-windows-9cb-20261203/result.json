@@ -1,0 +1,76 @@
+{
+  "schema": "res09-managed-windows-readback-failure/1",
+  "status": "FAIL",
+  "scope": "Historical native qualification failure preserved without a model or quality pass claim.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "9cb1e596e1ff463f4798febf66c0900a9ac5da0e",
+  "workflow_run": 47042448170,
+  "job": 144033907536,
+  "primary_log": {
+    "path": "primary-job.log",
+    "bytes": 65482,
+    "sha256": "f1ff80d393c7c8b27956f5391d128557f19b9e750433c2e4875a3adfd15caa61",
+    "git_blob": "d0ab0c9f2f027e7a91428290171ff81a09cf6aec"
+  },
+  "observed": {
+    "pinned_interpreter_native_fixture": "PASS",
+    "actual_product_setup": "PASS",
+    "setup_seconds": 45.688,
+    "failure_message": "The outbound address boundary differs.",
+    "failure_boundary": "Save-ActiveBoundary compares raw RemoteAddress strings using Compare-Object.",
+    "observed_remote_address_strings": "NOT_CAPTURED_BY_FAILED_GATE",
+    "non_loopback_negative_control": "NOT_RUN",
+    "neural_inference": "NOT_RUN",
+    "restart": "NOT_RUN"
+  },
+  "artifact": {
+    "id": 15697725696,
+    "name": "res09-managed-windows-9cb1e596e1ff463f4798febf66c0900a9ac5da0e",
+    "bytes": 143075,
+    "metadata_sha256": "0d8b63e4b2aedaac1e97466f290913999d95878e92c4c875d5ac61919c7481ef",
+    "archive_download_byte_verification": "NOT_RUN_HOST_UNAVAILABLE"
+  },
+  "followup": {
+    "commit": "2198b1514901967de222b8a0cc5cb1bcdabcb09a",
+    "tree": "b6ad8829bf96647d7e71ab0b490aec54cf124408",
+    "branch": "res09/managed-owner-qualification-20261203",
+    "workflow_run": 47064584328,
+    "state_at_publication": "QUEUED",
+    "source_18_cases": "NOT_RUN",
+    "actual_native_readback": "NOT_RUN",
+    "real_inference_restart": "NOT_RUN",
+    "independent_review": "ACCEPT",
+    "scope": "Only a bounded numeric set verifier, its 18 source cases, and a targeted workflow replacement.",
+    "denial_boundary": "All IPv4 except 127.0.0.0/8 and all IPv6, unchanged.",
+    "expected_cidrs": [
+      "0.0.0.0/2",
+      "64.0.0.0/3",
+      "96.0.0.0/4",
+      "112.0.0.0/5",
+      "120.0.0.0/6",
+      "124.0.0.0/7",
+      "126.0.0.0/8",
+      "128.0.0.0/1",
+      "::/1",
+      "8000::/1"
+    ],
+    "unchanged_programs": [
+      "runtime/python.exe",
+      "runtime/pythonw.exe",
+      ".venv/Scripts/python.exe",
+      ".venv/Scripts/pythonw.exe"
+    ],
+    "preservation": "Existing ActiveStore/profile/rule/program checks, negative control, model/restart gates and cleanup unchanged.",
+    "unknown": "The old run did not retain actual RemoteAddress values; no particular Windows normalization form is asserted."
+  },
+  "quality": {
+    "professional_quality": "HISTORICAL_FAIL_UNCHANGED",
+    "human_linguistic_review": "NOT_RUN_THIS_CORRECTION",
+    "distribution": "NOT_CLEARED_BY_THIS_QUALIFICATION"
+  },
+  "primary_documentation": [
+    "https://learn.microsoft.com/powershell/module/netsecurity/new-netfirewallrule",
+    "https://learn.microsoft.com/powershell/module/netsecurity/get-netfirewalladdressfilter"
+  ],
+  "documentation_scope": "The public API documents multiple numeric address forms; it does not establish what the failed runner returned."
+}

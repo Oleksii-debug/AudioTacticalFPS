@@ -1,0 +1,643 @@
+﻿2026-12-03T07:49:40.4635605Z Current runner version: '2.338.2'
+2026-12-03T07:49:40.4656584Z ##[group]Runner Image Provisioner
+2026-12-03T07:49:40.4657276Z Hosted Compute Agent
+2026-12-03T07:49:40.4657682Z Version: 20261111.635
+2026-12-03T07:49:40.4658119Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T07:49:40.4658658Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T07:49:40.4659140Z Worker ID: {d8448431-4880-4f1e-a116-57ad4c72bd5d}
+2026-12-03T07:49:40.4659623Z Region: eastus2
+2026-12-03T07:49:40.4659998Z Cloud: Azure
+2026-12-03T07:49:40.4660358Z ##[endgroup]
+2026-12-03T07:49:40.4661327Z ##[group]Operating System
+2026-12-03T07:49:40.4661770Z Microsoft Windows Server 2022
+2026-12-03T07:49:40.4662236Z 10.0.20348
+2026-12-03T07:49:40.4662597Z Datacenter
+2026-12-03T07:49:40.4662964Z ##[endgroup]
+2026-12-03T07:49:40.4663340Z ##[group]Runner Image
+2026-12-03T07:49:40.4663732Z Image: windows-2022
+2026-12-03T07:49:40.4664110Z Version: 20261123.376.1
+2026-12-03T07:49:40.4665170Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-12-03T07:49:40.4666290Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-12-03T07:49:40.4666988Z ##[endgroup]
+2026-12-03T07:49:40.4667794Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T07:49:40.4669157Z Contents: read
+2026-12-03T07:49:40.4669553Z Metadata: read
+2026-12-03T07:49:40.4669967Z ##[endgroup]
+2026-12-03T07:49:40.4671570Z Secret source: Actions
+2026-12-03T07:49:40.4672217Z Cache mode: write
+2026-12-03T07:49:40.4672722Z Prepare workflow directory
+2026-12-03T07:49:40.5013957Z Prepare all required actions
+2026-12-03T07:49:40.5069328Z Getting action download info
+2026-12-03T07:49:40.7870162Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T07:49:40.8733806Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T07:49:40.9844540Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-03T07:49:41.2477604Z Complete job name: managed-windows
+2026-12-03T07:49:41.4081453Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T07:49:41.4082409Z with:
+2026-12-03T07:49:41.4082759Z   ref: 9cb1e596e1ff463f4798febf66c0900a9ac5da0e
+2026-12-03T07:49:41.4083201Z   persist-credentials: false
+2026-12-03T07:49:41.4083595Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:49:41.4086735Z   token: ***
+2026-12-03T07:49:41.4087039Z   ssh-strict: true
+2026-12-03T07:49:41.4087337Z   ssh-user: git
+2026-12-03T07:49:41.4087630Z   clean: true
+2026-12-03T07:49:41.4087931Z   sparse-checkout-cone-mode: true
+2026-12-03T07:49:41.4088292Z   fetch-depth: 1
+2026-12-03T07:49:41.4088587Z   fetch-tags: false
+2026-12-03T07:49:41.4088893Z   show-progress: true
+2026-12-03T07:49:41.4089219Z   lfs: false
+2026-12-03T07:49:41.4089497Z   submodules: false
+2026-12-03T07:49:41.4089804Z   set-safe-directory: true
+2026-12-03T07:49:41.4090147Z   allow-unsafe-pr-checkout: false
+2026-12-03T07:49:41.4090691Z ##[endgroup]
+2026-12-03T07:49:41.5353118Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:49:41.5354489Z ##[group]Getting Git version info
+2026-12-03T07:49:41.5355022Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T07:49:41.5954299Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T07:49:41.9778783Z git version 2.56.1.windows.1
+2026-12-03T07:49:41.9817730Z ##[endgroup]
+2026-12-03T07:49:41.9830486Z Temporarily overriding HOME='D:\a\_temp\47e66f8e-a3fa-4f6d-b78c-ad2dfe8d45b3' before making global git config changes
+2026-12-03T07:49:41.9832248Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T07:49:41.9840436Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T07:49:42.0421444Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T07:49:42.0424845Z ##[group]Determining repository object format
+2026-12-03T07:49:42.0426282Z ##[endgroup]
+2026-12-03T07:49:42.0427439Z ##[group]Initializing the repository
+2026-12-03T07:49:42.0433590Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T07:49:42.1351795Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T07:49:42.1383818Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:49:42.1899829Z ##[endgroup]
+2026-12-03T07:49:42.1900733Z ##[group]Disabling automatic garbage collection
+2026-12-03T07:49:42.1906603Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T07:49:42.2129612Z ##[endgroup]
+2026-12-03T07:49:42.2130585Z ##[group]Setting up auth
+2026-12-03T07:49:42.2131419Z Removing SSH command configuration
+2026-12-03T07:49:42.2137735Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T07:49:42.2365073Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T07:49:43.5584720Z Removing HTTP extra header
+2026-12-03T07:49:43.5592327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T07:49:43.5824834Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T07:49:43.9747225Z Removing includeIf entries pointing to credentials config files
+2026-12-03T07:49:43.9759232Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T07:49:43.9994406Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T07:49:44.3978420Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T07:49:44.4263026Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:44.4497338Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:44.4776047Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:44.5013283Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:44.5248210Z ##[endgroup]
+2026-12-03T07:49:44.5248643Z ##[group]Fetching the repository
+2026-12-03T07:49:44.5257996Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9cb1e596e1ff463f4798febf66c0900a9ac5da0e
+2026-12-03T07:49:46.5398592Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T07:49:46.5399286Z  * branch            9cb1e596e1ff463f4798febf66c0900a9ac5da0e -> FETCH_HEAD
+2026-12-03T07:49:46.5432804Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 9cb1e596e1ff463f4798febf66c0900a9ac5da0e^{object}
+2026-12-03T07:49:46.5691501Z 9cb1e596e1ff463f4798febf66c0900a9ac5da0e
+2026-12-03T07:49:46.5713536Z ##[endgroup]
+2026-12-03T07:49:46.5713836Z ##[group]Determining the checkout info
+2026-12-03T07:49:46.5714207Z ##[endgroup]
+2026-12-03T07:49:46.5719900Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T07:49:46.5985720Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T07:49:46.6208469Z ##[group]Checking out the ref
+2026-12-03T07:49:46.6214509Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 9cb1e596e1ff463f4798febf66c0900a9ac5da0e
+2026-12-03T07:49:47.2978439Z Note: switching to '9cb1e596e1ff463f4798febf66c0900a9ac5da0e'.
+2026-12-03T07:49:47.2978810Z 
+2026-12-03T07:49:47.2979039Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T07:49:47.2979589Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T07:49:47.2980239Z state without impacting any branches by switching back to a branch.
+2026-12-03T07:49:47.2980546Z 
+2026-12-03T07:49:47.2980688Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T07:49:47.2981039Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T07:49:47.2981241Z 
+2026-12-03T07:49:47.2981377Z   git switch -c <new-branch-name>
+2026-12-03T07:49:47.2981527Z 
+2026-12-03T07:49:47.2981607Z Or undo this operation with:
+2026-12-03T07:49:47.2981744Z 
+2026-12-03T07:49:47.2981812Z   git switch -
+2026-12-03T07:49:47.2981917Z 
+2026-12-03T07:49:47.2982097Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T07:49:47.2982318Z 
+2026-12-03T07:49:47.2982556Z HEAD is now at 9cb1e59 fix(res09): preserve Windows source and loopback qualification boundaries
+2026-12-03T07:49:47.3087124Z ##[endgroup]
+2026-12-03T07:49:47.3483809Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T07:49:47.3710297Z 9cb1e596e1ff463f4798febf66c0900a9ac5da0e
+2026-12-03T07:49:47.3740027Z ##[group]Removing auth
+2026-12-03T07:49:47.3740310Z Removing SSH command configuration
+2026-12-03T07:49:47.3748696Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T07:49:47.3986994Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T07:49:47.7976351Z Removing HTTP extra header
+2026-12-03T07:49:47.7984365Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T07:49:47.8226287Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T07:49:48.2090176Z Removing includeIf entries pointing to credentials config files
+2026-12-03T07:49:48.2097582Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T07:49:48.2311066Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T07:49:48.2311686Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T07:49:48.2312211Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T07:49:48.2312557Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T07:49:48.2348720Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T07:49:48.2574221Z D:\a\_temp\git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:48.2608151Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8b65d3d8\-3c2f\-4f46\-866c\-4eb27a420bb5\.config
+2026-12-03T07:49:48.2869252Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T07:49:48.3080857Z D:\a\_temp\git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:48.3110090Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8b65d3d8\-3c2f\-4f46\-866c\-4eb27a420bb5\.config
+2026-12-03T07:49:48.3398354Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T07:49:48.3547231Z /github/runner_temp/git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:48.3573316Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8b65d3d8\-3c2f\-4f46\-866c\-4eb27a420bb5\.config
+2026-12-03T07:49:48.3803186Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T07:49:48.4000814Z /github/runner_temp/git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config
+2026-12-03T07:49:48.4025819Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8b65d3d8\-3c2f\-4f46\-866c\-4eb27a420bb5\.config
+2026-12-03T07:49:48.4252360Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T07:49:48.8055456Z Removing credentials config 'D:\a\_temp\git-credentials-8b65d3d8-3c2f-4f46-866c-4eb27a420bb5.config'
+2026-12-03T07:49:48.8064690Z ##[endgroup]
+2026-12-03T07:49:48.8357771Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T07:49:48.8358138Z with:
+2026-12-03T07:49:48.8358298Z   python-version: 3.11
+2026-12-03T07:49:48.8358469Z   check-latest: false
+2026-12-03T07:49:48.8360563Z   token: ***
+2026-12-03T07:49:48.8360823Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T07:49:48.8361127Z   update-environment: true
+2026-12-03T07:49:48.8361301Z   allow-prereleases: false
+2026-12-03T07:49:48.8361463Z   freethreaded: false
+2026-12-03T07:49:48.8361623Z ##[endgroup]
+2026-12-03T07:49:48.9458055Z ##[group]Installed versions
+2026-12-03T07:49:48.9564931Z Successfully set up CPython (3.11.9)
+2026-12-03T07:49:48.9565504Z ##[endgroup]
+2026-12-03T07:49:48.9768782Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T07:49:48.9769238Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T07:49:48.9769672Z [36;1m$stage = Join-Path $env:RUNNER_TEMP ('res09-managed-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)[0m
+2026-12-03T07:49:48.9770174Z [36;1m$evidence = Join-Path $env:GITHUB_WORKSPACE 'res09-managed-windows-evidence'[0m
+2026-12-03T07:49:48.9770622Z [36;1mif (Test-Path -LiteralPath $stage) { throw 'Qualification requires a new owned stage.' }[0m
+2026-12-03T07:49:48.9771049Z [36;1mNew-Item -ItemType Directory $stage, $evidence | Out-Null[0m
+2026-12-03T07:49:48.9771382Z [36;1m$bundle = Join-Path $stage 'pinned-interpreter-fixture'[0m
+2026-12-03T07:49:48.9771669Z [36;1m$source = (git rev-parse HEAD).Trim()[0m
+2026-12-03T07:49:48.9772010Z [36;1mif ($LASTEXITCODE -ne 0 -or $source -ne $env:GITHUB_SHA) { throw 'Wrong source revision.' }[0m
+2026-12-03T07:49:48.9772504Z [36;1mif (git status --porcelain --untracked-files=no) { throw 'Source checkout is modified.' }[0m
+2026-12-03T07:49:48.9772944Z [36;1m$source | Set-Content (Join-Path $evidence 'source-commit.txt')[0m
+2026-12-03T07:49:48.9773337Z [36;1mgit rev-parse HEAD:carr-library | Set-Content (Join-Path $evidence 'source-tree.txt')[0m
+2026-12-03T07:49:48.9773890Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot bind the source tree.' }[0m
+2026-12-03T07:49:48.9774257Z [36;1m"RES09_MANAGED_STAGE=$stage" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T07:49:48.9774670Z [36;1m"RES09_MANAGED_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T07:49:48.9775112Z [36;1m"RES09_MANAGED_BUNDLE=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T07:49:48.9775698Z [36;1mpython -I -B -m pip install --disable-pip-version-check zstandard==0.25.0 --report (Join-Path $evidence 'fixture-tool-install.json')[0m
+2026-12-03T07:49:48.9776294Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot prepare the pinned native supplement tool.' }[0m
+2026-12-03T07:49:48.9776688Z [36;1m$prepare = @'[0m
+2026-12-03T07:49:48.9776988Z [36;1mimport hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tarfile[0m
+2026-12-03T07:49:48.9777323Z [36;1mfrom pathlib import Path, PurePosixPath[0m
+2026-12-03T07:49:48.9777698Z [36;1mproject, stage, evidence, source = Path.cwd(), Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3][0m
+2026-12-03T07:49:48.9778067Z [36;1mbundle = stage / 'pinned-interpreter-fixture'[0m
+2026-12-03T07:49:48.9778292Z [36;1mbundle.mkdir()[0m
+2026-12-03T07:49:48.9778597Z [36;1mpin = json.loads((project / 'packaging/windows-python.json').read_text(encoding='utf-8'))[0m
+2026-12-03T07:49:48.9779018Z [36;1mlock_path = project / 'packaging/native-runtime/source-lock.json'[0m
+2026-12-03T07:49:48.9779346Z [36;1mlock = json.loads(lock_path.read_text(encoding='utf-8'))[0m
+2026-12-03T07:49:48.9779677Z [36;1massert pin['download']['sha256'] == lock['host_python']['archive_sha256'][0m
+2026-12-03T07:49:48.9780011Z [36;1massert pin['download']['url'] == lock['host_python']['url'][0m
+2026-12-03T07:49:48.9780265Z [36;1mcurl = shutil.which('curl.exe')[0m
+2026-12-03T07:49:48.9780460Z [36;1mif curl is None:[0m
+2026-12-03T07:49:48.9780717Z [36;1m    raise RuntimeError('The bounded HTTPS download tool is unavailable.')[0m
+2026-12-03T07:49:48.9781003Z [36;1mdef digest(path):[0m
+2026-12-03T07:49:48.9781194Z [36;1m    with path.open('rb') as stream:[0m
+2026-12-03T07:49:48.9781456Z [36;1m        return hashlib.file_digest(stream, 'sha256').hexdigest()[0m
+2026-12-03T07:49:48.9781756Z [36;1mdef fetch(url, path, expected, maximum, exact=None):[0m
+2026-12-03T07:49:48.9782083Z [36;1m    subprocess.run([curl, '--fail', '--silent', '--show-error', '--location',[0m
+2026-12-03T07:49:48.9782434Z [36;1m        '--max-redirs', '4', '--proto', '=https', '--proto-redir', '=https',[0m
+2026-12-03T07:49:48.9783876Z [36;1m        '--connect-timeout', '30', '--max-time', '600', '--max-filesize', str(maximum),[0m
+2026-12-03T07:49:48.9784283Z [36;1m        '--output', str(path), url], check=True, timeout=630)[0m
+2026-12-03T07:49:48.9784551Z [36;1m    size = path.stat().st_size[0m
+2026-12-03T07:49:48.9784884Z [36;1m    if not 0 < size <= maximum or (exact is not None and size != exact) or digest(path) != expected:[0m
+2026-12-03T07:49:48.9785306Z [36;1m        raise RuntimeError('Pinned runtime acquisition failed: ' + path.name)[0m
+2026-12-03T07:49:48.9785649Z [36;1m    return {'url': url, 'bytes': size, 'sha256': expected}[0m
+2026-12-03T07:49:48.9786009Z [36;1mpython_archive, native_package = stage / 'python.tar.gz', stage / 'native.conda'[0m
+2026-12-03T07:49:48.9786399Z [36;1mdownloads = {'python': fetch(pin['download']['url'], python_archive,[0m
+2026-12-03T07:49:48.9786717Z [36;1m             pin['download']['sha256'], 512 * 1024 * 1024),[0m
+2026-12-03T07:49:48.9787000Z [36;1m             'native': fetch(lock['package']['url'], native_package,[0m
+2026-12-03T07:49:48.9787348Z [36;1m             lock['package']['sha256'], lock['package']['size'], lock['package']['size'])}[0m
+2026-12-03T07:49:48.9787664Z [36;1munpacked = stage / 'python-unpacked'[0m
+2026-12-03T07:49:48.9787872Z [36;1munpacked.mkdir()[0m
+2026-12-03T07:49:48.9788096Z [36;1mwith tarfile.open(python_archive, 'r:gz') as archive:[0m
+2026-12-03T07:49:48.9788885Z [36;1m    members = archive.getmembers()[0m
+2026-12-03T07:49:48.9789190Z [36;1m    if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024 * 1024:[0m
+2026-12-03T07:49:48.9789601Z [36;1m        raise RuntimeError('The pinned Python archive exceeds its extraction budget.')[0m
+2026-12-03T07:49:48.9789904Z [36;1m    names = set()[0m
+2026-12-03T07:49:48.9790075Z [36;1m    for item in members:[0m
+2026-12-03T07:49:48.9790291Z [36;1m        parts = PurePosixPath(item.name).parts[0m
+2026-12-03T07:49:48.9790534Z [36;1m        key = item.name.casefold().rstrip('/')[0m
+2026-12-03T07:49:48.9790841Z [36;1m        if (not parts or parts[0] != 'python' or '..' in parts or '\\' in item.name[0m
+2026-12-03T07:49:48.9791227Z [36;1m                or ':' in item.name or not (item.isfile() or item.isdir()) or key in names):[0m
+2026-12-03T07:49:48.9791630Z [36;1m            raise RuntimeError('Unsupported member in the pinned Python archive.')[0m
+2026-12-03T07:49:48.9791937Z [36;1m        names.add(key)[0m
+2026-12-03T07:49:48.9792148Z [36;1m    archive.extractall(unpacked, filter='data')[0m
+2026-12-03T07:49:48.9792435Z [36;1mshutil.move(str(unpacked / 'python'), bundle / 'runtime')[0m
+2026-12-03T07:49:48.9792888Z [36;1mspec = importlib.util.spec_from_file_location('prepare_native', project / 'packaging/prepare_native_runtime.py')[0m
+2026-12-03T07:49:48.9793339Z [36;1mprepare_native = importlib.util.module_from_spec(spec)[0m
+2026-12-03T07:49:48.9793617Z [36;1mspec.loader.exec_module(prepare_native)[0m
+2026-12-03T07:49:48.9793946Z [36;1mnative = prepare_native.prepare(native_package, bundle / 'native-runtime')[0m
+2026-12-03T07:49:48.9794304Z [36;1mfiles = {p.relative_to(bundle).as_posix(): digest(p)[0m
+2026-12-03T07:49:48.9794610Z [36;1m         for p in (bundle / 'native-runtime').rglob('*') if p.is_file()}[0m
+2026-12-03T07:49:48.9795025Z [36;1mfor name in ('python.exe', 'pythonw.exe', 'python311.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):[0m
+2026-12-03T07:49:48.9795435Z [36;1m    files['runtime/' + name] = digest(bundle / 'runtime' / name)[0m
+2026-12-03T07:49:48.9795852Z [36;1mif any(files['runtime/' + name] != expected for name, expected in lock['host_python']['dll_sha256'].items()):[0m
+2026-12-03T07:49:48.9796334Z [36;1m    raise RuntimeError('The extracted Python host DLLs differ from the reviewed pins.')[0m
+2026-12-03T07:49:48.9796794Z [36;1mmanifest = dict(schema=1, target='Windows x64 / CPython 3.11', bundled_native_runtime=True,[0m
+2026-12-03T07:49:48.9797682Z [36;1m                scope='source-qualification-interpreter-fixture', source_commit=source, files=files)[0m
+2026-12-03T07:49:48.9798254Z [36;1m(bundle / 'bundle-manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n', encoding='utf-8')[0m
+2026-12-03T07:49:48.9798748Z [36;1m# Retain the existing hash-locked dependency closure, excluding only the[0m
+2026-12-03T07:49:48.9799118Z [36;1m# two desktop packages. No application wheel is built or installed.[0m
+2026-12-03T07:49:48.9799499Z [36;1mraw = (project / 'packaging/windows-cp311.lock').read_text(encoding='utf-8')[0m
+2026-12-03T07:49:48.9799859Z [36;1mblocks = re.split(r'(?m)(?=^[A-Za-z0-9][A-Za-z0-9._-]*==)', raw)[0m
+2026-12-03T07:49:48.9800160Z [36;1mrequirements = ''.join(block for block in blocks[0m
+2026-12-03T07:49:48.9800432Z [36;1m    if re.match(r'[A-Za-z0-9][A-Za-z0-9._-]*==', block)[0m
+2026-12-03T07:49:48.9800739Z [36;1m    and block.split('==', 1)[0].lower() not in {'wxpython', 'comtypes'})[0m
+2026-12-03T07:49:48.9801069Z [36;1massert requirements and '--hash=sha256:' in requirements[0m
+2026-12-03T07:49:48.9801428Z [36;1m(evidence / 'source-client.lock').write_text(requirements, encoding='utf-8')[0m
+2026-12-03T07:49:48.9801902Z [36;1mreceipt = dict(schema='res09-windows-interpreter-fixture/1', status='PREPARED', source_commit=source,[0m
+2026-12-03T07:49:48.9802388Z [36;1m               downloads=downloads, native=native, application_origin='source-checkout',[0m
+2026-12-03T07:49:48.9802842Z [36;1m               application_build='NOT_RUN', application_install='NOT_RUN',[0m
+2026-12-03T07:49:48.9803201Z [36;1m               fixture_manifest_sha256=digest(bundle / 'bundle-manifest.json'),[0m
+2026-12-03T07:49:48.9803581Z [36;1m               source_client_lock_sha256=digest(evidence / 'source-client.lock'))[0m
+2026-12-03T07:49:48.9804034Z [36;1m(evidence / 'interpreter-fixture.json').write_text(json.dumps(receipt, indent=2)+'\n', encoding='utf-8')[0m
+2026-12-03T07:49:48.9804552Z [36;1mshutil.copyfile(bundle / 'bundle-manifest.json', evidence / 'interpreter-fixture-manifest.json')[0m
+2026-12-03T07:49:48.9804983Z [36;1mshutil.copyfile(lock_path, evidence / 'native-source-lock.json')[0m
+2026-12-03T07:49:48.9805281Z [36;1mprint(json.dumps(receipt, sort_keys=True))[0m
+2026-12-03T07:49:48.9805493Z [36;1m'@[0m
+2026-12-03T07:49:48.9805837Z [36;1m$prepare | python -I -B -X utf8 - $stage $evidence $source 2>&1 | Tee-Object (Join-Path $evidence 'fixture-prepare.log')[0m
+2026-12-03T07:49:48.9806352Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Pinned interpreter fixture preparation failed.' }[0m
+2026-12-03T07:49:48.9806720Z [36;1m$runtimePython = Join-Path $bundle 'runtime/python.exe'[0m
+2026-12-03T07:49:48.9807029Z [36;1m& $runtimePython -I -B -m venv (Join-Path $bundle '.venv')[0m
+2026-12-03T07:49:48.9807369Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Pinned interpreter venv creation failed.' }[0m
+2026-12-03T07:49:48.9807705Z [36;1m$python = Join-Path $bundle '.venv/Scripts/python.exe'[0m
+2026-12-03T07:49:48.9808340Z [36;1m& $python -I -B -m pip install --disable-pip-version-check --require-hashes --no-deps -r (Join-Path $evidence 'source-client.lock') --report (Join-Path $evidence 'source-client-install.json')[0m
+2026-12-03T07:49:48.9809037Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Pinned source-client dependency installation failed.' }[0m
+2026-12-03T07:49:48.9809478Z [36;1m& $python -I -B -m pip check | Tee-Object (Join-Path $evidence 'source-client-check.log')[0m
+2026-12-03T07:49:48.9809900Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Source-client dependency closure is incomplete.' }[0m
+2026-12-03T07:49:48.9810373Z [36;1m& $python -I -B -m pip list --format=json | Set-Content (Join-Path $evidence 'source-client-packages.json')[0m
+2026-12-03T07:49:48.9810814Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot record source-client packages.' }[0m
+2026-12-03T07:49:49.0053753Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T07:49:49.0054032Z env:
+2026-12-03T07:49:49.0054252Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:49:49.0054752Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:49:49.0055101Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:49:49.0055429Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:49:49.0055736Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:49:49.0055988Z ##[endgroup]
+2026-12-03T07:49:54.1116191Z Collecting zstandard==0.25.0
+2026-12-03T07:49:54.2550763Z   Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl.metadata (3.3 kB)
+2026-12-03T07:49:54.2844084Z Downloading zstandard-0.25.0-cp311-cp311-win_amd64.whl (506 kB)
+2026-12-03T07:49:54.6030738Z Installing collected packages: zstandard
+2026-12-03T07:49:54.6481527Z Successfully installed zstandard-0.25.0
+2026-12-03T07:49:58.8445824Z {"application_build": "NOT_RUN", "application_install": "NOT_RUN", "application_origin": "source-checkout", "downloads": {"native": {"bytes": 836810, "sha256": "fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b", "url": "https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda"}, "python": {"bytes": 25470122, "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f", "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"}}, "fixture_manifest_sha256": "4554e5bf8b8438a4ead5180b877b357dd1badc49843d0ceb8cee44b4d24dd8c1", "native": {"bytes": 871194, "dlls": ["msvcp140.dll", "msvcp140_1.dll"], "files": 8, "manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948", "native_execution": "NOT_RUN", "source_lock_sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad", "target": "Windows x64", "use_scope": "private-local-installation"}, "schema": "res09-windows-interpreter-fixture/1", "source_client_lock_sha256": "0d3bf8a5ed2be6737914aa3edd1ea135bef4f6d9414a484bd3df7df9dcaa36c9", "source_commit": "9cb1e596e1ff463f4798febf66c0900a9ac5da0e", "status": "PREPARED"}
+2026-12-03T07:50:04.0521639Z Collecting defusedxml==0.7.1 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 1))
+2026-12-03T07:50:04.0851266Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T07:50:04.1396673Z Collecting filelock==3.29.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 3))
+2026-12-03T07:50:04.1472428Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T07:50:04.3619118Z Collecting lxml==6.1.3 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 6))
+2026-12-03T07:50:04.3729896Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T07:50:04.4288585Z      ---------------------------------------- 4.0/4.0 MB 80.2 MB/s  0:00:00
+2026-12-03T07:50:04.5924130Z Collecting numpy==2.4.6 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 183))
+2026-12-03T07:50:04.6005379Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T07:50:04.7631437Z      ---------------------------------------- 12.6/12.6 MB 79.1 MB/s  0:00:00
+2026-12-03T07:50:04.9185802Z Collecting pillow==13.0.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 256))
+2026-12-03T07:50:04.9280447Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T07:50:04.9886964Z      ---------------------------------------- 7.3/7.3 MB 111.4 MB/s  0:00:00
+2026-12-03T07:50:05.0249583Z Collecting platformdirs==4.10.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 340))
+2026-12-03T07:50:05.0325363Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T07:50:05.0777296Z Collecting pypdf==7.1.1 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 343))
+2026-12-03T07:50:05.0850024Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T07:50:05.1796434Z Collecting pypdfium2==5.13.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 346))
+2026-12-03T07:50:05.1879281Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T07:50:05.3136956Z      ---------------------------------------- 3.9/3.9 MB 29.0 MB/s  0:00:00
+2026-12-03T07:50:05.3422774Z Collecting python-docx==1.2.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 369))
+2026-12-03T07:50:05.3558007Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T07:50:05.4048624Z Collecting typing-extensions==4.16.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 372))
+2026-12-03T07:50:05.4124392Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T07:50:05.5749048Z Collecting bibtexparser==2.1.0 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 375))
+2026-12-03T07:50:05.5841493Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T07:50:05.6210329Z Collecting pylatexenc==2.11 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 377))
+2026-12-03T07:50:05.6284886Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T07:50:05.8195876Z Collecting quickjs-ng==0.18.0.2 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 379))
+2026-12-03T07:50:05.8276513Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T07:50:05.9974039Z Collecting cryptography==50.0.2 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 383))
+2026-12-03T07:50:06.0053683Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T07:50:06.0518736Z      ---------------------------------------- 3.8/3.8 MB 114.9 MB/s  0:00:00
+2026-12-03T07:50:06.1422672Z Collecting cffi==2.1.1 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 385))
+2026-12-03T07:50:06.1526776Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T07:50:06.2897380Z Collecting pycparser==3.12 (from -r D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence\source-client.lock (line 387))
+2026-12-03T07:50:06.2973723Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T07:50:06.3524636Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, python-docx, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, cryptography, cffi, bibtexparser
+2026-12-03T07:50:09.6152161Z 
+2026-12-03T07:50:09.6163939Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0
+2026-12-03T07:50:09.9061085Z No broken requirements found.
+2026-12-03T07:50:10.1618515Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T07:50:10.1618867Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T07:50:10.1619184Z [36;1m$python = Join-Path $env:RES09_MANAGED_BUNDLE '.venv/Scripts/python.exe'[0m
+2026-12-03T07:50:10.1619496Z [36;1m$project = (Get-Location).Path[0m
+2026-12-03T07:50:10.1620189Z [36;1m$entry = "import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); sys.path[:0]=[str(p/'src'),str(p),str(p/'scripts')]; sys.argv=[str(p/'scripts/res09_managed_runtime_probe.py'),*sys.argv[2:]]; runpy.run_path(sys.argv[0],run_name='__main__')"[0m
+2026-12-03T07:50:10.1621635Z [36;1m& $python -I -B -X utf8 -c $entry $project setup --library-root (Join-Path $env:RES09_MANAGED_STAGE 'library') --runtime-root (Join-Path $env:RES09_MANAGED_STAGE 'managed-model') --output $env:RES09_MANAGED_EVIDENCE --source-sha $env:GITHUB_SHA --port 5091 --allow-download 2>&1 | Tee-Object (Join-Path $env:RES09_MANAGED_EVIDENCE 'managed-setup.log')[0m
+2026-12-03T07:50:10.1622683Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Actual managed setup failed.' }[0m
+2026-12-03T07:50:10.1653906Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T07:50:10.1654177Z env:
+2026-12-03T07:50:10.1654390Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:10.1654729Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:10.1655061Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:10.1655361Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:10.1655652Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:10.1655947Z   RES09_MANAGED_STAGE: D:\a\_temp\res09-managed-47042448170-1
+2026-12-03T07:50:10.1656321Z   RES09_MANAGED_EVIDENCE: D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence
+2026-12-03T07:50:10.1656782Z   RES09_MANAGED_BUNDLE: D:\a\_temp\res09-managed-47042448170-1\pinned-interpreter-fixture
+2026-12-03T07:50:10.1657681Z ##[endgroup]
+2026-12-03T07:50:11.0575060Z download model/model.bin 7483 / 2950208329
+2026-12-03T07:50:11.4236020Z download model/model.bin 67113987 / 2950208329
+2026-12-03T07:50:11.7828287Z download model/model.bin 134229161 / 2950208329
+2026-12-03T07:50:12.1108499Z download model/model.bin 201340795 / 2950208329
+2026-12-03T07:50:12.5025584Z download model/model.bin 268450767 / 2950208329
+2026-12-03T07:50:12.8352044Z download model/model.bin 335558363 / 2950208329
+2026-12-03T07:50:13.1898296Z download model/model.bin 402668933 / 2950208329
+2026-12-03T07:50:13.5224252Z download model/model.bin 469777543 / 2950208329
+2026-12-03T07:50:13.8853553Z download model/model.bin 536885533 / 2950208329
+2026-12-03T07:50:14.2601750Z download model/model.bin 603987803 / 2950208329
+2026-12-03T07:50:14.6252071Z download model/model.bin 671105013 / 2950208329
+2026-12-03T07:50:14.9744793Z download model/model.bin 738205545 / 2950208329
+2026-12-03T07:50:15.3183899Z download model/model.bin 805315098 / 2950208329
+2026-12-03T07:50:15.6403503Z download model/model.bin 872420192 / 2950208329
+2026-12-03T07:50:16.0407517Z download model/model.bin 939540246 / 2950208329
+2026-12-03T07:50:16.4229905Z download model/model.bin 1006649176 / 2950208329
+2026-12-03T07:50:16.7927166Z download model/model.bin 1073743846 / 2950208329
+2026-12-03T07:50:17.1745581Z download model/model.bin 1140859426 / 2950208329
+2026-12-03T07:50:17.5446926Z download model/model.bin 1207967372 / 2950208329
+2026-12-03T07:50:17.9051044Z download model/model.bin 1275073826 / 2950208329
+2026-12-03T07:50:18.2413915Z download model/model.bin 1342185062 / 2950208329
+2026-12-03T07:50:18.5862699Z download model/model.bin 1409300372 / 2950208329
+2026-12-03T07:50:18.9702774Z download model/model.bin 1476409900 / 2950208329
+2026-12-03T07:50:19.3495109Z download model/model.bin 1543511526 / 2950208329
+2026-12-03T07:50:19.7189214Z download model/model.bin 1610628802 / 2950208329
+2026-12-03T07:50:20.1129758Z download model/model.bin 1677735770 / 2950208329
+2026-12-03T07:50:20.4840672Z download model/model.bin 1744837102 / 2950208329
+2026-12-03T07:50:20.8445610Z download model/model.bin 1811940732 / 2950208329
+2026-12-03T07:50:21.2225661Z download model/model.bin 1879062696 / 2950208329
+2026-12-03T07:50:21.5599611Z download model/model.bin 1946160570 / 2950208329
+2026-12-03T07:50:21.9383035Z download model/model.bin 2013267980 / 2950208329
+2026-12-03T07:50:22.3194721Z download model/model.bin 2080385604 / 2950208329
+2026-12-03T07:50:22.8144911Z download model/model.bin 2147487704 / 2950208329
+2026-12-03T07:50:23.1789346Z download model/model.bin 2214605819 / 2950208329
+2026-12-03T07:50:23.5046159Z download model/model.bin 2281711777 / 2950208329
+2026-12-03T07:50:23.8782611Z download model/model.bin 2348811287 / 2950208329
+2026-12-03T07:50:24.2229171Z download model/model.bin 2415929951 / 2950208329
+2026-12-03T07:50:24.5828199Z download model/model.bin 2483029785 / 2950208329
+2026-12-03T07:50:24.9385933Z download model/model.bin 2550140549 / 2950208329
+2026-12-03T07:50:25.3099744Z download model/model.bin 2617246401 / 2950208329
+2026-12-03T07:50:25.6526045Z download model/model.bin 2684365363 / 2950208329
+2026-12-03T07:50:26.0343476Z download model/model.bin 2751465723 / 2950208329
+2026-12-03T07:50:26.4020797Z download model/model.bin 2818579463 / 2950208329
+2026-12-03T07:50:26.7614366Z download model/model.bin 2885689835 / 2950208329
+2026-12-03T07:50:27.0967333Z download model/model.bin 2950208329 / 2950208329
+2026-12-03T07:50:32.9299072Z download model/spiece.model 7480 / 4427844
+2026-12-03T07:50:32.9878062Z download model/spiece.model 4427844 / 4427844
+2026-12-03T07:50:33.1429021Z download model/config.json 224 / 224
+2026-12-03T07:50:33.2584346Z download model/shared_vocabulary.json 16384 / 5477099
+2026-12-03T07:50:33.3099326Z download model/shared_vocabulary.json 5477099 / 5477099
+2026-12-03T07:50:33.4372356Z download model/README.md 7049 / 10014
+2026-12-03T07:50:33.4372728Z download model/README.md 10014 / 10014
+2026-12-03T07:50:33.5156763Z download wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl 1378 / 161819
+2026-12-03T07:50:33.5301006Z download wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl 161819 / 161819
+2026-12-03T07:50:33.6184501Z download wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl 1378 / 23103840
+2026-12-03T07:50:33.7430535Z download wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl 23103840 / 23103840
+2026-12-03T07:50:33.9052383Z download wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl 1378 / 12608406
+2026-12-03T07:50:34.1306619Z download wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl 12608406 / 12608406
+2026-12-03T07:50:34.2489343Z download wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl 1378 / 1653925
+2026-12-03T07:50:34.3097888Z download wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl 1653925 / 1653925
+2026-12-03T07:50:56.4887239Z {
+2026-12-03T07:50:56.4887777Z   "schema": "res09-managed-setup/1",
+2026-12-03T07:50:56.4888286Z   "status": "SETUP_PASS",
+2026-12-03T07:50:56.4888682Z   "source_commit": "9cb1e596e1ff463f4798febf66c0900a9ac5da0e",
+2026-12-03T07:50:56.4889143Z   "library_root": "D:\\a\\_temp\\res09-managed-47042448170-1\\library",
+2026-12-03T07:50:56.4889643Z   "runtime_root": "D:\\a\\_temp\\res09-managed-47042448170-1\\managed-model",
+2026-12-03T07:50:56.4890063Z   "profile": {
+2026-12-03T07:50:56.4890504Z     "id": "95de69171c8442e7a47c70fca97e7ada",
+2026-12-03T07:50:56.4890899Z     "name": "MADLAD English / Ukrainian",
+2026-12-03T07:50:56.4891452Z     "engine": "madlad-local",
+2026-12-03T07:50:56.4892348Z     "manifest_path": "D:\\a\\_temp\\res09-managed-47042448170-1\\managed-model\\manifest.json",
+2026-12-03T07:50:56.4893233Z     "manifest_sha256": "b61fdd7ce7f709080a4468b6c863daf861901354cfeefb13eecce23b31db122d",
+2026-12-03T07:50:56.4893723Z     "enabled": true
+2026-12-03T07:50:56.4894091Z   },
+2026-12-03T07:50:56.4894510Z   "provider_fingerprint": "4791d4adfdde3c3d651132ac888e5184202779e87bd51f3d982276644d6ca7b9",
+2026-12-03T07:50:56.4898237Z   "manifest_sha256": "b61fdd7ce7f709080a4468b6c863daf861901354cfeefb13eecce23b31db122d",
+2026-12-03T07:50:56.4899099Z   "approved_plan": {
+2026-12-03T07:50:56.4899529Z     "schema": "carr-translation-setup/1",
+2026-12-03T07:50:56.4900186Z     "model": "Nextcloud-AI/madlad400-3b-mt-ct2-int8",
+2026-12-03T07:50:56.4900869Z     "revision": "aa32bbdeba7880eff2096ec044cb155a340a9400",
+2026-12-03T07:50:56.4901246Z     "license": "Apache-2.0",
+2026-12-03T07:50:56.4901541Z     "wheel_profile": "windows-cp311",
+2026-12-03T07:50:56.4901873Z     "port": 5091,
+2026-12-03T07:50:56.4902403Z     "download_bytes": 2997651500,
+2026-12-03T07:50:56.4902682Z     "disk_allowance_bytes": 3660351532,
+2026-12-03T07:50:56.4903150Z     "memory_allowance_bytes": 4294967296,
+2026-12-03T07:50:56.4903425Z     "files": [
+2026-12-03T07:50:56.4903635Z       {
+2026-12-03T07:50:56.4904031Z         "path": "model/model.bin",
+2026-12-03T07:50:56.4904326Z         "bytes": 2950208329,
+2026-12-03T07:50:56.4904785Z         "sha256": "77b9fd9ab97c1259d07089b5f854393dad81bc5fb5647d3f9a5d101c94f40daa",
+2026-12-03T07:50:56.4905755Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/model.bin"
+2026-12-03T07:50:56.4906450Z       },
+2026-12-03T07:50:56.4906646Z       {
+2026-12-03T07:50:56.4906882Z         "path": "model/spiece.model",
+2026-12-03T07:50:56.4907173Z         "bytes": 4427844,
+2026-12-03T07:50:56.4907598Z         "sha256": "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+2026-12-03T07:50:56.4908496Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/spiece.model"
+2026-12-03T07:50:56.4909204Z       },
+2026-12-03T07:50:56.4909377Z       {
+2026-12-03T07:50:56.4909603Z         "path": "model/config.json",
+2026-12-03T07:50:56.4909892Z         "bytes": 224,
+2026-12-03T07:50:56.4910313Z         "sha256": "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+2026-12-03T07:50:56.4911452Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/config.json"
+2026-12-03T07:50:56.4912342Z       },
+2026-12-03T07:50:56.4912536Z       {
+2026-12-03T07:50:56.4912785Z         "path": "model/shared_vocabulary.json",
+2026-12-03T07:50:56.4913101Z         "bytes": 5477099,
+2026-12-03T07:50:56.4913513Z         "sha256": "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+2026-12-03T07:50:56.4914588Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/shared_vocabulary.json"
+2026-12-03T07:50:56.4915482Z       },
+2026-12-03T07:50:56.4915750Z       {
+2026-12-03T07:50:56.4916054Z         "path": "model/README.md",
+2026-12-03T07:50:56.4916452Z         "bytes": 10014,
+2026-12-03T07:50:56.4916974Z         "sha256": "2eff7bccfc46f4d54591fcc34a0bed496407cfc104df5e5b883b4d5332ee62b0",
+2026-12-03T07:50:56.4917878Z         "url": "https://huggingface.co/Nextcloud-AI/madlad400-3b-mt-ct2-int8/resolve/aa32bbdeba7880eff2096ec044cb155a340a9400/README.md"
+2026-12-03T07:50:56.4918962Z       },
+2026-12-03T07:50:56.4919276Z       {
+2026-12-03T07:50:56.4919689Z         "path": "wheels/pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+2026-12-03T07:50:56.4920169Z         "bytes": 161819,
+2026-12-03T07:50:56.4920584Z         "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+2026-12-03T07:50:56.4921711Z         "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl"
+2026-12-03T07:50:56.4922618Z       },
+2026-12-03T07:50:56.4922817Z       {
+2026-12-03T07:50:56.4923194Z         "path": "wheels/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl",
+2026-12-03T07:50:56.4923649Z         "bytes": 23103840,
+2026-12-03T07:50:56.4924217Z         "sha256": "29b882c2b3e30e1a93b06b551263d8e469770ae9d6b1d02d9d5c2a998b304873",
+2026-12-03T07:50:56.4925285Z         "url": "https://files.pythonhosted.org/packages/56/0b/ff6c26d55f0a2d7ded8be4b9d183952d7568be94240a3227df00c9fed453/ctranslate2-4.9.1-cp311-cp311-win_amd64.whl"
+2026-12-03T07:50:56.4926149Z       },
+2026-12-03T07:50:56.4926350Z       {
+2026-12-03T07:50:56.4926603Z         "path": "wheels/numpy-2.4.6-cp311-cp311-win_amd64.whl",
+2026-12-03T07:50:56.4926982Z         "bytes": 12608406,
+2026-12-03T07:50:56.4927390Z         "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+2026-12-03T07:50:56.4928382Z         "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl"
+2026-12-03T07:50:56.4929360Z       },
+2026-12-03T07:50:56.4929534Z       {
+2026-12-03T07:50:56.4929843Z         "path": "wheels/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+2026-12-03T07:50:56.4930254Z         "bytes": 1653925,
+2026-12-03T07:50:56.4930671Z         "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+2026-12-03T07:50:56.4931740Z         "url": "https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl"
+2026-12-03T07:50:56.4932594Z       }
+2026-12-03T07:50:56.4932776Z     ],
+2026-12-03T07:50:56.4933012Z     "quality": "professional-quality-failed",
+2026-12-03T07:50:56.4933384Z     "distribution": "owner-local-not-cleared"
+2026-12-03T07:50:56.4933695Z   },
+2026-12-03T07:50:56.4933889Z   "module_sha256": {
+2026-12-03T07:50:56.4934477Z     "carr_library.assistant.translation_setup": "f62f2965b1f028b090a3bc63c7b13027e6878b2b82d1f2d66f67bcec4b93ad00",
+2026-12-03T07:50:56.4935438Z     "carr_library.assistant.translation_runtime": "93602cd350415aa1fa47a261d8e8543bb9f77062cdd9f80be7b9fae30dbbd1b3",
+2026-12-03T07:50:56.4936437Z     "carr_library.assistant.translation_assets": "cab5bd362f8e3d593cfcacfa477a64f605e6cf3749255f300aef8f387d21ffbe",
+2026-12-03T07:50:56.4937414Z     "carr_library.assistant.madlad_core": "164599c561659c12f2acb8edf1317bc41a82a321683ced5b23b97d7f9cf48d36",
+2026-12-03T07:50:56.4937927Z     "carr_library.native_runtime": "04d58312b8549a4ecb77d4d06c4f85f5108493480256ab8831627fa454c3644a",
+2026-12-03T07:50:56.4938433Z     "carr_library.native_file_metadata": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e",
+2026-12-03T07:50:56.4938961Z     "carr_library.runtime_settings": "68878553174159e851929aa2dcc4615ade47c7c2d0707d35e90c8379120604b0",
+2026-12-03T07:50:56.4939441Z     "translation_worker": "6697faab6dfb06b870635a742e7773b9dc96430a3b37e7f4b0230894af282bff",
+2026-12-03T07:50:56.4939916Z     "res09_managed_runtime_probe": "ee8c955e8b51ce5321e47756c61114465075740097bd053863923b276f00e160"
+2026-12-03T07:50:56.4940268Z   },
+2026-12-03T07:50:56.4940410Z   "elapsed_seconds": 45.688,
+2026-12-03T07:50:56.4940593Z   "neural_execution": "NOT_RUN",
+2026-12-03T07:50:56.4940792Z   "known_professional_quality": "FAIL",
+2026-12-03T07:50:56.4940991Z   "human_review": "NOT_RUN",
+2026-12-03T07:50:56.4941165Z   "distribution": "NOT_CLEARED"
+2026-12-03T07:50:56.4941340Z }
+2026-12-03T07:50:56.5498857Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T07:50:56.5499279Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T07:50:56.5499620Z [36;1m$bundle, $evidence = $env:RES09_MANAGED_BUNDLE, $env:RES09_MANAGED_EVIDENCE[0m
+2026-12-03T07:50:56.5499994Z [36;1m$python = Join-Path $bundle '.venv/Scripts/python.exe'[0m
+2026-12-03T07:50:56.5500647Z [36;1m$programs = @('runtime/python.exe', 'runtime/pythonw.exe', '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe') | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $bundle $_)) }[0m
+2026-12-03T07:50:56.5501514Z [36;1mforeach ($program in $programs) { if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A firewall-covered interpreter is missing.' } }[0m
+2026-12-03T07:50:56.5502089Z [36;1m# Leave numeric IPv4 loopback available; block all other IPv4 and all IPv6.[0m
+2026-12-03T07:50:56.5502481Z [36;1m# Use nonzero-length CIDRs for the exact complement of 127/8.[0m
+2026-12-03T07:50:56.5502896Z [36;1m# The previous range plus /0 rule failed native address admission.[0m
+2026-12-03T07:50:56.5503258Z [36;1m$addresses = @('0.0.0.0/2', '64.0.0.0/3', '96.0.0.0/4', '112.0.0.0/5',[0m
+2026-12-03T07:50:56.5503555Z [36;1m  '120.0.0.0/6', '124.0.0.0/7', '126.0.0.0/8', '128.0.0.0/1',[0m
+2026-12-03T07:50:56.5503788Z [36;1m  '::/1', '8000::/1')[0m
+2026-12-03T07:50:56.5504047Z [36;1m$prefix = 'CARR-res09-managed-' + [guid]::NewGuid().ToString('N')[0m
+2026-12-03T07:50:56.5504319Z [36;1m$rules = @()[0m
+2026-12-03T07:50:56.5504648Z [36;1m$profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)[0m
+2026-12-03T07:50:56.5505011Z [36;1m$runFailure = $null[0m
+2026-12-03T07:50:56.5505198Z [36;1m$cleanupErrors = @()[0m
+2026-12-03T07:50:56.5505432Z [36;1mfunction Save-ActiveBoundary([string]$path) {[0m
+2026-12-03T07:50:56.5505733Z [36;1m  $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)[0m
+2026-12-03T07:50:56.5506214Z [36;1m  if (@($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Windows Firewall profiles are not all active.' }[0m
+2026-12-03T07:50:56.5506767Z [36;1m  $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)[0m
+2026-12-03T07:50:56.5507515Z [36;1m  if ($active.Count -ne $programs.Count -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' }).Count -ne 0) { throw 'Owned outbound rules are not active.' }[0m
+2026-12-03T07:50:56.5508514Z [36;1m  $observedPrograms = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop | Select-Object -ExpandProperty Program | ForEach-Object { [System.IO.Path]::GetFullPath($_) })[0m
+2026-12-03T07:50:56.5509414Z [36;1m  if (@(Compare-Object ($programs | Sort-Object) ($observedPrograms | Sort-Object)).Count -ne 0) { throw 'Outbound rules cover different executables.' }[0m
+2026-12-03T07:50:56.5510086Z [36;1m  foreach ($rule in $active) {[0m
+2026-12-03T07:50:56.5510383Z [36;1m    $filter = $rule | Get-NetFirewallAddressFilter -ErrorAction Stop[0m
+2026-12-03T07:50:56.5510944Z [36;1m    if (@(Compare-Object ($addresses | Sort-Object) (@($filter.RemoteAddress) | Sort-Object)).Count -ne 0) { throw 'The outbound address boundary differs.' }[0m
+2026-12-03T07:50:56.5511449Z [36;1m  }[0m
+2026-12-03T07:50:56.5512351Z [36;1m  @{ status='PASS'; profiles_enabled=@($profiles.Name); owned_rule_names=$rules; programs=$observedPrograms; blocked_remote_addresses=$addresses; allowed_inference_origin='http://127.0.0.1:5091'; scope='owned Python interpreters on disposable hosted Windows' } | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 $path[0m
+2026-12-03T07:50:56.5513264Z [36;1m}[0m
+2026-12-03T07:50:56.5513398Z [36;1mtry {[0m
+2026-12-03T07:50:56.5513702Z [36;1m  Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop[0m
+2026-12-03T07:50:56.5514069Z [36;1m  foreach ($program in $programs) {[0m
+2026-12-03T07:50:56.5515437Z [36;1m    $rule = $prefix + '-' + $rules.Count[0m
+2026-12-03T07:50:56.5515695Z [36;1m    $rules += $rule[0m
+2026-12-03T07:50:56.5516295Z [36;1m    New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -RemoteAddress $addresses -Profile Any -Enabled True -ErrorAction Stop | Out-Null[0m
+2026-12-03T07:50:56.5516885Z [36;1m  }[0m
+2026-12-03T07:50:56.5517137Z [36;1m  Save-ActiveBoundary (Join-Path $evidence 'firewall-before.json')[0m
+2026-12-03T07:50:56.5517432Z [36;1m  $egressCheck = @'[0m
+2026-12-03T07:50:56.5517614Z [36;1mimport json, socket[0m
+2026-12-03T07:50:56.5517787Z [36;1mtry:[0m
+2026-12-03T07:50:56.5518021Z [36;1m    connection = socket.create_connection(('1.1.1.1', 443), timeout=3)[0m
+2026-12-03T07:50:56.5518310Z [36;1mexcept OSError as error:[0m
+2026-12-03T07:50:56.5518656Z [36;1m    print(json.dumps({'status': 'REFUSED', 'address': '1.1.1.1:443', 'error_type': type(error).__name__}))[0m
+2026-12-03T07:50:56.5519001Z [36;1melse:[0m
+2026-12-03T07:50:56.5519167Z [36;1m    connection.close()[0m
+2026-12-03T07:50:56.5519505Z [36;1m    raise RuntimeError('The firewall-covered interpreter reached a non-loopback address.')[0m
+2026-12-03T07:50:56.5519840Z [36;1m'@[0m
+2026-12-03T07:50:56.5520177Z [36;1m  $egressCheck | & $python -I -B -X utf8 - 2>&1 | Tee-Object (Join-Path $evidence 'outbound-negative-control.json')[0m
+2026-12-03T07:50:56.5520651Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Non-loopback negative control failed.' }[0m
+2026-12-03T07:50:56.5521422Z [36;1m  $entry = "import pathlib,runpy,sys; p=pathlib.Path(sys.argv[1]); sys.path[:0]=[str(p/'src'),str(p),str(p/'scripts')]; sys.argv=[str(p/'scripts/res09_managed_runtime_probe.py'),*sys.argv[2:]]; runpy.run_path(sys.argv[0],run_name='__main__')"[0m
+2026-12-03T07:50:56.5522594Z [36;1m  & $python -I -B -X utf8 -c $entry (Get-Location).Path run --library-root (Join-Path $env:RES09_MANAGED_STAGE 'library') --output $evidence --bundle-root $bundle --allow-loopback 2>&1 | Tee-Object (Join-Path $evidence 'managed-runtime.log')[0m
+2026-12-03T07:50:56.5523392Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Actual managed Windows qualification failed.' }[0m
+2026-12-03T07:50:56.5523797Z [36;1m  Save-ActiveBoundary (Join-Path $evidence 'firewall-after.json')[0m
+2026-12-03T07:50:56.5524080Z [36;1m} catch {[0m
+2026-12-03T07:50:56.5524242Z [36;1m  $runFailure = $_[0m
+2026-12-03T07:50:56.5524418Z [36;1m} finally {[0m
+2026-12-03T07:50:56.5524589Z [36;1m  foreach ($rule in $rules) {[0m
+2026-12-03T07:50:56.5525004Z [36;1m    try { Remove-NetFirewallRule -Name $rule -ErrorAction Stop } catch { $cleanupErrors += $_.Exception.Message }[0m
+2026-12-03T07:50:56.5525387Z [36;1m  }[0m
+2026-12-03T07:50:56.5525562Z [36;1m  foreach ($profile in $profilesBefore) {[0m
+2026-12-03T07:50:56.5526082Z [36;1m    try { Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop } catch { $cleanupErrors += $_.Exception.Message }[0m
+2026-12-03T07:50:56.5526668Z [36;1m  }[0m
+2026-12-03T07:50:56.5526952Z [36;1m  $remaining = @(Get-NetFirewallRule -Name ($prefix + '*') -ErrorAction SilentlyContinue)[0m
+2026-12-03T07:50:56.5527431Z [36;1m  if ($remaining.Count -ne 0) { $cleanupErrors += 'Owned firewall rules remain after cleanup.' }[0m
+2026-12-03T07:50:56.5528232Z [36;1m  @{ status=$(if ($cleanupErrors.Count -eq 0) { 'PASS' } else { 'FAIL' }); removed_rule_names=$rules; errors=$cleanupErrors } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $evidence 'firewall-cleanup.json')[0m
+2026-12-03T07:50:56.5528861Z [36;1m}[0m
+2026-12-03T07:50:56.5529025Z [36;1mif ($runFailure) { throw $runFailure }[0m
+2026-12-03T07:50:56.5529363Z [36;1mif ($cleanupErrors.Count -ne 0) { throw 'Owned firewall cleanup did not complete.' }[0m
+2026-12-03T07:50:56.5559574Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T07:50:56.5559861Z env:
+2026-12-03T07:50:56.5560649Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:56.5561024Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:56.5561369Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:56.5561680Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:56.5561985Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:56.5562285Z   RES09_MANAGED_STAGE: D:\a\_temp\res09-managed-47042448170-1
+2026-12-03T07:50:56.5562681Z   RES09_MANAGED_EVIDENCE: D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence
+2026-12-03T07:50:56.5563147Z   RES09_MANAGED_BUNDLE: D:\a\_temp\res09-managed-47042448170-1\pinned-interpreter-fixture
+2026-12-03T07:50:56.5563461Z ##[endgroup]
+2026-12-03T07:50:59.0324704Z [31;1mException: [0mD:\a\_temp\294ddac2-0556-425c-bace-48241547006d.ps1:27[0m
+2026-12-03T07:50:59.0325244Z [31;1m[0m[36;1mLine |[0m
+2026-12-03T07:50:59.0325901Z [31;1m[0m[36;1m[36;1m  27 | [0m … ect)).Count -ne 0) { [36;1mthrow 'The outbound address boundary differs.'[0m }[0m
+2026-12-03T07:50:59.0326644Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-03T07:50:59.0327346Z [31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mThe outbound address boundary differs.[0m
+2026-12-03T07:50:59.0838953Z ##[error]Process completed with exit code 1.
+2026-12-03T07:50:59.0999408Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-03T07:50:59.0999772Z with:
+2026-12-03T07:50:59.1000020Z   name: res09-managed-windows-9cb1e596e1ff463f4798febf66c0900a9ac5da0e
+2026-12-03T07:50:59.1000335Z   path: res09-managed-windows-evidence/
+2026-12-03T07:50:59.1000555Z   if-no-files-found: error
+2026-12-03T07:50:59.1000725Z   retention-days: 14
+2026-12-03T07:50:59.1000900Z   compression-level: 6
+2026-12-03T07:50:59.1001053Z   overwrite: false
+2026-12-03T07:50:59.1001212Z   include-hidden-files: false
+2026-12-03T07:50:59.1001379Z env:
+2026-12-03T07:50:59.1001581Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:59.1001918Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T07:50:59.1002244Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:59.1002540Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:59.1002867Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T07:50:59.1003155Z   RES09_MANAGED_STAGE: D:\a\_temp\res09-managed-47042448170-1
+2026-12-03T07:50:59.1003534Z   RES09_MANAGED_EVIDENCE: D:\a\AudioTacticalFPS\AudioTacticalFPS\res09-managed-windows-evidence
+2026-12-03T07:50:59.1003980Z   RES09_MANAGED_BUNDLE: D:\a\_temp\res09-managed-47042448170-1\pinned-interpreter-fixture
+2026-12-03T07:50:59.1004482Z ##[endgroup]
+2026-12-03T07:50:59.2481712Z (node:1228) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-03T07:50:59.2482271Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-03T07:50:59.2567040Z With the provided path, there will be 16 files uploaded
+2026-12-03T07:50:59.2571028Z Artifact name is valid!
+2026-12-03T07:50:59.2572890Z Root directory input is valid!
+2026-12-03T07:50:59.4748184Z Beginning upload of artifact content to blob storage
+2026-12-03T07:50:59.5165962Z (node:1228) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-03T07:50:59.5860885Z Uploaded bytes 143075
+2026-12-03T07:50:59.6059543Z Finished uploading artifact content to blob storage!
+2026-12-03T07:50:59.6060398Z SHA256 digest of uploaded artifact zip is 0d8b63e4b2aedaac1e97466f290913999d95878e92c4c875d5ac61919c7481ef
+2026-12-03T07:50:59.6062404Z Finalizing artifact upload
+2026-12-03T07:50:59.9909753Z Artifact res09-managed-windows-9cb1e596e1ff463f4798febf66c0900a9ac5da0e.zip successfully finalized. Artifact ID 15697725696
+2026-12-03T07:50:59.9911338Z Artifact res09-managed-windows-9cb1e596e1ff463f4798febf66c0900a9ac5da0e has been successfully uploaded! Final size is 143075 bytes. Artifact ID is 15697725696
+2026-12-03T07:50:59.9919109Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47042448170/artifacts/15697725696
+2026-12-03T07:51:00.0208836Z Post job cleanup.
+2026-12-03T07:51:00.1567884Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T07:51:00.1802632Z git version 2.56.1.windows.1
+2026-12-03T07:51:00.1853136Z Temporarily overriding HOME='D:\a\_temp\955738ea-f7ea-49b3-9834-13b315dade6e' before making global git config changes
+2026-12-03T07:51:00.1854069Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T07:51:00.1864016Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T07:51:00.2125962Z Removing SSH command configuration
+2026-12-03T07:51:00.2135707Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T07:51:00.2460024Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T07:51:00.7000157Z Removing HTTP extra header
+2026-12-03T07:51:00.7008905Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T07:51:00.7261370Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T07:51:01.1542921Z Removing includeIf entries pointing to credentials config files
+2026-12-03T07:51:01.1552503Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T07:51:01.1811275Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T07:51:01.6404786Z Cleaning up orphan processes
+2026-12-03T07:51:01.6659114Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
