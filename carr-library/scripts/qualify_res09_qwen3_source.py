@@ -31,7 +31,7 @@ SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 import res09_qwen3_assets as models
 
-PRODUCT_SOURCE = 'd5b54af0a754d6e395e57a34c388cc841c487e76'
+PRODUCT_SOURCE = 'f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d'
 BOOTSTRAP_SOURCE = 'f0122ae5349f55ccf39137ca85961e230bfc2212'
 BASE_PRODUCT = 'c7371ebf004449b1cd915dbc6f17ca791fcd345c'
 REUSED = {
@@ -507,7 +507,8 @@ def run(args, *, cancelled=lambda: False):
             'probe_seconds': PROBE_SECONDS})
         with reserve_endpoint() as reservation:
             assets = work / 'assets'
-            expected = models.download_assets(assets, setup, lock, cancelled=bounded_cancelled)
+            expected = models.download_assets(assets, setup, lock, product=root,
+                                               cancelled=bounded_cancelled)
             with models.held_inventory(assets, expected, setup, cancelled=bounded_cancelled) as readers:
                 native = work / 'native'
                 native.mkdir(mode=0o700)

@@ -116,9 +116,8 @@ def rehash(stream, row, cancelled):
 
 
 @contextmanager
-def held_inventory(root, expected, setup, *, cancelled=lambda: False):
-    """Keep original verified readers until native family cleanup is settled."""
-    root = setup._external(root)
+def _retained_inventory(root, expected, setup, *, cancelled=lambda: False):
+    """Keep the exact original readers through the complete caller-owned scope."""
     held, streams, primary = ExitStack(), {}, None
     try:
         setup._inventory(root, set(expected))
@@ -147,16 +146,69 @@ def held_inventory(root, expected, setup, *, cancelled=lambda: False):
         raise primary.with_traceback(primary.__traceback__)
 
 
-def download_assets(root, setup, lock, *, cancelled=lambda: False):
-    """Explicit public acquisition; no arbitrary asset URL, destination or reuse."""
+@contextmanager
+def held_inventory(root, expected, setup, *, cancelled=lambda: False):
+    """Keep original external readers until native family cleanup is settled."""
+    with _retained_inventory(setup._external(root), expected, setup,
+                             cancelled=cancelled) as streams:
+        yield streams
+
+
+def bundled_notices(product, setup, lock, *, cancelled=lambda: False):
+    """Read all four original pinned notices before any public acquisition."""
+    source = Path(product) / 'carr-library/packaging/qwen3-qualification/notices'
+    result = {}
+    with _retained_inventory(source, lock['notices'], setup, cancelled=cancelled) as streams:
+        for name, row in lock['notices'].items():
+            check_cancel(cancelled)
+            raw = streams[name].read(MAX_SMALL + 1)
+            if len(raw) > MAX_SMALL or len(raw) != row['bytes'] or digest(raw) != row['sha256']:
+                raise ValueError('A bundled original Qwen3 notice changed.')
+            result[name] = raw
+    return result
+
+
+def _write_notice(path, raw):
+    stream, primary = None, None
+    try:
+        stream = path.open('xb')
+        if stream.write(raw) != len(raw):
+            raise OSError('A bundled notice was not written completely.')
+        stream.flush()
+        os.fsync(stream.fileno())
+    except BaseException as exc:
+        primary = exc
+    finally:
+        if stream is not None:
+            try:
+                stream.close()
+            except BaseException as exc:
+                primary = retain(primary, exc, 'Bundled notice output cleanup')
+    if primary is not None:
+        raise primary.with_traceback(primary.__traceback__)
+
+
+def download_assets(root, setup, lock, *, product, cancelled=lambda: False):
+    """Acquire only fixed model/runtime files; copy verified committed notices."""
     root = setup._external(root, new=True)
+    notices = bundled_notices(product, setup, lock, cancelled=cancelled)
     expected = asset_rows(lock)
     required = (sum(row['bytes'] for row in expected.values())
                 + sum(row['bytes'] for row in lock['runtime']['files'].values()) + RESERVE)
     if shutil.disk_usage(root.parent).free < required:
         raise OSError('The fixed Qwen3 public inputs and reserve do not fit.')
     root.mkdir(mode=0o700)
+    (root / 'notices').mkdir(mode=0o700)
+    for name, raw in notices.items():
+        check_cancel(cancelled)
+        path = root / 'notices' / name
+        _write_notice(path, raw)
+        if file_row(path, maximum=MAX_SMALL, cancelled=cancelled) != {
+                'bytes': lock['notices'][name]['bytes'], 'sha256': lock['notices'][name]['sha256']}:
+            raise ValueError('A copied original Qwen3 notice changed.')
     for name, row in expected.items():
+        if name.startswith('notices/'):
+            continue
         check_cancel(cancelled)
         path = root / name
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

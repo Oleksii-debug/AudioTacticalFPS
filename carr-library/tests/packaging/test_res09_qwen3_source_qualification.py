@@ -59,6 +59,51 @@ class Qwen3ControllerContracts(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'lock changed'):
                         models.load_lock(folder)
 
+        setup = subject.load_setup(PRODUCT)
+        notices = models.bundled_notices(PRODUCT, setup, lock)
+        self.assertEqual(set(notices), set(lock['notices']))
+        for name, notice in notices.items():
+            self.assertEqual(len(notice), lock['notices'][name]['bytes'])
+            self.assertEqual(models.digest(notice), lock['notices'][name]['sha256'])
+        # Use only explicit small synthetic weight/archive bytes. The real
+        # notice reader/copier and unchanged download-host policy are exercised.
+        small = deepcopy(lock)
+        fixture_inputs = {}
+        for row, raw in ((small['model']['files'][models.MODEL_NAME], b'synthetic model'),
+                         (small['runtime']['archive'], b'synthetic archive')):
+            row.update(bytes=len(raw), sha256=models.digest(raw))
+            fixture_inputs[row['url']] = raw
+        called = []
+        def download(row, target, cancelled):
+            self.assertIn(row['url'], fixture_inputs)
+            setup._url(row['url'])
+            self.assertFalse(cancelled())
+            called.append(row['url'])
+            target.write_bytes(fixture_inputs[row['url']])
+        with TemporaryDirectory() as temporary:
+            folder = Path(temporary).resolve()
+            destination = folder / 'assets'
+            with patch.object(setup, '_download', side_effect=download):
+                expected = models.download_assets(destination, setup, small, product=PRODUCT)
+            self.assertEqual(set(called), set(fixture_inputs))
+            self.assertEqual(len(called), 2)
+            setup._inventory(destination, set(expected))
+            for name, raw in notices.items():
+                self.assertEqual((destination / 'notices' / name).read_bytes(), raw)
+            source = folder / 'source'
+            notice_root = source / 'carr-library/packaging/qwen3-qualification/notices'
+            notice_root.mkdir(parents=True)
+            for name, raw in notices.items():
+                (notice_root / name).write_bytes(raw)
+            altered = notice_root / 'LLAMA_LICENSE.txt'
+            altered.write_bytes(notices[altered.name] + b' ')
+            refused = folder / 'refused'
+            with patch.object(setup, '_download') as download:
+                with self.assertRaises(ValueError):
+                    models.download_assets(refused, setup, small, product=source)
+            download.assert_not_called()
+            self.assertFalse(refused.exists())
+
     def test_real_spawn_failure_settles_before_retained_inputs_and_logs_close(self):
         from carr_library.audio import capture_process
         actual_start, owned = capture_process.start_owned_process, []
