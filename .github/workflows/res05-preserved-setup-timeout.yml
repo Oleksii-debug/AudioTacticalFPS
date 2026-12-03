@@ -1,0 +1,48 @@
+name: RES05 read only preserved installed setup timeout
+
+on:
+  push:
+    branches:
+      - diagnostics/res05-installed-setup-timeout-20261203-0f16
+    paths:
+      - .github/scripts/read_musicgen_setup_timeout.py
+      - .github/workflows/res05-preserved-setup-timeout.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res05-preserved-setup-timeout-20261203-0f16
+  cancel-in-progress: false
+
+jobs:
+  read-original-setup:
+    name: Read preserved original MusicGen setup text only
+    runs-on: ubuntu-22.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Check exact reader source and Python syntax
+        run: |
+          python -I -B -X utf8 - <<'PY'
+          import ast, hashlib
+          from pathlib import Path
+          path = Path('.github/scripts/read_musicgen_setup_timeout.py')
+          raw = path.read_bytes()
+          actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+          assert actual == '8c921a1ec3893f3bac1e77370316d463fa4b86ce', actual
+          ast.parse(raw.decode('utf-8'), feature_version=(3, 11))
+          compile(raw, str(path), 'exec')
+          print('SOURCE_AND_COMPILE_PASS ' + actual, flush=True)
+          PY
+      - name: Read the exact retained failed setup artifact
+        env:
+          CARR_DIAGNOSTIC_READ_TOKEN: ${{ github.token }}
+        run: python -I -B -X utf8 .github/scripts/read_musicgen_setup_timeout.py
