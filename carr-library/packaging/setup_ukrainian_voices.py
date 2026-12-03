@@ -64,15 +64,11 @@ def _installation_root():
     return local_path(HERE.parent)
 
 
-def _native_bundle():
+def _native_bundle(preparer=None):
     root = _installation_root()
     if not os.path.lexists(root / 'bundle-manifest.json'):
         return None  # Source/pip diagnostic; no bundled native authority is claimed.
-    from carr_library import native_runtime
-    runtime, _ = native_runtime._bundle_admission(root)
-    if runtime is None:
-        raise ValueError('Finish Install.cmd and its local native runtime preparation before adding voices.')
-    native_runtime._check_host(root)
+    (preparer or _preparer()).check_native_dependencies(root)
     return root
 
 
@@ -216,7 +212,7 @@ def install(output, library, *, cache=None):
     database_identity = database.st_dev, database.st_ino
     preparer = _preparer()
     plan = preparer.inputs()
-    native_bundle = _native_bundle()
+    native_bundle = _native_bundle(preparer)
     selected = checked_directory(cache) if cache is not None else None
     if selected is not None:
         for record in plan['downloads']:
@@ -301,12 +297,16 @@ def main(argv=None):
         preparer = _preparer()
         plan = preparer.inputs()
         library = _library(args.library)
-        native_bundle = _native_bundle()
+        native_bundle = _native_bundle(preparer)
         output = _output(args.output if args.output is not None else _default_output(), library)
         cache = checked_directory(args.cache) if args.cache is not None else None
         _show_plan(plan, output, library, cache)
         if native_bundle is not None:
-            print('Буде збережено перевірені нативні бібліотеки та їхні оригінальні умови.')
+            from carr_library import native_runtime
+            if native_runtime._bundle(native_bundle) is None:
+                print('Використовуються перевірені системні бібліотеки Microsoft у System32; їх не копіюємо.')
+            else:
+                print('Буде збережено перевірені нативні бібліотеки та їхні оригінальні умови.')
         if not args.download:
             if not args.interactive:
                 print('Лише план: файли та налаштування не змінено. Use --interactive to proceed.')
