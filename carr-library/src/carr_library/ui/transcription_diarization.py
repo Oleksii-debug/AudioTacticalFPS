@@ -12,9 +12,13 @@ from .transcription_dialog import TranscriptionSession, _error_text
 _UK = {
     'Detect speakers': 'Розрізнення мовців',
     'Stopped. The subtitle project was not changed.': 'Операцію зупинено. Проєкт субтитрів не змінено.',
-    'Choose the original recording and the installed local speaker model. Review the model, then start. The resulting labels can be corrected in the subtitle editor.': 'Виберіть початковий запис і встановлену локальну модель мовців. Перевірте модель, потім запустіть обробку. Отримані позначення можна виправити в редакторі субтитрів.',
+    'Choose the original recording and the installed local speaker model. For MP3 or video, choose FFmpeg if it is not already available. Review the model, then start. The resulting labels can be corrected in the subtitle editor.': 'Виберіть початковий запис і встановлену локальну модель мовців. Для MP3 або відео виберіть FFmpeg, якщо він ще недоступний. Перевірте модель, потім запустіть обробку. Отримані позначення можна виправити в редакторі субтитрів.',
     'Original recording': 'Початковий запис',
     'Speaker runtime manifest': 'Маніфест локального рушія мовців',
+    'FFmpeg executable (optional)': 'Виконуваний файл FFmpeg (необов’язково)',
+    'Choose &FFmpeg...': 'Вибрати FFmpeg... (&F)',
+    'Choose the FFmpeg executable': 'Виберіть виконуваний файл FFmpeg',
+    'FFmpeg executable|ffmpeg.exe;ffmpeg|All files|*': 'Виконуваний файл FFmpeg|ffmpeg.exe;ffmpeg|Усі файли|*',
     'Choose &recording...': 'Вибрати запис... (&R)',
     'Choose &model...': 'Вибрати модель... (&M)',
     'Re&view model': 'Перевірити модель (&V)',
@@ -61,7 +65,7 @@ class DiarizationDialog:
         self.private_root = Path(private_root)
         self.t = dialog_translator(frame, _UK)
         self.reviewed = self.reviewed_path = self.result = None
-        self.dialog = wx.Dialog(parent, title=self.t('Detect speakers'), size=(780, 540),
+        self.dialog = wx.Dialog(parent, title=self.t('Detect speakers'), size=(780, 620),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dialog.SetName(self.t('Detect speakers'))
         self.fields, self.buttons = {}, {}
@@ -80,11 +84,12 @@ class DiarizationDialog:
     def _build(self):
         wx, t, dialog = self.wx, self.t, self.dialog
         layout = wx.BoxSizer(wx.VERTICAL)
-        help_text = wx.StaticText(dialog, label=t('Choose the original recording and the installed local speaker model. Review the model, then start. The resulting labels can be corrected in the subtitle editor.'))
+        help_text = wx.StaticText(dialog, label=t('Choose the original recording and the installed local speaker model. For MP3 or video, choose FFmpeg if it is not already available. Review the model, then start. The resulting labels can be corrected in the subtitle editor.'))
         help_text.Wrap(730)
         layout.Add(help_text, 0, wx.EXPAND | wx.ALL, 7)
         for key, label, action in (
                 ('media', 'Original recording', 'Choose &recording...'),
+                ('ffmpeg', 'FFmpeg executable (optional)', 'Choose &FFmpeg...'),
                 ('manifest', 'Speaker runtime manifest', 'Choose &model...')):
             layout.Add(wx.StaticText(dialog, label=t(label)), 0, wx.LEFT | wx.RIGHT | wx.TOP, 7)
             row = wx.BoxSizer(wx.HORIZONTAL)
@@ -122,6 +127,7 @@ class DiarizationDialog:
     def _bind(self):
         wx = self.wx
         self.buttons['media'].Bind(wx.EVT_BUTTON, lambda event: self.choose('media'))
+        self.buttons['ffmpeg'].Bind(wx.EVT_BUTTON, lambda event: self.choose('ffmpeg'))
         self.buttons['manifest'].Bind(wx.EVT_BUTTON, lambda event: self.choose('manifest'))
         self.buttons['review'].Bind(wx.EVT_BUTTON, self.review)
         self.buttons['start'].Bind(wx.EVT_BUTTON, self.start)
@@ -129,6 +135,7 @@ class DiarizationDialog:
         self.buttons['close'].Bind(wx.EVT_BUTTON, self.close)
         self.fields['manifest'].Bind(wx.EVT_TEXT, self.model_changed)
         self.fields['media'].Bind(wx.EVT_TEXT, lambda event: self.controls())
+        self.fields['ffmpeg'].Bind(wx.EVT_TEXT, lambda event: self.controls())
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
 
     def report(self, message):
@@ -142,7 +149,7 @@ class DiarizationDialog:
         idle = not self.session.busy and self.session.current()
         for field in self.fields.values():
             field.Enable(idle)
-        for key in ('media', 'manifest'):
+        for key in ('media', 'ffmpeg', 'manifest'):
             self.buttons[key].Enable(idle)
         self.buttons['review'].Enable(idle and bool(self.fields['manifest'].GetValue()))
         self.buttons['start'].Enable(idle and self.reviewed is not None
@@ -161,10 +168,14 @@ class DiarizationDialog:
         try:
             self.guard()
             wx = self.wx
-            title = ('Choose the original recording' if key == 'media'
-                     else 'Choose the installed speaker runtime manifest')
-            wildcard = ('Media files|*.wav;*.mp3;*.flac;*.m4a;*.ogg;*.opus;*.wma;*.mp4;*.mkv;*.webm;*.mov;*.avi|All files|*'
-                        if key == 'media' else 'JSON files (*.json)|*.json')
+            title, wildcard = {
+                'media': ('Choose the original recording',
+                    'Media files|*.wav;*.mp3;*.flac;*.m4a;*.ogg;*.opus;*.wma;*.mp4;*.mkv;*.webm;*.mov;*.avi|All files|*'),
+                'manifest': ('Choose the installed speaker runtime manifest',
+                    'JSON files (*.json)|*.json'),
+                'ffmpeg': ('Choose the FFmpeg executable',
+                    'FFmpeg executable|ffmpeg.exe;ffmpeg|All files|*'),
+            }[key]
             picker = wx.FileDialog(self.dialog, self.t(title), wildcard=self.t(wildcard),
                                    style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
             try:
@@ -223,6 +234,8 @@ class DiarizationDialog:
             if not media:
                 raise ValueError(self.t('Choose the original recording first.'))
             reviewed = self.reviewed
+            ffmpeg_value = self.fields['ffmpeg'].GetValue()
+            ffmpeg = Path(ffmpeg_value) if ffmpeg_value else None
             project = deepcopy(self.project)
 
             def completed(value):
@@ -240,7 +253,8 @@ class DiarizationDialog:
             self.session.submit(self.t('Detecting speakers in the original recording'),
                 lambda: diarization.diarize_project(project, Path(media), reviewed.manifest.path,
                     expected_manifest_sha256=reviewed.manifest.manifest_sha256,
-                    private_root=self.private_root, cancelled=self.session.stopped),
+                    private_root=self.private_root, cancelled=self.session.stopped,
+                    ffmpeg=ffmpeg),
                 completed, kind='diarization')
         except Exception as error:
             self.report(_speaker_error(error, self.t))

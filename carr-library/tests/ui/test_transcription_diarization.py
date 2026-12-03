@@ -22,8 +22,9 @@ def dialog_fixture(project, tmp_path, *, language='en'):
     view.t = dialog_translator(frame, ui._UK)
     view.reviewed = view.reviewed_path = view.result = None
     view.fields = {'media': Control(str(tmp_path / 'recording.wav')),
+                   'ffmpeg': Control(''),
                    'manifest': Control(str(tmp_path / 'speaker-model.json'))}
-    view.buttons = {name: Control() for name in ('media', 'manifest', 'review', 'start', 'stop', 'close')}
+    view.buttons = {name: Control() for name in ('media', 'ffmpeg', 'manifest', 'review', 'start', 'stop', 'close')}
     view.details, view.status = Control(''), Control('')
     view.dialog, view.wx = SimpleNamespace(EndModal=Mock()), SimpleNamespace(ID_OK=1, ID_CLOSE=2)
     view.session = session
@@ -67,6 +68,7 @@ def test_start_requires_review_and_binds_captured_model_and_media(project, tmp_p
     assert args[0] is not view.project
     assert kwargs['expected_manifest_sha256'] == 'a' * 64
     assert kwargs['private_root'] == tmp_path
+    assert kwargs['ffmpeg'] is None
     assert view.result == project and view.result is not view.project
     view.dialog.EndModal.assert_called_once_with(view.wx.ID_OK)
 
@@ -261,3 +263,91 @@ def test_empty_media_or_unreviewed_changed_model_never_runs(project, tmp_path, m
     view.start()
     assert 'Review the selected' in view.status.GetValue()
     assert not runner.called and not frame.calls
+
+
+@pytest.mark.parametrize('selected', [False, True], ids=['default-discovery', 'explicit-executable'])
+def test_ffmpeg_selection_is_captured_before_async_launch(project, tmp_path, monkeypatch, selected):
+    view, frame, pump = dialog_fixture(project, tmp_path)
+    admit(view, tmp_path)
+    chosen = tmp_path / 'Зовнішній FFmpeg' / 'ffmpeg.exe' if selected else None
+    view.fields['ffmpeg'].SetValue(str(chosen) if chosen is not None else '')
+    runner = Mock(return_value=deepcopy(project))
+    monkeypatch.setattr(ui.diarization, 'diarize_project', runner)
+    view.start()
+    assert view.session.busy
+    assert not view.fields['ffmpeg'].enabled and not view.buttons['ffmpeg'].enabled
+    # Disabled native input cannot alter the captured path even if external code changes it.
+    view.fields['ffmpeg'].SetValue(str(tmp_path / 'later.exe'))
+    assert not runner.called
+    frame.finish()
+    pump()
+    assert runner.call_args.kwargs['ffmpeg'] == chosen
+    assert view.result == project and view.project == project
+
+
+@pytest.mark.parametrize('language,field_label,button_name,picker_title', [
+    ('en', 'FFmpeg executable (optional)', 'Choose FFmpeg...', 'Choose the FFmpeg executable'),
+    ('uk', 'Виконуваний файл FFmpeg (необов’язково)', 'Вибрати FFmpeg...',
+     'Виберіть виконуваний файл FFmpeg')])
+def test_ffmpeg_picker_keeps_review_and_uses_localized_native_names(
+        project, tmp_path, language, field_label, button_name, picker_title):
+    view, frame, _ = dialog_fixture(project, tmp_path, language=language)
+    admit(view, tmp_path)
+    reviewed = view.reviewed
+    chosen = str(tmp_path / 'Локальні моделі' / 'ffmpeg.exe')
+    picker = SimpleNamespace(ShowModal=Mock(return_value=view.wx.ID_OK),
+                             GetPath=Mock(return_value=chosen), Destroy=Mock())
+    view.wx.FileDialog = Mock(return_value=picker)
+    view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 4, 8
+    view.choose('ffmpeg')
+    assert view.fields['ffmpeg'].GetValue() == chosen
+    assert view.reviewed is reviewed and view.buttons['start'].enabled
+    assert view.wx.FileDialog.call_args.args == (view.dialog, picker_title)
+    assert view.wx.FileDialog.call_args.kwargs['style'] == 12
+    assert 'ffmpeg.exe;ffmpeg' in view.wx.FileDialog.call_args.kwargs['wildcard']
+    assert view.t('FFmpeg executable (optional)') == field_label
+    assert ui.accessible_caption(view.t('Choose &FFmpeg...')) == button_name
+    assert not frame.calls
+    picker.Destroy.assert_called_once()
+
+
+def test_cancelled_ffmpeg_picker_keeps_default_and_model_review(project, tmp_path):
+    view, frame, _ = dialog_fixture(project, tmp_path)
+    admit(view, tmp_path)
+    reviewed = view.reviewed
+    picker = SimpleNamespace(ShowModal=Mock(return_value=0), GetPath=Mock(), Destroy=Mock())
+    view.wx.FileDialog = Mock(return_value=picker)
+    view.wx.FD_OPEN, view.wx.FD_FILE_MUST_EXIST = 4, 8
+    view.choose('ffmpeg')
+    assert view.fields['ffmpeg'].GetValue() == ''
+    assert view.reviewed is reviewed and view.buttons['start'].enabled
+    assert not frame.calls
+    picker.GetPath.assert_not_called()
+    picker.Destroy.assert_called_once()
+
+
+@pytest.mark.parametrize('operation_kind', ['review', 'detect'])
+def test_ffmpeg_picker_cannot_change_selection_while_busy(
+        project, tmp_path, monkeypatch, operation_kind):
+    view, frame, pump = dialog_fixture(project, tmp_path)
+    chosen = str(tmp_path / 'selected' / 'ffmpeg.exe')
+    view.fields['ffmpeg'].SetValue(chosen)
+    view.wx.FileDialog = Mock()
+    if operation_kind == 'review':
+        monkeypatch.setattr(ui.diarization, 'inspect_runtime',
+                            Mock(return_value=reviewed_runtime(tmp_path)))
+        view.review()
+    else:
+        admit(view, tmp_path)
+        monkeypatch.setattr(ui.diarization, 'diarize_project',
+                            Mock(side_effect=InterruptedError('Stopped')))
+        view.start()
+    assert view.session.busy
+    assert not view.fields['ffmpeg'].enabled and not view.buttons['ffmpeg'].enabled
+    view.choose('ffmpeg')
+    view.wx.FileDialog.assert_not_called()
+    assert view.fields['ffmpeg'].GetValue() == chosen
+    frame.finish()
+    pump()
+    assert not view.session.busy and not view.session.closed
+    assert view.fields['ffmpeg'].enabled and view.buttons['ffmpeg'].enabled
