@@ -28,8 +28,8 @@ import urllib.request
 import zipfile
 
 CONFIG = {
-  "source_commit": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
-  "source_tree": "64175542e89a12a4077466d1680ee9d89379514a",
+  "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
   "required": {
     "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
     "carr-library/packaging/build_windows_bundle.py": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
@@ -46,7 +46,7 @@ CONFIG = {
     "carr-library/packaging/SetupLocalTranslator.cmd": "8f058527087fc73a0662f7a4d9f8489378ff59be",
     "carr-library/packaging/StartLocalTranslator.cmd": "9fd67a9a70353f7e6bbc47697fc52bc54d85a4d3",
     "carr-library/scripts/ci_check.py": "8d34103e95bd52863b54789f56646abaeefdfc5f",
-    "carr-library/scripts/res09_local_runtime_probe.py": "48dfc841f65baae52cedc31f51641d00eeddbe2f",
+    "carr-library/scripts/res09_local_runtime_probe.py": "c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1",
     "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
     "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
     "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
@@ -60,12 +60,12 @@ MAX_LOG = 16 * 1024**2
 MAX_SOURCE_FILE = 32 * 1024**2
 MAX_SOURCE_TOTAL = 256 * 1024**2
 WRAPPER_NAME = "res09_installed_hymt3_service.py"
-WRAPPER_SHA256 = "973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2"
+WRAPPER_SHA256 = "ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287"
 OBSERVER_NAME = "res09_installed_hymt3_observer.py"
-OBSERVER_SHA256 = "c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664"
+OBSERVER_SHA256 = "ec510f7e8e7d41367a53f1a865c6963f1c484e43d13e7e65d3d1db870998435c"
 OBSERVER_CHECKS = "check_installed_hymt3_observer.py"
 LOCK_SHA256 = "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
-SOURCE_FILE_COUNT = 3755
+SOURCE_FILE_COUNT = 3767
 INSTALLED_PYTHON_FILES = 471
 
 def require(condition, message):

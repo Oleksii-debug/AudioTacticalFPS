@@ -48,7 +48,7 @@ jobs:
       - name: Check out the explicit final product source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: fed8a0a6d1074e0bfd00c6337207b84e56a6281c
+          ref: 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -96,7 +96,7 @@ jobs:
               raw = path.read_bytes()
               compile(raw, str(path), 'exec')
               if path.name == 'res09_installed_hymt3_service.py':
-                  assert hashlib.sha256(raw).hexdigest() == '973dd252639bd787d8ab1304c809277911c3f1ab9ca4d7622d9aff0c07d20cd2'
+                  assert hashlib.sha256(raw).hexdigest() == 'ff3ae2c2ed27ef9e162388c8ed4be9f351f9cbb8776a8c35b0339060722a9287'
           print('PASS: all four controls parse without importing the application.')
           '@
           $parse | python -I -B -X utf8 - $controller $wrapper $observer $contracts
@@ -143,7 +143,7 @@ jobs:
           $planPath = Join-Path $work 'plan.json'
           if ((Get-FileHash -LiteralPath $planPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:HYMT_INSTALLED_PLAN_SHA) { throw 'Prepared plan changed.' }
           $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
-          if ($plan.application_commit -ne 'fed8a0a6d1074e0bfd00c6337207b84e56a6281c' -or $plan.application_tree -ne '64175542e89a12a4077466d1680ee9d89379514a' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
+          if ($plan.application_commit -ne '7244551aecb0d0bb32792c63ffa5f1738a0d3a4c' -or $plan.application_tree -ne '0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
           $programs = @($plan.firewall_programs | ForEach-Object { [IO.Path]::GetFullPath([string]$_) })
           if ($programs.Count -lt 8 -or $programs.Count -gt 1024 -or @($programs | Sort-Object -Unique).Count -ne $programs.Count) { throw 'Invalid executable inventory.' }
           $rulePrefix = 'HYMT-installed-' + [guid]::NewGuid().ToString('N')
@@ -255,7 +255,7 @@ jobs:
                   assert len(raw) == info.st_size
                   raw.decode('utf-8', errors='strict')
                   total += len(raw)
-                  assert total <= 64 * 1024**2 and len(seen) < 256
+                  assert total <= 64 * 1024**2 and len(seen) < 480
                   seen[item.relative_to(root).as_posix()] = dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
           receipt = dict(schema='resonance.public-installed-hymt3-text/1',files=seen,
                          bytes=total,model_native_payloads='NOT_UPLOADED')

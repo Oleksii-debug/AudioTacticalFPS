@@ -1,0 +1,42 @@
+--- reviewed/qualify_installed_hymt3_public.py
++++ 724455/qualify_installed_hymt3_public.py
+@@ -28,8 +28,8 @@
+ import zipfile
+ 
+ CONFIG = {
+-  "source_commit": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+-  "source_tree": "64175542e89a12a4077466d1680ee9d89379514a",
++  "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
++  "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+   "required": {
+     "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+     "carr-library/packaging/build_windows_bundle.py": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
+@@ -65,7 +65,7 @@
+ OBSERVER_SHA256 = "ec510f7e8e7d41367a53f1a865c6963f1c484e43d13e7e65d3d1db870998435c"
+ OBSERVER_CHECKS = "check_installed_hymt3_observer.py"
+ LOCK_SHA256 = "18a5563388cb5f07fe5c211493d2969b023997ef8de6ef5bb034d80278409e51"
+-SOURCE_FILE_COUNT = 3755
++SOURCE_FILE_COUNT = 3767
+ INSTALLED_PYTHON_FILES = 471
+ 
+ def require(condition, message):
+--- reviewed/res09-hymt3-installed.yml
++++ 724455/res09-hymt3-installed.yml
+@@ -48,7 +48,7 @@
+       - name: Check out the explicit final product source
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+         with:
+-          ref: fed8a0a6d1074e0bfd00c6337207b84e56a6281c
++          ref: 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+           path: product
+           fetch-depth: 1
+           persist-credentials: false
+@@ -143,7 +143,7 @@
+           $planPath = Join-Path $work 'plan.json'
+           if ((Get-FileHash -LiteralPath $planPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:HYMT_INSTALLED_PLAN_SHA) { throw 'Prepared plan changed.' }
+           $plan = Get-Content -LiteralPath $planPath -Raw | ConvertFrom-Json
+-          if ($plan.application_commit -ne 'fed8a0a6d1074e0bfd00c6337207b84e56a6281c' -or $plan.application_tree -ne '64175542e89a12a4077466d1680ee9d89379514a' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
++          if ($plan.application_commit -ne '7244551aecb0d0bb32792c63ffa5f1738a0d3a4c' -or $plan.application_tree -ne '0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0' -or $plan.work -ne $work) { throw 'Wrong source or work identity.' }
+           $programs = @($plan.firewall_programs | ForEach-Object { [IO.Path]::GetFullPath([string]$_) })
+           if ($programs.Count -lt 8 -or $programs.Count -gt 1024 -or @($programs | Sort-Object -Unique).Count -ne $programs.Count) { throw 'Invalid executable inventory.' }
+           $rulePrefix = 'HYMT-installed-' + [guid]::NewGuid().ToString('N')

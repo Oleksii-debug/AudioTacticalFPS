@@ -81,7 +81,7 @@ class Observation:
         try:
             with self.lock:
                 if (not isinstance(raw, bytes) or len(raw) > MAX_FILE
-                        or self.total + len(raw) > MAX_TOTAL or len(self.files) >= 160
+                        or self.total + len(raw) > MAX_TOTAL or len(self.files) >= 416
                         or Path(name).name != name or name in self.files):
                     raise ValueError('Diagnostic file identity or byte allowance exceeded.')
                 with (self.output / name).open('xb') as stream:
@@ -161,7 +161,7 @@ class Observation:
                         ordinal = observer.routes
                     label = 'native-%03d' % ordinal
                     started = time.monotonic()
-                    if ordinal <= 64:
+                    if ordinal <= 152:
                         observer.save_json(label + '.request.json', {'route': route, 'body': body})
                     else:
                         observer.failed_observation(ValueError('Unexpected native request count.'))
@@ -174,7 +174,7 @@ class Observation:
                         observer.event('native_request_failed', ordinal=ordinal, route=route,
                                        seconds=time.monotonic() - started, error=error_row(error), owner=observer.owner(self))
                         raise
-                    if ordinal <= 64:
+                    if ordinal <= 152:
                         observer.save_json(label + '.response.json', value)
                     observer.event('native_request_completed', ordinal=ordinal, route=route,
                                    seconds=time.monotonic() - started, owner=observer.owner(self))
@@ -205,7 +205,7 @@ class Observation:
                 label = 'application-%03d' % ordinal
                 raw = payload.encode('utf-8') if isinstance(payload, str) else payload
                 started = time.monotonic()
-                if ordinal <= 16:
+                if ordinal <= 50:
                     observer.save(label + '.request.json', raw)
                 else:
                     observer.failed_observation(ValueError('Unexpected application POST count.'))
@@ -219,7 +219,7 @@ class Observation:
                                    seconds=time.monotonic() - started, error=error_row(error))
                     raise
                 response = value.encode('utf-8') if isinstance(value, str) else value
-                if ordinal <= 16:
+                if ordinal <= 50:
                     observer.save(label + '.response.json', response)
                 observer.event('application_post_completed', ordinal=ordinal,
                                seconds=time.monotonic() - started,

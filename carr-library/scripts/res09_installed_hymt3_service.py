@@ -31,7 +31,7 @@ from carr_library.installation_lease import installed_entrypoint, plain
 from carr_library.native_checks import _manifest
 
 FAMILY = 'hy-mt3-7b-q8_0-llama-cpu-1'
-PROBE_BLOB = '48dfc841f65baae52cedc31f51641d00eeddbe2f'
+PROBE_BLOB = 'c6c5faec1c7f6764eb4936ea4bdb346f8aedf9a1'
 HELPER = 'tools/hymt3-setup/setup_local_translation.py'
 MAX_SOURCE = 256 * 1024**2
 GIT = shutil.which('git')
@@ -237,7 +237,7 @@ class NativeObservation:
 def qualify(helper, manifest_path, product, evidence):
     observer_path = Path(__file__).with_name('res09_installed_hymt3_observer.py')
     observer_raw = read(observer_path)
-    require(digest(observer_raw) == 'c85ddfc0e3ab4b20ccb6aafab0d4c8a2b778262c38a8e3f4e8db69ea34c23664',
+    require(digest(observer_raw) == 'ec510f7e8e7d41367a53f1a865c6963f1c484e43d13e7e65d3d1db870998435c',
             'The qualification-only observer changed.')
     observer_module = load_bytes('resonance_installed_hymt3_observer', observer_path, observer_raw)
     observer = observer_module.Observation(evidence / 'diagnostics')
