@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f8c7ade9fb54a148ba580a4c8a1669bd22ff295e
+          ref: 2043e50cb110f55017586df30875069c439bf0fd
           persist-credentials: false
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res12-native-results
-          test "$(git rev-parse HEAD)" = f8c7ade9fb54a148ba580a4c8a1669bd22ff295e
+          test "$(git rev-parse HEAD)" = 2043e50cb110f55017586df30875069c439bf0fd
           test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/jobs.py)" = 9c1a78a7f5025b8a2e702c0f746b30d273bfa8d0
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_windows_json_rename_cleanup.py)" = 56536501ed1c0203b43260f0b7945bcc4b678749
           test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_read_descriptor_adoption.py)" = 0460252b04c9b2586d48c241ec98be8d96dc4796
@@ -212,19 +212,19 @@ jobs:
         if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
         run: |
           set -euo pipefail
-          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit f8c7ade9fb54a148ba580a4c8a1669bd22ff295e --language en --output res12-native-results/save-en.json
-          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit f8c7ade9fb54a148ba580a4c8a1669bd22ff295e --language uk --output res12-native-results/save-uk.json
+          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit 2043e50cb110f55017586df30875069c439bf0fd --language en --output res12-native-results/save-en.json
+          python -B tests/ui/native_save_all_smoke.py --native --source-only --expected-source-commit 2043e50cb110f55017586df30875069c439bf0fd --language uk --output res12-native-results/save-uk.json
       - name: Native Windows incremental backup and separate-root restore
         if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
         run: |
           set -euo pipefail
-          python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit f8c7ade9fb54a148ba580a4c8a1669bd22ff295e --output res12-native-results/incremental.json
+          python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 2043e50cb110f55017586df30875069c439bf0fd --output res12-native-results/incremental.json
       - name: Isolated English incremental backup native control
         if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
-        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit f8c7ade9fb54a148ba580a4c8a1669bd22ff295e --language en --output res12-native-results/incremental-en.json
+        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 2043e50cb110f55017586df30875069c439bf0fd --language en --output res12-native-results/incremental-en.json
       - name: Isolated Ukrainian incremental backup native control
         if: steps.admission.outcome == 'success' && !cancelled() && runner.os == 'Windows'
-        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit f8c7ade9fb54a148ba580a4c8a1669bd22ff295e --language uk --output res12-native-results/incremental-uk.json
+        run: python -B scripts/windows_incremental_backup_smoke.py --native --source-only --expected-source-commit 2043e50cb110f55017586df30875069c439bf0fd --language uk --output res12-native-results/incremental-uk.json
       - name: Ensure actual OCR restore test was executed
         if: steps.admission.outcome == 'success' && !cancelled()
         run: |
@@ -242,7 +242,7 @@ jobs:
           git show 9cf10b2e68fbad0f4b62d29578b1cd3e90add984:carr-library/src/carr_library/audio/jobs.py > src/carr_library/audio/jobs.py
           status=0
           python -m pytest -ra -q tests/audio/test_res12_windows_json_rename_cleanup.py --junitxml=res12-native-results/rename-negative.xml || status=$?
-          git restore --source=f8c7ade9fb54a148ba580a4c8a1669bd22ff295e -- src/carr_library/audio/jobs.py
+          git restore --source=2043e50cb110f55017586df30875069c439bf0fd -- src/carr_library/audio/jobs.py
           test "$status" = 1
           python - <<'PY'
           import xml.etree.ElementTree as ET
