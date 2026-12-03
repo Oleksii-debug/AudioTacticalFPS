@@ -7,8 +7,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res11-source-${{ github.sha }}
-  cancel-in-progress: false
+  group: res11-source-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   source:
     strategy:
