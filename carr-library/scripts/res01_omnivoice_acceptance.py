@@ -31,8 +31,25 @@ def sha(path):
 def clean_source(repo):
     def git(*args):
         return subprocess.check_output(['git', '-C', str(repo), *args],
-                                       text=True, timeout=30).strip()
+                                       encoding='utf-8', errors='surrogateescape', timeout=30).strip()
+    # Git status alone trusts assume-unchanged and skip-worktree index flags.
+    # Do not attribute a local voice run to a commit when product files can
+    # differ from that commit without appearing in status.
+    flags = git('ls-files', '-v', '-z', '--', 'carr-library').split('\0')
+    require(not any(row and (row[0].islower() or row[0] == 'S') for row in flags),
+            'Product checkout has assume-unchanged or skip-worktree files.')
     require(not git('status', '--porcelain', '--untracked-files=no'), 'Tracked checkout is dirty.')
+    # Include ignored files: local Python/native modules can alter imports
+    # without appearing in normal Git status. Ordinary __pycache__ artifacts
+    # and non-code notes are not source changes.
+    names = git('ls-files', '--others', '-z', '--', 'carr-library/src',
+                'carr-library/scripts').split('\0')
+    for name in filter(None, names):
+        path = Path(name)
+        suffix = path.suffix.lower()
+        require(suffix not in {'.py', '.pyw', '.pyd', '.so', '.dll'}
+                and (suffix != '.pyc' or '__pycache__' in path.parts),
+                'Product checkout has untracked executable source or modules.')
     return git('rev-parse', 'HEAD')
 
 
