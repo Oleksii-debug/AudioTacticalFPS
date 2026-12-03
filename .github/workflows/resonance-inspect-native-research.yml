@@ -1,7 +1,7 @@
-name: Inspect original native editor focus return evidence
+name: Inspect original native Studio voice-discovery evidence
 on:
   push:
-    branches: [resonance/inspect-nativecd191-20261203-764ac38]
+    branches: [resonance/inspect-native85f2-20261203-764ac38]
     paths: [.github/workflows/resonance-inspect-native-research.yml]
   workflow_dispatch:
 permissions:
@@ -28,10 +28,10 @@ jobs:
           from urllib.request import HTTPRedirectHandler, Request, build_opener
           import zipfile
           
-          ARTIFACT_ID = 15750846805
-          EXPECTED_SIZE = 171745
-          EXPECTED_SHA = "4246db8da963e1d3a6f86cb8dbdabe62ef9f899cb4967a852acfe497fbab08b5"
-          SOURCE = "cd191e73d89583ba55bc82d20c504c5d5739a313"
+          ARTIFACT_ID = 15753730655
+          EXPECTED_SIZE = 177793
+          EXPECTED_SHA = "71b16d620ba94cde85d4fc3ddc6cc41983f3b5e0798d55e207adcaa379e902ae"
+          SOURCE = "85f2a62df5650eefb9c9e021461dfc7fcecb00f2"
           
           def require(value, message):
               if not value:
@@ -124,7 +124,7 @@ jobs:
               print("NATIVE_RESEARCH_EVIDENCE_JSON_BEGIN", flush=True)
               print(json.dumps({"inspection": "COMPLETE", "artifact_id": ARTIFACT_ID,
                   "artifact_bytes": len(raw), "artifact_sha256": EXPECTED_SHA,
-                  "original_qualification_commit": SOURCE, "original_run": 47151392989,
+                  "original_qualification_commit": SOURCE, "original_run": 47158830934,
                   "original_status": "FAIL", "new_native_execution": "NOT_RUN",
                   "files": files, "retained_original_text": retained},
                   ensure_ascii=True, sort_keys=True, separators=(",", ":")), flush=True)
