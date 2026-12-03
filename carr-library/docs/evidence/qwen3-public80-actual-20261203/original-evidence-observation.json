@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "kind": "original-qwen3-public80-evidence",
+  "status": "ORIGINAL_RETRIEVED_AND_INDEPENDENTLY_REVIEWED",
+  "primary": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47146847571,
+    "job_id": 144397085491,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47146847571/job/144397085491",
+    "control_commit": "e84a91f359edb39f2d7f1590ca37fc97117eda88",
+    "product_commit": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "product_tree": "36ab17853447c72fbb4ce4c250f3b3093940d7b5",
+    "raw_log_bytes": 485838,
+    "raw_log_sha256": "a8413361cd7973dfc94c358b0298ded3b13b9b1c6b196fb64d3bc077299f1532"
+  },
+  "extraction": {
+    "method": "Retain full connector-decoded original job log unchanged. Remove only the Actions timestamp/prefix from exactly64 PUBLIC_QUALITY_PAIR and16 PUBLIC_HOLDOUT_PAIR JSON frames; preserve each raw JSON payload and its ordering with one LF separator.",
+    "pair_count": 80,
+    "pair_jsonl_sha256": "95509a5a358f89647d64b4032c1b4583429114a6c7f6a66788b1f8515d363110",
+    "all_ids_and_directions_exact": true,
+    "all_source_reference_texts_equal_frozen_basis": true,
+    "every_source_and_derivative_hash_recomputed": true,
+    "model_outputs_edited": false
+  },
+  "technical": {
+    "source_modules": 34,
+    "source_cases": 697,
+    "source_failures": 0,
+    "source_skips": 0,
+    "actual_original_pairs": 80,
+    "application_installed": false,
+    "server_process": {
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-public80-runtime\\native\\llama-server.exe",
+        "--model",
+        "D:\\a\\_temp\\res09-qwen3-public80-runtime\\assets\\models\\Qwen3-8B-Q6_K.gguf",
+        "--alias",
+        "qwen3-8b-q6_k-nonthinking",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18093",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--n-gpu-layers",
+        "0",
+        "--chat-template",
+        "chatml",
+        "--no-webui",
+        "--override-tensor",
+        ".*=CPU",
+        "--batch-size",
+        "128",
+        "--ubatch-size",
+        "64",
+        "--no-warmup",
+        "--no-context-shift"
+      ],
+      "pid": 5824,
+      "owned_family_settled": true
+    },
+    "probe_process": {
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-public80-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_qwen3_runtime_probe.py",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+        "--origin",
+        "http://127.0.0.1:18093",
+        "--output",
+        "D:\\a\\_temp\\res09-qwen3-public80-runtime\\probe",
+        "--allow-loopback"
+      ],
+      "pid": 6364,
+      "returncode": 0,
+      "owned_family_settled": true,
+      "status": "PASS",
+      "seconds": 3002.328,
+      "stdout": {
+        "bytes": 61542,
+        "sha256": "727b75fc528e8836e07948836fdca6b6c61c8b55e27251529adc6ff8dbe8c60b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "retained_inputs_reverified_after_family_settlement": true
+  },
+  "artifacts": {
+    "metadata": {
+      "artifacts": [
+        {
+          "id": 15751809378,
+          "name": "res09-qwen3-public80-e84a91f359edb39f2d7f1590ca37fc97117eda88",
+          "size_in_bytes": 491911,
+          "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15751809378",
+          "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15751809378/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:03:59Z",
+          "expires_at": "2026-12-17T17:03:58Z",
+          "updated_at": "2026-12-03T17:03:59Z",
+          "digest": "sha256:92dbff1b184079dca26183104c4def4f34a1373f028dd11d2c187d0f900879f9",
+          "workflow_run": {
+            "id": 47146847571,
+            "repository_id": 1341777614,
+            "head_repository_id": 1341777614,
+            "head_branch": "verification/res09-qwen3-runtime-20261203",
+            "head_sha": "e84a91f359edb39f2d7f1590ca37fc97117eda88"
+          }
+        }
+      ]
+    },
+    "archive_downloaded_by_reviewer": false,
+    "scope": "Metadata is the original GitHub API observation. All linguistic review uses the80 literal primary-log frames; no ZIP extraction or reconstructed output is claimed."
+  },
+  "quality": {
+    "status": "NOT_ACCEPTED",
+    "review_file": "independent-linguistic-review.json",
+    "count_scope": "Independent qualitative judgments, not an automatic score or new threshold."
+  },
+  "unchanged": {
+    "corpus_blob": "38e65befbed5872258cb8a0da12fa882f98d9a25",
+    "holdout_blob": "2062a6b23edb2fb83cb5b75413ceeb422468dd7b",
+    "holdout_sha256": "01a3f05ece4111748d415671d7de7492c34fab8778289fca3248d56fa09c1ea6",
+    "source_lock_sha256": "cbb717f46fa09ce297753e9c60edfd8dd3fa2be025d077a84b7ab59760256f3a",
+    "holdout_is_fresh_for_qwen3": false
+  }
+}
