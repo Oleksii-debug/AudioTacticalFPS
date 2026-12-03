@@ -890,14 +890,15 @@ class FileOwnedCommandTests(TempCase):
 
     def test_first_failure_survives_independent_diagnostic_and_receipt_errors(self):
         from carr_library.audio.capture_types import AudioCleanupPending
-        for mode in ('stdout-read', 'receipt', 'print', 'close'):
+        for mode in ('stdout-read', 'receipt', 'receipt-success', 'print', 'close'):
             with self.subTest(mode=mode):
                 output = self.root / mode
                 output.mkdir()
                 failure = TimeoutError('unchanged native timeout')
+                receipt_error = OSError('secondary receipt write')
                 state = dict(acquired=False, settled=False)
                 handles = []
-                process = SimpleNamespace(pid=73, poll=lambda: None)
+                process = SimpleNamespace(pid=73, poll=lambda: 0 if mode == 'receipt-success' else None)
                 def start(arguments, **kwargs):
                     state['acquired'] = True
                     handles.extend((kwargs['stdout'], kwargs['stderr']))
@@ -906,7 +907,7 @@ class FileOwnedCommandTests(TempCase):
                         stream.flush()
                     return process
                 def check():
-                    if state['acquired']:
+                    if state['acquired'] and mode != 'receipt-success':
                         raise failure
                     return False
                 def stop(child):
@@ -939,23 +940,30 @@ class FileOwnedCommandTests(TempCase):
                 with ExitStack() as stack:
                     stack.enter_context(patch.object(Path, 'open', opened))
                     stack.enter_context(patch.object(probe.producer, 'command_log_observation', side_effect=observe))
-                    stack.enter_context(patch.object(sys, 'stdout', io.StringIO()))
-                    if mode == 'receipt':
+                    printed = stack.enter_context(patch.object(sys, 'stdout', io.StringIO()))
+                    if mode in ('receipt', 'receipt-success'):
                         stack.enter_context(patch.object(probe.producer, 'write_json',
-                                                        side_effect=OSError('secondary receipt write')))
+                                                        side_effect=receipt_error))
                     if mode == 'print':
                         stack.enter_context(patch.object(probe, 'print',
                             side_effect=OSError('secondary primary print'), create=True))
-                    with self.assertRaises(TimeoutError) as caught:
+                    with self.assertRaises(OSError if mode == 'receipt-success' else TimeoutError) as caught:
                         probe.file_owned_command([sys.executable, 'inert'],
                             output=output, label='first-error', watch=(), seconds=600,
                             check=check, helpers=(start, stop, lambda error: None, AudioCleanupPending))
-                self.assertIs(caught.exception, failure)
+                self.assertIs(caught.exception, receipt_error if mode == 'receipt-success' else failure)
                 self.assertTrue(state['settled'])
                 self.assertEqual(observed, ['first-error.stdout.log', 'first-error.stderr.log'])
                 self.assertTrue(all(stream.closed for stream in handles))
                 self.assertEqual((output / 'first-error.stderr.log').read_bytes(), b'original stderr')
-                self.assertIn('secondary', '\n'.join(failure.__notes__))
+                if mode == 'receipt-success':
+                    frame = json.loads(printed.getvalue().split('OMNI_NATIVE_COMMAND_DIAGNOSTIC ', 1)[1])
+                    self.assertEqual(frame['status'], 'FAIL')
+                    self.assertEqual(frame['error']['type'], 'OSError')
+                    self.assertEqual(frame['error']['message'], str(receipt_error))
+                    self.assertEqual(frame['exit_code'], 0)
+                else:
+                    self.assertIn('secondary', '\n'.join(failure.__notes__))
 
     def test_pre_spawn_refusals_never_reuse_or_read_another_owners_log(self):
         from carr_library.audio.capture_types import AudioCleanupPending, AudioCancelled
@@ -1027,39 +1035,63 @@ class FileOwnedCommandTests(TempCase):
 
     def test_replaced_log_path_cannot_be_admitted_as_the_acquired_stream(self):
         from carr_library.audio.capture_types import AudioCleanupPending
-        replacement = self.root / 'different-file'
-        replacement.write_bytes(b'new identity')
-        real_open = Path.open
-        class ReplacedOnClose:
-            def __init__(self, stream, path):
-                self.stream, self.path = stream, path
-            def __getattr__(self, name):
-                return getattr(self.stream, name)
-            def close(self):
-                self.stream.close()
-                os.replace(replacement, self.path)
-        def opened(path, *args, **kwargs):
-            stream = real_open(path, *args, **kwargs)
-            if args and args[0] == 'xb' and path.name == 'replaced.stdout.log':
-                return ReplacedOnClose(stream, path)
-            return stream
-        def start(arguments, **kwargs):
-            kwargs['stdout'].write(b'old identity')
-            kwargs['stdout'].flush()
-            kwargs['stderr'].write(b'unchanged original stderr')
-            kwargs['stderr'].flush()
-            return SimpleNamespace(pid=77, poll=lambda: 0)
-        with patch.object(Path, 'open', opened):
-            with patch.object(sys, 'stdout', io.StringIO()):
-                with self.assertRaisesRegex(ValueError, 'no longer identifies'):
-                    probe.file_owned_command([sys.executable, 'inert'],
-                        output=self.root, label='replaced', watch=(), seconds=600,
-                        check=lambda: False,
-                        helpers=(start, lambda process: True, lambda error: None, AudioCleanupPending))
-        row = probe.producer.read_json(self.root / 'replaced-command.json')
-        self.assertEqual(row['status'], 'FAIL')
-        self.assertEqual(row['streams']['stdout']['content_status'], 'OBSERVATION_FAILED')
-        self.assertEqual(row['streams']['stderr']['text'], 'unchanged original stderr')
+        for boundary in ('close', 'observer'):
+            with self.subTest(boundary=boundary):
+                output = self.root / boundary
+                output.mkdir()
+                replacement = output / 'different-file'
+                replacement.write_bytes(b'new identity')
+                real_open = Path.open
+                real_observer = probe.producer.command_log_observation
+                failure = TimeoutError('original timeout before diagnostic substitution')
+                state = dict(acquired=False)
+                class ReplacedOnClose:
+                    def __init__(self, stream, path):
+                        self.stream, self.path = stream, path
+                    def __getattr__(self, name):
+                        return getattr(self.stream, name)
+                    def close(self):
+                        self.stream.close()
+                        os.replace(replacement, self.path)
+                def opened(path, *args, **kwargs):
+                    stream = real_open(path, *args, **kwargs)
+                    if (boundary == 'close' and args and args[0] == 'xb'
+                            and path.name == 'replaced.stdout.log'):
+                        return ReplacedOnClose(stream, path)
+                    return stream
+                def observe(path):
+                    row = real_observer(path)
+                    if boundary == 'observer' and path.name == 'replaced.stdout.log':
+                        os.replace(replacement, path)
+                    return row
+                def check():
+                    if boundary == 'observer' and state['acquired']:
+                        raise failure
+                    return False
+                def start(arguments, **kwargs):
+                    state['acquired'] = True
+                    kwargs['stdout'].write(b'old identity')
+                    kwargs['stdout'].flush()
+                    kwargs['stderr'].write(b'unchanged original stderr')
+                    kwargs['stderr'].flush()
+                    return SimpleNamespace(pid=77, poll=lambda: 0)
+                with patch.object(Path, 'open', opened):
+                    with patch.object(probe.producer, 'command_log_observation', side_effect=observe):
+                        with patch.object(sys, 'stdout', io.StringIO()):
+                            with self.assertRaises(TimeoutError if boundary == 'observer' else ValueError) as caught:
+                                probe.file_owned_command([sys.executable, 'inert'],
+                                    output=output, label='replaced', watch=(), seconds=600,
+                                    check=check, helpers=(start, lambda process: True,
+                                                        lambda error: None, AudioCleanupPending))
+                if boundary == 'observer':
+                    self.assertIs(caught.exception, failure)
+                    self.assertIn('changed during observation', '\n'.join(failure.__notes__))
+                else:
+                    self.assertIn('no longer identifies', str(caught.exception))
+                row = probe.producer.read_json(output / 'replaced-command.json')
+                self.assertEqual(row['status'], 'FAIL')
+                self.assertEqual(row['streams']['stdout']['content_status'], 'OBSERVATION_FAILED')
+                self.assertEqual(row['streams']['stderr']['text'], 'unchanged original stderr')
 
 
 class ChildEvidenceTests(unittest.TestCase):

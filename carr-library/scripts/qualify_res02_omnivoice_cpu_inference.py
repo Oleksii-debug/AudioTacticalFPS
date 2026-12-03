@@ -760,6 +760,8 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
             # Preserve the acquired file ID/size, then bind the settled metadata.
             final_identity[key] = closed_identity
             observed = producer.command_log_observation(path)
+            require(identity(path.stat()) == final_identity[key],
+                    'The original native diagnostic changed during observation.')
             require(observed['bytes'] <= budget.max_log_bytes,
                     'Captured native diagnostics exceed their unchanged bound.')
             observations[key] = observed
@@ -795,6 +797,7 @@ def file_owned_command(arguments, *, output, label, watch, seconds, check, helpe
         producer.write_json(output / (label + '-command.json'), row)
     except BaseException as error:
         first = retain(first, error, 'Native command receipt also failed')
+        row.update(status='FAIL', error=error_record(first))
     try:
         print('OMNI_NATIVE_COMMAND_DIAGNOSTIC ' +
               json.dumps(row, ensure_ascii=True, sort_keys=True), flush=True)
