@@ -209,13 +209,13 @@ def _verify_bundle(bundle):
         raise ValueError('The sealed core has no trusted bootstrap verifier.')
     installer_raw = _read(bundle / 'install_windows.py', 1024 * 1024, files['install_windows.py'])
     verifier = _module('_resonance_setup_verifier', bundle / 'install_windows.py', installer_raw)
-    verifier.verify(bundle, manifest_bytes=raw)
     manifest = verifier._manifest(bundle, raw)
     if manifest.get('bundled_python') is not True:
         raise ValueError('The transferred core must include its pinned Python runtime.')
     if (manifest.get('bundled_native_runtime', False) is not False
             or any(name.split('/', 1)[0].casefold() == 'native-runtime' for name in files)):
         raise ValueError('Choose a source bundle without a native runtime supplement.')
+    verifier.verify(bundle, manifest_bytes=raw)
     required = {TOOLKIT + name for name in SUPPORT} | {'SetupLocalNative.cmd', 'LOCAL_NATIVE_SETUP.txt'}
     if not required.issubset(files):
         raise ValueError('The transferred core does not include the complete local setup toolkit.')

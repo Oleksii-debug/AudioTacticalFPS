@@ -168,7 +168,7 @@ def test_reconstruction_admits_only_actual_newline_translation(prepared, operati
 
 
 @pytest.mark.parametrize("operation", ["verify-local", "deliver"])
-def test_receipt_parent_cannot_be_replaced_before_shared_reconstruction(prepared, monkeypatch):
+def test_receipt_parent_cannot_be_replaced_before_shared_reconstruction(prepared, monkeypatch, operation):
     bundle, evidence, commit, output = prepared
     publish = package.publish_qualified
     observed = snapshot(evidence)

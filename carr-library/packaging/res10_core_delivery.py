@@ -3,6 +3,8 @@
 Only source, receipts and hashes cross the delivery boundary. The installed
 bundle's exact native supplement remains on the computer that prepared it.
 Existing native activation, offline installation and transfer gates are reused.
+Optional pinned model, launcher and spelling payloads remain part of the exact
+unchanged core; this relationship adds no inference or accessibility claim.
 """
 from __future__ import annotations
 
@@ -64,19 +66,25 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
     local = verifier._manifest(HERE, local_raw)
     receipt = verifier._decode_metadata(receipt_raw)
     package = _module("res10_private_package")
+    # The reviewed base remains 55 dependencies. Spelling is the separately
+    # pinned code-only component, not a replacement or a different base lock.
+    dependency_count = 55 + int("spelling-component.json" in core["files"])
     if (type(receipt) is not dict or type(receipt.get("schema")) is not int or receipt["schema"] != 1
             or receipt.get("status") != "PASS" or receipt.get("platform") != "win32"
             or receipt.get("source_commit") != commit or local.get("source_commit") != commit
             or core.get("source_commit") != commit
-            or type(receipt.get("full_dependency_count")) is not int or receipt["full_dependency_count"] != 55
+            or type(receipt.get("full_dependency_count")) is not int
+            or receipt["full_dependency_count"] != dependency_count
             or any(receipt.get(gate) != "PASS" for gate in package.WINDOWS_GATES)
             or receipt.get("manifest_sha256") != _sha(local_raw)):
         raise ValueError("A successful Windows receipt for the exact locally installed manifest is required.")
     for flag, expected in (("bundled_python", True), ("bundled_ocr", True),
-                           ("bundled_model", False), ("bundled_audio_runtime", False),
-                           ("bundled_launcher", False)):
+                           ("bundled_audio_runtime", False)):
         if core.get(flag) is not expected or local.get(flag) is not expected:
-            raise ValueError("The evidence does not describe the reviewed OCR transfer-core profile.")
+            raise ValueError("The evidence does not describe the reviewed transferable Python/OCR profile.")
+    for flag in ("bundled_model", "bundled_launcher"):
+        if type(core.get(flag)) is not bool or local.get(flag) is not core[flag]:
+            raise ValueError("Local native preparation changed an optional core component.")
     delivery = _module("create_delivery")
     delivery._require_transferable_runtime_inventory(core)
     if local.get("bundled_native_runtime") is not True:
@@ -110,6 +118,35 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
     return core, binding
 
 
+def _verify_optional_components(root, verifier, manifest, commit):
+    """Reuse the existing pinned validators before retaining or delivering proof.
+
+    The canonical builder already admits these components. Recheck them at this
+    boundary so resealed metadata cannot turn a different model, launcher or
+    spelling wheel into the reviewed optional component.
+    """
+    root = Path(root).absolute()
+    files = manifest["files"]
+    if manifest["bundled_model"]:
+        from carr_library.semantic import verify_model_bundle
+        name = "models/minilm-manifest.json"
+        if name not in files:
+            raise ValueError("The optional model lacks its sealed manifest.")
+        raw = verifier._read_metadata(root, root / name, 64000, expected=files[name])
+        verify_model_bundle(root / "models/minilm", verifier._decode_metadata(raw))
+    if manifest["bundled_launcher"]:
+        names = ("ResearchLibrary.exe", "native-launcher-build.json")
+        if not set(names).issubset(files):
+            raise ValueError("The optional launcher lacks its sealed executable or build receipt.")
+        binary, receipt = _module("build_windows_bundle").verify_native_launcher(
+            root, commit, receipt_name=names[1])
+        if (_sha(binary) != files[names[0]] or _sha(receipt) != files[names[1]]):
+            raise ValueError("The optional launcher differs from the qualified core.")
+    # This validator retains the exact reviewed wheel, declaration, notice and
+    # install-lock requirements, including rejection of unannounced spelling.
+    verifier._verify_spelling(root, files)
+
+
 def _require_windows():
     if os.name != "nt":
         raise RuntimeError("Bind the core after the actual Windows installation qualification.")
@@ -137,6 +174,7 @@ def bind_core(core, installed, qualification, commit, output):
                                        raw[PROOFS[2]], raw[PROOFS[3]], commit)
     verifier.verify(core, manifest_bytes=raw[PROOFS[0]])
     verifier.verify(installed, manifest_bytes=raw[PROOFS[1]])
+    _verify_optional_components(core, verifier, manifest, commit)
     from carr_library import native_runtime
     native_runtime.verify_native_runtime(installed / "native-runtime")
     marker = installed / ".venv" / ".installation-complete"
@@ -177,6 +215,7 @@ def deliver_core(bundle, evidence, commit, output):
             or type(binding.get("core_payload_files")) is not int
             or type(binding.get("native_additions")) is not int or binding != expected):
         raise ValueError("The core-to-installation receipt does not match these exact manifests.")
+    _verify_optional_components(bundle, verifier, manifest, commit)
     return package.publish_qualified(bundle, evidence, commit, output,
                                      raw=raw[PROOFS[0]], manifest=manifest,
                                      metadata=package.CORE_METADATA, proofs=raw)
