@@ -143,11 +143,15 @@ class TrustController:
                                      reviewed_release=release, cancelled=cancelled)
 
 
-def release_text(release):
+def release_text(release, *, translate=lambda text, **values: text.format(**values)):
+    tr = translate
     return '\n'.join((
-        f'Product: {release.product}', f'Channel: {release.channel}',
-        f'Version: {release.version}; build {release.build}',
-        f'Source commit: {release.source_commit}', f'Data schema: {release.data_schema}',
-        f'Target: {release.target}', f'Bytes: {release.length}',
-        f'Package SHA256: {release.sha256}', '', release.notes,
-        '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.'))
+        tr('Product: {product}', product=release.product),
+        tr('Channel: {channel}', channel=release.channel),
+        tr('Version: {version}; build {build}', version=release.version, build=release.build),
+        tr('Source commit: {source_commit}', source_commit=release.source_commit),
+        tr('Data schema: {data_schema}', data_schema=release.data_schema),
+        tr('Target: {target}', target=release.target),
+        tr('Bytes: {length}', length=release.length),
+        tr('Package SHA256: {sha256}', sha256=release.sha256), '', release.notes,
+        '', tr('This action prepares the verified package. It does not interrupt open work or replace the running application.')))

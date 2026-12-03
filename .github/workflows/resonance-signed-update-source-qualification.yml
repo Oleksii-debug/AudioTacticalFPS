@@ -1,0 +1,209 @@
+name: Resonance signed-update product source and installed qualification
+
+on:
+  push:
+    branches: ['resonance/signed-update-ui-source-f38-20261203']
+    paths: ['carr-library/**', '.github/workflows/resonance-signed-update-source-qualification.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-signed-update-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  signed-update-source-and-installed:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Bind the exact forward composition and parse its changed source
+        run: |
+          set -euo pipefail
+          mkdir -p ci-results/signed-updates
+          python -B - <<'PY'
+          import ast, hashlib, json, os, pathlib, subprocess
+          repo = pathlib.Path.cwd().parent
+          def git(*args):
+              return subprocess.check_output(["git", *args], cwd=repo, text=True, timeout=20).strip()
+          head = git("rev-parse", "HEAD")
+          base = "f38e47e22c8c466191b6c65fb9b31af1aa31425d"
+          if head != os.environ["GITHUB_SHA"] or git("rev-parse", "HEAD^") != base:
+              raise SystemExit("The signed-update composition is not the exact reviewed forward child.")
+          expected = frozenset((
+              ".github/workflows/resonance-companion-source-qualification.yml",
+              ".github/workflows/resonance-signed-update-source-qualification.yml",
+              "carr-library/docs/SIGNED_UPDATES_SETUP.txt",
+              "carr-library/docs/WORK_STATUS_UK.md",
+              "carr-library/packaging/build_windows_bundle.py",
+              "carr-library/packaging/windows-semantic-trusted-client-cp311.lock",
+              "carr-library/packaging/windows-semantic-trusted-client-sbom.cdx.json",
+              "carr-library/packaging/windows-trusted-client-cp311.lock",
+              "carr-library/packaging/windows-trusted-client-sbom.cdx.json",
+              "carr-library/src/carr_library/security/controller.py",
+              "carr-library/src/carr_library/security/installed_updates.py",
+              "carr-library/src/carr_library/security/update_source.py",
+              "carr-library/src/carr_library/ui/signed_update_flow.py",
+              "carr-library/src/carr_library/ui/trust_labels.py",
+              "carr-library/src/carr_library/ui/trust_status.py",
+              "carr-library/tests/packaging/test_signed_update_bundle_profile.py",
+              "carr-library/tests/security/test_installed_updates.py",
+              "carr-library/tests/security/test_update_source.py",
+              "carr-library/tests/ui/native_trust_status_smoke.py",
+              "carr-library/tests/ui/test_signed_update_flow.py",
+          ))
+          changed = git("diff", "--name-only", base, head).splitlines()
+          if len(changed) != len(expected) or set(changed) != expected:
+              raise SystemExit("The exact reviewed source-path scope changed.")
+          rows = []
+          for name in changed:
+              path = repo / name
+              if not path.is_file() or path.is_symlink() or not path.resolve().is_relative_to(repo.resolve()):
+                  raise SystemExit("Changed source must be a regular in-tree file.")
+              raw = path.read_bytes()
+              if name.endswith(".py"):
+                  ast.parse(raw, filename=name)
+              rows.append(dict(path=name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))
+          if git("hash-object", "carr-library/scripts/ci_check.py") != "23cb8be8e56e5500c5041ca88226249f08737878":
+              raise SystemExit("The strict owned-process/offline test runner changed.")
+          receipt = dict(source_commit=head, source_tree=git("rev-parse", "HEAD^{tree}"),
+                         base_commit=base, changed=rows,
+                         scope="source and exact installed wheel; native Windows and live publisher NOT_RUN")
+          pathlib.Path("ci-results/signed-updates/source.json").write_text(
+              json.dumps(receipt, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, ensure_ascii=True, sort_keys=True))
+          PY
+      - name: Install the existing exact source and trusted-client dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install pytest==9.0.2 setuptools==84.2.1 wheel==0.48.0 packaging==26.4 installer==0.7.0
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies'],*p['project']['optional-dependencies']['test'],*p['project']['optional-dependencies']['trusted-client']])"
+          python -m pip check
+          python -m pip freeze --all > ci-results/signed-updates/dependencies.txt
+      - name: Require all four new source suites with the existing strict offline runner
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/security/test_update_source.py \
+            tests/security/test_installed_updates.py \
+            tests/ui/test_signed_update_flow.py \
+            tests/packaging/test_signed_update_bundle_profile.py \
+            | tee ci-results/signed-updates/required-source.txt
+      - name: Build and install this exact first-party wheel in an isolated environment
+        run: |
+          set -euo pipefail
+          wheels="$RUNNER_TEMP/resonance-signed-update-wheel"
+          host="$RUNNER_TEMP/resonance-signed-update-host"
+          test ! -e "$wheels"
+          test ! -e "$host"
+          python -m pip wheel --no-deps --no-build-isolation --wheel-dir "$wheels" .
+          python -m venv --system-site-packages "$host"
+          "$host/bin/python" -I -B -m pip install --no-index --no-deps "$wheels"/*.whl
+          "$host/bin/python" -I -B -c "import carr_library,pathlib,sys; path=pathlib.Path(carr_library.__file__).resolve(); prefix=pathlib.Path(sys.prefix).resolve(); assert path.is_relative_to(prefix); print(path)" | tee ci-results/signed-updates/installed-package-origin.txt
+          sha256sum "$wheels"/*.whl > ci-results/signed-updates/installed-wheel-sha256.txt
+      - name: Require the same four suites against verified installed application bytes
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/resonance-signed-update-host/bin/python" -I -B scripts/ci_check.py --jobs 2 --installed \
+            tests/security/test_update_source.py \
+            tests/security/test_installed_updates.py \
+            tests/ui/test_signed_update_flow.py \
+            tests/packaging/test_signed_update_bundle_profile.py \
+            | tee ci-results/signed-updates/required-installed.txt
+          git diff --exit-code
+      - name: Retain bounded qualification receipts and exact file identities in the job log
+        if: always()
+        env:
+          QUALIFICATION_STAGE_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          python -B -X utf8 - <<'PY'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path.cwd().absolute()
+          directory = root / "ci-results" / "signed-updates"
+          names = ["source.json","dependencies.txt","required-source.txt","installed-package-origin.txt","installed-wheel-sha256.txt","required-installed.txt"]
+          outcome = os.environ["QUALIFICATION_STAGE_STATUS"]
+          if outcome not in ("success", "failure", "cancelled", "skipped"):
+              raise SystemExit("Unknown qualification execution state.")
+          def regular(path):
+              relative = path.relative_to(root)
+              current = root
+              for part in relative.parts:
+                  current = current / part
+                  info = current.lstat()
+                  if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+                      raise SystemExit("Qualification text may not traverse links or reparse points.")
+                  if current != path and not stat.S_ISDIR(info.st_mode):
+                      raise SystemExit("Qualification text parent is not a directory.")
+              if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 16 * 1024**2:
+                  raise SystemExit("Qualification text is not a bounded single-link regular file.")
+              return info
+          records, missing, total, displayed = [], [], 0, 0
+          for name in names:
+              path = directory / name
+              if not path.exists() and not path.is_symlink():
+                  missing.append(name)
+                  continue
+              before = regular(path)
+              total += before.st_size
+              if total > 32 * 1024**2:
+                  raise SystemExit("Qualification text exceeds its total read limit.")
+              flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+              descriptor = os.open(path, flags)
+              with os.fdopen(descriptor, "rb") as stream:
+                  opened = os.fstat(stream.fileno())
+                  if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+                      raise SystemExit("Qualification text identity changed before reading.")
+                  raw = stream.read(before.st_size + 1)
+                  after = os.fstat(stream.fileno())
+              if len(raw) != before.st_size or (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                  raise SystemExit("Qualification text changed while reading.")
+              if name.endswith(".json"):
+                  if len(raw) > 256 * 1024:
+                      raise SystemExit("A required JSON receipt exceeds its complete-display limit.")
+                  json.loads(raw.decode("utf-8-sig"))
+                  retained = raw
+              else:
+                  retained = raw[-32768:]
+              record = dict(kind="qualification_text", source_commit=os.environ["GITHUB_SHA"],
+                  run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+                  execution_status=outcome, path=path.relative_to(root).as_posix(),
+                  bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                  retained_bytes=len(retained), truncated_for_display=len(retained) != len(raw),
+                  text=retained.decode("utf-8", errors="backslashreplace"))
+              line = json.dumps(record, ensure_ascii=True, sort_keys=True)
+              displayed += len(line.encode("utf-8")) + 1
+              if displayed > 2 * 1024**2:
+                  raise SystemExit("Qualification snapshots exceed their total display limit.")
+              records.append(line)
+          print(json.dumps(dict(kind="qualification_text_inventory", source_commit=os.environ["GITHUB_SHA"],
+              run_id=os.environ["GITHUB_RUN_ID"], run_attempt=os.environ["GITHUB_RUN_ATTEMPT"],
+              execution_status=outcome, scope="signed-update-source-and-installed", expected=names, missing=missing,
+              files=len(records), bytes=total, retention="job log; no Actions artifact upload claimed"), sort_keys=True))
+          for line in records:
+              print(line, flush=True)
+          if outcome == "success" and missing:
+              raise SystemExit("Successful qualification is missing required retained text: " + ", ".join(missing))
+          PY
+

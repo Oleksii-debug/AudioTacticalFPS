@@ -682,14 +682,40 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
     return files
 
 
+
+def owner_update_source_snapshot(path, expected_sha256, source_commit):
+    """Retain an explicitly approved owner profile, without network discovery."""
+    if (path is None) != (expected_sha256 is None):
+        raise ValueError("supply both the owner update source and its independently reviewed SHA256")
+    if path is None:
+        return None
+    if source_commit is None:
+        raise ValueError("an owner update source requires the exact verified application source")
+    # The profile parser is current first-party source. It only parses bounded
+    # bytes and the fixed endpoint; it never constructs a network client.
+    source_root = str(HERE.parent / "src")
+    if source_root not in sys.path:
+        sys.path.insert(0, source_root)
+    from carr_library.security.update_source import parse_owner_source, MAX_PROFILE_BYTES
+    path = regular(Path(path))
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_PROFILE_BYTES + 1)
+    source = parse_owner_source(raw, expected_sha256=expected_sha256, source_commit=source_commit)
+    return {"raw": raw, "sha256": source.profile_sha256}
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
-                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
+                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None,
+                 update_source=None, update_source_sha256=None):
     wheel, wheelhouse, lock, output = map(Path, (wheel, wheelhouse, lock, output))
     if output.exists() or output.is_symlink():
         raise ValueError("output must be a new directory")
     if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("source commit must be a full lowercase Git SHA")
+    update_snapshot = owner_update_source_snapshot(update_source, update_source_sha256, source_commit)
+    if update_snapshot is not None and python_archive is None:
+        raise ValueError("an owner update source requires the complete bundled Python runtime")
     launcher_snapshot = None
     if launcher_dir is not None:
         if python_archive is None:
@@ -732,6 +758,14 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         inventory[path.name] = digest
     if set(selected) != set(pins):
         raise ValueError("incomplete wheelhouse")
+    if update_snapshot is not None:
+        trusted = read_lock(HERE / "trusted-client.lock")
+        for dependency, (version, hashes) in trusted.items():
+            if dependency not in selected:
+                raise ValueError("the owner update profile requires the complete trusted-client runtime")
+            path, actual_version, _metadata = selected[dependency]
+            if str(actual_version) != version or inventory.get(path.name) not in hashes:
+                raise ValueError("the owner update runtime differs from its reviewed dependency pins")
     if spelling is not None:
         selected["spylls"] = (spelling["wheel"], spelling["version"], spelling["metadata"])
         inventory[SPELLCHECK_NAME] = SPELLCHECK_SHA256
@@ -1028,7 +1062,15 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        if update_snapshot is not None:
+            update_directory = staged / "updates"
+            update_directory.mkdir()
+            (update_directory / "owner-source.json").write_bytes(update_snapshot["raw"])
+            shutil.copyfile(regular(HERE.parent / "docs" / "SIGNED_UPDATES_SETUP.txt"),
+                            staged / "SIGNED_UPDATES_SETUP.txt")
         files = admitted_staged_inventory(staged, inventory, install_bytes, sbom_bytes=sbom_bytes)
+        if update_snapshot is not None and files.get("updates/owner-source.json") != update_snapshot["sha256"]:
+            raise ValueError("the staged owner update source changed before sealing")
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
                     "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
@@ -1075,11 +1117,17 @@ def main():
                         help="Private source-bound native build with ResearchLibrary.exe and build-evidence.json")
     parser.add_argument("--spellcheck-wheel", type=Path,
                         help="Optional exact code-only Spylls wheel; base lock and wheelhouse remain unchanged")
+    parser.add_argument("--update-source", type=Path,
+                        help="Optional explicit owner update profile for this exact source commit")
+    parser.add_argument("--update-source-sha256",
+                        help="Independent SHA256 of the reviewed owner profile; never derived from a download")
     args = parser.parse_args()
     print(json.dumps(build_bundle(args.wheel, args.wheelhouse, args.lock, args.output,
                                   args.python_archive, args.model_dir, args.model_manifest,
                                   args.sbom, args.source_commit, args.ocr_dir, args.ocr_source_archive,
-                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel)))
+                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel,
+                                  update_source=args.update_source,
+                                  update_source_sha256=args.update_source_sha256)))
 
 
 if __name__ == "__main__":
