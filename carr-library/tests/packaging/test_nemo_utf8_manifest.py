@@ -307,7 +307,7 @@ class ManifestCopyContracts(unittest.TestCase):
         self.assertEqual(calls, [("begin", self.target), ("update", 17, 1033, b"exact manifest"),
                                  ("end", 17, False)])
 
-    def test_native_update_error_is_primary_and_failed_discard_retains_owner(self):
+    def test_native_update_error_is_primary_and_failed_discard_records_uncertain_lifetime(self):
         calls, first, later = [], OSError("resource write failed"), OSError("discard failed")
         class API:
             def begin(_self, path):
@@ -324,28 +324,52 @@ class ManifestCopyContracts(unittest.TestCase):
                 utility._update_with_api(self.target, 1033, b"manifest", api)
             self.assertIs(caught.exception, first)
             self.assertTrue(any("discard failed" in note for note in first.__notes__))
-            self.assertIs(utility._PENDING_UPDATES[19], api)
+            self.assertIs(utility._UNCERTAIN_UPDATES[19], api)
             self.assertEqual(first.retained_resource_update["handle"], 19)
+            self.assertFalse(first.retained_resource_update["retry_permitted"])
+            self.assertEqual(first.retained_resource_update["lifecycle"], "UNCERTAIN_AFTER_END_FAILURE")
             self.assertEqual(calls, ["update", ("end", 19, True)])
         finally:
-            utility._PENDING_UPDATES.pop(19, None)
+            utility._UNCERTAIN_UPDATES.pop(19, None)
 
-    def test_failed_commit_attempts_discard_without_masking_the_commit_error(self):
-        calls, first = [], OSError("commit failed")
-        class API:
-            def begin(_self, path):
-                return 23
-            def update(_self, *args):
-                calls.append("update")
-            def end(_self, handle, discard):
-                calls.append(("end", discard))
-                if not discard:
-                    raise first
-        with self.assertRaises(OSError) as caught:
-            utility._update_with_api(self.target, 1033, b"manifest", API())
-        self.assertIs(caught.exception, first)
-        self.assertEqual(calls, ["update", ("end", False), ("end", True)])
-        self.assertNotIn(23, utility._PENDING_UPDATES)
+    def test_each_begin_has_only_one_end_even_after_commit_failure_or_cancellation(self):
+        cases = [
+            (None, OSError("commit failed")),
+            (KeyboardInterrupt("cancel update"), OSError("discard failed")),
+            (ValueError("update failed"), SystemExit("interrupt closing")),
+            (KeyboardInterrupt("cancel update"), None),
+        ]
+        for index, (update_error, end_error) in enumerate(cases):
+            handle, calls = 23 + index, []
+            class API:
+                def begin(_self, path):
+                    calls.append("begin")
+                    return handle
+                def update(_self, *args):
+                    calls.append("update")
+                    if update_error is not None:
+                        raise update_error
+                def end(_self, received, discard):
+                    calls.append(("end", received, discard))
+                    if end_error is not None:
+                        raise end_error
+            api = API()
+            primary = update_error if update_error is not None else end_error
+            try:
+                with self.subTest(index=index), self.assertRaises(type(primary)) as caught:
+                    utility._update_with_api(self.target, 1033, b"manifest", api)
+                self.assertIs(caught.exception, primary)
+                self.assertEqual(calls, ["begin", "update", ("end", handle, update_error is not None)])
+                if end_error is not None:
+                    self.assertIs(utility._UNCERTAIN_UPDATES[handle], api)
+                    self.assertFalse(primary.retained_resource_update["retry_permitted"])
+                    self.assertTrue(primary.retained_resource_update["end_attempted"])
+                    if update_error is not None:
+                        self.assertTrue(any(str(end_error) in note for note in primary.__notes__))
+                else:
+                    self.assertNotIn(handle, utility._UNCERTAIN_UPDATES)
+            finally:
+                utility._UNCERTAIN_UPDATES.pop(handle, None)
 
     def test_copy_write_failure_keeps_primary_and_close_only_failure_still_fails(self):
         first, later = OSError("write failed"), OSError("close failed")

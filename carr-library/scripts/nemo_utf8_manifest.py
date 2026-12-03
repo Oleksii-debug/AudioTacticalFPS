@@ -33,9 +33,10 @@ MAX_MANIFEST_BYTES = 64 * 1024
 ASM1 = "urn:schemas-microsoft-com:asm.v1"
 ASM3 = "urn:schemas-microsoft-com:asm.v3"
 SETTINGS2019 = "http://schemas.microsoft.com/SMI/2019/WindowsSettings"
-# An unsuccessfully discarded native update must keep its actual owner alive.
-# The caller must stop its diagnostic process; it must not execute that target.
-_PENDING_UPDATES = {}
+# EndUpdateResource closes the handle; FALSE does not prove it remains usable.
+# Retain the API reference for diagnostic process lifetime only. Never retry an
+# End call or execute/touch the uncertain target; stop the diagnostic process.
+_UNCERTAIN_UPDATES = {}
 
 
 def _require(condition, message):
@@ -302,23 +303,24 @@ class _ResourceAPI:
 
 
 def _update_with_api(path, language, raw, api):
-    handle = api.begin(path)
-    primary = None
-    committed = False
+    handle, primary = None, None
     try:
+        handle = api.begin(path)
         api.update(handle, language, raw)
-        api.end(handle, False)
-        committed = True
     except BaseException as error:
         primary = error
     finally:
-        if not committed:
+        if handle is not None:
+            # Exactly one closing API call per successful Begin. On FALSE its
+            # lifetime is uncertain, so a second End could reuse a closed handle.
             try:
-                api.end(handle, True)
+                api.end(handle, primary is not None)
             except BaseException as error:
                 primary = _retain(primary, error)
-                _PENDING_UPDATES[handle] = api
-                primary.retained_resource_update = dict(handle=handle, target=str(path))
+                _UNCERTAIN_UPDATES[handle] = api
+                primary.retained_resource_update = dict(
+                    handle=handle, target=str(path), end_attempted=True,
+                    lifecycle="UNCERTAIN_AFTER_END_FAILURE", retry_permitted=False)
     if primary is not None:
         raise primary.with_traceback(primary.__traceback__)
 
@@ -453,8 +455,9 @@ def prepare_utf8_copy(source, target, *, expected_sha256, expected_bytes):
 
     Authenticode NotSigned must be established independently by the caller.
     Any failure leaves the new target unaccepted, with original errors retained.
-    A retained_resource_update attribute means native discard failed: terminate
-    the owning diagnostic process before touching that target again.
+    A retained_resource_update attribute means the single native End failed and
+    its handle lifetime is uncertain: terminate the diagnostic process without
+    retrying End or executing/touching that target.
     """
     _require(type(expected_sha256) is str and re.fullmatch(r"[0-9a-f]{64}", expected_sha256)
              and type(expected_bytes) is int and 0 < expected_bytes <= MAX_PE_BYTES,
