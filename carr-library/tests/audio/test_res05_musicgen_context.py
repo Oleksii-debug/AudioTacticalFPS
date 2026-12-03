@@ -190,3 +190,94 @@ def test_native_ffmpeg_context_is_portable_and_exact(tmp_path, rate, rf64):
             assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) == (1, 2, rate, rate * 5)
             assert audio.readframes(rate * 5) == original[info.data_offset + 34:info.data_offset + info.data_size]
     assert source.read_bytes() == original and not staged.exists()
+
+
+@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
+def test_context_bound_to_exact_parent_bytes(tmp_path, rate):
+    import hashlib
+    previous = tmp_path / 'previous.wav'
+    data = _pcm(previous, rate, rate * 6, 'pcm')
+    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
+    with _musicgen_context(previous, tmp_path, lambda: False, expected_sha256=expected) as staged:
+        with wave.open(str(staged), 'rb') as audio:
+            assert audio.getnframes() == rate * 5
+            assert audio.readframes(rate * 5) == data[-rate * 10:]
+        assert list(staged.parent.iterdir()) == [staged]
+    assert list(tmp_path.iterdir()) == [previous]
+
+
+@pytest.mark.parametrize('where', ['before_tail', 'tail'])
+def test_context_rejects_changed_parent_even_with_valid_geometry(tmp_path, where):
+    import hashlib
+    previous = tmp_path / 'previous.wav'
+    _pcm(previous, 8000, 48000, 'pcm')
+    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
+    with previous.open('r+b') as stream:
+        if where == 'before_tail':
+            stream.seek(44)
+        else:
+            stream.seek(-2, 2)
+        stream.write(b'\x08\x00')
+    with pytest.raises(ValueError, match='parent hash'):
+        with _musicgen_context(previous, tmp_path, lambda: False, expected_sha256=expected):
+            pytest.fail('A substituted checkpoint reached the worker.')
+    assert list(tmp_path.iterdir()) == [previous]
+
+
+@pytest.mark.parametrize('stop_at', [1, 2, 5, 10])
+def test_bound_context_cancellation_removes_snapshot(tmp_path, stop_at):
+    import hashlib
+    previous = tmp_path / 'previous.wav'
+    _pcm(previous, 96000, 96000 * 6, 'pcm')
+    original = previous.read_bytes()
+    calls = 0
+
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= stop_at
+
+    with pytest.raises(InterruptedError):
+        with _musicgen_context(previous, tmp_path, cancelled,
+                               expected_sha256=hashlib.sha256(original).hexdigest()):
+            pytest.fail('Cancelled snapshot reached the worker.')
+    assert previous.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [previous]
+
+
+def test_bound_context_byte_budget(tmp_path):
+    import hashlib
+    previous = tmp_path / 'previous.wav'
+    _pcm(previous, 96000, 5 * 1024**2, 'pcm')
+    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match='byte budget'):
+        with _musicgen_context(previous, tmp_path, lambda: False, expected_sha256=expected):
+            pytest.fail('Oversized checkpoint reached the worker.')
+    assert list(tmp_path.iterdir()) == [previous]
+
+
+def test_musicgen_worker_not_launched_for_wrong_parent(tmp_path, monkeypatch):
+    import hashlib
+    from types import SimpleNamespace
+    from carr_library.audio import music
+    previous = tmp_path / 'prior.wav'
+    _pcm(previous, 8000, 48000, 'pcm')
+    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
+    with previous.open('r+b') as stream:
+        stream.seek(-2, 2)
+        stream.write(b'\x08\x00')
+    root = tmp_path / 'model'
+    (root / 'hf-cache').mkdir(parents=True)
+    manifest = SimpleNamespace(root=root, files=(), settings={
+        'source_revision': music.MUSICGEN_SOURCE, 'python': 'python', 'device': 'cpu'},
+        asset=lambda name: root / name)
+    monkeypatch.setattr(music, '_binary', str)
+    monkeypatch.setattr(music, '_run', lambda *args, **kwargs: pytest.fail('Worker must not launch.'))
+    target = tmp_path / 'chunk.partial.wav'
+    with pytest.raises(ValueError, match='parent hash'):
+        music._render_musicgen_chunk(target, frame_count=8000, sample_rate=8000,
+            mood='calm', tempo=90, seed=3, gain=.18, ffmpeg='/local/ffmpeg',
+            manifest=manifest, previous=previous, cancelled=lambda: False,
+            previous_sha256=expected)
+    assert not target.exists()
+    assert set(tmp_path.iterdir()) == {previous, root}

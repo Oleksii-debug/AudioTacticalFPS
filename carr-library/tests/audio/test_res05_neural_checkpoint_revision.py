@@ -32,7 +32,7 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     monkeypatch.setattr(music,'_music_profile',lambda *_:None)
     calls=[]
     def worker(path,*,frame_count,sample_rate,previous=None,**kwargs):
-        calls.append((frame_count,Path(previous) if previous is not None else None))
+        calls.append((frame_count,Path(previous) if previous is not None else None,kwargs.get('previous_sha256')))
         with wave.open(str(path),'wb') as f:
             f.setparams((1,2,sample_rate,0,'NONE','not compressed'));f.writeframes(b'\x11\x00'*frame_count)
     monkeypatch.setattr(music,'_render_'+{'ace-step':'acestep'}.get(engine,engine)+'_chunk',worker)
@@ -46,6 +46,18 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     assert state['settings_sha256']==settings_hash(state['settings'])
     assert state['chunks']['0']['sha256']==original_digest
     assert len(calls)==1 and calls[0][1] is None
+    if engine=='musicgen':
+        assert state['settings']['musicgen_context_revision']==1
+        legacy=json.loads(original)
+        del legacy['settings']['musicgen_context_revision']
+        legacy['settings_sha256']=settings_hash(legacy['settings'])
+        state_path.write_text(json.dumps(legacy),encoding='utf-8')
+        old_bytes=state_path.read_bytes()
+        with pytest.raises(ValueError,match='another score'):music._render_music(target,**options)
+        assert not target.exists() and len(calls)==1 and digest(part)==original_digest and state_path.read_bytes()==old_bytes
+        state_path.write_bytes(original)
+    else:
+        assert 'musicgen_context_revision' not in state['settings']
     if engine in ('musicgen','ace-step'):
         key,revision,other = ('musicgen_receipt_revision',2,'acestep_receipt_revision') if engine=='musicgen' else ('acestep_receipt_revision',1,'musicgen_receipt_revision')
         assert state['settings'][key]==revision
@@ -66,6 +78,6 @@ def test_receipt_revision_and_continuation(tmp_path, monkeypatch,engine,old_revi
     assert digest(target)==result['provenance']['sha256']
     final_state=json.loads(state_path.read_bytes())
     if engine=='musicgen':
-        assert calls[1][1]==part and final_state['chunks']['1']['parent_sha256']==original_digest
+        assert calls[1][1]==part and calls[1][2]==original_digest and final_state['chunks']['1']['parent_sha256']==original_digest
     else:
         assert calls[1][1] is None and final_state['chunks']['1']['parent_sha256'] is None
