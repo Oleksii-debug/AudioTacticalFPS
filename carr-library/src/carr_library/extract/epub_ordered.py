@@ -209,6 +209,17 @@ def _one(parent, name, message):
     return found[0]
 
 
+def _flat_package_descriptors(root, parent, tag, message):
+    # These descriptors have empty content models. Descendant-only lookups
+    # must not conceal a second rendition, resource or reading occurrence.
+    if (sum(1 for _ in root.iter(parent.tag)) != 1
+            or sum(1 for _ in root.iter(tag)) != len(parent)
+            or (parent.text or '').strip()
+            or any(child.tag != tag or len(child) or (child.text or '').strip()
+                   or (child.tail or '').strip() for child in parent)):
+        raise EpubError(message)
+
+
 def _package(archive, budget, warnings):
     container = _xml(archive, 'META-INF/container.xml', budget)
     if container.tag != OCF + 'container':
@@ -217,12 +228,18 @@ def _package(archive, budget, warnings):
     roots = rootfiles.findall(OCF + 'rootfile')
     if len(roots) != 1 or roots[0].get('media-type') != 'application/oebps-package+xml':
         raise EpubError('Multiple or unsupported EPUB renditions require review.')
+    _flat_package_descriptors(container, rootfiles, OCF + 'rootfile',
+                              'EPUB rootfiles structure is unsupported.')
     package_name = _resource('', roots[0].get('full-path', ''))
     package = _xml(archive, package_name, budget)
     if package.tag != OPF + 'package' or package.get('version') not in ('2.0', '3.0'):
         raise EpubError('EPUB package version or namespace is unsupported.')
     manifest = _one(package, OPF + 'manifest', 'EPUB manifest is missing or ambiguous.')
     spine = _one(package, OPF + 'spine', 'EPUB spine is missing or ambiguous.')
+    _flat_package_descriptors(package, manifest, OPF + 'item',
+                              'EPUB manifest contains an unsupported structure.')
+    _flat_package_descriptors(package, spine, OPF + 'itemref',
+                              'EPUB spine structure or size is unsupported.')
     items = {}
     for item in manifest:
         if item.tag != OPF + 'item':
@@ -278,7 +295,9 @@ def _encryption(archive, package_name, items, order, budget, warnings):
     if 'META-INF/encryption.xml' not in names:
         return
     document = _xml(archive, 'META-INF/encryption.xml', budget)
-    if document.tag != OCF + 'encryption' or not len(document):
+    if (document.tag != OCF + 'encryption' or not len(document)
+            or (document.text or '').strip()
+            or any((child.tail or '').strip() for child in document)):
         raise EpubError('EPUB encryption declaration is unsupported.')
     required = {'META-INF/container.xml', package_name, *(path for _, path, _ in order)}
     types_by_path = {}
@@ -291,6 +310,14 @@ def _encryption(archive, package_name, items, order, budget, warnings):
         method = _one(encrypted, ENC + 'EncryptionMethod', 'EPUB encryption method is ambiguous.')
         data = _one(encrypted, ENC + 'CipherData', 'EPUB encryption target is ambiguous.')
         target = _one(data, ENC + 'CipherReference', 'EPUB encryption target is ambiguous.')
+        # Only the simple, local font-obfuscation declaration is supported.
+        # Do not silently ignore alternate ciphertext, transforms or nested
+        # encryption records that the direct-child lookups cannot represent.
+        if (list(encrypted) != [method, data] or list(data) != [target]
+                or len(method) or len(target)
+                or any((node.text or '').strip() for node in (encrypted, method, data, target))
+                or any((node.tail or '').strip() for node in (method, data, target))):
+            raise EpubError('EPUB encryption declaration is unsupported.')
         path = _resource('', target.get('URI', ''))
         if path in required:
             raise EpubError('Encrypted EPUB content is not supported.')
@@ -640,9 +667,16 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
         if root.tag != NCX + 'ncx':
             raise EpubError('EPUB NCX navigation root is unsupported.')
 
+        def require_no_unmapped_text(node):
+            if ((node.text or '').strip()
+                    or any((child.tail or '').strip() for child in node)):
+                raise EpubError('EPUB NCX navigation contains unrepresented text.')
+
         def ncx_row(node, depth):
-            label_node = _one(_one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.'),
-                              NCX + 'text', 'EPUB NCX label text is ambiguous.')
+            require_no_unmapped_text(node)
+            label = _one(node, NCX + 'navLabel', 'EPUB NCX label is ambiguous.')
+            require_no_unmapped_text(label)
+            label_node = _one(label, NCX + 'text', 'EPUB NCX label text is ambiguous.')
             if len(label_node):
                 raise EpubError('EPUB NCX label text contains unsupported markup.')
             label = _display(label_node.text or '', MAX_NAV_LABEL)
@@ -661,13 +695,21 @@ def _navigation(archive, items, ncx_id, order, parsed, budget, warnings, *, navi
                 append(toc, ncx_row(node, depth))
                 read_points(node, depth + 1)
 
-        read_points(_one(root, NCX + 'navMap', 'EPUB NCX contents are missing or ambiguous.'), 0)
+        nav_map = _one(root, NCX + 'navMap', 'EPUB NCX contents are missing or ambiguous.')
+        require_no_unmapped_text(nav_map)
+        read_points(nav_map, 0)
         page_lists = root.findall(NCX + 'pageList')
         if len(page_lists) > 1:
             raise EpubError('EPUB NCX page-hint lists are ambiguous.')
         if page_lists:
+            require_no_unmapped_text(page_lists[0])
             for node in page_lists[0].findall(NCX + 'pageTarget'):
                 append(pages, ncx_row(node, 0))
+        # Reject misplaced descriptors rather than silently publishing only
+        # the directly reachable subset. Auxiliary NCX navTarget is distinct.
+        if (sum(1 for _ in root.iter(NCX + 'navPoint')) != len(toc)
+                or sum(1 for _ in root.iter(NCX + 'pageTarget')) != len(pages)):
+            raise EpubError('EPUB NCX navigation descriptors are misplaced.')
     if ambiguous:
         warnings.add('embedded_contents_ambiguous_spine')
         return [], []
