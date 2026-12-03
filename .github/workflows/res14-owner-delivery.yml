@@ -1,0 +1,74 @@
+name: RES-14 qualified owner delivery
+
+on:
+  push:
+    branches:
+      - 'resonance/res14-owner-delivery-e28-*'
+    paths:
+      - '.github/workflows/res14-owner-delivery.yml'
+      - 'carr-library/scripts/validate_owner_delivery.py'
+      - 'carr-library/scripts/fetch_owner_delivery.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res14-owner-delivery-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  delivery:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DELIVERY_ROOT: resonance-owner-delivery-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out only the reviewed delivery child
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Fetch the successful original owner artifact and verify all twelve unchanged files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -I -B carr-library/scripts/fetch_owner_delivery.py
+          prepare --root "$DELIVERY_ROOT"
+
+      - name: Publish the flat Windows setup files
+        id: payload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance_Setup_Windows
+          path: ${{ env.DELIVERY_ROOT }}/payload/*
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 9
+          archive: true
+          overwrite: false
+          include-hidden-files: false
+
+      - name: Bind the actual GitHub artifact to its verified payload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED_ARTIFACT_ID: ${{ steps.payload.outputs.artifact-id }}
+          PUBLISHED_ARTIFACT_DIGEST: ${{ steps.payload.outputs.artifact-digest }}
+          PUBLISHED_ARTIFACT_URL: ${{ steps.payload.outputs.artifact-url }}
+        run: >-
+          python3 -I -B carr-library/scripts/fetch_owner_delivery.py
+          bind --root "$DELIVERY_ROOT"
+
+      - name: Retain original metadata and delivery receipts separately
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance_Setup_Windows_Proofs-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.DELIVERY_ROOT }}/diagnostics/*
+          if-no-files-found: warn
+          retention-days: 90
+          overwrite: false
+          include-hidden-files: false
