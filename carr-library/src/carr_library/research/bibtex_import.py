@@ -40,10 +40,10 @@ _TYPES = dict(book='book', booklet='book', proceedings='book', mvbook='book',
               report='report', online='webpage', www='webpage', electronic='webpage',
               misc='other', unpublished='other')
 _HANDLED = frozenset(('title', 'author', 'year', 'date', 'journal', 'journaltitle',
-                      'booktitle', 'publisher', 'volume', 'number', 'issue', 'pages',
+                      'booktitle', 'publisher', 'edition', 'volume', 'number', 'issue', 'pages',
                       'doi', 'isbn', 'url', 'abstract', 'note', 'annote', 'keywords',
                       'crossref'))
-_INHERIT = frozenset(('year', 'date', 'publisher', 'volume', 'number', 'issue',
+_INHERIT = frozenset(('year', 'date', 'publisher', 'edition', 'volume', 'number', 'issue',
                       'journal', 'journaltitle', 'booktitle'))
 # Unknown or active commands remain literal instead of being silently discarded.
 _TEXT_COMMANDS = frozenset(("'", '`', '"', '^', '~', '=', '.', 'u', 'v', 'H',
@@ -51,7 +51,7 @@ _TEXT_COMMANDS = frozenset(("'", '`', '"', '^', '~', '=', '.', 'u', 'v', 'H',
     'oe', 'OE', 'aa', 'AA', 'ss', 'SS', '%', '&', '_', '#', '{', '}', '$',
     ' ', ',', ';', ':', '!', '/', 'textit', 'textbf', 'emph', 'textsc',
     'textrm', 'textnormal', 'texttt', 'textsf', 'textsl', 'textup',
-    'textbackslash', 'textasciitilde', 'textasciicircum', 'textendash',
+    'textbackslash', 'textbraceleft', 'textbraceright', 'textasciitilde', 'textasciicircum', 'textendash',
     'textemdash', 'textquotedbl', 'textquotedblleft', 'textquotedblright',
     'textquoteleft', 'textquoteright', 'textdegree', 'textregistered',
     'textcopyright', 'copyright', 'LaTeX', 'TeX', 'BibTeX', 'url'))
@@ -92,6 +92,13 @@ def _upstream():
 
     context = get_default_latex_context_db()
     context.add_context_category('carr-bibliography-text', prepend=True, macros=[
+        # These fixed text macros are emitted by our BibTeX exporter. Decode
+        # their literal characters exactly, without evaluating the result as TeX.
+        MacroTextSpec('textbackslash', simplify_repl='\\'),
+        MacroTextSpec('textbraceleft', simplify_repl='{'),
+        MacroTextSpec('textbraceright', simplify_repl='}'),
+        MacroTextSpec('textasciicircum', simplify_repl='^'),
+        MacroTextSpec('textasciitilde', simplify_repl='~'),
         MacroTextSpec('LaTeX', simplify_repl='LaTeX'),
         MacroTextSpec('TeX', simplify_repl='TeX'),
         MacroTextSpec('BibTeX', simplify_repl='BibTeX'),
@@ -506,7 +513,7 @@ def parse_bibtex(text):
             values = dict(title=value('title'), authors=_authors(fields.get('author', ''),
                 warnings, decoder, split_names, split_parts), item_type=_TYPES.get(kind, 'other'),
                 year=year, container_title=containers[0] if containers else '',
-                publisher=value('publisher'), volume=value('volume'), issue=issue,
+                publisher=value('publisher'), edition=value('edition'), volume=value('volume'), issue=issue,
                 pages=value('pages'), doi=value('doi'), isbn=value('isbn'), url=value('url'),
                 abstract=value('abstract', multiline=True), notes=notes, tags=tags)
             warnings = tuple(dict.fromkeys(warnings))
