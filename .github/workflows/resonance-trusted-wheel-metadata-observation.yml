@@ -135,7 +135,7 @@ jobs:
                   info=archive.getinfo(metadata_name)
                   assert not info.is_dir() and 0<info.file_size<=128*1024
                   metadata_raw=archive.read(info)
-              metadata=BytesParser(policy=email.policy.default).parsebytes(metadata_raw)
+              metadata=BytesParser().parsebytes(metadata_raw)
               names=metadata.get_all('Name',[])
               assert len(names)==1 and re.sub(r'[-_.]+','-',names[0]).lower()==row['name'] and metadata.get_all('Version')==[row['version']]
               declared,missing,notices=ascope['_license_members'](path,metadata)
