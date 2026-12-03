@@ -1,0 +1,543 @@
+{
+  "acceptance": "NOT_CERTIFIED",
+  "derived": {
+    "cropped_media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e",
+    "cropped_rttm_sha256": "9a8c677656591afb428916200ba110dac58ca7c767b9cc0392cdfe29e03c57c5",
+    "original_media_sha256": "f00f92e53115a4a6724aec0ddaf9c675df6d5fabd3a489b43fffe56ba52a3ae9",
+    "original_rttm_sha256": "40751c9fc0bb934f741789ce3fafccd2c1f9d7c112585b8b40ac177a9de13b2d"
+  },
+  "fixture": {
+    "annotation_source": "Published AMI manual-word-derived only_words RTTM; not reannotated here",
+    "audio_license": "CC-BY-4.0",
+    "bits_per_sample": 16,
+    "crop_ms": [
+      30000,
+      60000
+    ],
+    "duration_ms": 30000,
+    "original": "test_files/diar/ami_en2002d_2132.wav",
+    "original_bytes": 1920044,
+    "original_duration_ms": 60000,
+    "original_git_blob": "40397e464c4f51d8c71f8859d056ad99fb1ba6ff",
+    "original_reference_speakers": 4,
+    "pcm": "fixture/ami_en2002d_2162_5.wav",
+    "recording_id": "ami_en2002d_2162_5",
+    "reference": "fixture/ami_en2002d_2162_5.rttm",
+    "reference_bytes": 1472,
+    "reference_git_blob": "2c6230367a667712aa90e911b392d197d02872f0",
+    "reference_license": "Apache-2.0",
+    "reference_speakers": 3,
+    "repository": "NVIDIA/NeMo-Speech.cpp",
+    "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8",
+    "sample_rate_hz": 16000
+  },
+  "inference": "NOT_RUN",
+  "inventory": {
+    "fixture": {
+      "kind": "directory"
+    },
+    "fixture/ami_en2002d_2162_5.rttm": {
+      "bytes": 1031,
+      "sha256": "9a8c677656591afb428916200ba110dac58ca7c767b9cc0392cdfe29e03c57c5"
+    },
+    "fixture/ami_en2002d_2162_5.wav": {
+      "bytes": 960044,
+      "sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e"
+    },
+    "fixture/source.rttm": {
+      "bytes": 1472,
+      "sha256": "40751c9fc0bb934f741789ce3fafccd2c1f9d7c112585b8b40ac177a9de13b2d"
+    },
+    "fixture/source.wav": {
+      "bytes": 1920044,
+      "sha256": "f00f92e53115a4a6724aec0ddaf9c675df6d5fabd3a489b43fffe56ba52a3ae9"
+    },
+    "licenses": {
+      "kind": "directory"
+    },
+    "licenses/ATTRIBUTION.txt": {
+      "bytes": 1122,
+      "sha256": "3e191afc787e0e296e8ee178a960662ee71fc8f86ecde94a01cf35e8d1512ca9"
+    },
+    "licenses/CC-BY-4.0.txt": {
+      "bytes": 18657,
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    "licenses/OpenMDW-1.1.txt": {
+      "bytes": 2619,
+      "sha256": "2ab44b68365473c112f5092211a38f231cb23e50de68b75a13369adbd76a74df"
+    },
+    "licenses/fixture-origin.md": {
+      "bytes": 741,
+      "sha256": "e44c191f59cecdeba6dd82acce9fee820938d41487b7423809d02b4e140426ed"
+    },
+    "licenses/model-card.md": {
+      "bytes": 43239,
+      "sha256": "5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd"
+    },
+    "licenses/reference-Apache-2.0.txt": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "model": {
+      "kind": "directory"
+    },
+    "model/Nemotron-3-Diarization.q8_0.gguf": {
+      "bytes": 107012128,
+      "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"
+    },
+    "runtime": {
+      "kind": "directory"
+    },
+    "runtime.zip": {
+      "bytes": 8704456,
+      "sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/concrt140.dll": {
+      "bytes": 324208,
+      "sha256": "2405355f0a58067b258f8df33c327e3a3d716eaac5a3a5aebb757842d85bd376"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/ggml-base.dll": {
+      "bytes": 694272,
+      "sha256": "a0148f7ed26b54a6eb20fa48a4e0b1939a6b59cf76fb652a7d58ce30fc244eeb"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/ggml-cpu.dll": {
+      "bytes": 947200,
+      "sha256": "dcde377816f025dd1155cfe3dedff2ae4ab890b85cd1ae0b7af985423d92e7db"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/ggml.dll": {
+      "bytes": 61952,
+      "sha256": "9f0b76f470e38c7af386f3c92f6366863962d0977aab6f240a9d150c5c306e0c"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/llama-common.dll": {
+      "bytes": 8347136,
+      "sha256": "e9ff073d5c6b632fd736364186330f056a4f4daa589e48b80528121529da08d6"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/llama.dll": {
+      "bytes": 2715648,
+      "sha256": "e16170e05696b01de58fd48bfbc8842ba2b766ebe5c83aaf4fde0f034d8fe978"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/msvcp140.dll": {
+      "bytes": 557728,
+      "sha256": "0f885b509a685d2bbfa652fed26b5fb31d88fbdab0a978c641d1c7b8aa460aa9"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/msvcp140_1.dll": {
+      "bytes": 35952,
+      "sha256": "bfad5aef4c63a669e3c140655cdfdf395b6c979b400a447bd5dcb65ed8826c3d"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/msvcp140_2.dll": {
+      "bytes": 280200,
+      "sha256": "3ea06f0ee098b4823cb79599df3780e7f23cce52c19aac31d2a0d47efe33a5e9"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/msvcp140_atomic_wait.dll": {
+      "bytes": 50304,
+      "sha256": "640b2aefced484d0368eea5bdd06addd0658a3a70a49256e560d6923b404a479"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/msvcp140_codecvt_ids.dll": {
+      "bytes": 31872,
+      "sha256": "f2069a52880ec885ee7f0511186100eb7fada0411a2b4948fafea7735b878a18"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe": {
+      "bytes": 1866752,
+      "sha256": "f8e5ec31b3a171ec99e62b8ef87ef4e6cefab7edd09f29ddf1ad2ba19aecd46e"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo_speech_asr.dll": {
+      "bytes": 4351488,
+      "sha256": "784dee469ecc41005bdc2699fc26a204fd6c6eae482e198c929402cd3fccf3b3"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo_speech_asr_c.dll": {
+      "bytes": 61440,
+      "sha256": "35e6670c97f762ee53435f1d350cb8699f1ff3657301204fdfd445358e61f0b3"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo_speech_nmt.dll": {
+      "bytes": 249344,
+      "sha256": "13a5d2b32ca2ada43b1ec8c3e43e9384502757a5339a57365f18f5a2f606b080"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo_speech_nmt_c.dll": {
+      "bytes": 23552,
+      "sha256": "556714ec8d7cd8b9b53200ee867ba1552aa17baa46c945d2a4b7a6fc1072ab72"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo_speech_speechlm.dll": {
+      "bytes": 3715584,
+      "sha256": "cbfd4e0c99a5cb435c64ccd20a59c738c647862cb7e4f3c096e4719d598d800d"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo_speech_tts.dll": {
+      "bytes": 2102784,
+      "sha256": "ae97df4ee032eb085c9c597ce513649b1d9e2b69151c2e1af54105fc9217ea46"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/vcomp140.dll": {
+      "bytes": 193152,
+      "sha256": "55aba23cdcd6484fbb06f4155b8ca75adfce7a881f10afd0c49457165e677164"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/vcruntime140.dll": {
+      "bytes": 124544,
+      "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/vcruntime140_1.dll": {
+      "bytes": 49792,
+      "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/include": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/include/nemo_speech": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/include/nemo_speech/asr.h": {
+      "bytes": 15416,
+      "sha256": "4f85d73572c69ca3d2a29febdd59fa7aa3fa0132cdabdb13fe06ed91b424fe42"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/include/nemo_speech/diar.h": {
+      "bytes": 7750,
+      "sha256": "a7139003f203c6dff54f45d41e3f0b0692673e5e98c9498684b610aa438cf5ca"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/include/nemo_speech/nmt.h": {
+      "bytes": 4539,
+      "sha256": "e57645340f2246fc718e876c5de19fc7b60df10b2f3a758001b174a0db2e2687"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/include/nemo_speech/tts.h": {
+      "bytes": 8438,
+      "sha256": "a06d7df1489ebf973c5f72ef55d27e201be2930debe60c9dab2423f08e765440"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/cmake": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/cmake/NeMoSpeech": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/cmake/NeMoSpeech/NeMoSpeechConfig.cmake": {
+      "bytes": 2526,
+      "sha256": "584e67fc9e68dd66cc9209f8a7677b9793758319b5ad39cf181d1b61e56e43a3"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/cmake/NeMoSpeech/NeMoSpeechConfigVersion.cmake": {
+      "bytes": 3760,
+      "sha256": "73f13fc326b9ef6f8199a70257fee374684be48fc83fe52a074377fe2449a6c0"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/nemo_speech_asr_c.lib": {
+      "bytes": 13724,
+      "sha256": "f4521a8ca7dca09c4ff36848ea28baea200b921db6f3c6660609c503ac2b68be"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/nemo_speech_nmt_c.lib": {
+      "bytes": 4122,
+      "sha256": "c1951f5c20ad454f2736bcf8389459e403f8479c0d64dab71311f0a08782cbf6"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/lib/nemo_speech_tts.lib": {
+      "bytes": 5951520,
+      "sha256": "2b400259d3a560543b310df26793859ca442c873fa980345968fcafb5e1aff44"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/CONTRIBUTING.md": {
+      "bytes": 5496,
+      "sha256": "7e6b2dfa1339cd50058222f66655d2d59fd0c884025278fd39f3d854a9275efc"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/README.md": {
+      "bytes": 9919,
+      "sha256": "d4f46032c3533a3d8204eb10ef54bf531bad8a96111b2ec6c6953f61539d2cae"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/README.md": {
+      "bytes": 2868,
+      "sha256": "b64f67dfcd1958f664f7483549a844bbdf0da7631b24af27e86effba4002b23d"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/api.md": {
+      "bytes": 21702,
+      "sha256": "016be3987068d573c11d43c1943a57ce5672144758124aebc5ec5d283a838ee5"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/asr": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/asr/configuration.md": {
+      "bytes": 15971,
+      "sha256": "88a0ae12f8bf9994e2e78ac3ae82c87fbdc4679894527c15c1d71bd78148372b"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/asr/customization.md": {
+      "bytes": 4589,
+      "sha256": "842b55577d6b21f1710e97e8a606094e3b6ed4f317da834c1c2bc54fc04fc2bd"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/asr/models.md": {
+      "bytes": 7219,
+      "sha256": "cd3857f2be9036cd38130f4fbad61cba6f706de549c843249070e4c07e272efc"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/build.md": {
+      "bytes": 11810,
+      "sha256": "ea3ec0e54d127294bc8be355058e5cf9c36bbb87081caaf6a506b7b09a8eec58"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/cli.md": {
+      "bytes": 11651,
+      "sha256": "8eb08325fd00db9919241e8c1dae0e152c915d6f73537b853beb28f73b4701f4"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/clients.md": {
+      "bytes": 3308,
+      "sha256": "b422038401512724eb2b8e441514eab7b5c72283eddb8e496d6c5716d19d526f"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development/README.md": {
+      "bytes": 1017,
+      "sha256": "df9ced5e0ef77b0213997d98b31d7519d056929c14e99924a32d9fa6c141f241"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development/asr-batching.md": {
+      "bytes": 6331,
+      "sha256": "302cca6f70c816087d89286338d2a7c9c2d9e3d21dbbf3e11215306358dad475"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development/cublas-shim.md": {
+      "bytes": 2351,
+      "sha256": "221406bbf08cf38c0fcbf4ff8ad01a0cf1780fc4336b103b9e9292c05ea404e4"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development/diagnostics.md": {
+      "bytes": 4259,
+      "sha256": "1c61b4a4f364e4e59ffbc2a9ef4a177b2af85428b7645056c4394cf58375ecbc"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development/releasing.md": {
+      "bytes": 5549,
+      "sha256": "2d43dcc3a84c9af673701d8d33e30f4d5d95fe333a690c91e5ccb28f47abed82"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/development/windows-build.md": {
+      "bytes": 10095,
+      "sha256": "e13c39ef388c1c83aba80e8f080c7f9faf671ee3073119b78137484da0bb85c4"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/install.md": {
+      "bytes": 8424,
+      "sha256": "3e4ffec80f6369ce72f14054efde2b648a1e150ea64379b3a169dff06d67c59e"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/model-conversion.md": {
+      "bytes": 7070,
+      "sha256": "8f4afcb65780d5f9eb1e8b95bc5aa26da9317a1e0d321f61ed6137c535e1b7ca"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/nmt": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/nmt/configuration.md": {
+      "bytes": 3363,
+      "sha256": "a3cee11e0056bad41a43831ab391daac7d872dce243d4ec12cef645b5bba07b9"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/nmt/models.md": {
+      "bytes": 1614,
+      "sha256": "7fbe9a0cd9b19df3faef4458e2223e485c06e25d4ca1a83569f210c54b0a346e"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/s2s": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/s2s/README.md": {
+      "bytes": 2909,
+      "sha256": "afcbca9cea70edd19ccbda2a7f304562dce4b5f5a76052167933d5800daf7a1c"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/s2s/clients.md": {
+      "bytes": 5124,
+      "sha256": "f8ba39a3411ea81adc60b2d44b18a1094a9a4251d767ee013ea6cab61ab11c3a"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/s2s/configuration.md": {
+      "bytes": 3548,
+      "sha256": "33c7af822c83de7acd6ee8f35bf0784abca41d9cde31645ad43c6d8ffa2a98fd"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/s2s/docker.md": {
+      "bytes": 2554,
+      "sha256": "f548b7c55a618b08dc080ec6c45c444c86a3da0927ccf8ba8eb7431d0d70bf56"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/s2s/models.md": {
+      "bytes": 4654,
+      "sha256": "dd735106dafee86bf354f1ed8afbac801653b87f6b6e162e9ca519f5b3bad68b"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/salm": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/salm/README.md": {
+      "bytes": 13628,
+      "sha256": "8d693fa9143f85a15c6f82b457959d39827c957df2f13bd1b6b7e72f31126bbc"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/salm/configuration.md": {
+      "bytes": 5813,
+      "sha256": "f1f23b32eaaea5ab78c60fd5c9a7367eee617e788696b2169414f0ba899ffea2"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/salm/models.md": {
+      "bytes": 4352,
+      "sha256": "57862bff7ae4d0d3dcc53eca8d01e8b3fe0e1e582f64a404c950b5ffcc18cb6f"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/sdk.md": {
+      "bytes": 8272,
+      "sha256": "ed88f88915feba2ddc2d82276de38fa130c7d3a1d5309eb56f64954d16f5ef3c"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/server.md": {
+      "bytes": 11685,
+      "sha256": "c8f6c313db0728ee37d6f69ae5f45ada13b3358fc5bf554b492a28e53e0e9da3"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/troubleshooting.md": {
+      "bytes": 2797,
+      "sha256": "e98784f68533ddbba7a4585588cda40e9d8bfe5bfbaa7503dd37de2f34a3a169"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/tts": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/tts/configuration.md": {
+      "bytes": 9342,
+      "sha256": "9fee9a89ca753796d8fdbdbe12e0cb03497bf145a6377a4cbdd2f01278acb75c"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/doc/nemo-speech/docs/tts/models.md": {
+      "bytes": 7175,
+      "sha256": "593ba863ba0cfddceba5f315154b2c008e670900c2cb5d83a5cba3cd165590c5"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/LICENSE": {
+      "bytes": 12454,
+      "sha256": "6eb0d1526ef4d4e4f5516c6d679eb148aefc36d0d2df9d9cc1fa048fa287963c"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/NOTICE": {
+      "bytes": 239,
+      "sha256": "0f55f591903fe80a07f8b1331029983b2b9f460967ccfb8dbe60f958958bec25"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/THIRD_PARTY_NOTICES.md": {
+      "bytes": 16003,
+      "sha256": "428a6cbcbbe419750b4b5021290dd367a3bd2d45d58ffe0e40ca85ef7e637fd9"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/cpp-httplib": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/cpp-httplib/LICENSE": {
+      "bytes": 1097,
+      "sha256": "bb546eae5924d8ee842e0e567e6d533c5824bdebccf605f99a5b3429034e6697"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/ggml": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/ggml/LICENSE": {
+      "bytes": 1099,
+      "sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/llama.cpp": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/llama.cpp/LICENSE": {
+      "bytes": 1099,
+      "sha256": "bcd8ec749126d45cb06737d0690295d73df4b6e7e194205bcf91190368f27285"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/miniaudio": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/miniaudio/LICENSE": {
+      "bytes": 2645,
+      "sha256": "489be3a4efdd827cb424bf0787b9a3300fb05153ad2709b1d4439e6f51f94b93"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/abseil": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/abseil/LICENSE": {
+      "bytes": 11361,
+      "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/protobuf": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/protobuf/LICENSE": {
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/sentencepiece": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/sentencepiece/LICENSE": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/utf8-range": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/licenses/nemo-speech/third_party/vcpkg/utf8-range/LICENSE": {
+      "bytes": 1091,
+      "sha256": "02de69b64fc36d9e938f418e52723e42f0b2b226d58a9cb3c8dcbdf7059f5074"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config": {
+      "kind": "directory"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/README.md": {
+      "bytes": 897,
+      "sha256": "35b2e92b57ebf173e407e7f52ab0d9b36e437e7db4312cbcb65ca6242ca7ddd6"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/asr.example.yaml": {
+      "bytes": 2970,
+      "sha256": "e09c43a3d67bbff6315347a6ba0dc66f7d3e9a76d20ec86062ec6829f434d3c6"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/diar.example.yaml": {
+      "bytes": 513,
+      "sha256": "1e139625c638ba994c3875b127bbb7000b77f0ea3fa666ec2c39e6eedf65a2b6"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/nmt.example.yaml": {
+      "bytes": 1020,
+      "sha256": "b97e04a4d2a67a79d938c91864f458c5c898721768af35f47181f941be281ea0"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/server.example.yaml": {
+      "bytes": 3499,
+      "sha256": "8656855c5b5c38b94a5fd721cf23cdbbb52cb3f8ad43518faa9137ca3b687143"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/tts.example.yaml": {
+      "bytes": 1779,
+      "sha256": "40201c0e0f5d44b52ca20eda6392fc4e76cdd866f6b0eedd13753bce07c65a66"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/config/voicechat.yaml": {
+      "bytes": 399,
+      "sha256": "a69f925ba33b900bd6a8bfac5e22bd784c5368e24dc75dc534533f4a4234ae68"
+    },
+    "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/share/nemo-speech/model-index.json": {
+      "bytes": 10654,
+      "sha256": "d19ff3f998effca045c71cc7932a3c82eb98c7e3311013de6292127a3872acac"
+    }
+  },
+  "manifest_sha256": "5c48789ed98e48c49adf36c2f23f254910e9c400b1d01148a5ecbf7a198e6219",
+  "model": {
+    "bytes": 107012128,
+    "file": "model/Nemotron-3-Diarization.q8_0.gguf",
+    "license": "OpenMDW-1.1",
+    "max_speakers": 8,
+    "repository": "nvidia/Nemotron-3-Diarization",
+    "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e",
+    "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"
+  },
+  "quality": "NOT_RUN",
+  "runtime": {
+    "archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip",
+    "archive_bytes": 8704456,
+    "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8",
+    "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe",
+    "license": "Apache-2.0 plus bundled third-party notices",
+    "release": "v0.3.1",
+    "repository": "NVIDIA/NeMo-Speech.cpp",
+    "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt",
+    "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"
+  },
+  "schema": "res07-native-diarization-prepare-v1",
+  "source_commit": "e6cff8d92cdfecf17e52168e7abeb44429fb9f77",
+  "status": "PREPARED"
+}
