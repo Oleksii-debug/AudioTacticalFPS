@@ -1,15 +1,15 @@
-name: RES-02 short owned NVDA paired audio observation
+name: RES-02 owned render observation after capture refusal
 
 on:
   push:
-    branches: ['verification/res02-nvda-paired-audio-20261203']
+    branches: ['verification/res02-nvda-render-observation-20261203']
     paths: ['carr-library/**', '.github/workflows/res02-nvda-paired-audio.yml']
 
 permissions:
   contents: read
 
 concurrency:
-  group: res02-nvda-paired-audio-${{ github.ref }}
+  group: res02-nvda-render-observation-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -151,7 +151,7 @@ jobs:
           Path("nvda-paired-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 186 and result.wasSuccessful()
+          assert result.testsRun == 190 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-paired-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -185,12 +185,12 @@ jobs:
           }
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-paired-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -AudioDriver vbcable-pack46-x64 2>&1 | Tee-Object nvda-paired-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Observe simultaneous owned render loopback and paired capture during real NVDA speech
+      - name: Retain paired refusal and observe original owned render during real NVDA speech
         id: paired
         if: ${{ always() && steps.prepare.outcome == 'success' }}
         timeout-minutes: 3
         run: |
-          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_nvda_paired_audio.py --nvda-receipt nvda-paired-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --report nvda-paired-results/paired/report.json 2>&1 | Tee-Object nvda-paired-results/paired-probe.txt
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/windows_nvda_paired_audio.py --nvda-receipt nvda-paired-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --report nvda-paired-results/paired/report.json --observe-render-after-capture-denial 2>&1 | Tee-Object nvda-paired-results/paired-probe.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Remove only the temporary audio endpoint owned by this runner attempt
         id: cleanup
@@ -326,7 +326,7 @@ jobs:
                               "test_windows_wasapi_capture.py", "test_windows_render_endpoints.py",
                               "test_nvda_vbcable_receipt.py", "test_windows_prerequisite_command.py",
                               "test_nvda_paired_audio.py")
-          assert contracts["modules"] == list(expected_modules) and contracts["tests"] == 186
+          assert contracts["modules"] == list(expected_modules) and contracts["tests"] == 190
           assert all(contracts[key] == 0 for key in (
               "failures", "errors", "skipped", "expected_failures", "unexpected_successes"))
           directory = results / "paired"
@@ -398,7 +398,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res02-nvda-paired-audio-${{ github.sha }}-${{ github.run_attempt }}
+          name: res02-nvda-render-observation-${{ github.sha }}-${{ github.run_attempt }}
           path: carr-library/nvda-paired-results/
           if-no-files-found: error
           retention-days: 7

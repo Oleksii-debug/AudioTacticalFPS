@@ -86,6 +86,21 @@ def file_record(path, maximum):
     return dict(bytes=count, sha256=digest.hexdigest())
 
 
+def preserve_profile_snapshot(source, destination):
+    """Retain only this run's fresh private INI before its existing equality check."""
+    before = file_record(source, 65536)
+    with Path(source).open("rb") as stream:
+        raw = stream.read(65537)
+    require(len(raw) == before["bytes"] and sha256(raw).hexdigest() == before["sha256"]
+            and file_record(source, 65536) == before,
+            "The private diagnostic profile changed during snapshot admission.")
+    with Path(destination).open("xb") as stream:
+        require(stream.write(raw) == len(raw), "The private profile snapshot was partly written.")
+    require(file_record(destination, 65536) == before,
+            "The private profile snapshot differs from its admitted bytes.")
+    return dict(file=Path(destination).name, **before)
+
+
 def helper_hashes():
     return {name: file_record(CHECKOUT / "scripts" / name, 512 * 1024)
             for name in HELPER_FILES}
@@ -217,6 +232,47 @@ class PairedStreams:
                 return
             time.sleep(.01)
         raise TimeoutError("Both owned native streams did not start within ten seconds.")
+
+    def observe_render_after_capture_denial(self, original):
+        """Keep the original paired failure while observing the already owned render.
+
+        This opt-in diagnostic neither retries capture nor changes any permission.
+        The denied capture must have closed its native scope before proceeding.
+        """
+        denied, render = self.rows["paired_capture"], self.rows["render_loopback"]
+        core = denied["core"]
+        expected = "IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005"
+        require(self.started and denied["acquisition"] == "STARTED"
+                and denied["startup_error"] is None and denied["done"].is_set()
+                and not denied["ready"].is_set() and denied["ready_at"] is None
+                and denied["error"] is original and isinstance(original, self.capture.CaptureError)
+                and getattr(original, "evidence", None) is core
+                and not getattr(original, "__notes__", ())
+                and str(original) == "WASAPI capture did not qualify: " + expected
+                and type(core) is dict and core.get("status") == "FAIL"
+                and core.get("endpoint_id") == denied["endpoint_id"]
+                and core.get("data_flow") == "eCapture" and core.get("stream_flags") == 0
+                and core.get("error") == "CaptureError: " + expected
+                and core.get("error_notes") == []
+                and core.get("native_cleanup_complete") is True
+                and core.get("wav_finalized_and_closed") is False
+                and core.get("frames") == 0 and core.get("nonzero_samples") == 0
+                and not core.get("observation_completed"),
+                "Render follow-up requires the exact already closed capture access denial.")
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            require(not self.stop.is_set() and render["acquisition"] == "STARTED"
+                    and render["startup_error"] is None and not render["done"].is_set()
+                    and render["error"] is None,
+                    "The original owned render stream is no longer available.")
+            if render["ready"].is_set():
+                return dict(status="RENDER_READY_FOR_OBSERVATION",
+                    paired_capture="FAIL_ACCESS_DENIED", capture_retries=0,
+                    native_capture_closed=True, original_error=str(original),
+                    render_endpoint_id=render["endpoint_id"], render_ready_at=render["ready_at"],
+                    privacy_changes="NONE", audio_acceptance="NOT_QUALIFIED_BY_DIAGNOSTIC")
+            time.sleep(.01)
+        raise TimeoutError("The already owned render stream did not become ready within ten seconds.")
 
     def finish(self, report):
         """Retain every enclosing owner until both native workers actually stop.
@@ -426,6 +482,23 @@ def validate_overlap(report):
                 "The actual nonce was not observed while both captures were active.")
 
 
+def validate_render_overlap(report):
+    """Observe one explicit render interval without accepting the paired diagnostic."""
+    row = report.get("streams", {}).get("render_loopback", {})
+    start, queued = report.get("gesture_started_at"), report.get("queued_speech_observed_at")
+    require(type(start) in (int, float) and type(queued) in (int, float)
+            and 0 <= start <= queued and row.get("observation") == "COMPLETE"
+            and row.get("native_worker_settled") is True
+            and row.get("target_finally_observed") is True
+            and type(row.get("ready_at")) in (int, float)
+            and type(row.get("finished_at")) in (int, float)
+            and row["ready_at"] <= start <= queued < row["finished_at"],
+            "The real queued nonce did not overlap the completed owned render observation.")
+    return dict(status="OBSERVED_RENDER_INTERVAL", signal_observation=row["signal_observation"],
+                strict_capture_status=row["strict_capture_status"],
+                paired_audio_acceptance="FAIL", audio_acceptance="NOT_QUALIFIED_BY_DIAGNOSTIC")
+
+
 def run(args, report):
     reader = load_source("windows_nvda_reader_smoke")
     receipt, runner_temp, executable = reader.admit_owned_runtime(args.nvda_receipt, args.source_commit)
@@ -457,7 +530,9 @@ def run(args, report):
         with reader.isolated_product_locations(private):
             profile, observer, environment = reader.isolated_profile(
                 private, events, output_device=endpoint["endpoint_id"])
-            report["profile_sha256"] = file_record(profile / "nvda.ini", 65536)["sha256"]
+            report["profile_before"] = preserve_profile_snapshot(
+                profile / "nvda.ini", args.report.parent / "profile-before.ini")
+            report["profile_sha256"] = report["profile_before"]["sha256"]
             try:
                 reader.require_no_nvda(native)
                 nvda = subprocess.Popen([str(executable), "--minimal", "--no-sr-flag",
@@ -477,7 +552,13 @@ def run(args, report):
                     observer=observer, output_device=endpoint["endpoint_id"])
                 report["nvda_startup"] = ready
                 streams = PairedStreams(capture, pair, args.report.parent, nvda.pid)
-                streams.start()
+                try:
+                    streams.start()
+                except BaseException as error:
+                    if not getattr(args, "observe_render_after_capture_denial", False):
+                        raise
+                    record_problem(errors, "original paired startup", error)
+                    report["render_followup"] = streams.observe_render_after_capture_denial(error)
                 exercise_nonce(reader, native, nvda, events, report, deadline)
             except BaseException as error:
                 record_problem(errors, "owned scenario", error)
@@ -514,10 +595,18 @@ def run(args, report):
                             "The actual passive observer did not close with the unchanged selected route.")
                     report["transcript"] = file_record(events, reader.MAX_TRANSCRIPT_BYTES)
                     report["transcript_records"] = len(rows)
-                    require(file_record(profile / "nvda.ini", 65536)["sha256"] == report["profile_sha256"],
+                    report["profile_after"] = preserve_profile_snapshot(
+                        profile / "nvda.ini", args.report.parent / "profile-after.ini")
+                    require(report["profile_after"]["sha256"] == report["profile_sha256"],
                             "The private NVDA profile changed during the observation.")
                 except BaseException as error:
                     record_problem(errors, "original transcript/profile", error)
+        if report.get("render_followup"):
+            try:
+                report["render_followup"]["interval"] = validate_render_overlap(report)
+            except BaseException as error:
+                report["render_followup"]["interval_error"] = str(error)
+                record_problem(errors, "render follow-up interval", error)
         if errors:
             raise errors[0]
     validate_overlap(report)
@@ -535,6 +624,8 @@ def main(argv=None):
     parser.add_argument("--nvda-receipt", type=Path, required=True)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--observe-render-after-capture-denial", action="store_true",
+                        help="Keep paired FAIL and observe the existing render after exact closed capture denial.")
     args = parser.parse_args(argv)
     require(sys.platform == "win32" and sys.flags.isolated and sys.dont_write_bytecode
             and sys.flags.utf8_mode == 1, "Use actual Windows Python -I -B -X utf8.")
@@ -547,7 +638,8 @@ def main(argv=None):
                   diagnostic="SIMULTANEOUS_OWNED_RENDER_AND_CAPTURE",
                   product_nvda_acceptance="NOT_RUN", audio_acceptance="NOT_QUALIFIED_BY_DIAGNOSTIC",
                   physical_hearing="NOT_RUN", stream_to_utterance_identity="NOT_ESTABLISHED",
-                  default_route_changes="NONE", application_build="NOT_RUN")
+                  default_route_changes="NONE", application_build="NOT_RUN",
+                   render_followup_requested=args.observe_render_after_capture_denial)
     try:
         run(args, report)
     except BaseException as error:
@@ -561,7 +653,8 @@ def main(argv=None):
     # Original complete packet/property evidence remains in the artifact.
     summary = {key: report.get(key) for key in (
         "status", "source_commit", "diagnostic", "product_nvda_acceptance",
-        "audio_acceptance", "owned_nvda_pid", "queued_speech", "nvda_shutdown", "error")}
+        "audio_acceptance", "owned_nvda_pid", "queued_speech", "nvda_shutdown", "error",
+        "render_followup_requested", "render_followup", "profile_before", "profile_after")}
     summary["streams"] = {name: {key: row.get(key) for key in (
         "observation", "signal_observation", "strict_capture_status", "endpoint_id", "wav")}
         for name, row in report.get("streams", {}).items()}

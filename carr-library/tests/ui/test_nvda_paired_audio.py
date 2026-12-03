@@ -702,6 +702,147 @@ class PairedAudioContracts(unittest.TestCase):
             self.assertRaises(AssertionError, probe.validate_overlap, invalid)
         self.assertRaises(AssertionError, probe.validate_overlap, {**report, "streams": {}})
 
+    def test_explicit_render_observation_keeps_capture_access_denial_primary(self):
+        pair = dict(render_endpoint=dict(endpoint_id="render"),
+                    capture_endpoint=dict(endpoint_id="capture"))
+        backends = []
+        class Denied(FlowBackend):
+            def __enter__(self):
+                self.cleanup_complete = True
+                raise capture.CaptureError(
+                    "IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005")
+        def backend(endpoint, *, data_flow):
+            value = Denied(data_flow) if data_flow else FlowBackend(data_flow)
+            backends.append(value)
+            return value
+        streams = probe.PairedStreams(capture, pair, self.directory, 123)
+        report, finished, original = {}, [], None
+        with patch.object(capture, "_NativeWasapi", side_effect=backend), \
+             patch.object(FlowBackend, "audio_diagnostics",
+                          return_value={"status": "FIXTURE_NOT_NATIVE"}, create=True):
+            try:
+                with self.assertRaises(capture.CaptureError) as caught:
+                    streams.start()  # The unchanged default still refuses the pair.
+                original = caught.exception
+                followup = streams.observe_render_after_capture_denial(original)
+                self.assertEqual(followup["paired_capture"], "FAIL_ACCESS_DENIED")
+                self.assertEqual(followup["capture_retries"], 0)
+                self.assertEqual(followup["privacy_changes"], "NONE")
+                self.assertFalse(streams.stop.is_set())
+                start = time.monotonic()
+                deadline = start + 1
+                while not any(value.flow == 0 and value.reads for value in backends):
+                    self.assertLess(time.monotonic(), deadline)
+                    time.sleep(.005)
+                queued = time.monotonic()
+                time.sleep(.03)
+            finally:
+                try:
+                    streams.finish(report)
+                except BaseException as error:
+                    finished.append(error)
+        self.assertEqual(finished, [original])
+        self.assertTrue(all(value.cleanup_complete for value in backends))
+        self.assertTrue(all(not row["thread"].is_alive() for row in streams.rows.values()))
+        self.assertTrue(streams.cleanup_wait["all_workers_settled"])
+        self.assertEqual(report["render_loopback"]["signal_observation"], "NON_SILENT_SAMPLES")
+        self.assertEqual(report["paired_capture"]["capture"]["status"], "FAIL")
+        interval = dict(streams=report, gesture_started_at=start, queued_speech_observed_at=queued)
+        self.assertEqual(probe.validate_render_overlap(interval)["paired_audio_acceptance"], "FAIL")
+        self.assertRaises(AssertionError, probe.validate_overlap, interval)
+
+    def test_render_followup_refuses_other_failures_and_unsettled_capture(self):
+        expected = "IAudioClient.Initialize(shared eCapture) failed: HRESULT 0x80070005"
+        def candidate():
+            pair = dict(render_endpoint=dict(endpoint_id="render"),
+                        capture_endpoint=dict(endpoint_id="capture"))
+            value = probe.PairedStreams(capture, pair, self.directory, 123)
+            value.started = True
+            row = value.rows["paired_capture"]
+            core = dict(status="FAIL", endpoint_id="capture", data_flow="eCapture", stream_flags=0,
+                error="CaptureError: " + expected, error_notes=[], native_cleanup_complete=True,
+                wav_finalized_and_closed=False, frames=0, nonzero_samples=0)
+            error = capture.CaptureError("WASAPI capture did not qualify: " + expected, core)
+            row.update(acquisition="STARTED", core=core, error=error)
+            row["done"].set()
+            render = value.rows["render_loopback"]
+            render.update(acquisition="STARTED", ready_at=1.0)
+            render["ready"].set()
+            return value, error
+        for changed in ("other-error-object", "capture-running", "capture-ready", "cleanup-pending",
+                        "wrong-flow", "wrong-endpoint", "other-hresult", "cleanup-note",
+                        "started-samples", "render-ended", "owner-stopped", "capture-unconfirmed"):
+            with self.subTest(changed=changed):
+                value, error = candidate()
+                denied, render = value.rows["paired_capture"], value.rows["render_loopback"]
+                if changed == "other-error-object":
+                    error = capture.CaptureError(str(error), error.evidence)
+                elif changed == "capture-running":
+                    denied["done"].clear()
+                elif changed == "capture-ready":
+                    denied["ready"].set()
+                elif changed == "cleanup-pending":
+                    denied["core"]["native_cleanup_complete"] = False
+                elif changed == "wrong-flow":
+                    denied["core"]["data_flow"] = "eRender"
+                elif changed == "wrong-endpoint":
+                    denied["core"]["endpoint_id"] = "foreign"
+                elif changed == "other-hresult":
+                    denied["core"]["error"] = "CaptureError: HRESULT 0x88890004"
+                elif changed == "cleanup-note":
+                    error.add_note("Native cleanup remains uncertain")
+                elif changed == "started-samples":
+                    denied["core"]["frames"] = 1
+                elif changed == "render-ended":
+                    render["done"].set()
+                elif changed == "owner-stopped":
+                    value.stop.set()
+                elif changed == "capture-unconfirmed":
+                    denied["acquisition"] = "START_UNCONFIRMED"
+                with self.assertRaises(AssertionError):
+                    value.observe_render_after_capture_denial(error)
+
+    def test_private_profile_snapshots_preserve_exact_before_and_after_bytes(self):
+        source = self.directory / "nvda.ini"
+        initial = b"\xef\xbb\xbf[general]\r\nsaveConfigurationOnExit = False\r\n"
+        source.write_bytes(initial)
+        before = self.directory / "profile-before.ini"
+        first = probe.preserve_profile_snapshot(source, before)
+        self.assertEqual(first, dict(file=before.name, bytes=len(initial),
+                                     sha256=sha256(initial).hexdigest()))
+        changed = initial + b"schemaVersion = 20\r\n"
+        source.write_bytes(changed)
+        after = self.directory / "profile-after.ini"
+        second = probe.preserve_profile_snapshot(source, after)
+        self.assertEqual(before.read_bytes(), initial)
+        self.assertEqual(after.read_bytes(), changed)
+        self.assertEqual(source.read_bytes(), changed)
+        self.assertNotEqual(first["sha256"], second["sha256"])
+        with self.assertRaises(FileExistsError):
+            probe.preserve_profile_snapshot(source, before)
+        self.assertEqual(before.read_bytes(), initial)
+        source.write_bytes(b"x" * 65537)
+        with self.assertRaises(AssertionError):
+            probe.preserve_profile_snapshot(source, self.directory / "oversized.ini")
+        self.assertFalse((self.directory / "oversized.ini").exists())
+
+    def test_render_overlap_keeps_failed_pair_and_existing_interval_bounds(self):
+        row = dict(observation="COMPLETE", native_worker_settled=True,
+                   target_finally_observed=True, ready_at=1.0, finished_at=5.0,
+                   signal_observation="NO_PACKETS", strict_capture_status="FAIL")
+        report = dict(gesture_started_at=2.0, queued_speech_observed_at=3.0,
+                      streams=dict(render_loopback=row, paired_capture={"observation": "FAIL"}))
+        result = probe.validate_render_overlap(report)
+        self.assertEqual(result["signal_observation"], "NO_PACKETS")
+        self.assertEqual(result["strict_capture_status"], "FAIL")
+        self.assertEqual(result["paired_audio_acceptance"], "FAIL")
+        self.assertRaises(AssertionError, probe.validate_overlap, report)
+        for change in ({"ready_at": 2.5}, {"finished_at": 3.0}, {"native_worker_settled": False},
+                       {"observation": "CLEANUP_NOT_CONFIRMED"}, {"target_finally_observed": False}):
+            invalid = deepcopy(report)
+            invalid["streams"]["render_loopback"].update(change)
+            self.assertRaises(AssertionError, probe.validate_render_overlap, invalid)
+
     def test_arbitrary_source_loader_and_replaced_original_wave_are_refused(self):
         with patch.object(probe.importlib.util, "spec_from_file_location") as loader:
             self.assertRaises(AssertionError, probe.load_source, "../../unrelated")
