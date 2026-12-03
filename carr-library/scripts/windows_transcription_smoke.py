@@ -6,6 +6,7 @@ receipt bytes and supervised child processes have separate contract tests.
 """
 from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -367,6 +368,65 @@ def run_native(*, source=False):
                         check('native subtitle baseline preserves Unicode text and source identities',
                               view.fields['text'].GetValue() == 'Добрий день.'
                               and view.controller.project == project and not view.controller.dirty)
+                        # Use actual wx positions, which can count UTF-16 units
+                        # and native newlines differently from Python strings.
+                        field = view.fields['text']
+                        field.SetValue('А😀 Б')
+                        prefix = 'А😀'
+                        position = next((point for point in range(field.GetLastPosition(), -1, -1)
+                                         if field.GetRange(0, point) == prefix), None)
+                        check('native Unicode caret prefix has an exact wx position', position is not None)
+                        field.SetInsertionPoint(position)
+                        check('native non-BMP caret prefix converts to Python characters through GetRange',
+                              field.GetRange(0, field.GetInsertionPoint()) == prefix and len(prefix) == 2)
+                        from carr_library.ui.research_actions import NativeDialogs
+                        original_text = NativeDialogs.text
+
+                        def split_time(dialogs, parent, title, message, *, value):
+                            check('native Split requests an explicit interior timestamp',
+                                  parent is view.dialog and title == 'Split subtitle cue'
+                                  and value == '00:00:00.800')
+                            return '00:00:00.800'
+
+                        try:
+                            # Only the owned time-prompt boundary is supplied;
+                            # real native button, caret, handler and controller run.
+                            NativeDialogs.text = split_time
+                            press(view, 'split')
+                        finally:
+                            NativeDialogs.text = original_text
+                        split_project = deepcopy(view.controller.project)
+                        first, second = split_project['cues'][:2]
+                        check('native Split preserves exact non-BMP halves, timing and source identities',
+                              view.index == 1 and len(split_project['cues']) == 3
+                              and first['text'] == 'А😀' and second['text'] == ' Б'
+                              and (first['start_ms'], first['end_ms'],
+                                   second['start_ms'], second['end_ms']) == (100, 800, 800, 1500)
+                              and split_project['source'] == project['source']
+                              and len(view.controller.undo_stack) == 1)
+                        press(view, 'undo')
+                        check('one native Undo restores the source project before the pending split draft',
+                              view.controller.project == project and not view.controller.dirty
+                              and not view.controller.undo_stack)
+                        press(view, 'redo')
+                        view.cues.SetSelection(0)
+                        selection = wx.CommandEvent(wx.EVT_LISTBOX.typeId, view.cues.GetId())
+                        selection.SetEventObject(view.cues)
+                        check('native split result selection dispatch selects the first half',
+                              view.cues.GetEventHandler().ProcessEvent(selection) and view.index == 0)
+                        press(view, 'merge')
+                        merged = view.controller.project['cues'][0]
+                        check('native Merge joins the split halves without losing time or Unicode',
+                              len(view.controller.project['cues']) == 2
+                              and merged['id'] == project['cues'][0]['id']
+                              and merged['text'] == 'А😀\n Б'
+                              and (merged['start_ms'], merged['end_ms']) == (100, 1500))
+                        press(view, 'undo')
+                        check('one native Undo restores both split cues', view.controller.project == split_project)
+                        press(view, 'undo')
+                        check('native split and merge probe restores the clean original baseline',
+                              view.controller.project == project and view.index == 0
+                              and not view.controller.dirty and not view.controller.undo_stack)
                         for key, value in dict(start='00:00:00.250', end='00:00:01.600',
                                 speakers='Олена; Speaker 2', text='Виправлений текст.').items():
                             view.fields[key].SetValue(value)
