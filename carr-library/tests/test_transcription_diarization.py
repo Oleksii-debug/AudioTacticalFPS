@@ -651,3 +651,33 @@ def test_pcm_direct_route_does_not_resolve_optional_ffmpeg(environment, monkeypa
     assert revised['speaker_annotation']['mode'] == 'native_intervals'
     assert len(env['calls']) == 1
     assert_clean(env)
+
+
+
+@pytest.mark.parametrize('raw', [
+    b'\r', b'\r\r\n', b' \t\r\r\n',
+    b'SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r',
+    b'SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r\r\n',
+    b' ' * 1025 + b'\n', b'\t' * 4098, b'\x00\n', b'\xc2\x85\n',
+])
+def test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows(project, raw):
+    with pytest.raises(ValueError):
+        native._observation(raw, project, 'recording', cancelled=lambda: False)
+
+
+@pytest.mark.parametrize('ending', [b'', b'\n', b'\r\n'])
+def test_native_rttm_preserves_valid_multilingual_rows(project, ending):
+    row = 'SPEAKER recording 1 0.100 1.000 <NA> <NA> Олена <NA> <NA>'.encode()
+    observed = native._observation(row + ending, project, 'recording', cancelled=lambda: False)
+    assert observed['speakers'] == [dict(speaker='Олена', start_ms=100, end_ms=1100)]
+
+
+@pytest.mark.parametrize('raw', [b'', b'\n', b'\r\n', b' \t\r\n\n', b' ' * 1024 + b'\n'])
+def test_native_rttm_preserves_valid_empty_observations(project, raw):
+    observed = native._observation(raw, project, 'recording', cancelled=lambda: False)
+    assert observed['speakers'] == []
+
+
+def test_native_rttm_honors_cancel_before_decoding(project):
+    with pytest.raises(InterruptedError):
+        native._observation(b'\xff', project, 'recording', cancelled=lambda: True)

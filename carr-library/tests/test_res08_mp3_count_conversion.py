@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from carr_library.audio import media_worker as worker
 from carr_library.audio.capture_types import AudioError
-from test_res08_mp3_frame_count import _layout
+from tests.test_res08_mp3_frame_count import _layout
 
 
 def corrupt(path, style):
@@ -65,10 +65,19 @@ def test_conversion_boundary(tmp_path, monkeypatch, rate, channels, case):
         worker.check(cancelled)
         calls.append(str(command[-1]))
         result = subprocess.run([str(x) for x in command], check=True, capture_output=True, timeout=30)
-        if case.startswith('output_') and str(command[0]) == ffmpeg and command[-1] == target:
-            corrupt(target, case.split('_')[1])
         worker.check(cancelled)
         return result
+
+    # Inject output corruption after the genuine gapless-header repair, so
+    # its separate validation does not mask the frame-count regression.
+    original_correction = worker.correct_ffmpeg_mp3_delay
+
+    def corrupt_after_correction(path, **kwargs):
+        corrected = original_correction(path, **kwargs)
+        if case.startswith('output_'):
+            assert path == target
+            corrupt(path, case.split('_')[1])
+        return corrected
 
     def wav_info(path):
         with wave.open(str(path), 'rb') as w:
@@ -76,7 +85,7 @@ def test_conversion_boundary(tmp_path, monkeypatch, rate, channels, case):
 
     substitutions = dict(time=time, regular=lambda p: p.stat(), file_identity=lambda s: (s.st_ino, s.st_size),
         ConversionPreset=Preset, output_name=lambda row: target.name, processors=processors, verified_reader=reader,
-        _run=run, wav_info=wav_info)
+        _run=run, wav_info=wav_info, correct_ffmpeg_mp3_delay=corrupt_after_correction)
     for key, value in substitutions.items():
         monkeypatch.setattr(worker, key, value, raising=False)
     row = dict(retained=source.name, bytes=len(original), sha256=sha256(original).hexdigest(),

@@ -1,4 +1,5 @@
 """ADTS frame extent checks do not infer missing complete frames."""
+from hashlib import sha256
 import json
 import shutil
 import subprocess
@@ -64,7 +65,7 @@ def test_real_adts_extents(tmp_path, rate, channels, tagged):
     adts()+id3()+adts(), adts()+id3(footer=True)+adts(),
     adts()+b'TAG'+b'\x00'*125, adts()+b'unknown', b'other framing',
     adts()+adts(frequency=13),
-])
+], ids=lambda data: f'{len(data)}-bytes-{sha256(data).hexdigest()[:12]}')
 def test_valid_or_unqualified_adts(tmp_path, data):
     p = tmp_path / 'frame.aac'; p.write_bytes(data)
     with p.open('rb') as stream:
@@ -85,7 +86,7 @@ def test_valid_or_unqualified_adts(tmp_path, data):
     id3(300)[:n] for n in (10, 11, 100, 309)
 ] + [
     adts()+id3(300, footer=True)[:-1], adts()+adts(8191)[:-1],
-])
+], ids=lambda data: f'{len(data)}-bytes-{sha256(data).hexdigest()[:12]}')
 def test_invalid_adts(tmp_path, data):
     p = tmp_path / 'frame.aac'; p.write_bytes(data)
     with p.open('rb') as stream:
