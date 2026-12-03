@@ -412,6 +412,13 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     environment = offline_environment()
     environment.update(HF_HOME=str(cache), HUGGINGFACE_HUB_CACHE=str(cache / 'hub'),
                        AUDIOCRAFT_CACHE_DIR=str(manifest.root), TORCH_HOME=str(manifest.root / 'torch-cache'))
+    if backend == 'transformers':
+        # Use the cache initialized by the actual import before component sealing.
+        # Explicit aliases prevent an ambient user cache from overriding that path.
+        environment.update(HF_HUB_CACHE=str(cache / 'hub'),
+                           TRANSFORMERS_CACHE=str(cache / 'hub'),
+                           PYTORCH_TRANSFORMERS_CACHE=str(cache / 'hub'),
+                           PYTORCH_PRETRAINED_BERT_CACHE=str(cache / 'hub'))
     prompt = _prompt(mood, tempo, direction)
     if description:
         prompt += ' ' + description

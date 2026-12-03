@@ -192,7 +192,7 @@ def pcm(path, rate, frames):
         target.writeframes(b'\x00\x10' * frames)
 
 
-def chunk(monkeypatch, tmp_path, reply=GOOD, *, context_rate=None, fail=None):
+def chunk(monkeypatch, tmp_path, reply=GOOD, *, context_rate=None, fail=None, check_cache=False):
     ffmpeg = shutil.which('ffmpeg')
     assert ffmpeg, 'This full source module requires actual FFmpeg; it must not skip.'
     profile = reviewed_profile(tmp_path)
@@ -214,6 +214,13 @@ def chunk(monkeypatch, tmp_path, reply=GOOD, *, context_rate=None, fail=None):
             request = json.loads(kwargs['data'])
             assert request['root'] == str(profile.root / 'model')
             assert kwargs['env']['HF_HUB_OFFLINE'] == '1'
+            if check_cache:
+                cache = profile.root / 'hf-cache'
+                assert kwargs['env']['HF_HOME'] == str(cache)
+                assert kwargs['env']['TORCH_HOME'] == str(profile.root / 'torch-cache')
+                for key in ('HUGGINGFACE_HUB_CACHE', 'HF_HUB_CACHE', 'TRANSFORMERS_CACHE',
+                            'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE'):
+                    assert kwargs['env'][key] == str(cache / 'hub')
             if previous:
                 with wave.open(request['previous'], 'rb') as source:
                     assert (source.getframerate(), source.getnchannels(), source.getsampwidth(),
@@ -269,3 +276,19 @@ def test_shared_cancellation_and_truncated_pcm_refusal(monkeypatch, tmp_path, fa
     with pytest.raises(InterruptedError if failure == 'cancel' else ValueError):
         chunk(monkeypatch, tmp_path, fail=failure)
     assert not (tmp_path / 'result.wav').exists()
+
+
+
+def test_worker_uses_presealed_cache_despite_all_ambient_cache_aliases(monkeypatch, tmp_path):
+    foreign = tmp_path / 'foreign-cache'
+    foreign.mkdir()
+    marker = foreign / 'version.txt'
+    marker.write_bytes(b'foreign owner data')
+    for key in ('HF_HOME', 'HUGGINGFACE_HUB_CACHE', 'HF_HUB_CACHE', 'TRANSFORMERS_CACHE',
+                'PYTORCH_TRANSFORMERS_CACHE', 'PYTORCH_PRETRAINED_BERT_CACHE', 'TORCH_HOME'):
+        monkeypatch.setenv(key, str(foreign))
+    output, calls = chunk(monkeypatch, tmp_path, check_cache=True)
+    assert output.is_file()
+    assert len(calls) == 2
+    assert marker.read_bytes() == b'foreign owner data'
+    assert sorted(path.name for path in foreign.iterdir()) == ['version.txt']
