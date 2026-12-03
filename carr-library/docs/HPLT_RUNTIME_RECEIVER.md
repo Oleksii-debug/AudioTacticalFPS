@@ -1,6 +1,6 @@
 # Actual HPLT public corpus and independent holdout
 
-This receiver runs the fixed public HPLT directional pair through the real source application's translation path. Its exact product is **37c6e7d0529d87b390645ff3e0c024ed9e66ec04**, full tree **583311b12aa61743f65827fbef72ae1ed09a16fc**, application source tree **0b27803b2fce1f5b19f05d207a040ceb7c72d724**. Its same-job source gate is exact blob1a9962ac8d7e0648dd9e89d8d13f6f6b46a61aad, rebound only in this runtime controller. The separate source-only control04d16f669ef4beb424e9a0b96000ef10a22e1445 remains attached to e132. Saved/default providers, Qwen and MADLAD identities and the frozen64 corpus remain unchanged.
+This receiver runs the fixed public HPLT directional pair through the real source application's translation path. Its exact product is **8138ec057754fca3bb67f5ed5871f85230788396**, full tree **e503a1bad1586e19eacebbf9c023e32081db2676**, application source tree **0b27803b2fce1f5b19f05d207a040ceb7c72d724**. Its same-job source gate is exact blob b208852a711e21c23558e8d7ea962723d0137d4f. The separate proposed source control 19c425f3dc1960b16a6a93e5692929394c46de8a selects the same product; this runtime always requires its own full source verdict before acquiring weights. Saved/default providers, Qwen and MADLAD identities and the frozen64 corpus remain unchanged.
 
 ## Admission before any public model bytes
 
@@ -80,3 +80,28 @@ blobs are unchanged. Its own complete28+6 must succeed again before acquisition.
 The separate04d/e132 source run is preserved: both OS jobs completed28/0/0; those
 results are not attributed to37c6. This candidate's source, conversion, readiness
 and80 translations remain NOT_RUN until its own execution.
+
+
+## Observed Windows launcher and retained worker
+
+Original runtime 98eeb830d3d2e2ca37675fb44221c05d747d31e1 passed its own
+28 source and six controller cases, then refused readiness before translation.
+Run 47122865594 / job 144311216850 recorded leader PID 6584 and server PID 7884;
+only the PID predicate was false. All original bytes remain at
+d1c8a8498eb8aeb88ed38dceea759348e1a57552. That original frame does not prove
+native job membership.
+
+The corrected candidate separately requires the exact retained JobProcess
+owner, live native member handle, IsProcessInJob result and current runtime
+image. The member retains the owner's original cleanup access and remains
+held until normal family settlement. Non-Windows retains the direct leader
+PID rule. Every other handshake field is still required before native
+admission. The existing real Windows live-child source case checks actual
+membership and refuses the real foreign parent; the full source count stays
+28, followed by the unchanged six controller cases.
+
+This rebind changes only source commit/tree literals and provenance. The
+public weights, conversion, frozen 64 cases, fresh 16-case holdout, request
+construction, dependencies, deadlines, raw output requirements and triggers
+are unchanged. Its own source, conversion and 80-case execution remain
+NOT_RUN at preparation. No earlier PASS or model-quality conclusion transfers.
