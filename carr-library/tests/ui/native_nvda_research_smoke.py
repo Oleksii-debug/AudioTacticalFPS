@@ -423,7 +423,7 @@ def main():
             topic = library.create_topic(workspace, "NVDA synthetic topic")
             imported = library.add_text(workspace, "NVDA source title", RAW_SOURCE,
                                         authors=("NVDA synthetic author",), language="en")
-            hit, = library.search(workspace, "Railway")
+            hit, = library.search(workspace, "Railway", result_mode="short")
             evidence_id = library.save_hit(workspace, topic, hit.ref, hit.revision, "Saved note.")
             before_evidence = library.evidence(workspace, topic)
             before_source = library.assets.resolve(imported["asset"]).read_bytes()
