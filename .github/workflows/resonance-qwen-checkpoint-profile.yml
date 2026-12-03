@@ -1,0 +1,147 @@
+name: Diagnose exact Qwen checkpoint validation cost
+
+on:
+  push:
+    branches: ["resonance/qwen-checkpoint-profile-20261203-764ac38"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.18'
+      - name: Bind unchanged application and original dependencies
+        timeout-minutes: 5
+        run: |
+          python -B -X utf8 - <<'PY'
+          import ast, hashlib, json, os, subprocess, sys, tomllib
+          from pathlib import Path
+          
+          root = Path.cwd().parent
+          app = "545fafb5bdb7664cef545ca67518c6fd0289a4a3"
+          tree = "2883f67fe235361de7d3245857f780fce3e34548"
+          workflow = ".github/workflows/resonance-qwen-checkpoint-profile.yml"
+          pins = {
+              "carr-library/scripts/ci_check.py": "f3bf6a47fd01c5a06b8f05bf4005d9f0fda31b7d",
+              "carr-library/tests/loopback/test_translation_qwen_adapter.py": "5b8d886bdfb298638faaba949d56e9fb2e4b153e",
+              "carr-library/tests/loopback/test_translation_qwen3_adapter.py": "2e0690db32491274b269568db541aa9e4e9df528",
+              "carr-library/src/carr_library/assistant/translation_qwen.py": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+              "carr-library/src/carr_library/assistant/translation_qwen3.py": "d8d6ae195d47445b8fa03823c036d9d475e7a06e",
+              "carr-library/src/carr_library/assistant/translation.py": "9b422bb28e2ebece69ba916fba2727f3897f2353",
+              "carr-library/src/carr_library/assistant/translation_state.py": "60e04d407e306ad4884cbc80c068574a6cd999c8",
+              "carr-library/src/carr_library/assistant/translation_structure.py": "14180814455addc6e47f9dbb0bf74fa62a291078",
+              "carr-library/src/carr_library/assistant/translation_literals.py": "ae794ffb16428082e23805d9ff4a5fa0a2ebddd3",
+          }
+          def git(*args):
+              return subprocess.check_output(["git", "--no-replace-objects", "-C", str(root), *args], timeout=30).decode().strip()
+          head = git("rev-parse", "HEAD")
+          assert head == os.environ["GITHUB_SHA"]
+          assert git("rev-parse", app + "^{tree}") == tree
+          assert set(git("diff", "--name-only", app, head, "--").splitlines()) == {workflow}
+          subprocess.run(["git", "-C", str(root), "diff", "--exit-code", "HEAD", "--"], check=True)
+          records = {}
+          for path, expected in pins.items():
+              raw = (root / path).read_bytes()
+              actual = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              assert actual == expected == git("rev-parse", app + ":" + path), path
+              ast.parse(raw.decode("utf-8"), filename=path, feature_version=(3, 11))
+              compile(raw, path, "exec")
+              records[path] = hashlib.sha256(raw).hexdigest()
+          output = Path("qwen-checkpoint-profile")
+          output.mkdir()
+          (output / "source-before.json").write_text(json.dumps({
+              "schema":"resonance-qwen-checkpoint-profile/1", "application":app,
+              "application_tree":tree, "qualification":head, "source":records,
+              "purpose":"Diagnose unchanged synthetic first tests; no acceptance or model quality claim."
+          }, indent=2) + "\n", encoding="utf-8")
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          requirements = list(project["dependencies"])
+          for name in ("test", "sync"):
+              requirements.extend(project["optional-dependencies"][name])
+          subprocess.run([sys.executable, "-m", "pip", "install", *requirements], check=True)
+          subprocess.run([sys.executable, "-m", "pip", "check"], check=True)
+          with (output / "dependencies.json").open("w", encoding="utf-8") as stream:
+              subprocess.run([sys.executable, "-m", "pip", "list", "--format=json"], stdout=stream, check=True)
+          print(json.dumps({"status":"SOURCE_ADMITTED","application":app,"qualification":head,
+                            "model_acquisition":"NOT_RUN","native_runtime":"NOT_RUN"}))
+          PY
+      - name: Profile both exact original first tests under the retained network and process bounds
+        timeout-minutes: 22
+        run: |
+          python -B -X utf8 - <<'PY'
+          import hashlib, importlib.util, json, os, subprocess, sys
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          
+          project = Path.cwd().resolve(strict=True)
+          output = project / "qwen-checkpoint-profile"
+          child_source = "import cProfile, importlib.util, json, pstats, sys\nfrom pathlib import Path\n\nproject = Path(sys.argv[1]).resolve(strict=True)\noutput = Path(sys.argv[2]).resolve(strict=True)\nname = sys.argv[3]\ntarget = \"tests/loopback/test_translation_\" + name + \"_adapter.py\"\nassert name in (\"qwen\", \"qwen3\")\nspec = importlib.util.spec_from_file_location(\"_exact_ci_profile_child\", project / \"scripts/ci_check.py\")\nci = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(ci)\nassert target in ci.LOOPBACK_SUITES\nsys.argv = [\"-c\", \"numeric-loopback\", \"source\", str(project),\n    \"-o\", \"addopts=\", \"-o\", \"xfail_strict=true\", \"-o\", \"faulthandler_timeout=120\",\n    \"-vv\", \"--durations=5\", \"--junitxml\", str(output / (name + \"-junit.xml\")),\n    \"--basetemp\", str(output / (name + \"-temporary\")), \"--\",\n    str(project / target) + \"::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source\"]\nprofiler = cProfile.Profile()\ntry:\n    profiler.enable()\n    exec(compile(\"REQUIRE_ALL_COLLECTED = True\\n\" + ci.PYTEST_CHILD, \"<unchanged-ci-child>\", \"exec\"),\n         {\"__name__\":\"__main__\"})\nfinally:\n    profiler.disable()\n    stats = pstats.Stats(profiler)\n    rows = [{\"file\":key[0], \"line\":key[1], \"function\":key[2],\n             \"primitive_calls\":value[0], \"calls\":value[1],\n             \"own_seconds\":value[2], \"cumulative_seconds\":value[3]}\n            for key, value in stats.stats.items()]\n    rows.sort(key=lambda row: row[\"cumulative_seconds\"], reverse=True)\n    raw = (json.dumps({\"suite\":target,\"selected_case\":\"test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source\",\n        \"total_calls\":stats.total_calls,\"primitive_calls\":stats.prim_calls,\n        \"total_seconds\":stats.total_tt,\"functions\":rows}, indent=2) + \"\\n\").encode(\"utf-8\")\n    if len(raw) > 8 * 1024**2:\n        raise AssertionError(\"Diagnostic profile exceeds the evidence bound.\")\n    with (output / (name + \"-profile.json\")).open(\"xb\") as stream:\n        stream.write(raw)\n    print(\"Exact unchanged first-case profile: \" + name, flush=True)\n    stats.sort_stats(\"cumulative\").print_stats(65)\n"
+          spec = importlib.util.spec_from_file_location("_exact_ci_profile_parent", project / "scripts/ci_check.py")
+          ci = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(ci)
+          assert ci.SUITE_TIMEOUT_SECONDS == 600
+          environment = dict(os.environ)
+          for key in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTHONPATH", "CARR_CI_ALLOW_LOOPBACK"):
+              environment.pop(key, None)
+          environment["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+          rows = []
+          for name in ("qwen", "qwen3"):
+              result = {"adapter":name,"status":"FAIL","selected_cases":1}
+              try:
+                  code = ci._run_test_process(
+                      [sys.executable, "-B", "-X", "utf8", "-c", child_source, str(project), str(output), name],
+                      env=environment, cwd=project)
+                  cases = list(ET.parse(output / (name + "-junit.xml")).iter("testcase"))
+                  failed = sum(any(case.find(tag) is not None for tag in ("failure","error","skipped")) for case in cases)
+                  assert code == 0 and len(cases) == 1 and failed == 0
+                  result.update(status="PASS",pytest_exit=code,junit_cases=len(cases),failed_or_skipped=failed)
+              except Exception as error:
+                  result["error"] = type(error).__name__ + ": " + str(error)
+              rows.append(result)
+          before = json.loads((output / "source-before.json").read_bytes())
+          for path, digest in before["source"].items():
+              assert hashlib.sha256((project.parent / path).read_bytes()).hexdigest() == digest, path
+          subprocess.run(["git","-C",str(project.parent),"diff","--exit-code","HEAD","--"],check=True)
+          report = {"schema":"resonance-qwen-checkpoint-profile-result/1","application":before["application"],
+                    "qualification":before["qualification"],"cases":rows,"source_after":"EXACT",
+                    "model_acquisition":"NOT_RUN","native_windows":"NOT_RUN","acceptance_replacement":False}
+          (output / "result.json").write_text(json.dumps(report, indent=2) + "\n",encoding="utf-8")
+          print(json.dumps(report,sort_keys=True))
+          if any(row["status"] != "PASS" for row in rows):
+              raise SystemExit("An unchanged diagnostic case did not complete.")
+          PY
+      - name: Retain bounded synthetic diagnostic evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qwen-checkpoint-profile-${{ github.run_id }}
+          path: |
+            carr-library/qwen-checkpoint-profile/*.json
+            carr-library/qwen-checkpoint-profile/*-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
