@@ -156,7 +156,10 @@ print(json.dumps({'status': 'PASS', 'revision': helper.REVISION, 'files': len(pr
     # archive before execution. Use Windows' existing archive extractor.
     tools = work / "launcher-tools"
     powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    env = dict(os.environ, RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
+    # pwsh -> Python -> Windows PowerShell otherwise inherits incompatible
+    # PowerShell 7 modules. Let the OS shell construct its own module path.
+    env = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
+    env.update(RESONANCE_ZIG_ARCHIVE=str(archive), RESONANCE_ZIG_OUTPUT=str(tools))
     subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command",
                     "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:RESONANCE_ZIG_ARCHIVE -DestinationPath $env:RESONANCE_ZIG_OUTPUT"],
                    env=env, check=True, timeout=180)

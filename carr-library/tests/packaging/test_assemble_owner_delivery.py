@@ -239,10 +239,21 @@ def test_full_assembly_reuses_native_free_inputs_and_the_current_owner_route(com
         else original_load(name, path)))
     monkeypatch.setattr(owner, 'sys', SimpleNamespace(platform='win32', executable='synthetic-python'))
     monkeypatch.setenv('SystemRoot', str(tmp_path / 'synthetic Windows'))
+    inherited_modules = r'C:\Program Files\PowerShell\7\Modules'
+    monkeypatch.setenv('PSModulePath', inherited_modules)
     monkeypatch.setattr(owner, 'subprocess', SimpleNamespace(run=lambda *args, **kwargs: calls.append(('process', args, kwargs))))
     work = tmp_path / 'new full assembly'
     result = owner.assemble(work, complete.commit)
     assert result['status'] == 'ASSEMBLED_NOT_QUALIFIED'
+    shell_calls = [item for item in calls if item[0] == 'process'
+                   and item[1][0][0].endswith('powershell.exe')]
+    assert len(shell_calls) == 1
+    command, options = shell_calls[0][1][0], shell_calls[0][2]
+    assert command[0] == str(tmp_path / 'synthetic Windows/System32/WindowsPowerShell/v1.0/powershell.exe')
+    assert not any(key.upper() == 'PSMODULEPATH' for key in options['env'])
+    assert options['env']['RESONANCE_ZIG_ARCHIVE'] == str(work / 'zig-x86_64-windows-0.14.1.zip')
+    assert options['env']['RESONANCE_ZIG_OUTPUT'] == str(work / 'launcher-tools')
+    assert owner.os.environ['PSModulePath'] == inherited_modules
     assert result['local_native_runtime'] == result['local_audio_runtime'] == 'NOT_TRANSFERRED'
     assert not (work / 'inputs/native-runtime').exists()
     assert len([item for item in calls if item[0] == 'inputs']) == 1
