@@ -1,0 +1,109 @@
+{
+  "schema": "res02-historical-piper-inference/1",
+  "observation_date": "2026-12-03",
+  "evidence_status": "COMPLETED_OBSERVATION_RECONSTRUCTED_FROM_CAPTURED_TOOL_OUTPUT",
+  "reconstruction_notice": "This structured receipt was reconstructed from exact results returned during the session after the executor became unavailable. It is not a byte-for-byte recovery of the original local report and does not attest execution of the subsequently reconstructed Windows setup/preparer.",
+  "tracked_source_commit": "c1caf067dca89037f609af731b12b88f3882b54f",
+  "engine_source_base": "e175cfb89f7d703f60f330aa80ad92b1f2a8a632",
+  "platform": "Linux x86_64",
+  "runtime": {
+    "release": "2023.11.14-2",
+    "source_commit": "38917ffd8c0e219c6581d73e07b30ef1d572fce1",
+    "archive": "piper_linux_x86_64.tar.gz",
+    "bytes": 26460462,
+    "sha256": "a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992",
+    "materialized_local_library_symlinks": 5
+  },
+  "model_revision": "0f820d155f56c1eff931a0089e248431b2194181",
+  "model_sha256": "7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f",
+  "model_config_sha256": "4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55",
+  "manifest": {
+    "sha256": "2aec550e248857101058a3ff9bdf34575450906994908158dc91f5b304d217df",
+    "files": 371
+  },
+  "request": {
+    "text": "Привіт! Це перевірка читання українською мовою. Ми зберігаємо точний текст джерела.",
+    "text_sha256": "2b523e44588ec73b414df91b0f3b17b620824f995cccd83a1e8ae271dbe9d81b",
+    "language": "uk-UA",
+    "volume": 0.8
+  },
+  "results": [
+    {
+      "voice": "lada",
+      "speaker_id": 0,
+      "status": "PASS",
+      "wall_seconds": 1.412229317000083,
+      "frames": 138810,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "duration_seconds": 6.295238095238095,
+      "rms": 0.13832985854554883,
+      "wav_sha256": "8761944c3e559f8a9569f0b9778e42219bf59c4e8362f061fb571d2ed935e60f"
+    },
+    {
+      "voice": "mykyta",
+      "speaker_id": 1,
+      "status": "PASS",
+      "wall_seconds": 1.8027876950000064,
+      "frames": 180538,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "duration_seconds": 8.18766439909297,
+      "rms": 0.08229584773748803,
+      "wav_sha256": "b7bab76b2c062583d7de7d560e89d219e0189d7b046794865f3bc6ba189fa6e8"
+    },
+    {
+      "voice": "tetiana",
+      "speaker_id": 2,
+      "status": "PASS",
+      "wall_seconds": 2.4089989230001265,
+      "frames": 161594,
+      "sample_rate": 22050,
+      "channels": 1,
+      "pcm_bits": 16,
+      "duration_seconds": 7.328526077097505,
+      "rms": 0.1134318060043682,
+      "wav_sha256": "c44b31ffc9e5283eb4ee22e66f51a8b43d4682ad2185124a329536eb7e20492d"
+    }
+  ],
+  "registration": {
+    "api": "EngineProfileStore.register",
+    "discovery": "configured_voice_registry",
+    "status": "PASS",
+    "registered_ukrainian_voices": 3,
+    "other_engines_preserved": true
+  },
+  "completed_reader_regressions": {
+    "tests": 128,
+    "passed": 128,
+    "seconds": 2.05,
+    "commit": "c1caf067dca89037f609af731b12b88f3882b54f",
+    "command_scope": [
+      "tests/ui/test_live_reading_locale.py",
+      "tests/ui/test_live_reading.py",
+      "tests/ui/test_res02_voice_status.py",
+      "tests/ui/test_reader_playback_controls.py",
+      "tests/reader/test_res02_reader_lifecycle.py",
+      "tests/reader/test_res02_native_voice_evidence.py"
+    ]
+  },
+  "scope_limits": {
+    "listening": "NOT_RUN",
+    "stress_acoustic_quality": "NOT_RUN",
+    "windows_execution": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "new_reconstructed_windows_helper_tests": "INCOMPLETE_AT_RECONSTRUCTION",
+    "public_redistribution": "NOT_CLEARED",
+    "private_audio_and_weights_in_git": false
+  },
+  "prior_unpublished_windows_preparation": {
+    "status": "PREPARED_WITHOUT_NATIVE_EXECUTION",
+    "files": 366,
+    "bytes": 115587612,
+    "manifest_sha256": "ee76a95ffe0f0adafd2a87190b77e823227ceeb919cca2d1ff43cdacbafb4aac",
+    "original_lock_sha256": "df18536f0a86c155d8c8f9df10bff9a7aff901115459029872dddb92b5154d1c",
+    "limitation": "The old 361-member source lock and final tool outputs were not recovered. This result is not transferred to the newly reconstructed lock or helper."
+  }
+}

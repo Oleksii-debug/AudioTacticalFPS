@@ -14,6 +14,11 @@ Python, accept arbitrary commands, download dependencies, elevate, or delete
 an incomplete environment. Diagnostic options are --launcher-check,
 --self-test and --check-installation.
 
+Opening ResearchLibrary.exe normally selects the Ukrainian interface. The
+shipped ResearchLibrary.cmd has the same default and accepts an explicit
+`--ui-language en` override. The native EXE diagnostic modes keep their existing
+child arguments; the direct Python CLI retains its own default language.
+
 The complete bundle still contains the existing OCR runtime and models,
 the MiniLM inventory when selected, and the full sealed FFmpeg runtime at
 audio-runtime. The application resolves FFmpeg through audio.runtime; the

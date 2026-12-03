@@ -305,20 +305,32 @@ def test_negative_book_chooser_does_not_open_last_book(source):
     assert 'Choose one item' in frame.messages[-1]
 
 
-def test_reading_export_import_uses_real_guarded_writer_and_retains_notes(source, tmp_path):
-    app, workspace, book, desk, _ = source
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_reading_export_import_uses_real_guarded_writer_and_retains_notes(source, tmp_path, language):
+    app, workspace, book, desk, raw = source
     state = ReadingState(app.root)
     state.remember(desk.page(2).location)
     item = state.add_bookmark(desk.page(3).location, 'Seminar')
     target = tmp_path / 'reading.json'
     frame = Frame(app, workspace)
+    frame.ui_language = language
     actions = ReadingActions(frame, dialogs=Dialogs(path=target))
     actions.export_state()
     assert target.is_file() and 'Seminar' in target.read_text(encoding='utf-8')
+    exported = target.read_bytes()
+    assert frame.messages[-1] == (
+        'Позиції читання та закладки сторінок експортовано.' if language == 'uk' else
+        'Reading positions and page bookmarks exported.')
     state.delete_bookmark(workspace, book['edition'], item.id)
     assert not state.bookmarks(workspace, book['edition'])
     actions.import_state()
     assert state.bookmarks(workspace, book['edition'])[0].label == 'Seminar'
+    assert target.read_bytes() == exported
+    assert frame.jobs == (['Експорт стану читання', 'Імпорт і перевірка стану читання'] if language == 'uk' else
+                          ['Exporting reading state', 'Importing and validating reading state'])
+    assert frame.messages[-1].startswith('Стан читання імпортовано:' if language == 'uk' else
+                                         'Reading state imported:')
+    assert app.assets.resolve(book['asset']).read_bytes().decode('utf-8') == raw
     assert frame.evidence.note == 'Unsaved private note'
 
 
@@ -364,12 +376,14 @@ def test_reading_state_export_keeps_destination_changes_after_selection(
     assert 'destination changed' in frame.messages[-1]
 
 
-def test_reading_export_reports_saved_receipt_without_losing_cleanup_notice(source, tmp_path, monkeypatch):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_reading_export_reports_saved_receipt_without_losing_cleanup_notice(source, tmp_path, monkeypatch, language):
     from carr_library.research.export_file import ExportReceipt
     from carr_library.ui import reading_desk as ui
     app, workspace, _, _, _ = source
     target = tmp_path / 'reading.json'
     frame = Frame(app, workspace)
+    frame.ui_language = language
     writer, receipts = ui.write_export, []
     def saved(*args, **kwargs):
         receipt = writer(*args, **kwargs)
@@ -378,7 +392,9 @@ def test_reading_export_reports_saved_receipt_without_losing_cleanup_notice(sour
     monkeypatch.setattr(ui, 'write_export', saved)
     ReadingActions(frame, dialogs=Dialogs(path=target)).export_state()
     assert len(receipts) == 1 and target.is_file()
-    assert 'Saved; temporary cleanup needs attention.' in frame.messages[-1]
+    assert frame.messages[-1] == (
+        'Позиції читання та закладки сторінок експортовано.' if language == 'uk' else
+        'Reading positions and page bookmarks exported.') + ' Saved; temporary cleanup needs attention.'
 
 
 def test_reading_export_honours_cancellation_during_final_staging(source, tmp_path, monkeypatch):

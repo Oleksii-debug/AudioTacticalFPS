@@ -301,6 +301,12 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
         raise ValueError('Import request changed after this worker launch.')
     candidate = record.get('publication_candidate')
     if candidate is None:
+        # A terminated child may have spilled an uncommitted catalog page
+        # before it wrote a publication candidate. Settle that hot journal
+        # through the ordinary guarded writer before subsequent read-only
+        # access; absence of a candidate still never proves a publication.
+        from ..application import LibraryApp
+        LibraryApp(root)
         return None
     if (record.get('attempt') != attempt or not isinstance(candidate, dict)
             or set(candidate) != {'attempt', 'revision', 'sha256', 'completed', 'manifest'}

@@ -1,10 +1,9 @@
-"""Real filesystem/ZIP delivery checks with explicitly synthetic, nonexecuted payloads."""
+"""Exact local reconstruction and transfer refusal with nonexecuted fixture bytes."""
 import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import subprocess
-import zipfile
 
 import pytest
 
@@ -59,17 +58,13 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
-def test_delivery_copies_exact_observed_bytes_without_mutating_inputs(prepared):
+def test_delivery_refuses_local_only_runtime_without_mutating_inputs(prepared):
     bundle, evidence, commit, output = prepared
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
-    package.deliver(*prepared)
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance is not established"):
+        package.deliver(*prepared)
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
-    assert (output / "windows-qualification.json").read_bytes() == (evidence / "qualification.json").read_bytes()
-    application = next(output.glob("*-Application-*.zip"))
-    with zipfile.ZipFile(application) as archive:
-        for relative in package.METADATA:
-            assert archive.read("Universal-Research-Library/" + relative) == (evidence / relative).read_bytes()
-        assert archive.read("Universal-Research-Library/bundle-manifest.json") == (evidence / "bundle-manifest.json").read_bytes()
+    assert not output.exists()
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
@@ -127,9 +122,35 @@ def test_changed_executable_is_not_adapted_or_published(prepared):
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
-def test_receipt_is_captured_before_private_archive_publication(prepared, monkeypatch):
+def test_receipt_is_captured_before_local_reconstruction(prepared, monkeypatch):
     bundle, evidence, commit, output = prepared
     original = (evidence / "qualification.json").read_bytes()
+    load = package.module
+    verifier = load("install_windows")
+    verify = verifier.verify
+    stages = []
+
+    def mutate_after_validation(root, **kwargs):
+        result = verify(root, **kwargs)
+        if root != bundle:
+            stages.append(root)
+            (evidence / "qualification.json").write_bytes(b'{"status":"FAIL"}')
+        return result
+
+    monkeypatch.setattr(verifier, "verify", mutate_after_validation)
+    monkeypatch.setattr(package, "module", lambda name: verifier if name == "install_windows" else load(name))
+    result = package.verify_local(bundle, evidence, commit)
+    assert len(stages) == 1
+    assert result["status"] == "VERIFIED_LOCAL_RECONSTRUCTION"
+    assert result["windows_receipt_sha256"] == hashlib.sha256(original).hexdigest()
+    assert result["installed_execution"] == "NOT_RUN"
+    assert result["transfer_clearance"] == "NOT_ESTABLISHED"
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))
+
+
+def test_late_receipt_mutation_cannot_bypass_native_transfer_gate(prepared, monkeypatch):
+    bundle, evidence, commit, output = prepared
     load = package.module
     delivery = load("create_delivery")
     create = delivery.create_delivery
@@ -140,5 +161,73 @@ def test_receipt_is_captured_before_private_archive_publication(prepared, monkey
 
     monkeypatch.setattr(delivery, "create_delivery", mutate_after_validation)
     monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
-    package.deliver(*prepared)
-    assert (output / "windows-qualification.json").read_bytes() == original
+    with pytest.raises(ValueError, match="native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert not output.exists()
+
+
+
+def test_native_transfer_refusal_preserves_exact_staging_and_inputs(prepared, monkeypatch):
+    bundle, evidence, commit, output = prepared
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+    load = package.module
+    delivery = load("create_delivery")
+    create = delivery.create_delivery
+    stages = []
+
+    def inspect_then_apply_transfer_gate(staged, selected_commit, destination):
+        stages.append(staged)
+        assert selected_commit == commit and not destination.exists()
+        for relative in package.METADATA:
+            assert (staged / relative).read_bytes() == (evidence / relative).read_bytes()
+        assert (staged / "bundle-manifest.json").read_bytes() == (evidence / "bundle-manifest.json").read_bytes()
+        # Observe the assembled stage, then call the unchanged production
+        # publisher. Its native-runtime transfer refusal must remain decisive.
+        return create(staged, selected_commit, destination)
+
+    monkeypatch.setattr(delivery, "create_delivery", inspect_then_apply_transfer_gate)
+    monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance is not established"):
+        package.deliver(*prepared)
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
+    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
+    assert len(stages) == 1 and not stages[0].exists()
+    assert not output.exists()
+    assert not list(output.parent.rglob("*.zip"))
+    assert not list(output.parent.glob("res10-qualified-*"))
+
+
+
+def test_captured_windows_receipt_cannot_authorize_native_transfer(prepared, monkeypatch):
+    bundle, evidence, commit, output = prepared
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    observed = {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()}
+    receipt = evidence / "qualification.json"
+    original, changed = receipt.read_bytes(), b'{"status":"FAIL"}'
+    load = package.module
+    verifier = load("install_windows")
+    read = verifier._read_metadata
+    captured = []
+
+    def mutate_after_capture(root, path, *args, **kwargs):
+        raw = read(root, path, *args, **kwargs)
+        if path == receipt:
+            captured.append(raw)
+            receipt.write_bytes(changed)
+        return raw
+
+    # Keep both the publisher and its distribution gate real. This isolates
+    # receipt capture before the refused publication, not successful delivery.
+    monkeypatch.setattr(verifier, "_read_metadata", mutate_after_capture)
+    monkeypatch.setattr(package, "module", lambda name: verifier if name == "install_windows" else load(name))
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance is not established"):
+        package.deliver(*prepared)
+    assert captured == [original]
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
+    observed[Path("qualification.json")] = changed
+    assert {path.relative_to(evidence): path.read_bytes() for path in evidence.rglob("*") if path.is_file()} == observed
+    assert not output.exists()
+    assert not list(output.parent.rglob("*.zip"))
+    assert not list(output.parent.glob("res10-qualified-*"))
+
