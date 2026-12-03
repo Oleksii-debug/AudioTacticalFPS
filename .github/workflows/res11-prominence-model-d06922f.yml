@@ -1,0 +1,155 @@
+name: RES-11 MiniLM prominence diagnostic d06922f
+on:
+  push:
+    branches:
+      - 'resonance/res11-convergence-stable-ids-d06922f'
+    paths:
+      - '.github/workflows/res11-prominence-model-d06922f.yml'
+permissions:
+  contents: read
+jobs:
+  windows-model-diagnostic:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: 'src;.'
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      EXPECTED_SOURCE: 'd06922ff9b0e3ffb1ac0f0f3f46768d403ce6ac5'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'd06922ff9b0e3ffb1ac0f0f3f46768d403ce6ac5'
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Prepare isolated source environment
+        shell: pwsh
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res11-model-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+          $sha | Set-Content res11-model-results/tested-commit.txt
+          $venv = Join-Path $env:RUNNER_TEMP 'res11-model-eval-venv'
+          python -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-model-results/source-path.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Acquire and verify pinned public model
+        shell: pwsh
+        working-directory: carr-library
+        run: |
+          $model = Join-Path $env:RUNNER_TEMP 'res11-model-eval/minilm'
+          $manifest = Join-Path $env:RUNNER_TEMP 'res11-model-eval/model-manifest.json'
+          $acquire = @'
+          import json, pathlib, runpy, shutil, sys
+          from huggingface_hub import hf_hub_download
+          helper = runpy.run_path('packaging/model_bundle.py')
+          target, manifest = map(pathlib.Path, sys.argv[1:])
+          target.mkdir(parents=True, exist_ok=False)
+          for name in sorted(helper['FILES']):
+              source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+              shutil.copyfile(source, target / name)
+          proof = helper['seal'](target)
+          with manifest.open('x', encoding='utf-8') as stream:
+              json.dump(proof, stream, sort_keys=True)
+          print(json.dumps(proof, sort_keys=True))
+          '@
+          $env:HF_HUB_OFFLINE = '0'
+          try {
+            $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-model-results/model-acquisition.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { $env:HF_HUB_OFFLINE = '1' }
+          & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-model-results/model-verification.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Project topic and answer axes
+        shell: pwsh
+        working-directory: carr-library
+        run: |
+          $fixture = 'tests/search/fixtures/res11_lexical_cross_language_uk_en_sk.json'
+          foreach ($axis in @('topic', 'answer')) {
+            $projection = Join-Path 'res11-model-results' ('lexical-' + $axis + '.json')
+            & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture $fixture --axis $axis --output $projection | Tee-Object (Join-Path 'res11-model-results' ('projection-' + $axis + '-receipt.json'))
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Execute fixed grid and verify receipts
+        shell: pwsh
+        working-directory: carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evaluations = @(
+            @{ Name = 'gold'; Fixture = 'tests/search/fixtures/res11_retrieval_gold_v1.json' },
+            @{ Name = 'lexical-topic'; Fixture = 'res11-model-results/lexical-topic.json' },
+            @{ Name = 'lexical-answer'; Fixture = 'res11-model-results/lexical-answer.json' }
+          )
+          foreach ($p in @('0', '0.05', '0.15', '0.25')) {
+            foreach ($evaluation in $evaluations) {
+              $fixture = $evaluation.Fixture
+              $report = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '-p' + $p + '.json')
+              $audit = $report + '.audit.json'
+              & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --k 5 --minimum-prominence $p | Tee-Object $report
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture res11-model-results/lexical-topic.json --report ('res11-model-results/retrieval-lexical-topic-p' + $p + '.json') --other-fixture res11-model-results/lexical-answer.json --other-report ('res11-model-results/retrieval-lexical-answer-p' + $p + '.json') | Tee-Object ('res11-model-results/paired-p' + $p + '.json')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $identity = @'
+          import hashlib, json, os, pathlib, subprocess
+          from carr_library.semantic import APPROVED_MANIFEST
+          from carr_library.semantic_cache import model_identity
+          root = pathlib.Path('.')
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert source == os.environ['EXPECTED_SOURCE']
+          harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
+          summary = []
+          for p in ('0','0.05','0.15','0.25'):
+              for name in ('gold','lexical-topic','lexical-answer'):
+                  path = root / 'res11-model-results' / f'retrieval-{name}-p{p}.json'
+                  report = json.loads(path.read_text(encoding='utf-8-sig'))
+                  assert report['harness_sha256'] == harness
+                  assert report['model'] == APPROVED_MANIFEST
+                  assert report['model_identity'] == model_identity(APPROVED_MANIFEST)
+                  assert report['executed_modes'] == ['thematic', 'semantic']
+                  assert report['semantic_status'] == 'EXECUTED'
+                  profile = report['runtime_profile']
+                  assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
+                  assert profile['minimum_similarity'] == 0.25 and profile['diagnostic_threshold_override'] is False
+                  assert profile['minimum_prominence'] == float(p)
+                  for module, expected in report['module_sha256'].items():
+                      module_path = root.joinpath('src', *module.split('.')).with_suffix('.py')
+                      assert hashlib.sha256(module_path.read_bytes()).hexdigest() == expected
+                  summary.append({'fixture': name, 'prominence': float(p), 'report_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                                  'source_evidence': report['source_evidence'], 'metrics': {mode: data['overall'] for mode,data in report['modes'].items()}})
+          print(json.dumps({'source_commit': source, 'harness_sha256': harness, 'reports': summary,
+                            'quality_qualification': 'NOT_DECIDED', 'native_egress': 'NOT_MEASURED',
+                            'purpose': 'fixed-grid exploratory diagnostics; no production default change'}, sort_keys=True))
+          '@
+          $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/sweep-summary.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res11-prominence-model-d06922f
+          path: carr-library/res11-model-results/
+          if-no-files-found: error
+          retention-days: 7
