@@ -1,0 +1,50 @@
+{
+  "schema": "res05-initial-studio-readiness-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_at_utc": "2026-12-03T20:32:21.765090+00:00",
+  "path": "carr-library/scripts/windows_musicgen_setup_smoke.py",
+  "baseline_git_blob": "11036dff3ec83187c07681667973140216f51426",
+  "candidate_git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+  "candidate_sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d",
+  "delta": {
+    "added_lines": 5,
+    "deleted_lines": 0,
+    "full_reverse_byte_equality": true,
+    "existing_test_file_git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d",
+    "existing_75_case_selection_unchanged": true
+  },
+  "failure_binding": {
+    "source": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+    "run_id": 47191726238,
+    "job_id": 144558752663,
+    "original_generation_log_git_blob": "d4355fb33e3ebec83cab9f3aec7a5c6e233fde8a",
+    "outcome_git_blob": "89ac6bb6af852430b1e0a696dc5a3dd90efef2d3",
+    "actual_error": "The native button is disabled.",
+    "native_inference": "NOT_REACHED"
+  },
+  "source_supported_cause": {
+    "production_audio_studio_git_blob": "c1ecf27b5417139f33a54a88cdde78affb4d9d3c",
+    "show": "reload_voices is invoked before ShowModal",
+    "worker": "reload_voices enters _run, which disables ordinary controls including FFmpeg; the completion CallAfter enables them",
+    "probe": "Previously waited only for Production tab selection, then tried the FFmpeg action immediately",
+    "limit": "Actual log did not record which voice engine was being enumerated or prove prolonged discovery; no production bug is claimed."
+  },
+  "review": [
+    "Insertion is after actual Production-tab selection and before unchanged native FFmpeg button activation.",
+    "Uses the existing ready_button matcher: exactly one matching owned visible button, disabled returns None; no forced Enable, direct handler invocation or controller mutation.",
+    "Existing until has an explicit 45-second bound and respects cancellation. A permanently disabled button remains a failure.",
+    "Existing button repeats owned/visible/enabled/focus/foreground-process/two-event SendInput guards before real activation.",
+    "Unchanged native FileDialog, exact FFmpeg path verification, saved-profile choice, real MusicGen worker and WAV checks remain required.",
+    "Both added trace events use existing flushed diagnostics.",
+    "All other source bytes are unchanged, including 2400/900-second phase budgets, 2460/960-second parent bounds, cleanup and all other assertions."
+  ],
+  "execution": {
+    "reviewer_repeated_tests": false,
+    "parent_local_75_case_run": "Parent owns separate result; not inferred here",
+    "corrected_windows_native": "NOT_RUN",
+    "final_installed_musicgen_generation": "NOT_RUN"
+  },
+  "refs_changed": false,
+  "runs_created": false
+}

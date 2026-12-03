@@ -1,0 +1,72 @@
+{
+  "schema": "resonance-studio-startup-readiness-source-qualification/1",
+  "parent_source": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+  "started_utc": "2026-12-03T20:31:38.807535+00:00",
+  "finished_utc": "2026-12-03T20:31:39.532820+00:00",
+  "duration_seconds": 0.725,
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "platform": "linux",
+  "command": [
+    "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/audio/test_musicgen_setup.py",
+    "--junitxml=/workspace/scratch/0f16c91ba746/final-delivery-staging/studio-ready-qualification/junit.xml"
+  ],
+  "returncode": 0,
+  "source_before": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+      "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d",
+      "bytes": 63664
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d",
+      "sha256": "33d4519a3caf01b6daef8935458cba500c378ca5960ad0f5a46c206180c2c0b4",
+      "bytes": 61098
+    }
+  },
+  "source_after": {
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": {
+      "git_blob": "fa8717137797a6f7b8ced2db65fbb862347952d3",
+      "sha256": "b87806e9850f18cd9e7caadcf2cafad2ed289d44fff136f2b6ad1867cc72eb9d",
+      "bytes": 63664
+    },
+    "carr-library/tests/audio/test_musicgen_setup.py": {
+      "git_blob": "4c701ef8661de5440b780b72cb437c8f5d75da5d",
+      "sha256": "33d4519a3caf01b6daef8935458cba500c378ca5960ad0f5a46c206180c2c0b4",
+      "bytes": 61098
+    }
+  },
+  "source_unchanged": true,
+  "python311_grammar": "PASS",
+  "compile": "PASS",
+  "junit": {
+    "total": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "unique": 75
+  },
+  "scope": "Existing complete 75 source contracts; not native Windows or inference evidence. Only initial Studio readiness call site changed; no new mirrored tests.",
+  "status": "PASS",
+  "outputs": {
+    "stdout.log": {
+      "bytes": 179,
+      "sha256": "ebdcc74706daa80b0d0f53260ca1b9939fa06311aae932e1f612271ab6d05fe8"
+    },
+    "stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "junit.xml": {
+      "bytes": 12360,
+      "sha256": "c30626b3844012b38dae5a57c5c93036d8342a809c3f22021663e7df095e851e"
+    },
+    "source.patch": {
+      "bytes": 1136,
+      "sha256": "628858c1cc6d60dad0651e3dd054da2e811c8d7c234fc8acb934cd2b78a9e8c5"
+    }
+  }
+}

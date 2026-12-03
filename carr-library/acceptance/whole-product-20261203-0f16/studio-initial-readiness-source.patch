@@ -1,0 +1,16 @@
+diff --git a/carr-library/scripts/windows_musicgen_setup_smoke.py b/carr-library/scripts/windows_musicgen_setup_smoke.py
+index 11036df..fa87171 100644
+--- a/carr-library/scripts/windows_musicgen_setup_smoke.py
++++ b/carr-library/scripts/windows_musicgen_setup_smoke.py
+@@ -920,6 +920,11 @@ def run_ui(args, report):
+                 controls.pattern(tab, "SelectionItem").Select()
+                 controls.until(lambda: controls.pattern(tab, "SelectionItem").CurrentIsSelected or None,
+                                "selected actual Production page")
++                trace_native_ui("awaiting-initial-studio-controls")
++                controls.until(lambda: controls.ready_button(studio_window,
++                    (st("Choose FFmpeg executable"),), "ready FFmpeg selection"),
++                    "completed initial Studio discovery", timeout=45)
++                trace_native_ui("initial-studio-controls-ready")
+                 controls.button(studio_window, (st("Choose FFmpeg executable"),))
+                 controls.picker(st("Choose reviewed local FFmpeg executable"), args.ffmpeg)
+                 def selected_ffmpeg():

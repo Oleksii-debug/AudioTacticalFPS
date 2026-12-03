@@ -1,0 +1,223 @@
+{
+  "schema": "resonance-native-installer-terminal-outcome/1",
+  "recorded_at_utc": "2026-12-03T20:26:16.913530+00:00",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+  "root_tree": "ec599b049df1f2424139f30035c5fa0dfbbd0af6",
+  "product_tree": "eb68d66f5425ecbb3d253b520610dd1a73aa3e56",
+  "branch": "resonance/res02-complete-integrated-20261203-0f16",
+  "run_id": 47191726238,
+  "run_attempt": 1,
+  "job_id": 144558752663,
+  "job_status": "completed",
+  "job_conclusion": "failure",
+  "started_at": "2026-12-03T20:03:15Z",
+  "completed_at": "2026-12-03T20:19:49Z",
+  "evidence": {
+    "full_original_api_raw": {
+      "git_blob": "b43f5e6c8ce8b9a48d9edf7e6c58b89076f0b144",
+      "bytes": 293179,
+      "sha256": "82bbb11633616c34aa4ecfa3e881aff165b5af8fcbe3346bb2b890f27cf01ef1",
+      "scratch_path": "/workspace/scratch/0f16c91ba746/research-e2e/0ed-native-original-api.log",
+      "content": "Unmodified decoded GitHub job API text, UTF-8 with original CRLF"
+    },
+    "original_generation_log": {
+      "git_blob": "d4355fb33e3ebec83cab9f3aec7a5c6e233fde8a",
+      "bytes": 7137,
+      "sha256": "06fb1731bdebbe48aef330a5fa262d0e8ed7c634abaad079a443a254bfe1ebfa",
+      "scope": "FULL",
+      "declared_byte_count_and_sha256_match": true,
+      "scratch_path": "/workspace/scratch/0f16c91ba746/research-e2e/0ed-native-generation.log"
+    },
+    "recovered_qualification_stdout_json_git_blob": "6ac16540f60a9c44c9e59a5a6bc377d4eaa30c4d",
+    "terminal_job_and_artifact_metadata_git_blob": "abda173b40a4d3bda0f4c643f610268246f35244"
+  },
+  "failure": {
+    "step_number": 12,
+    "step_name": "Build and qualify standard setup from the unchanged transferable core",
+    "phase": "Separate saved-profile generation: native FFmpeg selection before picker",
+    "setup_exit": 0,
+    "generation_exit": 1,
+    "parent_seconds": 241.937,
+    "script_git_blob": "11036dff3ec83187c07681667973140216f51426",
+    "trace_line": 923,
+    "guard_line": 518,
+    "original_error": "AssertionError: The native button is disabled.",
+    "native_button_requested": "Вибрати виконуваний файл FFmpeg",
+    "observed_facts": [
+      "Owned visible Studio window and Production tab selection passed.",
+      "The button matched exactly one owned native button; its CurrentIsEnabled was false.",
+      "Failure occurred before focus, SendInput and the FFmpeg FileDialog.",
+      "No MusicGen inference or output generation was attempted."
+    ],
+    "source_supported_explanation": "AudioStudioDialog.show invokes reload_voices before ShowModal. That asynchronous _run disables Studio controls and re-enables them in the completion CallAfter. The probe waited only for the Production tab selection, then attempted the FFmpeg button without waiting for the initial worker to settle.",
+    "specific_production_worker_state_recorded": false,
+    "production_bug_proven": false,
+    "timeout_or_access_violation_observed": false
+  },
+  "current_musicgen_progress": {
+    "setup_process": "PASS (actual exit0)",
+    "completed_setup_receipt_admitted_by_generation_process": true,
+    "saved_profile_identity_survived_separate_process": true,
+    "setup_assertions_scope": "The separate child reached line923 after requiring the exact PASS setup schema/source/M/work, identical saved profile, runtime builder identity and absence of the old acquisition ZIP. Original setup receipt bytes were not separately recovered here.",
+    "native_ffmpeg_picker": "NOT_REACHED",
+    "actual_saved_profile_selection_in_generation_ui": "NOT_REACHED",
+    "actual_neural_inference": "NOT_RUN",
+    "new_audio_output": "NOT_CREATED",
+    "overall_installed_musicgen": "FAIL"
+  },
+  "actual_precursor_scopes": {
+    "assembly_setup_help_bootstrap": "SUCCESS",
+    "shipped_setup_help_exit": 130,
+    "offline_semantic_ocr_install": "SUCCESS",
+    "installed_pytest": {
+      "whole_modules": 3,
+      "unique_passed_cases": 42,
+      "per_module": {
+        "tests/e2e/test_semantic_runtime.py": 10,
+        "tests/extract/test_ocr_language_detection.py": 27,
+        "tests/packaging/test_ocr_language_detector_inventory.py": 5
+      },
+      "failed": 0,
+      "skipped": 0,
+      "nodeids": [
+        "tests/e2e/test_semantic_runtime.py::test_actual_multilingual_ranker_and_complete_token_coverage",
+        "tests/e2e/test_semantic_runtime.py::test_actual_application_semantic_scope_and_original_quotes",
+        "tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[complete]",
+        "tests/e2e/test_semantic_runtime.py::test_actual_minilm_exact_edition_excludes_lookalike_sources[paged]",
+        "tests/e2e/test_semantic_runtime.py::test_long_source_tail_is_not_silently_truncated",
+        "tests/e2e/test_semantic_runtime.py::test_overlong_query_has_explicit_lexical_fallback",
+        "tests/e2e/test_semantic_runtime.py::test_manifest_cannot_approve_another_model",
+        "tests/e2e/test_semantic_runtime.py::test_linked_model_directory_is_rejected",
+        "tests/e2e/test_semantic_runtime.py::test_actual_persistent_embeddings_reopen_without_reinference",
+        "tests/e2e/test_semantic_runtime.py::test_actual_semantic_snapshot_survives_concurrent_membership_revocation",
+        "tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[en-eng]",
+        "tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[uk-ukr]",
+        "tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[sk-slk]",
+        "tests/extract/test_ocr_language_detection.py::test_installed_pool_does_not_force_detector_to_name_an_available_language",
+        "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[]",
+        "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[ok]",
+        "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[1234 / 5678]",
+        "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[--- () [] {}]",
+        "tests/extract/test_ocr_language_detection.py::test_short_or_nonlinguistic_input_abstains_without_fabricating_language[x]",
+        "tests/extract/test_ocr_language_detection.py::test_language_variant_and_script_are_not_guessed",
+        "tests/extract/test_ocr_language_detection.py::test_confidence_and_margin_are_required_before_model_selection",
+        "tests/extract/test_ocr_language_detection.py::test_sample_is_bounded_and_exact_prefix_is_recorded",
+        "tests/extract/test_ocr_language_detection.py::test_descriptor_and_path_replacement_cannot_pass_pin_verification",
+        "tests/extract/test_ocr_language_detection.py::test_wrong_model_bytes_and_cancelled_pin_read_are_refused",
+        "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[1]",
+        "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[None]",
+        "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[auto]",
+        "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[value3]",
+        "tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[value4]",
+        "tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound",
+        "tests/extract/test_ocr_language_detection.py::test_automatic_runtime_identity_binds_actual_detector_model_and_implementation",
+        "tests/extract/test_ocr_language_detection.py::test_manual_runtime_identity_does_not_require_detector",
+        "tests/extract/test_ocr_language_detection.py::test_verified_source_buffers_ignore_a_valid_but_unreviewed_bytecode_cache",
+        "tests/extract/test_ocr_language_detection.py::test_private_classifier_namespace_collision_fails_before_source_execution",
+        "tests/extract/test_ocr_language_detection.py::test_automatic_runtime_records_detector_absence_without_inventing_a_model",
+        "tests/extract/test_ocr_language_detection.py::test_manual_serialization_keeps_exact_nine_fields_and_automatic_is_opt_in",
+        "tests/extract/test_ocr_language_detection.py::test_runtime_fingerprint_keeps_exact_detector_hash_cancellation",
+        "tests/packaging/test_ocr_language_detector_inventory.py::test_full_detector_inventory_uses_reviewed_numpy_and_exact_model",
+        "tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[False]",
+        "tests/packaging/test_ocr_language_detector_inventory.py::test_manual_core_and_trusted_profiles_retain_their_existing_numpy[True]",
+        "tests/packaging/test_ocr_language_detector_inventory.py::test_actual_detector_requirements_are_satisfied_by_full_offline_lock",
+        "tests/packaging/test_ocr_language_detector_inventory.py::test_actual_installed_detector_model_code_and_notice_match_reviewed_admission"
+      ]
+    },
+    "installed_desktop": {
+      "checks": 14,
+      "status": "PASS",
+      "saved_language": "uk"
+    },
+    "native_abi_ocr_checks": 7,
+    "research_selftest_checks": 9,
+    "duplicate_selftest_stdout_not_summed": true,
+    "shipped_cmd_cases": 4,
+    "ukrainian_voice_phases": {
+      "count": 15,
+      "cases": [
+        "installed-helper-download-prepare-register",
+        "speaker-0/plain",
+        "speaker-0/stress-a",
+        "speaker-0/stress-o",
+        "speaker-1/plain",
+        "speaker-1/stress-a",
+        "speaker-1/stress-o",
+        "speaker-2/plain",
+        "speaker-2/stress-a",
+        "speaker-2/stress-o",
+        "explicit-native-rate-volume",
+        "foreign-language",
+        "mixed-incompatible-text",
+        "unsupported-numerals",
+        "actual-reader-pcm-cursor-release-resume"
+      ],
+      "all_status": "PASS"
+    },
+    "musicgen_acquisition_contracts": 9,
+    "exact_runtime_acquisition": "PASS",
+    "counts_are_distinct_scopes_not_combined_total": true
+  },
+  "failure_cleanup": {
+    "owned_modal_settlements": [
+      {
+        "depth": 1,
+        "destruction": "completed",
+        "event": "cleanup-modal-settled",
+        "monotonic_seconds": 1143.5,
+        "owner_window": 459432,
+        "thread": "MainThread",
+        "window": 524930
+      }
+    ],
+    "main_loop_returned": true,
+    "observer_join": [
+      {
+        "alive": false,
+        "event": "observer-join-returned",
+        "monotonic_seconds": 1143.515,
+        "thread": "MainThread"
+      }
+    ],
+    "watchdog_cancelled": true,
+    "owned_egress_cleanup": "PASS",
+    "ci_egress_cleanup_step": "success"
+  },
+  "delivery": {
+    "observed_failed_bundle_manifest_sha256": "6b584d1dc95ac537237803c9fd2a9daa48eef7f2e93121cac0061b63504c6c40",
+    "qualified_core_manifest": null,
+    "standard_installed_product": "PENDING",
+    "product_creation_step": "SKIPPED",
+    "qualified_product_upload": "SKIPPED",
+    "final_nine_file_artifact": "NOT_CREATED",
+    "evidence_artifact": {
+      "id": 15769741094,
+      "name": "native-preinstall-qualification-0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+      "size_in_bytes": 302586,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15769741094",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15769741094/zip",
+      "expired": false,
+      "created_at": "2026-12-03T20:19:42Z",
+      "expires_at": "2026-12-10T20:19:41Z",
+      "updated_at": "2026-12-03T20:19:42Z",
+      "digest": "sha256:868f109b82a1e60a30741c2f44462691b05ff82c3107ae5e16e49dcc69981210",
+      "workflow_run": {
+        "id": 47191726238,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb"
+      }
+    },
+    "artifact_binary_downloaded_for_this_outcome": false,
+    "receiver_verification": "NOT_RUN",
+    "private_join": "UNBOUND",
+    "whole_product_qualified": false
+  },
+  "review_boundary": {
+    "original_failure_retained": true,
+    "no_source_ref_or_run_changes": true,
+    "any_readiness_fix_native_execution": "NOT_RUN"
+  }
+}
