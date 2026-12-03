@@ -212,6 +212,9 @@ def main():
     print("EXACT_LOCK_BEGIN", flush=True)
     print(text, end="", flush=True)
     print("EXACT_LOCK_END", flush=True)
+    print("EXACT_METADATA_BEGIN", flush=True)
+    print(json.dumps(receipt, indent=2, sort_keys=True), flush=True)
+    print("EXACT_METADATA_END", flush=True)
     print(json.dumps({k:v for k,v in receipt.items() if k != "files"}), flush=True)
 
 if __name__ == "__main__":
