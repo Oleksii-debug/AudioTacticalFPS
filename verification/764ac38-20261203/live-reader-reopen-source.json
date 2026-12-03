@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "purpose": "Isolated actual installed Windows live-reader fresh/retained repeat qualification",
+  "base": {
+    "commit": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+    "tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+    "leaves": 3254
+  },
+  "candidate": {
+    "tree": "8be35a00e802ccf646df4533a2db30ad3a07b823",
+    "leaves": 3258,
+    "files": [
+      {
+        "path": "carr-library/scripts/windows_live_reading_smoke.py",
+        "sha": "208720cb3ee06e08973ca334939307250b45ff9a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+        "sha": "d451a35982769876226703b68162d43ff48bbcde",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/prepare_live_reader_core.ps1",
+        "sha": "06c56e8eb8e9f0b04f16ee18dc4c3540e95a6560",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualify_live_reader_installed_identity.py",
+        "sha": "019f42b2cd83e7219fecc2443bbc811bab238113",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": "carr-library/scripts/qualify_live_reader_reopen.py",
+        "sha": "ba7800c2fcadfe4ea428b1b8d732f1f3bb1e7a23",
+        "mode": "100644",
+        "type": "blob"
+      },
+      {
+        "path": ".github/workflows/resonance-live-reader-reopen.yml",
+        "sha": "853e414b266fb1fc80ee52ad5b01833f4c1d91d0",
+        "mode": "100644",
+        "type": "blob"
+      }
+    ],
+    "full_leaf_union": "EXACT",
+    "refs_mutated": false
+  },
+  "repair_packet": "92667047a3e5d013b675055dea7d7bf960872934",
+  "repair_peer": "f4173d2d02555bebb29aa150507f0cd28acb9fea",
+  "shared_rebinds": [
+    {
+      "path": "carr-library/scripts/prepare_live_reader_core.ps1",
+      "baseline": "18f79042d06839850efa175f5b25b69796d6f143",
+      "candidate": "06c56e8eb8e9f0b04f16ee18dc4c3540e95a6560"
+    },
+    {
+      "path": "carr-library/scripts/qualify_live_reader_installed_identity.py",
+      "baseline": "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",
+      "candidate": "019f42b2cd83e7219fecc2443bbc811bab238113"
+    }
+  ],
+  "shared_exact_transforms": [
+    {
+      "before": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+      "after": "40a08a18e8a8e3a0015772be4c4caa520f004896"
+    },
+    {
+      "before": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+      "after": "23588b5dc40f56c55212aa80db1ff586567489ee"
+    }
+  ],
+  "shared_inverses": "Both exact full-source inverses verified; no other shared byte changed",
+  "execution_design": {
+    "source": [
+      "complete69 tests/ui/test_audio_native_probe_policy.py",
+      "complete tests/ui/test_live_reading_preferences.py",
+      "ci_check strict no failure/skip/deselection"
+    ],
+    "interpreter": "sealed Windows x64 CPython3.11.18",
+    "closure": "unchanged CORE18",
+    "source_python_members": 474,
+    "wheel_archive_members": 563,
+    "installed_non_record_comparisons": 562,
+    "native_sequence": [
+      "fresh-en",
+      "retained-en",
+      "retained-uk"
+    ],
+    "original_scenario_seconds": 90,
+    "owned_child_seconds": 120,
+    "per_child_log_bytes": 16777216,
+    "programs": 8,
+    "firewall_directions": 2,
+    "ffmpeg": "unchanged pinned FULL9.1 via original preparer d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+    "models_acquired": 0,
+    "production_changed": false
+  },
+  "evidence_policy": "JSON and text only; no runtime/model/PCM/wheel payload upload",
+  "status": {
+    "source_compile": "NOT_RUN",
+    "source_contracts": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "main_mutation": "NONE"
+  }
+}

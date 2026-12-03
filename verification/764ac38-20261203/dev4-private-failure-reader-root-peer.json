@@ -1,0 +1,26 @@
+{
+  "schema": "resonance-dev4-private-failure-reader-peer/1",
+  "reviewer": "root",
+  "reviewed_utc": "2026-12-03T20:45:00Z",
+  "source": {
+    "helper": "6fa28a528b34976584317fd5c3cb8ce644690309",
+    "workflow": "c4fbb073d4fbb5ad78aae1558e155079dcd3db43",
+    "commit": "069f6ab695ed55b5d1f8f6507ec91d86ff71fc2e"
+  },
+  "scope": "Full source review of exact data-only original private diagnostic reader; no native acceptance claim.",
+  "findings": [],
+  "verified": [
+    "Fixed original diagnostic release 468313049 and asset 828929924, exact 1592843 bytes and SHA256 bound",
+    "Ordinary archive member validation, unique casefold paths, bounded member count and uncompressed bytes",
+    "Every original diagnostic inventory entry byte count and SHA256 checked",
+    "Original private draft metadata and anonymous-404 guards before/after download and after creating separate private report",
+    "Original archive rehashed after inspection; no payload extraction or execution",
+    "Selected private errors retained only in a separate draft body capped at 58000 bytes, authenticated readback and no-assets assertion",
+    "Public output only safe status/count/IDs/digest and generic failure",
+    "Unchanged 29 private-boundary contracts and exact source syntax compile run before private access"
+  ],
+  "limits": [
+    "Execution outcome not inferred from source review",
+    "Original failing native run remains failed"
+  ]
+}

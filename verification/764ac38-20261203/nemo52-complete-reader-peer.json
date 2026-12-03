@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "reviewer": "release_state",
+  "scope": "Bounded read-only successful NeMo artifact reader source/invocation peer",
+  "baseline": "2954e2e18cbb2ce227a115a939ffd0b3ef0fd441",
+  "candidate": "94bd5db7a8fb97554cc2b6c756940eb7d7bb1656",
+  "packet": "5d8df35098e290c1f71cd2ba64af55ddab3f00d7",
+  "mechanical": {
+    "transforms": 20,
+    "declared_match_counts": "ALL_EXACT",
+    "complete_forward": "EXACT",
+    "complete_inverse": "EXACT"
+  },
+  "checked": [
+    "Read complete before/after source and reconstructed every transformation independently.",
+    "Fixed same-repository Actions artifact API retains actions:read only and no checkout; bearer is absent from the separately created HTTPS redirect request.",
+    "Whole81069-byte ZIP SHA is checked before member reads; every ordinary member is bounded/read/hashed with no extraction/import/execution.",
+    "Exact56-file inventory and seven required unique JSON suffixes are enforced; SRT/VTT admission adds only bounded data text for the original exports.",
+    "The output keeps original source/run/status scope separate from new_native_execution NOT_RUN.",
+    "Multiline JSON escaping of # and :: is lossless under json.loads equality and prevents original text from becoming Actions command syntax.",
+    "No runner context is used in job-level environment; original5minute/request30second/member/output budgets remain."
+  ],
+  "artifact": {
+    "id": 15768653577,
+    "bytes": 81069,
+    "sha256": "dbb90e6ca4fceb01c31c3a92873cb16c836d938f9541519bc1d2b3901229534a"
+  },
+  "verdict": "SOURCE_REVIEW_PASS_NO_CONCRETE_API_OR_SHAPE_BLOCKER",
+  "execution": {
+    "reader": "NOT_RUN",
+    "native": "NOT_RUN",
+    "quality_assessment": "NOT_PERFORMED"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "resonance-planner-preparation-data-reader-source/1",
+  "base_commit": "21fad7e5338185c2b797f023b2ea362df7b115ea",
+  "base_tree": "a3e7f39d26866136c91cdc746e78e43d53c979c8",
+  "path": ".github/workflows/resonance-inspect-planner601-prepare.yml",
+  "source_blob": "064122ae4e9710eb67729086a09e32b6fb4b85c0",
+  "donor_blob": "94bd5db7a8fb97554cc2b6c756940eb7d7bb1656",
+  "executed_ancestor_blob": "2954e2e18cbb2ce227a115a939ffd0b3ef0fd441",
+  "transforms": [
+    [
+      "name: Inspect the original installed NeMo owner evidence",
+      "name: Inspect the original planner preparation deadline"
+    ],
+    [
+      "resonance/inspect-nemo52-owner-20261203-764ac38",
+      "resonance/inspect-planner601-prepare-20261203-764ac38"
+    ],
+    [
+      ".github/workflows/resonance-inspect-nemo52-owner.yml",
+      ".github/workflows/resonance-inspect-planner601-prepare.yml"
+    ],
+    [
+      "Read the exact successful NeMo artifact without executing its contents",
+      "Read the exact failed preparation artifact without executing its contents"
+    ],
+    [
+      "ARTIFACT_ID = 15768653577",
+      "ARTIFACT_ID = 15769073164"
+    ],
+    [
+      "EXPECTED_SIZE = 81069",
+      "EXPECTED_SIZE = 15730"
+    ],
+    [
+      "dbb90e6ca4fceb01c31c3a92873cb16c836d938f9541519bc1d2b3901229534a",
+      "5829eef49f2c8cab876cdc1200ca1d08e862e1616cbf53188fffffcc62f8706f"
+    ],
+    [
+      "SOURCE = \"21193dac26f34f678a12c35ac097cf612f64e1e7\"",
+      "SOURCE = \"21fad7e5338185c2b797f023b2ea362df7b115ea\""
+    ],
+    [
+      "The original artifact bytes differ from the successful installed NeMo run.",
+      "The original artifact bytes differ from the failed planner preparation run."
+    ],
+    [
+      "if name.suffix in (\".json\", \".txt\", \".log\", \".srt\", \".vtt\"):",
+      "if name.suffix in (\".json\", \".txt\", \".log\"):"
+    ],
+    [
+      "The selected original NeMo report exceeds its read-only output bound.",
+      "The selected original planner report exceeds its read-only output bound."
+    ],
+    [
+      "Selected original NeMo evidence exceeds its output bound.",
+      "Selected original planner evidence exceeds its output bound."
+    ],
+    [
+      "require(len(files) == 56, \"The complete original NeMo file inventory differs.\")\n              required = (\"installed/owner.json\", \"installed/consumer.json\", \"native/report.json\",\n                          \"firewall-cleanup.json\", \"ready-delivery.json\",\n                          \"source-wheel-before.json\", \"source-wheel-after.json\")",
+      "required = (\"prepare/qualification.json\", \"preparation-controller.log\", \"evidence-inventory.json\")"
+    ],
+    [
+      "An exact original installed NeMo member is missing or ambiguous.",
+      "An exact original planner preparation member is missing or ambiguous."
+    ],
+    [
+      "NEMO_INSTALLED_EVIDENCE_JSON_BEGIN",
+      "PLANNER_PREPARE_EVIDENCE_JSON_BEGIN"
+    ],
+    [
+      "NEMO_INSTALLED_EVIDENCE_JSON_END",
+      "PLANNER_PREPARE_EVIDENCE_JSON_END"
+    ],
+    [
+      "\"original_run\": 47192483824",
+      "\"original_run\": 47193462848"
+    ],
+    [
+      "\"original_status\": \"PASS\"",
+      "\"original_status\": \"FAIL\""
+    ]
+  ],
+  "additional_guard": "require(len(files) == 11, \"The complete original planner preparation inventory differs.\")",
+  "actual_upload_log_blob": "65f5f728395710555b93a9364d6b0cc465cbd577",
+  "artifact": {
+    "id": 15769073164,
+    "name": "resonance-qwen-assistant-9f806-47193462848-1",
+    "size_in_bytes": 15730,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15769073164",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15769073164/zip",
+    "expired": false,
+    "created_at": "2026-12-03T20:30:37Z",
+    "expires_at": "2026-12-17T20:30:36Z",
+    "updated_at": "2026-12-03T20:30:37Z",
+    "digest": "sha256:5829eef49f2c8cab876cdc1200ca1d08e862e1616cbf53188fffffcc62f8706f",
+    "workflow_run": {
+      "id": 47193462848,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/qwen-assistant-600-20261203-764ac38",
+      "head_sha": "21fad7e5338185c2b797f023b2ea362df7b115ea"
+    }
+  },
+  "scope": "Read-only bounded original evidence inspection. No payload extraction, code execution, native replay, production changes or acceptance claim."
+}

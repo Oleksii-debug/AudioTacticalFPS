@@ -1,0 +1,41 @@
+{
+  "schema": "resonance-live-reader-retained-choice-independent-review/1",
+  "reviewer": "product_failures",
+  "packet": "92667047a3e5d013b675055dea7d7bf960872934",
+  "helper": "208720cb3ee06e08973ca334939307250b45ff9a",
+  "policy_tests": "d451a35982769876226703b68162d43ff48bbcde",
+  "verdict": "NO_CONCRETE_SOURCE_API_OR_FIXTURE_BLOCKER",
+  "exact_checks": [
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "transforms": 7,
+      "exact_forward_inverse": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "original_bytes_preserved": true,
+      "added_parameter_cases": 16,
+      "complete_expected_cases": 69
+    }
+  ],
+  "source_blobs": {
+    "live_reading": "09fafaee54a609ba15fc53892b363d4995eeaa62",
+    "live_speech": "46fcb034b08d6fe2a478645eb85513b8a7a370bf",
+    "playback": "fe11bf0c53e192af4d0e828d5fe5243b84240133",
+    "voices": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71",
+    "preferences": "cd7cfd2c18d58ab461e68a4ab2731ea866f11419"
+  },
+  "findings": [
+    "Production ctor reloads when saved choice exists. The existing main-thread apply callback clears future, applies discovered choices, then enables controls in one event turn; waiting for future None before observing intrinsic/effective state matches that actual lifecycle.",
+    "Exact SpeechSettings.check_voice and PlaybackControls validation match production restoration. Compatible retained settings are compared through dataclass dictionaries against the actual selected voice/language/speech/playback fields; unavailable voices remain unselected with no implicit substitute.",
+    "Manual refresh preserves current prior explicit voice and existing controls, so both fresh and restored branches remain strict. No model, playback session or implicit speech is admitted during discovery.",
+    "All seven helper transformations reverse exactly. Entire53-case policy baseline remains an exact prefix;16 appended cases exercise actual data classes and factory signatures. No existing53-case fixture dispatches this newly changed live helper, so the older generic Button double lacking IsThisEnabled is not an affected caller.",
+    "The90-second budget,20ms event turns, native SAPI PCM, FFmpeg transformations and later stop/resume/close/cleanup remain exact. No control is enabled programmatically by the fix."
+  ],
+  "limits": {
+    "compile": "NOT_RUN_BY_REVIEWER",
+    "source_cases": "NOT_RUN_BY_REVIEWER",
+    "native_saved_user_state": "PENDING_ACTUAL_FRESH_AND_REPEATED_INSTALLED_RUN",
+    "scope": "SOURCE_REVIEW_ONLY"
+  }
+}

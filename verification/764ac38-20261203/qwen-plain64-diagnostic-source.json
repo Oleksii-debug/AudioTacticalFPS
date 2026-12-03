@@ -1,0 +1,329 @@
+{
+  "schema": "qwen-plain64-diagnostic-source/1",
+  "application": {
+    "commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+    "source_path_scope": "Exact source application with explicit temporary diagnostic adapter overrides; not installed-desktop acceptance."
+  },
+  "branch": "resonance/qwen-plain64-20261203-764ac38",
+  "base_commit": "3637823fff28973c643564ad47674e5eb7ef766a",
+  "tree": "cba4806377b49bd7a3237245e0dc82f81242c9e1",
+  "full_tree": {
+    "parent": "3637823fff28973c643564ad47674e5eb7ef766a",
+    "parent_tree": "7adf37ead2ea7162b8d8f483a8530bf765858512",
+    "candidate_tree": "cba4806377b49bd7a3237245e0dc82f81242c9e1",
+    "base_leaves": 3257,
+    "candidate_leaves": 3261,
+    "changed_existing_paths": 2,
+    "added_paths": 4,
+    "all_leaf_paths_modes_types_blobs_match": true,
+    "untouched_application": true
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py",
+      "blob": "bb3399d30e977a15aa32caceaef1e9157bed8a69",
+      "before": "bfe0379e198d929baefb75b7786d310d8534613c",
+      "bytes": 29092,
+      "characters": 29092,
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-full64.yml",
+      "blob": "5e2b97118fb179cea86a9c47e2d9655bd3627835",
+      "before": "1c14dfcdaa9416fca1497ff10fed8d95e3223c51",
+      "bytes": 19658,
+      "characters": 19658,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_plain_output.py",
+      "blob": "37e557b6d12ab5ca90d17940b8ca0c26ad3a3d76",
+      "before": null,
+      "bytes": 9580,
+      "characters": 9580,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_qwen_plain_output.py",
+      "blob": "f03bdd8b04a1da91d9830f3ebe4f4688acf77a99",
+      "before": null,
+      "bytes": 12170,
+      "characters": 12067,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_structured_baseline64.json",
+      "blob": "ae09ba6ebec82baf8b5f4b5e0e741bd626806ab1",
+      "before": null,
+      "bytes": 40321,
+      "characters": 35945,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/qualification/test_qwen_full_corpus_exports.py",
+      "blob": "34b9e9de145d2248cb92ef672dadb6f50ee61586",
+      "before": null,
+      "bytes": 8442,
+      "characters": 8423,
+      "readback": "EXACT"
+    }
+  ],
+  "modified_file_transforms": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_full_corpus.py",
+      "transforms": [
+        {
+          "before": "def exact_reviews(probe, output):\n    records, exports = [], []\n    require(len(probe.quality.CASES) == 32, \"The original corpus count changed.\")\n    for direction in (\"en-uk\", \"uk-en\"):\n        source, target = direction.split(\"-\")\n        folder = output / direction\n        raw = (folder / \"quality-review.json\").read_bytes()\n        review = json.loads(raw)\n        require(len(review[\"cases\"]) == 32, \"The complete frozen direction is missing.\")\n        for actual, expected in zip(review[\"cases\"], probe.quality.CASES, strict=True):\n            require(actual[\"id\"] == expected[0]\n                    and actual[\"source\"] == expected[1 if source == \"en\" else 2]\n                    and actual[\"reference\"] == expected[2 if source == \"en\" else 1],\n                    \"An original quality case or authored reference changed.\")\n            require(type(actual[\"derivative\"]) is str, \"A raw translated result is missing.\")\n            records.append({\"direction\": direction, **actual})\n        files = sorted((folder / \"export\").iterdir())\n        require(len(files) == 6, \"The complete application export count changed.\")\n        for path in files:\n            local(path)\n            require(path.is_file() and path.stat().st_nlink == 1, \"An application export is not ordinary.\")\n            exports.append({\"path\": path.relative_to(output).as_posix(),\n                            \"bytes\": path.stat().st_size, \"sha256\": digest(path)})\n    require(len(records) == 64 and len(exports) == 12, \"The complete frozen matrix is missing.\")\n    return records, exports\n",
+          "after": "def exact_reviews(probe, output):\n    records, exports = [], []\n    payload_names = {\n        \"translation.narration.json\", \"translated.txt\", \"original.txt\", \"bilingual.txt\",\n        \"structured-translation.json\", \"structured-bilingual.html\",\n    }\n    marker = \"translation-provenance.json\"\n    require(len(probe.quality.CASES) == 32, \"The original corpus count changed.\")\n    for direction in (\"en-uk\", \"uk-en\"):\n        source, target = direction.split(\"-\")\n        folder = output / direction\n        raw = (folder / \"quality-review.json\").read_bytes()\n        review = json.loads(raw)\n        require(len(review[\"cases\"]) == 32, \"The complete frozen direction is missing.\")\n        for actual, expected in zip(review[\"cases\"], probe.quality.CASES, strict=True):\n            require(actual[\"id\"] == expected[0]\n                    and actual[\"source\"] == expected[1 if source == \"en\" else 2]\n                    and actual[\"reference\"] == expected[2 if source == \"en\" else 1],\n                    \"An original quality case or authored reference changed.\")\n            require(type(actual[\"derivative\"]) is str, \"A raw translated result is missing.\")\n            records.append({\"direction\": direction, **actual})\n        export = local(folder / \"export\")\n        files = sorted(export.iterdir())\n        require({path.name for path in files} == payload_names | {marker},\n                \"The complete application export inventory changed.\")\n        observed = {}\n        for path in files:\n            local(path)\n            require(path.is_file() and path.stat().st_nlink == 1, \"An application export is not ordinary.\")\n            observed[path.name] = digest(path)\n            exports.append({\"path\": path.relative_to(output).as_posix(),\n                            \"bytes\": path.stat().st_size, \"sha256\": observed[path.name],\n                            \"role\": \"provenance\" if path.name == marker else \"payload\"})\n        provenance = json.loads((export / marker).read_bytes())\n        require(type(provenance) is dict\n                and provenance.get(\"schema\") == \"carr-translation-export/4\"\n                and provenance.get(\"source_language\") == source\n                and provenance.get(\"target_language\") == target\n                and provenance.get(\"source_is_immutable\") is True\n                and provenance.get(\"quotation_authority\") is False\n                and type(provenance.get(\"files\")) is dict\n                and set(provenance[\"files\"]) == payload_names,\n                \"The complete application export provenance changed.\")\n        require(provenance[\"files\"] == {name: observed[name] for name in payload_names},\n                \"An application export differs from its final provenance marker.\")\n        original = probe.quality.render_cases(source).encode(\"utf-8\")\n        require((export / \"original.txt\").read_bytes() == original\n                and provenance.get(\"source_sha256\") == hashlib.sha256(original).hexdigest(),\n                \"The exported source differs from the frozen corpus.\")\n    require(len(records) == 64 and len(exports) == 14\n            and sum(row[\"role\"] == \"payload\" for row in exports) == 12\n            and sum(row[\"role\"] == \"provenance\" for row in exports) == 2,\n            \"The complete frozen matrix is missing.\")\n    return records, exports",
+          "count": 1
+        },
+        {
+          "before": "        report[\"exports\"] = exports\n        report[\"quality_rows\"] = len(rows)\n",
+          "after": "        report[\"exports\"] = exports\n        report[\"export_payloads\"] = sum(row[\"role\"] == \"payload\" for row in exports)\n        report[\"provenance_manifests\"] = sum(row[\"role\"] == \"provenance\" for row in exports)\n        report[\"quality_rows\"] = len(rows)\n",
+          "count": 1
+        },
+        {
+          "before": "\"\"\"Run the unchanged full public EN/UK corpus through the stock owned Windows Qwen route.\n\nThis qualifies the exact source application, not the installed desktop. The\noriginal model, prompt, tokenizer, TranslationService probe and 64 source cases\nare unchanged. Native firewall rules are a qualification-only boundary around\nthe stock owned session; no model/runtime bytes are uploaded with evidence.\n\"\"\"\n",
+          "after": "\"\"\"Diagnostic plain-output comparison on the full unchanged public EN/UK corpus.\n\nThis uses the same source application, stock model and owned native boundary,\nwith an explicit temporary output-format override. It is not unchanged product\nqualification and cannot establish a qualified default. Original structured\noutputs, new raw prompts/responses and all64 paired rows remain separate.\n\"\"\"\n",
+          "count": 1
+        },
+        {
+          "before": "FIREWALL = \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\"\n",
+          "after": "FIREWALL = \"carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\"\nPLAIN = \"carr-library/scripts/qualification/res09/qwen_plain_output.py\"\nPLAIN_BLOB = \"37e557b6d12ab5ca90d17940b8ca0c26ad3a3d76\"\nBASELINE = \"carr-library/scripts/qualification/res09/qwen_structured_baseline64.json\"\nBASELINE_BLOB = \"ae09ba6ebec82baf8b5f4b5e0e741bd626806ab1\"\n",
+          "count": 1
+        },
+        {
+          "before": "    \"scripts/res09_qwen_runtime_probe.py\": \"6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef\",\n",
+          "after": "    \"scripts/res09_qwen_runtime_probe.py\": \"6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef\",\n    \"src/carr_library/assistant/translation_qwen.py\": \"ebf4672138a88bb9d1d7c84ae875f74b7478342d\",\n",
+          "count": 1
+        },
+        {
+          "before": "    tooling = {name: bound(args.qualification, args.qualification_commit, name)\n               for name in (HERE, FIREWALL)}\n",
+          "after": "    tooling = {name: bound(args.qualification, args.qualification_commit, name, expected)\n               for name, expected in ((HERE, None), (FIREWALL, None),\n                                      (PLAIN, PLAIN_BLOB), (BASELINE, BASELINE_BLOB))}\n",
+          "count": 1
+        },
+        {
+          "before": "def full_runtime(args, setup, probe, numeric, report, stopped):\n",
+          "after": "def diagnostic_matrix(args, probe, report, endpoint):\n    from carr_library.assistant import translation_qwen\n    helper_path = args.qualification / PLAIN\n    spec = importlib.util.spec_from_file_location(\"qwen_plain_output_diagnostic\", helper_path)\n    helper = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(helper)\n    before_raw = (args.qualification / BASELINE).read_bytes()\n    baseline = json.loads(before_raw)\n    require(baseline[\"row_count\"] == 64 and len(baseline[\"rows\"]) == 64,\n            \"The independently frozen structured baseline is incomplete.\")\n    for row in baseline[\"rows\"]:\n        require(hashlib.sha256(row[\"source\"].encode(\"utf-8\")).hexdigest() == row[\"source_sha256\"]\n                and hashlib.sha256(row[\"derivative\"].encode(\"utf-8\")).hexdigest() == row[\"derivative_sha256\"],\n                \"An original structured source/output string changed.\")\n    with (args.evidence / \"run/structured-baseline64.json\").open(\"xb\") as stream:\n        stream.write(before_raw)\n    record = {}\n    report[\"plain_output_diagnostic\"] = record\n    report[\"structured_baseline\"] = {\"git_blob\": BASELINE_BLOB, \"bytes\": len(before_raw),\n        \"sha256\": hashlib.sha256(before_raw).hexdigest(), \"original_run\": 47172899356,\n        \"original_attempt\": 2, \"original_qualification\": \"3637823fff28973c643564ad47674e5eb7ef766a\",\n        \"original_inventory_blob\": \"7985b8920bf67a3fcbe79e75edb5b23034362c87\",\n        \"original_status\": \"FAIL_OUTER_EXPORT_CHECK_AND_MATERIAL_LINGUISTIC_FAILURES\"}\n    with helper.plain_output(translation_qwen, probe, args.evidence / \"run\", record):\n        result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,\n            output=args.evidence / \"run/matrix\", origin=endpoint, direction=\"both\", case=None))\n    require(record[\"restoration\"] == \"PASS\", \"The temporary diagnostic override did not settle.\")\n    report[\"diagnostic_scope\"] = {\"temporary_adapter_override\": True,\n        \"application_path_unchanged\": False, \"production_qualification\": \"NOT_CLAIMED\",\n        \"raw_probe_report_status_scope\": \"TranslationService checks under the explicitly recorded diagnostic adapter.\",\n        \"source_cases\": 64, \"input_rewriting\": False, \"output_rewriting\": False,\n        \"default_promotion\": \"NOT_QUALIFIED\"}\n    return result\n\n\ndef paired_outputs(args, rows, posts):\n    baseline = json.loads((args.qualification / BASELINE).read_bytes())[\"rows\"]\n    require(len(rows) == len(baseline) == 64, \"The complete paired corpus is missing.\")\n    pairs = []\n    for before, after in zip(baseline, rows, strict=True):\n        require(all(before[name] == after[name] for name in (\"direction\", \"id\", \"source\", \"reference\")),\n                \"A paired frozen source/reference or order changed.\")\n        pairs.append({\"direction\": before[\"direction\"], \"id\": before[\"id\"],\n            \"source\": before[\"source\"], \"reference\": before[\"reference\"], \"checklist\": before[\"checklist\"],\n            \"structured_raw_output\": before[\"derivative\"], \"plain_raw_output\": after[\"derivative\"],\n            \"source_sha256\": before[\"source_sha256\"], \"structured_sha256\": before[\"derivative_sha256\"],\n            \"plain_sha256\": hashlib.sha256(after[\"derivative\"].encode(\"utf-8\")).hexdigest()})\n    save(args.evidence / \"run/paired64-original-outputs.json\",\n         {\"schema\": \"res09-plain-versus-structured-originals/1\", \"diagnostic_only\": True,\n          \"source_cases\": 64, \"rows\": pairs, \"linguistic_quality\": \"NOT_REVIEWED\",\n          \"default_promotion\": \"NOT_QUALIFIED\"})\n    return {\"rows\": 64, \"path\": \"paired64-original-outputs.json\", \"actual_posts\": posts}\n\n\ndef full_runtime(args, setup, probe, numeric, report, stopped):\n",
+          "count": 1
+        },
+        {
+          "before": "        result = probe.run(SimpleNamespace(product=args.application, source_commit=APP,\n            output=args.evidence / \"run/matrix\", origin=setup.ENDPOINT, direction=\"both\", case=None))\n",
+          "after": "        result = diagnostic_matrix(args, probe, report, setup.ENDPOINT)\n",
+          "count": 1
+        },
+        {
+          "before": "        report[\"translation_posts\"] = sum(row[\"translation_posts\"] for row in result[\"directions\"])\n",
+          "after": "        report[\"translation_posts\"] = sum(row[\"translation_posts\"] for row in result[\"directions\"])\n        require(len(report[\"plain_output_diagnostic\"][\"request_files\"]) == report[\"translation_posts\"],\n                \"A raw diagnostic request was not retained.\")\n        report[\"paired_outputs\"] = paired_outputs(args, rows, report[\"translation_posts\"])\n",
+          "count": 1
+        },
+        {
+          "before": "\"schema\": \"res09-qwen-full64-windows/1\"",
+          "after": "\"schema\": \"res09-qwen-plain64-diagnostic-windows/1\"",
+          "count": 1
+        },
+        {
+          "before": "\"execution\": \"SOURCE_APPLICATION\"",
+          "after": "\"execution\": \"SOURCE_APPLICATION_DIAGNOSTIC_TEMPORARY_OUTPUT_OVERRIDE\"",
+          "count": 2
+        },
+        {
+          "before": "              \"linguistic_quality\": \"NOT_REVIEWED\", \"nvda\": \"NOT_RUN\",\n",
+          "after": "              \"linguistic_quality\": \"NOT_REVIEWED\", \"nvda\": \"NOT_RUN\",\n              \"diagnostic_only\": True, \"application_path_unchanged\": False,\n              \"production_qualification\": \"NOT_CLAIMED\", \"default_promotion\": \"NOT_QUALIFIED\",\n",
+          "count": 1
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-full64.yml",
+      "transforms": [
+        {
+          "before": "      - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\n",
+          "after": "      - carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1\n      - carr-library/tests/qualification/test_qwen_full_corpus_exports.py\n",
+          "count": 1
+        },
+        {
+          "before": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),\n",
+          "after": "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_loopback_boundary.ps1'),\n              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_full_corpus_exports.py'),\n",
+          "count": 1
+        },
+        {
+          "before": "      - name: Prepare only the exact already selected Qwen7B and b6000 assets\n",
+          "after": "      - name: Verify complete export inventories before model acquisition\n        timeout-minutes: 3\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $contracts = @'\n          import importlib.util, json, pathlib, sys, unittest\n          path = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          spec = importlib.util.spec_from_file_location('qwen_export_source_contracts', path)\n          assert spec is not None and spec.loader is not None\n          module = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(module)\n          suite = unittest.defaultTestLoader.loadTestsFromModule(module)\n          assert suite.countTestCases() == 13\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          assert result.testsRun == 13 and result.wasSuccessful() and not result.skipped\n          print(json.dumps(dict(status='PASS',tests=13,skips=0,model_execution='NOT_RUN'),sort_keys=True))\n          '@\n          $path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_full_corpus_exports.py'\n          $contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |\n            Tee-Object \"$env:QWEN_EVIDENCE/export-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'The complete13 export contracts failed or skipped.' }\n      - name: Prepare only the exact already selected Qwen7B and b6000 assets\n",
+          "count": 1
+        },
+        {
+          "before": "name: Full frozen EN UK Qwen translation\nrun-name: Full64 stock Qwen / APP52d8 / ${{ github.sha }}\n",
+          "after": "name: Full frozen Qwen plain-output diagnostic\nrun-name: Plain64 diagnostic / APP52d8 / ${{ github.sha }}\n",
+          "count": 1
+        },
+        {
+          "before": "resonance/qwen-full64-20261203-764ac38",
+          "after": "resonance/qwen-plain64-20261203-764ac38",
+          "count": 1
+        },
+        {
+          "before": "      - carr-library/tests/qualification/test_qwen_full_corpus_exports.py\n",
+          "after": "      - carr-library/tests/qualification/test_qwen_full_corpus_exports.py\n      - carr-library/scripts/qualification/res09/qwen_plain_output.py\n      - carr-library/scripts/qualification/res09/qwen_structured_baseline64.json\n      - carr-library/tests/qualification/test_qwen_plain_output.py\n",
+          "count": 1
+        },
+        {
+          "before": "resonance-qwen-full64-",
+          "after": "resonance-qwen-plain64-",
+          "count": 2
+        },
+        {
+          "before": "resonance-qwen64-",
+          "after": "resonance-qwen-plain-output-",
+          "count": 7
+        },
+        {
+          "before": "          \"QWEN_EVIDENCE=$evidence\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n",
+          "after": "          \"QWEN_EVIDENCE=$evidence\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          \"QWEN_APPLICATION=$(Join-Path $env:GITHUB_WORKSPACE 'application')\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n",
+          "count": 1
+        },
+        {
+          "before": "              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_full_corpus_exports.py'),\n",
+          "after": "              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_full_corpus_exports.py'),\n              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_plain_output.py'),\n              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_structured_baseline64.json'),\n              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_plain_output.py'),\n",
+          "count": 1
+        },
+        {
+          "before": "              (application,app,'carr-library/scripts/res09_qwen_runtime_probe.py'),\n",
+          "after": "              (application,app,'carr-library/scripts/res09_qwen_runtime_probe.py'),\n              (application,app,'carr-library/src/carr_library/assistant/translation_qwen.py'),\n",
+          "count": 1
+        },
+        {
+          "before": "      - name: Prepare only the exact already selected Qwen7B and b6000 assets\n",
+          "after": "      - name: Verify the temporary plain-output override and exact restoration\n        timeout-minutes: 3\n        run: |\n          $ErrorActionPreference = 'Stop'\n          $contracts = @'\n          import importlib.util, json, pathlib, sys, unittest\n          path = pathlib.Path(sys.argv[1]).resolve(strict=True)\n          spec = importlib.util.spec_from_file_location('qwen_plain_source_contracts', path)\n          assert spec is not None and spec.loader is not None\n          module = importlib.util.module_from_spec(spec)\n          spec.loader.exec_module(module)\n          suite = unittest.defaultTestLoader.loadTestsFromModule(module)\n          assert suite.countTestCases() == 14\n          result = unittest.TextTestRunner(verbosity=2).run(suite)\n          assert result.testsRun == 14 and result.wasSuccessful() and not result.skipped\n          print(json.dumps(dict(status='PASS',tests=14,skips=0,diagnostic_only=True,\n              model_execution='NOT_RUN'),sort_keys=True))\n          '@\n          $path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_plain_output.py'\n          $contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |\n            Tee-Object \"$env:QWEN_EVIDENCE/plain-override-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'The complete14 diagnostic override contracts failed or skipped.' }\n      - name: Prepare only the exact already selected Qwen7B and b6000 assets\n",
+          "count": 1
+        },
+        {
+          "before": "      - name: Run all64 unchanged cases with native loopback-only boundary\n",
+          "after": "      - name: Compare plain output on all64 unchanged cases within the same native boundary\n",
+          "count": 1
+        },
+        {
+          "before": "throw 'The complete stock application matrix or owned cleanup failed; retain original output.'",
+          "after": "throw 'The complete diagnostic matrix or owned cleanup failed; retain original output.'",
+          "count": 1
+        },
+        {
+          "before": "      - name: Retain original source contracts and all64 public translations\n",
+          "after": "      - name: Retain both raw output formats and all64 original paired cases\n",
+          "count": 1
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true
+    }
+  ],
+  "runtime_adapter_transforms": [
+    {
+      "before": "    'Return exactly one JSON object with the string field \"translation\".'\n",
+      "after": "    'Return only the translated text.'\n"
+    },
+    {
+      "before": "            'response_fields': list(_RESPONSE_FIELDS),\n            'json_schema': {\n                'type': 'object', 'properties': {'translation': {'type': 'string', 'minLength': 1}},\n                'required': ['translation'], 'additionalProperties': False}}\n",
+      "after": "            'response_fields': list(_RESPONSE_FIELDS)}\n"
+    },
+    {
+      "before": "    result = _decode(value['content'].encode('utf-8'))\n    if (type(result) is not dict or set(result) != {'translation'} or type(result['translation']) is not str\n            or not result['translation'].strip() or '\\x00' in result['translation']\n            or _CONTROL.search(result['translation'])):\n        raise ValueError('The Qwen translation must be one nonempty plain-text result.')\n    output = result['translation']\n",
+      "after": "    if settings.get('grammar') != '':\n        raise ValueError('The plain-output diagnostic must have no grammar constraint.')\n    output = value['content']\n    if not output.strip() or '\\x00' in output or _CONTROL.search(output):\n        raise ValueError('The plain-output diagnostic requires one nonempty raw result.')\n"
+    }
+  ],
+  "strict_application_source_pins": [
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "blob": "056417b51a8a61ae2d2783a532ae5830fc8d376f"
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/source-lock.json",
+      "blob": "fe41486242086f745062a45c06d460fbad36c749"
+    },
+    {
+      "path": "carr-library/packaging/windows-python.json",
+      "blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+    },
+    {
+      "path": "carr-library/scripts/res09_qwen_runtime_probe.py",
+      "blob": "6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d"
+    },
+    {
+      "path": "carr-library/scripts/res09_quality_cases.py",
+      "blob": "38e65befbed5872258cb8a0da12fa882f98d9a25"
+    },
+    {
+      "path": "carr-library/scripts/res09_local_runtime_probe.py",
+      "blob": "48dfc841f65baae52cedc31f51641d00eeddbe2f"
+    },
+    {
+      "path": "carr-library/scripts/verify_windows_loopback_boundary.py",
+      "blob": "cea373c7fb71aafbcc00292198a592bc0d88ffa9"
+    }
+  ],
+  "previous_reviewed_export_correction": {
+    "packet": "b2a295ec1aecf2e065e170c61c6cbefcfbef41c6",
+    "peer": "d3b66cd00eccd50a231f2a702fefdaeba08a3c02",
+    "complete_payloads": 12,
+    "provenance_manifests": 2,
+    "raw_files": 14
+  },
+  "independent_source_peers": {
+    "helper_and_14_contracts": "72f134b9fcbaea0a8d9bb0ae326e1642f0d44141",
+    "controller": "2f92d331fbbac0d5bf9f43200f756a6a204429fc",
+    "workflow": "e6cc10c9a927c670ae90afba1dca2be9022352b4"
+  },
+  "behavior": {
+    "diagnostic_only": true,
+    "temporary_overrides": [
+      "translation_qwen.wire",
+      "translation_qwen.response",
+      "ObservedTransport.post (delegating request observation only)"
+    ],
+    "changes": [
+      "The final system instruction asks only for translated text.",
+      "The request omits json_schema; the native receipt must show empty grammar.",
+      "Raw completion content is accepted without JSON extraction or text repair."
+    ],
+    "unchanged": [
+      "Exact Qwen7B checkpoint and b6000 runtime, native owner and lexical loopback endpoint",
+      "Input directions, canonical source_text JSON user framing, all special-token framing",
+      "Original segmentation, token/sampler budgets, EOS/truncation/prompt/model/identifier checks",
+      "All original64 sources/references and all actual TranslationService save/reopen/export observations",
+      "Native PS7 firewall application/readback/cleanup and prepare900/run3000 budgets"
+    ],
+    "restoration": "Finally restores both original adapter function objects, the original observer and every original module global; records callable source/code/object identity and unchanged source bytes before/after.",
+    "outputs": "Exclusive raw request and original response files, unchanged structured baseline64, all64 paired original source/reference/structured/plain strings and digests."
+  },
+  "original_result": {
+    "run": 47172899356,
+    "attempt": 2,
+    "qualification": "3637823fff28973c643564ad47674e5eb7ef766a",
+    "inventory_blob": "7985b8920bf67a3fcbe79e75edb5b23034362c87",
+    "original_64_blob": "ae09ba6ebec82baf8b5f4b5e0e741bd626806ab1",
+    "independent_quality_review": "6bd171be907866ade159ef9342ff8222f42d7d7d",
+    "status": "Original outer export-count FAIL retained; material linguistic failures reject qualified-default status."
+  },
+  "gates": {
+    "original_source": [
+      18,
+      47,
+      38
+    ],
+    "exact_exports": 13,
+    "temporary_override": 14,
+    "scope": "Strict source contracts before model acquisition; none executed in this source-only preparation."
+  },
+  "execution": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "production_qualification": "NOT_CLAIMED",
+  "default_promotion": "NOT_QUALIFIED",
+  "source_digests": "Exact Git blob identities and remotely reread UTF-8 bytes are authoritative in this source packet; actual execution rederives SHA256 with Python hashlib."
+}

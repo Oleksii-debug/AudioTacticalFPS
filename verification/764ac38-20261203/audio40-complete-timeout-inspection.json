@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "scope": "Actual read-only recovery of original APP40 cancelled audio log; no audio retry",
+  "application_commit": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+  "application_tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+  "original_run": 47175602782,
+  "original_job": 144500463840,
+  "original_conclusion": "cancelled",
+  "original_run_attempt": 1,
+  "reader": {
+    "commit": "cd6dc1471ca8c25f81918f3d9ffeaa0bad64bb43",
+    "workflow": "15bd953bfc88e25096d3cf4d783873f290a99eb8",
+    "run": 47196273261,
+    "job": 144575152600,
+    "status": "SUCCESS",
+    "peer": "5598c1711215b16c4d8e1af10936bd5636aa7977",
+    "publication": "3375076a6a3dbdb160a8fb70f28924449fc71f5c",
+    "raw": "0d3746455f27c7bc32653882a616e47f06a8e6f5",
+    "parsed": "44cf96580a50365df16b1d794220c6e7d16e2156"
+  },
+  "whole_original_log": {
+    "bytes": 13825562,
+    "lines": 160925,
+    "raw_bytes_preserved_by_hash": true,
+    "read_to_eof": true,
+    "sha256": "e756b5e2bb4bbe87cb29db86ba3d63cde4f946043c661306ce4d26d3306b349f"
+  },
+  "selection": {
+    "collected": 22965,
+    "case_start_markers": 22188,
+    "case_end_markers": 22187,
+    "interrupted_started_case": 1,
+    "not_started": 777,
+    "overlapping_markers": 0,
+    "unmatched_ends": 0,
+    "last_unmatched": {
+      "label": "tests/audio/test_res12_written_snapshot.py::test_stop_at_each_poll",
+      "line": 160872,
+      "number": 22188
+    }
+  },
+  "timing": {
+    "job_started": "2026-12-03T18:36:21Z",
+    "broad_gate_started": "2026-12-03T18:50:13Z",
+    "cancellation": "2026-12-03T20:06:21.2580636Z",
+    "last_case_started": "2026-12-03T20:06:21.0284889Z",
+    "last_case_elapsed_before_cancellation_ms": 229.5747,
+    "aggregate_minutes": 90,
+    "broad_gate_seconds": 4568.2580636,
+    "interpretation": "Same aggregate job-budget exhaustion as original APP52: last case was only about 230ms old, following normal 47-78ms completions."
+  },
+  "limitations": [
+    "CASE_END counts are completion markers, not a full PASS verdict.",
+    "Only bounded tail/failure matches are retained; no claim of zero earlier failures.",
+    "Two replacement characters occurred during line decoding; full original byte hash was computed before decoding through EOF.",
+    "Original current40 cancellation remains FAIL/incomplete; 120-minute scheduling correction has no new execution result here."
+  ],
+  "new_tests_or_native_execution": "NOT_RUN",
+  "remote_mutations": "NONE",
+  "status": "ORIGINAL_LOG_RECOVERY_COMPLETE"
+}

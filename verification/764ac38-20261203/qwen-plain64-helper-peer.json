@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-qwen-plain-output-independent-source-review/1",
+  "reviewer": "runtime_completion",
+  "helper_blob": "37e557b6d12ab5ca90d17940b8ca0c26ad3a3d76",
+  "tests_blob": "f03bdd8b04a1da91d9830f3ebe4f4688acf77a99",
+  "stock_adapter_blob": "ebf4672138a88bb9d1d7c84ae875f74b7478342d",
+  "stock_probe_blob": "6ca3c1403d68b1f7fd70a6562dd9822ba28b6bef",
+  "status": "SOURCE_REVIEW_PASS",
+  "checks": {
+    "full_four_sources_read": true,
+    "three_exact_single_transforms": true,
+    "byte_exact_inverse": true,
+    "only_runtime_overrides": [
+      "adapter.wire",
+      "adapter.response",
+      "delegating probe.ObservedTransport.post"
+    ],
+    "variant_functions_own_separate_globals": true,
+    "stock_segmentation_preserved": true,
+    "canonical_source_text_json_preserved": true,
+    "token_sampler_model_identifiers_and_complete_echoed_prompt_receipts": "UNCHANGED",
+    "native_empty_grammar_required": true,
+    "raw_completion_no_strip_repair_or_unwrap": true,
+    "request_saved_exclusively_before_original_post": true,
+    "original_callables_source_bytes_and_all_module_symbol_identity_checked_after_finally": true,
+    "nested_override_refused": true,
+    "source_evidence_exclusive_create": true,
+    "tests_methods": 14
+  },
+  "tested_contracts_reviewed": [
+    "Bothlanguagewireexactdelta",
+    "Existingsegmentationeverychar",
+    "WhitespaceandJSONlookingrawtextretention",
+    "Grammar/receipt/token/sampler/identifier/emptycontrolrefusals",
+    "Exception/nested/changedsource restorativedenial",
+    "Originaltransportdelegationwithfailedandcompletedresponseevidence"
+  ],
+  "boundaries": {
+    "controller_workflow": "NOT_REVIEWED",
+    "source_execution": "NOT_RUN",
+    "actual64": "NOT_RUN",
+    "production_adapter": "UNCHANGED",
+    "quality": "NOT_CLAIMED"
+  },
+  "notes": [
+    "Compared original ObservedTransport.post argument/calls/response semantics; wrapperdelegates unchanged with options after requestbytesrecord.",
+    "No concrete source/API/restoration blocker found. This is diagnostic-only, explicitly application_path_unchanged=false."
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "purpose": "Qualification-only live-reader restart readiness and exact saved-choice assertions",
+  "application": {
+    "commit": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+    "tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+    "production_changed": false
+  },
+  "cause": {
+    "original_run": 47175602658,
+    "job": 144500466535,
+    "raw_blob": "080cb05a3c003b14adfc2410438960c99a7e7e81",
+    "first_native_success": "2026-12-03T19:14:39Z",
+    "installed_failure": "2026-12-03T19:50:37Z",
+    "details": "The source-native scenario explicitly selected and saved SAPI David/en-US. The installed scenario uses the same Windows account. The production constructor starts reload for persisted choices; helper pressed voices before its future settled. A simple wait would also expose outdated fresh-only language/selection assumptions.",
+    "production_blob": "09fafaee54a609ba15fc53892b363d4995eeaa62",
+    "preferences_blob": "cd7cfd2c18d58ab461e68a4ab2731ea866f11419",
+    "wx": {
+      "commit": "896e4f587615b832ce27b8325357cb504997e1d3",
+      "wincmn": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+      "finding": "IsEnabled stops at top-level; the disabled owner frame is not the cause for dialog children."
+    }
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "before": "a1445f26dfaae2dfa9c06a5d7aedfbbfc466d15e",
+      "after": "208720cb3ee06e08973ca334939307250b45ff9a",
+      "transforms": [
+        {
+          "before": "def main():\n",
+          "after": "def _ready_for_initial_refresh(window):\n    \"\"\"Wait for the real saved-choice discovery, never enable its controls.\"\"\"\n    if window.future is not None:\n        return False\n    if window.closed or window.close_pending or window.session is not None or window.playing:\n        raise AssertionError('The native reader did not settle to an idle startup state.')\n    button = window.controls['voices']\n    if not button.IsThisEnabled():\n        raise AssertionError('The idle native reader refresh button is intrinsically disabled.')\n    return button.IsEnabled()\n\n\ndef _voice_choice_state(window, not_found):\n    \"\"\"Require a fresh unselected catalogue or the exact prior explicit choice.\"\"\"\n    from dataclasses import asdict\n    from carr_library.audio.playback_processing import PlaybackControls\n    from carr_library.reader.live_speech import SpeechSettings\n\n    if window.session is not None or window.playing or window.player.path is not None:\n        raise AssertionError('Voice discovery started an implicit speech or playback session.')\n    saved, index = window._saved_choice, window.voice.GetSelection()\n    if saved is None:\n        if index != not_found:\n            raise AssertionError('Fresh voice discovery selected an implicit voice.')\n        return 'fresh'\n    voice = next((row for row in window.voice_rows\n                  if row.available and row.id == saved['speech']['voice']), None)\n    compatible = voice is not None\n    if compatible:\n        try:\n            SpeechSettings(**saved['speech']).check_voice(voice)\n            PlaybackControls(**saved['playback'])\n        except (TypeError, ValueError):\n            compatible = False\n    if not compatible:\n        if index != not_found:\n            raise AssertionError('An unavailable saved voice was replaced implicitly.')\n        return 'unavailable'\n    if (not 0 <= index < len(window.voice_rows)\n            or window.voice_rows[index].id != saved['speech']['voice']\n            or asdict(window._settings()) != saved['speech']\n            or asdict(window._playback_settings()[0]) != saved['playback']):\n        raise AssertionError('Native voice restoration changed the prior explicit settings.')\n    return 'restored'\n\n\ndef main():\n"
+        },
+        {
+          "before": "        if not isinstance(button, wx.Button) or not button.IsEnabled():\n",
+          "after": "        if (not isinstance(button, wx.Button) or not button.IsThisEnabled()\n                or not button.IsEnabled()):\n"
+        },
+        {
+          "before": "                if window is None or not window.dialog.IsModal():\n",
+          "after": "                if (window is None or not window.dialog.IsModal()\n                        or not window.dialog.IsShownOnScreen()):\n"
+        },
+        {
+          "before": "                if phase == 'ready':\n                    check(",
+          "after": "                if phase == 'ready':\n                    if not _ready_for_initial_refresh(window):\n                        schedule()\n                        return\n                    state['initial_choice'] = _voice_choice_state(window, wx.NOT_FOUND)\n                    metrics['initial_choice'] = state['initial_choice']\n                    check("
+        },
+        {
+          "before": "and window.language.GetValue() == 'en')\n",
+          "after": "and window.language.GetValue() == (\n                               window._saved_choice['speech']['language']\n                               if state['initial_choice'] == 'restored' else 'en'))\n"
+        },
+        {
+          "before": "                    check('voice enumeration requires explicit selection', window.voice.GetSelection() == wx.NOT_FOUND)\n",
+          "after": "                    choice_state = _voice_choice_state(window, wx.NOT_FOUND)\n                    check('voice enumeration retains its exact fresh or restored state',\n                          choice_state == state['initial_choice'])\n                    if choice_state == 'fresh':\n                        check('voice enumeration requires explicit selection',\n                              window.voice.GetSelection() == wx.NOT_FOUND)\n                    else:\n                        check('voice enumeration preserves only the prior explicit settings', True)\n"
+        },
+        {
+          "before": "                    check('unsupported SAPI pitch control stays disabled', not window.pitch.IsEnabled())\n",
+          "after": "                    check('unsupported SAPI pitch control stays disabled',\n                          not window.pitch.IsThisEnabled() and not window.pitch.IsEnabled())\n"
+        }
+      ],
+      "inverse": "Verified exact byte reconstruction",
+      "utf8_bytes": 19492
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "before": "a6fcc90b93e3a2aab49a17c58ce764af0ccb2d33",
+      "after": "d451a35982769876226703b68162d43ff48bbcde",
+      "operation": "append exact text",
+      "append": "\n\ndef _live_reader_probe_window(*, saved=True):\n    \"\"\"Model native lifecycle states; no voice or Windows execution is claimed.\"\"\"\n    from dataclasses import asdict\n    from carr_library.audio.engines import Voice\n    from carr_library.audio.playback_processing import PlaybackControls\n    from carr_library.reader.live_speech import SpeechSettings\n\n    speech = SpeechSettings('sapi5:retained', 'en-US', rate=0, volume=.8)\n    playback = PlaybackControls(speed=1.5, pitch_semitones=3, volume=.6, pan=-.25)\n    values = {'selection': 0 if saved else -1, 'intrinsic': True, 'effective': True,\n              'speech': speech, 'playback': playback}\n    button = SimpleNamespace(IsThisEnabled=lambda: values['intrinsic'],\n                             IsEnabled=lambda: values['effective'])\n    window = SimpleNamespace(\n        future=None, closed=False, close_pending=False, session=None, playing=False,\n        controls={'voices': button}, player=SimpleNamespace(path=None),\n        voice=SimpleNamespace(GetSelection=lambda: values['selection']),\n        voice_rows=[Voice('sapi5:retained', 'Retained voice', ('en-US',), 'sapi5',\n                          controls=('rate', 'volume'))],\n        _saved_choice=({'speech': asdict(speech), 'playback': asdict(playback)} if saved else None),\n        _settings=lambda: values['speech'], _playback_settings=lambda: (values['playback'], object()),\n    )\n    return _probe('windows_live_reading_smoke.py'), window, values\n\n\ndef test_live_reader_probe_waits_for_saved_choice_worker_before_testing_buttons():\n    probe, window, values = _live_reader_probe_window()\n    window.future = object()\n    values.update(intrinsic=False, effective=False)\n    assert probe._ready_for_initial_refresh(window) is False\n    window.future = None\n    values.update(intrinsic=True, effective=True)\n    assert probe._ready_for_initial_refresh(window) is True\n    assert probe._voice_choice_state(window, -1) == 'restored'\n\n\ndef test_live_reader_probe_rejects_an_intrinsically_disabled_idle_button():\n    probe, window, values = _live_reader_probe_window()\n    values.update(intrinsic=False, effective=False)\n    with pytest.raises(AssertionError, match='intrinsically disabled'):\n        probe._ready_for_initial_refresh(window)\n\n\ndef test_live_reader_probe_waits_for_effective_native_enablement_without_changing_it():\n    probe, window, values = _live_reader_probe_window()\n    values['effective'] = False\n    assert probe._ready_for_initial_refresh(window) is False\n    assert values['intrinsic'] is True and values['effective'] is False\n    values['effective'] = True\n    assert probe._ready_for_initial_refresh(window) is True\n\n\n@pytest.mark.parametrize('field', ['closed', 'close_pending', 'session', 'playing'])\ndef test_live_reader_probe_rejects_nonidle_startup_after_worker_settles(field):\n    probe, window, _ = _live_reader_probe_window()\n    setattr(window, field, object() if field == 'session' else True)\n    with pytest.raises(AssertionError, match='idle startup'):\n        probe._ready_for_initial_refresh(window)\n\n\ndef test_live_reader_probe_keeps_fresh_catalogue_unselected():\n    probe, window, values = _live_reader_probe_window(saved=False)\n    assert probe._voice_choice_state(window, -1) == 'fresh'\n    values['selection'] = 0\n    with pytest.raises(AssertionError, match='implicit voice'):\n        probe._voice_choice_state(window, -1)\n\n\n@pytest.mark.parametrize('field', ['voice', 'language', 'speed'])\ndef test_live_reader_probe_rejects_changed_saved_voice_or_playback_settings(field):\n    from dataclasses import replace\n    probe, window, values = _live_reader_probe_window()\n    assert probe._voice_choice_state(window, -1) == 'restored'\n    if field == 'speed':\n        values['playback'] = replace(values['playback'], speed=1.25)\n    else:\n        values['speech'] = replace(values['speech'],\n                                   **{field: 'sapi5:other' if field == 'voice' else 'en-GB'})\n    with pytest.raises(AssertionError, match='prior explicit settings'):\n        probe._voice_choice_state(window, -1)\n\n\ndef test_live_reader_probe_rejects_a_substitute_for_an_unavailable_saved_voice():\n    probe, window, values = _live_reader_probe_window()\n    window._saved_choice['speech']['voice'] = 'sapi5:missing'\n    values['selection'] = -1\n    assert probe._voice_choice_state(window, -1) == 'unavailable'\n    values['selection'] = 0\n    with pytest.raises(AssertionError, match='replaced implicitly'):\n        probe._voice_choice_state(window, -1)\n\n\ndef test_live_reader_probe_rejects_implicit_selection_when_saved_capabilities_changed():\n    probe, window, values = _live_reader_probe_window()\n    window._saved_choice['speech']['language'] = 'uk-UA'\n    values['selection'] = -1\n    assert probe._voice_choice_state(window, -1) == 'unavailable'\n    values['selection'] = 0\n    with pytest.raises(AssertionError, match='replaced implicitly'):\n        probe._voice_choice_state(window, -1)\n\n\n@pytest.mark.parametrize('field', ['session', 'playing', 'player'])\ndef test_live_reader_probe_rejects_implicit_speech_during_discovery(field):\n    probe, window, _ = _live_reader_probe_window()\n    if field == 'player':\n        window.player.path = Path('unexpected.wav')\n    else:\n        setattr(window, field, object() if field == 'session' else True)\n    with pytest.raises(AssertionError, match='implicit speech or playback'):\n        probe._voice_choice_state(window, -1)\n",
+      "original_cases": 53,
+      "new_cases": 16,
+      "expected_full_cases": 69,
+      "inverse": "Removing the appended text preserves every original byte"
+    }
+  ],
+  "preserved": [
+    "90-second whole scenario deadline",
+    "20ms event-turn scheduling",
+    "actual SAPI enumeration/PCM/FFmpeg transformations",
+    "every later original preparation/stop/resume/where/close action",
+    "source and private media ownership cleanup",
+    "fresh-catalogue explicit-selection assertion",
+    "all original53 policy cases"
+  ],
+  "strengthened": [
+    "Intrinsic and effective state required for every dispatched button",
+    "Unsupported SAPI pitch intrinsically disabled",
+    "Exact retained speech/playback identity and no implicit speech/playback",
+    "No control Enable call or product change"
+  ],
+  "validation": {
+    "compile": "NOT_RUN",
+    "source_contracts": "NOT_RUN",
+    "native_windows": "NOT_RUN"
+  }
+}

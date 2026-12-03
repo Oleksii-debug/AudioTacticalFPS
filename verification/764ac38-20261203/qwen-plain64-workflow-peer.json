@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "reviewer": "release_state",
+  "scope": "Bounded workflow and invocation peer only; plain-output implementation and model semantics are separately reviewed",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "workflow": {
+    "baseline": "cd3a9022367391046ed81c53aab08613902601fc",
+    "candidate": "5e2b97118fb179cea86a9c47e2d9655bd3627835",
+    "candidate_utf8_bytes": 19658
+  },
+  "controller_under_separate_peer": "bb3399d30e977a15aa32caceaef1e9157bed8a69",
+  "observations": [
+    "Read complete candidate and baseline workflow sources.",
+    "Independently reconstructed both complete byte sequences from18 line-diff regions; unchanged lines retained in original order.",
+    "QWEN_APPLICATION is set by an early ordinary step through GITHUB_ENV before isolated unittest invocation, not through an unavailable job-level runner context.",
+    "The complete14 plain-output contracts are explicitly counted, require zero skips and run before model acquisition; complete13 export contracts and original18/47/38 gates remain.",
+    "Both model preparation/run calls retain exact immutable APP52, same controller CLI/qualification root/source identity, pinned runtime and real PowerShell7 boundary.",
+    "All runtime/evidence/cleanup paths consistently use the new diagnostic workspace; original finally cleanup and bounded evidence admission remain.",
+    "No new network credential, payload publishing or model/runtime version change appears in the workflow delta."
+  ],
+  "mechanical_regions": [
+    {
+      "old_line": 1,
+      "new_line": 1,
+      "before": [
+        "name: Full frozen EN UK Qwen translation",
+        "run-name: Full64 stock Qwen / APP52d8 / ${{ github.sha }}"
+      ],
+      "after": [
+        "name: Full frozen Qwen plain-output diagnostic",
+        "run-name: Plain64 diagnostic / APP52d8 / ${{ github.sha }}"
+      ]
+    },
+    {
+      "old_line": 5,
+      "new_line": 5,
+      "before": [
+        "    branches: [resonance/qwen-full64-20261203-764ac38]"
+      ],
+      "after": [
+        "    branches: [resonance/qwen-plain64-20261203-764ac38]"
+      ]
+    },
+    {
+      "old_line": 11,
+      "new_line": 11,
+      "before": [],
+      "after": [
+        "      - carr-library/scripts/qualification/res09/qwen_plain_output.py",
+        "      - carr-library/scripts/qualification/res09/qwen_structured_baseline64.json",
+        "      - carr-library/tests/qualification/test_qwen_plain_output.py"
+      ]
+    },
+    {
+      "old_line": 15,
+      "new_line": 18,
+      "before": [
+        "  group: resonance-qwen-full64-${{ github.sha }}"
+      ],
+      "after": [
+        "  group: resonance-qwen-plain64-${{ github.sha }}"
+      ]
+    },
+    {
+      "old_line": 57,
+      "new_line": 60,
+      "before": [
+        "          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-evidence'"
+      ],
+      "after": [
+        "          $evidence = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-evidence'"
+      ]
+    },
+    {
+      "old_line": 61,
+      "new_line": 64,
+      "before": [],
+      "after": [
+        "          \"QWEN_APPLICATION=$(Join-Path $env:GITHUB_WORKSPACE 'application')\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append"
+      ]
+    },
+    {
+      "old_line": 77,
+      "new_line": 81,
+      "before": [],
+      "after": [
+        "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_plain_output.py'),",
+        "              (qualification,sys.argv[2],'carr-library/scripts/qualification/res09/qwen_structured_baseline64.json'),",
+        "              (qualification,sys.argv[2],'carr-library/tests/qualification/test_qwen_plain_output.py'),"
+      ]
+    },
+    {
+      "old_line": 79,
+      "new_line": 86,
+      "before": [],
+      "after": [
+        "              (application,app,'carr-library/src/carr_library/assistant/translation_qwen.py'),"
+      ]
+    },
+    {
+      "old_line": 139,
+      "new_line": 147,
+      "before": [
+        "          $stage = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-controller'"
+      ],
+      "after": [
+        "          $stage = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-controller'"
+      ]
+    },
+    {
+      "old_line": 209,
+      "new_line": 217,
+      "before": [],
+      "after": [
+        "      - name: Verify the temporary plain-output override and exact restoration",
+        "        timeout-minutes: 3",
+        "        run: |",
+        "          $ErrorActionPreference = 'Stop'",
+        "          $contracts = @'",
+        "          import importlib.util, json, pathlib, sys, unittest",
+        "          path = pathlib.Path(sys.argv[1]).resolve(strict=True)",
+        "          spec = importlib.util.spec_from_file_location('qwen_plain_source_contracts', path)",
+        "          assert spec is not None and spec.loader is not None",
+        "          module = importlib.util.module_from_spec(spec)",
+        "          spec.loader.exec_module(module)",
+        "          suite = unittest.defaultTestLoader.loadTestsFromModule(module)",
+        "          assert suite.countTestCases() == 14",
+        "          result = unittest.TextTestRunner(verbosity=2).run(suite)",
+        "          assert result.testsRun == 14 and result.wasSuccessful() and not result.skipped",
+        "          print(json.dumps(dict(status='PASS',tests=14,skips=0,diagnostic_only=True,",
+        "              model_execution='NOT_RUN'),sort_keys=True))",
+        "          '@",
+        "          $path = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/qualification/test_qwen_plain_output.py'",
+        "          $contracts | & $env:QWEN_CONTROLLER -I -B -X utf8 - $path 2>&1 |",
+        "            Tee-Object \"$env:QWEN_EVIDENCE/plain-override-contracts.txt\"",
+        "          if ($LASTEXITCODE -ne 0) { throw 'The complete14 diagnostic override contracts failed or skipped.' }"
+      ]
+    },
+    {
+      "old_line": 214,
+      "new_line": 244,
+      "before": [
+        "          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool prepare --application \"$env:GITHUB_WORKSPACE/application\" --qualification \"$env:GITHUB_WORKSPACE/qualification\" --qualification-commit $env:GITHUB_SHA --runtime \"$env:RUNNER_TEMP/resonance-qwen64-runtime\" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/preparation-controller.log\""
+      ],
+      "after": [
+        "          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool prepare --application \"$env:GITHUB_WORKSPACE/application\" --qualification \"$env:GITHUB_WORKSPACE/qualification\" --qualification-commit $env:GITHUB_SHA --runtime \"$env:RUNNER_TEMP/resonance-qwen-plain-output-runtime\" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/preparation-controller.log\""
+      ]
+    },
+    {
+      "old_line": 216,
+      "new_line": 246,
+      "before": [
+        "      - name: Run all64 unchanged cases with native loopback-only boundary"
+      ],
+      "after": [
+        "      - name: Compare plain output on all64 unchanged cases within the same native boundary"
+      ]
+    },
+    {
+      "old_line": 221,
+      "new_line": 251,
+      "before": [
+        "          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool run --application \"$env:GITHUB_WORKSPACE/application\" --qualification \"$env:GITHUB_WORKSPACE/qualification\" --qualification-commit $env:GITHUB_SHA --runtime \"$env:RUNNER_TEMP/resonance-qwen64-runtime\" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/runtime-controller.log\"",
+        "          if ($LASTEXITCODE -ne 0) { throw 'The complete stock application matrix or owned cleanup failed; retain original output.' }"
+      ],
+      "after": [
+        "          & $env:QWEN_CONTROLLER -I -B -X utf8 $tool run --application \"$env:GITHUB_WORKSPACE/application\" --qualification \"$env:GITHUB_WORKSPACE/qualification\" --qualification-commit $env:GITHUB_SHA --runtime \"$env:RUNNER_TEMP/resonance-qwen-plain-output-runtime\" --evidence $env:QWEN_EVIDENCE 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/runtime-controller.log\"",
+        "          if ($LASTEXITCODE -ne 0) { throw 'The complete diagnostic matrix or owned cleanup failed; retain original output.' }"
+      ]
+    },
+    {
+      "old_line": 228,
+      "new_line": 258,
+      "before": [
+        "          $config = Join-Path $env:RUNNER_TEMP 'resonance-qwen64-evidence/run/firewall-config.json'"
+      ],
+      "after": [
+        "          $config = Join-Path $env:RUNNER_TEMP 'resonance-qwen-plain-output-evidence/run/firewall-config.json'"
+      ]
+    },
+    {
+      "old_line": 260,
+      "new_line": 290,
+      "before": [
+        "          $inventory | & python -I -B -X utf8 - \"$env:RUNNER_TEMP/resonance-qwen64-evidence\""
+      ],
+      "after": [
+        "          $inventory | & python -I -B -X utf8 - \"$env:RUNNER_TEMP/resonance-qwen-plain-output-evidence\""
+      ]
+    },
+    {
+      "old_line": 262,
+      "new_line": 292,
+      "before": [
+        "      - name: Retain original source contracts and all64 public translations"
+      ],
+      "after": [
+        "      - name: Retain both raw output formats and all64 original paired cases"
+      ]
+    },
+    {
+      "old_line": 266,
+      "new_line": 296,
+      "before": [
+        "          name: resonance-qwen-full64-52d8-${{ github.run_id }}-${{ github.run_attempt }}"
+      ],
+      "after": [
+        "          name: resonance-qwen-plain64-52d8-${{ github.run_id }}-${{ github.run_attempt }}"
+      ]
+    },
+    {
+      "old_line": 268,
+      "new_line": 298,
+      "before": [
+        "            ${{ runner.temp }}/resonance-qwen64-evidence/"
+      ],
+      "after": [
+        "            ${{ runner.temp }}/resonance-qwen-plain-output-evidence/"
+      ]
+    }
+  ],
+  "verdict": "SOURCE_INVOCATION_REVIEW_PASS_NO_CONCRETE_BLOCKER",
+  "execution": {
+    "yaml_compile": "NOT_RUN",
+    "source_contracts": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "inference": "NOT_RUN"
+  }
+}

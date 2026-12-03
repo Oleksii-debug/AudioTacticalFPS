@@ -1,0 +1,126 @@
+{
+  "schema": "resonance-translation-fallback-source-assessment/1",
+  "observed_at_utc": "2026-12-03T20:39:00Z",
+  "scope": "Read-only primary source and public model metadata; no model download, conversion, import, inference, application mutation or default qualification.",
+  "active_comparison": {
+    "commit": "a4a2e19c94e27033b07745820699f5b68ed4d2b9",
+    "run": 47196028021,
+    "job": 144574255029,
+    "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "state": "Source, export and diagnostic-restoration gates passed; original Qwen2.5-7B acquisition active. Semantic result pending.",
+    "corpus_unchanged": true
+  },
+  "recommended_candidate_for_next_source_preparation": {
+    "repository": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "original_weight_upload_revision": "1b4199c4f36b0cef378bfb12390c18780c18af4c",
+    "license": "Apache-2.0",
+    "mode": "Official dedicated non-thinking instruct model",
+    "architecture": "Qwen3ForCausalLM",
+    "config": {
+      "model_type": "qwen3",
+      "hidden_size": 2560,
+      "num_hidden_layers": 36,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "rope_theta": 5000000,
+      "max_position_embeddings": 262144,
+      "vocab_size": 151936,
+      "tie_word_embeddings": true,
+      "torch_dtype": "bfloat16"
+    },
+    "tokenizer": {
+      "class": "Qwen2Tokenizer",
+      "bos_token": null,
+      "add_bos_token": false,
+      "eos_token": "<|im_end|>",
+      "eos_id": 151645,
+      "im_start_id": 151644,
+      "im_end_id": 151645,
+      "no_tools_single_turn_template": "system block, user block, then <|im_start|>assistant newline; no thinking prefix",
+      "compatibility": "The same explicit ChatML framing already used by the frozen application is structurally compatible. Actual token IDs/header and complete native receipt must still be checked on acquired converted bytes."
+    },
+    "weights_public_pointer_observations": [
+      {
+        "file": "model-00001-of-00003.safetensors",
+        "bytes": 3957900840,
+        "sha256": "75311d91bb08cf0b882913da464a1e722a31fb44db35208663487efb7a3d8ed6"
+      },
+      {
+        "file": "model-00002-of-00003.safetensors",
+        "bytes": 3987450520,
+        "sha256": "0b48adbb1f60e901153d91907ba11ce63bd4b8b584482e730f48808d055dfba1"
+      },
+      {
+        "file": "model-00003-of-00003.safetensors",
+        "bytes": 99630640,
+        "sha256": "7dd39ccca5e4de123c74c14af44c9bf2eb75df33b4614382af0134528e060d5d"
+      }
+    ],
+    "weights_total_bytes": 8044982000,
+    "metadata_status": "Current official tree, resolved commit and public LFS pointer texts read. This assessment is not a complete immutable acquisition lock: all small config/tokenizer/index/license files and revision-specific membership must be admitted before acquisition.",
+    "official_gguf_status": "No official Qwen-organization GGUF for this exact 2507 checkpoint was verified by this bounded search. The verified Qwen/Qwen3-4B-GGUF is the earlier hybrid model and is not substituted.",
+    "upstream_conversion": {
+      "repository": "ggml-org/llama.cpp",
+      "revision": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "version": "b6000",
+      "converter_blob": "2c51b6c42d4c595f779ad22140abd73526af7956",
+      "model_cpp_blob": "71f89e19072ded81e794f7c781ec0f077719475e",
+      "architecture_blob": "062a99776781f6146783b4670fe14df9ebde32d0",
+      "requirements_blob": "431c596c12354db591694aa618fb81d769444c3f",
+      "legacy_requirements_blob": "859204b27ebb80da3d441f252cccd7894577aaf8",
+      "observed": [
+        "Qwen3ForCausalLM is registered to stock Qwen3Model, inheriting Qwen2 tokenizer conversion.",
+        "The native loader recognizes QWEN3, the exact 36-layer/2560-width 4B type and build_qwen3 decoder graph.",
+        "Stock conversion reads safetensors through safe_open and uses lazy tensors by default.",
+        "The stock converter directly supports --outtype q8_0; a full BF16 GGUF intermediate is not necessary.",
+        "Qwen3 uses the ordinary local GPT2/BPE tokenizer path; unrelated trust_remote_code=True model branches are not the selected path."
+      ],
+      "declared_dependencies": [
+        "torch~=2.2.1 (CPU index)",
+        "numpy~=1.26.4",
+        "sentencepiece~=0.2.0",
+        "transformers>=4.45.1,<5.0.0",
+        "gguf>=0.1.0 (use pinned in-tree implementation)",
+        "protobuf>=4.21.0,<5.0.0"
+      ],
+      "complete_selected_wheel_lock": "NOT_PREPARED",
+      "conversion": "NOT_RUN",
+      "resource_limits": "No measured peak RAM or converted byte count yet. Admission must account for all 8.045GB original weights, tokenizer/config files, isolated conversion closure, output and temporary bytes; no claim that this fits the currently unavailable local executor."
+    },
+    "next_steps": [
+      "Finish the actual original same-model plain64 comparison and independent semantic review.",
+      "If that still fails, resolve only this exact official model's complete immutable metadata and selected stock-converter wheel closure; preserve original model-license/source notices.",
+      "Prepare bounded offline stock conversion and GGUF header/tensor/tokenizer inspection without custom model code, then reuse the native owner/loopback boundary and unchanged full64 source/reference corpus.",
+      "Keep every original structured/plain output and new candidate output separately; no benchmark adaptation, output rewriting or default promotion from technical success."
+    ]
+  },
+  "excluded_as_ready_fallbacks": {
+    "existing_madlad_3b": {
+      "inventory_peer": "7f883ac86338ac62ff681951e859d11710fc4b5a",
+      "current_preset": "professional-quality-failed",
+      "reason": "Already integrated but historical full64 material failures; no new quality acceptance or current installed qualification claimed."
+    },
+    "madlad_7b": {
+      "reason": "Official original safetensor index is 33,187,319,808 bytes. Exact b6000 CLI calls llama_encode for encoder models; its server has no matching encoder route. Official compact GGUF alone does not prove compatibility with the existing completion service."
+    },
+    "nllb_1_3b": {
+      "reason": "Would remain an encoder conversion route with research/non-commercial model terms and unexecuted quality; not prioritized over the compatible compact decoder."
+    },
+    "qwen2_5_14b": {
+      "reason": "Official Q4 GGUF is approximately 9GB, raising acquisition/memory/time costs; no quality promise and not prioritized over compact Qwen3."
+    }
+  },
+  "primary_urls": [
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/commit/cdbee75f17c01a7cc42f958dc650907174af0554",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/commit/1b4199c4f36b0cef378bfb12390c18780c18af4c",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/config.json",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/tokenizer_config.json",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/model-00001-of-00003.safetensors",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/model-00002-of-00003.safetensors",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/raw/main/model-00003-of-00003.safetensors",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE"
+  ]
+}
