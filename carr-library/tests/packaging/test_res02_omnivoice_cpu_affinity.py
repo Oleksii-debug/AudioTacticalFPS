@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes as C
+import gc
 from hashlib import sha256
 import io
 import json
@@ -14,6 +15,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import weakref
 
 SCRIPTS = Path(__file__).resolve().parents[2] / 'scripts'
 sys.path.insert(0, str(SCRIPTS))
@@ -31,9 +33,12 @@ class Function:
 
 class NativeFixture:
     """Real ctypes callback dispatch with inert Python Win32/library boundaries."""
-    def __init__(self, *, fixed=True, unexpected_context=False, free_error=None):
+    def __init__(self, *, fixed=True, unexpected_context=False, free_error=None,
+                 install_error=None, release_error=None):
         self.mask, self.original_mask, self.set_masks = 15, 15, []
         self.callback, self.callback_released = None, False
+        self.install_error, self.release_error = install_error, release_error
+        self.install_calls, self.release_calls = 0, 0
         self.fixed, self.unexpected_context, self.free_error = fixed, unexpected_context, free_error
         self.frees, self.model_path = 0, None
         self.GetCurrentProcess = Function(lambda: 1)
@@ -60,11 +65,17 @@ class NativeFixture:
         pointer._obj.abi_version = 4
     def log_set(self, callback, unused):
         if callback is None:
+            self.release_calls += 1
+            if self.release_error is not None:
+                raise self.release_error
             self.callback_released = True
             self.callback = None
         else:
             kind = C.CFUNCTYPE(None, C.c_int, C.c_char_p, C.c_void_p)
             self.callback = C.cast(callback, kind)
+            self.install_calls += 1
+            if self.install_error is not None:
+                raise self.install_error
     def initialize(self, pointer):
         params = pointer._obj
         if params.abi_version != 4 or params.device != b'CPU':
@@ -256,6 +267,54 @@ class AffinityContracts(unittest.TestCase):
         self.assertEqual(fixture.mask, fixture.original_mask)
         self.assertTrue(fixture.callback_released)
         self.assertEqual(fixture.frees, 0)  # The actual upstream NULL path owns its partial cleanup.
+
+        # Registration can hand the real ctypes pointer to native code before
+        # the Python caller receives an interrupt. Cleanup must still disarm.
+        registration = KeyboardInterrupt('registration returned an interrupt')
+        interrupted = NativeFixture(install_error=registration)
+        with mock.patch.object(affinity, '_RETAINED_LOG_CALLBACKS', []):
+            with self.assertRaises(KeyboardInterrupt) as caught:
+                self.observe(interrupted, expect_affinity=True)
+            self.assertIs(caught.exception, registration)
+            self.assertEqual((interrupted.install_calls, interrupted.release_calls), (1, 1))
+            self.assertTrue(interrupted.callback_released)
+            self.assertEqual(interrupted.mask, interrupted.original_mask)
+            self.assertEqual(affinity._RETAINED_LOG_CALLBACKS, [])
+
+        for install_error, release_error in (
+                (KeyboardInterrupt('first registration interrupt'), OSError('secondary disarm error')),
+                (KeyboardInterrupt('first registration interrupt'), KeyboardInterrupt('secondary disarm interrupt')),
+                (None, OSError('first disarm error'))):
+            with self.subTest(install=type(install_error).__name__, release=type(release_error).__name__):
+                native = NativeFixture(install_error=install_error, release_error=release_error)
+                retained = []
+                with mock.patch.object(affinity, '_RETAINED_LOG_CALLBACKS', retained):
+                    try:
+                        with self.assertRaises(BaseException) as caught:
+                            self.observe(native, expect_affinity=True)
+                        self.assertIs(caught.exception, install_error or release_error)
+                        self.assertEqual((native.install_calls, native.release_calls), (1, 1))
+                        self.assertFalse(native.callback_released)
+                        self.assertEqual(native.mask, native.original_mask)
+                        self.assertEqual(len(retained), 1)
+                        self.assertIs(retained[0][0], native)
+                        callback_ref = weakref.ref(retained[0][1])
+                        gc.collect()
+                        self.assertIsNotNone(callback_ref())
+                        self.assertEqual(C.cast(native.callback, C.c_void_p).value,
+                                         C.cast(retained[0][1], C.c_void_p).value)
+                        # Invoke the retained real callback while its owning
+                        # pair is still held; this does not load a native DLL.
+                        native.callback(1, b'inert retained callback remains alive', None)
+                        if install_error is not None:
+                            self.assertTrue(any('ownership retained until process exit' in note
+                                                for note in caught.exception.__notes__))
+                    finally:
+                        # The only native boundary here is an inert fixture.
+                        # Disarm it before dropping the test's retained owner.
+                        native.release_error = None
+                        native.log_set(None, None)
+                        retained.clear()
 
     def test_original_count_is_observation_only_and_cannot_satisfy_derivative(self):
         fixture = NativeFixture(fixed=False)

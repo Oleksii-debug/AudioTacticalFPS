@@ -101,3 +101,14 @@ A failed observation therefore cannot strand a locally acquired backend. The
 existing exact-header/real-patch contract also checks this ordering. The separate
 derivative workflow preserves any active run (`cancel-in-progress: false`).
 These source corrections have not been compiled or executed at this checkpoint.
+
+## Callback handoff ownership correction
+
+The model-free witness marks registration attempted before handing the callback
+to native ov_log_set. It always attempts disarm after that boundary, including a
+register-then-interrupt failure. If disarm itself raises or is interrupted, the
+DLL and actual Python callback remain strongly held at module scope until the
+owned diagnostic process exits. The original error stays primary; no release or
+successful count is inferred. The existing real-ctypes method now checks these
+handoff and retained-lifetime cases without loading any native DLL. The complete
+portable method count remains ten.

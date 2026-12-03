@@ -47,6 +47,9 @@ MAX_SOURCE_FILE = 128 * 1024**2
 MAX_TOTAL_SOURCE = 512 * 1024**2
 MAX_MESSAGES = 64
 MAX_MESSAGE_BYTES = 4096
+# Failed native disarm leaves ownership uncertain. Keep both live until this
+# dedicated owned child exits; no later count or runtime admission is possible.
+_RETAINED_LOG_CALLBACKS = []
 
 
 def require(value, message):
@@ -257,10 +260,10 @@ def observe_native(dll, layout, *, expect_affinity):
                 if not callback_errors:
                     callback_errors.append(error)
     callback = LOG(receive)
-    primary, installed, observations = None, False, []
+    primary, handoff_attempted, observations = None, False, []
     try:
+        handoff_attempted = True
         library.ov_log_set(C.cast(callback, C.c_void_p), None)
-        installed = True
         for selected in dict.fromkeys((original_mask & -original_mask, original_mask)):
             require(kernel.SetProcessAffinityMask(process, selected),
                     'Cannot select an admitted native CPU mask.')
@@ -308,11 +311,12 @@ def observe_native(dll, layout, *, expect_affinity):
     except BaseException as error:
         primary = error
     finally:
-        if installed:
+        if handoff_attempted:
             try:
                 library.ov_log_set(None, None)
             except BaseException as error:
-                primary = retain(primary, error, 'Native log callback release also failed')
+                _RETAINED_LOG_CALLBACKS.append((library, callback))
+                primary = retain(primary, error, 'Native log callback release also failed; ownership retained until process exit')
         try:
             require(kernel.SetProcessAffinityMask(process, original_mask),
                     'Cannot restore the original native CPU mask.')
