@@ -40,7 +40,7 @@ jobs:
         timeout-minutes: 3
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD) -cne $env:SOURCE_SHA -or (git rev-parse HEAD^{tree}) -cne $env:SOURCE_TREE) { throw 'Unexpected source identity.' }
+          if ((git rev-parse HEAD) -cne $env:SOURCE_SHA -or (git rev-parse 'HEAD^{tree}') -cne $env:SOURCE_TREE) { throw 'Unexpected source identity.' }
           $script = @'
           import hashlib,json,os,pathlib,platform,stat,sys,time,traceback
           assert os.name=='nt' and sys.version_info[:3]==(3,11,9) and platform.architecture()[0]=='64bit'
