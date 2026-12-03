@@ -86,11 +86,12 @@ def _unheld_path(value, *, require_empty=False):
 
 
 class NativeLock:
-    def __init__(self, path):
+    def __init__(self, path, *, retain_path=False):
         expected = WindowsFileLock if sys.platform == 'win32' else UnixFileLock
         if version('filelock') != '3.29.0' or FileLock is not expected:
             raise ResourceStateError('The reviewed native file locking backend is unavailable.')
         self.path = _unheld_path(path)
+        self._retain_path = retain_path
         self.expected, self.pid = expected, os.getpid()
         with _GUARD:
             self.lock = FileLock(self.path, mode=0o600, thread_local=False)
@@ -148,7 +149,12 @@ class NativeLock:
             if not unchanged:
                 self._close_only()
                 raise ResourceStateError('A resource lock changed; its old descriptor was closed safely.')
-            self.lock.release(force=True)
+            if self._retain_path:
+                # A fixed admission gate does not need pathname cleanup. Closing
+                # its native descriptor releases ownership without an unlink race.
+                self._close_only()
+            else:
+                self.lock.release(force=True)
 
     @property
     def held(self):
