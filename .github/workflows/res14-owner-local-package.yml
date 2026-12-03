@@ -54,7 +54,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py tests/ui/test_search_panel_accessibility.py tests/ui/test_res13_desktop_search_locale.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_desktop_query_jobs.py tests/ui/test_desktop_result_modes.py tests/ui/test_search_paging.py tests/ui/test_reading_desk_actions.py tests/reader/test_reading_desk.py tests/e2e/test_epub_reading_desk.py
+          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py tests/ui/test_search_panel_accessibility.py tests/ui/test_res13_desktop_search_locale.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_desktop_query_jobs.py tests/ui/test_desktop_result_modes.py tests/ui/test_search_paging.py tests/ui/test_reading_desk_actions.py tests/reader/test_reading_desk.py tests/e2e/test_epub_reading_desk.py tests/audio/test_engine_boundaries.py tests/audio/test_engine_profiles.py tests/audio/test_piper_windows_paths.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
           New-Item -ItemType Directory -Force $work | Out-Null
@@ -189,7 +189,7 @@ jobs:
           $bundle = Join-Path $work 'owner-local-bundle'
           $installed = Join-Path $bundle '.venv/Scripts/python.exe'
           $evidence = Join-Path $work 'public-evidence'
-          $runtime = Join-Path $work 'piper-studio-runtime'
+          $runtime = Join-Path $work 'Голос Piper Ω'
           & $installed -I -B -X utf8 scripts/prepare_piper_studio_runtime.py --destination $runtime 2>&1 | Tee-Object (Join-Path $evidence 'installed-piper-preparation.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $pin = & $installed -I -B -X utf8 -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
@@ -212,8 +212,8 @@ jobs:
           $bundle = Join-Path $work 'owner-local-bundle'
           $installed = Join-Path $bundle '.venv/Scripts/python.exe'
           $evidence = Join-Path $work 'public-evidence'
-          $runtime = Join-Path $work 'piper-studio-runtime'
-          $result = Join-Path $work 'installed-piper-result'
+          $runtime = Join-Path $work 'Голос Piper Ω'
+          $result = Join-Path $work 'Озвучення Ω'
           $programs = @($installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $runtime 'piper.exe'), $env:CARR_FFMPEG, (Join-Path (Split-Path $env:CARR_FFMPEG) 'ffprobe.exe'))
           $rules = @()
           try {
@@ -230,7 +230,7 @@ jobs:
             $programs | ConvertTo-Json | Set-Content (Join-Path $evidence 'installed-piper-blocked-programs.json')
             & $installed -I -B -X utf8 scripts/qualify_piper_studio.py --bundle $bundle --source-commit $env:GITHUB_SHA --manifest (Join-Path $runtime 'manifest.json') --ffmpeg $env:CARR_FFMPEG --output $result 2>&1 | Tee-Object (Join-Path $evidence 'installed-piper-studio.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $suites = @('tests/audio/test_res08_aac_mov_timescale.py', 'tests/audio/test_res08_aac_cache_upgrade.py', 'tests/audio/test_res08_aac_timescale.py', 'tests/audio/test_res04_mp3_gapless.py', 'tests/audio/test_res04_mp3_boundary.py', 'tests/audio/test_res04_strict_completion_stop.py', 'tests/assistant/test_res09_archive_pair_content.py', 'tests/assistant/test_res09_archive_pair_freshness.py', 'tests/assistant/test_res09_quality_literal_slices.py', 'tests/audio/test_res01_direct_stage_authority.py', 'tests/audio/test_res04_book_provenance_inventory.py', 'tests/audio/test_res04_output_inventory.py', 'tests/audio/test_res04_recording_publication.py', 'tests/audio/test_res04_short_fixed_effects.py', 'tests/audio/test_res04_stem_publication_authority.py')
+            $suites = @('tests/audio/test_res08_aac_mov_timescale.py', 'tests/audio/test_res08_aac_cache_upgrade.py', 'tests/audio/test_res08_aac_timescale.py', 'tests/audio/test_res04_mp3_gapless.py', 'tests/audio/test_res04_mp3_boundary.py', 'tests/audio/test_res04_strict_completion_stop.py', 'tests/assistant/test_res09_archive_pair_content.py', 'tests/assistant/test_res09_archive_pair_freshness.py', 'tests/assistant/test_res09_quality_literal_slices.py', 'tests/audio/test_res01_direct_stage_authority.py', 'tests/audio/test_res04_book_provenance_inventory.py', 'tests/audio/test_res04_output_inventory.py', 'tests/audio/test_res04_recording_publication.py', 'tests/audio/test_res04_short_fixed_effects.py', 'tests/audio/test_res04_stem_publication_authority.py', 'tests/audio/test_engines.py')
             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-audio-export-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally {

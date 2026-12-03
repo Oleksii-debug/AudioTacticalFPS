@@ -25,7 +25,7 @@ def wav(path, data=b'\x01\x00' * 240):
 
 @pytest.mark.parametrize('cli', ['standalone', 'python-module'])
 def test_piper_local_cli_applies_pcm_volume(tmp_path, monkeypatch, cli):
-    assets = {'voice.onnx': b'model fixture', 'voice.json': b'{}'}
+    assets = {'voice.onnx': b'model fixture', 'voice.json': b'{"audio":{"sample_rate":24000}}'}
     settings = dict(model='voice.onnx', config='voice.json', language='uk')
     executable = Path(sys.executable).resolve()
     if cli == 'python-module':
@@ -50,7 +50,8 @@ def test_piper_local_cli_applies_pcm_volume(tmp_path, monkeypatch, cli):
         assert verify.call_count == 1
 
     def local_cli(command, *, data, output, cwd, env, **kwargs):
-        assert '--volume' not in command and '--output_file' in command and '--speaker' not in command
+        output_flag = '--output_raw' if cli == 'standalone' and sys.platform == 'win32' else '--output_file'
+        assert '--volume' not in command and output_flag in command and '--speaker' not in command
         start = command.index('--model')
         assert cwd == tmp_path and command[start:start + 4] == ['--model', 'voice.onnx', '--config', 'voice.json']
         if cli == 'python-module':
@@ -312,6 +313,8 @@ def test_actual_installed_windows_sapi_voice(tmp_path):
 
 
 def _piper_speaker_fixture(tmp_path, ids, config, cli='standalone'):
+    if isinstance(config, dict):
+        config = {'audio': {'sample_rate': 24000}, **config}
     assets = {'voice.onnx': b'fixture', 'voice.json': json.dumps(config).encode('utf-8'),
               'piper-runtime.exe': b'fixture runtime'}
     settings = dict(model='voice.onnx', config='voice.json', language='uk-UA',

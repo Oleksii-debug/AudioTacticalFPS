@@ -18,7 +18,7 @@ def installation(tmp_path, name='pack', *, engine='piper'):
     root.mkdir()
     if engine == 'piper':
         payloads = {'piper.exe': b'synthetic executable, never run', 'voice.onnx': b'synthetic model',
-                    'voice.json': b'{}'}
+                    'voice.json': b'{"audio":{"sample_rate":24000}}'}
         settings = dict(executable='piper.exe', model='voice.onnx', config='voice.json',
                         language='uk', name='Synthetic local voice')
     else:

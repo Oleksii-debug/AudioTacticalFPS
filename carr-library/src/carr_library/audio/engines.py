@@ -30,7 +30,8 @@ import time
 import wave
 
 from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file,
-                             local_path, offline_environment, read_json, _read_json_snapshot)
+                             local_path, offline_environment, read_json, _read_json_snapshot,
+                             _complete_inventory)
 from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
 from .capture_process import start_owned_process, stop_owned_process
 from .models import speech_language
@@ -228,10 +229,16 @@ def _stop(process):
 
 
 def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
-         return_stderr=False, output=None):
-    """Bound both logs and lifetime; text is stdin data, never shell source."""
+         return_stderr=False, output=None, pcm_rate=None):
+    """Bound logs/lifetime; optionally wrap binary mono PCM16 stdout as WAV."""
     timeout = _timeout(timeout)
     _cancelled(cancelled)
+    pcm_output = None
+    if pcm_rate is not None:
+        if (type(pcm_rate) is not int or not 8000 <= pcm_rate <= 192000
+                or output is None or return_stderr):
+            raise ValueError('Raw speech requires an explicit PCM16 WAV rate and output.')
+        pcm_output = _output(output)
     started = time.monotonic()
 
     def check():
@@ -246,14 +253,22 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
         with input_path.open('xb') as captured:
             captured.write(data)
         with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+            def sizes():
+                stdout_size = os.fstat(outgoing.fileno()).st_size
+                if (os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES
+                        or (pcm_rate is None and stdout_size > MAX_LOG_BYTES)):
+                    raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+                if pcm_rate is not None and stdout_size > MAX_PCM_BYTES:
+                    raise ValueError('A speech segment exceeds the configured PCM budget.')
+                return stdout_size
+
             process = start_owned_process([str(item) for item in command], stdin_file=incoming,
                                           stdout=outgoing, stderr=errors, env=env, cwd=cwd)
             try:
                 while True:
                     check()
                     status = process.poll()
-                    if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
-                        raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+                    sizes()
                     if output is not None:
                         try:
                             info = Path(output).lstat()
@@ -269,13 +284,38 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
                     # Engine diagnostics can contain book text, local paths or keys.
                     # The normal application error carries only a bounded exit status.
                     raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
-                stream = errors if return_stderr else outgoing
-                stream.seek(0)
-                result = stream.read(MAX_LOG_BYTES + 1)
-                check()
-                return result
+                if pcm_rate is None:
+                    stream = errors if return_stderr else outgoing
+                    stream.seek(0)
+                    result = stream.read(MAX_LOG_BYTES + 1)
+                    check()
+                    return result
             finally:
                 _stop(process)
+
+            # A completed leader can still own writers. Only inspect/copy PCM
+            # after the entire owned family has stopped, then recheck its bounds.
+            check()
+            remaining = sizes()
+            if remaining < 2 or remaining % 2:
+                raise EngineUnavailable('The local engine did not return complete PCM16 frames.')
+            outgoing.seek(0)
+            with pcm_output.open('xb') as destination, wave.open(destination, 'wb') as writer:
+                writer.setnchannels(1)
+                writer.setsampwidth(2)
+                writer.setframerate(pcm_rate)
+                writer.setnframes(remaining // 2)
+                while remaining:
+                    check()
+                    block = outgoing.read(min(65536, remaining))
+                    if not block or len(block) % 2:
+                        raise EngineUnavailable('The captured speech PCM changed before wrapping.')
+                    writer.writeframesraw(block)
+                    remaining -= len(block)
+                if outgoing.read(1):
+                    raise EngineUnavailable('The captured speech PCM changed before wrapping.')
+            check()
+            return b''
 
 
 _SAPI_SCRIPT = r'''
@@ -642,6 +682,7 @@ class PiperEngine:
         self.module_worker = Path(__file__).with_name('piper_module_worker.py') if self.cli == 'python-module' else None
         if self.cli not in ('standalone', 'python-module'):
             raise ModelManifestError('Choose the supported standalone or Python-module Piper interface.')
+        self._windows_raw = self.cli == 'standalone' and sys.platform == 'win32'
         if self.cli == 'python-module':
             interpreter = self.manifest.settings.get('executable')
             if not isinstance(interpreter, str) or self.manifest.asset(interpreter) != self.binary:
@@ -664,6 +705,27 @@ class PiperEngine:
                 raise ModelManifestError('Piper speaker_ids must contain distinct nonnegative integer IDs.')
             self._speaker_by_voice = {f'{base_voice_id}:speaker:{i}': i for i in ids}
         self.voice_id = next(iter(self._speaker_by_voice))
+
+    def _bundled_espeak_data(self, *, cancelled):
+        """Select only a complete, reviewed sibling inventory of the runtime."""
+        if not self._windows_raw or not self.binary.is_relative_to(self.manifest.root):
+            return None
+        relative = (self.binary.parent / 'espeak-ng-data').relative_to(self.manifest.root).as_posix()
+        prefix = relative + '/'
+        inventory = dict(self.manifest.files)
+        listed = {name[len(prefix):] for name in inventory if name.startswith(prefix)}
+        if not listed:
+            if os.path.lexists(self.binary.parent / 'espeak-ng-data'):
+                raise ModelManifestError('The bundled Piper data is missing from its reviewed inventory.')
+            return None  # A model-only legacy profile has no bundled data to select.
+        binary = self.binary.relative_to(self.manifest.root).as_posix()
+        if binary not in inventory or not relative.isascii():
+            raise ModelManifestError('Bundled Piper data requires its reviewed executable and an ASCII relative directory.')
+        directory = self.manifest.directory(relative)
+        actual = _complete_inventory(directory, self.manifest.path, cancelled=cancelled)
+        if actual != listed:
+            raise ModelManifestError('The bundled Piper data differs from its complete reviewed inventory.')
+        return relative
 
     def _speaker_labels(self):
         selected = tuple(self._speaker_by_voice.values())
@@ -723,6 +785,11 @@ class PiperEngine:
                    else 'piper-pcm-gain-1')
         identity = {**self.manifest.cache_identity(), 'adapter': adapter,
                     'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
+        if self._windows_raw:
+            identity['pcm_transport'] = 'windows-raw-wave-1'
+            data_directory = self._bundled_espeak_data(cancelled=cancelled)
+            if data_directory is not None:
+                identity['espeak_data'] = data_directory
         speaker = self._speaker_by_voice[voice]
         if speaker is not None:
             identity['speaker_id'] = speaker
@@ -743,10 +810,10 @@ class PiperEngine:
         target = _output(output)
         model = self.manifest.asset(self.model)
         config = self.manifest.asset(self.config)
-        if self.language.lower().replace('_', '-').split('-')[0] == 'uk':
-            # Bind preparation to the same reviewed configuration as synthesis.
+        ukrainian = self.language.lower().replace('_', '-').split('-')[0] == 'uk'
+        if ukrainian or self._windows_raw:
+            # Text preparation and PCM geometry share the exact reviewed bytes.
             # Do this before creating output or starting either CLI.
-            from .piper_module_worker import prepare_ukrainian_piper_request
             try:
                 config_data, config_digest = _read_json_snapshot(config)
             except (OSError, ValueError, RecursionError) as exc:
@@ -754,12 +821,26 @@ class PiperEngine:
             if (not isinstance(config_data, dict)
                     or config_digest != dict(self.manifest.files).get(self.config)):
                 raise EngineUnavailable('The reviewed Piper model configuration is invalid or changed.')
+        if ukrainian:
+            from .piper_module_worker import prepare_ukrainian_piper_request
             try:
                 text = prepare_ukrainian_piper_request(text, config_data, cli=self.cli)
             except ValueError as exc:
                 # The helper's messages contain no source text or local paths.
                 raise EngineUnavailable(str(exc)) from exc
             _cancelled(cancelled)
+        pcm_rate = None
+        if self._windows_raw:
+            audio = config_data.get('audio')
+            pcm_rate = audio.get('sample_rate') if isinstance(audio, dict) else None
+            if type(pcm_rate) is not int or not 8000 <= pcm_rate <= 192000:
+                raise EngineUnavailable('The reviewed Piper configuration needs a valid PCM sample rate.')
+            # OUTPUT_FILE joins input lines into one request. Preserve that
+            # behavior when selecting the vendor's binary-safe raw stdout route.
+            lines = text.replace('\r\n', '\n').split('\n')
+            if lines[-1] == '':
+                lines.pop()
+            text = ' '.join(lines)
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
             # The original Windows CLI passes absolute model paths through a
@@ -771,13 +852,22 @@ class PiperEngine:
                 environment.update(OMP_NUM_THREADS='1', OMP_THREAD_LIMIT='1', ORT_DISABLE_TELEMETRY='1',
                                    OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
             command.extend(('--model', model.relative_to(self.manifest.root).as_posix(),
-                            '--config', config.relative_to(self.manifest.root).as_posix(), '--output_file', temporary,
-                            '--length_scale', format(2 ** (-rate / 10), '.8g')))
+                            '--config', config.relative_to(self.manifest.root).as_posix()))
+            if self._windows_raw:
+                command.append('--output_raw')
+                if 'espeak_data' in identity:
+                    command.extend(('--espeak_data', identity['espeak_data']))
+            else:
+                command.extend(('--output_file', temporary))
+            command.extend(('--length_scale', format(2 ** (-rate / 10), '.8g')))
             speaker = self._speaker_by_voice[voice]
             if speaker is not None:
                 command.extend(('--speaker', str(speaker)))
-            _run(command, data=text.encode('utf-8'), timeout=self.timeout, cancelled=cancelled,
-                 env=environment, cwd=self.manifest.root, output=temporary)
+            arguments = dict(data=text.encode('utf-8'), timeout=self.timeout, cancelled=cancelled,
+                             env=environment, cwd=self.manifest.root, output=temporary)
+            if self._windows_raw:
+                arguments['pcm_rate'] = pcm_rate
+            _run(command, **arguments)
             _wave_info(temporary, cancelled=cancelled)
             if volume < 1:
                 adjusted = temporary.with_name('gain.wav')
