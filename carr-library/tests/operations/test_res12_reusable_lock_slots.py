@@ -158,7 +158,8 @@ def test_native_pool_cap_is_not_bypassed_by_larger_policy(tmp_path, monkeypatch)
         assert len(names(broker)) == 4
 
 
-@pytest.mark.parametrize('payload', [b'{broken record', b'foreign bytes', b'x' * 32769])
+@pytest.mark.parametrize('payload', [b'{broken record', b'foreign bytes', b'x' * 32769],
+                         ids=['malformed-json', 'foreign-bytes', 'over-record-limit'])
 def test_unlocked_unrecognized_bytes_are_retained_and_not_reused(tmp_path, payload):
     broker = coordinator(tmp_path)
     slot = 'a' * 32

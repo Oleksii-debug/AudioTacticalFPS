@@ -102,6 +102,7 @@ def test_atomic_replace_keeps_one_complete_snapshot(tmp_path, monkeypatch):
     staged = tmp_path / 'new.json'
     staged.write_bytes(changed)
     original = jobs._open_json_file
+    readers, publication = [], []
 
     class PublishingStream:
         def __init__(self, stream):
@@ -112,14 +113,36 @@ def test_atomic_replace_keeps_one_complete_snapshot(tmp_path, monkeypatch):
             self.stream.close()
         def read(self, size):
             result = self.stream.read(size)
-            os.replace(staged, path)
+            assert not self.stream.closed
+            if os.name == 'nt':
+                # Observe the real Windows open-reader boundary. The old complete
+                # snapshot stays valid; publication waits for that reader to close.
+                with pytest.raises(PermissionError) as denied:
+                    os.replace(staged, path)
+                assert denied.value.winerror in (5, 32)
+                assert path.read_bytes() == initial
+                assert staged.read_bytes() == changed
+                publication.append('native-replacement-denied')
+            else:
+                os.replace(staged, path)
+                assert path.read_bytes() == changed
+                publication.append('replaced-while-reader-held')
             return result
 
     def publish(name):
-        return PublishingStream(original(name))
+        stream = original(name)
+        readers.append(stream)
+        return PublishingStream(stream)
 
     with monkeypatch.context() as patch:
         patch.setattr(jobs, '_open_json_file', publish)
         assert models.load_presets(tmp_path) == (first,)
+    assert len(readers) == 1 and readers[0].closed
+    if os.name == 'nt':
+        assert publication == ['native-replacement-denied']
+        os.replace(staged, path)
+    else:
+        assert publication == ['replaced-while-reader-held']
+    assert not staged.exists()
     assert models.load_presets(tmp_path) == (second,)
     assert path.read_bytes() == changed
