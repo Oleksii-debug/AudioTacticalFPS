@@ -20,6 +20,8 @@ def run_native(*, source=False):
     native_handle = activate_bundled_runtime()
     import wx
     from carr_library.ui import transcription_dialog as ui
+    from carr_library.ui import transcription_subtitle_editor as editor
+    from carr_library import transcription_subtitles as subtitles
     from carr_library.transcription_receipt import validate_settings
 
     checks, errors, timers = [], [], []
@@ -55,6 +57,17 @@ def run_native(*, source=False):
     else:
         check('transcription UI loaded from installed package',
               'site-packages' in [part.casefold() for part in Path(ui.__file__).parts])
+
+    for label, module, relative in (
+            ('timed subtitle editor', editor, 'ui/transcription_subtitle_editor.py'),
+            ('timed subtitle data and publication', subtitles, 'transcription_subtitles.py')):
+        if source:
+            expected = Path(__file__).resolve().parents[1] / 'src/carr_library' / relative
+            check(label + ' loaded from exact source checkout',
+                  Path(module.__file__).resolve() == expected.resolve())
+        else:
+            check(label + ' loaded from installed package',
+                  'site-packages' in [part.casefold() for part in Path(module.__file__).parts])
 
     class FixtureService:
         """Only the presentation of already captured public fixture values."""
@@ -108,7 +121,8 @@ def run_native(*, source=False):
                 raise AssertionError('Unexpected fixture control.')
             self.commands.append(command)
 
-    with TemporaryDirectory(prefix='carr-native-transcription-') as directory:
+    with (TemporaryDirectory(prefix='carr-native-transcription-') as directory,
+          TemporaryDirectory(prefix='carr-native-subtitles-') as public_directory):
         root = Path(directory)
         frame = wx.Frame(None, title='Synthetic native transcription controls')
         frame.library = type('Library', (), {'root': root})()
@@ -142,6 +156,7 @@ def run_native(*, source=False):
         app.SetTopWindow(frame)
         frame.Show()
         state = {'phase': 0, 'active': True, 'view': None, 'complete': False}
+        subtitle_state = {'view': None, 'active': False, 'complete': False}
         deadline = monotonic() + 20
 
         def press(view, name):
@@ -226,6 +241,11 @@ def run_native(*, source=False):
                                   for name, value in ui.DEFAULT_SETTINGS.items() if type(value) is bool))
                     check('saved synthetic job retains its exact Unicode title',
                           len(view.rows) == 1 and service.value['title'] in view.jobs_list.GetString(0))
+                    check('native timed editing requires verified JSON while saved projects can open independently',
+                          not view.buttons['subtitles'].IsEnabled()
+                          and view.buttons['subtitle_open'].IsEnabled()
+                          and view.buttons['subtitles'].GetName() == 'Edit timed subtitles...'
+                          and view.buttons['subtitle_open'].GetName() == 'Open saved subtitle project...')
                     view.jobs_list.SetSelection(0)
                     view.controls()
                     state['phase'] = 1
@@ -292,20 +312,150 @@ def run_native(*, source=False):
             state['view'] = view
             schedule()
 
+        def subtitle_probe():
+            # Public synthetic cues and inert source identities. The saved
+            # baseline allows actual Save dispatch without an OS file picker.
+            project = dict(schema=subtitles.SCHEMA, id='d' * 32,
+                title='Українські субтитри', duration_ms=5000,
+                source=dict(job_id='a' * 32, run_id='c' * 32,
+                    completion_sha256='1' * 64, output_path='speech.json',
+                    output_sha256='2' * 64, input_path='inputs/root-1/recording.wav',
+                    input_sha256='3' * 64, original_cues_sha256='4' * 64),
+                speaker_annotation=None,
+                cues=[dict(id='cue-000001', start_ms=100, end_ms=1500,
+                           text='Добрий день.', speakers=[]),
+                      dict(id='cue-000002', start_ms=2000, end_ms=3000,
+                           text='Hello world.', speakers=[])])
+            path = Path(public_directory) / 'Український-проєкт.json'
+            saved = subtitles.save_project(project, path, private_root=root)
+            loaded = subtitles.load_project(path)
+            subtitle_state.update(active=True, phase=0)
+            subtitle_deadline = monotonic() + 15
+
+            def again():
+                timers.append(wx.CallLater(25, poll_editor))
+
+            def poll_editor():
+                if not subtitle_state['active']:
+                    return
+                view = subtitle_state['view']
+                try:
+                    if monotonic() >= subtitle_deadline:
+                        raise TimeoutError('Native subtitle editing did not settle within its bound.')
+                    if view.session.busy:
+                        again()
+                        return
+                    if subtitle_state['phase'] == 0:
+                        check('owned native timed subtitle editor modal',
+                              view.dialog.GetParent() is frame and view.dialog.IsModal()
+                              and view.dialog.GetName() == 'Timed subtitle editor')
+                        check('native subtitle fields have distinct descriptive accessible names',
+                              {key: field.GetName() for key, field in view.fields.items()} == {
+                                  'start': 'Start time, hours:minutes:seconds.milliseconds',
+                                  'end': 'End time, hours:minutes:seconds.milliseconds',
+                                  'speakers': 'Speaker labels, separated by semicolons; optional',
+                                  'text': 'Subtitle text', 'find': 'Find text or speaker'}
+                              and all(isinstance(field, wx.TextCtrl) for field in view.fields.values())
+                              and view.cues.GetName() == 'Timed subtitle cues')
+                        check('native subtitle status is named and read-only',
+                              isinstance(view.status, wx.TextCtrl) and not view.status.IsEditable()
+                              and view.status.GetName() == 'Subtitle editor status')
+                        accelerators = [button.GetLabel().split('&', 1)[1][0].casefold()
+                                        for button in view.buttons.values() if '&' in button.GetLabel()]
+                        check('native subtitle action mnemonics are distinct',
+                              len(accelerators) == len(view.buttons) == len(set(accelerators)))
+                        check('native subtitle baseline preserves Unicode text and source identities',
+                              view.fields['text'].GetValue() == 'Добрий день.'
+                              and view.controller.project == project and not view.controller.dirty)
+                        for key, value in dict(start='00:00:00.250', end='00:00:01.600',
+                                speakers='Олена; Speaker 2', text='Виправлений текст.').items():
+                            view.fields[key].SetValue(value)
+                        press(view, 'apply')
+                        revised = view.controller.project['cues'][0]
+                        check('native Apply retains explicit timing, Unicode text and manual speaker labels',
+                              revised['start_ms'] == 250 and revised['end_ms'] == 1600
+                              and revised['text'] == 'Виправлений текст.'
+                              and revised['speakers'] == ['Олена', 'Speaker 2']
+                              and view.controller.project['source'] == project['source'])
+                        press(view, 'undo')
+                        check('native Undo restores the saved cue values',
+                              view.controller.project == project and not view.controller.dirty)
+                        press(view, 'redo')
+                        check('native Redo restores the applied edit',
+                              view.controller.project['cues'][0] == revised and view.controller.dirty)
+                        view.fields['end'].SetValue('00:00:00.100')
+                        press(view, 'apply')
+                        check('native invalid timing leaves the accepted cue unchanged',
+                              view.controller.project['cues'][0] == revised
+                              and view.status.GetValue() != 'Cue updated.')
+                        press(view, 'undo')
+                        check('native Undo discards an invalid draft without losing the last valid edit',
+                              view.fields['end'].GetValue() == '00:00:01.600'
+                              and view.controller.project['cues'][0] == revised)
+                        view.fields['find'].SetValue('Hello')
+                        press(view, 'find')
+                        check('native Find selects the matching cue',
+                              view.index == 1 and view.cues.GetSelection() == 1
+                              and view.fields['text'].GetValue() == 'Hello world.')
+                        view.cues.SetSelection(0)
+                        event = wx.CommandEvent(wx.EVT_LISTBOX.typeId, view.cues.GetId())
+                        event.SetEventObject(view.cues)
+                        check('native cue selection dispatch restores the selected edit',
+                              view.cues.GetEventHandler().ProcessEvent(event)
+                              and view.index == 0 and view.fields['text'].GetValue() == revised['text'])
+                        subtitle_state['phase'] = 1
+                        press(view, 'save')
+                        again()
+                        return
+                    published, digest = subtitles.load_project(path)
+                    check('native Save publishes edited project bytes through the real storage boundary',
+                          published == view.controller.project
+                          and digest == view.controller.saved_sha256 != saved['sha256']
+                          and not view.controller.dirty and view.status.GetValue().startswith('Saved: '))
+                    check('native subtitle editing keeps the original fixture independent',
+                          project['cues'][0]['text'] == 'Добрий день.'
+                          and project['cues'][0]['speakers'] == [])
+                    press(view, 'close')
+                    check('native subtitle close settles without an unsaved-edit prompt', view.session.closed)
+                    subtitle_state.update(active=False, complete=True)
+                except Exception:
+                    errors.append(traceback.format_exc())
+                    subtitle_state['active'] = False
+                    view.session.cancel.set()
+                    if view.dialog.IsModal():
+                        view.dialog.EndModal(wx.ID_CANCEL)
+
+            def editor_ready(view):
+                subtitle_state['view'] = view
+                view.controller.accept_open(path, loaded)
+                view.refresh()
+                again()
+
+            editor.open_subtitle_editor(frame, project, frame=frame,
+                private_root=root, on_ready=editor_ready)
+            check('native timed subtitle workflow completed', subtitle_state['complete'])
+
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
+            state['active'] = False
             check('native close completed after the synthetic operation acknowledged cancellation',
                   state['complete'] and service.stopped.is_set())
             if errors:
                 raise AssertionError('\n'.join(errors))
+            subtitle_probe()
+            if errors:
+                raise AssertionError('\n'.join(errors))
         finally:
             state['active'] = False
+            subtitle_state['active'] = False
             service.release.set()
             service.advance_run.set()
             service.fail_run.set()
             frame.cancel_event.set()
             if state['view'] is not None:
                 state['view'].session.cancel.set()
+            if subtitle_state['view'] is not None:
+                subtitle_state['view'].session.cancel.set()
             for timer in timers:
                 timer.Stop()
             executor.shutdown(wait=True, cancel_futures=True)
@@ -314,7 +464,7 @@ def run_native(*, source=False):
             settled.set()
     return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',
                 mode='source' if source else 'installed',
-                scope='Actual Windows controls and lifecycle with a public synthetic presentation fixture.')
+                scope='Actual Windows transcription and timed-subtitle controls and lifecycle with public synthetic fixtures.')
 
 
 def main():
