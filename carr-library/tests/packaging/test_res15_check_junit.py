@@ -124,3 +124,49 @@ def test_direct_selector_and_environment_are_isolated(tmp_path, monkeypatch):
                           str(source) + '::TestSelected'],
                          cwd=tmp_path, capture_output=True, timeout=30)
     assert run.returncode == 0, (run.stdout + run.stderr).decode(errors='replace')
+
+
+@pytest.mark.parametrize('mode,expected', [
+    ('normal', 0), ('subtests', 0), ('reordered', 0),
+    ('missing_setup', 1), ('missing_teardown', 1),
+    ('duplicate_setup', 1), ('duplicate_teardown', 1),
+    ('failed_teardown_exit_masked', 1), ('failed_collection_exit_masked', 1),
+])
+def test_direct_requires_complete_lifecycle(tmp_path, mode, expected):
+    source = tmp_path / 'test_example.py'
+    source.write_text(
+        'def test_one(): pass\ndef test_two(): pass\n' if mode != 'subtests' else
+        'def test_one(subtests):\n    for i in range(3):\n        with subtests.test(i=i): assert True\ndef test_two(): pass\n',
+        encoding='utf-8')
+    hooks = ''
+    if mode.startswith(('missing_', 'duplicate_')):
+        # Execute real pytest setup/call/teardown, but simulate a plugin that
+        # does not forward a phase report, or forwards it twice.
+        action, phase = mode.split('_')
+        hooks = (
+            'from _pytest.runner import runtestprotocol\n'
+            'def pytest_runtest_protocol(item, nextitem):\n'
+            '    for report in runtestprotocol(item, nextitem=nextitem, log=False):\n'
+            f'        if report.when == {phase!r}:\n'
+            + ('            continue\n' if action == 'missing' else
+               '            item.ihook.pytest_runtest_logreport(report=report)\n') +
+            '        item.ihook.pytest_runtest_logreport(report=report)\n'
+            '    return True\n'
+        )
+    elif mode == 'reordered':
+        hooks = 'def pytest_collection_modifyitems(items):\n    items.reverse()\n'
+    elif mode == 'failed_teardown_exit_masked':
+        hooks = ('import pytest\n@pytest.fixture(autouse=True)\ndef broken():\n'
+                 '    yield\n    raise RuntimeError("teardown fault")\n'
+                 'def pytest_sessionfinish(session, exitstatus):\n    session.exitstatus = 0\n')
+    elif mode == 'failed_collection_exit_masked':
+        (tmp_path / 'test_broken.py').write_text('raise RuntimeError("collection fault")\n', encoding='utf-8')
+        hooks = 'def pytest_sessionfinish(session, exitstatus):\n    session.exitstatus = 0\n'
+    (tmp_path / 'conftest.py').write_text(hooks, encoding='utf-8')
+    paths = [str(tmp_path)] if mode == 'failed_collection_exit_masked' else [str(source)]
+    args = ['--continue-on-collection-errors'] if mode == 'failed_collection_exit_masked' else []
+    run = subprocess.run([sys.executable, str(SCRIPT), '--pytest', '-q', '--junitxml', str(tmp_path / 'receipt.xml'), *args, *paths],
+                         cwd=tmp_path, capture_output=True, timeout=30)
+    assert run.returncode == expected, (run.stdout + run.stderr).decode(errors='replace')
+    if expected:
+        assert b'FAIL: required pytest reported' in run.stdout
