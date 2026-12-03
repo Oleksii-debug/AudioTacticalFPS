@@ -147,13 +147,17 @@ jobs:
           class Observe:
               def __init__(self):
                   self.collected, self.passed, self.nonpassing = [], [], []
+                  self.passing_reports = 0
               def pytest_collection_finish(self, session):
                   self.collected = [item.nodeid for item in session.items]
               def pytest_runtest_logreport(self, report):
                   if report.skipped or report.failed or hasattr(report, 'wasxfail'):
                       self.nonpassing.append({'id': report.nodeid, 'when': report.when, 'outcome': report.outcome})
                   if report.when == 'call' and report.passed and not hasattr(report, 'wasxfail'):
-                      self.passed.append(report.nodeid)
+                      self.passing_reports += 1
+                      # unittest subtests report the parent's node ID; count each collected case once.
+                      if report.nodeid not in self.passed:
+                          self.passed.append(report.nodeid)
           observer = Observe()
           code = pytest.main(['-q', '-p', 'no:cacheprovider', '-o', 'pythonpath=.', '--import-mode=importlib',
               'tests/assistant/test_director_setup.py',
@@ -167,11 +171,13 @@ jobs:
               'tests/assistant/test_planning_handlers.py',
               'tests/assistant/test_scheduling_handlers.py',
               'tests/assistant/test_workflow_template_handlers.py'], plugins=[observer])
-          good = (code == 0 and len(observer.collected) == len(observer.passed) == 170
-                  and len(set(observer.collected)) == 170 and not observer.nonpassing)
+          good = (code == 0 and len(observer.collected) == len(observer.passed) == 172
+                  and len(set(observer.collected)) == 172
+                  and set(observer.collected) == set(observer.passed) and not observer.nonpassing)
           proof = {'schema': 'res06-windows-source-tests/1', 'status': 'PASS' if good else 'FAIL',
               'collected': observer.collected, 'passed': observer.passed, 'nonpassing': observer.nonpassing,
-              'test_count': 170, 'pytest_exit': int(code), 'installed_python_files': checked_files,
+              'test_count': 172, 'passed_reports': observer.passing_reports,
+              'pytest_exit': int(code), 'installed_python_files': checked_files,
               'model_execution': 'NOT_RUN'}
           (pathlib.Path(os.environ['RES06_EVIDENCE']) / 'source-tests.json').write_text(
               json.dumps(proof, sort_keys=True, indent=2)+'\n', encoding='utf-8')
@@ -274,7 +280,8 @@ jobs:
               'owned_model_restart_and_final_cleanup'}
           assert source['compile'] == tests['status'] == result['status'] == result['neural_synthesis'] == 'PASS'
           assert source['source_commit'] == prepared['source_commit'] == result['source_commit'] == os.environ['GITHUB_SHA']
-          assert tests['test_count'] == len(tests['passed']) == 170 and not tests['nonpassing']
+          assert tests['test_count'] == len(tests['passed']) == 172 and not tests['nonpassing']
+          assert set(tests['collected']) == set(tests['passed']) and len(set(tests['collected'])) == 172
           assert result['owned_model_cleanup'] == 'PASS' and result['model_calls'] == 1 and result['estimated_micros'] == 0
           assert len(result['phases']) == len(expected) and {row['name'] for row in result['phases']} == expected
           assert all(row['status'] == 'PASS' for row in result['phases'])
@@ -294,7 +301,7 @@ jobs:
               assert hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest() == checksum, name
           proof = {'schema':'res06-owned-windows-director-qualification/1','status':'PASS',
               'source_commit':os.environ['GITHUB_SHA'],'source_tree':source['source_tree'],
-              'source_cases':170,'native_ui_checks':44,'phases':11,'model_calls':1,'piper_synthesis_calls':3,
+              'source_cases':172,'native_ui_checks':44,'phases':11,'model_calls':1,'piper_synthesis_calls':3,
               'local_setup':'PASS','owned_lifecycle':'PASS','resource_release_before_execution':'PASS',
               'editable_project_and_independent_restore':'PASS','application_origin':'installed-wheel',
               'standard_exe_installed_product':'NOT_RUN','human_quality':'NOT_QUALIFIED',
