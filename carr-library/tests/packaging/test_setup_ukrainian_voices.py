@@ -163,3 +163,76 @@ def test_complete_download_publishes_only_exact_bytes(setup, tmp_path, monkeypat
     monkeypatch.setattr(setup, '_opener', lambda: SimpleNamespace(open=lambda *a, **k: response))
     assert setup._download(record, tmp_path).read_bytes() == raw
     assert sorted(p.name for p in tmp_path.iterdir()) == [record['name']]
+
+
+def test_existing_verified_native_runtime_is_copied_with_original_notices(tmp_path, monkeypatch):
+    from carr_library import native_runtime
+
+    module = load('prepare_piper_voice')
+    bundle = tmp_path / 'bundle'
+    native = bundle / 'native-runtime'
+    host = bundle / 'runtime'
+    stage = tmp_path / 'voice'
+    native.mkdir(parents=True)
+    host.mkdir()
+    stage.mkdir()
+    files = {
+        'README.txt': b'original runtime readme',
+        'bin/msvcp140.dll': b'synthetic C++ runtime',
+        'bin/msvcp140_1.dll': b'synthetic C++ runtime extension',
+        'licenses/LICENSE.TXT': b'original Microsoft notice',
+        'licenses/LICENSE.RTF': b'original RTF notice',
+        'licenses/LICENSE.DOCX': b'original DOCX notice',
+        'provenance/source-lock.json': b'original source lock',
+        'provenance/pe-compatibility.json': b'original PE receipt',
+    }
+    hashes = {}
+    for name, raw in files.items():
+        path = native / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        hashes[name] = hashlib.sha256(raw).hexdigest()
+    inner = native / 'native-manifest.json'
+    inner.write_bytes(b'original native manifest')
+    inner_sha = hashlib.sha256(inner.read_bytes()).hexdigest()
+    host_files = {'vcruntime140.dll': b'synthetic VC runtime',
+                  'vcruntime140_1.dll': b'synthetic VC runtime extension'}
+    host_hashes = {}
+    for name, raw in host_files.items():
+        (host / name).write_bytes(raw)
+        host_hashes[name] = hashlib.sha256(raw).hexdigest()
+    python_notice = b'original Python notice'
+    (host / 'LICENSE.txt').write_bytes(python_notice)
+    host_checks = []
+    monkeypatch.setattr(native_runtime, '_bundle_admission', lambda root: (native, 'outer-digest'))
+    monkeypatch.setattr(native_runtime, '_check_host', lambda root: host_checks.append(root))
+    monkeypatch.setattr(native_runtime, '_verify_native_runtime',
+                        lambda root: ({'manifest_sha256': inner_sha}, hashes))
+    monkeypatch.setattr(native_runtime, '_read_snapshot', lambda path: (
+        {'files': {'runtime/LICENSE.txt': hashlib.sha256(python_notice).hexdigest()}}, 'outer-digest'))
+    monkeypatch.setattr(native_runtime, 'FILES', set(files))
+    monkeypatch.setattr(native_runtime, 'DLLS', {
+        name.removeprefix('bin/'): (len(files[name]), hashes[name])
+        for name in files if name.startswith('bin/')})
+    monkeypatch.setattr(native_runtime, 'HOST_DLLS', host_hashes)
+    report = module._copy_native_dependencies(bundle, stage)
+    assert set(report['dlls']) == {'msvcp140.dll', 'msvcp140_1.dll',
+                                  'vcruntime140.dll', 'vcruntime140_1.dll'}
+    for name in report['dlls']:
+        assert hashlib.sha256((stage / name).read_bytes()).hexdigest() == report['dlls'][name]
+    assert (stage / 'native-notices/licenses/LICENSE.TXT').read_bytes() == files['licenses/LICENSE.TXT']
+    assert (stage / 'native-notices/licenses/LICENSE.RTF').read_bytes() == files['licenses/LICENSE.RTF']
+    assert (stage / 'native-notices/licenses/LICENSE.DOCX').read_bytes() == files['licenses/LICENSE.DOCX']
+    assert (stage / 'native-notices/PYTHON_LICENSE.txt').read_bytes() == python_notice
+    assert (stage / 'native-notices/native-manifest.json').read_bytes() == b'original native manifest'
+    assert len(host_checks) == 2
+    assert len([p for p in stage.rglob('*') if p.is_file()]) == 12
+
+
+def test_bundle_without_admitted_native_runtime_is_not_ready(setup, tmp_path, monkeypatch):
+    from carr_library import native_runtime
+    (tmp_path / 'bundle-manifest.json').write_text('{}')
+    monkeypatch.setattr(setup, '_installation_root', lambda: tmp_path)
+    monkeypatch.setattr(native_runtime, '_bundle_admission', lambda root: (None, 'digest'))
+    with pytest.raises(ValueError, match='Install.cmd'):
+        setup._native_bundle()

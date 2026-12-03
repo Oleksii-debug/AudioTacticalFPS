@@ -125,6 +125,59 @@ def _extract(raw, stage, plan):
                 os.fsync(output.fileno())
 
 
+def _copy_native_dependencies(bundle_root, stage):
+    """Reuse only the already admitted private Microsoft/Python runtime bytes.
+
+    AddDllDirectory applies to the host process, not to an external piper.exe.
+    Local copies beside piper.exe let the Windows child resolve its reviewed
+    runtime without depending on ambient PATH or a system VC installation.
+    """
+    from carr_library import native_runtime
+
+    root = local_path(bundle_root)
+    runtime, outer_digest = native_runtime._bundle_admission(root)
+    if runtime is None:
+        raise ValueError('Prepare the existing local native runtime before installing Ukrainian voices.')
+    native_runtime._check_host(root)
+    native_report, native_files = native_runtime._verify_native_runtime(runtime)
+    outer, captured_digest = native_runtime._read_snapshot(root / 'bundle-manifest.json')
+    if captured_digest != outer_digest:
+        raise ValueError('The native installation changed before the voice dependency copy.')
+    notices = stage / 'native-notices'
+    notices.mkdir()
+
+    def copy(source, destination, expected_sha, name):
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        _copy_locked(source, destination, {
+            'name': name, 'bytes': source.stat().st_size, 'sha256': expected_sha,
+        })
+
+    for name in sorted(native_runtime.FILES):
+        destination = (stage / PurePosixPath(name).name if name.startswith('bin/')
+                       else notices.joinpath(*PurePosixPath(name).parts))
+        copy(runtime.joinpath(*PurePosixPath(name).parts), destination, native_files[name], name)
+    copy(runtime / native_runtime.MANIFEST, notices / native_runtime.MANIFEST,
+         native_report['manifest_sha256'], native_runtime.MANIFEST)
+    for name, checksum in native_runtime.HOST_DLLS.items():
+        copy(root / 'runtime' / name, stage / name, checksum, name)
+    python_notice = 'runtime/LICENSE.txt'
+    checksum = outer['files'].get(python_notice)
+    if not isinstance(checksum, str) or len(checksum) != 64:
+        raise ValueError('The bundled Python license is missing from its retained inventory.')
+    copy(root / python_notice, notices / 'PYTHON_LICENSE.txt', checksum, python_notice)
+    if native_runtime._bundle_admission(root) != (runtime, outer_digest):
+        raise ValueError('The native installation changed during the voice dependency copy.')
+    native_runtime._check_host(root)
+    return {
+        'method': 'existing-verified-private-runtime',
+        'source_lock_sha256': native_runtime.SOURCE_LOCK_SHA256,
+        'native_manifest_sha256': native_report['manifest_sha256'],
+        'dlls': {**{name: value[1] for name, value in native_runtime.DLLS.items()},
+                 **native_runtime.HOST_DLLS},
+        'original_notices': 'native-notices',
+    }
+
+
 def _json_file(path, value):
     with path.open('x', encoding='utf-8', newline='\n') as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2, sort_keys=True)
@@ -133,7 +186,7 @@ def _json_file(path, value):
         os.fsync(stream.fileno())
 
 
-def prepare(cache, output, *, accept_local_terms=False):
+def prepare(cache, output, *, accept_local_terms=False, native_bundle=None):
     if accept_local_terms is not True:
         raise ValueError('Review the exact model card and local runtime terms before preparation.')
     plan = inputs()
@@ -153,8 +206,11 @@ def prepare(cache, output, *, accept_local_terms=False):
         for record in plan['downloads']:
             if record['name'] != archived['name']:
                 _copy_locked(cache / record['name'], stage / record['name'], record)
+        native = (_copy_native_dependencies(native_bundle, stage)
+                  if native_bundle is not None else None)
         _json_file(stage / 'PROVENANCE.json', {
             'source_lock_sha256': LOCK_SHA256,
+            'native_dependencies': native,
             **{name: plan[name] for name in ('name', 'platform', 'runtime_release',
                 'runtime_source_commit', 'model_revision', 'downloads', 'rights')},
         })
@@ -195,6 +251,7 @@ def prepare(cache, output, *, accept_local_terms=False):
         'manifest_sha256': expected, 'files': checked['files'], 'bytes': checked['bytes'],
         'source_lock_sha256': LOCK_SHA256, 'native_execution': 'NOT_RUN',
         'public_redistribution_cleared': False,
+        'private_native_dependencies': native is not None,
     }
 
 
@@ -203,10 +260,12 @@ def main(argv=None):
     parser.add_argument('--cache', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--accept-local-terms', action='store_true')
+    parser.add_argument('--native-bundle', type=Path, help='Existing admitted bundle with its private native runtime.')
     args = parser.parse_args(argv)
     try:
         print(json.dumps(prepare(args.cache, args.output,
-                         accept_local_terms=args.accept_local_terms), ensure_ascii=False, indent=2))
+                         accept_local_terms=args.accept_local_terms, native_bundle=args.native_bundle),
+                         ensure_ascii=False, indent=2))
         return 0
     except Exception as error:
         print('Ukrainian voice preparation failed: ' + type(error).__name__ + ': ' + str(error),

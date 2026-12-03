@@ -1,12 +1,12 @@
 @echo off
 setlocal
 if not exist "%~dp0.venv\Scripts\python.exe" (
-  echo Run Setup.cmd first to install Resonance.
+  echo Run Install.cmd first to install Resonance.
   pause
   exit /b 1
 )
 if not exist "%~dp0.venv\.installation-complete" (
-  echo Resonance installation is incomplete. Run Setup.cmd first.
+  echo Resonance installation is incomplete. Run Install.cmd first.
   pause
   exit /b 1
 )

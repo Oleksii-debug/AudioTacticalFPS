@@ -64,6 +64,18 @@ def _installation_root():
     return local_path(HERE.parent)
 
 
+def _native_bundle():
+    root = _installation_root()
+    if not os.path.lexists(root / 'bundle-manifest.json'):
+        return None  # Source/pip diagnostic; no bundled native authority is claimed.
+    from carr_library import native_runtime
+    runtime, _ = native_runtime._bundle_admission(root)
+    if runtime is None:
+        raise ValueError('Finish Install.cmd and its local native runtime preparation before adding voices.')
+    native_runtime._check_host(root)
+    return root
+
+
 def _library(value=None):
     if value is None:
         from carr_library.preferences import selected_directory
@@ -204,6 +216,7 @@ def install(output, library, *, cache=None):
     database_identity = database.st_dev, database.st_ino
     preparer = _preparer()
     plan = preparer.inputs()
+    native_bundle = _native_bundle()
     selected = checked_directory(cache) if cache is not None else None
     if selected is not None:
         for record in plan['downloads']:
@@ -226,7 +239,8 @@ def install(output, library, *, cache=None):
             print('Завантаження / Downloading: ' + record['name'], flush=True)
             _download(record, selected)
     print('Перевірка файлів і підготовка трьох голосів...', flush=True)
-    report = preparer.prepare(selected, output / 'runtime', accept_local_terms=True)
+    report = preparer.prepare(selected, output / 'runtime', accept_local_terms=True,
+                              native_bundle=native_bundle)
     _library(library)
     current = regular_file(library / 'library.sqlite')
     if (current.st_dev, current.st_ino) != database_identity:
@@ -287,9 +301,12 @@ def main(argv=None):
         preparer = _preparer()
         plan = preparer.inputs()
         library = _library(args.library)
+        native_bundle = _native_bundle()
         output = _output(args.output if args.output is not None else _default_output(), library)
         cache = checked_directory(args.cache) if args.cache is not None else None
         _show_plan(plan, output, library, cache)
+        if native_bundle is not None:
+            print('Буде збережено перевірені нативні бібліотеки та їхні оригінальні умови.')
         if not args.download:
             if not args.interactive:
                 print('Лише план: файли та налаштування не змінено. Use --interactive to proceed.')
