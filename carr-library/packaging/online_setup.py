@@ -199,10 +199,15 @@ def verify_kit(root):
     return value
 
 
-def module(name, path):
+def module(name, path, record):
+    expected = _checksum(record, MAX_METADATA)
+    with _reader(path, MAX_METADATA) as (stream, size):
+        raw = stream.read(size + 1)
+    if dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest()) != expected:
+        raise ValueError("Setup module differs from its verified source snapshot.")
     spec = importlib.util.spec_from_file_location(name, path)
     result = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(result)
+    exec(compile(raw, str(path), "exec"), result.__dict__)
     return result
 
 
@@ -387,9 +392,11 @@ def reconstruct(args):
         raise ValueError("The bootstrap workspace must be separate from the source kit.")
     kit = verify_kit(kit_root)
     payload = kit_root / "payload"
-    verifier = module("resonance_online_verifier", payload / "install_windows.py")
+    verifier = module("resonance_online_verifier", payload / "install_windows.py",
+                      kit["files"]["payload/install_windows.py"])
     raw, manifest, supplied = _profile(kit, verifier, payload)
-    native = module("resonance_online_native", payload / "tools/native-setup/setup_local_native.py")
+    native = module("resonance_online_native", payload / "tools/native-setup/setup_local_native.py",
+                    kit["files"]["payload/tools/native-setup/setup_local_native.py"])
     local = os.environ.get("LOCALAPPDATA")
     if not local or not Path(local).is_absolute():
         raise ValueError("Windows did not provide an absolute LOCALAPPDATA path.")
@@ -408,7 +415,11 @@ def reconstruct(args):
     cache, decoder_root = work / "inputs", work / "decoder"
     cache.mkdir()
     decoder_root.mkdir()
-    _, ocr_lock = read_json(kit_root / "support/windows-ocr.lock.json")
+    support = work / "support"
+    for name in ("prepare_windows_ocr.py", "windows-ocr.lock.json"):
+        copy_file(kit_root / "support" / name, support / name,
+                  kit["files"]["support/" + name]["sha256"], maximum=MAX_METADATA)
+    _, ocr_lock = read_json(support / "windows-ocr.lock.json")
     artifacts = list(ocr_lock["artifacts"].values())
     if (sum(_checksum(record)["size"] for record in [*kit["wheels"], *artifacts, native.DECODER])
             > MAX_DOWNLOAD_TOTAL):
@@ -424,14 +435,14 @@ def reconstruct(args):
                     and name.endswith(".whl")]
     if len(applications) != 1:
         raise ValueError("The online kit needs exactly one first-party application wheel.")
-    application = payload / applications[0]
+    application = native._application(payload, manifest, work, verifier)
     with native._application_path(application):
         decoder_imports = native._extract_decoder(decoder_wheel, decoder_root, verifier)
         code = ("import runpy,sys;sys.path.insert(0,sys.argv[1]);"
                 "sys.argv=sys.argv[2:];runpy.run_path(sys.argv[0],run_name='__main__')")
         native._run_owned([sys.executable, "-I", "-B", "-S", "-X", "utf8", "-c", code,
-                           decoder_root, kit_root / "support/prepare_windows_ocr.py",
-                           "--lock", kit_root / "support/windows-ocr.lock.json", "--cache", cache,
+                           decoder_root, support / "prepare_windows_ocr.py",
+                           "--lock", support / "windows-ocr.lock.json", "--cache", cache,
                            "--output", work / "ocr", "--source-archive", work / "ocr-corresponding-source.tar"],
                           cwd=work, log=work / "ocr-preparation.log", timeout=1800)
         with tempfile.TemporaryDirectory(prefix=".resonance-core-", dir=output.parent) as temporary:

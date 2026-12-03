@@ -303,3 +303,14 @@ def test_core_manifest_must_remain_exact(profile):
     (payload / "bundle-manifest.json").write_bytes((payload / "bundle-manifest.json").read_bytes() + b"\n")
     with pytest.raises(ValueError):
         online._profile(kit, verifier, payload)
+
+
+def test_module_load_requires_the_exact_record_before_execution(tmp_path):
+    path = tmp_path / "source.py"
+    raw = b"VALUE = 42\n"
+    path.write_bytes(raw)
+    expected = dict(size=len(raw), sha256=sha(raw))
+    assert online.module("checked_fixture", path, expected).VALUE == 42
+    path.write_bytes(b"raise AssertionError('unverified source must not run')\n")
+    with pytest.raises(ValueError):
+        online.module("changed_fixture", path, expected)
