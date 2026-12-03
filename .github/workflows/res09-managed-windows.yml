@@ -2,7 +2,7 @@ name: RES-09 managed MADLAD on Windows (source application)
 
 on:
   push:
-    branches: [res09/managed-finalization-20261203]
+    branches: [res09/managed-finalization-20261203, res09/managed-owner-qualification-20261203]
 permissions:
   contents: read
 concurrency:
@@ -150,7 +150,11 @@ jobs:
           $programs = @('runtime/python.exe', 'runtime/pythonw.exe', '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe') | ForEach-Object { [System.IO.Path]::GetFullPath((Join-Path $bundle $_)) }
           foreach ($program in $programs) { if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A firewall-covered interpreter is missing.' } }
           # Leave numeric IPv4 loopback available; block all other IPv4 and all IPv6.
-          $addresses = @('0.0.0.0-126.255.255.255', '128.0.0.0-255.255.255.255', '::/0')
+          # Use nonzero-length CIDRs for the exact complement of 127/8.
+          # The previous range plus /0 rule failed native address admission.
+          $addresses = @('0.0.0.0/2', '64.0.0.0/3', '96.0.0.0/4', '112.0.0.0/5',
+            '120.0.0.0/6', '124.0.0.0/7', '126.0.0.0/8', '128.0.0.0/1',
+            '::/1', '8000::/1')
           $prefix = 'CARR-res09-managed-' + [guid]::NewGuid().ToString('N')
           $rules = @()
           $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name, Enabled)
