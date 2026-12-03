@@ -11,6 +11,18 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — фактичні Windows/Linux прогони точного 24
+
+| Статус | Робота | Ревізія й докази | Межі |
+|---|---|---|---|
+| `DONE` | Напрям13: встановлена бібліографія | Source `24dea7c`; [27 модулів /1082 PASS](acceptance/windows-24-composed-gates-20261203/README_UK.md), run47013907038 | 0 FAIL/SKIP. Пізніший V6, live Word/Zotero та NVDA мають окреме приймання. |
+| `DONE` | Напрями3,16: EPUBCheck і DAISY DTD | Source `24dea7c`; [первинні журнали](acceptance/windows-24-composed-gates-20261203/README_UK.md), run47013907105 | По13 source/installed випадків; реальні валідатори. Зовнішній читач, повні DAISY правила, слухове приймання й NVDA NOT_RUN. |
+| `DONE` | Напрям15: шифроване перенесення та нативні керування | Source `24dea7c`; run47013907131, [докази](acceptance/windows-24-composed-gates-20261203/README_UK.md) | 383 installed platform-випадки,15 задокументованих POSIX deselections;44 native checks. Фізичні носії/power-loss/NVDA NOT_RUN; Python3.11.9. |
+| `DONE` | Напрям17: Windows signed-metadata client, OS vault і native status | Source `24dea7c`; run47013907143, [докази](acceptance/windows-24-composed-gates-20261203/README_UK.md) | 226 strict випадків/12модулів і10native. Production authority NOT_CONFIGURED; Authenticode випуску не заявлено. |
+| `DONE` | Portable Linux спільних source-контрактів | Source `24dea7c`; run47013907156/job143938454396, [докази](acceptance/windows-24-composed-gates-20261203/README_UK.md) | 196 strict suite executions/4897 PASS і окремі assistant-modules; новішим ревізіям PASS не переноситься. |
+
+Windows integrated, два OCR і Studio прогони точного24 залишаються `FAIL` з первинними журналами. Подальша спільна версія потребує власних прогонів; весь продукт лишається `IN_PROGRESS`.
+
 ## 3 грудня 2026 — українські API-діалоги та узгоджене джерело 804
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |
