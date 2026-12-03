@@ -68,6 +68,53 @@ def _identity(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_nlink
 
 
+def _publication_stamp(info):
+    # Windows st_ctime is creation time; use native change time when exposed.
+    changed = getattr(info, 'st_changetime_ns', None)
+    if changed is None and os.name == 'posix':
+        changed = info.st_ctime_ns
+    return _identity(info), changed
+
+
+
+def require_snapshot(path, stream, before):
+    expected = _publication_stamp(before)
+    try:
+        unchanged = (_publication_stamp(os.fstat(stream.fileno())) == expected
+                     and _publication_stamp(file_info(path)) == expected)
+    except FileNotFoundError:
+        unchanged = False
+    if not unchanged:
+        raise TrustError('Local file changed while reading.')
+
+
+@contextmanager
+def owned_stream(fd, mode):
+    """Transfer an owned descriptor to a binary stream or close it on failure."""
+    try:
+        stream = os.fdopen(fd, mode)
+    except BaseException:
+        os.close(fd)
+        raise
+    with stream as opened:
+        yield opened
+
+
+@contextmanager
+def snapshot_reader(path, before):
+    """Open an admitted file without blocking on a substituted FIFO."""
+    flags = (os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0) | getattr(os, 'O_BINARY', 0))
+    try:
+        fd = os.open(path, flags)
+    except FileNotFoundError:
+        raise TrustError('Local file disappeared while opening.') from None
+    with owned_stream(fd, 'rb') as opened:
+        require_snapshot(path, opened, before)
+        yield opened
+        require_snapshot(path, opened, before)
+
+
 def read_bytes(path, maximum=65536) -> bytes:
     path = Path(path)
     before = file_info(path)

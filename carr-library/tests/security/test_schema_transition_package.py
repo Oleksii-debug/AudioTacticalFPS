@@ -18,6 +18,7 @@ from carr_library.security.schema_transition_package import (
 from carr_library.security.updates import (
     LocalRepositoryClient, UpdateCancelled, require_verified_package)
 from .conftest import Repository
+from .test_managed_installation import managed, _assert_original
 from .test_schema_transition_review import (
     PLAN_TARGET, publish_plan, transition, tree_bytes)
 
@@ -203,3 +204,22 @@ def test_cancellation_after_actual_target_download_never_issues_a_capability(tra
     assert not list(data.cache.glob('.transition-package-*'))
     assert list((data.cache / 'downloads').iterdir()) == []
     assert tree_bytes(data.app.root) == before
+
+
+def test_ordinary_managed_apply_rejects_the_inner_transition_package_before_staging(managed, tmp_path):
+    # Use a separate synthetic publisher so the existing real managed fixture
+    # and its ordinary schema5 repository remain untouched.
+    independent = tmp_path / 'separate-transition'
+    independent.mkdir()
+    publisher = Repository(independent / 'publisher')
+    data = transition.__wrapped__(independent, publisher)
+    admitted = download_transition_package(data.reviewer, publisher.root, reviewed(data))
+    before_data = tree_bytes(managed.app.root)
+    before_work = tree_bytes(managed.tx.work)
+    with pytest.raises(TrustError, match='product, channel or schema does not match'):
+        managed.tx.apply(admitted.package)
+    assert managed.adapter.started == 0
+    assert not managed.tx.journal.exists()
+    assert tree_bytes(managed.tx.work) == before_work
+    assert tree_bytes(managed.app.root) == before_data
+    _assert_original(managed)

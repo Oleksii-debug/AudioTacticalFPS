@@ -154,8 +154,14 @@ class _CatalogPublisher:
 
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
-    def __init__(self, data_dir, *, semantic_ranker=None):
+    def __init__(self, data_dir, *, semantic_ranker=None, writer_owner=None):
         self.root = guard_data_directory(data_dir)
+        if writer_owner is not None:
+            # A maintenance coordinator may retain the actual same-process
+            # writer owner across construction and backup. Validate it before
+            # creating any directories; default construction stays unchanged.
+            with exclusive_writer(self.root, owner=writer_owner):
+                pass
         if (self.root / '.restore-incomplete').exists():
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -169,7 +175,9 @@ class LibraryApp:
         self.semantic_ranker = semantic_ranker
         self.semantic_cache = None
         self._selections = {}
-        with exclusive_writer(self.root):
+        guard = (exclusive_writer(self.root) if writer_owner is None
+                 else exclusive_writer(self.root, owner=writer_owner))
+        with guard:
             self._check_database_paths()
             with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
                 storage.check()
