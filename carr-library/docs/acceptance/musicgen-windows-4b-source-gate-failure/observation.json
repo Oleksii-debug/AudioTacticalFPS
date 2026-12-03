@@ -1,0 +1,80 @@
+{
+  "schema": "resonance.musicgen-windows-first-gate-observation/1",
+  "source_commit": "4b7fe9aab0257bbb009471b0f6b09872a4871615",
+  "source_tree": "9aff06fa93d6dbb9bd49a714e9ae07edb012c2a3",
+  "run_id": 47061087397,
+  "job_id": 144096471548,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47061087397",
+  "run_conclusion": "failure",
+  "completed_at": "2026-12-03T09:50:50Z",
+  "platform": "Windows Server 2022 x64",
+  "source_check_python": "CPython 3.11.9",
+  "git_version": "2.56.1.windows.1",
+  "observed_source_checks": {
+    "preparer": {
+      "cases": 21,
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.511
+    },
+    "inference_wheel": {
+      "cases": 12,
+      "passed": 11,
+      "failed": 0,
+      "errors": 1,
+      "skipped": 0,
+      "seconds": 10.009
+    }
+  },
+  "failure": {
+    "case": "check_audiocraft_inference_wheel.InferenceWheelTests.test_windows_reserved_filename_is_rejected_from_git_index",
+    "phase": "Synthetic Git index fixture construction before product rejection assertion",
+    "exception": "subprocess.CalledProcessError",
+    "git_exit_code": 128,
+    "command_suffix": [
+      "update-index",
+      "--add",
+      "--cacheinfo",
+      "100644",
+      "2b4beb766d758c29455e6fc818c13e4c65090068",
+      "audiocraft/CON.py"
+    ],
+    "cause": "Git for Windows rejects the reserved filename at update-index, before the application's unchanged archive-path validator executes."
+  },
+  "unexecuted": {
+    "source_sdk_checks": "NOT_RUN",
+    "source_sdk_build": "NOT_RUN",
+    "native_runtime_preparation": "NOT_RUN",
+    "native_imports": "NOT_RUN",
+    "model_acquisition": "NOT_RUN",
+    "actual_musicgen_render": "NOT_RUN"
+  },
+  "correction": {
+    "scope": "Single source test fixture",
+    "path": "carr-library/scripts/check_audiocraft_inference_wheel.py",
+    "blob": "4f203abe0d8232a9162e8c7889f3efa68fc06fba",
+    "sha256": "1fb15993a6c7c010357655ce208a0ab66fac8fbb7a0e2cc37525954b0360ea92",
+    "strategy": "Create real package/root Git trees and commit through mktree and commit-tree; keep the physical checkout unchanged, verify the reserved blob exists in HEAD, then require the existing rejection/no-wheel assertions.",
+    "production_changed": false,
+    "git_protection_configuration_changed": false,
+    "cases_preserved": 12,
+    "independent_source_review": "PASS",
+    "execution": "NOT_RUN",
+    "primary_git_source": "https://github.com/git-for-windows/git/blob/v2.56.1.windows.1/builtin/mktree.c"
+  },
+  "raw_job_log": {
+    "path": "original-job.log",
+    "bytes": 43384,
+    "sha256": "68527bc3283e72d858d86d02226c0ac5f7e802950c0405302b297aff8ce32ca9",
+    "scope": "Exact UTF-8 text returned by the GitHub job-log reader"
+  },
+  "artifact": {
+    "id": 15705382668,
+    "bytes": 3139,
+    "sha256": "9cba192df1b8ee986d83f6d04a73a1c369780835c6f2a06f34940170a2578875",
+    "digest_evidence": "GitHub API reported; ZIP not downloaded in this review"
+  },
+  "product_acceptance": "NOT_INFERRED_FROM_SOURCE_CHECKS"
+}

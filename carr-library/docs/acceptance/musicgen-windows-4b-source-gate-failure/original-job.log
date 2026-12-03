@@ -1,0 +1,417 @@
+﻿2026-12-03T09:50:22.0406294Z Current runner version: '2.338.2'
+2026-12-03T09:50:22.0427455Z ##[group]Runner Image Provisioner
+2026-12-03T09:50:22.0428129Z Hosted Compute Agent
+2026-12-03T09:50:22.0428601Z Version: 20261111.635
+2026-12-03T09:50:22.0429067Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T09:50:22.0429659Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T09:50:22.0430144Z Worker ID: {aca1e9f1-aa2f-479a-964d-ac01d6a7a28c}
+2026-12-03T09:50:22.0430693Z Region: centralus
+2026-12-03T09:50:22.0431059Z Cloud: Azure
+2026-12-03T09:50:22.0431490Z ##[endgroup]
+2026-12-03T09:50:22.0432487Z ##[group]Operating System
+2026-12-03T09:50:22.0432974Z Microsoft Windows Server 2022
+2026-12-03T09:50:22.0433438Z 10.0.20348
+2026-12-03T09:50:22.0433782Z Datacenter
+2026-12-03T09:50:22.0434157Z ##[endgroup]
+2026-12-03T09:50:22.0434526Z ##[group]Runner Image
+2026-12-03T09:50:22.0434926Z Image: windows-2022
+2026-12-03T09:50:22.0435331Z Version: 20261129.381.1
+2026-12-03T09:50:22.0436451Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T09:50:22.0437574Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T09:50:22.0438246Z ##[endgroup]
+2026-12-03T09:50:22.0439056Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T09:50:22.0440487Z Contents: read
+2026-12-03T09:50:22.0440898Z Metadata: read
+2026-12-03T09:50:22.0441414Z ##[endgroup]
+2026-12-03T09:50:22.0443632Z Secret source: Actions
+2026-12-03T09:50:22.0444507Z Cache mode: write
+2026-12-03T09:50:22.0445191Z Prepare workflow directory
+2026-12-03T09:50:22.0773470Z Prepare all required actions
+2026-12-03T09:50:22.0833116Z Getting action download info
+2026-12-03T09:50:22.4614058Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T09:50:22.5459152Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T09:50:22.6614052Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T09:50:22.8674705Z Complete job name: windows-cpu
+2026-12-03T09:50:23.0097160Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T09:50:23.0098602Z with:
+2026-12-03T09:50:23.0099231Z   ref: 4b7fe9aab0257bbb009471b0f6b09872a4871615
+2026-12-03T09:50:23.0100058Z   persist-credentials: false
+2026-12-03T09:50:23.0100808Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:50:23.0106837Z   token: ***
+2026-12-03T09:50:23.0107438Z   ssh-strict: true
+2026-12-03T09:50:23.0108117Z   ssh-user: git
+2026-12-03T09:50:23.0108772Z   clean: true
+2026-12-03T09:50:23.0109390Z   sparse-checkout-cone-mode: true
+2026-12-03T09:50:23.0110113Z   fetch-depth: 1
+2026-12-03T09:50:23.0110708Z   fetch-tags: false
+2026-12-03T09:50:23.0111315Z   show-progress: true
+2026-12-03T09:50:23.0111948Z   lfs: false
+2026-12-03T09:50:23.0112513Z   submodules: false
+2026-12-03T09:50:23.0113116Z   set-safe-directory: true
+2026-12-03T09:50:23.0113801Z   allow-unsafe-pr-checkout: false
+2026-12-03T09:50:23.0114715Z env:
+2026-12-03T09:50:23.0115301Z   OMP_NUM_THREADS: 2
+2026-12-03T09:50:23.0115909Z   MKL_NUM_THREADS: 2
+2026-12-03T09:50:23.0116530Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T09:50:23.0117204Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:50:23.0117889Z   PYTHONUTF8: 1
+2026-12-03T09:50:23.0118488Z   PYTHONIOENCODING: utf-8
+2026-12-03T09:50:23.0119112Z ##[endgroup]
+2026-12-03T09:50:23.1459199Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:50:23.1462064Z ##[group]Getting Git version info
+2026-12-03T09:50:23.1463474Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:50:23.2033391Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:50:23.5012354Z git version 2.56.1.windows.1
+2026-12-03T09:50:23.5045064Z ##[endgroup]
+2026-12-03T09:50:23.5057664Z Temporarily overriding HOME='D:\a\_temp\0e8192a7-ae82-4ff6-978d-74dae75e71b2' before making global git config changes
+2026-12-03T09:50:23.5059325Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:50:23.5065989Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:50:23.5646521Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T09:50:23.5649793Z ##[group]Determining repository object format
+2026-12-03T09:50:23.5651491Z ##[endgroup]
+2026-12-03T09:50:23.5652789Z ##[group]Initializing the repository
+2026-12-03T09:50:23.5659385Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:50:23.6402838Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T09:50:23.6444190Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:50:23.7071633Z ##[endgroup]
+2026-12-03T09:50:23.7073130Z ##[group]Disabling automatic garbage collection
+2026-12-03T09:50:23.7078067Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T09:50:23.7315342Z ##[endgroup]
+2026-12-03T09:50:23.7316706Z ##[group]Setting up auth
+2026-12-03T09:50:23.7317728Z Removing SSH command configuration
+2026-12-03T09:50:23.7324838Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:50:23.7559506Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:50:25.0959948Z Removing HTTP extra header
+2026-12-03T09:50:25.0969338Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:50:25.1216400Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:50:25.5633243Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:50:25.5639783Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:50:25.5885702Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:50:26.0001333Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T09:50:26.0286157Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:26.0562779Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:26.0866276Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:26.1124423Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:26.1379805Z ##[endgroup]
+2026-12-03T09:50:26.1380298Z ##[group]Fetching the repository
+2026-12-03T09:50:26.1390683Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4b7fe9aab0257bbb009471b0f6b09872a4871615
+2026-12-03T09:50:28.6836903Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T09:50:28.6837724Z  * branch            4b7fe9aab0257bbb009471b0f6b09872a4871615 -> FETCH_HEAD
+2026-12-03T09:50:28.6876960Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 4b7fe9aab0257bbb009471b0f6b09872a4871615^{object}
+2026-12-03T09:50:28.7162107Z 4b7fe9aab0257bbb009471b0f6b09872a4871615
+2026-12-03T09:50:28.7193657Z ##[endgroup]
+2026-12-03T09:50:28.7194125Z ##[group]Determining the checkout info
+2026-12-03T09:50:28.7195045Z ##[endgroup]
+2026-12-03T09:50:28.7201550Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T09:50:28.7577357Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T09:50:28.7817314Z ##[group]Checking out the ref
+2026-12-03T09:50:28.7824388Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 4b7fe9aab0257bbb009471b0f6b09872a4871615
+2026-12-03T09:50:29.4434027Z Note: switching to '4b7fe9aab0257bbb009471b0f6b09872a4871615'.
+2026-12-03T09:50:29.4434439Z 
+2026-12-03T09:50:29.4434665Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T09:50:29.4435244Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T09:50:29.4435663Z state without impacting any branches by switching back to a branch.
+2026-12-03T09:50:29.4435891Z 
+2026-12-03T09:50:29.4436033Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T09:50:29.4436412Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T09:50:29.4436603Z 
+2026-12-03T09:50:29.4436715Z   git switch -c <new-branch-name>
+2026-12-03T09:50:29.4436855Z 
+2026-12-03T09:50:29.4436938Z Or undo this operation with:
+2026-12-03T09:50:29.4437056Z 
+2026-12-03T09:50:29.4437126Z   git switch -
+2026-12-03T09:50:29.4437217Z 
+2026-12-03T09:50:29.4437383Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T09:50:29.4437621Z 
+2026-12-03T09:50:29.4437865Z HEAD is now at 4b7fe9a RES-05: isolate the source-SDK MusicGen native qualification trigger
+2026-12-03T09:50:29.4544062Z ##[endgroup]
+2026-12-03T09:50:29.4908598Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T09:50:29.5141585Z 4b7fe9aab0257bbb009471b0f6b09872a4871615
+2026-12-03T09:50:29.5169907Z ##[group]Removing auth
+2026-12-03T09:50:29.5170185Z Removing SSH command configuration
+2026-12-03T09:50:29.5180266Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:50:29.5442638Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:50:29.9828357Z Removing HTTP extra header
+2026-12-03T09:50:29.9842198Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:50:30.0090157Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:50:30.4243248Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:50:30.4250385Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:50:30.4485424Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:50:30.4486289Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:50:30.4486726Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:50:30.4487084Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:50:30.4524149Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T09:50:30.4748996Z D:\a\_temp\git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:30.4781992Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-34c9fda3\-f8c3\-4a35\-9ee8\-abd63b9fc1ac\.config
+2026-12-03T09:50:30.5036279Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T09:50:30.5263038Z D:\a\_temp\git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:30.5293573Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-34c9fda3\-f8c3\-4a35\-9ee8\-abd63b9fc1ac\.config
+2026-12-03T09:50:30.5553595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T09:50:30.5781133Z /github/runner_temp/git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:30.5810969Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-34c9fda3\-f8c3\-4a35\-9ee8\-abd63b9fc1ac\.config
+2026-12-03T09:50:30.6082202Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T09:50:30.6305992Z /github/runner_temp/git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config
+2026-12-03T09:50:30.6337774Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-34c9fda3\-f8c3\-4a35\-9ee8\-abd63b9fc1ac\.config
+2026-12-03T09:50:30.6601537Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:50:31.0791254Z Removing credentials config 'D:\a\_temp\git-credentials-34c9fda3-f8c3-4a35-9ee8-abd63b9fc1ac.config'
+2026-12-03T09:50:31.0801042Z ##[endgroup]
+2026-12-03T09:50:31.1120654Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T09:50:31.1121017Z with:
+2026-12-03T09:50:31.1121179Z   python-version: 3.11
+2026-12-03T09:50:31.1121361Z   architecture: x64
+2026-12-03T09:50:31.1121525Z   check-latest: false
+2026-12-03T09:50:31.1123666Z   token: ***
+2026-12-03T09:50:31.1123925Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T09:50:31.1124223Z   update-environment: true
+2026-12-03T09:50:31.1124412Z   allow-prereleases: false
+2026-12-03T09:50:31.1124589Z   freethreaded: false
+2026-12-03T09:50:31.1124755Z env:
+2026-12-03T09:50:31.1124894Z   OMP_NUM_THREADS: 2
+2026-12-03T09:50:31.1125055Z   MKL_NUM_THREADS: 2
+2026-12-03T09:50:31.1125236Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T09:50:31.1125416Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:50:31.1125601Z   PYTHONUTF8: 1
+2026-12-03T09:50:31.1125759Z   PYTHONIOENCODING: utf-8
+2026-12-03T09:50:31.1125926Z ##[endgroup]
+2026-12-03T09:50:31.2275758Z ##[group]Installed versions
+2026-12-03T09:50:31.2422228Z Successfully set up CPython (3.11.9)
+2026-12-03T09:50:31.2422713Z ##[endgroup]
+2026-12-03T09:50:31.2633278Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:50:31.2633692Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:50:31.2634100Z [36;1mif ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Unexpected product source.' }[0m
+2026-12-03T09:50:31.2634551Z [36;1mNew-Item -ItemType Directory 'musicgen-windows-results' | Out-Null[0m
+2026-12-03T09:50:31.2635011Z [36;1mgit rev-parse HEAD | Set-Content 'musicgen-windows-results/tested-commit.txt' -Encoding utf8[0m
+2026-12-03T09:50:31.2635521Z [36;1mgit rev-parse 'HEAD^{tree}' | Set-Content 'musicgen-windows-results/tested-tree.txt' -Encoding utf8[0m
+2026-12-03T09:50:31.2636356Z [36;1m"PYTHONPATH=$env:GITHUB_WORKSPACE\carr-library\src;$env:GITHUB_WORKSPACE\carr-library\bootstrap" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T09:50:31.2637157Z [36;1mpython -B -m unittest discover -s scripts -p check_musicgen_windows_runtime.py -v 2>&1 | Tee-Object 'musicgen-windows-results/preparer-contracts.txt'[0m
+2026-12-03T09:50:31.2637703Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:50:31.2638265Z [36;1mpython -B -m unittest discover -s scripts -p check_audiocraft_inference_wheel.py -v 2>&1 | Tee-Object 'musicgen-windows-results/inference-wheel-contracts.txt'[0m
+2026-12-03T09:50:31.2638798Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:50:31.2639272Z [36;1mpython -B -m unittest discover -s scripts -p check_ffmpeg6_msvc_sdk.py -v 2>&1 | Tee-Object 'musicgen-windows-results/source-sdk-contracts.txt'[0m
+2026-12-03T09:50:31.2639760Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:50:31.2826156Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:50:31.2826468Z env:
+2026-12-03T09:50:31.2826637Z   OMP_NUM_THREADS: 2
+2026-12-03T09:50:31.2826803Z   MKL_NUM_THREADS: 2
+2026-12-03T09:50:31.2826965Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T09:50:31.2827159Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:50:31.2827359Z   PYTHONUTF8: 1
+2026-12-03T09:50:31.2827518Z   PYTHONIOENCODING: utf-8
+2026-12-03T09:50:31.2827754Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:31.2828153Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:50:31.2828498Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:31.2828814Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:31.2829119Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:31.2829386Z ##[endgroup]
+2026-12-03T09:50:33.5578650Z [31;1mtest_case_collisions_and_file_directory_aliases_fail_before_extraction (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_case_collisions_and_file_directory_aliases_fail_before_extraction) ... ok[0m
+2026-12-03T09:50:33.6248689Z [31;1mtest_changed_added_or_removed_code_cannot_reuse_the_pre_assets_receipt (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_changed_added_or_removed_code_cannot_reuse_the_pre_assets_receipt) ... ok[0m
+2026-12-03T09:50:33.6271746Z [31;1mtest_changed_and_oversized_downloads_cannot_get_a_verified_receipt (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_changed_and_oversized_downloads_cannot_get_a_verified_receipt) ... ok[0m
+2026-12-03T09:50:33.6510076Z [31;1mtest_code_readback_requires_all_expected_models_without_hashing_them_as_code (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_code_readback_requires_all_expected_models_without_hashing_them_as_code) ... ok[0m
+2026-12-03T09:50:33.6624203Z [31;1mtest_code_snapshot_uses_real_unlinked_file_and_entry_budget_guards (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_code_snapshot_uses_real_unlinked_file_and_entry_budget_guards) ... ok[0m
+2026-12-03T09:50:33.6873228Z [31;1mtest_complete_code_snapshot_survives_only_the_known_model_additions (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_complete_code_snapshot_survives_only_the_known_model_additions) ... ok[0m
+2026-12-03T09:50:33.6926808Z [31;1mtest_complete_regular_archive_is_extracted_without_changing_bytes (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_complete_regular_archive_is_extracted_without_changing_bytes) ... ok[0m
+2026-12-03T09:50:33.6953121Z [31;1mtest_downloader_checks_real_bytes_and_refuses_overwrite (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_downloader_checks_real_bytes_and_refuses_overwrite) ... ok[0m
+2026-12-03T09:50:33.6972009Z [31;1mtest_existing_extraction_directory_and_files_remain_unchanged (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_existing_extraction_directory_and_files_remain_unchanged) ... ok[0m
+2026-12-03T09:50:33.7053151Z [31;1mtest_extra_root_wheel_member_is_rejected_before_metadata_or_install (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_extra_root_wheel_member_is_rejected_before_metadata_or_install) ... ok[0m
+2026-12-03T09:50:33.7104830Z [31;1mtest_links_and_special_members_are_not_materialized (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_links_and_special_members_are_not_materialized) ... ok[0m
+2026-12-03T09:50:33.7133865Z [31;1mtest_member_and_expansion_budgets_are_checked_before_writes (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_member_and_expansion_budgets_are_checked_before_writes) ... ok[0m
+2026-12-03T09:50:33.7278095Z [31;1mtest_model_bytes_cannot_enter_the_code_only_snapshot (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_model_bytes_cannot_enter_the_code_only_snapshot) ... ok[0m
+2026-12-03T09:50:33.9184240Z [31;1mtest_package_inventory_rebuilds_the_same_real_git_tree (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_package_inventory_rebuilds_the_same_real_git_tree) ... ok[0m
+2026-12-03T09:50:33.9192001Z [31;1mtest_remote_redirect_credentials_and_http_are_rejected_before_io (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_remote_redirect_credentials_and_http_are_rejected_before_io) ... ok[0m
+2026-12-03T09:50:33.9197680Z [31;1mtest_source_sdk_must_bind_the_actual_pinned_child_and_current_product (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_source_sdk_must_bind_the_actual_pinned_child_and_current_product) ... ok[0m
+2026-12-03T09:50:33.9269303Z [31;1mtest_stages_must_be_fresh_and_disjoint_from_each_other_and_source (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_stages_must_be_fresh_and_disjoint_from_each_other_and_source) ... ok[0m
+2026-12-03T09:50:33.9426891Z [31;1mtest_traversal_drive_and_windows_aliases_fail_before_any_extraction (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_traversal_drive_and_windows_aliases_fail_before_any_extraction) ... ok[0m
+2026-12-03T09:50:33.9601587Z [31;1mtest_unreadable_code_subtree_cannot_disappear_from_the_complete_snapshot (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_unreadable_code_subtree_cannot_disappear_from_the_complete_snapshot) ... ok[0m
+2026-12-03T09:50:33.9618034Z [31;1mtest_wrong_archive_root_cannot_enter_the_runtime (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_wrong_archive_root_cannot_enter_the_runtime) ... ok[0m
+2026-12-03T09:50:33.9627505Z [31;1mtest_wrong_platform_cannot_start_download_or_create_paths (check_musicgen_windows_runtime.WindowsRuntimeBuilderTests.test_wrong_platform_cannot_start_download_or_create_paths) ... ok[0m
+2026-12-03T09:50:33.9642221Z [31;1m[0m
+2026-12-03T09:50:33.9648613Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T09:50:33.9668982Z [31;1mRan 21 tests in 0.511s[0m
+2026-12-03T09:50:33.9674141Z [31;1m[0m
+2026-12-03T09:50:33.9679205Z [31;1mOK[0m
+2026-12-03T09:50:34.9271371Z [31;1mtest_changed_package_version_is_rejected (check_audiocraft_inference_wheel.InferenceWheelTests.test_changed_package_version_is_rejected) ... ok[0m
+2026-12-03T09:50:36.4133916Z [31;1mtest_committed_bytes_ignore_dirty_checkout_and_are_deterministic (check_audiocraft_inference_wheel.InferenceWheelTests.test_committed_bytes_ignore_dirty_checkout_and_are_deterministic) ... ok[0m
+2026-12-03T09:50:37.2233561Z [31;1mtest_existing_output_is_preserved (check_audiocraft_inference_wheel.InferenceWheelTests.test_existing_output_is_preserved) ... ok[0m
+2026-12-03T09:50:38.1249573Z [31;1mtest_git_replacement_does_not_replace_committed_package_bytes (check_audiocraft_inference_wheel.InferenceWheelTests.test_git_replacement_does_not_replace_committed_package_bytes) ... ok[0m
+2026-12-03T09:50:40.4354852Z [31;1mtest_missing_or_duplicate_pesq_is_not_silently_rewritten (check_audiocraft_inference_wheel.InferenceWheelTests.test_missing_or_duplicate_pesq_is_not_silently_rewritten) ... ok[0m
+2026-12-03T09:50:40.9824105Z [31;1mtest_package_symlink_git_object_is_rejected_without_following_it (check_audiocraft_inference_wheel.InferenceWheelTests.test_package_symlink_git_object_is_rejected_without_following_it) ... ok[0m
+2026-12-03T09:50:41.7645158Z [31;1mtest_partial_archive_failure_removes_only_its_own_new_output (check_audiocraft_inference_wheel.InferenceWheelTests.test_partial_archive_failure_removes_only_its_own_new_output) ... ok[0m
+2026-12-03T09:50:42.1229194Z [31;1mtest_promisor_remote_is_rejected_without_fetching (check_audiocraft_inference_wheel.InferenceWheelTests.test_promisor_remote_is_rejected_without_fetching) ... ok[0m
+2026-12-03T09:50:43.0385861Z [31;1mtest_real_wheel_preserves_source_license_requirements_and_complete_record (check_audiocraft_inference_wheel.InferenceWheelTests.test_real_wheel_preserves_source_license_requirements_and_complete_record) ... ok[0m
+2026-12-03T09:50:43.6685399Z [31;1mtest_windows_case_collision_is_rejected_from_git_index (check_audiocraft_inference_wheel.InferenceWheelTests.test_windows_case_collision_is_rejected_from_git_index) ... ok[0m
+2026-12-03T09:50:43.9204613Z [31;1mtest_windows_reserved_filename_is_rejected_from_git_index (check_audiocraft_inference_wheel.InferenceWheelTests.test_windows_reserved_filename_is_rejected_from_git_index) ... ERROR[0m
+2026-12-03T09:50:44.1569830Z [31;1mtest_wrong_revision_is_rejected_before_wheel_creation (check_audiocraft_inference_wheel.InferenceWheelTests.test_wrong_revision_is_rejected_before_wheel_creation) ... ok[0m
+2026-12-03T09:50:44.1572287Z [31;1m[0m
+2026-12-03T09:50:44.1576062Z [31;1m======================================================================[0m
+2026-12-03T09:50:44.1579949Z [31;1mERROR: test_windows_reserved_filename_is_rejected_from_git_index (check_audiocraft_inference_wheel.InferenceWheelTests.test_windows_reserved_filename_is_rejected_from_git_index)[0m
+2026-12-03T09:50:44.1584131Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T09:50:44.1590424Z [31;1mTraceback (most recent call last):[0m
+2026-12-03T09:50:44.1594342Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\check_audiocraft_inference_wheel.py", line 156, in test_windows_reserved_filename_is_rejected_from_git_index[0m
+2026-12-03T09:50:44.1597125Z [31;1m    self.git("update-index", "--add", "--cacheinfo", "100644", identity, "audiocraft/CON.py")[0m
+2026-12-03T09:50:44.1600257Z [31;1m  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\check_audiocraft_inference_wheel.py", line 56, in git[0m
+2026-12-03T09:50:44.1603049Z [31;1m    result = subprocess.run(["git", "-C", str(self.source), *arguments], input=input,[0m
+2026-12-03T09:50:44.1605970Z [31;1m             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+2026-12-03T09:50:44.1608977Z [31;1m  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\subprocess.py", line 571, in run[0m
+2026-12-03T09:50:44.1611781Z [31;1m    raise CalledProcessError(retcode, process.args,[0m
+2026-12-03T09:50:44.1615831Z [31;1msubprocess.CalledProcessError: Command '['git', '-C', 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpj0dwepvb\\upstream', 'update-index', '--add', '--cacheinfo', '100644', '2b4beb766d758c29455e6fc818c13e4c65090068', 'audiocraft/CON.py']' returned non-zero exit status 128.[0m
+2026-12-03T09:50:44.1617672Z [31;1m[0m
+2026-12-03T09:50:44.1620752Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T09:50:44.1623609Z [31;1mRan 12 tests in 10.009s[0m
+2026-12-03T09:50:44.1626251Z [31;1m[0m
+2026-12-03T09:50:44.1628988Z [31;1mFAILED (errors=1)[0m
+2026-12-03T09:50:44.1945729Z ##[error]Process completed with exit code 1.
+2026-12-03T09:50:44.2077455Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:50:44.2077970Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:50:44.2078289Z [36;1m$prefix = "CARR-MusicGen-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"[0m
+2026-12-03T09:50:44.2078645Z [36;1m$failures = [System.Collections.Generic.List[string]]::new()[0m
+2026-12-03T09:50:44.2078910Z [36;1m$observed = @()[0m
+2026-12-03T09:50:44.2079178Z [36;1mif (Test-Path 'musicgen-windows-results/firewall-active.json') {[0m
+2026-12-03T09:50:44.2079456Z [36;1m  try {[0m
+2026-12-03T09:50:44.2079685Z [36;1m    $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)[0m
+2026-12-03T09:50:44.2080230Z [36;1m    if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'A qualification firewall profile became disabled.' }[0m
+2026-12-03T09:50:44.2080915Z [36;1m    $expected = (Get-Content 'musicgen-windows-results/firewall-active.json' -Raw | ConvertFrom-Json).rules[0m
+2026-12-03T09:50:44.2081402Z [36;1m    if ($expected.Count -ne 5) { throw 'Exact executable policy inventory differs.' }[0m
+2026-12-03T09:50:44.2081721Z [36;1m    foreach ($item in $expected) {[0m
+2026-12-03T09:50:44.2082072Z [36;1m      $rule = Get-NetFirewallRule -PolicyStore ActiveStore -Name $item.name -ErrorAction Stop[0m
+2026-12-03T09:50:44.2082558Z [36;1m      $application = $rule | Get-NetFirewallApplicationFilter[0m
+2026-12-03T09:50:44.2082889Z [36;1m      $addresses = $rule | Get-NetFirewallAddressFilter[0m
+2026-12-03T09:50:44.2083671Z [36;1m      if ($rule.Enabled -ne 'True' -or $rule.Action -ne 'Block' -or $rule.Direction -ne 'Outbound' -or $application.Program -ne $item.program -or @($addresses.RemoteAddress).Count -ne 1 -or $addresses.RemoteAddress -ne 'Any') { throw 'Exact executable policy changed.' }[0m
+2026-12-03T09:50:44.2084392Z [36;1m      $observed += $item[0m
+2026-12-03T09:50:44.2084572Z [36;1m    }[0m
+2026-12-03T09:50:44.2084762Z [36;1m  } catch { $failures.Add($_.Exception.Message) }[0m
+2026-12-03T09:50:44.2084983Z [36;1m}[0m
+2026-12-03T09:50:44.2085277Z [36;1mforeach ($rule in @(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue)) {[0m
+2026-12-03T09:50:44.2085805Z [36;1m  try { Remove-NetFirewallRule -Name $rule.Name -ErrorAction Stop } catch { $failures.Add($_.Exception.Message) }[0m
+2026-12-03T09:50:44.2086179Z [36;1m}[0m
+2026-12-03T09:50:44.2086573Z [36;1mif (@(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue).Count -ne 0) { $failures.Add('An owned firewall rule remains.') }[0m
+2026-12-03T09:50:44.2087015Z [36;1m$restored = @()[0m
+2026-12-03T09:50:44.2087270Z [36;1mif (Test-Path 'musicgen-windows-results/firewall-before.json') {[0m
+2026-12-03T09:50:44.2087538Z [36;1m  try {[0m
+2026-12-03T09:50:44.2087886Z [36;1m    $saved = (Get-Content 'musicgen-windows-results/firewall-before.json' -Raw | ConvertFrom-Json).profiles[0m
+2026-12-03T09:50:44.2088514Z [36;1m    if ($saved.Count -ne 3 -or @(Compare-Object @('Domain','Private','Public') @($saved.Name)).Count -ne 0) { throw 'Saved profile inventory differs.' }[0m
+2026-12-03T09:50:44.2088958Z [36;1m    foreach ($item in $saved) {[0m
+2026-12-03T09:50:44.2089146Z [36;1m      try {[0m
+2026-12-03T09:50:44.2089441Z [36;1m        Set-NetFirewallProfile -Profile $item.Name -Enabled $item.Enabled -ErrorAction Stop[0m
+2026-12-03T09:50:44.2089879Z [36;1m        $now = Get-NetFirewallProfile -Name $item.Name -ErrorAction Stop[0m
+2026-12-03T09:50:44.2090322Z [36;1m        if ([string]$now.Enabled -ne $item.Enabled) { throw 'An original firewall profile was not restored.' }[0m
+2026-12-03T09:50:44.2090776Z [36;1m        $restored += [ordered]@{Name=[string]$now.Name;Enabled=[string]$now.Enabled}[0m
+2026-12-03T09:50:44.2091113Z [36;1m      } catch { $failures.Add($_.Exception.Message) }[0m
+2026-12-03T09:50:44.2091339Z [36;1m    }[0m
+2026-12-03T09:50:44.2091519Z [36;1m  } catch { $failures.Add($_.Exception.Message) }[0m
+2026-12-03T09:50:44.2092909Z [36;1m}[0m
+2026-12-03T09:50:44.2093207Z [36;1mNew-Item -ItemType Directory 'musicgen-windows-results' -Force | Out-Null[0m
+2026-12-03T09:50:44.2094107Z [36;1m[ordered]@{status=$(if ($failures.Count -eq 0) {'PASS'} else {'FAIL'}); observed_after=$observed;restored=$restored;failures=$failures.ToArray()} | ConvertTo-Json -Depth 6 | Set-Content 'musicgen-windows-results/firewall-cleanup.json' -Encoding utf8[0m
+2026-12-03T09:50:44.2094896Z [36;1mif ($failures.Count -ne 0) { throw 'Native policy or owned cleanup failed.' }[0m
+2026-12-03T09:50:44.2124554Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:50:44.2124822Z env:
+2026-12-03T09:50:44.2124969Z   OMP_NUM_THREADS: 2
+2026-12-03T09:50:44.2125133Z   MKL_NUM_THREADS: 2
+2026-12-03T09:50:44.2125288Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T09:50:44.2125479Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:50:44.2125658Z   PYTHONUTF8: 1
+2026-12-03T09:50:44.2125813Z   PYTHONIOENCODING: utf-8
+2026-12-03T09:50:44.2126046Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:44.2126396Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:50:44.2126730Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:44.2127030Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:44.2127327Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:44.2127810Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\bootstrap
+2026-12-03T09:50:44.2128232Z ##[endgroup]
+2026-12-03T09:50:45.6599138Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T09:50:45.6599538Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T09:50:45.6599930Z [36;1mNew-Item -ItemType Directory 'musicgen-windows-results' -Force | Out-Null[0m
+2026-12-03T09:50:45.6600516Z [36;1m$runtime = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference/windows-runtime-provenance.json'[0m
+2026-12-03T09:50:45.6601242Z [36;1mif (Test-Path -LiteralPath $runtime) { Copy-Item -LiteralPath $runtime 'musicgen-windows-results/runtime-provenance.json' }[0m
+2026-12-03T09:50:45.6601802Z [36;1m$code = @'[0m
+2026-12-03T09:50:45.6601991Z [36;1mimport json, os, pathlib[0m
+2026-12-03T09:50:45.6602277Z [36;1mresult = pathlib.Path('musicgen-windows-results')[0m
+2026-12-03T09:50:45.6602682Z [36;1mbuild = pathlib.Path(os.environ['RUNNER_TEMP']) / 'carr-musicgen-build'[0m
+2026-12-03T09:50:45.6603060Z [36;1mlogs = build / 'ffmpeg6-build/logs'[0m
+2026-12-03T09:50:45.6603299Z [36;1mtails = [][0m
+2026-12-03T09:50:45.6603575Z [36;1mfor index, path in enumerate(sorted(logs.glob('*.txt'))):[0m
+2026-12-03T09:50:45.6603895Z [36;1m    if index >= 64:[0m
+2026-12-03T09:50:45.6604186Z [36;1m        raise ValueError('Unexpected SDK diagnostic file count')[0m
+2026-12-03T09:50:45.6604530Z [36;1m    with path.open('rb') as incoming:[0m
+2026-12-03T09:50:45.6604836Z [36;1m        incoming.seek(max(0, path.stat().st_size - 65536))[0m
+2026-12-03T09:50:45.6605151Z [36;1m        tail = incoming.read(65536)[0m
+2026-12-03T09:50:45.6605434Z [36;1m    (result / ('sdk-' + path.name)).write_bytes(tail)[0m
+2026-12-03T09:50:45.6605923Z [36;1m    tails.append({'name':path.name,'original_bytes':path.stat().st_size,'retained_tail_bytes':len(tail)})[0m
+2026-12-03T09:50:45.6606563Z [36;1m(result / 'sdk-log-inventory.json').write_text(json.dumps(tails,indent=2)+'\n',encoding='utf-8')[0m
+2026-12-03T09:50:45.6607059Z [36;1mmanifest = build / 'ffmpeg6-sdk/ffmpeg6-msvc-sdk.json'[0m
+2026-12-03T09:50:45.6607378Z [36;1mif manifest.exists():[0m
+2026-12-03T09:50:45.6607616Z [36;1m    if manifest.stat().st_size > 4 * 1024**2:[0m
+2026-12-03T09:50:45.6607916Z [36;1m        raise ValueError('Oversized SDK receipt')[0m
+2026-12-03T09:50:45.6608277Z [36;1m    (result / 'source-sdk.json').write_bytes(manifest.read_bytes())[0m
+2026-12-03T09:50:45.6608587Z [36;1m'@[0m
+2026-12-03T09:50:45.6608761Z [36;1m$code | python -B -[0m
+2026-12-03T09:50:45.6609708Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T09:50:45.6611341Z [36;1m[ordered]@{source_commit=$env:GITHUB_SHA;source_workflow='carr-musicgen-windows-qualification.yml';scope='Explicit inference distribution, source-bound core MSVC SDK, original MusicGen worker and model assets';installed_desktop='NOT_RUN';listening='NOT_RUN';long_form='NOT_RUN';runtime_distribution_clearance='NOT_RUN';binary_model_audio_uploads='NONE'} | ConvertTo-Json | Set-Content 'musicgen-windows-results/scope.json' -Encoding utf8[0m
+2026-12-03T09:50:45.6643400Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T09:50:45.6643723Z env:
+2026-12-03T09:50:45.6643952Z   OMP_NUM_THREADS: 2
+2026-12-03T09:50:45.6644129Z   MKL_NUM_THREADS: 2
+2026-12-03T09:50:45.6644299Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T09:50:45.6644503Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:50:45.6644706Z   PYTHONUTF8: 1
+2026-12-03T09:50:45.6644877Z   PYTHONIOENCODING: utf-8
+2026-12-03T09:50:45.6645150Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:45.6645565Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:50:45.6645965Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:45.6646338Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:45.6646696Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:45.6648866Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\bootstrap
+2026-12-03T09:50:45.6649440Z ##[endgroup]
+2026-12-03T09:50:46.0207334Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T09:50:46.0207706Z with:
+2026-12-03T09:50:46.0207890Z   name: musicgen-windows-47061087397
+2026-12-03T09:50:46.0208282Z   path: carr-library/musicgen-windows-results/*.json
+carr-library/musicgen-windows-results/*.txt
+
+2026-12-03T09:50:46.0208668Z   if-no-files-found: error
+2026-12-03T09:50:46.0208848Z   retention-days: 14
+2026-12-03T09:50:46.0209018Z   compression-level: 6
+2026-12-03T09:50:46.0209184Z   overwrite: false
+2026-12-03T09:50:46.0209350Z   include-hidden-files: false
+2026-12-03T09:50:46.0209531Z   archive: true
+2026-12-03T09:50:46.0209676Z env:
+2026-12-03T09:50:46.0209818Z   OMP_NUM_THREADS: 2
+2026-12-03T09:50:46.0209986Z   MKL_NUM_THREADS: 2
+2026-12-03T09:50:46.0210152Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T09:50:46.0210339Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T09:50:46.0210524Z   PYTHONUTF8: 1
+2026-12-03T09:50:46.0210685Z   PYTHONIOENCODING: utf-8
+2026-12-03T09:50:46.0210954Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:46.0211308Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T09:50:46.0211647Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:46.0211954Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:46.0212264Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T09:50:46.0212748Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\bootstrap
+2026-12-03T09:50:46.0213182Z ##[endgroup]
+2026-12-03T09:50:46.1586282Z With the provided path, there will be 7 files uploaded
+2026-12-03T09:50:46.1590138Z Artifact name is valid!
+2026-12-03T09:50:46.1591392Z Root directory input is valid!
+2026-12-03T09:50:46.4083406Z Uploading artifact: musicgen-windows-47061087397.zip
+2026-12-03T09:50:46.4112806Z Beginning upload of artifact content to blob storage
+2026-12-03T09:50:46.5712542Z Uploaded bytes 3139
+2026-12-03T09:50:46.6071761Z Finished uploading artifact content to blob storage!
+2026-12-03T09:50:46.6072600Z SHA256 digest of uploaded artifact is 9cba192df1b8ee986d83f6d04a73a1c369780835c6f2a06f34940170a2578875
+2026-12-03T09:50:46.6073173Z Finalizing artifact upload
+2026-12-03T09:50:47.0625054Z Artifact musicgen-windows-47061087397 successfully finalized. Artifact ID 15705382668
+2026-12-03T09:50:47.0625829Z Artifact musicgen-windows-47061087397 has been successfully uploaded! Final size is 3139 bytes. Artifact ID is 15705382668
+2026-12-03T09:50:47.0632407Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47061087397/artifacts/15705382668
+2026-12-03T09:50:47.0884846Z Post job cleanup.
+2026-12-03T09:50:47.2217669Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T09:50:47.2437218Z git version 2.56.1.windows.1
+2026-12-03T09:50:47.2480871Z Temporarily overriding HOME='D:\a\_temp\b1c22e46-a25c-4976-ae85-df31800ae8fa' before making global git config changes
+2026-12-03T09:50:47.2481538Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T09:50:47.2489761Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T09:50:47.2714773Z Removing SSH command configuration
+2026-12-03T09:50:47.2723217Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T09:50:47.2956415Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T09:50:47.6799917Z Removing HTTP extra header
+2026-12-03T09:50:47.6808731Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T09:50:47.7037836Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T09:50:48.1025818Z Removing includeIf entries pointing to credentials config files
+2026-12-03T09:50:48.1035457Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T09:50:48.1278010Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T09:50:48.5415133Z Cleaning up orphan processes
