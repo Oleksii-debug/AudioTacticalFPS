@@ -1,0 +1,248 @@
+name: RES-05 Windows real MusicGen dependency qualification
+
+on:
+  push:
+    branches: ['resonance/res05-musicgen-windows-20261203']
+    paths:
+      - 'carr-library/scripts/musicgen_qualification.py'
+      - 'carr-library/scripts/prepare_musicgen_windows_runtime.py'
+      - 'carr-library/scripts/musicgen-windows-build-candidate.json'
+      - 'carr-library/tests/packaging/test_musicgen_windows_qualification.py'
+      - '.github/workflows/res05-musicgen-windows.yml'
+  workflow_dispatch:
+    inputs:
+      accept_nc_weights:
+        description: Acquire the exact MusicGen CC-BY-NC-4.0 weights for this personal noncommercial test
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res05-musicgen-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  existing-adapter-windows:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/resonance/res05-musicgen-windows-20261203') || inputs.accept_nc_weights == true
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      SSLKEYLOGFILE: ''
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      DO_NOT_TRACK: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: 'false'
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Record immutable source and reject syntax or source boundary regressions
+        env:
+          GIT_NO_LAZY_FETCH: '1'
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_ALLOW_PROTOCOL: ''
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Source commit differs from this run.' }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/res05-windows-evidence" -ErrorAction Stop | Out-Null
+          @'
+          import ast, hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ['GITHUB_WORKSPACE'])
+          paths = ['carr-library/scripts/musicgen_qualification.py',
+                   'carr-library/scripts/prepare_musicgen_windows_runtime.py',
+                   'carr-library/tests/packaging/test_musicgen_windows_qualification.py']
+          records = {}
+          for name in paths:
+              raw = (root / name).read_bytes()
+              ast.parse(raw, filename=name)
+              records[name] = hashlib.sha256(raw).hexdigest()
+          payload = {'schema':'res05-windows-source/1', 'source_commit':os.environ['GITHUB_SHA'],
+                     'files':records, 'python':__import__('sys').version,
+                     'runner_image':os.environ.get('ImageVersion'),
+                     'actual_musicgen_inference':'NOT_RUN'}
+          target = Path(os.environ['RUNNER_TEMP']) / 'res05-windows-evidence/source.json'
+          target.write_text(json.dumps(payload,sort_keys=True),encoding='utf-8')
+          print(json.dumps(payload,sort_keys=True))
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B carr-library/tests/packaging/test_musicgen_windows_qualification.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare the existing pinned FFmpeg locally without transferring a runtime
+        run: |
+          @'
+          import importlib.util, os
+          from pathlib import Path
+          product = Path(os.environ['GITHUB_WORKSPACE']) / 'carr-library'
+          path = product / 'scripts/prepare_musicgen_windows_runtime.py'
+          spec = importlib.util.spec_from_file_location('res05_acquire',path)
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          archive = Path(os.environ['RUNNER_TEMP']) / 'res05-ffmpeg.zip'
+          observed = helper.acquire(
+              'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip',
+              archive, expected_sha='f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48',
+              exact_bytes=264268459, allowed=helper.VENDOR_HOSTS)
+          print('PINNED_FFMPEG_ARCHIVE=' + str(observed))
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B carr-library/packaging/prepare_ffmpeg_runtime.py --archive "$env:RUNNER_TEMP/res05-ffmpeg.zip" --destination "$env:RUNNER_TEMP/res05-ffmpeg" --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise the unchanged independent PCM and loudness measurement
+        run: |
+          $env:PATH = "$env:RUNNER_TEMP/res05-ffmpeg;$env:PATH"
+          $env:PYTHONPATH = "$env:GITHUB_WORKSPACE/carr-library/src"
+          python -B -m unittest discover -s carr-library/scripts -p check_musicgen_qualification_measurement.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item Env:PYTHONPATH
+
+      - name: Build the complete physical Windows dependency prefix with immutable source and hash locks
+        run: |
+          python -I -B carr-library/scripts/musicgen_qualification.py prepare-runtime --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$env:RUNNER_TEMP/res05-musicgen-install"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath "$env:RUNNER_TEMP/res05-musicgen-install/windows-runtime-build.json" -Destination "$env:RUNNER_TEMP/res05-windows-evidence/windows-runtime-build.json"
+
+      - name: Audit real upstream CPU imports with a verified executable outbound block before model acquisition
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = (Resolve-Path -LiteralPath "$env:RUNNER_TEMP/res05-musicgen-install/runtime/python.exe").Path
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must be enabled.' }
+          $name = "res05-import-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          try {
+            New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $python -Profile Any -Enabled True | Out-Null
+            $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+            $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+            if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $python) { throw 'Actual import-worker egress denial is not active.' }
+            & $python -I -B carr-library/scripts/musicgen_qualification.py audit-import --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$env:RUNNER_TEMP/res05-musicgen-install"
+            if ($LASTEXITCODE -ne 0) { throw 'Actual Windows CPU import and full inventory preflight failed.' }
+          } finally {
+            Remove-NetFirewallRule -Name $name -ErrorAction Continue
+          }
+
+      - name: Acquire the six exact approved model files and seal their complete runtime inventory
+        run: |
+          python -I -B carr-library/scripts/musicgen_qualification.py prepare-assets --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$env:RUNNER_TEMP/res05-musicgen-install" --accept-personal-noncommercial
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B carr-library/scripts/musicgen_qualification.py manifest --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$env:RUNNER_TEMP/res05-musicgen-install" --accept-personal-noncommercial
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Execute the unchanged product adapter with every inference executable blocked from outbound traffic
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = (Resolve-Path -LiteralPath "$env:RUNNER_TEMP/res05-musicgen-install/runtime/python.exe").Path
+          $programs = @($python, (Get-Command python).Source,
+            "$env:RUNNER_TEMP/res05-ffmpeg/ffmpeg.exe",
+            "$env:RUNNER_TEMP/res05-ffmpeg/ffprobe.exe",
+            "$env:RUNNER_TEMP/res05-ffmpeg/ffplay.exe")
+          if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Firewall profiles must remain enabled.' }
+          $names = @()
+          $records = @()
+          try {
+            for ($index = 0; $index -lt $programs.Count; $index++) {
+              $program = (Resolve-Path -LiteralPath $programs[$index]).Path
+              $name = "res05-render-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT-$index"
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -Enabled True | Out-Null
+              $names += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'An inference executable outbound block is not active.' }
+              $records += @{ program = $program; sha256 = (Get-FileHash -LiteralPath $program -Algorithm SHA256).Hash.ToLowerInvariant(); direction = 'Outbound'; action = 'Block'; enabled = $true }
+            }
+            @{ schema = 'res05-windows-program-egress/1'; status = 'ENFORCED'; policy_store = 'ActiveStore'; rules = $records; scope = 'All five declared inference programs; not a machine-wide sandbox' } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 "$env:RUNNER_TEMP/res05-windows-evidence/egress.json"
+            $env:PATH = "$env:RUNNER_TEMP/res05-ffmpeg;$env:PATH"
+            $env:HF_HUB_OFFLINE = '1'
+            $env:TRANSFORMERS_OFFLINE = '1'
+            & $python -I -B carr-library/scripts/musicgen_qualification.py render --source-root "$env:GITHUB_WORKSPACE/carr-library" --root "$env:RUNNER_TEMP/res05-musicgen-install" --output "$env:RUNNER_TEMP/res05-musicgen-output/sample.wav" 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/res05-windows-evidence/render.log"
+            if ($LASTEXITCODE -ne 0) { throw 'Actual existing-adapter Windows synthesis failed.' }
+            @'
+          import json, os
+          from pathlib import Path
+          directory = Path(os.environ['RUNNER_TEMP']) / 'res05-windows-evidence'
+          values = []
+          for line in (directory / 'render.log').read_text(encoding='utf-8-sig').splitlines():
+              try:
+                  values.append(json.loads(line))
+              except ValueError:
+                  pass
+          results = [v for v in values if isinstance(v,dict) and v.get('actual_musicgen_inference') == 'PASS']
+          if len(results) != 1:
+              raise SystemExit('Exactly one real completed synthesis receipt is required.')
+          result = results[0]
+          if (result.get('status') != 'PASS' or result.get('windows_inference') != 'PASS' or
+                  result.get('frames') != 96000 or result.get('sample_rate') != 48000 or
+                  result.get('peak_pcm16',0) <= 0 or result.get('asset_uploads') != 'NONE'):
+              raise SystemExit('The actual Windows PCM contract was not satisfied.')
+          if json.loads((directory / 'egress.json').read_text(encoding='utf-8-sig')).get('status') != 'ENFORCED':
+              raise SystemExit('Actual executable egress evidence is missing.')
+          result['source_commit'] = os.environ['GITHUB_SHA']
+          result['owner_delivery_approved'] = False
+          result['owner_delivery_pending'] = 'Review observed Windows input/wheel/native hashes and bind the final installed core.'
+          (directory / 'result.json').write_text(json.dumps(result,sort_keys=True),encoding='utf-8')
+          print('PASS: actual unchanged MusicGen adapter, exact two-second PCM, loudness, full inventory and Windows executable egress gate.')
+          '@ | & $python -I -B -
+            if ($LASTEXITCODE -ne 0) { throw 'The required complete Windows receipt failed.' }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -Name $name -ErrorAction Continue }
+          }
+
+      - name: Preserve bounded primary metadata even if inference or an earlier dependency fails
+        if: always()
+        run: |
+          @'
+          import base64, hashlib, json, os, stat
+          from pathlib import Path
+          directory = Path(os.environ['RUNNER_TEMP']) / 'res05-windows-evidence'
+          for name in ('source.json','windows-runtime-build.json','egress.json','result.json'):
+              path = directory / name
+              if not path.exists():
+                  print('RES05_METADATA_MISSING=' + name)
+                  continue
+              before = path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or getattr(before,'st_file_attributes',0) & 0x400:
+                  raise SystemExit('Only fixed ordinary qualification reports may enter the primary log.')
+              with path.open('rb') as incoming:
+                  opened = os.fstat(incoming.fileno())
+                  raw = incoming.read(1048577)
+                  after = os.fstat(incoming.fileno())
+              final = path.lstat()
+              identity = lambda item:(item.st_dev,item.st_ino,item.st_size,item.st_mtime_ns)
+              if any(identity(item)!=identity(before) for item in (opened,after,final)) or len(raw)>1048576:
+                  raise SystemExit('A qualification report changed or exceeded the one-MiB limit.')
+              if not stat.S_ISREG(final.st_mode) or final.st_nlink != 1 or getattr(final,'st_file_attributes',0) & 0x400:
+                  raise SystemExit('The final report path is no longer an ordinary file.')
+              json.loads(raw.decode('utf-8-sig'))
+              print('RES05_METADATA_FILE=' + name)
+              print('RES05_METADATA_BYTES=' + str(len(raw)))
+              print('RES05_METADATA_SHA256=' + hashlib.sha256(raw).hexdigest())
+              print('RES05_METADATA_BASE64=' + base64.b64encode(raw).decode('ascii'))
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # No application build, native/model/audio upload, or owner bundle release.

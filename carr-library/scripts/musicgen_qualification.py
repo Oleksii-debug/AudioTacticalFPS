@@ -19,7 +19,10 @@ import json
 import math
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:  # Windows has no POSIX getrusage API.
+    resource = None
 import shutil
 import signal
 import subprocess
@@ -106,6 +109,8 @@ def digest(path):
 
 
 def runtime_python(root):
+    if sys.platform == "win32":
+        return root / "runtime" / "python.exe"
     return root / "runtime" / "bin" / "python3.11"
 
 
@@ -114,7 +119,8 @@ def manifest_payload(files):
             "revision": MODEL_REVISION, "license": "CC-BY-NC-4.0", "files": files,
             "license_accepted": True, "trusted_weights": True, "personal_noncommercial": True,
             "settings": {"source_revision": AUDIOCRAFT_REVISION, "device": "cpu",
-                         "python": "runtime/bin/python3.11", "timeout_seconds": 600}}
+                         "python": ("runtime/python.exe" if sys.platform == "win32" else "runtime/bin/python3.11"),
+                         "timeout_seconds": 600}}
 
 
 def measure_inventory(root, manifest_module):
@@ -220,7 +226,7 @@ def capture_worker(python, code, request, *, root, env, timeout):
         incoming.seek(0)
         process = subprocess.Popen([str(python), "-I", "-B", "-u", "-c", code],
                                    stdin=incoming, stdout=output, stderr=errors,
-                                   cwd=root, env=env, start_new_session=True)
+                                   cwd=root, env=env, start_new_session=sys.platform != "win32")
         started = time.monotonic()
         try:
             while process.poll() is None:
@@ -243,11 +249,21 @@ def capture_worker(python, code, request, *, root, env, timeout):
             return stdout.decode("utf-8")
         finally:
             if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
+                if sys.platform == "win32":
+                    # The unchanged worker audit hook denies child creation.
+                    process.kill()
+                else:
+                    os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=5)
 
 
 def prepare_runtime(args):
+    if sys.platform == "win32":
+        path = Path(__file__).with_name("prepare_musicgen_windows_runtime.py")
+        spec = importlib.util.spec_from_file_location("res05_windows_runtime", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.prepare_runtime(args, sys.modules[__name__])
     if sys.version_info[:2] != (3, 11) or sys.platform != "linux":
         raise ValueError("This candidate runtime requires Linux CPython 3.11.")
     model_manifest, _ = source_modules(args)  # Refuse the known defect before any install.
@@ -507,7 +523,8 @@ def render(args):
         raise ValueError("The adapter did not return genuine nonzero neural output provenance.")
     inventory = manifest.verify(require_complete=True)
     render_elapsed = time.monotonic() - started
-    child_peak_rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    child_peak_rss = (resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+                      if resource is not None else None)
     measurement_started = time.monotonic()
     measurement = measure_generated_pcm(result["path"], ffmpeg=ffmpeg,
                                         expected_sha=result["provenance"]["sha256"])
@@ -524,7 +541,9 @@ def render(args):
           "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,
           "text_encoder_revision": T5_REVISION,
           "installed_versions": {p.metadata["Name"]: p.version for p in importlib.metadata.distributions()},
-          "windows_inference": "NOT_RUN", "listening": "NOT_RUN",
+          "windows_inference": ("PASS" if sys.platform == "win32" else "NOT_RUN"),
+          "peak_memory_measurement": ("POSIX_CHILD_RUSAGE" if resource is not None else "NOT_RUN"),
+          "listening": "NOT_RUN",
           "multi_hour_neural_generation": "NOT_RUN", "asset_uploads": "NONE"})
 
 
@@ -540,7 +559,8 @@ def main():
     if args.output is not None:
         args.output = args.output.absolute()
     if args.command == "describe":
-        emit({"status": "INFERENCE_NOT_RUN", "runtime": "Linux CPython3.11 / Torch2.1.0+cpu",
+        emit({"status": "INFERENCE_NOT_RUN", "runtime": ("Windows CPython3.11.9 / Torch2.1.0+cpu" if sys.platform == "win32"
+                                                             else "Linux CPython3.11 / Torch2.1.0+cpu"),
               "exact_model_and_tokenizer_bytes": sum(x[4] for x in ASSETS),
               "initial_free_disk_requirement_bytes": 10 * GIB,
               "source_revision": AUDIOCRAFT_REVISION, "model_revision": MODEL_REVISION,
