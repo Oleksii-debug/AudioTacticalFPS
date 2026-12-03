@@ -1,0 +1,21 @@
+name: RES-09 preserved decoding comparison diagnostics
+on:
+  push:
+    branches: [diagnostics/res09-preserved-decoding-20261203-0f16]
+    paths: ['carr-library/scripts/read_preserved_madlad_comparison.py', '.github/workflows/res09-preserved-decoding-failure.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-existing-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Decode the exact completed artifact without rerunning inference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B -X utf8 carr-library/scripts/read_preserved_madlad_comparison.py
