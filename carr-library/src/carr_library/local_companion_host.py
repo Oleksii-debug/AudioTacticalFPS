@@ -20,8 +20,10 @@ from .native_checks import _manifest
 
 PYTHON_ARCHIVE_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 PYTHON_TARGET = "cpython-3.11.18-windows-x86_64-none"
-SCHEMAS = {"planner": "resonance-qwen-companion/1", "translation": "resonance-madlad-companion/1"}
+SCHEMAS = {"planner": "resonance-qwen-companion/1", "translation": "resonance-madlad-companion/1",
+           "voice-cpu": "resonance-omnivoice-cpu-companion/1"}
 CONTROLLERS = {"planner": "qwen_companion.py", "translation": "madlad_companion.py"}
+DIRECT_BOOTSTRAPS = {"voice-cpu": ("binding/unified_model.py",)}
 MAX_FILES = 40960
 MAX_MANIFEST = 16 * 1024**2
 MAX_RUNTIME_BYTES = 2 * 1024**3
@@ -52,7 +54,7 @@ def _runtime(files):
 
 
 def _is_package(kind, name):
-    return kind == "translation" and name.startswith(_PACKAGE_PREFIXES)
+    return kind in ("translation", "voice-cpu") and name.startswith(_PACKAGE_PREFIXES)
 
 
 def _hold_bytes(held, path, expected, remaining, cancelled):
@@ -93,7 +95,7 @@ def admitted_companion_host(kind, root, *, expected_manifest_sha256, cancelled=l
     returned report is descriptive, not reusable execution authority.
     """
     if type(kind) is not str or kind not in SCHEMAS:
-        raise ValueError("Choose the reviewed translation or planner companion.")
+        raise ValueError("Choose a reviewed local companion kind.")
     if (type(expected_manifest_sha256) is not str
             or re.fullmatch(r"[0-9a-f]{64}", expected_manifest_sha256) is None):
         raise ValueError("An independently qualified companion manifest SHA256 is required.")
@@ -123,7 +125,8 @@ def admitted_companion_host(kind, root, *, expected_manifest_sha256, cancelled=l
             raise ValueError("The companion manifest belongs to another owner profile.")
         companion_files = _files(manifest.get("files"))
         original, selected = _runtime(installed["files"]), _runtime(companion_files)
-        bootstrap = (CONTROLLERS[kind], "windows_companion_process.py")
+        bootstrap = (DIRECT_BOOTSTRAPS[kind] if kind in DIRECT_BOOTSTRAPS
+                     else (CONTROLLERS[kind], "windows_companion_process.py"))
         if not set(bootstrap) <= companion_files.keys():
             raise ValueError("The fixed companion bootstrap source is incomplete.")
         required = {"python.exe", "Lib/os.py", *native_runtime.HOST_DLLS}
@@ -166,8 +169,11 @@ def admitted_companion_host(kind, root, *, expected_manifest_sha256, cancelled=l
         _cancel(cancelled)
         yield {"installation_root": installation, "environment": environment,
                "companion_root": root, "manifest_sha256": expected_manifest_sha256,
-               "python": runtime / "python.exe", "controller": root / CONTROLLERS[kind],
-               "process_helper": root / "windows_companion_process.py",
+               "python": runtime / "python.exe",
+               **({"controller": root / CONTROLLERS[kind],
+                   "process_helper": root / "windows_companion_process.py"} if kind in CONTROLLERS
+                  else {"binding": root / DIRECT_BOOTSTRAPS[kind][0],
+                        "bootstrap_paths": tuple(root / name for name in bootstrap)}),
                "bootstrap_files": len(bootstrap), "bootstrap_bytes": bootstrap_total,
                "runtime_files": len(selected),
                "runtime_bytes": runtime_total, "host_bytes": host_total,
