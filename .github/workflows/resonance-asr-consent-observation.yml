@@ -1,0 +1,142 @@
+name: Observe original native ASR consent without package or model acquisition
+
+on:
+  push:
+    branches: ['resonance/asr-consent-observation-07f-20261203']
+    paths:
+      - .github/workflows/resonance-asr-consent-observation.yml
+      - .github/scripts/asr_consent_observation.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asr-consent-observation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  native-consent-only:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SHA: 07f1712f026d988db9acd3caed99e48546377743
+      PRODUCT_TREE: c2f84aaa3fe827dcdca22d765f7210260ad31315
+      TOOLING_SHA: cf1f77502a6917957b05d2b3a02b6f8f79b9005f
+      TOOLING_TREE: f8830696980a3b18401ae3b096bd1563f36add40
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.TOOLING_SHA }}
+          path: tooling
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+
+      - name: Verify exact source and eight observation contracts before dependency acquisition
+        env:
+          ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ACTUAL_RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Use a disposable ordinary hosted runner.' }
+          foreach ($pair in @(@('product', $env:PRODUCT_SHA, $env:PRODUCT_TREE), @('tooling', $env:TOOLING_SHA, $env:TOOLING_TREE))) {
+            if ((git -C $pair[0] rev-parse HEAD).Trim() -cne $pair[1] -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed source.' }
+            if ((git -C $pair[0] rev-parse 'HEAD^{tree}').Trim() -cne $pair[2] -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed tree.' }
+            if (@(git -C $pair[0] status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Fixed source is dirty.' }
+          }
+          if ((git -C diagnostic rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected diagnostic source.' }
+          if ((git hash-object tooling/carr-library/scripts/windows_local_companion_gui_smoke.py).Trim() -cne 'd711d12033fe9950f001c1239fd858828ed44fee') { throw 'Native utility changed.' }
+          if ((git hash-object tooling/carr-library/scripts/windows_transcription_package_gui_smoke.py).Trim() -cne '0522bdee5a35cda282ff79e4d0d707c3e8d33ed7') { throw 'Original ASR observer changed.' }
+          python -I -B -X utf8 -c "import pathlib,struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; p=pathlib.Path('diagnostic/.github/scripts/asr_consent_observation.py'); compile(p.read_bytes(),str(p),'exec')"
+          if ($LASTEXITCODE -ne 0) { throw 'Control host or diagnostic syntax failed.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/asr_consent_observation.py --selftest
+          if ($LASTEXITCODE -ne 0) { throw 'All eight strict observation contracts are required.' }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-asr-consent-observation'
+          if (Test-Path -LiteralPath $work) { throw 'Use a fresh diagnostic workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $work 'wheelhouse') | Out-Null
+          "CONSENT_OBSERVATION_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Prepare only the original hash-pinned eighteen-wheel source dependency profile
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheels = Join-Path $env:CONSENT_OBSERVATION_WORK 'wheelhouse'
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source dependencies could not be acquired.' }
+          python -m pip --isolated install --no-index --find-links $wheels --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source dependencies could not be installed.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency closure is inconsistent.' }
+
+      - name: Observe both original production consent dialogs and select only the actual default No
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:CONSENT_OBSERVATION_WORK
+          $python = (Get-Command python).Source
+          $group = 'resonance-consent-observation-' + [Guid]::NewGuid().ToString('N')
+          try {
+            if (@(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { -not $_.Enabled }).Count -ne 0) { throw 'All actual firewall profiles must be enabled.' }
+            New-NetFirewallRule -DisplayName $group -Group $group -Direction Outbound -Action Block -Program $python -Profile Any -Enabled True | Out-Null
+            $rules = @(Get-NetFirewallRule -PolicyStore ActiveStore -Group $group)
+            if ($rules.Count -ne 1 -or $rules[0].Action -ne 'Block' -or $rules[0].Direction -ne 'Outbound' -or $rules[0].Enabled -ne 'True') { throw 'The owned native observation egress rule is not active.' }
+            python -I -B -X utf8 diagnostic/.github/scripts/asr_consent_observation.py --product product/carr-library --utility tooling/carr-library/scripts/windows_local_companion_gui_smoke.py --asr-helper tooling/carr-library/scripts/windows_transcription_package_gui_smoke.py --output (Join-Path $work 'native-consent.json') 2>&1 | Tee-Object (Join-Path $work 'native-consent.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'Actual production consent observation did not return safely.' }
+          } finally {
+            Get-NetFirewallRule -Group $group -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction Continue
+          }
+
+      - name: Retain bounded original consent observations inline on every outcome
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $observe = @'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ.get('CONSENT_OBSERVATION_WORK',os.environ['RUNNER_TEMP']))
+          for name in ('native-consent.json','native-consent.txt'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}))
+                  continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or getattr(before,'st_file_attributes',0)&1024 or before.st_nlink!=1 or before.st_size>262144:
+                  raise ValueError('Unexpected observation file identity or size.')
+              with path.open('rb') as stream:
+                  held=os.fstat(stream.fileno())
+                  if (held.st_dev,held.st_ino)!=(before.st_dev,before.st_ino):
+                      raise ValueError('Observation changed before its held read.')
+                  raw=stream.read(262145)
+                  after=os.fstat(stream.fileno())
+              if len(raw)!=before.st_size or (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)!=(held.st_dev,held.st_ino,held.st_size,held.st_mtime_ns):
+                  raise ValueError('Observation changed during read.')
+              print(json.dumps({'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'content':raw.decode('utf-8',errors='replace')},ensure_ascii=True))
+          '@
+          $observe | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded original observation retention failed.' }
+          foreach ($repo in @('diagnostic','product','tooling')) {
+            if (Test-Path -LiteralPath $repo) {
+              if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'The diagnostic altered a source checkout.' }
+            }
+          }
