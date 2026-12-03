@@ -45,6 +45,8 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Preserve exact source bytes before checkout
+        run: git config --global core.autocrlf false
       - name: Check out verification harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -111,6 +113,8 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Preserve exact source bytes before checkout
+        run: git config --global core.autocrlf false
       - name: Check out verification harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
