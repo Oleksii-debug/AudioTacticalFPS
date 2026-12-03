@@ -44,7 +44,7 @@ jobs:
           python -m pip install --no-build-isolation .
           python -m pip check
           python -m py_compile scripts/zotero_interoperability_smoke.py
-          python -m pytest -q tests/catalog/test_bibliographic_metadata.py tests/catalog/test_bibliography.py tests/catalog/test_reference_exchange.py tests/catalog/test_ris_preview.py
+          python -m pytest -q tests/catalog/test_bibliographic_metadata.py tests/catalog/test_bibliography.py tests/catalog/test_reference_exchange.py tests/catalog/test_ris_preview.py tests/test_zotero_interoperability_smoke.py
       - name: Prepare the unmodified pinned upstream Zotero translator runtime
         run: |
           set -euo pipefail
