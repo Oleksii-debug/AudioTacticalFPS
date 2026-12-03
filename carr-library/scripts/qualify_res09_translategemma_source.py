@@ -397,6 +397,9 @@ def runtime_contract(root, lock):
                != (lock['limits']['context_tokens'], lock['limits']['max_input_tokens'],
                    lock['limits']['max_output_tokens'])):
         raise ValueError('The prospective protocol differs from its immutable fixed source lock.')
+    fresh = bounded_read(root / 'carr-library/scripts/res09_translategemma_holdout.json')
+    if models.digest(fresh) != lock['corpus']['fresh16_sha256']:
+        raise ValueError('The independently frozen fresh holdout changed.')
     loaded_origins(root)
 
 
@@ -423,7 +426,9 @@ def collect_evidence(folder):
                     raise ValueError('A public evidence directory became an alias.')
             for name in files:
                 path = Path(parent) / name
-                if path.suffix not in ('.json', '.txt', '.md', '.html'):
+                allowed_html = path.relative_to(folder).as_posix() in (
+                    'assets/notices/GEMMA_TERMS.html', 'assets/notices/GEMMA_PROHIBITED_USE.html')
+                if path.suffix not in ('.json', '.txt', '.md') and not allowed_html:
                     raise ValueError('An unexpected nontext result entered public evidence.')
                 expected[path.relative_to(folder).as_posix()] = models.file_row(
                     path, maximum=MAX_EVIDENCE_FILE, allow_empty=True)

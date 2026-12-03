@@ -110,7 +110,7 @@ class Exchange:
         started, response, primary, received = monotonic(), None, None, b''
         chunks = []
         record = {'route': route, 'request_sha256': wire.digest(raw),
-                  'request_bytes': len(raw), 'status': 'FAIL'}
+                  'request_bytes': len(raw), 'status': 'FAIL', 'response_complete': False}
         try:
             request = urllib.request.Request(self.origin + route, data=raw,
                 headers={'Content-Type': 'application/json', 'Accept-Encoding': 'identity',
@@ -125,11 +125,12 @@ class Exchange:
                     raise TimeoutError('The native request exceeded its fixed deadline.')
                 block = response.read1(min(64 * 1024, wire.MAX_RESPONSE - count + 1))
                 if not block:
+                    record['response_complete'] = True
                     break
                 count += len(block)
+                chunks.append(block)
                 if count > wire.MAX_RESPONSE:
                     raise ValueError('The native HTTP response exceeded its byte allowance.')
-                chunks.append(block)
             received = b''.join(chunks)
             record.update(http_status=response.status, response_bytes=len(received),
                           response_sha256=wire.digest(received))

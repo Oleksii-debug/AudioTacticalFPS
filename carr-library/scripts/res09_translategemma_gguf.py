@@ -153,6 +153,7 @@ def admit(observed):
             or set(control) != set(wire.CONTROL_PIECES)
             or len(set(control.values())) != len(control)
             or type(template) is not str or not template or '\x00' in template
+            or metadata.get('tokenizer.ggml.add_space_prefix') is not False
             or metadata.get('tokenizer.ggml.add_bos_token') is not True
             or metadata.get('tokenizer.ggml.add_eos_token') is not False
             or type(metadata.get('tokenizer.ggml.bos_token_id')) is not int

@@ -39,6 +39,7 @@ LOOPBACK_SUITES = frozenset((
     'tests/loopback/test_translation_local_adapter.py',
     'tests/loopback/test_translation_qwen_adapter.py',
     'tests/loopback/test_translation_qwen3_adapter.py',
+    'tests/loopback/test_translategemma_native_protocol.py',
     'tests/packaging/test_local_model_setup.py',
     'tests/packaging/test_local_qwen3_setup.py',
     'tests/security/test_update_https.py',
