@@ -173,6 +173,32 @@ def admitted_prompt(row, pid, thumbprint, mode="add", *, initial=True):
     return selected
 
 
+
+def advance_consent(row, observed, choices, step, thumbprint, keyboard, wx):
+    """Send each owned key once; native focus, not delivery, acknowledges it."""
+    if step not in (0, 1):
+        raise ValueError("Consent input has already completed or has an invalid phase.")
+    if observed["focus"] == choices["no"]:
+        if step == 1:
+            return step  # The actual native dialog has not acknowledged Shift+Tab yet.
+        try:
+            if not keyboard.Char(wx.WXK_TAB, wx.MOD_SHIFT):
+                raise RuntimeError("Native Shift+Tab delivery failed.")
+        finally:
+            keyboard.KeyUp(wx.WXK_SHIFT)
+        row["keys"].append("Shift+Tab")
+        return 1
+    if observed["focus"] != choices["yes"]:
+        raise ValueError("The exact admitted native Yes focus is required before consent.")
+    if not keyboard.Char(wx.WXK_SPACE):
+        raise RuntimeError("Native consent Space delivery failed.")
+    row["keys"].append("Space on exact owned Yes")
+    row["consent"] = {"hwnd": observed["hwnd"], "pid": row["pid"],
+        "thumbprint": thumbprint, "subject": SUBJECT, "button": choices["yes"],
+        "operation": row["mode"], "title": observed["title"]}
+    return 2
+
+
 def snapshot(native, pid):
     import ctypes
     from ctypes import wintypes
@@ -371,25 +397,8 @@ def main(args):
                         else:
                             if process.poll() is not None:
                                 raise RuntimeError("The actual consent child ended before input.")
-                            if observed["focus"] == choices["no"]:
-                                if step != 0:
-                                    raise RuntimeError("The actual warning did not move focus to Yes.")
-                                try:
-                                    if not keyboard.Char(wx.WXK_TAB, wx.MOD_SHIFT):
-                                        raise RuntimeError("Native Shift+Tab delivery failed.")
-                                finally:
-                                    keyboard.KeyUp(wx.WXK_SHIFT)
-                                row["keys"].append("Shift+Tab")
-                                step = 1
-                            elif observed["focus"] == choices["yes"]:
-                                if not keyboard.Char(wx.WXK_SPACE):
-                                    raise RuntimeError("Native consent Space delivery failed.")
-                                row["keys"].append("Space on exact owned Yes")
-                                row["consent"] = {"hwnd": observed["hwnd"], "pid": process.pid,
-                                    "thumbprint": expected["tls_thumbprint"],
-                                    "subject": SUBJECT, "button": choices["yes"],
-                                    "operation": mode, "title": observed["title"]}
-                                step = 2
+                            step = advance_consent(row, observed, choices, step,
+                                expected["tls_thumbprint"], keyboard, wx)
                             persist()
                     wx.YieldIfNeeded()
                     time.sleep(.02)
@@ -671,12 +680,88 @@ class Contracts(unittest.TestCase):
                     {"tls_thumbprint": "AB" * 20, "tls_der_sha256": "1" * 64})
 
 
+    def input_fixture(self, mode="add"):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        observed = self.removal_prompt() if mode == "remove" else sample_prompt()
+        row = {"pid": 321, "mode": mode, "keys": []}
+        keyboard = Mock()
+        keyboard.Char.return_value = True
+        wx = SimpleNamespace(WXK_TAB=9, MOD_SHIFT=4, WXK_SHIFT=306, WXK_SPACE=32)
+        return row, observed, keyboard, wx
+
+    def test_native_focus_acknowledgment_waits_without_repeating_either_key(self):
+        from unittest.mock import call
+        for mode in ("add", "remove"):
+            with self.subTest(mode=mode):
+                row, observed, keyboard, wx = self.input_fixture(mode)
+                step = 0
+                for _ in range(4):
+                    choices = admitted_prompt(observed, 321, "AB" * 20, mode, initial=(step == 0))
+                    step = advance_consent(row, observed, choices, step, "AB" * 20, keyboard, wx)
+                    self.assertEqual(step, 1)
+                    self.assertNotIn("consent", row)
+                self.assertEqual(keyboard.Char.call_args_list, [call(wx.WXK_TAB, wx.MOD_SHIFT)])
+                self.assertEqual(keyboard.KeyUp.call_args_list, [call(wx.WXK_SHIFT)])
+                observed["focus"] = 701
+                choices = admitted_prompt(observed, 321, "AB" * 20, mode, initial=False)
+                step = advance_consent(row, observed, choices, step, "AB" * 20, keyboard, wx)
+                self.assertEqual(step, 2)
+                self.assertEqual(keyboard.Char.call_args_list,
+                    [call(wx.WXK_TAB, wx.MOD_SHIFT), call(wx.WXK_SPACE)])
+                self.assertEqual(row["keys"], ["Shift+Tab", "Space on exact owned Yes"])
+                self.assertEqual(row["consent"]["operation"], mode)
+                self.assertEqual(row["consent"]["button"], observed["focus"])
+                with self.assertRaises(ValueError):
+                    advance_consent(row, observed, choices, step, "AB" * 20, keyboard, wx)
+                self.assertEqual(keyboard.Char.call_count, 2)
+
+    def test_navigation_failure_releases_only_the_owned_shift_and_never_consents(self):
+        for failure in (False, RuntimeError("actual keyboard delivery failure")):
+            with self.subTest(failure=repr(failure)):
+                row, observed, keyboard, wx = self.input_fixture()
+                choices = admitted_prompt(observed, 321, "AB" * 20)
+                if isinstance(failure, BaseException):
+                    keyboard.Char.side_effect = failure
+                else:
+                    keyboard.Char.return_value = failure
+                with self.assertRaises(RuntimeError):
+                    advance_consent(row, observed, choices, 0, "AB" * 20, keyboard, wx)
+                keyboard.KeyUp.assert_called_once_with(wx.WXK_SHIFT)
+                keyboard.Char.assert_called_once_with(wx.WXK_TAB, wx.MOD_SHIFT)
+                self.assertEqual(row["keys"], [])
+                self.assertNotIn("consent", row)
+
+    def test_waiting_for_yes_keeps_full_prompt_admission_before_any_followup_input(self):
+        row, observed, keyboard, wx = self.input_fixture("remove")
+        choices = admitted_prompt(observed, 321, "AB" * 20, "remove")
+        step = advance_consent(row, observed, choices, 0, "AB" * 20, keyboard, wx)
+        observed["focus"] = 701
+        observed["pid"] = 999
+        with self.assertRaises(ValueError):
+            choices = admitted_prompt(observed, 321, "AB" * 20, "remove", initial=False)
+            advance_consent(row, observed, choices, step, "AB" * 20, keyboard, wx)
+        self.assertEqual(keyboard.Char.call_count, 1)
+        self.assertNotIn("consent", row)
+
+    def test_failed_space_cannot_record_successful_native_consent(self):
+        row, observed, keyboard, wx = self.input_fixture()
+        observed["focus"] = 701
+        choices = admitted_prompt(observed, 321, "AB" * 20)
+        keyboard.Char.return_value = False
+        with self.assertRaises(RuntimeError):
+            advance_consent(row, observed, choices, 1, "AB" * 20, keyboard, wx)
+        keyboard.Char.assert_called_once_with(wx.WXK_SPACE)
+        keyboard.KeyUp.assert_not_called()
+        self.assertNotIn("consent", row)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Contracts))
         print(json.dumps({"tests": result.testsRun, "failures": len(result.failures),
             "errors": len(result.errors), "skipped": len(result.skipped)}))
-        raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 27 and not result.skipped else 1)
+        raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 31 and not result.skipped else 1)
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("checkout", "tooling", "fixture", "powershell", "output"):
         parser.add_argument("--" + name, type=Path, required=True)

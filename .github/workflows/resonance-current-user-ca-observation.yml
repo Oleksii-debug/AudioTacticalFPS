@@ -26,7 +26,7 @@ jobs:
     env:
       PRODUCT_SHA: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
       PRODUCT_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
-      HELPER_BLOB: 9cd39fbfbcd71e8f4e5371d3a0eabeb4a0207b68
+      HELPER_BLOB: 431c5b4056128ccab9b921c946f7f4c6dfea5a60
       CHILD_BLOB: 133afa57ac3fd7e9ea87e2cbb3f8b0afc6a5d4ad
       FIXTURE_BLOB: ce885b4e18b40af051f1f2b21642021f1e31ac47
       UTILITY_BLOB: 2791de9b993ce9ac3f583e5312af509939dabfb9
@@ -56,7 +56,7 @@ jobs:
           python-version: '3.11.9'
           architecture: x64
 
-      - name: Verify exact sources and run twenty-seven early admission contracts
+      - name: Verify exact sources and run thirty-one early admission contracts
         timeout-minutes: 3
         run: |
           $ErrorActionPreference='Stop'
@@ -89,7 +89,7 @@ jobs:
           New-Item -ItemType Directory -Path $work | Out-Null
           "CA_OBSERVATION_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           python -I -B -X utf8 (Join-Path $tooling '.github/scripts/current_user_ca_observation.py') --self-test 2>&1 | Tee-Object (Join-Path $work 'contracts.txt')
-          if ($LASTEXITCODE -ne 0) { throw 'The exact twenty-seven no-skip admission contracts failed.' }
+          if ($LASTEXITCODE -ne 0) { throw 'The exact thirty-one no-skip admission contracts failed.' }
 
       - name: Prepare only the existing local synthetic CA fixture
         timeout-minutes: 5
