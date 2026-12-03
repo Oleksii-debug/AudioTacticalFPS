@@ -1,0 +1,63 @@
+name: Resonance isolated Windows PyAV11 build
+run-name: Windows PyAV11 native dependency qualification / ${{ github.sha }}
+
+on:
+  push:
+    branches: [resonance/pyav11-windows-20261203-764ac38]
+    paths:
+      - .github/workflows/resonance-pyav11-windows.yml
+      - carr-library/scripts/qualify_pyav11_windows.py
+      - carr-library/packaging/pyav11-windows-build-lock.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-pyav11-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pyav11-windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Check out the exact qualification source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select native x64 CPython3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Acquire exact inputs and prepare isolated build tools
+        shell: pwsh
+        run: |
+          python -I -B carr-library/scripts/qualify_pyav11_windows.py prepare --work "$env:RUNNER_TEMP/resonance-pyav11"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build with MSVC and apply upstream DLL repair
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
+          if errorlevel 1 exit /b %errorlevel%
+          python -I -B carr-library\scripts\qualify_pyav11_windows.py build --work "%RUNNER_TEMP%\resonance-pyav11"
+          if errorlevel 1 exit /b %errorlevel%
+      - name: Import and decode exact PCM in a separate clean runtime
+        shell: pwsh
+        run: |
+          python -I -B carr-library/scripts/qualify_pyav11_windows.py qualify --work "$env:RUNNER_TEMP/resonance-pyav11"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain verification evidence only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pyav11-windows-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resonance-pyav11/evidence
+          if-no-files-found: error
+          retention-days: 7
