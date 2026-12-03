@@ -1,8 +1,11 @@
-"""Synthetic receipt rejection checks, not actual NVDA execution."""
+"""Synthetic receipt and child-environment checks, not actual NVDA execution."""
 import copy
 import importlib.util
+import json
+import sys
 from pathlib import Path
 import unittest
+from unittest import mock
 
 PATH = Path(__file__).resolve().parents[1] / "nvda/receipt.py"
 SPEC = importlib.util.spec_from_file_location("nvda_receipt_admission", PATH)
@@ -148,6 +151,49 @@ class NvdaReceiptAdmission(unittest.TestCase):
         value = valid_report()
         value["cases"][0]["status"] = "FAIL"
         self.rejects(value)
+
+
+class NvdaIdentityEnvironment(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = PATH.with_name("ResonanceNvda.py")
+        spec = importlib.util.spec_from_file_location("nvda_identity_environment", path)
+        cls.harness = importlib.util.module_from_spec(spec)
+        # The adapter's receipt import is its real sibling; no NVDA/Robot
+        # instance or native speech result is created by these source tests.
+        with mock.patch.dict(sys.modules, {"receipt": receipt}):
+            spec.loader.exec_module(cls.harness)
+
+    def test_identity_child_rebuilds_module_paths_without_mutating_parent_environment(self):
+        observed = {"product_version": "2026.3.2.0", "pid": 8012,
+                    "exe_path": r"C:\Program Files\nvda\nvda.exe", "exe_sha256": "e" * 64}
+        for key in ("PSModulePath", "PSMODULEPATH", "psmodulepath", None):
+            with self.subTest(environment_key=key):
+                required = {"ProgramFiles": r"C:\Program Files", "SystemRoot": r"C:\Windows",
+                            "PATH": r"C:\Windows\System32", "RESONANCE_NVDA_SOURCE_SHA": SOURCE}
+                parent = dict(required)
+                if key is not None:
+                    parent[key] = r"C:\Program Files\PowerShell\7\Modules"
+                original = dict(parent)
+                with mock.patch.object(self.harness.os, "environ", parent), \
+                     mock.patch.object(self.harness.subprocess, "check_output",
+                                       return_value=json.dumps(observed)) as invoke:
+                    self.assertEqual(self.harness.ResonanceNvda._server_identity(), observed)
+                self.assertEqual(invoke.call_args.kwargs["env"], required)
+                self.assertEqual(parent, original)
+                self.assertEqual(invoke.call_args.args[0][:4],
+                                 ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command"])
+                self.assertEqual(invoke.call_args.kwargs["timeout"], 30)
+                self.assertEqual(invoke.call_args.kwargs["encoding"], "utf-8")
+
+    def test_clean_module_environment_does_not_admit_an_unexpected_nvda_version(self):
+        with mock.patch.object(self.harness.os, "environ",
+                               {"PSMODULEPATH": r"C:\Program Files\PowerShell\7\Modules"}), \
+             mock.patch.object(self.harness.subprocess, "check_output",
+                               return_value=json.dumps({"product_version": "2026.3.1"})) as invoke:
+            with self.assertRaisesRegex(AssertionError, "unexpected product version"):
+                self.harness.ResonanceNvda._server_identity()
+        self.assertEqual(invoke.call_args.kwargs["env"], {})
 
 
 if __name__ == "__main__":

@@ -119,9 +119,13 @@ try {
   product_version = $item.VersionInfo.ProductVersion
 } | ConvertTo-Json -Compress
 """
+        # A Python child of pwsh inherits PS7 module paths. Let this owned
+        # Windows PowerShell child construct its own compatible default paths.
+        environment = {key: value for key, value in os.environ.items()
+                       if key.upper() != "PSMODULEPATH"}
         value = json.loads(subprocess.check_output(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-            text=True, encoding="utf-8", timeout=30))
+            text=True, encoding="utf-8", timeout=30, env=environment))
         if not re.match(r"^2026\.3\.2(?:[.\s-]|$)", value.get("product_version", "")):
             raise AssertionError("The running NVDA executable has an unexpected product version")
         return value
