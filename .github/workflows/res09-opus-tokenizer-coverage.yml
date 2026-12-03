@@ -1,0 +1,177 @@
+name: RES-09 frozen tokenizer coverage without inference
+
+on:
+  push:
+    branches: [res09/opus-tokenizer-coverage-20261203]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: res09-opus-tokenizer-coverage-ecbc
+  cancel-in-progress: false
+
+jobs:
+  tokenizer-coverage:
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ecbc12873332cf7e85e74fb38abcb243533bb2f5
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Admit the exact completed reference artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I -B - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          expected = dict(id=15689762190,
+              name='res09-opus-evidence-ecbc12873332cf7e85e74fb38abcb243533bb2f5',
+              size_in_bytes=410982,
+              digest='sha256:0e94e66aa90ce301b164e9bc123ec2b7503a1b5d5bb2e8432fd921f70afc14f5')
+          request = urllib.request.Request(
+              'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15689762190',
+              headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                       'Accept': 'application/vnd.github+json',
+                       'X-GitHub-Api-Version': '2022-11-28'})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              raw = response.read(65537)
+          if len(raw) > 65536:
+              raise ValueError('Artifact metadata exceeds its bounded allowance.')
+          metadata = json.loads(raw)
+          if (any(metadata.get(key) != value for key, value in expected.items())
+                  or metadata.get('expired') is not False
+                  or metadata.get('workflow_run', {}).get('id') != 47029565614
+                  or metadata.get('workflow_run', {}).get('head_sha') != 'ecbc12873332cf7e85e74fb38abcb243533bb2f5'):
+              raise ValueError('The artifact is not the exact completed reference experiment.')
+          Path('reference').mkdir()
+          Path('reference/artifact-metadata.json').write_bytes(raw)
+          print(json.dumps(dict(**expected, run_id=47029565614,
+                                source_commit=metadata['workflow_run']['head_sha']), sort_keys=True))
+          PY
+      - name: Download only the admitted existing evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 47029565614
+          artifact-ids: '15689762190'
+          merge-multiple: true
+          path: reference/evidence
+      - name: Expose original reference logs and pin its existing client dependencies
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, os, re, stat
+          from pathlib import Path
+          root, support = Path('reference/evidence'), Path('tokenizer-support')
+          support.mkdir(mode=0o700)
+          def stable(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns)
+          def read(name):
+              path = root / name
+              info = path.lstat()
+              if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > 2 * 1024**2:
+                  raise ValueError('Reference file exceeds its bounded regular-file contract.')
+              with path.open('rb') as stream:
+                  if stable(os.fstat(stream.fileno())) != stable(info):
+                      raise ValueError('Reference file changed before opening.')
+                  raw = stream.read(2 * 1024**2 + 1)
+                  if stable(os.fstat(stream.fileno())) != stable(info):
+                      raise ValueError('Open reference file changed while reading.')
+              if len(raw) != info.st_size or stable(path.lstat()) != stable(info):
+                  raise ValueError('Reference file changed while reading.')
+              return raw
+          def identity(raw):
+              return dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+          if read('product-commit.txt').decode('ascii').strip() != 'ecbc12873332cf7e85e74fb38abcb243533bb2f5':
+              raise ValueError('Wrong extracted reference commit.')
+          for name in ('server.log', 'direct-smoke.json', 'server-process-exit.txt',
+                       'server-process-state.txt', 'namespace-run.log'):
+              raw = read(name)
+              payload = json.loads(raw) if name.endswith('.json') else raw.decode('utf-8')
+              print('RES09_ORIGINAL_ECBC_EVIDENCE ' + json.dumps(dict(
+                  file=name, **identity(raw), payload=payload), ensure_ascii=False, allow_nan=False))
+          records = {}
+          raw = read('client-packages.json')
+          records['client-packages.json'] = identity(raw)
+          requirements, names = [], set()
+          for entry in json.loads(raw):
+              name, version = entry['name'], entry['version']
+              if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.+!-]*', version):
+                  raise ValueError('Unsupported package metadata.')
+              normalized = re.sub(r'[-_.]+', '-', name).lower()
+              if normalized in names or normalized in ('torch', 'ctranslate2', 'transformers', 'triton') or normalized.startswith('nvidia-'):
+                  raise ValueError('Neural stack or duplicate package in the tokenizer-only client.')
+              names.add(normalized)
+              if normalized not in ('pip', 'setuptools', 'wheel'):
+                  requirements.append(name + '==' + version)
+          if not requirements or 'sentencepiece' in names:
+              raise ValueError('Unexpected original client package closure.')
+          (support / 'client-requirements.txt').write_text('\n'.join(sorted(requirements)) + '\n', encoding='utf-8')
+          raw = read('server-install.json')
+          records['server-install.json'] = identity(raw)
+          sentencepiece = [row for row in json.loads(raw)['install']
+                           if row['metadata']['name'].lower() == 'sentencepiece']
+          if len(sentencepiece) != 1 or sentencepiece[0]['metadata']['version'] != '0.2.3':
+              raise ValueError('The observed reference tokenizer version differs.')
+          item = sentencepiece[0]
+          digest = item['download_info']['archive_info']['hashes']['sha256']
+          if (not re.fullmatch(r'[0-9a-f]{64}', digest)
+                  or not item['download_info']['url'].startswith('https://files.pythonhosted.org/')
+                  or not item['download_info']['url'].endswith('.whl')):
+              raise ValueError('The actual tokenizer wheel identity is unavailable.')
+          (support / 'sentencepiece-requirements.txt').write_text(
+              'sentencepiece==0.2.3 --hash=sha256:' + digest + '\n', encoding='utf-8')
+          (support / 'reference-dependency-identities.json').write_text(
+              json.dumps(records, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          source = Path('diagnostic/carr-library/scripts/res09_opus_tokenizer_coverage.py')
+          compile(source.read_bytes(), str(source), 'exec')
+          PY
+      - name: Install only the frozen application client and the exact tokenizer wheel
+        run: |
+          set -euo pipefail
+          tokenizer_env="$RUNNER_TEMP/res09-tokenizer-client"
+          python -m venv "$tokenizer_env"
+          echo "RES09_TOKENIZER_PYTHON=$tokenizer_env/bin/python" >> "$GITHUB_ENV"
+          "$tokenizer_env/bin/python" -m pip install --no-cache-dir --no-deps --report tokenizer-support/client-install.json -r tokenizer-support/client-requirements.txt
+          "$tokenizer_env/bin/python" -m pip install --no-cache-dir --no-deps --only-binary=:all: --require-hashes --report tokenizer-support/sentencepiece-install.json -r tokenizer-support/sentencepiece-requirements.txt
+          "$tokenizer_env/bin/python" -m pip check
+          "$tokenizer_env/bin/python" -m pip list --format=json > tokenizer-support/packages.json
+      - name: Capture all frozen request positions and check source-token coverage
+        run: |
+          set -euo pipefail
+          "$RES09_TOKENIZER_PYTHON" -I -B diagnostic/carr-library/scripts/res09_opus_tokenizer_coverage.py --product product --evidence reference/evidence --metadata reference/artifact-metadata.json --output tokenizer-diagnostic
+      - name: Retain only the explicit no-inference diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res09-tokenizer-no-inference-${{ github.sha }}
+          path: |
+            tokenizer-diagnostic/tokenizer-coverage.json
+            tokenizer-support/client-install.json
+            tokenizer-support/sentencepiece-install.json
+            tokenizer-support/packages.json
+            tokenizer-support/reference-dependency-identities.json
+          if-no-files-found: warn
+          retention-days: 7
