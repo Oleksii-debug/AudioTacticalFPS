@@ -127,6 +127,37 @@ def test_unbounded_json_numbers_and_nesting_fail_with_validation_errors(raw):
         edits._decode(raw)
 
 
+@pytest.mark.parametrize('opening,closing', [(b'[', b']'), (b'{"child":', b'}')])
+def test_json_nesting_has_an_explicit_interpreter_independent_bound(opening, closing):
+    at_limit = opening * edits.MAX_JSON_DEPTH + b'0' + closing * edits.MAX_JSON_DEPTH
+    value = edits._decode(at_limit)
+    for _ in range(edits.MAX_JSON_DEPTH):
+        value = value[0] if isinstance(value, list) else value['child']
+    assert value == 0
+    with pytest.raises(ValueError, match='nested too deeply'):
+        edits._decode(opening + at_limit + closing)
+
+
+def test_json_nesting_counts_containers_not_escaped_subtitle_text(project, tmp_path):
+    text = 'Київ 😀 ' + ('[ { \\"quoted\\" } ] \\\\ ' * 100)
+    project['cues'][0]['text'] = text
+    raw = json.dumps(project, ensure_ascii=False).encode('utf-8')
+    assert edits._decode(raw) == project
+    path = tmp_path / 'brackets-in-text.json'
+    path.write_bytes(raw)
+    loaded, _ = edits.load_project(path)
+    assert loaded['cues'][0]['text'] == text
+
+
+def test_excessive_json_depth_is_rejected_before_decoder_allocation(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError('The unbounded structure reached the JSON decoder.')
+
+    monkeypatch.setattr(edits.json, 'loads', forbidden)
+    with pytest.raises(ValueError, match='nested too deeply'):
+        edits._decode(b'[' * (edits.MAX_JSON_DEPTH + 1) + b'0' + b']' * (edits.MAX_JSON_DEPTH + 1))
+
+
 def test_changed_definition_cannot_rebind_a_verified_transcript(
         prepared_environment, real_protocol_child, monkeypatch):
     app, _, source, identity, row, _ = saved_job(prepared_environment)

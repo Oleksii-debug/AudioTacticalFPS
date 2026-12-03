@@ -280,6 +280,25 @@ class NativeProbeContracts(unittest.TestCase):
         self.assertEqual(report["child_exit_code"], -9)
         self.assertEqual(report["stderr_bytes"], 7)
         self.assertNotIn("stderr", report)
+        self.assertEqual((evidence / "native-stderr.txt").read_bytes(), b"bounded")
+        self.assertEqual(report["stderr_evidence"], "native-stderr.txt")
+
+    def test_native_failure_survives_unavailable_stderr_evidence(self):
+        from carr_library.audio.capture_process import ProcessResult
+        work, evidence = self._mocked_native_run(ProcessResult(b"", b"bounded", .25, -9))
+        publish = probe._publish
+        def fail_diagnostic(path, data):
+            if Path(path).name == "native-stderr.txt":
+                raise OSError("diagnostic disk full")
+            return publish(path, data)
+        with mock.patch.object(probe, "_publish", side_effect=fail_diagnostic):
+            with self.assertRaisesRegex(RuntimeError, "did not exit successfully"):
+                probe.qualify(work, evidence, "0"*64, "1"*40)
+        report = json.loads((evidence / "report.json").read_text())
+        self.assertEqual(report["child_exit_code"], -9)
+        self.assertEqual(report["error_type"], "RuntimeError")
+        self.assertEqual(report["stderr_evidence"], "UNAVAILABLE")
+        self.assertEqual(report["stderr_persistence_error"], "OSError")
 
     def test_zero_native_exit_cannot_hide_invalid_output(self):
         from carr_library.audio.capture_process import ProcessResult

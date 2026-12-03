@@ -31,6 +31,7 @@ MAX_BYTES = 16 * 1024**2
 MAX_TEXT_BYTES = 8 * 1024**2
 MAX_CUES = 100000
 MAX_DURATION_MS = 7 * 86400 * 1000
+MAX_JSON_DEPTH = 32
 # Match supplied_asr_v43_bridge.verified_segments: retained model timings may
 # end at duration + 1 second, and zero-duration segments are valid source data.
 ASR_TAIL_MS = 1000
@@ -88,6 +89,26 @@ def _finite_float(value):
 def _decode(raw):
     if len(raw) > MAX_BYTES:
         raise ValueError('The subtitle file exceeds 16 MiB.')
+    # CPython's JSON nesting limit differs between interpreter versions and
+    # decoder implementations. Bound containers before allocating the parsed
+    # tree; braces inside JSON strings are ordinary subtitle text.
+    depth, quoted, escaped = 0, False, False
+    for byte in raw:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:  # backslash
+                escaped = True
+            elif byte == 34:  # double quote
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte in (91, 123):  # array or object
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError('The subtitle JSON is nested too deeply.')
+        elif byte in (93, 125):
+            depth -= 1
     try:
         return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
                           parse_constant=_nonfinite, parse_float=_finite_float)

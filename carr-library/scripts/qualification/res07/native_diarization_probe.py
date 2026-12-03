@@ -551,6 +551,17 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None):
         report.update(child_exit_code=result.returncode, elapsed_inference_seconds=result.elapsed,
             stdout_bytes=len(result.stdout), stderr_bytes=len(result.stderr),
             stderr_sha256=hashlib.sha256(result.stderr).hexdigest())
+        # This fixed probe has public input only and a sanitized child environment.
+        # Keep bounded native errors for remote diagnosis; never replace the
+        # primary observed native failure if this optional evidence write fails.
+        try:
+            if len(result.stderr) > MAX_RTTM:
+                raise ValueError("Native stderr exceeds the diagnostic evidence bound.")
+            _publish(evidence / "native-stderr.txt", result.stderr)
+            report["stderr_evidence"] = "native-stderr.txt"
+        except Exception as diagnostic_error:
+            report["stderr_evidence"] = "UNAVAILABLE"
+            report["stderr_persistence_error"] = type(diagnostic_error).__name__
         if result.returncode != 0:
             raise RuntimeError("The observed native diarizer did not exit successfully.")
         report["phase"] = "observation_admission"
