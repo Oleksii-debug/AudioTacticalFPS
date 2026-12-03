@@ -1,0 +1,39 @@
+{
+  "status": "ACTUAL_OUTCOMES_RECORDED",
+  "alias": {
+    "run_id": 47004882162,
+    "job_id": 143907191385,
+    "source_sha": "b779967e9bdba552b66cff0a0e4f11821fba2162",
+    "workflow_result": "FAIL",
+    "test_execution": "NOT_RUN",
+    "actual_cases": 0,
+    "child_exit": 1,
+    "timed_out": false,
+    "cause": "FFmpeg preparer prepended /usr/bin using GITHUB_PATH, shadowing setup-python3.11.18 with /usr/bin/python which has no pytest. Dependency installation had succeeded under /opt/hostedtoolcache/Python/3.11.18/x64/bin/python.",
+    "prepared_ci_fix_blob": "76cd133ad2f0a10c8e592918518b8b2f2a9075f7",
+    "product_fix_required": false,
+    "artifact_id": 15675317035,
+    "artifact_sha256": "30451092486d921183458531ebe891a96bf88728f7bd3fae5abe5a50a7c29b4a"
+  },
+  "queue": {
+    "run_id": 47006170570,
+    "job_id": 143911767522,
+    "source_sha": "7a67a46e069dc9e552248fa70f88f82c3998bbba",
+    "status": "PASS",
+    "passed": 76,
+    "failures": 0,
+    "skips": 0,
+    "exit_code": 0,
+    "observed": {
+      "tests/audio/test_managed_playback_queue.py": 56,
+      "tests/ui/test_managed_playback_queue.py": 20
+    },
+    "artifact_id": 15676020367,
+    "artifact_sha256": "b54a380af27b3c792ace7b7e1900c4cdb001651c312923a5864d7f2c9aacf6ca"
+  },
+  "limits": [
+    "Counts were independently parsed from actual complete job output and emitted verdicts; artifact ZIPs for these two Linux jobs were not independently parsed in this review.",
+    "The original failed Linux run remains FAIL; a prepared CI correction is not a successful rerun.",
+    "The successful Windows alias result and local final-source Linux165 are separate evidence with their original identities."
+  ]
+}

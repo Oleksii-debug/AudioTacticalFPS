@@ -1,0 +1,35 @@
+{
+  "status": "FAIL",
+  "raw_evidence": "RAW_UNAVAILABLE",
+  "reason": "The completed execution was reported through the tool before the execution environment was replaced; its /home/agent raw log and receipts were lost. This is an attested summary, not reconstructed raw output.",
+  "source_sha": "48544a950fd2d2b852ffcf6e0810b869eaf1fe3a",
+  "product_tree": "801141ad089b8206f55bba5b38146b1ec52debef",
+  "platform": "linux",
+  "python": "3.12.16",
+  "required_suites": 185,
+  "observed_suites": 185,
+  "passed_suites": 183,
+  "failed_suites": 2,
+  "junit_passed": 4453,
+  "junit_failed": 2,
+  "junit_skipped": 0,
+  "exit_code": 1,
+  "timed_out": false,
+  "disk_exhaustion": false,
+  "cleanup_complete": true,
+  "seconds": 743.9446337159998,
+  "source_diff_exit": 0,
+  "failures": [
+    "tests/test_translation_cli.py::test_isolated_installed_translation_origin_matches_exact_source",
+    "tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits"
+  ],
+  "failure_cause": "Both required a non-editable installed application inside sys.prefix; the shared environment imported an editable source checkout. The observed translation_cli bytes matched the expected source hash.",
+  "managed_queue_cases": {
+    "tests/audio/test_managed_playback_queue.py": 56,
+    "tests/ui/test_managed_playback_queue.py": 20
+  },
+  "managed_queue_status": "PASS",
+  "application_installation": "NOT_RUN",
+  "native_windows": "NOT_RUN",
+  "summary_recorded_at_utc": "2026-12-03T01:40:09.593937+00:00"
+}
