@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   installed-ocr-package:
+    permissions:
+      contents: write
     runs-on: windows-2022
     timeout-minutes: 150
     defaults:
@@ -55,7 +57,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_local_native_setup.py tests/packaging/test_local_native_handoff.py tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_local_component_setup.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/ui/test_reader_command_dispatch.py tests/e2e/test_desktop_preferences.py tests/e2e/test_import_worker_publication.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/packaging/test_ci_check.py tests/packaging/test_model_bundle.py tests/packaging/test_res14_model_seal.py tests/search/test_semantic_bundle_integrity.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_draft_retention.py tests/test_transcription_diarization.py tests/ui/test_transcription_diarization.py tests/packaging/test_nemo_diarization_package.py scripts/qualification/res07/test_product_diarization_probe.py tests/packaging/test_local_native_setup.py tests/packaging/test_local_native_handoff.py tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_local_component_setup.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/ui/test_reader_command_dispatch.py tests/e2e/test_desktop_preferences.py tests/e2e/test_import_worker_publication.py tests/packaging/test_res15_local_ocr_reconstruction.py tests/packaging/test_ci_check.py tests/packaging/test_model_bundle.py tests/packaging/test_res14_model_seal.py tests/search/test_semantic_bundle_integrity.py tests/ui/test_federated_search.py tests/ui/test_federated_labels.py tests/search/test_federated.py tests/search/test_federated_epub.py tests/search/test_federated_independent.py tests/search/test_federated_pagination.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
           New-Item -ItemType Directory -Force $work | Out-Null
@@ -410,7 +412,21 @@ jobs:
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
           }
 
+      - name: Retain the verified files in an owner-only draft artifact container
+        id: owner_draft
+        if: ${{ success() && steps.verified_core.outcome == 'success' && github.repository == 'Oleksii-debug/AudioTacticalFPS' }}
+        timeout-minutes: 20
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          python -B packaging/retain_owner_draft.py --bundle (Join-Path $work 'bundle') --delivery (Join-Path $work 'private-core-delivery') --source-commit $env:EXPECTED_SOURCE_SHA --report (Join-Path $work 'public-evidence/draft-delivery-retention.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Retain the verified transferable core download
+        id: core_artifact
+        continue-on-error: true
         if: ${{ success() && steps.verified_core.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -425,6 +441,8 @@ jobs:
           retention-days: 30
 
       - name: Upload first-party wheel and textual qualification only
+        id: qualification_artifact
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -447,3 +465,19 @@ jobs:
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/notices/wheels/SOURCES.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Record each delivery storage outcome without hiding quota failures
+        if: always()
+        run: |
+          $record = [ordered]@{
+            source_commit = $env:EXPECTED_SOURCE_SHA
+            owner_draft = '${{ steps.owner_draft.outcome }}'
+            core_artifact = '${{ steps.core_artifact.outcome }}'
+            qualification_artifact = '${{ steps.qualification_artifact.outcome }}'
+          }
+          $status = $record | ConvertTo-Json -Compress
+          Write-Output "Delivery storage outcomes: $status"
+          "Delivery storage outcomes: $status" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          if ($record.core_artifact -eq 'failure' -or $record.qualification_artifact -eq 'failure') {
+            Write-Warning 'Actions artifact storage failed. The owner draft outcome above is recorded separately; artifact failure is not an artifact PASS.'
+          }
