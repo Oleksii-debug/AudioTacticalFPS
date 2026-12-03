@@ -1,7 +1,7 @@
-# This file is qualification tooling. The application checkout remains exact f16b777.
+# This file is qualification tooling. The application checkout remains exact 79a7a49.
 $ErrorActionPreference = 'Stop'
 $source = (git --no-replace-objects rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or $source -ne 'f16b7772f0e573c315e709bb9557de4efbf745be') { throw 'Use the exact f16b777 application checkout.' }
+if ($LASTEXITCODE -ne 0 -or $source -ne '79a7a49197f9400184aceb567b2a54c003c2b473') { throw 'Use the exact 79a7a49 application checkout.' }
 $work = $env:CARR_NATIVE_SETUP_WORK
 $nvdaInstaller = Join-Path $work 'nvda_2026.3.2.exe'
 $nvdaWork = Join-Path $work 'nvda-private-qualification'
@@ -24,9 +24,9 @@ assert sys.platform == 'win32' and sys.flags.isolated and sys.dont_write_bytecod
 assert pathlib.Path(sys.prefix).resolve(strict=True) == (bundle / '.venv').resolve(strict=True)
 assert pathlib.Path(sys.executable).resolve(strict=True) == (bundle / '.venv/Scripts/python.exe').resolve(strict=True)
 assert (bundle / '.venv/.installation-complete').is_file()
-assert commit == 'f16b7772f0e573c315e709bb9557de4efbf745be'
+assert commit == '79a7a49197f9400184aceb567b2a54c003c2b473'
 assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'], text=True, timeout=10).strip() == commit
-assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a'
+assert subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD^{tree}'], text=True, timeout=10).strip() == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
 import carr_library, bootstrap
 site = (bundle / '.venv/Lib/site-packages').resolve(strict=True)
 origins = {name: pathlib.Path(module.__file__).resolve(strict=True).parent
@@ -45,7 +45,7 @@ assert len(wheels) == 1
 wheel = bundle / wheels[0]
 proof = runpy.run_path(str(project / 'packaging/source_wheel.py'))['verify_application_wheel'](wheel, project.parent, commit)
 assert proof['wheel_sha256'] == manifest['files'][wheels[0]]
-assert proof['source_tree'] == manifest['source_tree'] == '2193d41bce4b8cebbbcaa68c91450a5ebba5ef6a'
+assert proof['source_tree'] == manifest['source_tree'] == '3a1c10c95125a78848c3ceaa72d5bf8d8bc95705'
 distribution = importlib.metadata.distribution('universal-research-library')
 assert pathlib.Path(distribution.locate_file('')).resolve(strict=True) == site
 count = 0

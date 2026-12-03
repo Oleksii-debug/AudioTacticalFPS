@@ -1,5 +1,5 @@
 name: Resonance current installed native accessibility
-run-name: Native accessibility / f16b777 / ${{ github.sha }}
+run-name: Native accessibility / 79a7a49 / ${{ github.sha }}
 on:
   push:
     branches: [resonance/native-accessibility-20261203-764ac38]
@@ -41,7 +41,7 @@ jobs:
       - name: Check out the unchanged application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f16b7772f0e573c315e709bb9557de4efbf745be
+          ref: 79a7a49197f9400184aceb567b2a54c003c2b473
           path: application
           persist-credentials: false
       - name: Set up native x64 CPython
@@ -52,7 +52,7 @@ jobs:
       - name: Verify the exact application and parse qualification PowerShell
         run: |
           $source = (git --no-replace-objects rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $source -ne 'f16b7772f0e573c315e709bb9557de4efbf745be') { throw 'Application source mismatch.' }
+          if ($LASTEXITCODE -ne 0 -or $source -ne '79a7a49197f9400184aceb567b2a54c003c2b473') { throw 'Application source mismatch.' }
           $script = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/scripts/qualify_native_accessibility.ps1'
           $tokens = $null
           $parseErrors = $null
@@ -70,6 +70,8 @@ jobs:
               'scripts/windows_dialog_locale_smoke.py',
               'tests/ui/probe_catalog_quality_providers.py',
               'tests/ui/test_audio_native_probe_policy.py',
+              'src/carr_library/audio/dordiai_worker.py',
+              'tests/audio/test_dordiai_native_child.py',
           )
           for name in paths:
               source = (root / name).read_text(encoding='utf-8')
@@ -164,7 +166,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-native-accessibility-f16b777-${{ github.run_id }}-${{ github.run_attempt }}
+          name: resonance-native-accessibility-79a7a49-${{ github.run_id }}-${{ github.run_attempt }}
           path: application/carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7
