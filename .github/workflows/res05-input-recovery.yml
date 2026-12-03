@@ -1,0 +1,116 @@
+name: RES-05 exact public metadata recovery
+on:
+  push:
+    branches: ['evidence/res05-input-recovery-20261203']
+    paths: ['.github/workflows/res05-input-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  recover-public-metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Recover only pinned public wheel metadata and original model card
+        env:
+          SSLKEYLOGFILE: ''
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python3 - <<'PY'
+          import base64, concurrent.futures, hashlib, json, os, re, ssl, time, urllib.parse, urllib.request
+          VERSIONS = json.loads("{\"Jinja2\":\"3.1.6\",\"MarkupSafe\":\"2.1.5\",\"PyYAML\":\"6.0.4\",\"certifi\":\"2022.12.7\",\"charset-normalizer\":\"2.1.1\",\"filelock\":\"4.2.4\",\"fsspec\":\"2026.9.0\",\"huggingface-hub\":\"0.19.4\",\"idna\":\"3.4\",\"mpmath\":\"1.3.0\",\"networkx\":\"3.6.1\",\"numpy\":\"1.26.4\",\"packaging\":\"26.4\",\"pip\":\"24.3.1\",\"protobuf\":\"4.25.3\",\"regex\":\"2026.12.2\",\"requests\":\"2.28.1\",\"safetensors\":\"0.4.3\",\"sentencepiece\":\"0.1.99\",\"setuptools\":\"68.2.2\",\"sympy\":\"1.12\",\"tokenizers\":\"0.13.3\",\"torch\":\"2.1.0+cpu\",\"tqdm\":\"4.70.1\",\"transformers\":\"4.33.3\",\"typing_extensions\":\"4.16.0\",\"urllib3\":\"1.26.13\",\"wheel\":\"0.43.0\",\"colorama\":\"0.4.6\"}")
+          EXPECTED_LOCK_BLOB = "7c90f15690b8de735986dd20b25d5904ead98e0b"
+          EXPECTED_TOTAL = 236069254
+          START = time.monotonic()
+          class Redirects(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, url):
+                  p = urllib.parse.urlsplit(url)
+                  if p.scheme != "https" or p.hostname not in ("pypi.org", "huggingface.co") or p.username or p.password or p.port not in (None, 443):
+                      raise ValueError("Metadata redirect left the reviewed public origins")
+                  return super().redirect_request(req, fp, code, msg, headers, url)
+          def fetch(url, limit):
+              if time.monotonic() - START > 420:
+                  raise TimeoutError("Bounded metadata recovery expired")
+              context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+              context.load_default_certs()
+              opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), Redirects(), urllib.request.HTTPSHandler(context=context))
+              with opener.open(urllib.request.Request(url, headers={"User-Agent": "Resonance-source-metadata-recovery/1"}), timeout=45) as response:
+                  data = response.read(limit + 1)
+              if len(data) > limit:
+                  raise ValueError("Public metadata exceeded its bound")
+              return data
+          def canonical(value):
+              return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+          def blob_sha(raw):
+              return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+          def emit(name, raw):
+              if len(raw) > 131072:
+                  raise ValueError("Recovery output exceeded its bound")
+              print("RES05_METADATA_FILE " + json.dumps({"name": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "git_blob": blob_sha(raw), "base64": base64.b64encode(raw).decode("ascii")}, sort_keys=True), flush=True)
+          def normalized(name):
+              return re.sub(r"[-_.]+", "-", name).lower()
+          def rank(filename):
+              if not filename.endswith(".whl"):
+                  return None
+              fields = filename[:-4].rsplit("-", 3)
+              if len(fields) != 4:
+                  return None
+              _, interpreter, abi, platform = fields
+              if platform == "any" and abi == "none" and "py3" in interpreter.split("."):
+                  return (0, 0)
+              if platform != "win_amd64":
+                  return None
+              if interpreter == "cp311" and abi in ("cp311", "none"):
+                  return (2, 311)
+              m = re.fullmatch(r"cp(3\d+)", interpreter)
+              if abi == "abi3" and m and int(m.group(1)) <= 311:
+                  return (1, int(m.group(1)))
+              return None
+          def recover(item):
+              name, version = item
+              url = "https://pypi.org/pypi/" + urllib.parse.quote(name, safe="") + "/" + urllib.parse.quote(version, safe="") + "/json"
+              raw = fetch(url, 2 * 1024**2)
+              data = json.loads(raw)
+              info = data["info"]
+              if normalized(info["name"]) != normalized(name) or info["version"] != version:
+                  raise ValueError("Exact PyPI project/version changed")
+              choices = [(rank(row["filename"]), row) for row in data["urls"] if row.get("packagetype") == "bdist_wheel" and row.get("yanked") is False and rank(row["filename"]) is not None]
+              if not choices:
+                  raise ValueError("No reviewed Windows/Python wheel for " + name)
+              priority = max(row[0] for row in choices)
+              rows = [row for current, row in choices if current == priority]
+              if len(rows) != 1:
+                  raise ValueError("Ambiguous exact wheel for " + name)
+              row = rows[0]
+              p = urllib.parse.urlsplit(row["url"])
+              if p.scheme != "https" or p.hostname != "files.pythonhosted.org" or p.username or p.password or p.port not in (None,443) or p.fragment:
+                  raise ValueError("Wheel URL left the original public index host")
+              if urllib.parse.unquote(p.path.rsplit("/", 1)[-1]) != row["filename"]:
+                  raise ValueError("Wheel URL/filename mismatch")
+              if type(row["size"]) is not int or not 0 < row["size"] < 1024**3 or not re.fullmatch("[0-9a-f]{64}", row["digests"]["sha256"]):
+                  raise ValueError("Unpinned wheel metadata")
+              wheel = {"name": name, "version": version, "filename": row["filename"], "url": row["url"], "bytes": row["size"], "sha256": row["digests"]["sha256"]}
+              evidence = {"source": url, "response_bytes": len(raw), "response_sha256": hashlib.sha256(raw).hexdigest(), "requires_python": info.get("requires_python"), "requires_dist": info.get("requires_dist"), "wheel": wheel}
+              return wheel, evidence
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              result = list(pool.map(recover, [(name, version) for name, version in VERSIONS.items() if name != "torch"]))
+          torch = {"name": "torch", "version": "2.1.0+cpu", "filename": "torch-2.1.0+cpu-cp311-cp311-win_amd64.whl", "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.1.0%2Bcpu-cp311-cp311-win_amd64.whl", "bytes": 194384016, "sha256": "c2ec46e3c00d9c642448c92243d9d7de64b3934d746e5ea8661791c2155bd2b9"}
+          wheels = [item[0] for item in result] + [torch]
+          metadata = {"schema": "res05-public-metadata-recovery/1", "source_commit": os.environ["GITHUB_SHA"], "python_target": "3.11.18", "architecture": "AMD64", "pypi": [item[1] for item in result], "torch": {"wheel": torch, "original_index": "https://download.pytorch.org/whl/cpu/torch/", "original_index_sha256": "4e24695cdfe96fa1102f848a298e8301afafd82de19200e8aa565de96f6d6c29", "scope": "Previously observed official index URL/SHA and exact HEAD size; no wheel payload acquired by this recovery."}, "wheel_payloads_downloaded": False, "model_payloads_downloaded": False}
+          emit("recovered-wheel-metadata.json", canonical(metadata))
+          if len(wheels) != 29 or sum(row["bytes"] for row in wheels) != EXPECTED_TOTAL:
+              raise ValueError("Recovered wheel inventory differs from the reviewed 29-file total")
+          card_url = "https://huggingface.co/facebook/musicgen-small/resolve/4c8334b02c6ec4e8664a91979669a501ec497792/README.md?download=true"
+          card = fetch(card_url, 12309)
+          if len(card) != 12309 or hashlib.sha256(card).hexdigest() != "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d":
+              raise ValueError("The original reviewed model card changed")
+          emit("MUSICGEN_MODEL_CARD.md", card)
+          lock = {"schema": "res05-musicgen-transformers-windows/1", "python": "3.11.18", "architecture": "AMD64", "backend": {"name": "transformers", "version": "4.33.3", "source_revision": "bffac926ca6bc6c965a92bfbfd00c567a2c0fb90", "modeling_sha256": "54780b6c1272a16ac96b95c6d035016b250244a4dc742206d826bba0eb9ec653"}, "model": {"id": "facebook/musicgen-small", "revision": "4c8334b02c6ec4e8664a91979669a501ec497792", "license": "CC-BY-NC-4.0"}, "notices": {"TRANSFORMERS_LICENSE.txt": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049", "MUSICGEN_MODEL_CARD.md": "fd82bcd1695c15550d5a047b911980038fc776f3bf417450c4596c6486d0cd2d"}, "versions": VERSIONS, "windows_qualified": False, "wheels": sorted(wheels, key=lambda row: normalized(row["name"]))}
+          lock_raw = canonical(lock)
+          emit("candidate-source-lock.json", lock_raw)
+          print("RES05_METADATA_RECOVERY " + json.dumps({"status": "PASS", "wheel_count": 29, "wheel_bytes": EXPECTED_TOTAL, "card_bytes": len(card), "candidate_lock_blob": blob_sha(lock_raw), "previous_observed_lock_blob": EXPECTED_LOCK_BLOB, "exact_previous_lock_bytes": blob_sha(lock_raw) == EXPECTED_LOCK_BLOB, "actual_windows_qualification": "NOT_RUN", "scope": "Public metadata recovery only; original byte/hash equality still requires source admission."}, sort_keys=True))
+          PY
