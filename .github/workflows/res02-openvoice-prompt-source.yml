@@ -1,0 +1,110 @@
+name: Resonance OpenVoice prompt language source qualification
+run-name: OpenVoice prompt source / ${{ github.sha }}
+
+# Six callback/data-binding cases only; native OpenVoice qualification is separate.
+on:
+  push:
+    branches: [qualification/res02-openvoice-uk-prompts-20261203-0f16]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-openvoice-prompt-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  locale:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Bind the reviewed source and declared dependency selection
+        run: |
+          set -euo pipefail
+          mkdir -p openvoice-locale-results
+          python -I -B -X utf8 - <<'PY'
+          import json, os, pathlib, subprocess, sys, tomllib
+          expected = {
+              'src/carr_library/ui/kx47_named_voice_dialog.py': 'c19e270994429c86d3b72c2ff219e06a1ef9d332',
+              'src/carr_library/ui/studio_labels.py': 'da191af1b77fd93248c13f8cccd37a9887efa195',
+              'tests/ui/test_kx47_named_voice_locale.py': '0a7d3cbeae7d4ce6f62e7be84f27c1c8b26df4d8',
+              'scripts/ci_check.py': '1c4d58eef51811b5b4ce63e24146d3f9d198a357',
+              'pyproject.toml': 'af9a5c2571cb9577740fdaacc2d67e560893ecf0',
+          }
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert head == os.environ['GITHUB_SHA'], (head, os.environ['GITHUB_SHA'])
+          for path, digest in expected.items():
+              actual = subprocess.check_output(['git', 'hash-object', path], text=True).strip()
+              assert actual == digest, (path, actual, digest)
+          project = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          pytest = [value for value in project['optional-dependencies']['test'] if value.startswith('pytest==')]
+          assert len(pytest) == 1
+          requirements = project['dependencies'] + pytest
+          root = pathlib.Path('openvoice-locale-results')
+          (root / 'requirements.txt').write_text('\n'.join(requirements) + '\n', encoding='utf-8')
+          identity = {'schema': 1, 'source_commit': head, 'source_files': expected,
+                      'python': sys.version, 'dependencies': requirements,
+                      'scope': 'source callbacks and literal data handoff; native inference not run'}
+          (root / 'source.json').write_text(json.dumps(identity, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+          print(json.dumps(identity, ensure_ascii=False), flush=True)
+          PY
+      - name: Install only declared base dependencies and the existing pytest pin
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 -m pip install --no-input -r openvoice-locale-results/requirements.txt 2>&1 | tee openvoice-locale-results/dependencies.log
+          python -I -B -X utf8 -m pip check
+          python -I -B -X utf8 -m pip list --format=json > openvoice-locale-results/installed-packages.json
+      - name: Require the complete six-case module with the unchanged strict suite runner
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 scripts/ci_check.py --jobs 1 tests/ui/test_kx47_named_voice_locale.py 2>&1 | tee openvoice-locale-results/qualification.log
+          python -I -B -X utf8 - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path('openvoice-locale-results')
+          log = (root / 'qualification.log').read_text(encoding='utf-8')
+          pattern = r'^PASS: tests/ui/test_kx47_named_voice_locale\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+), elapsed_seconds=([0-9.]+)$'
+          rows = re.findall(pattern, log, re.MULTILINE)
+          assert len(rows) == 1, rows
+          counts = tuple(map(int, rows[0][:4]))
+          assert counts == (6, 0, 0, 0), counts
+          assert 'Required suites complete: 1; passed=1; failed=0' in log
+          report = {'schema': 1, 'status': 'PASS', 'source_commit': json.loads((root / 'source.json').read_text(encoding='utf-8'))['source_commit'],
+                    'suite': 'tests/ui/test_kx47_named_voice_locale.py', 'passed': counts[0],
+                    'failed': counts[1], 'skipped': counts[2], 'pytest_exit': counts[3],
+                    'elapsed_seconds': float(rows[0][4]), 'native_inference': 'NOT_RUN'}
+          (root / 'qualification.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(report), flush=True)
+          PY
+          git diff --exit-code
+      - name: Preserve actual source qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: openvoice-prompt-source-${{ github.sha }}
+          path: carr-library/openvoice-locale-results/
+          if-no-files-found: error
+          retention-days: 7
