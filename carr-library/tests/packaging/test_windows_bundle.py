@@ -77,10 +77,13 @@ class WindowsBundleTests(unittest.TestCase):
             "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd",
         }
         packaging = ROOT / "packaging"
-        self.assertEqual({path.name for path in packaging.glob("*.cmd")}, names)
+        self.assertEqual({path.name for path in packaging.glob("*.cmd")},
+                         names | {"SetupMusicGenModels.cmd"})
         self.build()
         installer.verify(self.output)
         files = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        self.assertEqual({path.name for path in self.output.glob("*.cmd")}, names)
+        self.assertNotIn("SetupMusicGenModels.cmd", files)
         for name in sorted(names):
             with self.subTest(command=name):
                 # A Windows checkout can normalize line endings. Read the actual

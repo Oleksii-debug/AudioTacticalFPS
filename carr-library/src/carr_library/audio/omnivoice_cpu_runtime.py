@@ -97,6 +97,12 @@ def selected(root):
     return os.path.lexists(Path(root) / MANIFEST_NAME)
 
 
+def _independent_file_info(info):
+    if info.st_nlink != 1:
+        raise ModelManifestError('OmniVoice CPU runtime files must be independent, unlinked files.')
+    return info
+
+
 def _file_names(root, cancelled, expected):
     """Enumerate every ordinary entry without following aliases or reparses."""
     allowed_directories = {parent.as_posix() for name in expected
@@ -123,7 +129,7 @@ def _file_names(root, cancelled, expected):
         for name in filenames:
             _cancel(cancelled)
             path = parent / name
-            regular_file(path)
+            _independent_file_info(regular_file(path))
             relative = path.relative_to(root).as_posix()
             relative_name(relative)
             key = relative.casefold()
@@ -164,10 +170,11 @@ def verified_runtime(root, cancelled=lambda: False, *, interpreter_sha=None):
     root = checked_directory(local_path(root))
     marker = root / MANIFEST_NAME
     with ExitStack() as held:
-        marker_info = regular_file(marker)
+        marker_info = _independent_file_info(regular_file(marker))
         if marker_info.st_size > MAX_MANIFEST_BYTES:
             raise ModelManifestError('The CPU runtime manifest exceeds its byte limit.')
         marker_stream = held.enter_context(verified_reader(marker, expected_identity=file_identity(marker_info)))
+        _independent_file_info(os.fstat(marker_stream.fileno()))
         raw = marker_stream.read(MAX_MANIFEST_BYTES + 1)
         manifest = read_manifest(raw)
         expected = set(manifest['files']) | {MANIFEST_NAME}
@@ -177,10 +184,11 @@ def verified_runtime(root, cancelled=lambda: False, *, interpreter_sha=None):
         for name, pin in sorted(manifest['files'].items()):
             _cancel(cancelled)
             path = local_path(root / name)
-            info = regular_file(path)
+            info = _independent_file_info(regular_file(path))
             if info.st_size != pin['bytes']:
                 raise ModelManifestError('An OmniVoice CPU runtime file changed length.')
             stream = held.enter_context(verified_reader(path, expected_identity=file_identity(info)))
+            _independent_file_info(os.fstat(stream.fileno()))
             _stream_digest(stream, pin, cancelled)
             streams[name] = stream
         python_sha = manifest['files'][PYTHON]['sha256']
