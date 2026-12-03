@@ -14,6 +14,9 @@ on:
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
+      - 'carr-library/tests/audio/test_res03_stem_routing.py'
+      - 'carr-library/tests/audio/test_res03_completion_receipt.py'
+      - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'
       - 'carr-library/tests/audio/test_res03_stem_geometry.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
@@ -25,6 +28,7 @@ on:
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
+      - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/pyproject.toml'
       - '.github/workflows/res03-source-audio.yml'
@@ -35,6 +39,9 @@ on:
       - 'carr-library/tests/audio/test_res03_global_event_identity.py'
       - 'carr-library/tests/audio/test_res03_role_effect_boundaries.py'
       - 'carr-library/tests/audio/test_res03_stem_inventory.py'
+      - 'carr-library/tests/audio/test_res03_stem_routing.py'
+      - 'carr-library/tests/audio/test_res03_completion_receipt.py'
+      - 'carr-library/tests/audio/test_res03_export_receipt_identity.py'
       - 'carr-library/tests/audio/test_res03_stem_geometry.py'
       - 'carr-library/tests/audio/test_res03_line_edit_transaction.py'
       - 'carr-library/tests/audio/test_res03_plan_save_limit.py'
@@ -46,6 +53,7 @@ on:
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
+      - 'carr-library/tests/audio/test_res03_receipt_provenance.py'
       - 'carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_long_queue.py'
       - 'carr-library/docs/reference/kx47/studio-fixture/verify_selective_render.py'
@@ -151,6 +159,28 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/audio/test_res03_marker_receipt.py tests/audio/test_res03_marker_receipt_integration.py --junitxml=res03-source-results/marker-receipts.xml 2>&1 | tee res03-source-results/marker-receipts.txt
+      - name: Completed receipt provenance
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_receipt_provenance.py --junitxml=res03-source-results/receipt-provenance.xml 2>&1 | tee res03-source-results/receipt-provenance.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/receipt-provenance.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 130
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
+      - name: Combined stem routing and completion receipt contracts
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_stem_routing.py tests/audio/test_res03_completion_receipt.py tests/audio/test_res03_export_receipt_identity.py --junitxml=res03-source-results/combined-receipts.xml 2>&1 | tee res03-source-results/combined-receipts.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/combined-receipts.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) > 0
+          assert all(int(x.get('skipped', '0')) == 0 for x in suites), suites
+          PY
       - name: Fixture language authority and delivery regression
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: |
