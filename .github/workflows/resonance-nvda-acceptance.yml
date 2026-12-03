@@ -1,0 +1,134 @@
+name: Resonance installed NVDA keyboard and speech acceptance
+
+on:
+  push:
+    branches: ['resonance/accessibility-final-*']
+    paths: ['carr-library/**', '.github/workflows/resonance-nvda-acceptance.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resonance-nvda-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-nvda:
+    name: Installed NVDA ${{ matrix.speech_output }} observation
+    strategy:
+      fail-fast: false
+      matrix:
+        speech_output: [espeak, text]
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      NVDA_SPEECH_OUTPUT: ${{ matrix.speech_output }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install this exact application's desktop wheel
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Checkout identity mismatch.' }
+          New-Item -ItemType Directory -Force nvda-results | Out-Null
+          git rev-parse HEAD | Out-File nvda-results/source-commit.txt -Encoding utf8
+          python -m py_compile tests/ui/native_nvda_research_smoke.py tests/ui/nvda_capture_plugin.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[desktop]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Out-File nvda-results/installed-dependencies.json -Encoding utf8
+      - name: Prepare the official pinned portable NVDA without changing machine configuration
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = '2026.3.2'
+          $expected = 'daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e'
+          $url = 'https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe'
+          $installer = Join-Path $env:RUNNER_TEMP 'nvda_2026.3.2.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $actual = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected -or (Get-Item $installer).Length -ne 70215952) { throw 'NVDA release identity mismatch.' }
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw 'The official NVDA executable signature is not valid.' }
+          $portable = Join-Path $env:RUNNER_TEMP 'resonance-nvda-portable'
+          if (Test-Path $portable) { throw 'The isolated NVDA target must be new.' }
+          $setup = Start-Process -FilePath $installer -ArgumentList @('--create-portable-silent', "--portable-path=$portable") -Wait -PassThru
+          if ($setup.ExitCode -ne 0 -or !(Test-Path (Join-Path $portable 'nvda.exe'))) { throw 'Portable NVDA creation failed.' }
+          [ordered]@{
+            source_url = $url; version = $version; sha256 = $actual; bytes = 70215952
+            authenticode = $signature.Status.ToString(); signer = $signature.SignerCertificate.Subject
+            use = 'isolated acceptance runtime; excluded from product distribution'
+          } | ConvertTo-Json | Out-File nvda-results/nvda-runtime.json -Encoding utf8
+          "RESONANCE_NVDA_ROOT=$portable" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          foreach ($service in @('AudioEndpointBuilder', 'Audiosrv')) {
+            Start-Service -Name $service -ErrorAction Stop
+          }
+      - name: Exercise the explicitly selected NVDA observation scope and native keyboard in both locales
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Network-isolated acceptance requires enabled firewall profiles.' }
+            foreach ($program in @((Get-Command python).Source, (Join-Path $env:RESONANCE_NVDA_ROOT 'nvda.exe'))) {
+              $rule = 'resonance-nvda-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $rule -DisplayName $rule -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $rule
+            }
+            foreach ($language in @('en', 'uk')) {
+              python -I -B tests/ui/native_nvda_research_smoke.py --nvda-root $env:RESONANCE_NVDA_ROOT --output "nvda-results/$language" --ui-language $language --speech-output $env:NVDA_SPEECH_OUTPUT 2>&1 | Tee-Object "nvda-results/$language.txt"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            git diff --exit-code HEAD -- .
+            if ($LASTEXITCODE -ne 0) { throw 'The acceptance changed tracked inputs.' }
+          } finally {
+            foreach ($rule in $rules) { Remove-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue }
+          }
+      - name: Expose bounded isolated native diagnostics
+        if: always()
+        run: |
+          foreach ($language in @('en', 'uk')) {
+            foreach ($relative in @('result.json', 'nvda.log', 'profile/resonance-speech.jsonl')) {
+              $diagnostic = Join-Path "nvda-results/$language" $relative
+              if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
+                [ordered]@{
+                  language = $language
+                  observation = $env:NVDA_SPEECH_OUTPUT
+                  diagnostic = $relative
+                  tail = @(Get-Content -LiteralPath $diagnostic -Tail 100)
+                } | ConvertTo-Json -Depth 4
+              }
+            }
+          }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resonance-nvda-${{ matrix.speech_output }}-${{ github.sha }}
+          path: |
+            carr-library/nvda-results/*.txt
+            carr-library/nvda-results/*.json
+            carr-library/nvda-results/*/result.json
+            carr-library/nvda-results/*/nvda.log
+            carr-library/nvda-results/*/profile/resonance-speech.jsonl
+          if-no-files-found: error
+          retention-days: 7
