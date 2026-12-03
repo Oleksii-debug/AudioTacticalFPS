@@ -573,6 +573,8 @@ def exercise_reader(private, events, nvda, native, report):
     simulator = wx.UIActionSimulator()
     deadline = monotonic() + TIMEOUT
     failures, observations = [], []
+    # Keep each original queued observation even if a later independent gate fails.
+    report['observed_speech'] = observations
     frame = reader = None
     own_pid = os.getpid()
 
@@ -706,7 +708,7 @@ def exercise_reader(private, events, nvda, native, report):
                 before = mark()
                 press(wx.WXK_TAB)
                 checkpoint('Tab reaches an announced native navigation button', before,
-                           'Previous source location', 'Previous source location')
+                           'Previous source location', 'Previous source location (Ctrl+PageUp)')
                 require(wx.Window.FindFocus() == reader.command_buttons['reader.previous'][0],
                         'Actual Tab did not focus the expected production navigation button.')
                 before = mark()

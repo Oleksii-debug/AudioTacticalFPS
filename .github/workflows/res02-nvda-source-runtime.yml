@@ -151,7 +151,7 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 162 and result.wasSuccessful()
+          assert result.testsRun == 166 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -497,7 +497,7 @@ jobs:
           foreach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log', 'research-en/profile/resonance-speech.jsonl', 'research-en/nvda.log', 'research-uk/profile/resonance-speech.jsonl', 'research-uk/nvda.log')) {
             $diagnostic = Join-Path 'nvda-source-results' $relative
             if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
-              [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } | ConvertTo-Json -Depth 4
+              [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } | ConvertTo-Json -Depth 4 -EscapeHandling EscapeNonAscii
             }
           }
       - name: Retain exact source synthetic speech and render evidence

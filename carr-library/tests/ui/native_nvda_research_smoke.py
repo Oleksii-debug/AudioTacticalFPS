@@ -66,6 +66,70 @@ def observed_check_states(rows, *, event_kind, process_id, window_handle, checke
     return matches
 
 
+class OwnedEventLoops:
+    """Retain only this probe's live loops until their ordinary Run() returns."""
+
+    def __init__(self, failures, defer):
+        self._failures = failures
+        self._defer = defer
+        self._loops = []
+        self._deferred = False
+
+    def enter(self, loop):
+        if not any(owner is loop for owner in self._loops):
+            self._loops.append(loop)
+        if self._failures and not self._deferred:
+            # wx calls OnEventLoopEnter before a new Run() clears shouldExit.
+            # Defer this case until that initialization has completed.
+            self._deferred = True
+            self._defer(self._after_enter)
+
+    def leave(self, loop):
+        self._loops[:] = [owner for owner in self._loops if owner is not loop]
+
+    def _after_enter(self):
+        self._deferred = False
+        if self._failures:
+            self.stop()
+
+    def stop(self):
+        # EndModal -> Exit requires the *active* modal loop. ScheduleExit also
+        # admits a started parent while a child is active, and normal ShowModal
+        # finally blocks destroy each dialog only after its own loop unwinds.
+        for loop in reversed(tuple(self._loops)):
+            try:
+                loop.ScheduleExit(1)
+            except BaseException as exc:
+                try:
+                    detail = type(exc).__name__ + ": " + str(exc)
+                except BaseException:
+                    detail = type(exc).__name__
+                self._failures.append("Owned event-loop exit also failed: " + detail)
+
+
+def observed_native_gestures(rows, *, process_id, window_handle, script):
+    """Match the command selected by actual NVDA, independently of speech text."""
+    if script not in {"script_sayAll", "script_reportCurrentFocus"}:
+        raise ValueError("Only the explicit probe read/focus gestures are admitted.")
+    expected_identifier = {
+        "script_sayAll": "kb(desktop):nvda+downarrow",
+        "script_reportCurrentFocus": "kb(desktop):nvda+tab",
+    }[script]
+    matches = []
+    for row in rows:
+        focus = row.get("focus", {})
+        identifiers = row.get("identifiers")
+        if (row.get("kind") == "input_gesture" and row.get("script") == script
+                and focus.get("process_id") == process_id
+                and focus.get("window_handle") == window_handle
+                and type(identifiers) is list and 1 <= len(identifiers) <= 8
+                and all(type(value) is str and 0 < len(value) <= 256
+                        for value in identifiers)
+                and expected_identifier in {value.casefold() for value in identifiers}):
+            matches.append(row)
+    return matches
+
+
 def start_nvda(root, profile, log, requested_synth, *, event_reader=read_events,
                output_device=None):
     executable = root / "nvda.exe"
@@ -266,20 +330,19 @@ def main():
         actions = []
         state = {}
 
+        event_loops = OwnedEventLoops(failures, wx.CallAfter)
+
         def fail(reason):
             failures.append(reason)
-            for window in list(wx.GetTopLevelWindows()):
-                try:
-                    if isinstance(window, wx.Dialog) and window.IsModal():
-                        window.EndModal(wx.ID_CANCEL)
-                except RuntimeError:
-                    pass
-            # Address the retained outer loop itself. ScheduleExit is valid
-            # while a nested modal owns the active loop; CallAfter would still
-            # be dispatched inside that modal and ExitMainLoop could miss us.
-            probe_loop.ScheduleExit(1)
+            event_loops.stop()
 
         class ProbeApp(wx.App):
+            def OnEventLoopEnter(self, loop):
+                event_loops.enter(loop)
+
+            def OnEventLoopExit(self, loop):
+                event_loops.leave(loop)
+
             def OnExceptionInMainLoop(self):
                 fail(traceback.format_exc())
                 return False
@@ -372,6 +435,18 @@ def main():
                 "actual_text": [r["text"] for r in rows],
             })
 
+        def gesture(mark_name, control, script, label):
+            def locate():
+                return observed_native_gestures(
+                    event_reader(events_path)[marks[mark_name]:],
+                    process_id=os.getpid(), window_handle=int(control.GetHandle()),
+                    script=script)
+            yield from wait(locate, "Actual NVDA gesture: " + label)
+            report.setdefault("gesture_assertions", []).append({
+                "name": label, "expected_script": script,
+                "actual_events": locate(),
+            })
+
         def checked_state(mark_name, libraries, expected):
             rows = observed_check_states(
                 speech_since(mark_name), event_kind=event_kind,
@@ -430,6 +505,8 @@ def main():
                 # than count generated-but-not-yet-queued query speech.
                 mark("query_report")
                 nvda_key(wx.WXK_TAB, "report_current_focus")
+                yield from gesture("query_report", query, "script_reportCurrentFocus",
+                                   "report focused search input")
                 yield from speech("query_report", [captions["query"]], "requested search input")
                 mark("libraries")
                 press(wx.WXK_TAB, wx.MOD_SHIFT)
@@ -470,6 +547,7 @@ def main():
                 yield from wait(lambda: details.GetInsertionPoint() == 0, "details caret at start")
                 mark("excerpt")
                 nvda_key(wx.WXK_DOWN, "say_all")
+                yield from gesture("excerpt", details, "script_sayAll", "read native source details")
                 yield from speech("excerpt", [QUOTE], "exact quotation in native details")
                 press(wx.WXK_TAB)
                 yield from wait(lambda: isinstance(wx.Window.FindFocus(), wx.Button), "Tab to source context")
@@ -481,10 +559,13 @@ def main():
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
                 yield from speech("context", [captions["context"]], "original context window")
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
-                press(wx.WXK_HOME, wx.MOD_CONTROL)
-                yield from wait(lambda: reader.GetInsertionPoint() == 0, "context caret at start")
+                # NativeDialogs.show has already placed this fresh reader at
+                # offset zero. Keep that actual product assertion; an extra
+                # Ctrl+Home here preceded the observed NVDA Ctrl+Down/rate command.
+                yield from wait(lambda: reader.GetInsertionPoint() == 0, "initial context caret at start")
                 mark("context_text")
                 nvda_key(wx.WXK_DOWN, "say_all")
+                yield from gesture("context_text", reader, "script_sayAll", "read fresh original context")
                 yield from speech("context_text", [QUOTE, "Український оригінал"], "original English and Ukrainian source text")
                 mark("return")
                 press(wx.WXK_ESCAPE)
@@ -628,6 +709,9 @@ def main():
                 support.require(captured and captured[-1].get("kind") == "observer_stopped"
                                 and all(row.get("pid") == process.pid for row in captured),
                                 "The owned research observer did not close its exact transcript.")
+                support.require(captured[-1].get("gesture_observation_errors") == []
+                                and captured[-1].get("gesture_observation_error_count") == 0,
+                                "The passive NVDA gesture observer did not complete cleanly.")
                 support.require(endpoint is None
                     or captured[-1].get("configured_output_device") == endpoint['endpoint_id'],
                     "The actual NVDA configuration changed the selected render endpoint.")

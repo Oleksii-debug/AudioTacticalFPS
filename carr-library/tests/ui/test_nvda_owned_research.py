@@ -273,34 +273,141 @@ class ResearchModuleOriginsTests(unittest.TestCase):
 
 
 class FailureLoopTests(unittest.TestCase):
-    def test_failure_schedules_the_retained_outer_loop_even_while_modal_is_active(self):
-        # Execute the shipped callback. A queued callback can still run inside
-        # the nested modal; only the retained outer loop is the right owner.
+    def callback(self, failures, event_loops):
+        # Compile the shipped callback and wx App hooks, not a duplicate of the
+        # unwind logic. No global modal enumeration API exists in this fixture.
         tree = ast.parse((ROOT / "tests/ui/native_nvda_research_smoke.py").read_text(encoding="utf-8"))
+        callback = next(node for node in ast.walk(tree)
+                        if isinstance(node, ast.FunctionDef) and node.name == "fail")
+        app = next(node for node in ast.walk(tree)
+                   if isinstance(node, ast.ClassDef) and node.name == "ProbeApp")
+        scope = dict(wx=SimpleNamespace(App=object), event_loops=event_loops, failures=failures)
+        exec(compile(ast.Module(body=[callback, app], type_ignores=[]),
+                     "<actual NVDA failure callback and wx lifecycle hooks>", "exec"), scope)
+        return scope["fail"], scope["ProbeApp"]()
+
+    def test_nested_modal_failure_schedules_live_loops_and_unwinds_before_cleanup(self):
+        calls, failures, pending = [], [], []
+        owners = research.OwnedEventLoops(failures, pending.append)
+        fail, app = self.callback(failures, owners)
+        class Loop:
+            def __init__(self, name):
+                self.name, self.alive = name, True
+            def ScheduleExit(self, code):
+                if not self.alive:
+                    raise AssertionError("A returned modal loop was reused.")
+                calls.append((self.name, code))
+        outer, center, context = (Loop(name) for name in ("owned outer", "search modal", "context modal"))
+        for loop in (outer, center, context):
+            app.OnEventLoopEnter(loop)
+        fail("original source speech failure")
+        self.assertEqual(failures, ["original source speech failure"])
+        self.assertEqual(calls, [("context modal", 1), ("search modal", 1), ("owned outer", 1)])
+        # Model actual ShowModal return: exit notification removes each owner
+        # before the prior loop becomes active again. It is never ended twice.
+        app.OnEventLoopExit(context)
+        context.alive = False
+        app.OnEventLoopEnter(center)
+        while pending:
+            pending.pop(0)()
+        self.assertNotIn(("context modal", 1), calls[3:])
+        app.OnEventLoopExit(center)
+        center.alive = False
+        app.OnEventLoopExit(outer)
+        outer.alive = False
+        owners.stop()
+        self.assertEqual(failures, ["original source speech failure"])
+
+    def test_one_loop_exit_failure_keeps_first_failure_and_attempts_other_owners(self):
+        calls, failures = [], []
+        owners = research.OwnedEventLoops(failures, lambda call: self.fail("unexpected deferred call"))
+        fail, app = self.callback(failures, owners)
+        outer = SimpleNamespace(ScheduleExit=lambda code: calls.append(("outer", code)))
+        def refuse(code):
+            calls.append(("inner", code))
+            raise RuntimeError("inner exit failed")
+        inner = SimpleNamespace(ScheduleExit=refuse)
+        app.OnEventLoopEnter(outer)
+        app.OnEventLoopEnter(inner)
+        fail("primary speech timeout")
+        self.assertEqual(calls, [("inner", 1), ("outer", 1)])
+        self.assertEqual(failures[0], "primary speech timeout")
+        self.assertEqual(len(failures), 2)
+        self.assertIn("inner exit failed", failures[1])
+
+    def test_new_loop_after_failure_is_stopped_after_run_initialization(self):
+        # wx activates a new loop before Run resets its shouldExit flag.
+        failures, pending = ["original failure"], []
+        owners = research.OwnedEventLoops(failures, pending.append)
+        loop = SimpleNamespace(exit_code=None)
+        loop.ScheduleExit = lambda code: setattr(loop, "exit_code", code)
+        owners.enter(loop)
+        self.assertIsNone(loop.exit_code)
+        self.assertEqual(len(pending), 1)
+        loop.exit_code = None  # real Run initialization occurs after enter()
+        pending.pop(0)()
+        self.assertEqual(loop.exit_code, 1)
+        owners.leave(loop)
+        loop.ScheduleExit = lambda code: self.fail("returned loop must not be reused")
+        owners.stop()
+        self.assertEqual(failures, ["original failure"])
+
+
+class NativeGestureObservationTests(unittest.TestCase):
+    def test_only_actual_bound_command_and_owned_focus_admit_a_gesture(self):
+        original = dict(kind="input_gesture", sequence=17, script="script_sayAll",
+            identifiers=["kb(desktop):NVDA+downArrow", "kb:NVDA+downArrow"],
+            focus=dict(process_id=71, window_handle=81))
+        def observe(row, script="script_sayAll"):
+            return research.observed_native_gestures(
+                [row], process_id=71, window_handle=81, script=script)
+        self.assertEqual(observe(original), [original])
+        focus = {**original, "script": "script_reportCurrentFocus",
+                 "identifiers": ["kb(desktop):NVDA+tab", "kb:NVDA+tab"]}
+        self.assertEqual(observe(focus, "script_reportCurrentFocus"), [focus])
+        for change in (
+            {"kind": "generated_speech"}, {"script": "script_decreaseSynthSetting"},
+            {"identifiers": ["kb(desktop):NVDA+control+downArrow"]},
+            {"identifiers": []}, {"identifiers": ["x"] * 9},
+            {"identifiers": ["x" * 257]}, {"identifiers": None},
+            {"focus": dict(process_id=72, window_handle=81)},
+            {"focus": dict(process_id=71, window_handle=82)}, {"focus": {}},
+        ):
+            with self.subTest(change=change):
+                self.assertEqual(observe({**original, **change}), [])
+        with self.assertRaises(ValueError):
+            observe(original, "script_decreaseSynthSetting")
+
+    def test_actual_passive_decider_never_invokes_or_blocks_the_native_command(self):
+        tree = ast.parse((ROOT / "tests/ui/nvda_capture_plugin.py").read_text(encoding="utf-8"))
         node = next(node for node in ast.walk(tree)
-                    if isinstance(node, ast.FunctionDef) and node.name == "fail")
-        for modal in (True, False):
-            with self.subTest(modal=modal):
-                calls, failures = [], []
-                class Dialog:
-                    def IsModal(self):
-                        return modal
-                    def EndModal(self, result):
-                        calls.append(("end-modal", result))
-                class OuterLoop:
-                    def ScheduleExit(self, result):
-                        calls.append(("owned-outer-exit", result))
-                # Neither a global active-loop exit nor a callback queue is
-                # provided: both address the wrong lifetime in the baseline.
-                wx = SimpleNamespace(Dialog=Dialog, ID_CANCEL=9,
-                                     GetTopLevelWindows=lambda: [Dialog()])
-                scope = dict(wx=wx, probe_loop=OuterLoop(), failures=failures)
-                exec(compile(ast.Module(body=[node], type_ignores=[]),
-                             "<actual NVDA failure callback>", "exec"), scope)
-                scope["fail"]("the original actual speech failure")
-                self.assertEqual(failures, ["the original actual speech failure"])
-                expected = [("end-modal", 9)] if modal else []
-                self.assertEqual(calls, expected + [("owned-outer-exit", 1)])
+                    if isinstance(node, ast.FunctionDef) and node.name == "_gesture")
+        focus = dict(process_id=71, window_handle=81)
+        scope = dict(api=SimpleNamespace(getFocusObject=lambda: focus))
+        exec(compile(ast.Module(body=[node], type_ignores=[]),
+                     "<actual passive NVDA gesture decider>", "exec"), scope)
+        calls = []
+        def script_sayAll():
+            self.fail("The observer must never invoke NVDA's script.")
+        gesture = SimpleNamespace(
+            identifiers=("kb(desktop):NVDA+downArrow", "kb:NVDA+downArrow"),
+            script=script_sayAll)
+        observer = SimpleNamespace(
+            _write=lambda kind, **values: calls.append((kind, values)),
+            _object=lambda value: value, _gesture_errors=[], _gesture_error_count=0)
+        self.assertIs(scope["_gesture"](observer, gesture), True)
+        self.assertEqual(calls, [("input_gesture", dict(
+            identifiers=list(gesture.identifiers), script="script_sayAll", focus=focus))])
+        self.assertEqual(observer._gesture_error_count, 0)
+        ordinary = SimpleNamespace(identifiers=("kb:control+home",))
+        self.assertIs(scope["_gesture"](observer, ordinary), True)
+        self.assertEqual(len(calls), 1)  # ordinary typed input is not recorded
+        def broken_write(*args, **kwargs):
+            raise OSError("owned transcript write failed")
+        observer._write = broken_write
+        self.assertIs(scope["_gesture"](observer, gesture), True)
+        self.assertEqual(observer._gesture_error_count, 1)
+        self.assertEqual(observer._gesture_errors, ["OSError: owned transcript write failed"])
 
 
 class NativeNvdaKeyTests(unittest.TestCase):

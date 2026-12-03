@@ -18,6 +18,7 @@ import config
 import core
 import globalPluginHandler
 import globalVars
+import inputCore
 from speech.extensions import pre_speech
 import synthDriverHandler
 import versionInfo
@@ -28,10 +29,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         super().__init__()
         self._lock = threading.Lock()
         self._sequence = 0
+        self._gesture_errors = []
+        self._gesture_error_count = 0
         self._path = Path(globalVars.appArgs.configPath) / "resonance-speech.jsonl"
         self._stream = self._path.open("x", encoding="utf-8", buffering=1)
         core.postNvdaStartup.register(self._started)
         pre_speech.register(self._generated)
+        inputCore.decide_executeGesture.register(self._gesture)
         synthDriverHandler.pre_synthSpeak.register(self._speech)
         synthDriverHandler.synthDoneSpeaking.register(self._done)
         self._write("observer_loaded", nvda_version=versionInfo.version)
@@ -63,6 +67,28 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     configured_output_device=config.conf['audio']['outputDevice'],
                     observer_path=str(Path(__file__).resolve()),
                     executable_path=str(Path(sys.executable).resolve()))
+
+    def _gesture(self, gesture):
+        # This decider always permits the real gesture. It observes the script
+        # NVDA selected; it never invokes a script, sends input, or changes keys.
+        try:
+            identifiers = list(gesture.identifiers)
+            if not any(isinstance(value, str) and ":" in value
+                       and "nvda" in value.partition(":")[2].casefold().split("+")
+                       for value in identifiers):
+                return True
+            script = getattr(gesture.script, "__name__", None)
+            self._write("input_gesture", identifiers=identifiers, script=script,
+                        focus=self._object(api.getFocusObject()))
+        except BaseException as exc:
+            self._gesture_error_count += 1
+            if len(self._gesture_errors) < 16:
+                try:
+                    detail = type(exc).__name__ + ": " + str(exc)
+                except BaseException:
+                    detail = type(exc).__name__
+                self._gesture_errors.append(detail[:512])
+        return True
 
     def _generated(self, speechSequence, symbolLevel, priority):
         # The same generated sequence also reaches NVDA Speech Viewer. This
@@ -96,8 +122,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def terminate(self):
         core.postNvdaStartup.unregister(self._started)
         pre_speech.unregister(self._generated)
+        inputCore.decide_executeGesture.unregister(self._gesture)
         synthDriverHandler.pre_synthSpeak.unregister(self._speech)
         synthDriverHandler.synthDoneSpeaking.unregister(self._done)
-        self._write("observer_stopped", configured_output_device=config.conf['audio']['outputDevice'])
+        self._write("observer_stopped", configured_output_device=config.conf['audio']['outputDevice'],
+                    gesture_observation_errors=self._gesture_errors,
+                    gesture_observation_error_count=self._gesture_error_count)
         self._stream.close()
         super().terminate()

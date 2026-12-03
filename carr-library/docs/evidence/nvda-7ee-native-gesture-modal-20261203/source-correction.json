@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CORRECTION_NOT_RUN",
+  "parent": "7eecc41ed3fa7c7d4cdaf1b01f48992fd64a4cf8",
+  "original_evidence_commit": "46ed804584ac38145787525e980c4279e37df3ee",
+  "original_run": 47155529040,
+  "original_job": 144428369129,
+  "original_log_sha256": "1f77bfd477e6c2522c73a3b24352dbfd32c2875cd0ebf90aadc2625cfb4f4f48",
+  "actual_failures": [
+    "Reader exact Name omitted the product's default Ctrl+PageUp shortcut despite correct actual queued button speech.",
+    "Research context intended Insert+Down follows redundant Ctrl+Home; NVDA instead queues Rate 95. Why the modifier remained active is not inferred.",
+    "Parent-first EndModal during a nested context loop raises wx IsRunning and prevents normal failure cleanup.",
+    "Current reader captures 6048000 bytes of actual zero PCM; unchanged strict PCM rejection remains.",
+    "Research step timeout leaves NVDA present; cleanup refuses before driver removal. UK is not executed."
+  ],
+  "changes": [
+    "Match independently literal Previous source location (Ctrl+PageUp); preserve each actual reader speech observation immediately.",
+    "Require the fresh original-context caret already be zero as the production NativeDialogs.show contract sets it; remove only its redundant Ctrl+Home chord.",
+    "Observe NVDA's real inputCore.decide_executeGesture with an always-True passive decider. Require exact desktop gesture identifier, selected script and owned HWND/PID before unchanged full queued-speech checks.",
+    "Retain live probe event-loop owners using wx App enter/exit hooks. ScheduleExit each started loop, including inactive parents, so normal modal finally blocks unwind before owned process/audio cleanup.",
+    "Four additional meaningful source methods cover nested owner unwinding, fresh-loop initialization, secondary exit failure, command/focus refusal and a non-interfering passive callback.",
+    "Escape non-ASCII characters only in the existing bounded printed diagnostic JSON; exact transcript artifact bytes remain untouched."
+  ],
+  "primary_sources": {
+    "wx_dialog": {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/msw/dialog.cpp",
+      "blob": "c835076db58f96fd8e902edaff143baba2675f27"
+    },
+    "wx_loop": {
+      "path": "include/wx/evtloop.h",
+      "blob": "257b7574dcbc0bf271a0da8eda32f839d6f4c587"
+    },
+    "wx_loop_implementation": {
+      "path": "src/common/evtloopcmn.cpp",
+      "blob": "c197250d67c9877f7fec3f0a843e910eb7dc2c5a"
+    },
+    "wx_app": {
+      "path": "include/wx/app.h",
+      "blob": "56551050412762c32a50d24a9705888c9ffff366"
+    },
+    "phoenix_app": {
+      "repository": "wxWidgets/Phoenix",
+      "ref": "wxPython-4.2.4",
+      "path": "etg/app.py",
+      "blob": "8e34ae876ac588376430ac343914fe970365a9df"
+    },
+    "nvda_input": {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/inputCore.py",
+      "blob": "f1f857adde4669866af8e28be1b2fb1128b7f2ef"
+    },
+    "nvda_gestures": {
+      "path": "source/globalCommands.py",
+      "blob": "e3bb3088a95fd6501dc26f569fd996b1a0ae6a04"
+    },
+    "production_context": {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "blob": "42030920d26b02485851317f0ca315a5de53f085"
+    }
+  },
+  "source_contracts_expected": 166,
+  "source_tests": "NOT_RUN",
+  "native_runtime": "NOT_RUN",
+  "product_source": "UNCHANGED",
+  "audio_capture": "UNCHANGED",
+  "non_silent_oracle": "UNCHANGED",
+  "driver_trust_cleanup": "UNCHANGED",
+  "physical_hearing": "NOT_RUN",
+  "publication": "NONE"
+}
