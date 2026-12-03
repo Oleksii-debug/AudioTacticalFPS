@@ -1,4 +1,4 @@
-name: RES-13 converged source qualification b2feb0d
+name: RES-13 converged source qualification b1ce200
 on:
   pull_request:
     branches: [resonance/cloud-handoff]
@@ -18,11 +18,11 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
-      TESTED_SHA: b2feb0d5a68f179d0b51659d24640c28e2996e3a
+      TESTED_SHA: b1ce200aeddf664aaee91681a2ad488670c62af3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: b2feb0d5a68f179d0b51659d24640c28e2996e3a
+          ref: b1ce200aeddf664aaee91681a2ad488670c62af3
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -71,7 +71,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Product discovery of actual Liblouis failed.' }
       - name: Strict combined source
         run: |
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py tests/ui/test_audio_publication.py tests/ui/test_keyboard_labels.py tests/ui/test_keyboard_manager.py tests/ui/test_main_menu_language.py tests/ui/test_portable_sync.py tests/ui/test_progress_labels.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res11_exact_edition_search.py tests/reader/test_braille_export.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_workflow_templates.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_reader_receipt.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_res13_reader_key_locale_lifetime.py tests/ui/test_res13_job_control_lifetime.py tests/ui/test_res13_sync_dialog_locale.py tests/ui/test_res13_assistant_shell_locale.py tests/test_res13_publication_dialog.py tests/ui/test_res13_workflow_templates_locale.py tests/assistant/test_res13_schedule_review.py tests/ui/test_res13_edition_handoff.py tests/reader/test_res13_braille_abi.py tests/ui/test_res13_braille_dialog.py tests/reader/test_res02_braille_admission.py tests/ui/test_audio_publication.py tests/ui/test_keyboard_labels.py tests/ui/test_keyboard_manager.py tests/ui/test_main_menu_language.py tests/ui/test_portable_sync.py tests/ui/test_progress_labels.py tests/ui/test_res13_job_control_state.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res11_exact_edition_search.py tests/reader/test_braille_export.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_workflow_templates.py tests/ui/test_literal_static_text.py tests/ui/test_res13_native_reader_receipt.py tests/ui/test_res13_literal_edit_name.py 2>&1 | Tee-Object res13-convergence-results/source-tests.txt
           $rc = $LASTEXITCODE
           $rc | Set-Content res13-convergence-results/exit-code.txt
           if ($rc -ne 0) { throw 'Source regression gate failed' }
@@ -89,10 +89,44 @@ jobs:
           $rc = $LASTEXITCODE
           $rc | Set-Content res13-convergence-results/native-sync-exit.txt
           if ($rc -ne 0) { throw "Native sync returned $rc; not accepted" }
+      - name: Native Reader keymap and focus
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_reader_keymap_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/reader-keymap.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/reader-keymap-exit.txt
+          if ($rc -ne 0) { throw "Reader keymap failed: $rc" }
+      - name: Independent native Reader UIA and MSAA
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_reading_provider_smoke.py --source-commit $env:TESTED_SHA --report res13-convergence-results/reader-providers.json 2>&1 | Tee-Object res13-convergence-results/reader-providers.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/reader-providers-exit.txt
+          if ($rc -ne 0) { throw "Reader provider failed: $rc" }
+      - name: Edition selection in EN and UK
+        if: always() && steps.source_identity.outcome == 'success'
+        timeout-minutes: 5
+        run: |
+          $env:PYTHONPATH = (Resolve-Path src).Path + ';' + (Get-Location).Path
+          $failed = $false
+          foreach ($language in @('en','uk')) {
+            python -B tests/ui/native_res11_exact_edition_smoke.py --language $language 2>&1 | Tee-Object "res13-convergence-results/edition-$language.txt"
+            $rc = $LASTEXITCODE
+            $rc | Set-Content "res13-convergence-results/edition-$language-exit.txt"
+            if ($rc -ne 0) { $failed = $true }
+          }
+          if ($failed) { throw 'Edition provider or native keyboard gate failed' }
+      - name: Native EPUB navigation
+        if: always() && steps.source_identity.outcome == 'success'
+        run: |
+          python -I -B tests/ui/native_ebook_reader_smoke.py --native --source . 2>&1 | Tee-Object res13-convergence-results/ebook-reader.txt
+          $rc = $LASTEXITCODE
+          $rc | Set-Content res13-convergence-results/ebook-reader-exit.txt
+          if ($rc -ne 0) { throw "EPUB navigation failed: $rc" }
       - name: Retain evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: res13-convergence-b2feb0d
+          name: res13-convergence-b1ce200
           path: carr-library/res13-convergence-results/
           if-no-files-found: warn
