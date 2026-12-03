@@ -79,8 +79,8 @@ def _local_native_source(prepared, receipt, document, script_raw):
             raise ValueError('The compiler input does not bind the exact local-native manifests and source.')
     if any(line.lstrip().startswith('#') for line in lines):
         raise ValueError('The captured local-native compiler input cannot add preprocessor sources.')
-    sections = [index for index, line in enumerate(lines) if line.strip() == '[Files]']
-    if len(sections) != 1:
+    sections = [index for index, line in enumerate(lines) if line.strip().casefold() == '[files]']
+    if len(sections) != 1 or lines[sections[0]].strip() != '[Files]':
         raise ValueError('The local-native compiler input requires one exact Files section.')
     actual = []
     for line in lines[sections[0] + 1:]:

@@ -157,7 +157,8 @@ def test_resealed_local_helper_metadata_cannot_replace_the_existing_source_plan(
     assert not destination.exists()
 
 
-@pytest.mark.parametrize('change', ['missing', 'extra', 'duplicate', 'native-dll', 'wildcard', 'preprocessor'])
+@pytest.mark.parametrize('change', ['missing', 'extra', 'duplicate', 'native-dll', 'wildcard', 'preprocessor',
+                                  'duplicate-lower-section', 'duplicate-upper-section', 'noncanonical-only'])
 def test_rehashed_compiler_script_cannot_hide_additional_transfer_inputs(prepared, tmp_path, change):
     d = prepared
     path = d.path / 'ResonanceSetup.iss'
@@ -173,14 +174,19 @@ def test_rehashed_compiler_script_cannot_hide_additional_transfer_inputs(prepare
         script = script.replace('[Files]\n', '[Files]\nSource: "native-runtime\\bin\\msvcp140.dll"; DestDir: "{tmp}"; Flags: dontcopy\n', 1)
     elif change == 'wildcard':
         script = script.replace(row, 'Source: "payload\\*"; DestDir: "{tmp}\\payload"; Flags: dontcopy recursesubdirs', 1)
-    else:
+    elif change == 'preprocessor':
         script = '#include "unreviewed-compiler-input.iss"\n' + script
+    elif change == 'noncanonical-only':
+        script = script.replace('[Files]\n', '[files]\n', 1)
+    else:
+        section = '[files]' if change == 'duplicate-lower-section' else '[FILES]'
+        script += '\n' + section + '\nSource: "native-runtime\\bin\\unreviewed.dll"; DestDir: "{tmp}"; Flags: dontcopy\n'
     path.write_bytes(script.encode('utf-8-sig'))
     receipt = json.loads(json_bytes(d.receipt))
     receipt['template_sha256'] = sha256(path.read_bytes()).hexdigest()
     rewrite_receipt(d, receipt)
     destination = tmp_path / 'refused compiler inputs'
-    with pytest.raises(ValueError, match='embed only|preprocessor'):
+    with pytest.raises(ValueError, match='embed only|preprocessor|Files section'):
         target.create_update_target(d.path, 'a' * 40, destination)
     assert not destination.exists()
 
