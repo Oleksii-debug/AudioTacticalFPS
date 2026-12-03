@@ -575,3 +575,36 @@ def test_rename_keeps_unicode_equivalent_topic_choices_distinct_without_losing_d
     assert frame.scopes == [(workspace, topic) for workspace, topic, _ in frame.library.list_scopes()]
     assert frame.scopes[frame.choice.selection] == (workspace, topic)
     assert frame.book is book and frame.evidence.note.GetValue() == 'Unsaved multilingual draft — Україна'
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_metadata_interface_language_preserves_values_sources_and_saved_citations(frame, language):
+    frame.ui_language = language
+    previous, = frame.library.evidence(*frame.active)
+    old = next(iter(frame.catalog.rows.values()))
+    source = frame.library.assets.resolve(old.asset).read_bytes()
+    answers = metadata_values(title='Book title', authors='Authors — one author per line\nАвтор',
+                              edition='Edition (optional)', volume='Volume (optional)')
+    dialogs = Dialogs(answers)
+    ResearchActions(frame, dialogs).edit_book_metadata()
+    current, = frame.library.browse(frame.active[0])
+    assert current.title == 'Book title'
+    assert current.authors == ('Authors — one author per line', 'Автор')
+    assert current.language == 'uk'
+    assert current.edition == 'Edition (optional)' and current.volume == 'Volume (optional)'
+    assert frame.library.assets.resolve(current.asset).read_bytes() == source
+    after, = frame.library.evidence(*frame.active)
+    assert after == previous
+    args, options = dialogs.calls[0]
+    assert tuple(field[0] for field in args[2]) == ('title', 'authors', 'language', 'edition', 'volume')
+    assert tuple(field[2] for field in args[2]) == ('Original title', 'Original Author', 'en', 'First', 'I')
+    if language == 'uk':
+        assert args[1] == 'Редагувати метадані вибраної книжки'
+        assert tuple(field[1] for field in args[2]) == ('Назва книжки', 'Автори — по одному автору в рядку',
+            'Код мови (необов’язково)', 'Видання (необов’язково)', 'Том (необов’язково)')
+        assert 'Початковий файл залишається незмінним.' in args[3]
+        assert frame.messages[-1].startswith('Метадані книжки збережено.')
+    else:
+        assert args[1] == 'Edit selected book metadata'
+        assert args[2][0][1] == 'Book title'
+        assert frame.messages[-1].startswith('Book metadata saved.')
