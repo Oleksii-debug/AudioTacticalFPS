@@ -1,6 +1,7 @@
 """Translation workspace chrome; selected content and provider records stay literal."""
 
 UK = {
+    'Local translation en&gine...': 'Локальний руші&й перекладу...',
     'Translation — selected text derivatives': 'Переклад — похідні версії вибраного тексту',
     'Translation workspace': 'Робоче вікно перекладу',
     'Translation &connection; Google Basic, Advanced or local':

@@ -626,7 +626,8 @@ def admitted_staged_inventory(staged, inventory, install_bytes, *, sbom_bytes=No
 
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
-                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
+                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None,
+                 translation_models=None, translation_evidence=None):
     wheel, wheelhouse, lock, output = map(Path, (wheel, wheelhouse, lock, output))
     if output.exists() or output.is_symlink():
         raise ValueError("output must be a new directory")
@@ -749,6 +750,22 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         audio_manifest_bytes = regular(audio_dir / "ffmpeg-runtime.json").read_bytes()
         if len(audio_manifest_bytes) > 1024 * 1024:
             raise ValueError("audio runtime manifest exceeds its build budget")
+
+    if (translation_models is None) != (translation_evidence is None):
+        raise ValueError("supply both converted translation models and their reviewed evidence")
+    translation_setup = None
+    translation_snapshot = None
+    if translation_models is not None:
+        if python_archive is None:
+            raise ValueError("local translation setup requires the bundled Windows Python controller")
+        source_root = str(HERE.parent / "src")
+        if source_root not in sys.path:
+            sys.path.insert(0, source_root)
+        spec = importlib.util.spec_from_file_location(
+            "resonance_translation_setup_build", regular(HERE / "setup_local_translation.py"))
+        translation_setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(translation_setup)
+        translation_snapshot = translation_setup.inspect_inputs(translation_models, translation_evidence)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:
@@ -906,6 +923,22 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(regular(source_notice), speech_notices / source_notice.name)
         shutil.copyfile(regular(HERE.parent / "docs" / "UKRAINIAN_VOICES_SETUP.txt"),
                         staged / "UKRAINIAN_VOICES_SETUP.txt")
+        if translation_setup is not None:
+            # Transfer only public model data, attribution and first-party setup
+            # source. The owner acquires the private host/native/runtime closure
+            # directly on this PC through the same existing local setup flow.
+            target = staged / "tools" / "translation-setup"
+            target.mkdir()
+            shutil.copyfile(regular(HERE / "setup_local_translation.py"),
+                            target / "setup_local_translation.py")
+            copied = translation_setup.copy_inputs(
+                translation_models, translation_evidence, target / "opus")
+            if copied != translation_snapshot:
+                raise ValueError("translation inputs changed during bundle assembly")
+            shutil.copyfile(regular(HERE / "SetupLocalTranslation.cmd"),
+                            staged / "SetupLocalTranslation.cmd")
+            shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_TRANSLATION_SETUP_UK.txt"),
+                            staged / "LOCAL_TRANSLATION_SETUP_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
@@ -969,11 +1002,17 @@ def main():
                         help="Private source-bound native build with ResearchLibrary.exe and build-evidence.json")
     parser.add_argument("--spellcheck-wheel", type=Path,
                         help="Optional exact code-only Spylls wheel; base lock and wheelhouse remain unchanged")
+    parser.add_argument("--translation-models", type=Path,
+                        help="Explicit reviewed en-uk/uk-en CTranslate2 model data for owner-local setup")
+    parser.add_argument("--translation-evidence", type=Path,
+                        help="Matching pinned source/conversion and before/after inventories")
     args = parser.parse_args()
     print(json.dumps(build_bundle(args.wheel, args.wheelhouse, args.lock, args.output,
                                   args.python_archive, args.model_dir, args.model_manifest,
                                   args.sbom, args.source_commit, args.ocr_dir, args.ocr_source_archive,
-                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel)))
+                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel,
+                                  translation_models=args.translation_models,
+                                  translation_evidence=args.translation_evidence)))
 
 
 if __name__ == "__main__":

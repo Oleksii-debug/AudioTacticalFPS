@@ -179,6 +179,70 @@ def _model(stage):
     return records
 
 
+def prepare_python_runtime(scratch, environment):
+    """Reuse the existing private CPython/native closure for a local engine."""
+    from carr_library.native_runtime import SOURCE_LOCK_SHA256
+    with verified_reader(HERE / 'native-runtime/source-lock.json') as stream:
+        lock_raw = stream.read(64 * 1024 + 1)
+    if len(lock_raw) > 64 * 1024 or hashlib.sha256(lock_raw).hexdigest() != SOURCE_LOCK_SHA256:
+        raise ValueError('The reviewed native runtime source lock changed.')
+    lock = json.loads(lock_raw)
+    host, native = lock['host_python'], lock['package']
+    python_archive = scratch / 'python.tar.gz'
+    _download(host['url'], python_archive, host['archive_sha256'], 128 * 1024**2)
+    with tarfile.open(python_archive, 'r:gz') as archive:
+        members = archive.getmembers()
+        if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
+            raise ValueError('The pinned Python archive exceeds its extraction budget.')
+        for item in members:
+            parts = Path(item.name).parts
+            if (not parts or parts[0] != 'python' or '..' in parts
+                    or not (item.isfile() or item.isdir())):
+                raise ValueError('The pinned Python archive contains an unexpected entry.')
+        archive.extractall(scratch / 'unpacked', filter='data')
+    stage = scratch / 'unpacked/python'
+    # The existing worker intentionally starts Python with -I -S. An explicit
+    # local path file retains only this complete runtime's standard library
+    # and reviewed dependencies, without ambient user/site-package imports.
+    (stage / 'python311._pth').write_text('.\nLib\nDLLs\n', encoding='ascii')
+    native_archive = scratch / 'native.conda'
+    _download(native['url'], native_archive, native['sha256'], native['size'], exact_bytes=native['size'])
+    # zstandard is a build helper, not a dependency of the sealed application
+    # or the completed speech runtime. Keep it in an owned temporary target
+    # and a separate process, so native DLL handles close before cleanup.
+    controller = scratch / 'setup-tools'
+    controller_lock = scratch / 'setup-tools.lock'
+    controller_sha = 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2'
+    controller_lock.write_text('zstandard==0.25.0 --hash=sha256:' + controller_sha + '\n', encoding='ascii')
+    subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', '--isolated', 'install',
+        '--index-url', 'https://pypi.org/simple', '--only-binary=:all:', '--no-deps',
+        '--require-hashes', '--no-compile', '--target', str(controller), '-r', str(controller_lock)],
+        check=True, timeout=300, env=environment)
+    supplement = scratch / 'native'
+    bootstrap = ('import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
+                 'sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
+    subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap, str(controller),
+        str(HERE / 'prepare_native_runtime.py'), '--package', str(native_archive),
+        '--output', str(supplement)], check=True, timeout=120, env=environment)
+    controller_notice = stage / 'setup-controller-notices'
+    controller_notice.mkdir()
+    metadata = controller / 'zstandard-0.25.0.dist-info'
+    shutil.copyfile(metadata / 'METADATA', controller_notice / 'zstandard-METADATA.txt')
+    notices = [p for p in metadata.rglob('*') if p.is_file()
+               and any(label in p.name.upper() for label in ('LICENSE', 'COPYING', 'NOTICE'))]
+    if not notices:
+        raise ValueError('The temporary setup dependency omitted its original license notice.')
+    for item in notices:
+        target = controller_notice / item.relative_to(metadata)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(item, target)
+    for path in (supplement / 'bin').iterdir():
+        shutil.copyfile(path, stage / path.name)
+    shutil.copytree(supplement, stage / 'native-runtime-notices')
+    shutil.copytree(HERE / 'runtime-notices', stage / 'python-runtime-notices')
+    return stage, host, controller_sha
+
+
 def prepare(output):
     if sys.platform != 'win32' or struct.calcsize('P') != 8 or sys.version_info[:2] != (3, 11):
         raise ValueError('This pinned local runtime requires Windows x64.')
@@ -187,71 +251,13 @@ def prepare(output):
     checked_directory(output.parent)
     if shutil.disk_usage(output.parent).free < 2 * 1024**3:
         raise OSError('The runtime preparation needs 2 GiB free working space.')
-    from carr_library.native_runtime import SOURCE_LOCK_SHA256
-    with verified_reader(HERE / 'native-runtime/source-lock.json') as stream:
-        lock_raw = stream.read(64 * 1024 + 1)
-    if len(lock_raw) > 64 * 1024 or hashlib.sha256(lock_raw).hexdigest() != SOURCE_LOCK_SHA256:
-        raise ValueError('The reviewed native runtime source lock changed.')
     if any(len(checksum) != 64 for _, checksum in DEPENDENCIES.values()):
         raise ValueError('The pinned inference dependency inventory is invalid.')
-    lock = json.loads(lock_raw)
-    host, native = lock['host_python'], lock['package']
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE='1',
         HF_HUB_OFFLINE='0', HF_HUB_DISABLE_TELEMETRY='1', HF_HUB_DISABLE_IMPLICIT_TOKEN='1')
     with tempfile.TemporaryDirectory(prefix='.piper-prepare-', dir=output.parent) as scratch:
         scratch = Path(scratch)
-        python_archive = scratch / 'python.tar.gz'
-        _download(host['url'], python_archive, host['archive_sha256'], 128 * 1024**2)
-        with tarfile.open(python_archive, 'r:gz') as archive:
-            members = archive.getmembers()
-            if len(members) > 50000 or sum(item.size for item in members) > 512 * 1024**2:
-                raise ValueError('The pinned Python archive exceeds its extraction budget.')
-            for item in members:
-                parts = Path(item.name).parts
-                if (not parts or parts[0] != 'python' or '..' in parts
-                        or not (item.isfile() or item.isdir())):
-                    raise ValueError('The pinned Python archive contains an unexpected entry.')
-            archive.extractall(scratch / 'unpacked', filter='data')
-        stage = scratch / 'unpacked/python'
-        # The existing worker intentionally starts Python with -I -S. An explicit
-        # local path file retains only this complete runtime's standard library
-        # and reviewed dependencies, without ambient user/site-package imports.
-        (stage / 'python311._pth').write_text('.\nLib\nDLLs\n', encoding='ascii')
-        native_archive = scratch / 'native.conda'
-        _download(native['url'], native_archive, native['sha256'], native['size'], exact_bytes=native['size'])
-        # zstandard is a build helper, not a dependency of the sealed application
-        # or the completed speech runtime. Keep it in an owned temporary target
-        # and a separate process, so native DLL handles close before cleanup.
-        controller = scratch / 'setup-tools'
-        controller_lock = scratch / 'setup-tools.lock'
-        controller_sha = 'daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2'
-        controller_lock.write_text('zstandard==0.25.0 --hash=sha256:' + controller_sha + '\n', encoding='ascii')
-        subprocess.run([sys.executable, '-I', '-B', '-m', 'pip', '--isolated', 'install',
-            '--index-url', 'https://pypi.org/simple', '--only-binary=:all:', '--no-deps',
-            '--require-hashes', '--no-compile', '--target', str(controller), '-r', str(controller_lock)],
-            check=True, timeout=300, env=environment)
-        supplement = scratch / 'native'
-        bootstrap = ('import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
-                     'sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name="__main__")')
-        subprocess.run([sys.executable, '-I', '-B', '-c', bootstrap, str(controller),
-            str(HERE / 'prepare_native_runtime.py'), '--package', str(native_archive),
-            '--output', str(supplement)], check=True, timeout=120, env=environment)
-        controller_notice = stage / 'setup-controller-notices'
-        controller_notice.mkdir()
-        metadata = controller / 'zstandard-0.25.0.dist-info'
-        shutil.copyfile(metadata / 'METADATA', controller_notice / 'zstandard-METADATA.txt')
-        notices = [p for p in metadata.rglob('*') if p.is_file()
-                   and any(label in p.name.upper() for label in ('LICENSE', 'COPYING', 'NOTICE'))]
-        if not notices:
-            raise ValueError('The temporary setup dependency omitted its original license notice.')
-        for item in notices:
-            target = controller_notice / item.relative_to(metadata)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(item, target)
-        for path in (supplement / 'bin').iterdir():
-            shutil.copyfile(path, stage / path.name)
-        shutil.copytree(supplement, stage / 'native-runtime-notices')
-        shutil.copytree(HERE / 'runtime-notices', stage / 'python-runtime-notices')
+        stage, host, controller_sha = prepare_python_runtime(scratch, environment)
         piper_wheel = scratch / PIPER_URL.rsplit('/', 1)[1]
         _download(PIPER_URL, piper_wheel, PIPER_SHA256, 34119688, exact_bytes=34119688)
         requirements = scratch / 'inference.lock'
