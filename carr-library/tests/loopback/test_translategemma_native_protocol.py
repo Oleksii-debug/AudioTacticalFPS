@@ -42,7 +42,11 @@ class FixtureHandler(BaseHTTPRequestHandler):
                 ids.insert(0, 2)
             value = {'tokens': ids}
         elif self.path == '/completion':
-            identifiers = list(wire.identifiers(body['prompt']).elements())
+            _, separator, source_and_suffix = body['prompt'].partition('\n\n\n')
+            suffix = '<end_of_turn>\n<start_of_turn>model\n'
+            assert separator and source_and_suffix.endswith(suffix)
+            source_text = source_and_suffix[:-len(suffix)]
+            identifiers = list(wire.identifiers(source_text).elements())
             output = 'Synthetic fixture output. ' + ' '.join(identifiers)
             if self.server.mode == 'wrong-id':
                 output = 'Synthetic fixture lost the identifier.'
