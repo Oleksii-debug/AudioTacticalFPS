@@ -294,7 +294,7 @@ for row in pathlib.Path('/proc/self/maps').read_text().splitlines():
         assert (actual.is_relative_to(root) or actual.is_relative_to(pathlib.Path('/usr/lib'))
                 or actual.is_relative_to(pathlib.Path('/lib').resolve())), tail
         loaded.append(str(actual))
-print(json.dumps(dict(platform=sys.platform, machine=platform.machine(), libc=platform.libc_ver(),
+print("RES07_NATIVE_IMPORTS_JSON=" + json.dumps(dict(platform=sys.platform, machine=platform.machine(), libc=platform.libc_ver(),
     origins=result, cpu_compute_types=compute, loaded_native_paths=sorted(set(loaded)),
     distributions={d.metadata['Name']:d.version for d in importlib.metadata.distributions()})))
 """
@@ -468,6 +468,18 @@ def admit_prepared_resume(work, base, probe, shared, pins, ranks, version, const
         normalized_release_rows_sha256=RESUME_RELEASE_ROWS_SHA256,
         fresh_official_metadata_revalidated=True)
 
+def framed_native_imports(raw):
+    prefix = b"RES07_NATIVE_IMPORTS_JSON="
+    frames = [line[len(prefix):] for line in raw.splitlines() if line.startswith(prefix)]
+    if len(frames) != 1:
+        raise ValueError("Expected exactly one native-import evidence frame.")
+    result = json.loads(frames[0])
+    if not isinstance(result,dict) or set(result) != {
+            "platform","machine","libc","origins","cpu_compute_types",
+            "loaded_native_paths","distributions"}:
+        raise ValueError("Native-import evidence frame has an unexpected schema.")
+    return result
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, type=Path)
@@ -608,7 +620,7 @@ def main():
         installed[name] = distribution.version
     if installed != pins:
         raise ValueError("Installed private SDK differs from the exact35-version closure.")
-    imports = json.loads(run_checked([str(python),"-I","-B","-c",IMPORT_CHECK,str(runtime)], environment,
+    imports = framed_native_imports(run_checked([str(python),"-I","-B","-c",IMPORT_CHECK,str(runtime)], environment,
                                     provenance / "native-imports.log"))
     preparation = dict(source_commit=SOURCE,
         status="DEPENDENCIES_IMPORTED", interpreter=python.relative_to(companion).as_posix(),
