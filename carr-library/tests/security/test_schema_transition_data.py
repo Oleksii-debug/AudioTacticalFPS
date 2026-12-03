@@ -40,6 +40,19 @@ print(json.dumps({'live_owner': 'HELD', 'independent_v5_root': 'READABLE'}))
 '''
 
 
+def assert_live_fixture_preserved(root, before):
+    # The existing native writer/backup guards may create or remove only these
+    # empty mutex files (Windows/POSIX FileLock lifetimes differ). They are not
+    # research payloads; every other source byte must remain exactly unchanged.
+    mutexes = {'.carr-ingest-writer.lock', 'keyboard-shortcuts.json.lock'}
+
+    def payload(files):
+        return {name: raw for name, raw in files.items()
+                if not (name in mutexes and raw == b'')}
+
+    assert payload(tree_bytes(root)) == payload(before)
+
+
 def work_path(data):
     return data.app.root.parent / ('.resonance-schema-' + uuid.uuid4().hex)
 
@@ -77,7 +90,7 @@ def test_real_v5_backup_and_independent_root_preserve_the_live_owner(transition)
         assert child.returncode == 0, child.stderr
         assert json.loads(child.stdout) == {'live_owner': 'HELD', 'independent_v5_root': 'READABLE'}
         owner.check(data.app.root)
-        assert tree_bytes(data.app.root) == before
+        assert_live_fixture_preserved(data.app.root, before)
 
 
 def test_missing_or_foreign_owner_cannot_prepare_data(transition, tmp_path):
@@ -106,7 +119,8 @@ def test_changed_live_data_requires_a_new_review_before_preparation(transition):
         with pytest.raises(TrustError, match='changed after transition review'):
             prepare_transition_data(data.app, approved_review, work, writer_owner=owner)
         owner.check(data.app.root)
-    assert not work.exists() and tree_bytes(data.app.root) == before
+    assert not work.exists()
+    assert_live_fixture_preserved(data.app.root, before)
 
 
 def test_existing_work_is_never_overwritten(transition):
@@ -131,7 +145,8 @@ def test_stop_before_preparation_keeps_data_and_destinations_unchanged(transitio
             prepare_transition_data(data.app, approved_review, work,
                                     writer_owner=owner, cancelled=lambda: True)
         owner.check(data.app.root)
-    assert not work.exists() and tree_bytes(data.app.root) == before
+    assert not work.exists()
+    assert_live_fixture_preserved(data.app.root, before)
 
 
 def test_backup_refusal_retains_only_owned_incomplete_preparation(transition):
@@ -146,7 +161,7 @@ def test_backup_refusal_retains_only_owned_incomplete_preparation(transition):
         owner.check(data.app.root)
         assert (work / 'intent.json').is_file()
         assert not (work / 'prepared.json').exists()
-        assert tree_bytes(data.app.root) == before
+        assert_live_fixture_preserved(data.app.root, before)
 
 
 def test_preparation_rejects_a_retargeted_review(transition):

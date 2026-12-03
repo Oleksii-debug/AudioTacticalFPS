@@ -108,8 +108,9 @@ def prepare_transition_data(app, review, work_root, *, writer_owner, cancelled=l
 
     The caller provides a fresh same-parent .resonance-schema-<32 hex> work path,
     so a later journal can bind it before preparation. Failed preparation keeps
-    only these newly owned artifacts for reviewed cleanup; it does not alter or
-    replace the live data directory. Missing prepared.json means incomplete.
+    only these newly owned artifacts for reviewed cleanup; it does not replace
+    live research payloads or the data directory. Existing guards may establish
+    their empty mutex files. Missing prepared.json means incomplete.
     """
     _cancel(cancelled)
     if (type(app) is not LibraryApp or type(revisions.CURRENT_SCHEMA_VERSION) is not int
