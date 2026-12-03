@@ -102,6 +102,11 @@ only its existing .venv from capture; every other file must still match the
 complete sealed inventory. Extra private files are refused. The installed
 environment is rebuilt from the existing wheelhouse at the target path.
 
+For an explicitly authorized publisher, add --signing-profile and follow
+[SIGNED_DELIVERY.md](SIGNED_DELIVERY.md). The profile selects an existing
+Windows certificate and reviewed SDK tool; Inno signs and verifies setup and
+uninstaller during compilation. Unsigned diagnostics remain the default.
+
 The builder verifies the current managed entrypoint/lease sources in the
 application wheel. It captures the admitted bundle, fixed helpers and Inno
 template; the receipt binds source commit, bundle hash, helper hashes and
@@ -137,8 +142,10 @@ leases, recovery faults and retained native cleanup using explicit doubles:
 
 The source doubles do not qualify Inno or native Windows behavior. This new
 port is NOT_RUN until the composed candidate's native gate passes. The
-native report keeps Authenticode signing, NVDA, separate unprivileged-user
-qualification and native egress tracing explicitly unverified.
+unsigned native report keeps Authenticode explicitly unverified. The optional
+signed route requires fresh native signature evidence for setup, its installed
+repair copy and the uninstaller before and after repair. NVDA, separate
+unprivileged-user qualification and native egress tracing remain separate.
 
 Keep setup/runtime/model/compiler binaries outside the repository and
 outside public artifact uploads. The workflow may upload only its exact

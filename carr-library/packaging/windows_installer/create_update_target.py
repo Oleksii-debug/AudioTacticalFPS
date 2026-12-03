@@ -64,6 +64,9 @@ def _checked_source(prepared, expected_source_commit):
     for name, digest in receipt['maintenance_sha256'].items():
         if builder.maintenance.sha(prepared / 'helpers' / name) != digest:
             raise ValueError('The compiled setup helper bytes changed after its build.')
+    if receipt['schema'] == 2:
+        profile = builder.authenticode.load_profile(prepared / 'signing-profile.json')
+        builder.authenticode.require_receipt_signature(setup, receipt, profile)
     return raw, receipt, setup
 
 
@@ -118,6 +121,8 @@ def create_update_target(prepared, expected_source_commit, output, *, cancelled=
             setup_receipt_sha256=hashlib.sha256(raw).hexdigest(),
             bundle_manifest_sha256=receipt['bundle_manifest_sha256'],
             managed_upgrade_protocol=receipt['managed_upgrade_protocol'],
+            setup_release_status=receipt['release_status'],
+            setup_authenticode_verified=receipt['authenticode_verified'],
             publisher_authority='NOT_PROVISIONED', native_update='NOT_RUN',
             audio_transfer_payload=False)
         report_path = stage / 'target-build.json'

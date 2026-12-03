@@ -59,12 +59,36 @@ def _standard_qualification(result, receipt, commit, manifest_sha256):
             or receipt["bundle_manifest_sha256"] != manifest_sha256
             or any(result.get(gate) is not True for gate in STANDARD_GATES)):
         raise ValueError("The complete native standard-installation lifecycle must qualify this exact core and setup.")
-    if (result.get("release_status") != "unsigned-private-candidate"
-            or result.get("authenticode_verified") is not False
+    signed = receipt.get("schema") == 2
+    expected_status = "authenticode-verified-candidate" if signed else "unsigned-private-candidate"
+    if (receipt.get("release_status") != expected_status
+            or receipt.get("authenticode_verified") is not signed
+            or result.get("release_status") != expected_status
+            or result.get("authenticode_verified") is not signed
             or result.get("nvda_verified") is not False
             or result.get("unprivileged_account_qualification") != "NOT_RUN"
             or result.get("native_network_trace") != "NOT_RUN"):
         raise ValueError("Standard setup evidence must preserve its actual qualification scope.")
+    if signed:
+        evidence = result.get("authenticode")
+        expected = receipt["authenticode"]
+        if (type(evidence) is not dict
+                or set(evidence) != {"profile", "setup", "cached_setup",
+                                     "installed_uninstaller", "repaired_uninstaller"}
+                or evidence["profile"] != expected["profile"]
+                or evidence["setup"] != expected["setup"]
+                or evidence["cached_setup"] != expected["setup"]):
+            raise ValueError("The signed setup and installed repair copy need exact native signature evidence.")
+        signing = load("owner_standard_authenticode", HERE / "windows_installer/authenticode.py")
+        for name in ("installed_uninstaller", "repaired_uninstaller"):
+            value = evidence[name]
+            if (type(value) is not dict or set(value) != signing.SIGNATURE_FIELDS
+                    or type(value["bytes"]) is not int or not 0 < value["bytes"] <= 32 * 1024**2
+                    or value["certificate_sha256"] != expected["setup"]["certificate_sha256"]):
+                raise ValueError("Both actual uninstaller states need the selected publisher signature.")
+            signing.validate_signature(
+                {key: item for key, item in value.items() if key not in ("sha256", "bytes")},
+                expected["profile"], checksum=value["sha256"], size=value["bytes"])
 
 
 def qualify_standard_setup(prepared, qualification, core, commit, output):
@@ -101,6 +125,10 @@ def qualify_standard_setup(prepared, qualification, core, commit, output):
         "   підтвердьте завантаження та дочекайтеся активації перевіреного FFmpeg.\n\n"
         "Цей комплект містить MiniLM, OCR, перевірку правопису та власний EXE-запускач.\n"
         "Приватні native DLL і FFmpeg до переданого інсталятора не включені.\n"
+    )
+    instructions += (
+        "Підпис інсталятора, його копії для відновлення та деінсталятора перевірено у Windows.\n"
+        if receipt["authenticode_verified"] else
         "Інсталятор не має підтвердженого Authenticode-підпису.\n"
     )
     with (output / "INSTALL_STANDARD_UK.txt").open("x", encoding="utf-8", newline="\n") as stream:

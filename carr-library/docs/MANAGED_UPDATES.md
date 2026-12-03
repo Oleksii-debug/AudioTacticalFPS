@@ -73,9 +73,14 @@ python packaging/windows_installer/create_update_target.py `
 The new directory contains `managed-update.zip` and `target-build.json`. The ZIP
 has exactly the setup and its receipt. Final cancellation, changed compiler
 inputs, mutated staging and an occupied output destination refuse publication.
-The report is an unsigned build record, not TUF approval, Authenticode, native
-acceptance or a production release. The existing independent publisher must
-authorize the exact ZIP digest in its own signed repository metadata.
+The ZIP report remains an unsigned TUF build record. The optional
+[explicit Authenticode route](../packaging/windows_installer/SIGNED_DELIVERY.md)
+uses schema-2 setup receipts; target creation repeats native verification of
+those exact signed EXE bytes and reports setup signature status separately.
+It does not turn the ZIP into a trusted update or qualify a native update.
+The existing independent publisher must authorize the exact final ZIP digest
+in its own signed repository metadata. Schema-1 unsigned diagnostic receipts
+remain supported; a signature flag alone cannot promote one to schema 2.
 
 ## Validation and native gate
 
@@ -97,6 +102,10 @@ verifies/restores its research backup, then uses B's actual Repair and Uninstall
 The temporary Windows vault anchor is removed only after the successful native
 flow; an interrupted probe keeps its recovery identity and protected anchor for
 review. Synthetic publisher keys stay in memory and are not production keys.
+This diagnostic probe retains its unsigned-A input contract and does not claim
+Authenticode acceptance. A signed B target is independently checked by the
+shared target builder; the signed standard-installer lifecycle is qualified
+through its explicit publisher-profile route.
 
 ```powershell
 python -I scripts/windows_managed_update_smoke.py `

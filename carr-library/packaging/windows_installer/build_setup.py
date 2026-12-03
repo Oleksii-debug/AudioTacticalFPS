@@ -1,12 +1,15 @@
-"""Build a source-bound, unsigned per-user setup from an existing pristine bundle.
+"""Build a source-bound per-user setup from an existing pristine bundle.
 
-The Inno toolchain is installed separately from its pinned official artifact.
-Output and copied payload must be outside all Git worktrees. No download, upload,
-publication, signing or runtime dependency resolution occurs in this helper.
+Unsigned diagnostic builds remain the default. An explicit public signing
+profile enables native Windows Authenticode with the operator's existing
+certificate; signing and timestamp access happen only during compilation.
+Output stays outside Git. No key creation, upload, publisher provisioning or
+runtime dependency resolution occurs here.
 """
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import importlib.util
 import json
@@ -31,6 +34,7 @@ def load(name, path):
 
 
 maintenance = load('resonance_setup_maintenance_build', HERE / 'maintenance.py')
+authenticode = load('resonance_setup_authenticode_build', HERE / 'authenticode.py')
 
 
 def outside_repository(path):
@@ -71,7 +75,13 @@ def application_version(bundle):
     return version
 
 
-def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundle=False):
+def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundle=False,
+            signing_profile=None):
+    profile = authenticode.load_profile(signing_profile) if signing_profile is not None else None
+    if profile is not None:
+        # Missing/mismatched explicit tool input refuses before output allocation.
+        with authenticode.verified_tool(profile):
+            pass
     bundle = Path(bundle).absolute()
     document = maintenance.bundle(bundle, manifest_sha256, allow_installed=installed_bundle)
     version = application_version(bundle)
@@ -109,7 +119,8 @@ def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundl
     template = (HERE / 'setup.iss.in').read_text(encoding='utf-8')
     replacements = {'VERSION': version, 'OUTPUT': str(output / 'compiled'),
                     'BUNDLE_HASH': manifest_sha256, 'FILES': '\n'.join(files),
-                    'UNINSTALL_BOOTSTRAP': '\n'.join(bootstrap)}
+                    'UNINSTALL_BOOTSTRAP': '\n'.join(bootstrap),
+                    'SIGNING': authenticode.directives(output) if profile is not None else ''}
     # OutputDir is a raw directive, not Pascal; restrict rather than interpret
     # arbitrary preprocessor/constant syntax in an operator-supplied path.
     if any(c in replacements['OUTPUT'] for c in '\n\r{};"'):
@@ -129,6 +140,13 @@ def prepare(bundle: Path, output: Path, *, manifest_sha256: str, installed_bundl
                   maintenance_sha256={name: maintenance.sha(helper / name) for name in originals},
                   release_status='unsigned-private-candidate', authenticode_verified=False,
                   windows_installation_verified=False, nvda_verified=False)
+    if profile is not None:
+        (output / 'signed-uninstallers').mkdir()
+        (output / 'signing-profile.json').write_text(
+            json.dumps(profile, indent=2) + '\n', encoding='utf-8')
+        record.update(schema=2, release_status='authenticode-pending',
+                      authenticode=dict(schema=1, profile=authenticode.public_profile(profile),
+                                        setup=None, uninstaller_signing='NOT_RUN'))
     (output / 'setup-build.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
     return record
 
@@ -143,18 +161,51 @@ def compile_setup(output, *, iscc, toolchain_receipt):
         raise ValueError('The compiler does not match its pinned installation receipt.')
     if os.name != 'nt':
         raise RuntimeError('Actual Inno compilation requires Windows.')
-    subprocess.run([str(iscc), '/Qp', str(output / 'ResonanceSetup.iss')], check=True,
-                   cwd=output, timeout=900, stdin=subprocess.DEVNULL)
+    record = json.loads(maintenance.read(output / 'setup-build.json', 128 * 1024),
+                        object_pairs_hook=maintenance.unique)
+    signed = record.get('schema') == 2
+    profile, arguments = None, []
+    if signed:
+        profile = authenticode.load_profile(output / 'signing-profile.json')
+        if (record.get('status') != 'SOURCE_PREPARED'
+                or record.get('release_status') != 'authenticode-pending'
+                or record.get('authenticode_verified') is not False
+                or record.get('authenticode') != dict(
+                    schema=1, profile=authenticode.public_profile(profile),
+                    setup=None, uninstaller_signing='NOT_RUN')
+                or record.get('template_sha256') != maintenance.sha(output / 'ResonanceSetup.iss')):
+            raise ValueError('The prepared signed-build inputs changed.')
+        cache = output / 'signed-uninstallers'
+        maintenance.plain(cache, directory=True)
+        if any(cache.iterdir()) or os.path.lexists(output / 'compiled'):
+            raise ValueError('Use a new signed build directory; no prior executable or signature is reused.')
+        arguments = authenticode.compiler_arguments(profile)
+    with (authenticode.verified_tool(profile) if signed else nullcontext()):
+        subprocess.run([str(iscc), '/Qp', *arguments, str(output / 'ResonanceSetup.iss')],
+                       check=True, cwd=output, timeout=900, stdin=subprocess.DEVNULL)
     result = output / 'compiled/ResonanceSetup.exe'
-    checksum = maintenance.sha(result)
-    record = json.loads((output / 'setup-build.json').read_text(encoding='utf-8'))
-    record.update(status='BUILT_NOT_INSTALLED', setup_sha256=checksum, setup_bytes=result.stat().st_size,
-                  toolchain=receipt)
-    (output / 'setup-build.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+    if signed:
+        # Both Inno SignTool directives completed for setup and its uninstaller.
+        # Independently verify the final setup and keep its bytes held through
+        # the atomic receipt write; failed/warning verification leaves pending.
+        with authenticode.verified_signature(result, profile) as signature:
+            record.update(status='BUILT_NOT_INSTALLED', setup_sha256=signature['sha256'],
+                          setup_bytes=signature['bytes'], toolchain=receipt,
+                          release_status='authenticode-verified-candidate',
+                          authenticode_verified=True,
+                          authenticode=dict(schema=1, profile=authenticode.public_profile(profile),
+                                            setup=signature, uninstaller_signing='INNO_SIGN_AND_VERIFY'))
+            maintenance.write(output / 'setup-build.json',
+                              (json.dumps(record, indent=2) + '\n').encode('utf-8'))
+    else:
+        checksum = maintenance.sha(result)
+        record.update(status='BUILT_NOT_INSTALLED', setup_sha256=checksum, setup_bytes=result.stat().st_size,
+                      toolchain=receipt)
+        (output / 'setup-build.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
     return record
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', type=Path, required=True)
     parser.add_argument('--bundle-manifest-sha256', required=True)
@@ -163,11 +214,13 @@ def main():
     parser.add_argument('--toolchain-receipt', type=Path)
     parser.add_argument('--installed-bundle', action='store_true',
                         help='Capture only sealed bundle files; do not copy its existing .venv.')
-    args = parser.parse_args()
+    parser.add_argument('--signing-profile', type=Path,
+                        help='Explicit public SDK/certificate/timestamp profile; no key or password.')
+    args = parser.parse_args(argv)
     if bool(args.iscc) != bool(args.toolchain_receipt):
         parser.error('Supply both the pinned compiler and its receipt, or prepare source only.')
     result = prepare(args.bundle, args.output, manifest_sha256=args.bundle_manifest_sha256,
-                     installed_bundle=args.installed_bundle)
+                     installed_bundle=args.installed_bundle, signing_profile=args.signing_profile)
     if args.iscc:
         result = compile_setup(args.output, iscc=args.iscc, toolchain_receipt=args.toolchain_receipt)
     print(json.dumps(result, indent=2))

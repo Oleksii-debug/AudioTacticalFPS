@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import subprocess
 import time
@@ -232,15 +234,59 @@ assert result['state'] == 'complete'
 """
 
 
-def probe(setup, build_evidence, work, report):
+def signature_support():
+    path = Path(__file__).resolve().parents[1] / 'packaging/windows_installer/authenticode.py'
+    spec = importlib.util.spec_from_file_location('resonance_native_setup_signatures', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def probe(setup, build_evidence, work, report, *, signing_profile=None):
     if os.name != 'nt':
         raise RuntimeError('This gate requires native Windows; no skip substitutes for execution.')
+    from carr_library.security._files import json_value, read_bytes
+    from carr_library.security.managed_installation import validate_setup_receipt
+    raw = read_bytes(build_evidence, 128 * 1024)
+    record = json_value(raw, maximum=128 * 1024)
+    if (type(record) is not dict or type(record.get('source_commit')) is not str
+            or not re.fullmatch(r'[0-9a-f]{40}', record['source_commit'])
+            or type(record.get('application_version')) is not str
+            or not re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,3}(?:[a-z0-9.]*)?', record['application_version'])):
+        raise ValueError('Setup needs its exact source-bound build receipt.')
+    record = validate_setup_receipt(setup, raw, source_commit=record.get('source_commit'),
+                                    version=record.get('application_version'))
+    if record['schema'] == 1:
+        if signing_profile is not None:
+            raise ValueError('A signing profile cannot relabel an unsigned diagnostic setup.')
+        return _probe(setup, record, work, report)
+    if signing_profile is None:
+        raise ValueError('Signed acceptance requires the explicitly selected publisher profile.')
+    signing = signature_support()
+    profile = signing.load_profile(signing_profile)
+    if record['authenticode']['profile'] != signing.public_profile(profile):
+        raise ValueError('The acceptance publisher profile differs from the signed build.')
+    # The exact original setup stays held against mutation through every native
+    # child and its confirmed cleanup, not merely until its signature is read.
+    with signing.verified_signature(setup, profile) as signature:
+        if signature != record['authenticode']['setup']:
+            raise ValueError('The final signed setup differs from its native build evidence.')
+        return _probe(setup, record, work, report, signature_context=(signing, profile, signature))
+
+
+def _installed_signatures(root, context):
+    signing, profile, original = context
+    cached = signing.verify(root / 'maintenance/ResonanceSetup.exe', profile)
+    if cached != original:
+        raise RuntimeError('The installed repair setup differs from the signed original.')
+    uninstaller = signing.verify(root / 'unins000.exe', profile)
+    if uninstaller['certificate_sha256'] != original['certificate_sha256']:
+        raise RuntimeError('The installed uninstaller has a different publisher certificate.')
+    return cached, uninstaller
+
+
+def _probe(setup, record, work, report, *, signature_context=None):
     from carr_library.installation_lease import installation_lease
-    record = json.loads(build_evidence.read_text(encoding='utf-8'))
-    if (record.get('status') != 'BUILT_NOT_INSTALLED'
-            or record.get('setup_sha256') != sha(setup)
-            or record.get('release_status') != 'unsigned-private-candidate'):
-        raise RuntimeError('Setup does not match its exact build evidence.')
     if registry() is not None:
         raise RuntimeError('This account already has a Resonance installation; it will not be modified.')
     shortcuts = Path(os.environ['APPDATA']) / 'Microsoft/Windows/Start Menu/Programs/Resonance'
@@ -274,6 +320,12 @@ def probe(setup, build_evidence, work, report):
             or str(root / 'maintenance/ResonanceSetup.exe') not in registered['ModifyPath']):
         raise RuntimeError('Per-user uninstall/repair registration is incomplete.')
     shortcuts = inspect_shortcuts(root, report)
+    signature_evidence = None
+    if signature_context is not None:
+        cached, uninstaller = _installed_signatures(root, signature_context)
+        signature_evidence = dict(profile=record['authenticode']['profile'],
+                                  setup=signature_context[2], cached_setup=cached,
+                                  installed_uninstaller=uninstaller)
     launcher = root / 'app/ResearchLibrary.exe'
     owned_process([launcher, '--self-test'], cwd=work,
                   log=report / 'installed-native-self-test.log', timeout=300)
@@ -339,6 +391,9 @@ def probe(setup, build_evidence, work, report):
         raise RuntimeError('Repair did not retain changed/foreign files and rebuild the exact bundle.')
     owned_process([launcher, '--check-installation'], cwd=work,
                   log=report / 'repaired-native-check.log', timeout=300)
+    if signature_context is not None:
+        _, repaired = _installed_signatures(root, signature_context)
+        signature_evidence['repaired_uninstaller'] = repaired
     owned_process([root / 'unins000.exe', *common,
                    '/LOG=' + str(report / 'uninstall.log')], cwd=work,
                   log=report / 'uninstall-process.log', timeout=300)
@@ -367,9 +422,11 @@ def probe(setup, build_evidence, work, report):
         native_launcher_prelaunch_lease=True, live_job_preserved=True,
         repair_retains_modified_and_foreign_files=True, actual_repair=True,
         actual_uninstall=True, populated_library_bytes_preserved=True,
-        authenticode_verified=False, nvda_verified=False,
+        authenticode_verified=signature_context is not None, nvda_verified=False,
         unprivileged_account_qualification='NOT_RUN',
-        native_network_trace='NOT_RUN', release_status='unsigned-private-candidate')
+        native_network_trace='NOT_RUN', release_status=record['release_status'])
+    if signature_evidence is not None:
+        result['authenticode'] = signature_evidence
     (report / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     return result
 
@@ -429,9 +486,11 @@ def main():
     parser.add_argument('--build-evidence', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--signing-profile', type=Path,
+                        help='Public profile required for actual signed setup/uninstaller acceptance.')
     args = parser.parse_args()
     print(json.dumps(probe(args.setup.absolute(), args.build_evidence.absolute(),
-        args.work.absolute(), args.report.absolute()), indent=2))
+        args.work.absolute(), args.report.absolute(), signing_profile=args.signing_profile), indent=2))
 
 
 if __name__ == '__main__':
