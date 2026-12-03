@@ -15,20 +15,24 @@ requires the applicable Microsoft redistribution grant.
 
 The Windows x64 package targets CPython 3.11. The complete package includes its
 own Python runtime. Extract the complete package into a new folder, then open
-`Install.cmd`. Installation creates a local
-environment inside that folder and uses only included, hash-checked wheels.
-It does not contact a package index and does not require administrator access.
+`Setup.cmd`. It verifies the package and checks the Microsoft C++ prerequisite
+before invoking `Install.cmd`. If the prerequisite is missing, review the
+explicit download plan and the ordinary Microsoft setup prompts, which may
+request administrator permission. See `LOCAL_NATIVE_SETUP.txt` in the package.
+The application installation creates a local environment inside that folder
+using only included, hash-checked wheels. This offline application step does
+not contact a package index and does not require administrator access.
 The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
-launcher. Its manifest identifies whether Python is included.
+launcher and uses `Install.cmd`. Its manifest identifies whether Python is included.
 
-When a transferable package includes **SetupLocalNative.cmd** and has no
-`native-runtime` folder, run that command before **Install.cmd**. It uses the
-included Python, explains the two small pinned downloads and asks for **YES**.
-It prepares a complete local copy in a new folder and prints that folder's
-**Install.cmd** path. Continue installation from the new copy. The extracted
-source package and existing research data remain unchanged. The setup command
-also accepts exact previously downloaded inputs; see
-[local native setup](LOCAL_NATIVE_SETUP.md).
+For a transferable package without a `native-runtime` folder,
+**SetupLocalNative.cmd** can prepare a separate local copy instead of running
+**Setup.cmd** on the extracted package. Run it before **Install.cmd**. It uses
+the included Python, explains the two small pinned downloads and asks for
+**YES**. It prints the new folder's **Install.cmd** path; continue installation
+from that copy. The extracted source package and existing research data remain
+unchanged. This command also accepts exact previously downloaded inputs; see
+`LOCAL_NATIVE_COPY_SETUP.txt` in the package.
 
 After installation, open `ResearchLibrary.cmd`; its normal launch uses the
 Ukrainian interface. `ResearchLibrary.exe`, when included, also opens in Ukrainian.
@@ -41,7 +45,7 @@ These checks do not change your research data.
 
 The launchers require the installation-complete marker created after all install
 checks succeed. If installation fails or is interrupted, extract the package to
-a fresh program folder and run `Install.cmd` there. Keep research data in its
+a fresh program folder and repeat the installation steps above. Keep research data in its
 existing separate location; the installer does not overwrite an environment.
 
 A private complete package may include the verified Microsoft C++ runtime
@@ -80,7 +84,7 @@ keeps the installation seal and library unchanged and downloads no voices or
 models. After successful verification, choose the reported executable through
 **Audio Studio → Production → Choose FFmpeg executable** and retain the whole
 runtime directory with its notices. Existing configured runtimes can be selected
-through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
+through the same current owner. See `LOCAL_AUDIO_SETUP.txt` in the package.
 
 ## Installation from a source checkout
 

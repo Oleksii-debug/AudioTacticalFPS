@@ -46,9 +46,13 @@ class EngineSettingsDialog:
         self.name.SetName(self._text('Local profile name'))
         self.name.SetMaxLength(128)
         layout.Add(self.name, 0, wx.EXPAND | wx.ALL, 4)
+        layout.Add(wx.StaticText(window, label=self._text(
+            'Selected manifest identity, license and registration status')), 0, wx.ALL, 5)
         self.details = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.details.SetName(self._text('Selected manifest identity, license and registration status'))
         layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 5)
+        layout.Add(wx.StaticText(window, label=self._text(
+            'Local engine operation progress and errors')), 0, wx.ALL, 5)
         self.status = wx.TextCtrl(window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 80))
         self.status.SetName(self._text('Local engine operation progress and errors'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 5)

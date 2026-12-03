@@ -55,7 +55,7 @@ without `--interactive` or `--download` only prints a plan and writes no files.
 The temporary decompressor is zstandard 0.25.0, Windows x64 / CPython 3.11.
 The exact wheel, published size and SHA-256 come from
 https://pypi.org/pypi/zstandard/0.25.0/json and are recorded in
-`tools/native-setup/setup-dependencies.json`. Its BSD-3-Clause license is retained
+`tools/native-copy/setup-dependencies.json`. Its BSD-3-Clause license is retained
 with the temporary dependency. It is not added to the application's dependency
 lock or runtime. The dependency is loaded only inside the owned setup worker;
 the worker exits before temporary files are removed.
