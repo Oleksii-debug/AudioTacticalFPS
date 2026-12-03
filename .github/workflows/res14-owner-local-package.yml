@@ -18,7 +18,7 @@ concurrency:
 jobs:
   installed-ocr-package:
     runs-on: windows-2022
-    timeout-minutes: 125
+    timeout-minutes: 150
     defaults:
       run:
         shell: pwsh
@@ -54,7 +54,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py
+          python -B scripts/ci_check.py --jobs 2 tests/packaging/test_res10_private_package.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_setup_ukrainian_voices.py tests/ui/test_local_component_setup.py tests/ui/test_live_reading_preferences.py tests/ui/test_live_reading_locale.py tests/ui/test_reader_command_dispatch.py tests/e2e/test_desktop_preferences.py tests/e2e/test_import_worker_publication.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $work = Join-Path $env:RUNNER_TEMP 'res14-owner-local-package'
           New-Item -ItemType Directory -Force $work | Out-Null
@@ -239,6 +239,19 @@ jobs:
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
           }
 
+      - name: Require shipped Ukrainian voice setup and real installed reader synthesis
+        timeout-minutes: 24
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $bundle = Join-Path $work 'owner-local-bundle'
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $evidence = Join-Path $work 'public-evidence'
+          $voiceEvidence = Join-Path $evidence 'installed-ukrainian-voices'
+          $private = Join-Path $work 'installed-ukrainian-voices-private'
+          & $installed -I -B -X utf8 scripts/windows_ukrainian_voice_setup.py --source (Get-Location).Path --installed-program $bundle --private $private --evidence $voiceEvidence 2>&1 | Tee-Object (Join-Path $evidence 'installed-ukrainian-voice-setup.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Prepare official portable NVDA for the installed application
         timeout-minutes: 8
         run: |
@@ -324,6 +337,9 @@ jobs:
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/universal_research_library-*.whl
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/*.json
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/*.txt
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-ukrainian-voices/installed-ukrainian-voices.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-ukrainian-voices/piper-native-imports.json
+            ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-ukrainian-voices/setup.log
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-en/result.json
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-en/nvda-observations.jsonl
             ${{ runner.temp }}/res14-owner-local-package/public-evidence/installed-nvda-en/nvda.log

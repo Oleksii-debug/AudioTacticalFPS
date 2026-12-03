@@ -237,7 +237,7 @@ def main(argv=None):
                                    APPDATA=str(private / 'roaming'))
                 (private / 'local').mkdir()
                 (private / 'roaming').mkdir()
-                command = [sys.executable, '-I', '-B', str(Path(__file__).resolve()),
+                command = [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
                            '--bundle', str(bundle), '--source-commit', args.source_commit,
                            '--report', str(child_report), '--probe-root', str(private)]
                 with log.open('wb') as stream:
@@ -254,7 +254,7 @@ def main(argv=None):
     except Exception as error:
         report.update(status='FAIL', error=str(error))
     write_report(args.report, report)
-    print(json.dumps(report, ensure_ascii=False), flush=True)
+    print(json.dumps(report, ensure_ascii=True), flush=True)
     return 0 if report['status'] == 'PASS' else 1
 
 

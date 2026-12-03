@@ -125,6 +125,11 @@ class WindowsBundleTests(unittest.TestCase):
             "tools/audio-setup/prepare_ffmpeg_runtime.py": ROOT / "packaging" / "prepare_ffmpeg_runtime.py",
             "tools/audio-setup/audio-runtime/source-lock.json": ROOT / "packaging" / "audio-runtime" / "source-lock.json",
             "LOCAL_AUDIO_SETUP.txt": ROOT / "docs" / "LOCAL_AUDIO_SETUP.md",
+            "SetupUkrainianVoices.cmd": ROOT / "packaging" / "SetupUkrainianVoices.cmd",
+            "tools/ukrainian-voices/setup_ukrainian_voices.py": ROOT / "packaging" / "setup_ukrainian_voices.py",
+            "tools/ukrainian-voices/prepare_piper_voice.py": ROOT / "packaging" / "prepare_piper_voice.py",
+            "tools/ukrainian-voices/piper-windows.lock.json": ROOT / "packaging" / "piper-windows.lock.json",
+            "UKRAINIAN_VOICES.txt": ROOT / "docs" / "UKRAINIAN_VOICES.md",
         }
         for relative, source in expected.items():
             actual = (self.output / relative).read_bytes()
@@ -132,6 +137,8 @@ class WindowsBundleTests(unittest.TestCase):
             self.assertEqual(manifest["files"][relative], hashlib.sha256(actual).hexdigest())
         self.assertIs(manifest["bundled_audio_runtime"], False)
         self.assertFalse(any(name.split("/", 1)[0].casefold() in ("audio", "audio-runtime")
+                             for name in manifest["files"]))
+        self.assertFalse(any(name.lower().endswith((".onnx", ".onnx.json"))
                              for name in manifest["files"]))
         module("create_delivery")._require_transferable_audio_inventory(manifest)
         installer.verify(self.output)

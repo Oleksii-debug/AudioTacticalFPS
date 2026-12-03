@@ -280,6 +280,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='New folder outside the application installation.')
     parser.add_argument('--archive', type=Path, help='Existing exact FULL archive; interactive preparation uses no network.')
+    parser.add_argument('--pause', action='store_true', help='Keep the setup console open until Enter is pressed.')
     parser.add_argument('--activate', action='store_true',
                         help='Remember the verified audio runtime for future application launches after preparation.')
     consent = parser.add_mutually_exclusive_group()
@@ -329,6 +330,12 @@ def main(argv=None):
         print('Local audio setup failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
         print('No engine settings were changed. Retain any created files and choose a new output folder.', file=sys.stderr)
         return 1
+    finally:
+        if args.pause:
+            try:
+                input('Press Enter to close this setup window: ')
+            except (EOFError, KeyboardInterrupt):
+                pass
 
 
 if __name__ == '__main__':

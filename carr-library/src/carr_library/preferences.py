@@ -2,6 +2,8 @@
 
 Version 1 library-folder settings remain readable. Version 2 also remembers
 the explicitly selected interface language without tying it to a library.
+The optional live_reader choice keeps explicit speech/playback settings in this
+same machine-local store; it never grants engine execution authority.
 """
 import json
 import os
@@ -44,7 +46,9 @@ def _read(path):
         value = {**value, 'version': 2, 'ui_language': DEFAULT_UI_LANGUAGE, 'audio_runtime': None}
         if value['active_data_dir'] is None:
             raise ValueError('The saved library location is invalid.')
-    elif value['version'] != 2 or set(value) != {'version', 'active_data_dir', 'ui_language', 'audio_runtime'}:
+    elif (value['version'] != 2 or set(value) not in (
+            {'version', 'active_data_dir', 'ui_language', 'audio_runtime'},
+            {'version', 'active_data_dir', 'ui_language', 'audio_runtime', 'live_reader'})):
         raise ValueError('The desktop settings format is unsupported.')
     directory = value['active_data_dir']
     if directory is not None:
@@ -58,6 +62,8 @@ def _read(path):
     if runtime is not None and (type(runtime) is not str or not runtime or len(runtime) > 32767
                                 or '\x00' in runtime or not Path(runtime).is_absolute()):
         raise ValueError('The saved audio runtime folder must be an absolute local path.')
+    if 'live_reader' in value:
+        value['live_reader'] = _live_reader(value['live_reader'])
     return value
 
 
@@ -76,6 +82,41 @@ def selected_audio_runtime(settings=None):
     path = Path(settings) if settings is not None else preference_file()
     value = _read(path)['audio_runtime']
     return Path(value) if value is not None else None
+
+
+def _live_reader(value):
+    """Validate existing typed reader values without discovering any engine."""
+    if value is None:
+        return None
+    if (type(value) is not dict or set(value) != {'speech', 'playback'}
+            or type(value['speech']) is not dict
+            or set(value['speech']) != {'voice', 'language', 'rate', 'pitch', 'volume'}
+            or type(value['playback']) is not dict
+            or set(value['playback']) != {'speed', 'pitch_semitones', 'volume', 'pan'}):
+        raise ValueError('The saved live reading choices are unsupported.')
+    from dataclasses import asdict
+    from .reader.live_speech import SpeechSettings
+    from .audio.playback_processing import PlaybackControls
+    speech = SpeechSettings(**value['speech'])
+    playback = PlaybackControls(**value['playback'])
+    return {'speech': asdict(speech), 'playback': asdict(playback)}
+
+
+def selected_live_reader(settings=None):
+    """Return inert choices; the reader must match an available exact voice ID."""
+    path = Path(settings) if settings is not None else preference_file()
+    return _read(path).get('live_reader')
+
+
+def remember_live_reader(speech, playback, settings=None):
+    """Save an explicit validated choice under the existing preferences lock."""
+    from dataclasses import asdict
+    from .reader.live_speech import SpeechSettings
+    from .audio.playback_processing import PlaybackControls
+    if type(speech) is not SpeechSettings or type(playback) is not PlaybackControls:
+        raise ValueError('Choose typed live speech and playback controls.')
+    value = _live_reader({'speech': asdict(speech), 'playback': asdict(playback)})
+    _update('live_reader', value, settings)
 
 
 def _update(field, value, settings):
