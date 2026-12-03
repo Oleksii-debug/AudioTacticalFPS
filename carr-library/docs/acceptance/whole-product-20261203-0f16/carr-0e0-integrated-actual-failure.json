@@ -1,0 +1,114 @@
+{
+  "schema": "res02-final-integrated-desktop-qualification-failure/1",
+  "status": "FAIL",
+  "source_commit": "0e0b3e03cefdfefa403d2d23846c8c3862c43c66",
+  "source_tree": "653c19f6b94911b18d342e844eac99301e1c1b05",
+  "product_tree": "7d66a1f7fed06635ceb11a151fd351af9963f35c",
+  "workflow_blob": "bf6fbca96c2b18beae1e8f78b3a7dfdd6ce86941",
+  "run": {
+    "id": 47112735342,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "updated_at": "2026-12-03T13:22:11Z"
+  },
+  "job": {
+    "id": 144275675316,
+    "name": "Windows x64 / CPython 3.11 / integrated desktop",
+    "status": "completed",
+    "conclusion": "failure",
+    "failed_step": "Require complete local native setup and unchanged transfer boundaries"
+  },
+  "raw_log": {
+    "blob": "9ab0715d92d9169ca05d5906f8802a57ba55b447",
+    "utf8_bytes": 182191,
+    "sha256": "45ba224d519540b4d66c246007b51126db9010857bf400e944ae63ad6dbef4ff"
+  },
+  "early_complete_modules": {
+    "total": 17,
+    "passed_modules": 15,
+    "failed_modules": 2
+  },
+  "failures": [
+    {
+      "module": "tests/packaging/test_res14_staged_wheel_runtime.py",
+      "passed": 15,
+      "failed": 3,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "cases": [
+        "test_admitted_valid_dependency_and_windows_marker",
+        "test_runtime_provenance_exact_admitted_bytes",
+        "test_valid_runtime_and_bundle_manifest"
+      ],
+      "cause": "The fixture omitted docs/LOCAL_TRANSLATION_SETUP_UK.md, copied unconditionally by the reviewed runtime builder.",
+      "reviewed_fix_blob": "8daf3383176b99fd370266d54067fd8670f8d1cc"
+    },
+    {
+      "module": "tests/audio/test_res03_export_receipt_identity.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 5,
+      "pytest_exit": 0,
+      "gate_verdict": "FAIL",
+      "cases": [
+        "test_source_reuse_and_saved_completion[2-mp3]",
+        "test_mp3_receipt_rejects_missing_or_inconsistent_measurement[missing_measurements]",
+        "test_mp3_receipt_rejects_missing_or_inconsistent_measurement[wrong_hash]",
+        "test_mp3_receipt_rejects_missing_or_inconsistent_measurement[missing_guard]",
+        "test_mp3_receipt_rejects_missing_or_inconsistent_measurement[wrong_decision]"
+      ],
+      "cause": "The unchanged strict complete suite ran before the existing pinned FFmpeg preparation and therefore skipped actual MP3 cases.",
+      "reviewed_fix_blob": "c83d06689cee257df2b72e19f9bee26d8f2237eb"
+    }
+  ],
+  "artifact": {
+    "id": 15723222878,
+    "name": "carr-windows-0e0b3e03cefdfefa403d2d23846c8c3862c43c66-1",
+    "size_in_bytes": 15187,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723222878",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15723222878/zip",
+    "expired": false,
+    "created_at": "2026-12-03T13:14:52Z",
+    "expires_at": "2026-12-10T13:14:51Z",
+    "updated_at": "2026-12-03T13:14:52Z",
+    "digest": "sha256:6126177a7b906fcdadebf04e0bcabb90bcddb4462412840f820c2504d2624729",
+    "workflow_run": {
+      "id": 47112735342,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+      "head_sha": "0e0b3e03cefdfefa403d2d23846c8c3862c43c66"
+    }
+  },
+  "other_jobs": [
+    {
+      "id": 144275675700,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "scope": "Separate job; no passing installed-product receipt is inferred."
+    },
+    {
+      "id": 144275675723,
+      "name": "Windows x64 / complete semantic, OCR and native installer delivery",
+      "status": "completed",
+      "conclusion": "failure",
+      "scope": "Separate job; no passing installed-product receipt is inferred."
+    },
+    {
+      "id": 144275675923,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "scope": "Separate job; no passing installed-product receipt is inferred."
+    }
+  ],
+  "limits": {
+    "source_of_verdict": "Full original job log and actual terminal API metadata",
+    "later_native_failure": "Separately under diagnosis; not fixed by assertion in this record",
+    "final_artifact": "NOT_PRODUCED",
+    "fixed_source": "430eb31605d7d1e82b79928663272a839814cd64",
+    "fixed_source_execution": "IN_PROGRESS"
+  }
+}

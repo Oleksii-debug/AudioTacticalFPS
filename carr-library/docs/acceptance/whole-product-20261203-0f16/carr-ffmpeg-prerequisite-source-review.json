@@ -1,0 +1,29 @@
+{
+  "schema": "carr-independent-workflow-order-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "reviewer": "research_e2e",
+  "path": ".github/workflows/carr-windows.yml",
+  "baseline_blob": "bf6fbca96c2b18beae1e8f78b3a7dfdd6ce86941",
+  "candidate_blob": "c83d06689cee257df2b72e19f9bee26d8f2237eb",
+  "demonstrated_risk": {
+    "reported_actual_job": 144275675316,
+    "source_commit": "0e0b3e03cefdfefa403d2d23846c8c3862c43c66",
+    "reported_result": "10 PASS / 5 SKIP in the full export receipt module before FFmpeg preparation; strict runner correctly rejected this.",
+    "independently_checked_test_blob": "47ba6e5767a51e5a55a9ec1579e4614c411d977e",
+    "exact_dependency": "The MP3 fixture reads CARR_FFMPEG, then shutil.which('ffmpeg'), and explicitly skips if that file is unavailable."
+  },
+  "checks": [
+    "Exactly two diff regions: remove this entire module from the early 17-module selector, and add a dedicated whole-module step immediately after the existing sealed FFmpeg preparation. Reversing these regions restores all baseline bytes.",
+    "The other 16 early modules retain their order and spelling. The full-workflow test-path multiset is identical (1,072 path occurrences), including all later installed/Linux selections.",
+    "The existing preceding preparation checks pinned download size/SHA256, invokes prepare_ffmpeg_runtime.py --verify-native, rejects a nonzero exit, and exports both CARR_FFMPEG and the directory to GITHUB_ENV/GITHUB_PATH before the next step.",
+    "The new step requires the exported CARR_FFMPEG to exist, runs the unchanged ci_check.py on the complete module, and preserves a nonzero Python exit through LASTEXITCODE after Tee-Object.",
+    "No allow-skip or test-selection filter is added. Default successful-step dependency prevents execution after failed preparation. The new step has a bounded three-minute timeout.",
+    "All remaining job settings, permissions, timeouts, source/native/model/installer gates and producer payload bytes are unchanged."
+  ],
+  "execution": {
+    "compile": "NOT_RUN",
+    "corrected_windows_module": "NOT_RUN",
+    "additional_tests": "NOT_RUN"
+  },
+  "limits": "Approval concerns dependency ordering for the strict full module. The original failure remains preserved; the corrected actual Windows gate must establish 15 cases with zero skips. The separate staged-wheel fixture failure is outside this workflow delta."
+}

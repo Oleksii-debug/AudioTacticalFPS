@@ -29,7 +29,7 @@ import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
 REVIEWED_RUNTIME_ANCESTOR = "529e61f332099ec4ac52152be857ac38752dcad0"
-PRODUCER_WORKFLOW_BLOB = "bf6fbca96c2b18beae1e8f78b3a7dfdd6ce86941"
+PRODUCER_WORKFLOW_BLOB = "c83d06689cee257df2b72e19f9bee26d8f2237eb"
 STANDARD_PROBE_BLOB = "d11f493e3257f281eb97eb8f4e380426fe7d4205"
 GUIDE_BLOB = "0066ac70a5baceb8e8a5ba64774a7bef78fb161d"
 # Filled only from the actually retained, qualified runtime and final source.
