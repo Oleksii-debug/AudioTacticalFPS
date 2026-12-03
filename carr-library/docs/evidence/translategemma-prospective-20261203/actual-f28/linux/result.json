@@ -1,0 +1,93 @@
+{
+  "schema": "res09-translategemma-f28-linux-source-observation/1",
+  "run": 47194059534,
+  "job": 144567113634,
+  "attempt": 1,
+  "control": "f28a53a3d7b69b70e5108eaa3d4a0488ec15acee",
+  "product": "214c15dcb5e4ecf9b13caf9da7e202b013561140",
+  "source": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
+  "primary": {
+    "bytes": 107425,
+    "sha256": "11d871c18aeb735a63254f876698e7808ef7ff8049991a3d3a762052de9e0580"
+  },
+  "source_controller": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "source": "Original unittest Ran 6 tests / OK in retained primary."
+  },
+  "product_source": {
+    "modules": 4,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0
+  },
+  "modules": [
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_res09_translategemma_protocol.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.59
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_res09_translategemma_gguf.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.61
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/packaging/test_res09_translategemma_source_qualification.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.75
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/loopback/test_translategemma_native_protocol.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "seconds": 0.6
+    }
+  ],
+  "identity_before": {
+    "product": {
+      "commit": "214c15dcb5e4ecf9b13caf9da7e202b013561140",
+      "tree": "a6b46cc28c8939075e6069098698a083ab22c379",
+      "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"
+    },
+    "control_commit": "f28a53a3d7b69b70e5108eaa3d4a0488ec15acee",
+    "control_tree": "e14e44e539e0196ac0eb2748254b84876b507438"
+  },
+  "identity_after": {
+    "product": {
+      "commit": "214c15dcb5e4ecf9b13caf9da7e202b013561140",
+      "tree": "a6b46cc28c8939075e6069098698a083ab22c379",
+      "source_tree": "074e7a959bbdf0bfe2bc428175ab3d50964767ad",
+      "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "ci_check_blob": "83ac9abb89828a91fa4a0da081931b39cc617e03"
+    },
+    "control_commit": "f28a53a3d7b69b70e5108eaa3d4a0488ec15acee",
+    "control_tree": "e14e44e539e0196ac0eb2748254b84876b507438"
+  },
+  "scope": {
+    "model_download": "NOT_RUN_ON_LINUX",
+    "model_execution": "NOT_RUN_ON_LINUX",
+    "linguistic_quality": "NOT_REVIEWED",
+    "model_acceptance": "NOT_ACCEPTED",
+    "windows": "Separate job144567114133 still in native step13 at2026-12-03 20:24:20UTC; no result transferred."
+  },
+  "original_failure": "Both0199 primary logs and 5PASS/2FAIL loopback outcomes remain in parentf28; production guard/corpus unchanged."
+}
