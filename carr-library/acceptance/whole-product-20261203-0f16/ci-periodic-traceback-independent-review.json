@@ -1,0 +1,71 @@
+{
+  "schema": "resonance-ci-python-thread-diagnostic-independent-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "bindings": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "baseline": "1c4d58eef51811b5b4ce63e24146d3f9d198a357",
+      "candidate": "c97435cdd5f2bd61cc8426016a8323c4efc69a89"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "baseline": "4e53e59ca917b7086bbde0050107b5bdb9849c59",
+      "candidate": "69fbcbbfabf0f6b02f76cdd04d437fb8a95488eb"
+    }
+  ],
+  "source_reverse": {
+    "exact_full_equality": true,
+    "hunks": 3
+  },
+  "tests_reverse": {
+    "exact_full_equality": true,
+    "new_class_removed": "PythonThreadDiagnosticTests",
+    "old_test_bodies_unchanged": true
+  },
+  "primary_reference": "https://github.com/pytest-dev/pytest/blob/9.0.2/src/_pytest/faulthandler.py",
+  "review": {
+    "scope": "Test diagnostics mitigation; no product or test-body acceptance relaxation.",
+    "watchdog": "One ordinary Python thread per test, same 120-second one-shot schedule; direct faulthandler.dump_traceback under Python GIL; no native dump_traceback_later.",
+    "stream_lifetime": "Own duplicated original stderr descriptor created before pytest.main; unaffected by capture or test monkeypatches; closed only after all watchers settle.",
+    "settlement": "Stop Event and join10; alive thread or diagnostic errors remain nonzero; an unsettled watcher does not lose its descriptor.",
+    "fatal_fault_handler": "Normal pytest faulthandler plugin remains active. Only the configurable native timeout is set to zero.",
+    "unchanged_gates": [
+      "600-second parent process deadline",
+      "16-MiB process log cap",
+      "Owned process family cleanup and private regular streams",
+      "Exact suite selection and no unexpected deselection",
+      "XFAIL/XPASS rejection",
+      "Required fresh JUnit, nonzero passed cases, no failed or skipped cases",
+      "Child exit code and installed-origin/offline policy"
+    ],
+    "direct_caller_audit": "Current CARR and its installed_sync_probe, ci_assistant_check, sync_platform_policy and res09_installed_ci PYTEST_CHILD callers pass no separate positive timer. pyproject has no timer. Separate carr-audio90 path is outside this patch.",
+    "limitations": "A Python thread requires the GIL; a native call that holds it can delay diagnostic output. The existing independent parent process timeout remains authoritative.",
+    "cause_boundary": "The previous access violation remains UNDETERMINED; the observed unsafe timer pattern supports this mitigation but no runtime causal proof is claimed."
+  },
+  "new_regression_scope": [
+    "Actual child direct dump while executing JSON work, retained stderr after sys.stderr and sys.__stderr__ monkeypatches, fatal handler enabled, C timer forbidden, per-test settlement",
+    "Short-test cancellation without a diagnostic",
+    "Diagnostic error produces suite failure",
+    "Real assertion after a diagnostic remains failure"
+  ],
+  "execution": {
+    "reviewer_repeated_tests": false,
+    "author_reported_local": {
+      "platform": "Linux",
+      "python": "3.12.16",
+      "pytest": "9.0.2",
+      "unique_cases": 57,
+      "old_cases": 53,
+      "new_cases": 4,
+      "subtests": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 13.75
+    },
+    "corrected_windows": "NOT_RUN"
+  },
+  "refs_changed": false,
+  "new_runs": false
+}

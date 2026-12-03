@@ -1,0 +1,284 @@
+{
+  "schema": "res02-public-receiver-immutable-retarget-review/1",
+  "status": "APPROVED_SOURCE_ONLY",
+  "scope": "Exact wrapper/workflow literal delta, offline 15 source pins and 4 workflows, actual 8-job registration identity only.",
+  "files": {
+    "baseline_workflow": {
+      "blob": "cca64797205a8f7be5f0cc2f81f19bcae3a13a2d",
+      "bytes": 2698
+    },
+    "baseline_wrapper": {
+      "blob": "df86c4689ca23eb13e89aebc592999d37686e316",
+      "bytes": 21722
+    },
+    "candidate_workflow": {
+      "blob": "53bf5736b32a8e6a5956ddbeb85de838ff0fad06",
+      "bytes": 2698
+    },
+    "candidate_wrapper": {
+      "blob": "5af0db19ece40258ad9fe28d7890f8212ca82170",
+      "bytes": 21727
+    }
+  },
+  "offline_source_pins": {
+    "carr-library/docs/INSTALL_STANDARD_UK.txt": "0066ac70a5baceb8e8a5ba64774a7bef78fb161d",
+    "carr-library/packaging/build_windows_bundle.py": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+    "carr-library/packaging/spellcheck-sbom.json": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+    "carr-library/packaging/windows-semantic-sbom.cdx.json": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "carr-library/packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+    "carr-library/packaging/windows_installer/create_update_target.py": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+    "carr-library/scripts/nvda_observer.py": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+    "carr-library/scripts/windows_musicgen_setup_qualification.py": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": "11036dff3ec83187c07681667973140216f51426",
+    "carr-library/scripts/windows_nvda_smoke.py": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+    "carr-library/scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+    "carr-library/src/carr_library/audio/musicgen_assets.py": "7a92768dcf21380fcd223db6239b9673fedba225",
+    "carr-library/src/carr_library/security/managed_installation.py": "2adc9461c4426ea648e2e8cd2c403ea36f626b60",
+    "carr-library/src/carr_library/semantic.py": "05c2db2a2815617a73fd68167d80144e0d5e8256",
+    "carr-library/tests/ui/test_nvda_observation_contract.py": "44f2007db16ecc956d008b3bc531be13f867c0c8"
+  },
+  "private_join_approval": null,
+  "public_gates": {
+    "carr": [
+      ".github/workflows/carr-windows.yml",
+      "a7b72d9f094836e32c859cf873f36939a2d8379f",
+      [
+        "Windows x64 / CPython 3.11 / integrated desktop",
+        "Windows x64 / native commands and draft recovery",
+        "Linux / portable shared state and process boundaries",
+        "Windows x64 / complete semantic, OCR and native installer delivery"
+      ]
+    ],
+    "editions": [
+      ".github/workflows/res11-bibliographic-edition-runtime.yml",
+      "216b8cbd882510ecdcd2434213e85db2ce1dfb94",
+      [
+        "windows-runtime"
+      ]
+    ],
+    "nvda": [
+      ".github/workflows/res02-actual-nvda.yml",
+      "b9d48dc7054e580005634d5a3ecd0f8060dcad74",
+      [
+        "Actual NVDA with en application",
+        "Actual NVDA with uk application"
+      ]
+    ],
+    "voices": [
+      ".github/workflows/res02-installed-ukrainian-voices.yml",
+      "29084e0b170f42643052da62a725955e8810b586",
+      [
+        "Windows installed setup, three actual Piper voices and reader cursor"
+      ]
+    ]
+  },
+  "registrations": [
+    {
+      "jobs": [
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558750122,
+          "name": "windows-runtime",
+          "run_attempt": 1,
+          "run_id": 47191726302
+        }
+      ],
+      "run": {
+        "conclusion": null,
+        "created_at": "2026-12-03T20:03:12Z",
+        "event": "push",
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+        "id": 47191726302,
+        "path": ".github/workflows/res11-bibliographic-edition-runtime.yml",
+        "run_attempt": 1,
+        "status": "in_progress"
+      }
+    },
+    {
+      "jobs": [
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558749432,
+          "name": "Actual NVDA with uk application",
+          "run_attempt": 1,
+          "run_id": 47191726227
+        },
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558749973,
+          "name": "Actual NVDA with en application",
+          "run_attempt": 1,
+          "run_id": 47191726227
+        }
+      ],
+      "run": {
+        "conclusion": null,
+        "created_at": "2026-12-03T20:03:12Z",
+        "event": "push",
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+        "id": 47191726227,
+        "path": ".github/workflows/res02-actual-nvda.yml",
+        "run_attempt": 1,
+        "status": "in_progress"
+      }
+    },
+    {
+      "jobs": [
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558750712,
+          "name": "Windows installed setup, three actual Piper voices and reader cursor",
+          "run_attempt": 1,
+          "run_id": 47191726231
+        }
+      ],
+      "run": {
+        "conclusion": null,
+        "created_at": "2026-12-03T20:03:12Z",
+        "event": "push",
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+        "id": 47191726231,
+        "path": ".github/workflows/res02-installed-ukrainian-voices.yml",
+        "run_attempt": 1,
+        "status": "in_progress"
+      }
+    },
+    {
+      "jobs": [
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558752179,
+          "name": "Linux / portable shared state and process boundaries",
+          "run_attempt": 1,
+          "run_id": 47191726238
+        },
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558752663,
+          "name": "Windows x64 / complete semantic, OCR and native installer delivery",
+          "run_attempt": 1,
+          "run_id": 47191726238
+        },
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558752768,
+          "name": "Windows x64 / native commands and draft recovery",
+          "run_attempt": 1,
+          "run_id": 47191726238
+        },
+        {
+          "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+          "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+          "id": 144558752775,
+          "name": "Windows x64 / CPython 3.11 / integrated desktop",
+          "run_attempt": 1,
+          "run_id": 47191726238
+        }
+      ],
+      "run": {
+        "conclusion": null,
+        "created_at": "2026-12-03T20:03:12Z",
+        "event": "push",
+        "head_branch": "resonance/res02-complete-integrated-20261203-0f16",
+        "head_sha": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+        "id": 47191726238,
+        "path": ".github/workflows/carr-windows.yml",
+        "run_attempt": 1,
+        "status": "in_progress"
+      }
+    }
+  ],
+  "unique_literal_replacements": [
+    [
+      "eca26358136e03ddb7bd32270c90a51643cdb2b9",
+      "0ed7d6ec76a2830e7702662207bf6bacc4a118eb"
+    ],
+    [
+      "bf4f477a7dc41289b04f8b4c07509ce05fdc4776",
+      "ec599b049df1f2424139f30035c5fa0dfbbd0af6"
+    ],
+    [
+      "8351cd3f1570a4d86ff89bb0789b6eb310fb0e0c",
+      "eb68d66f5425ecbb3d253b520610dd1a73aa3e56"
+    ],
+    [
+      "da1836dcd2d0ea9753a27050a687db983fb876c5",
+      "81eaf788349468e0387cd3ad605be454c58e5d6d"
+    ],
+    [
+      "47183570037",
+      "47191726238"
+    ],
+    [
+      "47183570123",
+      "47191726227"
+    ],
+    [
+      "47183570097",
+      "47191726231"
+    ],
+    [
+      "47183570073",
+      "47191726302"
+    ],
+    [
+      "resonance/res02-complete-final-20261203-0f16",
+      "resonance/res02-complete-integrated-20261203-0f16"
+    ]
+  ],
+  "whole_workflow_reverse_byte_equality": true,
+  "whole_wrapper_reverse_byte_equality": true,
+  "wrapper_fields": {
+    "ARTIFACT_BINDING": null,
+    "PRODUCT_TREE": "eb68d66f5425ecbb3d253b520610dd1a73aa3e56",
+    "RECEIVER_BLOB": "81eaf788349468e0387cd3ad605be454c58e5d6d",
+    "RUNS": {
+      "carr": 47191726238,
+      "editions": 47191726302,
+      "nvda": 47191726227,
+      "voices": 47191726231
+    },
+    "SOURCE_BRANCH": "resonance/res02-complete-integrated-20261203-0f16",
+    "SOURCE_COMMIT": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+    "SOURCE_TREE": "ec599b049df1f2424139f30035c5fa0dfbbd0af6",
+    "TRANSPORT_SOURCE_BLOB": "ee7fbc4f5f44f8268d512828df5ce11ef2d53f2d"
+  },
+  "actual_git_source": {
+    "commit": "0ed7d6ec76a2830e7702662207bf6bacc4a118eb",
+    "root_tree": "ec599b049df1f2424139f30035c5fa0dfbbd0af6",
+    "product_tree": "eb68d66f5425ecbb3d253b520610dd1a73aa3e56",
+    "recursive_tree_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/trees/ec599b049df1f2424139f30035c5fa0dfbbd0af6",
+    "truncated": false,
+    "total_entries": 3323,
+    "blob_leaves": 3189,
+    "source_pins_matched": 15,
+    "workflow_pins_matched": 4
+  },
+  "jobs_required": {
+    "carr": 4,
+    "nvda": 2,
+    "voices": 1,
+    "editions": 1,
+    "total": 8
+  },
+  "limitations": {
+    "workflow_success": "NOT_INFERRED_BY_THIS_SOURCE_REVIEW",
+    "artifact_binding": null,
+    "private_join_approval": null,
+    "artifact_verification": "NOT_RUN",
+    "receiver_execution": "NOT_RUN",
+    "new_tests": "NOT_RUN",
+    "refs_changed": false,
+    "new_workflow_runs": false
+  }
+}

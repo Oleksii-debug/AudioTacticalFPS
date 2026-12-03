@@ -1,0 +1,68 @@
+{
+  "all_other_source_workflow_pins_and_contracts_byte_unchanged": true,
+  "baseline": {
+    "bytes": 76217,
+    "git_blob": "da1836dcd2d0ea9753a27050a687db983fb876c5",
+    "sha256": "56cf944f0cb17643d62e47bbaffca1365c4f9dfe8b5a7935a99581f96030a924"
+  },
+  "binding_scope": {
+    "artifact": "UNBOUND",
+    "core_manifest": "UNBOUND",
+    "final_source": "UNBOUND",
+    "private_join": "UNBOUND"
+  },
+  "candidate": {
+    "bytes": 76217,
+    "git_blob": "81eaf788349468e0387cd3ad605be454c58e5d6d",
+    "sha256": "68e4cc4573a42debe8d331b87b97e858e1e9388fd96bcd093cc04f22966a45b3"
+  },
+  "change": {
+    "new_blob": "11036dff3ec83187c07681667973140216f51426",
+    "occurrences": 1,
+    "old_blob": "50a3710d54fdd7d93f1ceb3c40fd477895083fae",
+    "path": "carr-library/scripts/windows_musicgen_setup_smoke.py"
+  },
+  "private_join_approval": null,
+  "public_gate_count": 4,
+  "public_gate_roles": [
+    "carr",
+    "editions",
+    "nvda",
+    "voices"
+  ],
+  "public_wrapper_and_workflow": "UNCHANGED",
+  "reason": "The exact reviewed MusicGen QA probe now normalizes native button mnemonic captions in the shared button matcher. Only the admitted source identity is retargeted; no receipt or API acceptance rule changes.",
+  "refs_and_ci_runs": "NOT_CHANGED",
+  "reverse_byte_equality": true,
+  "same_byte_length": true,
+  "schema": "res02-offline-receiver-source-pin-retarget/1",
+  "source_pin_count": 15,
+  "source_pins": {
+    "carr-library/docs/INSTALL_STANDARD_UK.txt": "0066ac70a5baceb8e8a5ba64774a7bef78fb161d",
+    "carr-library/packaging/build_windows_bundle.py": "04244a04b55daea3953e269b4a2e5863e20ce3ed",
+    "carr-library/packaging/spellcheck-sbom.json": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+    "carr-library/packaging/windows-semantic-sbom.cdx.json": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "carr-library/packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+    "carr-library/packaging/windows_installer/create_update_target.py": "a8a706b177e0013578612ce97c74e21f485c6cd5",
+    "carr-library/scripts/nvda_observer.py": "ba7336a75e1a88cff611c73cdcdc5f6600848e67",
+    "carr-library/scripts/windows_musicgen_setup_qualification.py": "153ec691b4687ef6acbf7631134e269bdb6b4d47",
+    "carr-library/scripts/windows_musicgen_setup_smoke.py": "11036dff3ec83187c07681667973140216f51426",
+    "carr-library/scripts/windows_nvda_smoke.py": "2d76eb40b7a97de81d8785a2248be009d4c72c2e",
+    "carr-library/scripts/windows_standard_installer_smoke.py": "d11f493e3257f281eb97eb8f4e380426fe7d4205",
+    "carr-library/src/carr_library/audio/musicgen_assets.py": "7a92768dcf21380fcd223db6239b9673fedba225",
+    "carr-library/src/carr_library/security/managed_installation.py": "2adc9461c4426ea648e2e8cd2c403ea36f626b60",
+    "carr-library/src/carr_library/semantic.py": "05c2db2a2815617a73fd68167d80144e0d5e8256",
+    "carr-library/tests/ui/test_nvda_observation_contract.py": "44f2007db16ecc956d008b3bc531be13f867c0c8"
+  },
+  "status": "SOURCE_ONLY_RETARGET_VERIFIED",
+  "upstream_probe_review": "b87f7a64e8a4c44bde58eaa3fb7ac119ca30f066",
+  "validation": {
+    "actual_compile": "PASS",
+    "artifact_verification": "NOT_RUN",
+    "execution_platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "native_or_model_execution": "NOT_RUN",
+    "python_3_11_grammar": "PASS",
+    "python_version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "receiver_execution": "NOT_RUN"
+  }
+}

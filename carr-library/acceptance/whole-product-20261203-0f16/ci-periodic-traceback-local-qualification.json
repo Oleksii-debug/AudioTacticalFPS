@@ -1,0 +1,133 @@
+{
+  "schema": "res-ci-python-thread-diagnostic-qualification/1",
+  "status": "PASS_LOCAL_COMPLETE_MODULE",
+  "release_source": "eca26358136e03ddb7bd32270c90a51643cdb2b9",
+  "source_scope": "uncommitted exact two-path overlay; other root-owned QA edits are outside this module qualification",
+  "paths": {
+    "carr-library/scripts/ci_check.py": {
+      "before": {
+        "git_blob": "1c4d58eef51811b5b4ce63e24146d3f9d198a357",
+        "sha256": "0b5d799da9d6dc9b94dd341abb2fc636c23bc96faa2eb9afc27a967506f71c79",
+        "bytes": 18314
+      },
+      "after": {
+        "git_blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+        "sha256": "ffc4defbec901e312f99a139c4f23f3689af682a15d88d5907115d8b0aacf24d",
+        "bytes": 20874
+      }
+    },
+    "carr-library/tests/packaging/test_ci_check.py": {
+      "before": {
+        "git_blob": "4e53e59ca917b7086bbde0050107b5bdb9849c59",
+        "sha256": "43ac6222359fe4117519ffecd4d1e220a875455ae6c303cd1d3b07bc3776a80c",
+        "bytes": 49804
+      },
+      "after": {
+        "git_blob": "69fbcbbfabf0f6b02f76cdd04d437fb8a95488eb",
+        "sha256": "2dd7d449107344fa9c561790c7946a1d94c53b8e585f1a1a34d50c58b685bd43",
+        "bytes": 54964
+      },
+      "old_test_bodies_unchanged": true,
+      "old_test_functions": 53,
+      "new_test_functions": [
+        "test_diagnostic_error_is_not_a_passing_required_suite",
+        "test_direct_dump_retains_stderr_fatal_handler_and_per_item_settlement",
+        "test_short_items_cancel_their_watchers_without_dumping",
+        "test_timed_diagnostic_preserves_the_real_test_failure"
+      ]
+    }
+  },
+  "command": [
+    "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+    "scripts/ci_check.py",
+    "tests/packaging/test_ci_check.py"
+  ],
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pytest": "9.0.2"
+  },
+  "result": {
+    "unique_cases_passed": 57,
+    "subtests_passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "seconds": 13.75
+  },
+  "before_after": {
+    "command": [
+      "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+      "scripts/ci_check.py",
+      "tests/packaging/test_ci_check.py"
+    ],
+    "exit_code": 0,
+    "before": {
+      "scripts/ci_check.py": {
+        "git_blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+        "sha256": "ffc4defbec901e312f99a139c4f23f3689af682a15d88d5907115d8b0aacf24d",
+        "bytes": 20874
+      },
+      "tests/packaging/test_ci_check.py": {
+        "git_blob": "69fbcbbfabf0f6b02f76cdd04d437fb8a95488eb",
+        "sha256": "2dd7d449107344fa9c561790c7946a1d94c53b8e585f1a1a34d50c58b685bd43",
+        "bytes": 54964
+      }
+    },
+    "after": {
+      "scripts/ci_check.py": {
+        "git_blob": "c97435cdd5f2bd61cc8426016a8323c4efc69a89",
+        "sha256": "ffc4defbec901e312f99a139c4f23f3689af682a15d88d5907115d8b0aacf24d",
+        "bytes": 20874
+      },
+      "tests/packaging/test_ci_check.py": {
+        "git_blob": "69fbcbbfabf0f6b02f76cdd04d437fb8a95488eb",
+        "sha256": "2dd7d449107344fa9c561790c7946a1d94c53b8e585f1a1a34d50c58b685bd43",
+        "bytes": 54964
+      }
+    },
+    "source_unchanged": true
+  },
+  "python311_grammar": "PASS",
+  "embedded_child_compile": "PASS",
+  "junit": "Parsed successfully by unchanged strict runner and removed by its standard temporary cleanup; original XML not separately retained",
+  "fatal_fault_handling": "pytest builtin plugin retained; four actual child regressions confirm active fatal handler and no native timer use",
+  "native_windows": "NOT_RUN",
+  "original_failure": {
+    "run": 47177344094,
+    "job": 144506724435,
+    "raw_blob": "0041b31cb078f99e5f8c68ed48fb8a96844e7cd7",
+    "excerpt_blob": "2b7f336a39e0740659f2ff6abf3f02b7a03e1f7a",
+    "cause": "UNDETERMINED; fatal access violation coincides with native timer stack walk; diagnostic mitigation is source-supported, not proof of a backup bug"
+  },
+  "primary_sources": {
+    "cpython_v3119_faulthandler_blob": "520b7b603e643781a6a908a496b7a0e3a47c4df1",
+    "pytest_902_faulthandler_blob": "080cf583813bf17efb7244e74711db30723af333"
+  },
+  "unchanged_gates": [
+    "parent600seconds",
+    "bounded16MiBperstream",
+    "ownedfamilyquiescence",
+    "networkallowlist",
+    "installedsourceidentity",
+    "wholemodulecounts",
+    "JUnitexit0noskipnofailure",
+    "XFAILXPASSrefusal",
+    "existingassertions"
+  ],
+  "whole-module.stdout.log": {
+    "git_blob": "de48a5f73259c4a313a2fd2c59e2044dc4def4e2",
+    "sha256": "fb7099bd1bf43d28c4ad7eaaa214d52a4d09cdc36519d187a75f119f6513f7e8",
+    "bytes": 9400
+  },
+  "whole-module.stderr.log": {
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "durable": {
+    "stdout_blob": "de48a5f73259c4a313a2fd2c59e2044dc4def4e2",
+    "stderr_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "delta_blob": "7d8c23e0bee8216f629c92a1088b2233aee958c4"
+  }
+}
