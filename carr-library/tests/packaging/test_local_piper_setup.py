@@ -54,7 +54,7 @@ class LocalPiperSetupTests(unittest.TestCase):
         with patch('builtins.input', return_value='YES'), patch.object(
                 setup, 'prepare', return_value=result) as prepare:
             self.assertEqual(self.invoke(['--interactive', '--output', str(self.output)]), 0)
-        prepare.assert_called_once_with(self.output)
+        prepare.assert_called_once_with(self.output.resolve())
         self.assertFalse(self.output.exists())
 
     def test_unattended_download_requires_explicit_license_acceptance(self):
