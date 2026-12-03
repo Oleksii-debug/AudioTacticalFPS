@@ -1,0 +1,18 @@
+{
+  "schema": "resonance-local-streaming-fixture-independent-review/1",
+  "reviewer": "product_failures",
+  "packet": "5ee65b4c667f6af43305748be28b148598165d5a",
+  "before": "304347d62484e3a61f622202f2fd7293adaa1305",
+  "after": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",
+  "verdict": "NO_CONCRETE_SOURCE_OR_FIXTURE_BLOCKER",
+  "exact_unique_forward_inverse": true,
+  "complete_tree": {
+    "parent": "98b36db24d4561c38222f930c07b4459e329f090",
+    "candidate": "409a645fad9bbfc7bfaeb2caf82538ed63f73242",
+    "leaves": 3255,
+    "only_expected_test_line_changed": true
+  },
+  "reason": "The actual slow_chunk fixture pins synthetic time to elapsed forever. The new local600 budget correctly needs601 to exceed its deadline after one read. Remote121 remains above its unchanged120 total. Single read and exact one-close assertions and all other source bytes remain.",
+  "historical_review": "5ac37a1babbe1b19af8fe0d530e5c11f755eeae7 is retained as source review of the earlier candidate, not execution of this unchanged-at-the-time neighbor module.",
+  "execution": "NOT_RUN_BY_REVIEWER"
+}

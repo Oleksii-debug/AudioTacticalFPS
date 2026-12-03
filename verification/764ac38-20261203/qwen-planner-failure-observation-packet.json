@@ -1,0 +1,32 @@
+{
+  "schema": "resonance-planner-failed-call-observation-correction/1",
+  "baseline_blob": "59b18d22eed02f5075317bc55b2b9a7cc81307bf",
+  "candidate_blob": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+  "path": "carr-library/scripts/qualification/res09/qwen_assistant_probe.py",
+  "transforms": [
+    {
+      "before": "                ledger = BudgetLedger(app.root / \"api-operations.sqlite\")",
+      "after": "                row[\"calls\"] = observed.calls\n                ledger = BudgetLedger(app.root / \"api-operations.sqlite\")",
+      "count": 1
+    },
+    {
+      "before": "                row[\"raw_proposal\"] = proposal\n                row[\"calls\"] = observed.calls",
+      "after": "                row[\"raw_proposal\"] = proposal",
+      "count": 1
+    },
+    {
+      "before": "    finally:\n        report[\"seconds\"] = round(monotonic() - started, 3)\n        write(output / \"planning-evidence.json\", report)",
+      "after": "    finally:\n        report[\"transport_calls\"] = sum(len(row.get(\"calls\", ())) for row in report[\"cases\"])\n        report[\"seconds\"] = round(monotonic() - started, 3)\n        write(output / \"planning-evidence.json\", report)",
+      "count": 1
+    }
+  ],
+  "exact_inverse": true,
+  "cause": "Original first-request timeout retained request.json and server prompt but row.calls was attached only after a successful response; completed-model count0 did not describe actual transport entry.",
+  "scope": [
+    "Attach the existing mutable observation list to each case before any model call, preserving failures in the existing finally report.",
+    "Report transport_calls separately from the existing completed model_requests metric. A transport call is not a claim that bytes were sent or a response completed.",
+    "All six original authored cases, production request body, 300-second production budget, gateway, approval, actions, assertions, output and negative controls are unchanged."
+  ],
+  "execution": "NOT_RUN",
+  "original_failure_evidence": "6ba740bb78f74c9e0eff903268c7abb89e8e7a6e"
+}

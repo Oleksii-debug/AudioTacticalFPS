@@ -1,0 +1,2577 @@
+﻿2026-12-03T19:38:13.4275574Z Current runner version: '2.338.2'
+2026-12-03T19:38:13.4293435Z ##[group]Runner Image Provisioner
+2026-12-03T19:38:13.4294115Z Hosted Compute Agent
+2026-12-03T19:38:13.4294505Z Version: 20261111.635
+2026-12-03T19:38:13.4295264Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T19:38:13.4295795Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T19:38:13.4296280Z Worker ID: {c261ab1b-cfdc-4dd3-b51b-40dc285d2d55}
+2026-12-03T19:38:13.4296813Z Region: us-west-2
+2026-12-03T19:38:13.4297192Z Cloud: AWS
+2026-12-03T19:38:13.4297595Z ##[endgroup]
+2026-12-03T19:38:13.4298606Z ##[group]Operating System
+2026-12-03T19:38:13.4299035Z Ubuntu
+2026-12-03T19:38:13.4299429Z 24.04.5
+2026-12-03T19:38:13.4299785Z LTS
+2026-12-03T19:38:13.4300165Z ##[endgroup]
+2026-12-03T19:38:13.4300546Z ##[group]Runner Image
+2026-12-03T19:38:13.4300965Z Image: ubuntu-24.04
+2026-12-03T19:38:13.4301437Z Version: 20261129.29.1
+2026-12-03T19:38:13.4302591Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T19:38:13.4303677Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T19:38:13.4304432Z ##[endgroup]
+2026-12-03T19:38:13.4305448Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T19:38:13.4307190Z Actions: read
+2026-12-03T19:38:13.4307594Z Metadata: read
+2026-12-03T19:38:13.4307990Z ##[endgroup]
+2026-12-03T19:38:13.4309477Z Secret source: Actions
+2026-12-03T19:38:13.4310106Z Cache mode: write
+2026-12-03T19:38:13.4310690Z Prepare workflow directory
+2026-12-03T19:38:13.4539684Z Prepare all required actions
+2026-12-03T19:38:13.4617751Z Complete job name: inspect
+2026-12-03T19:38:13.5323292Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-03T19:38:13.5324713Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-03T19:38:13.5325575Z [36;1mimport collections[0m
+2026-12-03T19:38:13.5326122Z [36;1mimport hashlib[0m
+2026-12-03T19:38:13.5326554Z [36;1mimport heapq[0m
+2026-12-03T19:38:13.5326960Z [36;1mimport json[0m
+2026-12-03T19:38:13.5327364Z [36;1mimport os[0m
+2026-12-03T19:38:13.5327788Z [36;1mimport re[0m
+2026-12-03T19:38:13.5328177Z [36;1mimport time[0m
+2026-12-03T19:38:13.5328647Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-03T19:38:13.5329207Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-03T19:38:13.5329856Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-03T19:38:13.5330535Z [36;1m[0m
+2026-12-03T19:38:13.5330966Z [36;1mREPOSITORY = "Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-03T19:38:13.5331492Z [36;1mRUN = 47163343239[0m
+2026-12-03T19:38:13.5331918Z [36;1mJOB = 144456572331[0m
+2026-12-03T19:38:13.5332494Z [36;1mSOURCE = "52d8e377992ac68c86cf598cdc3f69d15e66c726"[0m
+2026-12-03T19:38:13.5333138Z [36;1mTREE = "c9abece6d9dd8a49a3280aff2ab9ad623427b492"[0m
+2026-12-03T19:38:13.5333758Z [36;1mAPI = "https://api.github.com/repos/" + REPOSITORY[0m
+2026-12-03T19:38:13.5334310Z [36;1mMAX_BYTES = 128 * 1024**2[0m
+2026-12-03T19:38:13.5334756Z [36;1mMAX_LINE = 1024**2[0m
+2026-12-03T19:38:13.5335332Z [36;1mDEADLINE = time.monotonic() + 240[0m
+2026-12-03T19:38:13.5335896Z [36;1mSTAGE = "metadata"[0m
+2026-12-03T19:38:13.5336312Z [36;1m[0m
+2026-12-03T19:38:13.5336703Z [36;1mdef require(value, message):[0m
+2026-12-03T19:38:13.5337177Z [36;1m    if not value:[0m
+2026-12-03T19:38:13.5337612Z [36;1m        raise RuntimeError(message)[0m
+2026-12-03T19:38:13.5338126Z [36;1m[0m
+2026-12-03T19:38:13.5338578Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-03T19:38:13.5339245Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T19:38:13.5339905Z [36;1m        return None[0m
+2026-12-03T19:38:13.5340328Z [36;1m[0m
+2026-12-03T19:38:13.5340726Z [36;1mclass Retained:[0m
+2026-12-03T19:38:13.5341183Z [36;1m    def __init__(self, maximum, budget):[0m
+2026-12-03T19:38:13.5341756Z [36;1m        self.maximum, self.budget = maximum, budget[0m
+2026-12-03T19:38:13.5342334Z [36;1m        self.rows = collections.deque()[0m
+2026-12-03T19:38:13.5343114Z [36;1m        self.bytes, self.seen, self.dropped = 0, 0, 0[0m
+2026-12-03T19:38:13.5343671Z [36;1m    def add(self, row):[0m
+2026-12-03T19:38:13.5344370Z [36;1m        size = len(json.dumps(row, ensure_ascii=True, separators=(",", ":")).encode("ascii"))[0m
+2026-12-03T19:38:13.5345228Z [36;1m        self.seen += 1[0m
+2026-12-03T19:38:13.5345757Z [36;1m        self.rows.append((row, size))[0m
+2026-12-03T19:38:13.5346285Z [36;1m        self.bytes += size[0m
+2026-12-03T19:38:13.5346886Z [36;1m        while len(self.rows) > self.maximum or self.bytes > self.budget:[0m
+2026-12-03T19:38:13.5347544Z [36;1m            _, size = self.rows.popleft()[0m
+2026-12-03T19:38:13.5348050Z [36;1m            self.bytes -= size[0m
+2026-12-03T19:38:13.5348560Z [36;1m            self.dropped += 1[0m
+2026-12-03T19:38:13.5349146Z [36;1m    def result(self):[0m
+2026-12-03T19:38:13.5349806Z [36;1m        return {"matched": self.seen, "retained": len(self.rows), "omitted_older": self.dropped,[0m
+2026-12-03T19:38:13.5350540Z [36;1m                "rows": [row for row, _ in self.rows]}[0m
+2026-12-03T19:38:13.5351021Z [36;1m[0m
+2026-12-03T19:38:13.5351433Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-03T19:38:13.5351960Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-03T19:38:13.5352671Z [36;1mheaders = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-03T19:38:13.5353607Z [36;1m           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Resonance-audio52-original-log-reader"}[0m
+2026-12-03T19:38:13.5354276Z [36;1m[0m
+2026-12-03T19:38:13.5354746Z [36;1mdef api_json(path):[0m
+2026-12-03T19:38:13.5355426Z [36;1m    require(time.monotonic() < DEADLINE, "Reader deadline expired.")[0m
+2026-12-03T19:38:13.5356077Z [36;1m    request = Request(API + path, headers=headers)[0m
+2026-12-03T19:38:13.5356572Z [36;1m    try:[0m
+2026-12-03T19:38:13.5357015Z [36;1m        with opener.open(request, timeout=30) as response:[0m
+2026-12-03T19:38:13.5357753Z [36;1m            require(response.status == 200, "Unexpected GitHub metadata status.")[0m
+2026-12-03T19:38:13.5358400Z [36;1m            raw = response.read(2 * 1024**2 + 1)[0m
+2026-12-03T19:38:13.5359015Z [36;1m        require(len(raw) <= 2 * 1024**2, "GitHub metadata exceeds its bound.")[0m
+2026-12-03T19:38:13.5359694Z [36;1m        return json.loads(raw)[0m
+2026-12-03T19:38:13.5360238Z [36;1m    except (HTTPError, URLError, OSError, ValueError):[0m
+2026-12-03T19:38:13.5360970Z [36;1m        raise RuntimeError("The fixed GitHub metadata request failed.") from None[0m
+2026-12-03T19:38:13.5361595Z [36;1m[0m
+2026-12-03T19:38:13.5362047Z [36;1mtry:[0m
+2026-12-03T19:38:13.5362669Z [36;1m    require(os.environ.get("GITHUB_REPOSITORY") == REPOSITORY, "Use the source repository.")[0m
+2026-12-03T19:38:13.5363411Z [36;1m    run = api_json("/actions/runs/" + str(RUN))[0m
+2026-12-03T19:38:13.5364027Z [36;1m    require(run["id"] == RUN and run["head_sha"] == SOURCE[0m
+2026-12-03T19:38:13.5364709Z [36;1m            and run["head_commit"]["tree_id"] == TREE and run["run_attempt"] == 1[0m
+2026-12-03T19:38:13.5365655Z [36;1m            and run["path"] == ".github/workflows/carr-audio.yml"[0m
+2026-12-03T19:38:13.5366316Z [36;1m            and run["repository"]["full_name"] == REPOSITORY[0m
+2026-12-03T19:38:13.5367005Z [36;1m            and run["status"] == "completed" and run["conclusion"] == "cancelled",[0m
+2026-12-03T19:38:13.5367724Z [36;1m            "The original completed run binding differs.")[0m
+2026-12-03T19:38:13.5368324Z [36;1m    job = api_json("/actions/jobs/" + str(JOB))[0m
+2026-12-03T19:38:13.5368887Z [36;1m    require(job["id"] == JOB and job["run_id"] == RUN[0m
+2026-12-03T19:38:13.5369843Z [36;1m            and job["status"] == "completed" and job["conclusion"] == "cancelled"[0m
+2026-12-03T19:38:13.5370582Z [36;1m            and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",[0m
+2026-12-03T19:38:13.5371224Z [36;1m            "The original job binding differs.")[0m
+2026-12-03T19:38:13.5371826Z [36;1m    steps = job.get("steps", [])[0m
+2026-12-03T19:38:13.5372355Z [36;1m    selected = [row for row in steps if row["number"] == 15][0m
+2026-12-03T19:38:13.5372993Z [36;1m    require(len(selected) == 1 and selected[0]["name"] ==[0m
+2026-12-03T19:38:13.5373673Z [36;1m            "Run provider safety, source integrity and audio recovery regressions"[0m
+2026-12-03T19:38:13.5374390Z [36;1m            and selected[0]["conclusion"] == "cancelled",[0m
+2026-12-03T19:38:13.5375048Z [36;1m            "The original cancelled step differs.")[0m
+2026-12-03T19:38:13.5375561Z [36;1m    STAGE = "log_download"[0m
+2026-12-03T19:38:13.5376183Z [36;1m    request = Request(API + "/actions/jobs/" + str(JOB) + "/logs", headers=headers)[0m
+2026-12-03T19:38:13.5376793Z [36;1m    response = None[0m
+2026-12-03T19:38:13.5377209Z [36;1m    try:[0m
+2026-12-03T19:38:13.5377646Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-03T19:38:13.5378293Z [36;1m        require(response.status == 200, "Unexpected original log response.")[0m
+2026-12-03T19:38:13.5378944Z [36;1m    except HTTPError as error:[0m
+2026-12-03T19:38:13.5379407Z [36;1m        if error.code != 302:[0m
+2026-12-03T19:38:13.5379842Z [36;1m            error.close()[0m
+2026-12-03T19:38:13.5380484Z [36;1m            raise RuntimeError("The original job log API did not return a download.") from None[0m
+2026-12-03T19:38:13.5381198Z [36;1m        location = error.headers.get("Location", "")[0m
+2026-12-03T19:38:13.5381708Z [36;1m        error.close()[0m
+2026-12-03T19:38:13.5382214Z [36;1m        parsed = urlsplit(location)[0m
+2026-12-03T19:38:13.5382797Z [36;1m        require(parsed.scheme == "https" and parsed.hostname[0m
+2026-12-03T19:38:13.5383521Z [36;1m                and not parsed.username and not parsed.password and not parsed.fragment,[0m
+2026-12-03T19:38:13.5384237Z [36;1m                "The original log redirect is not ordinary HTTPS.")[0m
+2026-12-03T19:38:13.5385145Z [36;1m        request = Request(location, headers={"User-Agent": "Resonance-audio52-original-log-reader"})[0m
+2026-12-03T19:38:13.5385909Z [36;1m        try:[0m
+2026-12-03T19:38:13.5386339Z [36;1m            response = opener.open(request, timeout=30)[0m
+2026-12-03T19:38:13.5387047Z [36;1m            require(response.status == 200, "Unexpected original log object response.")[0m
+2026-12-03T19:38:13.5387739Z [36;1m        except (HTTPError, URLError, OSError):[0m
+2026-12-03T19:38:13.5388406Z [36;1m            raise RuntimeError("The original log object could not be read.") from None[0m
+2026-12-03T19:38:13.5389062Z [36;1m    except (URLError, OSError):[0m
+2026-12-03T19:38:13.5389874Z [36;1m        raise RuntimeError("The original job log API could not be reached.") from None[0m
+2026-12-03T19:38:13.5390526Z [36;1m    finally:[0m
+2026-12-03T19:38:13.5390912Z [36;1m        headers.clear()[0m
+2026-12-03T19:38:13.5391331Z [36;1m        del token[0m
+2026-12-03T19:38:13.5391799Z [36;1m    tail = Retained(120, 65536)[0m
+2026-12-03T19:38:13.5392241Z [36;1m    starts = Retained(40, 32768)[0m
+2026-12-03T19:38:13.5392713Z [36;1m    ends = Retained(40, 16384)[0m
+2026-12-03T19:38:13.5393173Z [36;1m    failures = Retained(80, 65536)[0m
+2026-12-03T19:38:13.5393658Z [36;1m    collections_seen = Retained(5, 8192)[0m
+2026-12-03T19:38:13.5394155Z [36;1m    longest = [][0m
+2026-12-03T19:38:13.5394607Z [36;1m    digest, total, lines = hashlib.sha256(), 0, 0[0m
+2026-12-03T19:38:13.5395244Z [36;1m    pending, active = b"", None[0m
+2026-12-03T19:38:13.5395878Z [36;1m    overlapping_markers, unmatched_ends, replacement_characters = 0, 0, 0[0m
+2026-12-03T19:38:13.5396689Z [36;1m    failure_re = re.compile(r"\bFAILED\b|\bERROR\b|\bFAILURES\b|\bTraceback\b|TimeoutError|"[0m
+2026-12-03T19:38:13.5397481Z [36;1m                            r"Fatal Python|##\[error\]|##\[warning\]|(?:^|\s)E\s{3}|"[0m
+2026-12-03T19:38:13.5398124Z [36;1m                            r"timed out|timeout|operation was cancel", re.I)[0m
+2026-12-03T19:38:13.5398737Z [36;1m[0m
+2026-12-03T19:38:13.5399086Z [36;1m    def consume(raw):[0m
+2026-12-03T19:38:13.5399746Z [36;1m        global lines, active, overlapping_markers, unmatched_ends, replacement_characters[0m
+2026-12-03T19:38:13.5400400Z [36;1m        lines += 1[0m
+2026-12-03T19:38:13.5400985Z [36;1m        text = raw.rstrip(b"\r\n").decode("utf-8", errors="replace")[0m
+2026-12-03T19:38:13.5401636Z [36;1m        replacement_characters += text.count("\ufffd")[0m
+2026-12-03T19:38:13.5402359Z [36;1m        row = {"line": lines, "raw_bytes": len(raw), "raw_sha256": hashlib.sha256(raw).hexdigest(),[0m
+2026-12-03T19:38:13.5403218Z [36;1m               "text": text if len(text) <= 1536 else text[:1024] + "\n[bounded excerpt]\n" + text[-512:],[0m
+2026-12-03T19:38:13.5403945Z [36;1m               "text_truncated": len(text) > 1536}[0m
+2026-12-03T19:38:13.5404490Z [36;1m        tail.add(row)[0m
+2026-12-03T19:38:13.5405201Z [36;1m        start = re.search(r"\bCASE_START (\d+) (.+)", text)[0m
+2026-12-03T19:38:13.5405895Z [36;1m        end = re.search(r"\bCASE_END (\d+) ([0-9]+(?:\.[0-9]+)?)s\b", text)[0m
+2026-12-03T19:38:13.5406491Z [36;1m        if start:[0m
+2026-12-03T19:38:13.5406973Z [36;1m            if active is not None:[0m
+2026-12-03T19:38:13.5407484Z [36;1m                overlapping_markers += 1[0m
+2026-12-03T19:38:13.5408173Z [36;1m            active = {"number": int(start.group(1)), "label": start.group(2), "line": lines}[0m
+2026-12-03T19:38:13.5408868Z [36;1m            starts.add(row)[0m
+2026-12-03T19:38:13.5409321Z [36;1m        if end:[0m
+2026-12-03T19:38:13.5409930Z [36;1m            number, seconds = int(end.group(1)), float(end.group(2))[0m
+2026-12-03T19:38:13.5410603Z [36;1m            matched = active is not None and active["number"] == number[0m
+2026-12-03T19:38:13.5411183Z [36;1m            if not matched:[0m
+2026-12-03T19:38:13.5411666Z [36;1m                unmatched_ends += 1[0m
+2026-12-03T19:38:13.5412218Z [36;1m            label = active["label"] if matched else None[0m
+2026-12-03T19:38:13.5412904Z [36;1m            heapq.heappush(longest, (seconds, lines, number, label))[0m
+2026-12-03T19:38:13.5413495Z [36;1m            if len(longest) > 20:[0m
+2026-12-03T19:38:13.5413986Z [36;1m                heapq.heappop(longest)[0m
+2026-12-03T19:38:13.5414495Z [36;1m            if matched:[0m
+2026-12-03T19:38:13.5415054Z [36;1m                active = None[0m
+2026-12-03T19:38:13.5415545Z [36;1m            ends.add(row)[0m
+2026-12-03T19:38:13.5416024Z [36;1m        if "COLLECTION_PREFLIGHT " in text:[0m
+2026-12-03T19:38:13.5416534Z [36;1m            collections_seen.add(row)[0m
+2026-12-03T19:38:13.5417113Z [36;1m        if failure_re.search(text):[0m
+2026-12-03T19:38:13.5417604Z [36;1m            failures.add(row)[0m
+2026-12-03T19:38:13.5418061Z [36;1m[0m
+2026-12-03T19:38:13.5418436Z [36;1m    STAGE = "log_stream"[0m
+2026-12-03T19:38:13.5418871Z [36;1m    with response:[0m
+2026-12-03T19:38:13.5419329Z [36;1m        while True:[0m
+2026-12-03T19:38:13.5419902Z [36;1m            require(time.monotonic() < DEADLINE, "Reader deadline expired.")[0m
+2026-12-03T19:38:13.5420530Z [36;1m            block = response.read(65536)[0m
+2026-12-03T19:38:13.5421043Z [36;1m            if not block:[0m
+2026-12-03T19:38:13.5421552Z [36;1m                break[0m
+2026-12-03T19:38:13.5422042Z [36;1m            total += len(block)[0m
+2026-12-03T19:38:13.5422713Z [36;1m            require(total <= MAX_BYTES, "The full original log exceeds the read-only byte bound.")[0m
+2026-12-03T19:38:13.5423407Z [36;1m            digest.update(block)[0m
+2026-12-03T19:38:13.5423899Z [36;1m            pending += block[0m
+2026-12-03T19:38:13.5424372Z [36;1m            while b"\n" in pending:[0m
+2026-12-03T19:38:13.5425014Z [36;1m                raw, pending = pending.split(b"\n", 1)[0m
+2026-12-03T19:38:13.5425852Z [36;1m                require(len(raw) <= MAX_LINE, "An original log line exceeds the read-only bound.")[0m
+2026-12-03T19:38:13.5426618Z [36;1m                consume(raw + b"\n")[0m
+2026-12-03T19:38:13.5427307Z [36;1m            require(len(pending) <= MAX_LINE, "An original log line exceeds the read-only bound.")[0m
+2026-12-03T19:38:13.5427977Z [36;1m        if pending:[0m
+2026-12-03T19:38:13.5428437Z [36;1m            consume(pending)[0m
+2026-12-03T19:38:13.5428970Z [36;1m    require(total > 0, "The original job log is empty.")[0m
+2026-12-03T19:38:13.5429497Z [36;1m    STAGE = "report"[0m
+2026-12-03T19:38:13.5430036Z [36;1m    safe_steps = [{key: row.get(key) for key in[0m
+2026-12-03T19:38:13.5430768Z [36;1m                   ("number", "name", "status", "conclusion", "started_at", "completed_at")} for row in steps][0m
+2026-12-03T19:38:13.5431484Z [36;1m    result = {[0m
+2026-12-03T19:38:13.5432045Z [36;1m        "schema": "resonance-audio52-original-log-inspection/1",[0m
+2026-12-03T19:38:13.5432667Z [36;1m        "status": "COMPLETE_ORIGINAL_LOG_STREAM_INSPECTION",[0m
+2026-12-03T19:38:13.5433313Z [36;1m        "application_commit": SOURCE, "application_tree": TREE,[0m
+2026-12-03T19:38:13.5433986Z [36;1m        "original_run": RUN, "original_run_attempt": 1, "original_job": JOB,[0m
+2026-12-03T19:38:13.5434743Z [36;1m        "original_conclusion": "cancelled", "original_steps": safe_steps,[0m
+2026-12-03T19:38:13.5435632Z [36;1m        "whole_original_log": {"bytes": total, "sha256": digest.hexdigest(), "lines": lines,[0m
+2026-12-03T19:38:13.5436381Z [36;1m                               "read_to_eof": True, "raw_bytes_preserved_by_hash": True},[0m
+2026-12-03T19:38:13.5437137Z [36;1m        "decoded_replacement_characters": replacement_characters,[0m
+2026-12-03T19:38:13.5437901Z [36;1m        "tail": tail.result(), "last_case_starts": starts.result(), "last_case_ends": ends.result(),[0m
+2026-12-03T19:38:13.5438711Z [36;1m        "failure_or_timeout_text_matches": failures.result(),[0m
+2026-12-03T19:38:13.5439314Z [36;1m        "collection_preflight": collections_seen.result(),[0m
+2026-12-03T19:38:13.5439872Z [36;1m        "last_start_without_matching_end": active,[0m
+2026-12-03T19:38:13.5440618Z [36;1m        "overlapping_case_markers": overlapping_markers, "unmatched_case_ends": unmatched_ends,[0m
+2026-12-03T19:38:13.5441356Z [36;1m        "longest_completed_case_markers": [[0m
+2026-12-03T19:38:13.5441980Z [36;1m            {"seconds": seconds, "end_line": line, "number": number, "label": label}[0m
+2026-12-03T19:38:13.5442777Z [36;1m            for seconds, line, number, label in sorted(longest, reverse=True)],[0m
+2026-12-03T19:38:13.5443421Z [36;1m        "new_tests_or_native_execution": "NOT_RUN",[0m
+2026-12-03T19:38:13.5443976Z [36;1m        "remote_mutations": False,[0m
+2026-12-03T19:38:13.5445011Z [36;1m        "scope": "Existing job log read as data only. Bounded excerpts are not a complete test verdict; the original cancellation is retained.",[0m
+2026-12-03T19:38:13.5445949Z [36;1m    }[0m
+2026-12-03T19:38:13.5446481Z [36;1m    raw = json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-03T19:38:13.5447215Z [36;1m    # Original log text must not become a new GitHub workflow command.[0m
+2026-12-03T19:38:13.5447948Z [36;1m    raw = raw.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-03T19:38:13.5448676Z [36;1m    require("##[" not in raw and "::" not in raw and json.loads(raw) == result,[0m
+2026-12-03T19:38:13.5449398Z [36;1m            "Log transport changed the selected original evidence.")[0m
+2026-12-03T19:38:13.5450234Z [36;1m    require(len(raw.encode("ascii")) <= 512 * 1024, "Selected evidence exceeds its output bound.")[0m
+2026-12-03T19:38:13.5450997Z [36;1m    print("AUDIO52_ORIGINAL_LOG_JSON_BEGIN", flush=True)[0m
+2026-12-03T19:38:13.5451590Z [36;1m    print(raw, flush=True)[0m
+2026-12-03T19:38:13.5452142Z [36;1m    print("AUDIO52_ORIGINAL_LOG_JSON_END", flush=True)[0m
+2026-12-03T19:38:13.5452698Z [36;1mexcept BaseException as error:[0m
+2026-12-03T19:38:13.5453412Z [36;1m    # No redirect URL, credentials, API response body or arbitrary exception text is printed.[0m
+2026-12-03T19:38:13.5454267Z [36;1m    print(json.dumps({"status": "READ_FAILED", "stage": STAGE,[0m
+2026-12-03T19:38:13.5455190Z [36;1m                      "error_type": type(error).__name__, "new_execution": "NOT_RUN"}), flush=True)[0m
+2026-12-03T19:38:13.5455889Z [36;1m    raise SystemExit(1) from None[0m
+2026-12-03T19:38:13.5456356Z [36;1m[0m
+2026-12-03T19:38:13.5456733Z [36;1mPY[0m
+2026-12-03T19:38:16.2351471Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T19:38:16.2352122Z env:
+2026-12-03T19:38:16.2354541Z   GH_TOKEN: ***
+2026-12-03T19:38:16.2354860Z ##[endgroup]
+2026-12-03T19:38:21.7244733Z AUDIO52_ORIGINAL_LOG_JSON_BEGIN
+2026-12-03T19:38:21.7246177Z {
+2026-12-03T19:38:21.7246736Z   "application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+2026-12-03T19:38:21.7247399Z   "application_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+2026-12-03T19:38:21.7247938Z   "collection_preflight": {
+2026-12-03T19:38:21.7248389Z     "matched": 2,
+2026-12-03T19:38:21.7248707Z     "omitted_older": 0,
+2026-12-03T19:38:21.7249098Z     "retained": 2,
+2026-12-03T19:38:21.7249435Z     "rows": [
+2026-12-03T19:38:21.7249733Z       {
+2026-12-03T19:38:21.7250016Z         "line": 342,
+2026-12-03T19:38:21.7250390Z         "raw_bytes": 227,
+2026-12-03T19:38:21.7250895Z         "raw_sha256": "295c7c02a812dd50a4685f47f5b7172dd9bcb5d02248094fbb7188efa9f15293",
+2026-12-03T19:38:21.7252999Z         "text": "2026-12-03T17:40:43.9919533Z COLLECTION_PREFLIGHT {\"collected\": 533, \"limit_utf16_units\": 32767, \"max_assignment_utf16_units_with_nul\": 250, \"max_value_utf16_units_with_nul\": 230, \"oversized_count\": 0, \"oversized_labels\": []}",
+2026-12-03T19:38:21.7254074Z         "text_truncated": false
+2026-12-03T19:38:21.7254516Z       },
+2026-12-03T19:38:21.7254860Z       {
+2026-12-03T19:38:21.7255411Z         "line": 5546,
+2026-12-03T19:38:21.7255754Z         "raw_bytes": 233,
+2026-12-03T19:38:21.7256305Z         "raw_sha256": "cf58f02f2cd242178cd1fcdcc599517fb64478737c3cb789ae572b3f4fb25f16",
+2026-12-03T19:38:21.7257556Z         "text": "2026-12-03T17:53:34.5107126Z COLLECTION_PREFLIGHT {\"collected\": 22965, \"limit_utf16_units\": 32767, \"max_assignment_utf16_units_with_nul\": 14159, \"max_value_utf16_units_with_nul\": 14139, \"oversized_count\": 0, \"oversized_labels\": []}",
+2026-12-03T19:38:21.7258664Z         "text_truncated": false
+2026-12-03T19:38:21.7259056Z       }
+2026-12-03T19:38:21.7259350Z     ]
+2026-12-03T19:38:21.7259647Z   },
+2026-12-03T19:38:21.7260048Z   "decoded_replacement_characters": 2,
+2026-12-03T19:38:21.7260541Z   "failure_or_timeout_text_matches": {
+2026-12-03T19:38:21.7260948Z     "matched": 404,
+2026-12-03T19:38:21.7261275Z     "omitted_older": 324,
+2026-12-03T19:38:21.7261666Z     "retained": 80,
+2026-12-03T19:38:21.7262068Z     "rows": [
+2026-12-03T19:38:21.7262415Z       {
+2026-12-03T19:38:21.7262730Z         "line": 129957,
+2026-12-03T19:38:21.7263072Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7263683Z         "raw_sha256": "9b49f3af636d74ff2770f1f8c19f6d575d05196173253843345712cf4b12c8fa",
+2026-12-03T19:38:21.7265568Z         "text": "2026-12-03T18:45:35.8945273Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-001.wav-44100] ",
+2026-12-03T19:38:21.7266770Z         "text_truncated": false
+2026-12-03T19:38:21.7267246Z       },
+2026-12-03T19:38:21.7267704Z       {
+2026-12-03T19:38:21.7268263Z         "line": 129960,
+2026-12-03T19:38:21.7268812Z         "raw_bytes": 155,
+2026-12-03T19:38:21.7269399Z         "raw_sha256": "2543f01c86b080b98f9cf636932117fd6a135da6d085130e719c7da2b9d266b2",
+2026-12-03T19:38:21.7270868Z         "text": "2026-12-03T18:45:35.9686411Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-001.wav-44100] PASSED [ 77%]",
+2026-12-03T19:38:21.7271796Z         "text_truncated": false
+2026-12-03T19:38:21.7272241Z       },
+2026-12-03T19:38:21.7272555Z       {
+2026-12-03T19:38:21.7273109Z         "line": 129964,
+2026-12-03T19:38:21.7273540Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7274106Z         "raw_sha256": "0acc075f888e34d8d0bc73e90240f65f04f2db8b48a0a8463584323e70c5b283",
+2026-12-03T19:38:21.7275830Z         "text": "2026-12-03T18:45:35.9694245Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-001.wav-96000] ",
+2026-12-03T19:38:21.7276723Z         "text_truncated": false
+2026-12-03T19:38:21.7277147Z       },
+2026-12-03T19:38:21.7277523Z       {
+2026-12-03T19:38:21.7277861Z         "line": 129967,
+2026-12-03T19:38:21.7278291Z         "raw_bytes": 155,
+2026-12-03T19:38:21.7278924Z         "raw_sha256": "2ea32be0b522e9095522a1990e1d2e4cb61042fed311f60df8ef8c9dead6fa41",
+2026-12-03T19:38:21.7280146Z         "text": "2026-12-03T18:45:36.0469181Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-001.wav-96000] PASSED [ 77%]",
+2026-12-03T19:38:21.7281371Z         "text_truncated": false
+2026-12-03T19:38:21.7281871Z       },
+2026-12-03T19:38:21.7282279Z       {
+2026-12-03T19:38:21.7282604Z         "line": 129971,
+2026-12-03T19:38:21.7282991Z         "raw_bytes": 141,
+2026-12-03T19:38:21.7283649Z         "raw_sha256": "b421bf2844c3c35a243a02a72f7e8d593d6238b0a22187bbde8aae847ea6fc65",
+2026-12-03T19:38:21.7284639Z         "text": "2026-12-03T18:45:36.0477424Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-002.wav-8000] ",
+2026-12-03T19:38:21.7285778Z         "text_truncated": false
+2026-12-03T19:38:21.7286173Z       },
+2026-12-03T19:38:21.7286727Z       {
+2026-12-03T19:38:21.7287260Z         "line": 129974,
+2026-12-03T19:38:21.7287645Z         "raw_bytes": 154,
+2026-12-03T19:38:21.7288128Z         "raw_sha256": "37649f21d3f49cee6ea1b0c6c57a130a5086bfcbe1ae98f52b8b56fd3bb0e207",
+2026-12-03T19:38:21.7289217Z         "text": "2026-12-03T18:45:36.1246182Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-002.wav-8000] PASSED [ 77%]",
+2026-12-03T19:38:21.7290079Z         "text_truncated": false
+2026-12-03T19:38:21.7290430Z       },
+2026-12-03T19:38:21.7290770Z       {
+2026-12-03T19:38:21.7291060Z         "line": 129978,
+2026-12-03T19:38:21.7291424Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7291947Z         "raw_sha256": "fc9b4025b16b8cdbec8cf49fd61b4cb915411ec11c652b6528959b391a672dca",
+2026-12-03T19:38:21.7292928Z         "text": "2026-12-03T18:45:36.1253566Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-002.wav-44100] ",
+2026-12-03T19:38:21.7293743Z         "text_truncated": false
+2026-12-03T19:38:21.7294096Z       },
+2026-12-03T19:38:21.7294398Z       {
+2026-12-03T19:38:21.7294727Z         "line": 129981,
+2026-12-03T19:38:21.7295325Z         "raw_bytes": 155,
+2026-12-03T19:38:21.7295839Z         "raw_sha256": "52e2d6a2b855dded79bf8c5552457955475e154022d8eeb94d63e0058d5e98b4",
+2026-12-03T19:38:21.7296856Z         "text": "2026-12-03T18:45:36.2062424Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-002.wav-44100] PASSED [ 77%]",
+2026-12-03T19:38:21.7297706Z         "text_truncated": false
+2026-12-03T19:38:21.7298103Z       },
+2026-12-03T19:38:21.7298403Z       {
+2026-12-03T19:38:21.7298733Z         "line": 129985,
+2026-12-03T19:38:21.7299084Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7299637Z         "raw_sha256": "01b74e1e5994fbc50fe51c4cce9af70f71bc04e1be41b7840edede4f0fecf53c",
+2026-12-03T19:38:21.7300553Z         "text": "2026-12-03T18:45:36.2070186Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-002.wav-96000] ",
+2026-12-03T19:38:21.7301220Z         "text_truncated": false
+2026-12-03T19:38:21.7301556Z       },
+2026-12-03T19:38:21.7301829Z       {
+2026-12-03T19:38:21.7302244Z         "line": 129988,
+2026-12-03T19:38:21.7302577Z         "raw_bytes": 155,
+2026-12-03T19:38:21.7303219Z         "raw_sha256": "198522ce64bc9d6e7646e7503d46d043eb720e1f4ebd07d083c4342617ec0d4a",
+2026-12-03T19:38:21.7304126Z         "text": "2026-12-03T18:45:36.2862772Z tests/audio/test_res04_strict_completion_stop.py\u003a\u003atest_stop_after_artifact_hash[read-error-stem-002.wav-96000] PASSED [ 77%]",
+2026-12-03T19:38:21.7304886Z         "text_truncated": false
+2026-12-03T19:38:21.7305430Z       },
+2026-12-03T19:38:21.7305720Z       {
+2026-12-03T19:38:21.7305995Z         "line": 148465,
+2026-12-03T19:38:21.7306331Z         "raw_bytes": 130,
+2026-12-03T19:38:21.7306820Z         "raw_sha256": "75db792f919414bfb3977b410796f959b28651d932efa30d59b402c564a5205e",
+2026-12-03T19:38:21.7307829Z         "text": "2026-12-03T19:04:20.9426981Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[huge-positive] ",
+2026-12-03T19:38:21.7308695Z         "text_truncated": false
+2026-12-03T19:38:21.7309091Z       },
+2026-12-03T19:38:21.7309425Z       {
+2026-12-03T19:38:21.7309774Z         "line": 148466,
+2026-12-03T19:38:21.7310177Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7310777Z         "raw_sha256": "3a10f1fa2fee18458683e499233c7ad167ff800b054e3c73b80acba11d974852",
+2026-12-03T19:38:21.7311683Z         "text": "2026-12-03T19:04:20.9431563Z CASE_START 20416 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7312434Z         "text_truncated": false
+2026-12-03T19:38:21.7312802Z       },
+2026-12-03T19:38:21.7313140Z       {
+2026-12-03T19:38:21.7313470Z         "line": 148468,
+2026-12-03T19:38:21.7313806Z         "raw_bytes": 143,
+2026-12-03T19:38:21.7314599Z         "raw_sha256": "3d605127893f359566d520801150a29d6c95d3c33ca33c9f76917156adcecde0",
+2026-12-03T19:38:21.7315896Z         "text": "2026-12-03T19:04:20.9442610Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[huge-positive] PASSED [ 88%]",
+2026-12-03T19:38:21.7316774Z         "text_truncated": false
+2026-12-03T19:38:21.7317230Z       },
+2026-12-03T19:38:21.7317545Z       {
+2026-12-03T19:38:21.7317894Z         "line": 148472,
+2026-12-03T19:38:21.7318386Z         "raw_bytes": 130,
+2026-12-03T19:38:21.7319032Z         "raw_sha256": "06f2895a3a9fbcffd37b76f6bba3afa9e0e556ba2eb5defab58318de59a2926d",
+2026-12-03T19:38:21.7320102Z         "text": "2026-12-03T19:04:20.9448210Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[huge-negative] ",
+2026-12-03T19:38:21.7320861Z         "text_truncated": false
+2026-12-03T19:38:21.7321199Z       },
+2026-12-03T19:38:21.7321531Z       {
+2026-12-03T19:38:21.7321857Z         "line": 148473,
+2026-12-03T19:38:21.7322222Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7322743Z         "raw_sha256": "7ab210864d89e9b627f613b076a7bd6db98d50e20f392b636e9529e5021bfe2b",
+2026-12-03T19:38:21.7323872Z         "text": "2026-12-03T19:04:20.9452374Z CASE_START 20417 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7324729Z         "text_truncated": false
+2026-12-03T19:38:21.7325422Z       },
+2026-12-03T19:38:21.7325754Z       {
+2026-12-03T19:38:21.7326106Z         "line": 148475,
+2026-12-03T19:38:21.7326515Z         "raw_bytes": 143,
+2026-12-03T19:38:21.7327116Z         "raw_sha256": "9abe9ba0c0f58f67586c97f756c85a2bee28cab331e003258d88643d7d3ee979",
+2026-12-03T19:38:21.7328167Z         "text": "2026-12-03T19:04:20.9459293Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[huge-negative] PASSED [ 88%]",
+2026-12-03T19:38:21.7329065Z         "text_truncated": false
+2026-12-03T19:38:21.7329474Z       },
+2026-12-03T19:38:21.7329789Z       {
+2026-12-03T19:38:21.7330109Z         "line": 148479,
+2026-12-03T19:38:21.7330467Z         "raw_bytes": 120,
+2026-12-03T19:38:21.7330982Z         "raw_sha256": "cebb30b3858020187a286f8f04849eb4d63b9bf22d18a9bb905f7c2ae7e917fb",
+2026-12-03T19:38:21.7331894Z         "text": "2026-12-03T19:04:20.9464824Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[nan] ",
+2026-12-03T19:38:21.7332759Z         "text_truncated": false
+2026-12-03T19:38:21.7333182Z       },
+2026-12-03T19:38:21.7333458Z       {
+2026-12-03T19:38:21.7333712Z         "line": 148480,
+2026-12-03T19:38:21.7334075Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7334620Z         "raw_sha256": "935ea4cfd3642d76b2e124f4fb4003c8a95e549e1447502e192d7545942160b6",
+2026-12-03T19:38:21.7335676Z         "text": "2026-12-03T19:04:20.9469080Z CASE_START 20418 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7336419Z         "text_truncated": false
+2026-12-03T19:38:21.7336754Z       },
+2026-12-03T19:38:21.7337070Z       {
+2026-12-03T19:38:21.7337400Z         "line": 148482,
+2026-12-03T19:38:21.7337771Z         "raw_bytes": 133,
+2026-12-03T19:38:21.7338245Z         "raw_sha256": "177b40885faa79f081e4a1c74fa390f291ca252d70d071e07fc4309df57cf5d3",
+2026-12-03T19:38:21.7339140Z         "text": "2026-12-03T19:04:20.9474446Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[nan] PASSED [ 88%]",
+2026-12-03T19:38:21.7339786Z         "text_truncated": false
+2026-12-03T19:38:21.7340094Z       },
+2026-12-03T19:38:21.7340341Z       {
+2026-12-03T19:38:21.7340662Z         "line": 148486,
+2026-12-03T19:38:21.7340976Z         "raw_bytes": 120,
+2026-12-03T19:38:21.7341491Z         "raw_sha256": "70a00cc28ec4110012b7a8a3c205f66551952228995890b5bff4e3234248667d",
+2026-12-03T19:38:21.7342443Z         "text": "2026-12-03T19:04:20.9480983Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[inf] ",
+2026-12-03T19:38:21.7343076Z         "text_truncated": false
+2026-12-03T19:38:21.7343445Z       },
+2026-12-03T19:38:21.7343713Z       {
+2026-12-03T19:38:21.7343990Z         "line": 148487,
+2026-12-03T19:38:21.7344312Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7344769Z         "raw_sha256": "54ff945f10d6d60c6da6703d217e2299b26e97fa3e71e4f7b31afc864e1fdfc6",
+2026-12-03T19:38:21.7346165Z         "text": "2026-12-03T19:04:20.9485057Z CASE_START 20419 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7346882Z         "text_truncated": false
+2026-12-03T19:38:21.7347239Z       },
+2026-12-03T19:38:21.7347539Z       {
+2026-12-03T19:38:21.7347869Z         "line": 148489,
+2026-12-03T19:38:21.7348224Z         "raw_bytes": 133,
+2026-12-03T19:38:21.7348706Z         "raw_sha256": "db90ddd88e92b41b8bd4f849398a1e82d426f57ec99aed9eb6b7c67b4583544c",
+2026-12-03T19:38:21.7349636Z         "text": "2026-12-03T19:04:20.9490337Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[inf] PASSED [ 88%]",
+2026-12-03T19:38:21.7350317Z         "text_truncated": false
+2026-12-03T19:38:21.7350647Z       },
+2026-12-03T19:38:21.7350888Z       {
+2026-12-03T19:38:21.7351115Z         "line": 148493,
+2026-12-03T19:38:21.7351356Z         "raw_bytes": 129,
+2026-12-03T19:38:21.7351743Z         "raw_sha256": "dd19623fdc2052781e66eee29d3d5047fc857c4caee3174299275ff1fdcf2ea0",
+2026-12-03T19:38:21.7352380Z         "text": "2026-12-03T19:04:20.9497950Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[negative-inf] ",
+2026-12-03T19:38:21.7352949Z         "text_truncated": false
+2026-12-03T19:38:21.7353555Z       },
+2026-12-03T19:38:21.7353837Z       {
+2026-12-03T19:38:21.7354117Z         "line": 148494,
+2026-12-03T19:38:21.7354429Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7355110Z         "raw_sha256": "b7d7d70c0330a9b2dca6744754ebfc956fa91d19527daddbab28dc55ad14ab62",
+2026-12-03T19:38:21.7355774Z         "text": "2026-12-03T19:04:20.9502137Z CASE_START 20420 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7356313Z         "text_truncated": false
+2026-12-03T19:38:21.7356579Z       },
+2026-12-03T19:38:21.7356819Z       {
+2026-12-03T19:38:21.7357209Z         "line": 148496,
+2026-12-03T19:38:21.7357468Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7357929Z         "raw_sha256": "332fcbc2a095163b2d33b7d18cc06472394a967daab40bbbd7f0f64c6e44287b",
+2026-12-03T19:38:21.7358760Z         "text": "2026-12-03T19:04:20.9507688Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[negative-inf] PASSED [ 88%]",
+2026-12-03T19:38:21.7359444Z         "text_truncated": false
+2026-12-03T19:38:21.7359807Z       },
+2026-12-03T19:38:21.7360091Z       {
+2026-12-03T19:38:21.7360375Z         "line": 148500,
+2026-12-03T19:38:21.7360732Z         "raw_bytes": 121,
+2026-12-03T19:38:21.7361225Z         "raw_sha256": "7e0e2962876ef9d1dbb2dc786403a41e757967dbabcf8152c3899db652970694",
+2026-12-03T19:38:21.7361939Z         "text": "2026-12-03T19:04:20.9514046Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[true] ",
+2026-12-03T19:38:21.7362440Z         "text_truncated": false
+2026-12-03T19:38:21.7362778Z       },
+2026-12-03T19:38:21.7363036Z       {
+2026-12-03T19:38:21.7363267Z         "line": 148501,
+2026-12-03T19:38:21.7363527Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7363891Z         "raw_sha256": "a1abd349ef3a4c3165674d480be7c3dcf3a89e44ad8b8d47052084c626325252",
+2026-12-03T19:38:21.7364531Z         "text": "2026-12-03T19:04:20.9517582Z CASE_START 20421 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7365299Z         "text_truncated": false
+2026-12-03T19:38:21.7365567Z       },
+2026-12-03T19:38:21.7365812Z       {
+2026-12-03T19:38:21.7366176Z         "line": 148503,
+2026-12-03T19:38:21.7366423Z         "raw_bytes": 134,
+2026-12-03T19:38:21.7366830Z         "raw_sha256": "dea1d403fa9ab2ff5f9fb22170baac73038c16224648971aa9d2da532987982f",
+2026-12-03T19:38:21.7367584Z         "text": "2026-12-03T19:04:20.9523490Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[true] PASSED [ 88%]",
+2026-12-03T19:38:21.7368219Z         "text_truncated": false
+2026-12-03T19:38:21.7368496Z       },
+2026-12-03T19:38:21.7368712Z       {
+2026-12-03T19:38:21.7368983Z         "line": 148507,
+2026-12-03T19:38:21.7369245Z         "raw_bytes": 122,
+2026-12-03T19:38:21.7369611Z         "raw_sha256": "0657c529ac8d46041f30f1ccf04c17e3cb6ca4c21864923e75806dcf6c733924",
+2026-12-03T19:38:21.7370227Z         "text": "2026-12-03T19:04:20.9531414Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[false] ",
+2026-12-03T19:38:21.7370732Z         "text_truncated": false
+2026-12-03T19:38:21.7371025Z       },
+2026-12-03T19:38:21.7371281Z       {
+2026-12-03T19:38:21.7371514Z         "line": 148508,
+2026-12-03T19:38:21.7371783Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7372149Z         "raw_sha256": "b9878f2213bb9bc93344903cc01a63ab998bb1788d3594600e400622eab65f15",
+2026-12-03T19:38:21.7372794Z         "text": "2026-12-03T19:04:20.9536234Z CASE_START 20422 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7373320Z         "text_truncated": false
+2026-12-03T19:38:21.7373572Z       },
+2026-12-03T19:38:21.7373823Z       {
+2026-12-03T19:38:21.7374056Z         "line": 148510,
+2026-12-03T19:38:21.7374365Z         "raw_bytes": 135,
+2026-12-03T19:38:21.7374731Z         "raw_sha256": "edb8e64691e8c54a59f4161c28cda697b07337a2f72cc77ad25b4f6e2d25ea05",
+2026-12-03T19:38:21.7375567Z         "text": "2026-12-03T19:04:20.9541644Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[false] PASSED [ 88%]",
+2026-12-03T19:38:21.7376152Z         "text_truncated": false
+2026-12-03T19:38:21.7376414Z       },
+2026-12-03T19:38:21.7376654Z       {
+2026-12-03T19:38:21.7376886Z         "line": 148514,
+2026-12-03T19:38:21.7377141Z         "raw_bytes": 121,
+2026-12-03T19:38:21.7377541Z         "raw_sha256": "7bf5598c45fac6ce668a6b06801dd0849befa34f59b32f54bd476aa666ea33bb",
+2026-12-03T19:38:21.7378154Z         "text": "2026-12-03T19:04:20.9548460Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[none] ",
+2026-12-03T19:38:21.7378723Z         "text_truncated": false
+2026-12-03T19:38:21.7378996Z       },
+2026-12-03T19:38:21.7379221Z       {
+2026-12-03T19:38:21.7379460Z         "line": 148515,
+2026-12-03T19:38:21.7379777Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7380130Z         "raw_sha256": "b4740137311d09435bcaad8351b4336876799dc15f8f0169801c9026c07437a3",
+2026-12-03T19:38:21.7380766Z         "text": "2026-12-03T19:04:20.9552787Z CASE_START 20423 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7381263Z         "text_truncated": false
+2026-12-03T19:38:21.7381539Z       },
+2026-12-03T19:38:21.7381777Z       {
+2026-12-03T19:38:21.7382002Z         "line": 148517,
+2026-12-03T19:38:21.7382266Z         "raw_bytes": 134,
+2026-12-03T19:38:21.7382624Z         "raw_sha256": "683116f553f7d2d035e847e6ff344f9323118ecf8cff76551fdcf7c5400acda2",
+2026-12-03T19:38:21.7383254Z         "text": "2026-12-03T19:04:20.9558518Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[none] PASSED [ 88%]",
+2026-12-03T19:38:21.7383795Z         "text_truncated": false
+2026-12-03T19:38:21.7384077Z       },
+2026-12-03T19:38:21.7384309Z       {
+2026-12-03T19:38:21.7384534Z         "line": 148521,
+2026-12-03T19:38:21.7384794Z         "raw_bytes": 123,
+2026-12-03T19:38:21.7385340Z         "raw_sha256": "c20bbc310ae8514ed819a90826a068d15223df109722085fc122bde7acf83d15",
+2026-12-03T19:38:21.7385994Z         "text": "2026-12-03T19:04:20.9565554Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[string] ",
+2026-12-03T19:38:21.7386512Z         "text_truncated": false
+2026-12-03T19:38:21.7386775Z       },
+2026-12-03T19:38:21.7386999Z       {
+2026-12-03T19:38:21.7387275Z         "line": 148522,
+2026-12-03T19:38:21.7387512Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7387887Z         "raw_sha256": "4043d464809ddd50ecf96b6249bb8ee700525c41973976a1d6361e5c32da5036",
+2026-12-03T19:38:21.7388499Z         "text": "2026-12-03T19:04:20.9569852Z CASE_START 20424 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7389008Z         "text_truncated": false
+2026-12-03T19:38:21.7389294Z       },
+2026-12-03T19:38:21.7389511Z       {
+2026-12-03T19:38:21.7389746Z         "line": 148524,
+2026-12-03T19:38:21.7389998Z         "raw_bytes": 136,
+2026-12-03T19:38:21.7390403Z         "raw_sha256": "e85cd5c9a5bc3f337eff058927588e5ba35b72d4f00e844b3565de20b16910c1",
+2026-12-03T19:38:21.7391037Z         "text": "2026-12-03T19:04:20.9575638Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[string] PASSED [ 88%]",
+2026-12-03T19:38:21.7391556Z         "text_truncated": false
+2026-12-03T19:38:21.7391826Z       },
+2026-12-03T19:38:21.7392046Z       {
+2026-12-03T19:38:21.7392258Z         "line": 148528,
+2026-12-03T19:38:21.7392551Z         "raw_bytes": 121,
+2026-12-03T19:38:21.7392910Z         "raw_sha256": "7aab9681fe9634f7fd038f7397398882351cdc706b474234f735a646bb51249b",
+2026-12-03T19:38:21.7393547Z         "text": "2026-12-03T19:04:20.9582066Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[zero] ",
+2026-12-03T19:38:21.7394046Z         "text_truncated": false
+2026-12-03T19:38:21.7394308Z       },
+2026-12-03T19:38:21.7394547Z       {
+2026-12-03T19:38:21.7394772Z         "line": 148529,
+2026-12-03T19:38:21.7395203Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7395591Z         "raw_sha256": "179ddb074ca33f03d8263cbb8079f9abacdad6133a12524ab7d7ac574a9b3920",
+2026-12-03T19:38:21.7396228Z         "text": "2026-12-03T19:04:20.9587355Z CASE_START 20425 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7396770Z         "text_truncated": false
+2026-12-03T19:38:21.7397027Z       },
+2026-12-03T19:38:21.7397309Z       {
+2026-12-03T19:38:21.7397546Z         "line": 148531,
+2026-12-03T19:38:21.7397813Z         "raw_bytes": 134,
+2026-12-03T19:38:21.7398173Z         "raw_sha256": "90afeb8d2429aa09936d4e261c564017839e465e3ec8e699029809812fba7325",
+2026-12-03T19:38:21.7398786Z         "text": "2026-12-03T19:04:20.9592333Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[zero] PASSED [ 88%]",
+2026-12-03T19:38:21.7399301Z         "text_truncated": false
+2026-12-03T19:38:21.7399582Z       },
+2026-12-03T19:38:21.7399846Z       {
+2026-12-03T19:38:21.7400084Z         "line": 148535,
+2026-12-03T19:38:21.7400337Z         "raw_bytes": 125,
+2026-12-03T19:38:21.7400687Z         "raw_sha256": "7d0598cab56851239ec8bc6de07e7e03dd57ce8fe3f94b5704ed005dabdd226a",
+2026-12-03T19:38:21.7401308Z         "text": "2026-12-03T19:04:20.9598690Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[negative] ",
+2026-12-03T19:38:21.7401820Z         "text_truncated": false
+2026-12-03T19:38:21.7402084Z       },
+2026-12-03T19:38:21.7402309Z       {
+2026-12-03T19:38:21.7402532Z         "line": 148536,
+2026-12-03T19:38:21.7402823Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7403196Z         "raw_sha256": "39fdcdb6401b66a475e6cd125fe0204870066891a11535822abb4cf63c300706",
+2026-12-03T19:38:21.7403810Z         "text": "2026-12-03T19:04:20.9602806Z CASE_START 20426 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7404325Z         "text_truncated": false
+2026-12-03T19:38:21.7404583Z       },
+2026-12-03T19:38:21.7405063Z       {
+2026-12-03T19:38:21.7405343Z         "line": 148538,
+2026-12-03T19:38:21.7405587Z         "raw_bytes": 138,
+2026-12-03T19:38:21.7405999Z         "raw_sha256": "a73f8dd4d23b742200a1a04eff26aff139f73b1ea26c83ed2d467c328ee65399",
+2026-12-03T19:38:21.7406640Z         "text": "2026-12-03T19:04:20.9609014Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[negative] PASSED [ 88%]",
+2026-12-03T19:38:21.7407295Z         "text_truncated": false
+2026-12-03T19:38:21.7407570Z       },
+2026-12-03T19:38:21.7407789Z       {
+2026-12-03T19:38:21.7408041Z         "line": 148542,
+2026-12-03T19:38:21.7409005Z         "raw_bytes": 126,
+2026-12-03T19:38:21.7409364Z         "raw_sha256": "3122a221a317d3866f2d8dbbbf1ff80739a4e44af7e7458f7b950af02d714701",
+2026-12-03T19:38:21.7410001Z         "text": "2026-12-03T19:04:20.9616264Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[too-large] ",
+2026-12-03T19:38:21.7410587Z         "text_truncated": false
+2026-12-03T19:38:21.7410866Z       },
+2026-12-03T19:38:21.7411084Z       {
+2026-12-03T19:38:21.7411315Z         "line": 148543,
+2026-12-03T19:38:21.7411595Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7411961Z         "raw_sha256": "4dfdbc717a5e35618df97dfa6eeca574a7c1e2f1979a3c5d11176cf5f0dd643b",
+2026-12-03T19:38:21.7412596Z         "text": "2026-12-03T19:04:20.9621216Z CASE_START 20427 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7413127Z         "text_truncated": false
+2026-12-03T19:38:21.7413432Z       },
+2026-12-03T19:38:21.7413668Z       {
+2026-12-03T19:38:21.7413891Z         "line": 148545,
+2026-12-03T19:38:21.7414157Z         "raw_bytes": 139,
+2026-12-03T19:38:21.7414519Z         "raw_sha256": "24b280bd4996a555124b2239ebbbb605c02727668ccfb06a190fec5f5765af9e",
+2026-12-03T19:38:21.7415346Z         "text": "2026-12-03T19:04:20.9627084Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[too-large] PASSED [ 88%]",
+2026-12-03T19:38:21.7415959Z         "text_truncated": false
+2026-12-03T19:38:21.7416224Z       },
+2026-12-03T19:38:21.7416482Z       {
+2026-12-03T19:38:21.7416703Z         "line": 148549,
+2026-12-03T19:38:21.7416959Z         "raw_bytes": 130,
+2026-12-03T19:38:21.7417341Z         "raw_sha256": "bcb1904d961d6ca8dc482c835f86f2f270a5a75c504189be27e116b0fa47005b",
+2026-12-03T19:38:21.7418053Z         "text": "2026-12-03T19:04:20.9634343Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[over-boundary] ",
+2026-12-03T19:38:21.7418575Z         "text_truncated": false
+2026-12-03T19:38:21.7418837Z       },
+2026-12-03T19:38:21.7419074Z       {
+2026-12-03T19:38:21.7419310Z         "line": 148550,
+2026-12-03T19:38:21.7419562Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7419947Z         "raw_sha256": "ac1426f812995058180057518a7e5ca1e09b8a0b4e4bac758c65ec7235e1ca42",
+2026-12-03T19:38:21.7420632Z         "text": "2026-12-03T19:04:20.9640245Z CASE_START 20428 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free",
+2026-12-03T19:38:21.7421176Z         "text_truncated": false
+2026-12-03T19:38:21.7421446Z       },
+2026-12-03T19:38:21.7421666Z       {
+2026-12-03T19:38:21.7421877Z         "line": 148552,
+2026-12-03T19:38:21.7422142Z         "raw_bytes": 143,
+2026-12-03T19:38:21.7422526Z         "raw_sha256": "5128051d0e9a789ac4476d7d186995265da1309a6db574f019de4aaeafef1133",
+2026-12-03T19:38:21.7423209Z         "text": "2026-12-03T19:04:20.9648210Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_invalid_timeout_is_side_effect_free[over-boundary] PASSED [ 88%]",
+2026-12-03T19:38:21.7423760Z         "text_truncated": false
+2026-12-03T19:38:21.7424013Z       },
+2026-12-03T19:38:21.7424262Z       {
+2026-12-03T19:38:21.7424509Z         "line": 148556,
+2026-12-03T19:38:21.7424839Z         "raw_bytes": 120,
+2026-12-03T19:38:21.7425484Z         "raw_sha256": "d770a55c8844f3bd00f6a2513c0cca5d7aac8c1abcd47e7733d0416534a47f09",
+2026-12-03T19:38:21.7426111Z         "text": "2026-12-03T19:04:20.9654472Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[1e-300] ",
+2026-12-03T19:38:21.7426669Z         "text_truncated": false
+2026-12-03T19:38:21.7426933Z       },
+2026-12-03T19:38:21.7427158Z       {
+2026-12-03T19:38:21.7427396Z         "line": 148557,
+2026-12-03T19:38:21.7427670Z         "raw_bytes": 128,
+2026-12-03T19:38:21.7428061Z         "raw_sha256": "17e2917cdde4bfe3446c28bb701047af75bd4b7359c2a37f4010885c5ee2798d",
+2026-12-03T19:38:21.7428663Z         "text": "2026-12-03T19:04:20.9658949Z CASE_START 20429 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once",
+2026-12-03T19:38:21.7429163Z         "text_truncated": false
+2026-12-03T19:38:21.7429472Z       },
+2026-12-03T19:38:21.7429694Z       {
+2026-12-03T19:38:21.7429947Z         "line": 148559,
+2026-12-03T19:38:21.7430196Z         "raw_bytes": 133,
+2026-12-03T19:38:21.7430546Z         "raw_sha256": "e2fb55249206344c3313bb9681c2a97048b7ae23d5c160044e42d070e764eb90",
+2026-12-03T19:38:21.7431173Z         "text": "2026-12-03T19:04:20.9664011Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[1e-300] PASSED [ 88%]",
+2026-12-03T19:38:21.7431694Z         "text_truncated": false
+2026-12-03T19:38:21.7431952Z       },
+2026-12-03T19:38:21.7432202Z       {
+2026-12-03T19:38:21.7432434Z         "line": 148563,
+2026-12-03T19:38:21.7432741Z         "raw_bytes": 119,
+2026-12-03T19:38:21.7433090Z         "raw_sha256": "31525fe0303944130858585efa4aa4495782a3090bb95440058533f98d8229a0",
+2026-12-03T19:38:21.7433687Z         "text": "2026-12-03T19:04:20.9671252Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[0.125] ",
+2026-12-03T19:38:21.7434183Z         "text_truncated": false
+2026-12-03T19:38:21.7434443Z       },
+2026-12-03T19:38:21.7434670Z       {
+2026-12-03T19:38:21.7435020Z         "line": 148564,
+2026-12-03T19:38:21.7435337Z         "raw_bytes": 128,
+2026-12-03T19:38:21.7435768Z         "raw_sha256": "e3dd5b1e836929366a063961f3a0a662bd39313b1d96e82393c017d8e1fee2ff",
+2026-12-03T19:38:21.7436372Z         "text": "2026-12-03T19:04:20.9675839Z CASE_START 20430 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once",
+2026-12-03T19:38:21.7436887Z         "text_truncated": false
+2026-12-03T19:38:21.7437223Z       },
+2026-12-03T19:38:21.7437449Z       {
+2026-12-03T19:38:21.7437693Z         "line": 148566,
+2026-12-03T19:38:21.7437935Z         "raw_bytes": 132,
+2026-12-03T19:38:21.7438281Z         "raw_sha256": "6ace7f36d155251de4c6761ed7c6700986e84d934d2aa992ec0ca4431159b1e2",
+2026-12-03T19:38:21.7438912Z         "text": "2026-12-03T19:04:20.9681524Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[0.125] PASSED [ 88%]",
+2026-12-03T19:38:21.7439426Z         "text_truncated": false
+2026-12-03T19:38:21.7439690Z       },
+2026-12-03T19:38:21.7439908Z       {
+2026-12-03T19:38:21.7440133Z         "line": 148570,
+2026-12-03T19:38:21.7440388Z         "raw_bytes": 115,
+2026-12-03T19:38:21.7440753Z         "raw_sha256": "2f27afa4d539375eb04ce96e8a3f29b7140d45e50bd494e0c202a45594c6668a",
+2026-12-03T19:38:21.7441329Z         "text": "2026-12-03T19:04:20.9688749Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[3] ",
+2026-12-03T19:38:21.7441808Z         "text_truncated": false
+2026-12-03T19:38:21.7442085Z       },
+2026-12-03T19:38:21.7442313Z       {
+2026-12-03T19:38:21.7442554Z         "line": 148571,
+2026-12-03T19:38:21.7442813Z         "raw_bytes": 128,
+2026-12-03T19:38:21.7443166Z         "raw_sha256": "9f0a18b3913c335bc35a038c211580eaabccfe11d2c6a874dd36cf42e26ac739",
+2026-12-03T19:38:21.7443754Z         "text": "2026-12-03T19:04:20.9693848Z CASE_START 20431 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once",
+2026-12-03T19:38:21.7444268Z         "text_truncated": false
+2026-12-03T19:38:21.7444580Z       },
+2026-12-03T19:38:21.7444798Z       {
+2026-12-03T19:38:21.7445234Z         "line": 148573,
+2026-12-03T19:38:21.7445477Z         "raw_bytes": 128,
+2026-12-03T19:38:21.7445890Z         "raw_sha256": "1fbe5c8ebbc1211d843ddcd824a00a397dcfd7b9bd6f0ca19695dced0e9fa579",
+2026-12-03T19:38:21.7446513Z         "text": "2026-12-03T19:04:20.9700487Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[3] PASSED [ 88%]",
+2026-12-03T19:38:21.7447091Z         "text_truncated": false
+2026-12-03T19:38:21.7447379Z       },
+2026-12-03T19:38:21.7447607Z       {
+2026-12-03T19:38:21.7447855Z         "line": 148577,
+2026-12-03T19:38:21.7448127Z         "raw_bytes": 116,
+2026-12-03T19:38:21.7448531Z         "raw_sha256": "bdd9c1aae15a9dc3252cbddfa0cca7ca4ec5b3758a458fd91fac057b7f1972c4",
+2026-12-03T19:38:21.7449144Z         "text": "2026-12-03T19:04:20.9706423Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[30] ",
+2026-12-03T19:38:21.7449644Z         "text_truncated": false
+2026-12-03T19:38:21.7449938Z       },
+2026-12-03T19:38:21.7450168Z       {
+2026-12-03T19:38:21.7450383Z         "line": 148578,
+2026-12-03T19:38:21.7450660Z         "raw_bytes": 128,
+2026-12-03T19:38:21.7451030Z         "raw_sha256": "19afdee88637828ec83fd7f5719ffa6d4ca4b511e23dcb3cf5362cd04c67f707",
+2026-12-03T19:38:21.7451710Z         "text": "2026-12-03T19:04:20.9710509Z CASE_START 20432 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once",
+2026-12-03T19:38:21.7452232Z         "text_truncated": false
+2026-12-03T19:38:21.7452478Z       },
+2026-12-03T19:38:21.7452722Z       {
+2026-12-03T19:38:21.7452945Z         "line": 148580,
+2026-12-03T19:38:21.7453195Z         "raw_bytes": 129,
+2026-12-03T19:38:21.7453574Z         "raw_sha256": "d50520a22428f3491cc29087e72ce170a6f0d4f154b1175a0ad1bb6e79711e11",
+2026-12-03T19:38:21.7454179Z         "text": "2026-12-03T19:04:20.9716002Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[30] PASSED [ 88%]",
+2026-12-03T19:38:21.7454738Z         "text_truncated": false
+2026-12-03T19:38:21.7455135Z       },
+2026-12-03T19:38:21.7455399Z       {
+2026-12-03T19:38:21.7455635Z         "line": 148584,
+2026-12-03T19:38:21.7455890Z         "raw_bytes": 118,
+2026-12-03T19:38:21.7456268Z         "raw_sha256": "93678e3d8c533a5b9a58b407fdcafca8bbf2a2418a0a2095824efc6640d07b22",
+2026-12-03T19:38:21.7456934Z         "text": "2026-12-03T19:04:20.9723073Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[30.0] ",
+2026-12-03T19:38:21.7457425Z         "text_truncated": false
+2026-12-03T19:38:21.7457712Z       },
+2026-12-03T19:38:21.7457965Z       {
+2026-12-03T19:38:21.7458205Z         "line": 148585,
+2026-12-03T19:38:21.7458457Z         "raw_bytes": 128,
+2026-12-03T19:38:21.7458820Z         "raw_sha256": "fd254d7997a68b842487b48301b23e5887c97bb92167a81d0d66d65dd5970387",
+2026-12-03T19:38:21.7459459Z         "text": "2026-12-03T19:04:20.9728004Z CASE_START 20433 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once",
+2026-12-03T19:38:21.7459977Z         "text_truncated": false
+2026-12-03T19:38:21.7460239Z       },
+2026-12-03T19:38:21.7460470Z       {
+2026-12-03T19:38:21.7460709Z         "line": 148587,
+2026-12-03T19:38:21.7460990Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7461357Z         "raw_sha256": "2d5e47dbc4eee1d157042327266f8f8abafaea8790464982e0e4c76c795d05f2",
+2026-12-03T19:38:21.7461980Z         "text": "2026-12-03T19:04:20.9733097Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_valid_timeout_joins_exactly_once[30.0] PASSED [ 88%]",
+2026-12-03T19:38:21.7462505Z         "text_truncated": false
+2026-12-03T19:38:21.7462782Z       },
+2026-12-03T19:38:21.7463011Z       {
+2026-12-03T19:38:21.7463233Z         "line": 148591,
+2026-12-03T19:38:21.7463508Z         "raw_bytes": 121,
+2026-12-03T19:38:21.7463941Z         "raw_sha256": "977d50eb8cbf5f3da2fa870d45cb21d3da8f098f7827c214e29dd8247bb08920",
+2026-12-03T19:38:21.7464592Z         "text": "2026-12-03T19:04:20.9738819Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_unreleased_thread_does_not_report_stopped ",
+2026-12-03T19:38:21.7465244Z         "text_truncated": false
+2026-12-03T19:38:21.7465513Z       },
+2026-12-03T19:38:21.7465725Z       {
+2026-12-03T19:38:21.7465970Z         "line": 148592,
+2026-12-03T19:38:21.7466250Z         "raw_bytes": 137,
+2026-12-03T19:38:21.7466606Z         "raw_sha256": "96d9335659d50f9408774e738983e0f3be05a5a7218f6c2cda292d1e76161d07",
+2026-12-03T19:38:21.7467259Z         "text": "2026-12-03T19:04:20.9742621Z CASE_START 20434 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_unreleased_thread_does_not_report_stopped",
+2026-12-03T19:38:21.7467807Z         "text_truncated": false
+2026-12-03T19:38:21.7468116Z       },
+2026-12-03T19:38:21.7468332Z       {
+2026-12-03T19:38:21.7468566Z         "line": 148594,
+2026-12-03T19:38:21.7468823Z         "raw_bytes": 134,
+2026-12-03T19:38:21.7469184Z         "raw_sha256": "10554fb3f46243e4e8360c550ce8e8d6f0d958ad383847964e35227e146e8fad",
+2026-12-03T19:38:21.7469821Z         "text": "2026-12-03T19:04:20.9748154Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_unreleased_thread_does_not_report_stopped PASSED [ 88%]",
+2026-12-03T19:38:21.7470359Z         "text_truncated": false
+2026-12-03T19:38:21.7470650Z       },
+2026-12-03T19:38:21.7470914Z       {
+2026-12-03T19:38:21.7471141Z         "line": 148598,
+2026-12-03T19:38:21.7471411Z         "raw_bytes": 114,
+2026-12-03T19:38:21.7471774Z         "raw_sha256": "e20f1d143a307da37d9276ede8e9af1d2a197978c24fef94e52956a9bada35a8",
+2026-12-03T19:38:21.7472344Z         "text": "2026-12-03T19:04:20.9755101Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_backend_cleanup_error_is_preserved ",
+2026-12-03T19:38:21.7472839Z         "text_truncated": false
+2026-12-03T19:38:21.7473095Z       },
+2026-12-03T19:38:21.7473319Z       {
+2026-12-03T19:38:21.7473593Z         "line": 148599,
+2026-12-03T19:38:21.7473833Z         "raw_bytes": 130,
+2026-12-03T19:38:21.7474217Z         "raw_sha256": "f28b895de0ecfb85f7b9bac2e982e6dc494f51592f3f03847d598a1fd5293c3f",
+2026-12-03T19:38:21.7474830Z         "text": "2026-12-03T19:04:20.9759744Z CASE_START 20435 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_backend_cleanup_error_is_preserved",
+2026-12-03T19:38:21.7475484Z         "text_truncated": false
+2026-12-03T19:38:21.7475838Z       },
+2026-12-03T19:38:21.7476062Z       {
+2026-12-03T19:38:21.7476297Z         "line": 148601,
+2026-12-03T19:38:21.7476541Z         "raw_bytes": 127,
+2026-12-03T19:38:21.7476946Z         "raw_sha256": "3c5a4b418cd96ceb68b56cf9b7bf2efd23c02e995571a26e3f9bb5363b2172ed",
+2026-12-03T19:38:21.7477563Z         "text": "2026-12-03T19:04:20.9765241Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_backend_cleanup_error_is_preserved PASSED [ 88%]",
+2026-12-03T19:38:21.7478060Z         "text_truncated": false
+2026-12-03T19:38:21.7478317Z       },
+2026-12-03T19:38:21.7478540Z       {
+2026-12-03T19:38:21.7478770Z         "line": 148605,
+2026-12-03T19:38:21.7479028Z         "raw_bytes": 120,
+2026-12-03T19:38:21.7479365Z         "raw_sha256": "125be09df76d251bf14945b1c3682b51feda720297e002619d0d1d1b0e62206a",
+2026-12-03T19:38:21.7479990Z         "text": "2026-12-03T19:04:20.9771273Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten[error] ",
+2026-12-03T19:38:21.7480466Z         "text_truncated": false
+2026-12-03T19:38:21.7480721Z       },
+2026-12-03T19:38:21.7480950Z       {
+2026-12-03T19:38:21.7481162Z         "line": 148606,
+2026-12-03T19:38:21.7481409Z         "raw_bytes": 129,
+2026-12-03T19:38:21.7481766Z         "raw_sha256": "f76cc769eaa94b82a5e62131b186e34105ac1cd5b2a007dd88dd631c166720a2",
+2026-12-03T19:38:21.7482391Z         "text": "2026-12-03T19:04:20.9775736Z CASE_START 20436 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten",
+2026-12-03T19:38:21.7482916Z         "text_truncated": false
+2026-12-03T19:38:21.7483209Z       },
+2026-12-03T19:38:21.7483430Z       {
+2026-12-03T19:38:21.7483653Z         "line": 148608,
+2026-12-03T19:38:21.7483915Z         "raw_bytes": 133,
+2026-12-03T19:38:21.7484278Z         "raw_sha256": "d0b6cd1e1fb9ec34e26b65a778d7cb55fb0a860bc5854d3a7018486484f6ca21",
+2026-12-03T19:38:21.7485063Z         "text": "2026-12-03T19:04:20.9780852Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten[error] PASSED [ 88%]",
+2026-12-03T19:38:21.7485677Z         "text_truncated": false
+2026-12-03T19:38:21.7485957Z       },
+2026-12-03T19:38:21.7486219Z       {
+2026-12-03T19:38:21.7486451Z         "line": 148612,
+2026-12-03T19:38:21.7486703Z         "raw_bytes": 126,
+2026-12-03T19:38:21.7487120Z         "raw_sha256": "c47b5a85ba7717078bb1a8cacd71a2fa541ae732e250b9dc564084f1ed956da1",
+2026-12-03T19:38:21.7487793Z         "text": "2026-12-03T19:04:20.9789025Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten[unavailable] ",
+2026-12-03T19:38:21.7488342Z         "text_truncated": false
+2026-12-03T19:38:21.7488607Z       },
+2026-12-03T19:38:21.7488839Z       {
+2026-12-03T19:38:21.7489069Z         "line": 148613,
+2026-12-03T19:38:21.7489368Z         "raw_bytes": 129,
+2026-12-03T19:38:21.7489728Z         "raw_sha256": "3e70cd21bd2b9ee2450f1f1a13fbd3c5a3d7954cc859c11c5b1483bb3b9990ff",
+2026-12-03T19:38:21.7490356Z         "text": "2026-12-03T19:04:20.9797999Z CASE_START 20437 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten",
+2026-12-03T19:38:21.7490956Z         "text_truncated": false
+2026-12-03T19:38:21.7491211Z       },
+2026-12-03T19:38:21.7491442Z       {
+2026-12-03T19:38:21.7491689Z         "line": 148615,
+2026-12-03T19:38:21.7491934Z         "raw_bytes": 139,
+2026-12-03T19:38:21.7492318Z         "raw_sha256": "62f127a4f305d54459bca61b6ff5431aa7757783b56de44d0164f08c0ba50f18",
+2026-12-03T19:38:21.7492992Z         "text": "2026-12-03T19:04:20.9803491Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten[unavailable] PASSED [ 88%]",
+2026-12-03T19:38:21.7493563Z         "text_truncated": false
+2026-12-03T19:38:21.7493824Z       },
+2026-12-03T19:38:21.7494034Z       {
+2026-12-03T19:38:21.7494274Z         "line": 148619,
+2026-12-03T19:38:21.7494524Z         "raw_bytes": 121,
+2026-12-03T19:38:21.7494887Z         "raw_sha256": "0a59f956c735f5f52dbf8d6cc44bf83cbfc9a8544495afc2cb7e441c687f5733",
+2026-12-03T19:38:21.7495736Z         "text": "2026-12-03T19:04:20.9809175Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten[closed] ",
+2026-12-03T19:38:21.7496245Z         "text_truncated": false
+2026-12-03T19:38:21.7496534Z       },
+2026-12-03T19:38:21.7496762Z       {
+2026-12-03T19:38:21.7497015Z         "line": 148620,
+2026-12-03T19:38:21.7497279Z         "raw_bytes": 129,
+2026-12-03T19:38:21.7497647Z         "raw_sha256": "438bdb86eb2e711cbe9a634c2466b27f1863990b2f320dde297d57ace24c661b",
+2026-12-03T19:38:21.7498288Z         "text": "2026-12-03T19:04:20.9815028Z CASE_START 20438 tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten",
+2026-12-03T19:38:21.7498804Z         "text_truncated": false
+2026-12-03T19:38:21.7499112Z       },
+2026-12-03T19:38:21.7499343Z       {
+2026-12-03T19:38:21.7499581Z         "line": 148622,
+2026-12-03T19:38:21.7499831Z         "raw_bytes": 134,
+2026-12-03T19:38:21.7500179Z         "raw_sha256": "f0e1e909388033b822ea4e21e42e46ce8ae072e356fd74cc7110c1b6ef5b3327",
+2026-12-03T19:38:21.7500796Z         "text": "2026-12-03T19:04:20.9820419Z tests/audio/test_res08_cleanup_timeout.py\u003a\u003atest_terminal_state_is_not_overwritten[closed] PASSED [ 88%]",
+2026-12-03T19:38:21.7501337Z         "text_truncated": false
+2026-12-03T19:38:21.7501593Z       },
+2026-12-03T19:38:21.7501813Z       {
+2026-12-03T19:38:21.7502065Z         "line": 162439,
+2026-12-03T19:38:21.7502314Z         "raw_bytes": 67,
+2026-12-03T19:38:21.7502741Z         "raw_sha256": "e10b135b5ee61aee8490b9410264c68ffe2d714276d1f686dbe94baa56adfc2b",
+2026-12-03T19:38:21.7503210Z         "text": "2026-12-03T19:09:23.2120693Z \u0023\u0023[error]The operation was canceled.",
+2026-12-03T19:38:21.7503575Z         "text_truncated": false
+2026-12-03T19:38:21.7503825Z       }
+2026-12-03T19:38:21.7504054Z     ]
+2026-12-03T19:38:21.7504275Z   },
+2026-12-03T19:38:21.7504496Z   "last_case_ends": {
+2026-12-03T19:38:21.7504737Z     "matched": 22411,
+2026-12-03T19:38:21.7505170Z     "omitted_older": 22371,
+2026-12-03T19:38:21.7505472Z     "retained": 40,
+2026-12-03T19:38:21.7505736Z     "rows": [
+2026-12-03T19:38:21.7505965Z       {
+2026-12-03T19:38:21.7506177Z         "line": 162162,
+2026-12-03T19:38:21.7506450Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7506831Z         "raw_sha256": "bcbc5db5db624bab2008830e8bf5cf6a8af360c1e39f602ee4ff6bcc567ca146",
+2026-12-03T19:38:21.7507259Z         "text": "2026-12-03T19:09:20.8406752Z CASE_END 22372 0.047s",
+2026-12-03T19:38:21.7507599Z         "text_truncated": false
+2026-12-03T19:38:21.7507874Z       },
+2026-12-03T19:38:21.7508111Z       {
+2026-12-03T19:38:21.7508352Z         "line": 162169,
+2026-12-03T19:38:21.7508601Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7508962Z         "raw_sha256": "e4b30df80d102d164285e027792e0d6595543ce5d1dded2dd6c5c284189d9ff5",
+2026-12-03T19:38:21.7509382Z         "text": "2026-12-03T19:09:20.8993791Z CASE_END 22373 0.062s",
+2026-12-03T19:38:21.7509715Z         "text_truncated": false
+2026-12-03T19:38:21.7509985Z       },
+2026-12-03T19:38:21.7510190Z       {
+2026-12-03T19:38:21.7510434Z         "line": 162176,
+2026-12-03T19:38:21.7510707Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7511079Z         "raw_sha256": "466cc401bf9c4e17ce5ff0875ab31faddef2c3c9c8737593bb4131b7a3981944",
+2026-12-03T19:38:21.7511515Z         "text": "2026-12-03T19:09:20.9601127Z CASE_END 22374 0.063s",
+2026-12-03T19:38:21.7511828Z         "text_truncated": false
+2026-12-03T19:38:21.7512105Z       },
+2026-12-03T19:38:21.7512327Z       {
+2026-12-03T19:38:21.7512554Z         "line": 162183,
+2026-12-03T19:38:21.7512833Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7513189Z         "raw_sha256": "06220c580edae8917fc40d02ee5d4e48f97479b98b37aa9a177632f64d611cbc",
+2026-12-03T19:38:21.7513659Z         "text": "2026-12-03T19:09:21.0156788Z CASE_END 22375 0.047s",
+2026-12-03T19:38:21.7513982Z         "text_truncated": false
+2026-12-03T19:38:21.7514241Z       },
+2026-12-03T19:38:21.7514548Z       {
+2026-12-03T19:38:21.7514831Z         "line": 162190,
+2026-12-03T19:38:21.7515232Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7515597Z         "raw_sha256": "9dc40f6e54d0cdab023d810df258017046de46245ab0afab991d4fe21aac7d01",
+2026-12-03T19:38:21.7516009Z         "text": "2026-12-03T19:09:21.0701570Z CASE_END 22376 0.062s",
+2026-12-03T19:38:21.7516372Z         "text_truncated": false
+2026-12-03T19:38:21.7516661Z       },
+2026-12-03T19:38:21.7516886Z       {
+2026-12-03T19:38:21.7517115Z         "line": 162197,
+2026-12-03T19:38:21.7517369Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7517759Z         "raw_sha256": "da1ccb028942f8beb775e8ec55d6d7fb8f2caac4f74b836801266d2f0f3cae01",
+2026-12-03T19:38:21.7518186Z         "text": "2026-12-03T19:09:21.1256154Z CASE_END 22377 0.047s",
+2026-12-03T19:38:21.7518506Z         "text_truncated": false
+2026-12-03T19:38:21.7518761Z       },
+2026-12-03T19:38:21.7518986Z       {
+2026-12-03T19:38:21.7519211Z         "line": 162204,
+2026-12-03T19:38:21.7519482Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7519836Z         "raw_sha256": "c0f5c28ccf13f4942c038aa6b80d0edd4b724ff56276bc64837be052c0cc0ab1",
+2026-12-03T19:38:21.7520269Z         "text": "2026-12-03T19:09:21.1799614Z CASE_END 22378 0.062s",
+2026-12-03T19:38:21.7520603Z         "text_truncated": false
+2026-12-03T19:38:21.7520870Z       },
+2026-12-03T19:38:21.7521089Z       {
+2026-12-03T19:38:21.7521305Z         "line": 162211,
+2026-12-03T19:38:21.7521581Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7521947Z         "raw_sha256": "b2e827b3516cbc5f436e0023cf0afbb6d4c31121e5a6685b99920ea48a1115cb",
+2026-12-03T19:38:21.7522461Z         "text": "2026-12-03T19:09:21.2358756Z CASE_END 22379 0.047s",
+2026-12-03T19:38:21.7522782Z         "text_truncated": false
+2026-12-03T19:38:21.7523523Z       },
+2026-12-03T19:38:21.7523767Z       {
+2026-12-03T19:38:21.7524010Z         "line": 162218,
+2026-12-03T19:38:21.7524266Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7524631Z         "raw_sha256": "e9025558a60bf56b19a176d9467a6a2f1c0c7162b372cf7c07fee90df9d5121c",
+2026-12-03T19:38:21.7525277Z         "text": "2026-12-03T19:09:21.2922251Z CASE_END 22380 0.063s",
+2026-12-03T19:38:21.7525646Z         "text_truncated": false
+2026-12-03T19:38:21.7525953Z       },
+2026-12-03T19:38:21.7526177Z       {
+2026-12-03T19:38:21.7526414Z         "line": 162225,
+2026-12-03T19:38:21.7526672Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7527118Z         "raw_sha256": "b9f2c93cd58f92743b152ba77b7029b9766ce899b91105bf4484e083e55d4f4f",
+2026-12-03T19:38:21.7527579Z         "text": "2026-12-03T19:09:21.3504416Z CASE_END 22381 0.062s",
+2026-12-03T19:38:21.7527904Z         "text_truncated": false
+2026-12-03T19:38:21.7528188Z       },
+2026-12-03T19:38:21.7528408Z       {
+2026-12-03T19:38:21.7528641Z         "line": 162232,
+2026-12-03T19:38:21.7528943Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7529291Z         "raw_sha256": "850469108b593395384f5b9b7d0f36a15e7eb54c27baee89018dba83be0239df",
+2026-12-03T19:38:21.7529731Z         "text": "2026-12-03T19:09:21.4052865Z CASE_END 22382 0.047s",
+2026-12-03T19:38:21.7530055Z         "text_truncated": false
+2026-12-03T19:38:21.7530314Z       },
+2026-12-03T19:38:21.7530552Z       {
+2026-12-03T19:38:21.7530775Z         "line": 162239,
+2026-12-03T19:38:21.7531043Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7531402Z         "raw_sha256": "66ded988fde180aeb8f56efc23020f99a8bf25365b14f270245338ccb3ffe203",
+2026-12-03T19:38:21.7531862Z         "text": "2026-12-03T19:09:21.4623652Z CASE_END 22383 0.063s",
+2026-12-03T19:38:21.7532211Z         "text_truncated": false
+2026-12-03T19:38:21.7532475Z       },
+2026-12-03T19:38:21.7532711Z       {
+2026-12-03T19:38:21.7532943Z         "line": 162246,
+2026-12-03T19:38:21.7533183Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7533578Z         "raw_sha256": "0105c52a6fa27c77207d43a2b189fad1749ff2ded2cf25155d73cd2936effe27",
+2026-12-03T19:38:21.7534006Z         "text": "2026-12-03T19:09:21.5173437Z CASE_END 22384 0.047s",
+2026-12-03T19:38:21.7534329Z         "text_truncated": false
+2026-12-03T19:38:21.7534703Z       },
+2026-12-03T19:38:21.7535063Z       {
+2026-12-03T19:38:21.7535460Z         "line": 162253,
+2026-12-03T19:38:21.7535718Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7536129Z         "raw_sha256": "07e7376da5d939919e437b504dbe6f57f46de43447457688c669bde97a807296",
+2026-12-03T19:38:21.7536571Z         "text": "2026-12-03T19:09:21.5740952Z CASE_END 22385 0.062s",
+2026-12-03T19:38:21.7536901Z         "text_truncated": false
+2026-12-03T19:38:21.7537189Z       },
+2026-12-03T19:38:21.7537406Z       {
+2026-12-03T19:38:21.7537620Z         "line": 162260,
+2026-12-03T19:38:21.7537935Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7538318Z         "raw_sha256": "66130ee26b075f347d60af5187cc980e97a4535014f25dc0ba5e78d1e375c78d",
+2026-12-03T19:38:21.7538749Z         "text": "2026-12-03T19:09:21.6288273Z CASE_END 22386 0.047s",
+2026-12-03T19:38:21.7539075Z         "text_truncated": false
+2026-12-03T19:38:21.7539325Z       },
+2026-12-03T19:38:21.7539568Z       {
+2026-12-03T19:38:21.7539799Z         "line": 162267,
+2026-12-03T19:38:21.7540147Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7540525Z         "raw_sha256": "9ec9e505fb926603eb3f2ccd598fda31fe62c6667ddc81af2c030cfa736db85a",
+2026-12-03T19:38:21.7540960Z         "text": "2026-12-03T19:09:21.6880344Z CASE_END 22387 0.062s",
+2026-12-03T19:38:21.7541300Z         "text_truncated": false
+2026-12-03T19:38:21.7541571Z       },
+2026-12-03T19:38:21.7541789Z       {
+2026-12-03T19:38:21.7542026Z         "line": 162274,
+2026-12-03T19:38:21.7542272Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7542686Z         "raw_sha256": "111ee286317d4a3a32701c25c74f857c8a2911d761c64b42920e0f36ed5efedc",
+2026-12-03T19:38:21.7543111Z         "text": "2026-12-03T19:09:21.7489388Z CASE_END 22388 0.063s",
+2026-12-03T19:38:21.7543423Z         "text_truncated": false
+2026-12-03T19:38:21.7543721Z       },
+2026-12-03T19:38:21.7543947Z       {
+2026-12-03T19:38:21.7544179Z         "line": 162281,
+2026-12-03T19:38:21.7544446Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7544796Z         "raw_sha256": "a23d1a389259f73c0df464dcb2b1651ec9c5f1506cb5509dfa59a33dadd60f8d",
+2026-12-03T19:38:21.7545369Z         "text": "2026-12-03T19:09:21.8047323Z CASE_END 22389 0.062s",
+2026-12-03T19:38:21.7545690Z         "text_truncated": false
+2026-12-03T19:38:21.7545948Z       },
+2026-12-03T19:38:21.7546195Z       {
+2026-12-03T19:38:21.7546423Z         "line": 162288,
+2026-12-03T19:38:21.7546756Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7547116Z         "raw_sha256": "e6c2daf2e579839fbc6f055cba922003863b18010c3d8c7ea5d08e81f07f722b",
+2026-12-03T19:38:21.7547599Z         "text": "2026-12-03T19:09:21.8596893Z CASE_END 22390 0.047s",
+2026-12-03T19:38:21.7547942Z         "text_truncated": false
+2026-12-03T19:38:21.7548200Z       },
+2026-12-03T19:38:21.7548427Z       {
+2026-12-03T19:38:21.7548649Z         "line": 162295,
+2026-12-03T19:38:21.7548885Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7549288Z         "raw_sha256": "c4ff31a4bdb9746720eca92b23c3c9e5ad432ba8afea392aee5ff7d05b815932",
+2026-12-03T19:38:21.7549748Z         "text": "2026-12-03T19:09:21.9170078Z CASE_END 22391 0.063s",
+2026-12-03T19:38:21.7550074Z         "text_truncated": false
+2026-12-03T19:38:21.7550329Z       },
+2026-12-03T19:38:21.7550544Z       {
+2026-12-03T19:38:21.7550806Z         "line": 162302,
+2026-12-03T19:38:21.7551054Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7551413Z         "raw_sha256": "4ba008a0cf767e0db31d3e5bf3db8e4f45dfba296f0506b5e011178908286ef0",
+2026-12-03T19:38:21.7551848Z         "text": "2026-12-03T19:09:21.9750481Z CASE_END 22392 0.047s",
+2026-12-03T19:38:21.7552173Z         "text_truncated": false
+2026-12-03T19:38:21.7552488Z       },
+2026-12-03T19:38:21.7552713Z       {
+2026-12-03T19:38:21.7552937Z         "line": 162309,
+2026-12-03T19:38:21.7553196Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7553552Z         "raw_sha256": "82ed65031b564bb3b4a8644982668bcf8c61b847ed87c910c00281effc574c07",
+2026-12-03T19:38:21.7553993Z         "text": "2026-12-03T19:09:22.0302378Z CASE_END 22393 0.047s",
+2026-12-03T19:38:21.7554377Z         "text_truncated": false
+2026-12-03T19:38:21.7554625Z       },
+2026-12-03T19:38:21.7554865Z       {
+2026-12-03T19:38:21.7555219Z         "line": 162316,
+2026-12-03T19:38:21.7555535Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7555889Z         "raw_sha256": "fefdd77fb60301cbd9a4a636a8e40d92b73a3df5b67f37e587ab072150acbd2d",
+2026-12-03T19:38:21.7556299Z         "text": "2026-12-03T19:09:22.0864003Z CASE_END 22394 0.063s",
+2026-12-03T19:38:21.7556640Z         "text_truncated": false
+2026-12-03T19:38:21.7556902Z       },
+2026-12-03T19:38:21.7557145Z       {
+2026-12-03T19:38:21.7557428Z         "line": 162323,
+2026-12-03T19:38:21.7557697Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7558077Z         "raw_sha256": "bef57c0e707fc31dfa0e9a9e09a3871e577ac91ebaba56aee4c587c40b58264b",
+2026-12-03T19:38:21.7558554Z         "text": "2026-12-03T19:09:22.1453875Z CASE_END 22395 0.047s",
+2026-12-03T19:38:21.7558883Z         "text_truncated": false
+2026-12-03T19:38:21.7559158Z       },
+2026-12-03T19:38:21.7559389Z       {
+2026-12-03T19:38:21.7559625Z         "line": 162330,
+2026-12-03T19:38:21.7559875Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7560396Z         "raw_sha256": "4d20948cb03c4b7aaee5971a4066c87f18ec80e512a754ab368c4aaa4599fa03",
+2026-12-03T19:38:21.7560822Z         "text": "2026-12-03T19:09:22.2000680Z CASE_END 22396 0.062s",
+2026-12-03T19:38:21.7561171Z         "text_truncated": false
+2026-12-03T19:38:21.7561435Z       },
+2026-12-03T19:38:21.7561677Z       {
+2026-12-03T19:38:21.7561915Z         "line": 162337,
+2026-12-03T19:38:21.7562164Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7562568Z         "raw_sha256": "ab3038c854fe1c0662ebc15f67d40d386ea8c28ca2a5da1ad9a74921dc058893",
+2026-12-03T19:38:21.7563011Z         "text": "2026-12-03T19:09:22.2590803Z CASE_END 22397 0.063s",
+2026-12-03T19:38:21.7563348Z         "text_truncated": false
+2026-12-03T19:38:21.7563616Z       },
+2026-12-03T19:38:21.7563849Z       {
+2026-12-03T19:38:21.7564096Z         "line": 162344,
+2026-12-03T19:38:21.7564386Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7564738Z         "raw_sha256": "9c4d55a33e3ac776e0596e5a244b414ef8318f0590808731c1a2d36a2721a2cb",
+2026-12-03T19:38:21.7565343Z         "text": "2026-12-03T19:09:22.3133762Z CASE_END 22398 0.046s",
+2026-12-03T19:38:21.7565678Z         "text_truncated": false
+2026-12-03T19:38:21.7565939Z       },
+2026-12-03T19:38:21.7566180Z       {
+2026-12-03T19:38:21.7566418Z         "line": 162351,
+2026-12-03T19:38:21.7566660Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7567114Z         "raw_sha256": "57c23cc996c637289fe845ebb4c8c11572971c25c3ed27f3dcfd581cc656bb04",
+2026-12-03T19:38:21.7567606Z         "text": "2026-12-03T19:09:22.3684444Z CASE_END 22399 0.063s",
+2026-12-03T19:38:21.7567962Z         "text_truncated": false
+2026-12-03T19:38:21.7568276Z       },
+2026-12-03T19:38:21.7568488Z       {
+2026-12-03T19:38:21.7568739Z         "line": 162358,
+2026-12-03T19:38:21.7568996Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7569361Z         "raw_sha256": "59d1a327af0596b94b5d4feecfd8f7cc436bca0876f64845d22a91dd1cc0c0a2",
+2026-12-03T19:38:21.7569826Z         "text": "2026-12-03T19:09:22.4230781Z CASE_END 22400 0.047s",
+2026-12-03T19:38:21.7570158Z         "text_truncated": false
+2026-12-03T19:38:21.7570457Z       },
+2026-12-03T19:38:21.7570680Z       {
+2026-12-03T19:38:21.7570908Z         "line": 162365,
+2026-12-03T19:38:21.7571191Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7571553Z         "raw_sha256": "6465882b65893d8a21987aac68602c2625ea7d5faecf9c06ed2fbe282f2b8ddf",
+2026-12-03T19:38:21.7571985Z         "text": "2026-12-03T19:09:22.4910339Z CASE_END 22401 0.078s",
+2026-12-03T19:38:21.7572316Z         "text_truncated": false
+2026-12-03T19:38:21.7572569Z       },
+2026-12-03T19:38:21.7572827Z       {
+2026-12-03T19:38:21.7573088Z         "line": 162372,
+2026-12-03T19:38:21.7573390Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7573763Z         "raw_sha256": "860eafb8c39001dbaedcc6e4167e04b69b9aab14e87f9f1b6c228851ad510b15",
+2026-12-03T19:38:21.7574183Z         "text": "2026-12-03T19:09:22.5544060Z CASE_END 22402 0.062s",
+2026-12-03T19:38:21.7574615Z         "text_truncated": false
+2026-12-03T19:38:21.7574884Z       },
+2026-12-03T19:38:21.7575307Z       {
+2026-12-03T19:38:21.7575550Z         "line": 162379,
+2026-12-03T19:38:21.7575824Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7576192Z         "raw_sha256": "dfb383f327793eda4fe6a01544932d653631b61142d7e6507f0176bc366509dc",
+2026-12-03T19:38:21.7576642Z         "text": "2026-12-03T19:09:22.6110015Z CASE_END 22403 0.047s",
+2026-12-03T19:38:21.7576967Z         "text_truncated": false
+2026-12-03T19:38:21.7577238Z       },
+2026-12-03T19:38:21.7577488Z       {
+2026-12-03T19:38:21.7577729Z         "line": 162386,
+2026-12-03T19:38:21.7577983Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7578339Z         "raw_sha256": "b458b7ca2b0eac7cbe7c2b449175d9529546244635f8a460a69df1f4e7e98f2d",
+2026-12-03T19:38:21.7578789Z         "text": "2026-12-03T19:09:22.6652576Z CASE_END 22404 0.063s",
+2026-12-03T19:38:21.7579130Z         "text_truncated": false
+2026-12-03T19:38:21.7579431Z       },
+2026-12-03T19:38:21.7579658Z       {
+2026-12-03T19:38:21.7579873Z         "line": 162393,
+2026-12-03T19:38:21.7580154Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7580534Z         "raw_sha256": "867c23144cad900e7a0371cdb447345aa77707fea51c9d14abfd9d4e4b9a5f2b",
+2026-12-03T19:38:21.7580962Z         "text": "2026-12-03T19:09:22.7205061Z CASE_END 22405 0.047s",
+2026-12-03T19:38:21.7581320Z         "text_truncated": false
+2026-12-03T19:38:21.7581583Z       },
+2026-12-03T19:38:21.7581817Z       {
+2026-12-03T19:38:21.7582084Z         "line": 162400,
+2026-12-03T19:38:21.7582397Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7582768Z         "raw_sha256": "ae350d27b6502d32c180c8a268b9ab543ef6b556102649cdc86f3fd9977b5012",
+2026-12-03T19:38:21.7583195Z         "text": "2026-12-03T19:09:22.7756029Z CASE_END 22406 0.062s",
+2026-12-03T19:38:21.7583531Z         "text_truncated": false
+2026-12-03T19:38:21.7583810Z       },
+2026-12-03T19:38:21.7584022Z       {
+2026-12-03T19:38:21.7584274Z         "line": 162407,
+2026-12-03T19:38:21.7584529Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7585053Z         "raw_sha256": "986170a63a4cd5ca4325821aa4d059415fb606e87eb7183c5de1cb84959a78d1",
+2026-12-03T19:38:21.7585542Z         "text": "2026-12-03T19:09:22.8311961Z CASE_END 22407 0.047s",
+2026-12-03T19:38:21.7585854Z         "text_truncated": false
+2026-12-03T19:38:21.7586142Z       },
+2026-12-03T19:38:21.7586367Z       {
+2026-12-03T19:38:21.7586599Z         "line": 162414,
+2026-12-03T19:38:21.7586879Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7587246Z         "raw_sha256": "bb1ae7159d84c2995d9424ea20763c7932d95021d9e506b92d386b951c234c9a",
+2026-12-03T19:38:21.7587687Z         "text": "2026-12-03T19:09:22.8854342Z CASE_END 22408 0.063s",
+2026-12-03T19:38:21.7588037Z         "text_truncated": false
+2026-12-03T19:38:21.7588298Z       },
+2026-12-03T19:38:21.7588545Z       {
+2026-12-03T19:38:21.7588771Z         "line": 162421,
+2026-12-03T19:38:21.7589033Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7589398Z         "raw_sha256": "c6464214141154396423a8fcf3eb74de058342f5d59edba0a0af526efaf0453c",
+2026-12-03T19:38:21.7589809Z         "text": "2026-12-03T19:09:22.9427138Z CASE_END 22409 0.046s",
+2026-12-03T19:38:21.7590170Z         "text_truncated": false
+2026-12-03T19:38:21.7590434Z       },
+2026-12-03T19:38:21.7590660Z       {
+2026-12-03T19:38:21.7590923Z         "line": 162428,
+2026-12-03T19:38:21.7591162Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7591563Z         "raw_sha256": "c191d2675b7443c319cecd87abbdc734a1f1785f6b1ac4ae4acf14e5ce32409b",
+2026-12-03T19:38:21.7591998Z         "text": "2026-12-03T19:09:22.9966760Z CASE_END 22410 0.063s",
+2026-12-03T19:38:21.7592372Z         "text_truncated": false
+2026-12-03T19:38:21.7592652Z       },
+2026-12-03T19:38:21.7592876Z       {
+2026-12-03T19:38:21.7593135Z         "line": 162435,
+2026-12-03T19:38:21.7593390Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7593786Z         "raw_sha256": "c1f75d86afa041a49e1a361e0822ac82c9383fd14afe3faa036dc6d50874498a",
+2026-12-03T19:38:21.7594292Z         "text": "2026-12-03T19:09:23.0516975Z CASE_END 22411 0.047s",
+2026-12-03T19:38:21.7594636Z         "text_truncated": false
+2026-12-03T19:38:21.7595026Z       }
+2026-12-03T19:38:21.7595272Z     ]
+2026-12-03T19:38:21.7595487Z   },
+2026-12-03T19:38:21.7595745Z   "last_case_starts": {
+2026-12-03T19:38:21.7596019Z     "matched": 22412,
+2026-12-03T19:38:21.7596279Z     "omitted_older": 22372,
+2026-12-03T19:38:21.7596554Z     "retained": 40,
+2026-12-03T19:38:21.7596812Z     "rows": [
+2026-12-03T19:38:21.7597061Z       {
+2026-12-03T19:38:21.7597305Z         "line": 162165,
+2026-12-03T19:38:21.7597568Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7597939Z         "raw_sha256": "33f2128a33e20d214a7ae4cd5ec1b00b5d6000466941d24b86208ff77bdfbb2b",
+2026-12-03T19:38:21.7598604Z         "text": "2026-12-03T19:09:20.8413144Z CASE_START 22373 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7599183Z         "text_truncated": false
+2026-12-03T19:38:21.7599473Z       },
+2026-12-03T19:38:21.7599687Z       {
+2026-12-03T19:38:21.7600019Z         "line": 162172,
+2026-12-03T19:38:21.7600276Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7600664Z         "raw_sha256": "c29efa07165e599dfe28f42c29bfa56306bcdfd0ff2dbf11b7a057aca9e4d890",
+2026-12-03T19:38:21.7601350Z         "text": "2026-12-03T19:09:20.8999437Z CASE_START 22374 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7601892Z         "text_truncated": false
+2026-12-03T19:38:21.7602180Z       },
+2026-12-03T19:38:21.7602467Z       {
+2026-12-03T19:38:21.7602703Z         "line": 162179,
+2026-12-03T19:38:21.7602985Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7603378Z         "raw_sha256": "0be823cb9ee60050357e92094b6dec3b126ecd75c925c619a77a001cde789545",
+2026-12-03T19:38:21.7604053Z         "text": "2026-12-03T19:09:20.9608174Z CASE_START 22375 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7604600Z         "text_truncated": false
+2026-12-03T19:38:21.7604864Z       },
+2026-12-03T19:38:21.7605272Z       {
+2026-12-03T19:38:21.7605509Z         "line": 162186,
+2026-12-03T19:38:21.7605780Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7606136Z         "raw_sha256": "356480a524330aa329b5b4c770797d0f47666789814c74040ece7611e0810465",
+2026-12-03T19:38:21.7606795Z         "text": "2026-12-03T19:09:21.0161983Z CASE_START 22376 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7607474Z         "text_truncated": false
+2026-12-03T19:38:21.7607742Z       },
+2026-12-03T19:38:21.7607983Z       {
+2026-12-03T19:38:21.7608221Z         "line": 162193,
+2026-12-03T19:38:21.7608457Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7608856Z         "raw_sha256": "e7c546b56169944d839a460697bc1bb5e5be6c72fbadf431a6a35ee6ce77fa8c",
+2026-12-03T19:38:21.7609499Z         "text": "2026-12-03T19:09:21.0709391Z CASE_START 22377 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7610083Z         "text_truncated": false
+2026-12-03T19:38:21.7610381Z       },
+2026-12-03T19:38:21.7610600Z       {
+2026-12-03T19:38:21.7610859Z         "line": 162200,
+2026-12-03T19:38:21.7611109Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7611467Z         "raw_sha256": "445688ee44118195ba1ed53d597e8eceeaaf2950c0820c9b6636c1439a1d6ce3",
+2026-12-03T19:38:21.7612116Z         "text": "2026-12-03T19:09:21.1263291Z CASE_START 22378 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7612653Z         "text_truncated": false
+2026-12-03T19:38:21.7612936Z       },
+2026-12-03T19:38:21.7613186Z       {
+2026-12-03T19:38:21.7613407Z         "line": 162207,
+2026-12-03T19:38:21.7613668Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7614036Z         "raw_sha256": "7bcb7779153a882c7d28e9bd6957d1f935bdcb36fca8ab3ad0a12535469f40a6",
+2026-12-03T19:38:21.7614769Z         "text": "2026-12-03T19:09:21.1805645Z CASE_START 22379 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7615519Z         "text_truncated": false
+2026-12-03T19:38:21.7615777Z       },
+2026-12-03T19:38:21.7616026Z       {
+2026-12-03T19:38:21.7616249Z         "line": 162214,
+2026-12-03T19:38:21.7616557Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7616917Z         "raw_sha256": "cd9e2396f060e7c18a866ab711f0a012af39a4e05c7750c5e9cc61b50952aa06",
+2026-12-03T19:38:21.7617554Z         "text": "2026-12-03T19:09:21.2364250Z CASE_START 22380 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7618115Z         "text_truncated": false
+2026-12-03T19:38:21.7618388Z       },
+2026-12-03T19:38:21.7618606Z       {
+2026-12-03T19:38:21.7618838Z         "line": 162221,
+2026-12-03T19:38:21.7619092Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7619490Z         "raw_sha256": "b9f304944afe6dae8586fb857865a3f9c3b4efb8ce502856bc678db9fb828310",
+2026-12-03T19:38:21.7620140Z         "text": "2026-12-03T19:09:21.2928080Z CASE_START 22381 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7620680Z         "text_truncated": false
+2026-12-03T19:38:21.7620949Z       },
+2026-12-03T19:38:21.7621166Z       {
+2026-12-03T19:38:21.7621402Z         "line": 162228,
+2026-12-03T19:38:21.7621662Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7622064Z         "raw_sha256": "9d082d157495574b26c2a340c3e1b6bc578ab84297837a9e37ece4fa047a52ee",
+2026-12-03T19:38:21.7622742Z         "text": "2026-12-03T19:09:21.3511949Z CASE_START 22382 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7623293Z         "text_truncated": false
+2026-12-03T19:38:21.7623560Z       },
+2026-12-03T19:38:21.7623802Z       {
+2026-12-03T19:38:21.7624014Z         "line": 162235,
+2026-12-03T19:38:21.7624283Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7624641Z         "raw_sha256": "8ad74137b876fb14f142e304134b845d305d48dc9cc87e640c36157e6e9bb598",
+2026-12-03T19:38:21.7625400Z         "text": "2026-12-03T19:09:21.4059369Z CASE_START 22383 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7625991Z         "text_truncated": false
+2026-12-03T19:38:21.7626240Z       },
+2026-12-03T19:38:21.7626479Z       {
+2026-12-03T19:38:21.7626707Z         "line": 162242,
+2026-12-03T19:38:21.7626960Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7627341Z         "raw_sha256": "dacd9454827ac0308d552375686b7b30efe1c61ceabec8071fe2c585bd604b7c",
+2026-12-03T19:38:21.7627980Z         "text": "2026-12-03T19:09:21.4631096Z CASE_START 22384 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7628523Z         "text_truncated": false
+2026-12-03T19:38:21.7628778Z       },
+2026-12-03T19:38:21.7629020Z       {
+2026-12-03T19:38:21.7629264Z         "line": 162249,
+2026-12-03T19:38:21.7629513Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7629915Z         "raw_sha256": "b7a89b825d58be8809e6b80e642ddcadb036dc0250d70c3145e5a7767936022d",
+2026-12-03T19:38:21.7630880Z         "text": "2026-12-03T19:09:21.5179689Z CASE_START 22385 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7631421Z         "text_truncated": false
+2026-12-03T19:38:21.7631759Z       },
+2026-12-03T19:38:21.7631983Z       {
+2026-12-03T19:38:21.7632209Z         "line": 162256,
+2026-12-03T19:38:21.7632494Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7632838Z         "raw_sha256": "0889df16350cbc533d45b5b06cb9343378a0b5594a8fdb3061a2b833c51a277c",
+2026-12-03T19:38:21.7633504Z         "text": "2026-12-03T19:09:21.5747763Z CASE_START 22386 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7634098Z         "text_truncated": false
+2026-12-03T19:38:21.7634354Z       },
+2026-12-03T19:38:21.7634580Z       {
+2026-12-03T19:38:21.7634801Z         "line": 162263,
+2026-12-03T19:38:21.7635201Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7635560Z         "raw_sha256": "fcc8ee52d838360761ee27735736d44179f6670b3928260b40296ea515b8662c",
+2026-12-03T19:38:21.7636224Z         "text": "2026-12-03T19:09:21.6296141Z CASE_START 22387 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7636769Z         "text_truncated": false
+2026-12-03T19:38:21.7637043Z       },
+2026-12-03T19:38:21.7637274Z       {
+2026-12-03T19:38:21.7637496Z         "line": 162270,
+2026-12-03T19:38:21.7637735Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7638109Z         "raw_sha256": "e56345309c831964d45f5d2cee3b12e1978fc181111feef901f653ab1aebd827",
+2026-12-03T19:38:21.7638751Z         "text": "2026-12-03T19:09:21.6887676Z CASE_START 22388 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7639340Z         "text_truncated": false
+2026-12-03T19:38:21.7639601Z       },
+2026-12-03T19:38:21.7639811Z       {
+2026-12-03T19:38:21.7640055Z         "line": 162277,
+2026-12-03T19:38:21.7640323Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7640683Z         "raw_sha256": "19441e4c3e90a1351b9389b74bf8927fb2376ab6caf20bf194b08b44e8af5c56",
+2026-12-03T19:38:21.7641377Z         "text": "2026-12-03T19:09:21.7496896Z CASE_START 22389 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7641920Z         "text_truncated": false
+2026-12-03T19:38:21.7642212Z       },
+2026-12-03T19:38:21.7642451Z       {
+2026-12-03T19:38:21.7642677Z         "line": 162284,
+2026-12-03T19:38:21.7642940Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7643307Z         "raw_sha256": "f843e0f02aaca5f56ffb6e41887641f84dc7321279fc6a5a3b0e774efced25b5",
+2026-12-03T19:38:21.7643944Z         "text": "2026-12-03T19:09:21.8054802Z CASE_START 22390 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7644501Z         "text_truncated": false
+2026-12-03T19:38:21.7644747Z       },
+2026-12-03T19:38:21.7645164Z       {
+2026-12-03T19:38:21.7645444Z         "line": 162291,
+2026-12-03T19:38:21.7645756Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7646153Z         "raw_sha256": "d41a88ef870a8786c1a4f2d2810eb0d6e283567d2897bc883bc7c1593b4c347c",
+2026-12-03T19:38:21.7646809Z         "text": "2026-12-03T19:09:21.8602721Z CASE_START 22391 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7647461Z         "text_truncated": false
+2026-12-03T19:38:21.7647726Z       },
+2026-12-03T19:38:21.7647949Z       {
+2026-12-03T19:38:21.7648214Z         "line": 162298,
+2026-12-03T19:38:21.7648473Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7648884Z         "raw_sha256": "2c35e77c611bfa84b5aa3aae51ed8c7ab4b7c8b4bfb482b9d6dad58f5651957a",
+2026-12-03T19:38:21.7649548Z         "text": "2026-12-03T19:09:21.9176560Z CASE_START 22392 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7650099Z         "text_truncated": false
+2026-12-03T19:38:21.7650384Z       },
+2026-12-03T19:38:21.7650501Z       {
+2026-12-03T19:38:21.7650601Z         "line": 162305,
+2026-12-03T19:38:21.7650741Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7650958Z         "raw_sha256": "d02f0b4ef5821f5ec0190adafa20b981484b5f5f5fe8f0d431eee6aa1ff31190",
+2026-12-03T19:38:21.7651330Z         "text": "2026-12-03T19:09:21.9756428Z CASE_START 22393 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7651460Z         "text_truncated": false
+2026-12-03T19:38:21.7651610Z       },
+2026-12-03T19:38:21.7651726Z       {
+2026-12-03T19:38:21.7651847Z         "line": 162312,
+2026-12-03T19:38:21.7651966Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7652162Z         "raw_sha256": "89e09290eb5808be42d225a2c3f5a7352ea65544c7bb7313d6db3b93b5babd93",
+2026-12-03T19:38:21.7652534Z         "text": "2026-12-03T19:09:22.0309488Z CASE_START 22394 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7652661Z         "text_truncated": false
+2026-12-03T19:38:21.7652759Z       },
+2026-12-03T19:38:21.7652872Z       {
+2026-12-03T19:38:21.7652974Z         "line": 162319,
+2026-12-03T19:38:21.7653098Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7653339Z         "raw_sha256": "034722473d749e49001eb65bfa12cc5b228e221945e8ebd545be1bce9d93ed57",
+2026-12-03T19:38:21.7653756Z         "text": "2026-12-03T19:09:22.0869817Z CASE_START 22395 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7653887Z         "text_truncated": false
+2026-12-03T19:38:21.7653979Z       },
+2026-12-03T19:38:21.7654095Z       {
+2026-12-03T19:38:21.7654178Z         "line": 162326,
+2026-12-03T19:38:21.7654326Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7654522Z         "raw_sha256": "e1a77469d2c355179c2ea4c0422b09f2553c7de098d16c1ec43623a9fc2f58f9",
+2026-12-03T19:38:21.7654900Z         "text": "2026-12-03T19:09:22.1461444Z CASE_START 22396 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7655262Z         "text_truncated": false
+2026-12-03T19:38:21.7655349Z       },
+2026-12-03T19:38:21.7655488Z       {
+2026-12-03T19:38:21.7655584Z         "line": 162333,
+2026-12-03T19:38:21.7655708Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7655903Z         "raw_sha256": "2341a845159b4336b68b25e3769e25c66a0d76874dd47474ec2b45fe4320f8da",
+2026-12-03T19:38:21.7656274Z         "text": "2026-12-03T19:09:22.2006016Z CASE_START 22397 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7656429Z         "text_truncated": false
+2026-12-03T19:38:21.7656516Z       },
+2026-12-03T19:38:21.7656629Z       {
+2026-12-03T19:38:21.7656740Z         "line": 162340,
+2026-12-03T19:38:21.7656852Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7657061Z         "raw_sha256": "f7472f0182a19e6d188c5370187844d3d7dc2f47fc14f9c23eacbc518e1b45bd",
+2026-12-03T19:38:21.7658026Z         "text": "2026-12-03T19:09:22.2598075Z CASE_START 22398 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7658155Z         "text_truncated": false
+2026-12-03T19:38:21.7658254Z       },
+2026-12-03T19:38:21.7658367Z       {
+2026-12-03T19:38:21.7658479Z         "line": 162347,
+2026-12-03T19:38:21.7658602Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7658817Z         "raw_sha256": "57c6227e9506c40d6b00e83ff714e8822f715e869c842b320602c4e3f34ee871",
+2026-12-03T19:38:21.7659184Z         "text": "2026-12-03T19:09:22.3139508Z CASE_START 22399 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7659307Z         "text_truncated": false
+2026-12-03T19:38:21.7659395Z       },
+2026-12-03T19:38:21.7659512Z       {
+2026-12-03T19:38:21.7659596Z         "line": 162354,
+2026-12-03T19:38:21.7659737Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7659955Z         "raw_sha256": "57bf2175117cb9736006b975a24052b0294c8a514ab70bc4dba47991c0393288",
+2026-12-03T19:38:21.7660324Z         "text": "2026-12-03T19:09:22.3690123Z CASE_START 22400 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7660450Z         "text_truncated": false
+2026-12-03T19:38:21.7660527Z       },
+2026-12-03T19:38:21.7660660Z       {
+2026-12-03T19:38:21.7660754Z         "line": 162361,
+2026-12-03T19:38:21.7660927Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7661154Z         "raw_sha256": "f4d46a670f99dd9af0e17c60c59cb2f62ec8fe9fb75fee3e02c9ae153a86fe92",
+2026-12-03T19:38:21.7661495Z         "text": "2026-12-03T19:09:22.4236618Z CASE_START 22401 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7661647Z         "text_truncated": false
+2026-12-03T19:38:21.7661750Z       },
+2026-12-03T19:38:21.7661866Z       {
+2026-12-03T19:38:21.7661987Z         "line": 162368,
+2026-12-03T19:38:21.7662072Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7662374Z         "raw_sha256": "0596eb277ba309c1052275eec845b313f779f1481c42ea59ecf19f52cb299d40",
+2026-12-03T19:38:21.7662728Z         "text": "2026-12-03T19:09:22.4918482Z CASE_START 22402 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7662855Z         "text_truncated": false
+2026-12-03T19:38:21.7662942Z       },
+2026-12-03T19:38:21.7663049Z       {
+2026-12-03T19:38:21.7663190Z         "line": 162375,
+2026-12-03T19:38:21.7663300Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7663524Z         "raw_sha256": "20e4aa49f153d356d0f6bcb574e1ac117339e6311b420e42a67cb52de405a0a4",
+2026-12-03T19:38:21.7663878Z         "text": "2026-12-03T19:09:22.5550045Z CASE_START 22403 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7663992Z         "text_truncated": false
+2026-12-03T19:38:21.7664091Z       },
+2026-12-03T19:38:21.7664214Z       {
+2026-12-03T19:38:21.7664336Z         "line": 162382,
+2026-12-03T19:38:21.7664470Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7664677Z         "raw_sha256": "f881a5c424a6cad30b161334038452c2a323d44173bba160fac219d948174807",
+2026-12-03T19:38:21.7665166Z         "text": "2026-12-03T19:09:22.6115686Z CASE_START 22404 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7665339Z         "text_truncated": false
+2026-12-03T19:38:21.7665454Z       },
+2026-12-03T19:38:21.7665545Z       {
+2026-12-03T19:38:21.7665655Z         "line": 162389,
+2026-12-03T19:38:21.7665766Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7666008Z         "raw_sha256": "9b4a6051fcc5c8aebda7d420970be069dac2de017158a871235d9e268934b282",
+2026-12-03T19:38:21.7666363Z         "text": "2026-12-03T19:09:22.6660293Z CASE_START 22405 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7666491Z         "text_truncated": false
+2026-12-03T19:38:21.7666596Z       },
+2026-12-03T19:38:21.7666717Z       {
+2026-12-03T19:38:21.7666848Z         "line": 162396,
+2026-12-03T19:38:21.7666944Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7667173Z         "raw_sha256": "12d35cb37b820fff3fed8a4158c36696ff95bcaa70a0774a7f7c99dbbb7fa360",
+2026-12-03T19:38:21.7667525Z         "text": "2026-12-03T19:09:22.7211407Z CASE_START 22406 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7667657Z         "text_truncated": false
+2026-12-03T19:38:21.7667780Z       },
+2026-12-03T19:38:21.7667870Z       {
+2026-12-03T19:38:21.7667993Z         "line": 162403,
+2026-12-03T19:38:21.7668089Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7668331Z         "raw_sha256": "36e80a5dcced3e5c6ebf40251677a2c7968b95463495e5f070b269df1cd10586",
+2026-12-03T19:38:21.7668693Z         "text": "2026-12-03T19:09:22.7763829Z CASE_START 22407 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7668820Z         "text_truncated": false
+2026-12-03T19:38:21.7668933Z       },
+2026-12-03T19:38:21.7669023Z       {
+2026-12-03T19:38:21.7669143Z         "line": 162410,
+2026-12-03T19:38:21.7669248Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7669467Z         "raw_sha256": "1914060a183a96f7efaac9ebc44f4ea27d6fb5929e97413cde2604b1996d319b",
+2026-12-03T19:38:21.7669862Z         "text": "2026-12-03T19:09:22.8319871Z CASE_START 22408 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7670005Z         "text_truncated": false
+2026-12-03T19:38:21.7670121Z       },
+2026-12-03T19:38:21.7670218Z       {
+2026-12-03T19:38:21.7670337Z         "line": 162417,
+2026-12-03T19:38:21.7670435Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7670663Z         "raw_sha256": "07f9ede062956b3fb8ad4c1180a463623dd904c695f092efe049b52e0d79e92b",
+2026-12-03T19:38:21.7671048Z         "text": "2026-12-03T19:09:22.8860027Z CASE_START 22409 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7671159Z         "text_truncated": false
+2026-12-03T19:38:21.7671271Z       },
+2026-12-03T19:38:21.7671358Z       {
+2026-12-03T19:38:21.7671494Z         "line": 162424,
+2026-12-03T19:38:21.7671579Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7671823Z         "raw_sha256": "23d10a1ad2a0876843f70d7626aeaf23a34f0c46e71ce25d1b44932e9777a48f",
+2026-12-03T19:38:21.7672208Z         "text": "2026-12-03T19:09:22.9433601Z CASE_START 22410 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7672309Z         "text_truncated": false
+2026-12-03T19:38:21.7672423Z       },
+2026-12-03T19:38:21.7672500Z       {
+2026-12-03T19:38:21.7672688Z         "line": 162431,
+2026-12-03T19:38:21.7672789Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7673011Z         "raw_sha256": "12d83f1b9635ff9b5bda9dc6271cc5507812698c3d731b0d4547ad22f6ad748a",
+2026-12-03T19:38:21.7673442Z         "text": "2026-12-03T19:09:22.9972454Z CASE_START 22411 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7673531Z         "text_truncated": false
+2026-12-03T19:38:21.7673667Z       },
+2026-12-03T19:38:21.7673755Z       {
+2026-12-03T19:38:21.7673875Z         "line": 162438,
+2026-12-03T19:38:21.7673978Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7674192Z         "raw_sha256": "5a653715340b84820eeedc51a3bec5df1d5256ed11cf2edf660cebb96744c50d",
+2026-12-03T19:38:21.7674581Z         "text": "2026-12-03T19:09:23.0522548Z CASE_START 22412 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7674683Z         "text_truncated": false
+2026-12-03T19:38:21.7674814Z       }
+2026-12-03T19:38:21.7674904Z     ]
+2026-12-03T19:38:21.7675132Z   },
+2026-12-03T19:38:21.7675270Z   "last_start_without_matching_end": {
+2026-12-03T19:38:21.7675590Z     "label": "tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7675712Z     "line": 162438,
+2026-12-03T19:38:21.7675808Z     "number": 22412
+2026-12-03T19:38:21.7675908Z   },
+2026-12-03T19:38:21.7676033Z   "longest_completed_case_markers": [
+2026-12-03T19:38:21.7676159Z     {
+2026-12-03T19:38:21.7676275Z       "end_line": 124978,
+2026-12-03T19:38:21.7676602Z       "label": "tests/audio/test_res04_role_render_replay.py\u003a\u003atest_role_gain_edit_bypass_remove_reopen_and_undo_real_scene",
+2026-12-03T19:38:21.7676716Z       "number": 17060,
+2026-12-03T19:38:21.7676825Z       "seconds": 49.469
+2026-12-03T19:38:21.7676946Z     },
+2026-12-03T19:38:21.7677034Z     {
+2026-12-03T19:38:21.7677158Z       "end_line": 124971,
+2026-12-03T19:38:21.7677447Z       "label": "tests/audio/test_res04_role_render_replay.py\u003a\u003atest_role_gain_edit_bypass_remove_reopen_and_undo_real_scene",
+2026-12-03T19:38:21.7677570Z       "number": 17059,
+2026-12-03T19:38:21.7677719Z       "seconds": 48.141
+2026-12-03T19:38:21.7677808Z     },
+2026-12-03T19:38:21.7677922Z     {
+2026-12-03T19:38:21.7678016Z       "end_line": 6764,
+2026-12-03T19:38:21.7678359Z       "label": "tests/assistant/test_production_bridge.py\u003a\u003atest_actual_local_audio_is_literal_and_resumes_only_verified_artifacts",
+2026-12-03T19:38:21.7678464Z       "number": 174,
+2026-12-03T19:38:21.7678629Z       "seconds": 42.766
+2026-12-03T19:38:21.7678743Z     },
+2026-12-03T19:38:21.7678834Z     {
+2026-12-03T19:38:21.7678964Z       "end_line": 19498,
+2026-12-03T19:38:21.7679279Z       "label": "tests/assistant/test_res06_real_studio_production.py\u003a\u003atest_local_proposal_edit_save_reopen_and_real_render",
+2026-12-03T19:38:21.7679401Z       "number": 1993,
+2026-12-03T19:38:21.7679496Z       "seconds": 34.312
+2026-12-03T19:38:21.7679610Z     },
+2026-12-03T19:38:21.7679725Z     {
+2026-12-03T19:38:21.7679833Z       "end_line": 19505,
+2026-12-03T19:38:21.7680154Z       "label": "tests/assistant/test_res06_real_studio_production.py\u003a\u003atest_local_proposal_edit_save_reopen_and_real_render",
+2026-12-03T19:38:21.7680248Z       "number": 1994,
+2026-12-03T19:38:21.7680369Z       "seconds": 34.281
+2026-12-03T19:38:21.7680451Z     },
+2026-12-03T19:38:21.7680603Z     {
+2026-12-03T19:38:21.7680698Z       "end_line": 19491,
+2026-12-03T19:38:21.7681019Z       "label": "tests/assistant/test_res06_real_studio_production.py\u003a\u003atest_local_proposal_edit_save_reopen_and_real_render",
+2026-12-03T19:38:21.7681142Z       "number": 1992,
+2026-12-03T19:38:21.7681224Z       "seconds": 29.954
+2026-12-03T19:38:21.7681363Z     },
+2026-12-03T19:38:21.7681450Z     {
+2026-12-03T19:38:21.7681573Z       "end_line": 19484,
+2026-12-03T19:38:21.7681860Z       "label": "tests/assistant/test_res06_real_studio_production.py\u003a\u003atest_local_proposal_edit_save_reopen_and_real_render",
+2026-12-03T19:38:21.7681972Z       "number": 1991,
+2026-12-03T19:38:21.7682132Z       "seconds": 29.531
+2026-12-03T19:38:21.7682261Z     },
+2026-12-03T19:38:21.7682376Z     {
+2026-12-03T19:38:21.7682476Z       "end_line": 77847,
+2026-12-03T19:38:21.7682784Z       "label": "tests/audio/test_res03_batch_stop.py\u003a\u003atest_actual_multichapter_retry_keeps_first_export_and_render_cache",
+2026-12-03T19:38:21.7682887Z       "number": 10327,
+2026-12-03T19:38:21.7683069Z       "seconds": 29.204
+2026-12-03T19:38:21.7683190Z     },
+2026-12-03T19:38:21.7683282Z     {
+2026-12-03T19:38:21.7683406Z       "end_line": 45091,
+2026-12-03T19:38:21.7683703Z       "label": "tests/audio/test_book_batch.py\u003a\u003atest_restored_completed_books_export_without_any_live_engine_or_ffmpeg",
+2026-12-03T19:38:21.7683833Z       "number": 5649,
+2026-12-03T19:38:21.7683928Z       "seconds": 26.422
+2026-12-03T19:38:21.7684040Z     },
+2026-12-03T19:38:21.7684144Z     {
+2026-12-03T19:38:21.7684249Z       "end_line": 45042,
+2026-12-03T19:38:21.7684561Z       "label": "tests/audio/test_book_batch.py\u003a\u003atest_actual_render_resume_independent_export_and_recorded_status",
+2026-12-03T19:38:21.7684657Z       "number": 5642,
+2026-12-03T19:38:21.7684777Z       "seconds": 18.406
+2026-12-03T19:38:21.7684882Z     },
+2026-12-03T19:38:21.7685161Z     {
+2026-12-03T19:38:21.7685310Z       "end_line": 19799,
+2026-12-03T19:38:21.7685592Z       "label": "tests/assistant/test_res06_render_stop_contract.py\u003a\u003atest_agent_stop_after_real_chapter_and_resume",
+2026-12-03T19:38:21.7685727Z       "number": 2036,
+2026-12-03T19:38:21.7685823Z       "seconds": 17.234
+2026-12-03T19:38:21.7685941Z     },
+2026-12-03T19:38:21.7686044Z     {
+2026-12-03T19:38:21.7686169Z       "end_line": 19806,
+2026-12-03T19:38:21.7686482Z       "label": "tests/assistant/test_res06_render_stop_contract.py\u003a\u003atest_agent_stop_after_real_chapter_and_resume",
+2026-12-03T19:38:21.7686578Z       "number": 2037,
+2026-12-03T19:38:21.7686697Z       "seconds": 17.203
+2026-12-03T19:38:21.7686797Z     },
+2026-12-03T19:38:21.7686913Z     {
+2026-12-03T19:38:21.7687067Z       "end_line": 19785,
+2026-12-03T19:38:21.7687394Z       "label": "tests/assistant/test_res06_render_stop_contract.py\u003a\u003atest_agent_stop_after_real_chapter_and_resume",
+2026-12-03T19:38:21.7687525Z       "number": 2034,
+2026-12-03T19:38:21.7687632Z       "seconds": 17.203
+2026-12-03T19:38:21.7687748Z     },
+2026-12-03T19:38:21.7687843Z     {
+2026-12-03T19:38:21.7687984Z       "end_line": 19792,
+2026-12-03T19:38:21.7688307Z       "label": "tests/assistant/test_res06_render_stop_contract.py\u003a\u003atest_agent_stop_after_real_chapter_and_resume",
+2026-12-03T19:38:21.7688456Z       "number": 2035,
+2026-12-03T19:38:21.7688553Z       "seconds": 17.11
+2026-12-03T19:38:21.7688672Z     },
+2026-12-03T19:38:21.7688787Z     {
+2026-12-03T19:38:21.7688873Z       "end_line": 51772,
+2026-12-03T19:38:21.7689240Z       "label": "tests/audio/test_marker_consumers.py\u003a\u003atest_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm",
+2026-12-03T19:38:21.7689339Z       "number": 6602,
+2026-12-03T19:38:21.7689479Z       "seconds": 17.094
+2026-12-03T19:38:21.7689573Z     },
+2026-12-03T19:38:21.7689684Z     {
+2026-12-03T19:38:21.7689829Z       "end_line": 45077,
+2026-12-03T19:38:21.7690152Z       "label": "tests/audio/test_book_batch.py\u003a\u003atest_post_move_sync_failure_preserves_visible_export_and_retry_verifies",
+2026-12-03T19:38:21.7690272Z       "number": 5647,
+2026-12-03T19:38:21.7690367Z       "seconds": 15.985
+2026-12-03T19:38:21.7690473Z     },
+2026-12-03T19:38:21.7690570Z     {
+2026-12-03T19:38:21.7690701Z       "end_line": 45112,
+2026-12-03T19:38:21.7691026Z       "label": "tests/audio/test_book_batch.py\u003a\u003atest_legacy_completed_marker_requires_live_renderer_before_plan_upgrade",
+2026-12-03T19:38:21.7691122Z       "number": 5652,
+2026-12-03T19:38:21.7691231Z       "seconds": 15.703
+2026-12-03T19:38:21.7691335Z     },
+2026-12-03T19:38:21.7691460Z     {
+2026-12-03T19:38:21.7691556Z       "end_line": 45049,
+2026-12-03T19:38:21.7691870Z       "label": "tests/audio/test_book_batch.py\u003a\u003atest_changed_foreign_export_is_never_overwritten",
+2026-12-03T19:38:21.7691983Z       "number": 5643,
+2026-12-03T19:38:21.7692090Z       "seconds": 15.625
+2026-12-03T19:38:21.7692245Z     },
+2026-12-03T19:38:21.7692334Z     {
+2026-12-03T19:38:21.7692452Z       "end_line": 45105,
+2026-12-03T19:38:21.7692717Z       "label": "tests/audio/test_book_batch.py\u003a\u003atest_invalid_saved_completion_is_not_hidden_by_fresh_synthesis",
+2026-12-03T19:38:21.7692846Z       "number": 5651,
+2026-12-03T19:38:21.7692979Z       "seconds": 15.563
+2026-12-03T19:38:21.7693067Z     },
+2026-12-03T19:38:21.7693183Z     {
+2026-12-03T19:38:21.7693279Z       "end_line": 51758,
+2026-12-03T19:38:21.7693667Z       "label": "tests/audio/test_marker_consumers.py\u003a\u003atest_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm",
+2026-12-03T19:38:21.7693788Z       "number": 6600,
+2026-12-03T19:38:21.7693909Z       "seconds": 15.36
+2026-12-03T19:38:21.7693999Z     }
+2026-12-03T19:38:21.7694116Z   ],
+2026-12-03T19:38:21.7694270Z   "new_tests_or_native_execution": "NOT_RUN",
+2026-12-03T19:38:21.7694393Z   "original_conclusion": "cancelled",
+2026-12-03T19:38:21.7694519Z   "original_job": 144456572331,
+2026-12-03T19:38:21.7694623Z   "original_run": 47163343239,
+2026-12-03T19:38:21.7694759Z   "original_run_attempt": 1,
+2026-12-03T19:38:21.7694847Z   "original_steps": [
+2026-12-03T19:38:21.7695139Z     {
+2026-12-03T19:38:21.7695310Z       "completed_at": "2026-12-03T17:39:24Z",
+2026-12-03T19:38:21.7695416Z       "conclusion": "success",
+2026-12-03T19:38:21.7695541Z       "name": "Set up job",
+2026-12-03T19:38:21.7695623Z       "number": 1,
+2026-12-03T19:38:21.7695784Z       "started_at": "2026-12-03T17:39:23Z",
+2026-12-03T19:38:21.7695886Z       "status": "completed"
+2026-12-03T19:38:21.7696000Z     },
+2026-12-03T19:38:21.7696115Z     {
+2026-12-03T19:38:21.7696216Z       "completed_at": "2026-12-03T17:39:33Z",
+2026-12-03T19:38:21.7696380Z       "conclusion": "success",
+2026-12-03T19:38:21.7696567Z       "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+2026-12-03T19:38:21.7696688Z       "number": 2,
+2026-12-03T19:38:21.7696792Z       "started_at": "2026-12-03T17:39:24Z",
+2026-12-03T19:38:21.7696910Z       "status": "completed"
+2026-12-03T19:38:21.7697043Z     },
+2026-12-03T19:38:21.7697130Z     {
+2026-12-03T19:38:21.7697266Z       "completed_at": "2026-12-03T17:39:34Z",
+2026-12-03T19:38:21.7697367Z       "conclusion": "success",
+2026-12-03T19:38:21.7697696Z       "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+2026-12-03T19:38:21.7697803Z       "number": 3,
+2026-12-03T19:38:21.7697946Z       "started_at": "2026-12-03T17:39:33Z",
+2026-12-03T19:38:21.7698050Z       "status": "completed"
+2026-12-03T19:38:21.7698166Z     },
+2026-12-03T19:38:21.7698266Z     {
+2026-12-03T19:38:21.7698386Z       "completed_at": "2026-12-03T17:40:41Z",
+2026-12-03T19:38:21.7698523Z       "conclusion": "success",
+2026-12-03T19:38:21.7698707Z       "name": "Install pinned desktop and separately verified test audio runtime",
+2026-12-03T19:38:21.7698829Z       "number": 4,
+2026-12-03T19:38:21.7698950Z       "started_at": "2026-12-03T17:39:34Z",
+2026-12-03T19:38:21.7699075Z       "status": "completed"
+2026-12-03T19:38:21.7699197Z     },
+2026-12-03T19:38:21.7699284Z     {
+2026-12-03T19:38:21.7699419Z       "completed_at": "2026-12-03T17:40:44Z",
+2026-12-03T19:38:21.7699520Z       "conclusion": "success",
+2026-12-03T19:38:21.7699730Z       "name": "Require fixture imports under the unchanged audio collection mode",
+2026-12-03T19:38:21.7699833Z       "number": 5,
+2026-12-03T19:38:21.7699963Z       "started_at": "2026-12-03T17:40:41Z",
+2026-12-03T19:38:21.7700104Z       "status": "completed"
+2026-12-03T19:38:21.7700195Z     },
+2026-12-03T19:38:21.7700308Z     {
+2026-12-03T19:38:21.7700428Z       "completed_at": "2026-12-03T17:41:34Z",
+2026-12-03T19:38:21.7700549Z       "conclusion": "success",
+2026-12-03T19:38:21.7700737Z       "name": "Require native MP3 decoded boundaries before the full audio selection",
+2026-12-03T19:38:21.7700896Z       "number": 6,
+2026-12-03T19:38:21.7701030Z       "started_at": "2026-12-03T17:40:44Z",
+2026-12-03T19:38:21.7701142Z       "status": "completed"
+2026-12-03T19:38:21.7701254Z     },
+2026-12-03T19:38:21.7701358Z     {
+2026-12-03T19:38:21.7701495Z       "completed_at": "2026-12-03T17:42:20Z",
+2026-12-03T19:38:21.7701584Z       "conclusion": "success",
+2026-12-03T19:38:21.7701831Z       "name": "Verify real offline SAPI output, native controls and OS credential vault",
+2026-12-03T19:38:21.7701928Z       "number": 7,
+2026-12-03T19:38:21.7702058Z       "started_at": "2026-12-03T17:41:34Z",
+2026-12-03T19:38:21.7702183Z       "status": "completed"
+2026-12-03T19:38:21.7702259Z     },
+2026-12-03T19:38:21.7702392Z     {
+2026-12-03T19:38:21.7702502Z       "completed_at": "2026-12-03T17:42:21Z",
+2026-12-03T19:38:21.7702641Z       "conclusion": "success",
+2026-12-03T19:38:21.7702830Z       "name": "Check native player controls or record the unavailable audio device",
+2026-12-03T19:38:21.7702940Z       "number": 8,
+2026-12-03T19:38:21.7703099Z       "started_at": "2026-12-03T17:42:20Z",
+2026-12-03T19:38:21.7703197Z       "status": "completed"
+2026-12-03T19:38:21.7703310Z     },
+2026-12-03T19:38:21.7703401Z     {
+2026-12-03T19:38:21.7703508Z       "completed_at": "2026-12-03T17:42:22Z",
+2026-12-03T19:38:21.7703676Z       "conclusion": "success",
+2026-12-03T19:38:21.7703874Z       "name": "Exercise the installed native effect parameter dialogs",
+2026-12-03T19:38:21.7704062Z       "number": 9,
+2026-12-03T19:38:21.7704171Z       "started_at": "2026-12-03T17:42:21Z",
+2026-12-03T19:38:21.7704287Z       "status": "completed"
+2026-12-03T19:38:21.7704389Z     },
+2026-12-03T19:38:21.7704520Z     {
+2026-12-03T19:38:21.7704631Z       "completed_at": "2026-12-03T17:42:51Z",
+2026-12-03T19:38:21.7704764Z       "conclusion": "success",
+2026-12-03T19:38:21.7705085Z       "name": "Exercise installed native capture, clip and audiobook controls",
+2026-12-03T19:38:21.7705212Z       "number": 10,
+2026-12-03T19:38:21.7705380Z       "started_at": "2026-12-03T17:42:22Z",
+2026-12-03T19:38:21.7705482Z       "status": "completed"
+2026-12-03T19:38:21.7705598Z     },
+2026-12-03T19:38:21.7705688Z     {
+2026-12-03T19:38:21.7705827Z       "completed_at": "2026-12-03T17:52:16Z",
+2026-12-03T19:38:21.7705971Z       "conclusion": "success",
+2026-12-03T19:38:21.7706164Z       "name": "Require recording state and native-control contracts without skips",
+2026-12-03T19:38:21.7706337Z       "number": 11,
+2026-12-03T19:38:21.7706441Z       "started_at": "2026-12-03T17:42:51Z",
+2026-12-03T19:38:21.7706568Z       "status": "completed"
+2026-12-03T19:38:21.7706683Z     },
+2026-12-03T19:38:21.7706797Z     {
+2026-12-03T19:38:21.7706908Z       "completed_at": "2026-12-03T17:52:18Z",
+2026-12-03T19:38:21.7707034Z       "conclusion": "success",
+2026-12-03T19:38:21.7707238Z       "name": "Require exact installed backup receipt integrity without skips",
+2026-12-03T19:38:21.7707339Z       "number": 12,
+2026-12-03T19:38:21.7707471Z       "started_at": "2026-12-03T17:52:16Z",
+2026-12-03T19:38:21.7707575Z       "status": "completed"
+2026-12-03T19:38:21.7707690Z     },
+2026-12-03T19:38:21.7707766Z     {
+2026-12-03T19:38:21.7707940Z       "completed_at": "2026-12-03T17:53:10Z",
+2026-12-03T19:38:21.7708065Z       "conclusion": "success",
+2026-12-03T19:38:21.7708256Z       "name": "Exercise installed book, structured translation and schedule windows",
+2026-12-03T19:38:21.7708380Z       "number": 13,
+2026-12-03T19:38:21.7708473Z       "started_at": "2026-12-03T17:52:18Z",
+2026-12-03T19:38:21.7708618Z       "status": "completed"
+2026-12-03T19:38:21.7708705Z     },
+2026-12-03T19:38:21.7708822Z     {
+2026-12-03T19:38:21.7708958Z       "completed_at": "2026-12-03T17:53:24Z",
+2026-12-03T19:38:21.7709048Z       "conclusion": "success",
+2026-12-03T19:38:21.7709275Z       "name": "Require actual numeric-loopback translation transport",
+2026-12-03T19:38:21.7709370Z       "number": 14,
+2026-12-03T19:38:21.7709500Z       "started_at": "2026-12-03T17:53:10Z",
+2026-12-03T19:38:21.7709600Z       "status": "completed"
+2026-12-03T19:38:21.7709745Z     },
+2026-12-03T19:38:21.7709883Z     {
+2026-12-03T19:38:21.7709992Z       "completed_at": "2026-12-03T19:09:23Z",
+2026-12-03T19:38:21.7710123Z       "conclusion": "cancelled",
+2026-12-03T19:38:21.7710313Z       "name": "Run provider safety, source integrity and audio recovery regressions",
+2026-12-03T19:38:21.7710436Z       "number": 15,
+2026-12-03T19:38:21.7710555Z       "started_at": "2026-12-03T17:53:24Z",
+2026-12-03T19:38:21.7710689Z       "status": "completed"
+2026-12-03T19:38:21.7710778Z     },
+2026-12-03T19:38:21.7710895Z     {
+2026-12-03T19:38:21.7711014Z       "completed_at": "2026-12-03T19:09:23Z",
+2026-12-03T19:38:21.7711126Z       "conclusion": "skipped",
+2026-12-03T19:38:21.7711300Z       "name": "Verify the installed library still works",
+2026-12-03T19:38:21.7711392Z       "number": 16,
+2026-12-03T19:38:21.7711522Z       "started_at": "2026-12-03T19:09:23Z",
+2026-12-03T19:38:21.7711638Z       "status": "completed"
+2026-12-03T19:38:21.7711756Z     },
+2026-12-03T19:38:21.7711885Z     {
+2026-12-03T19:38:21.7711990Z       "completed_at": "2026-12-03T19:09:24Z",
+2026-12-03T19:38:21.7712119Z       "conclusion": "success",
+2026-12-03T19:38:21.7712299Z       "name": "Preserve audio evidence without recordings or runtime payloads",
+2026-12-03T19:38:21.7712421Z       "number": 17,
+2026-12-03T19:38:21.7712540Z       "started_at": "2026-12-03T19:09:23Z",
+2026-12-03T19:38:21.7712667Z       "status": "completed"
+2026-12-03T19:38:21.7712800Z     },
+2026-12-03T19:38:21.7712890Z     {
+2026-12-03T19:38:21.7713025Z       "completed_at": "2026-12-03T19:09:24Z",
+2026-12-03T19:38:21.7713136Z       "conclusion": "skipped",
+2026-12-03T19:38:21.7713358Z       "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+2026-12-03T19:38:21.7713458Z       "number": 33,
+2026-12-03T19:38:21.7713588Z       "started_at": "2026-12-03T19:09:24Z",
+2026-12-03T19:38:21.7713711Z       "status": "completed"
+2026-12-03T19:38:21.7713811Z     },
+2026-12-03T19:38:21.7713922Z     {
+2026-12-03T19:38:21.7714035Z       "completed_at": "2026-12-03T19:09:26Z",
+2026-12-03T19:38:21.7714176Z       "conclusion": "success",
+2026-12-03T19:38:21.7714393Z       "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+2026-12-03T19:38:21.7714538Z       "number": 34,
+2026-12-03T19:38:21.7714643Z       "started_at": "2026-12-03T19:09:24Z",
+2026-12-03T19:38:21.7714805Z       "status": "completed"
+2026-12-03T19:38:21.7715053Z     },
+2026-12-03T19:38:21.7715144Z     {
+2026-12-03T19:38:21.7715307Z       "completed_at": "2026-12-03T19:09:26Z",
+2026-12-03T19:38:21.7715408Z       "conclusion": "success",
+2026-12-03T19:38:21.7715553Z       "name": "Complete job",
+2026-12-03T19:38:21.7715646Z       "number": 35,
+2026-12-03T19:38:21.7715764Z       "started_at": "2026-12-03T19:09:26Z",
+2026-12-03T19:38:21.7715907Z       "status": "completed"
+2026-12-03T19:38:21.7715997Z     }
+2026-12-03T19:38:21.7716111Z   ],
+2026-12-03T19:38:21.7716221Z   "overlapping_case_markers": 0,
+2026-12-03T19:38:21.7716346Z   "remote_mutations": false,
+2026-12-03T19:38:21.7716516Z   "schema": "resonance-audio52-original-log-inspection/1",
+2026-12-03T19:38:21.7716872Z   "scope": "Existing job log read as data only. Bounded excerpts are not a complete test verdict; the original cancellation is retained.",
+2026-12-03T19:38:21.7717051Z   "status": "COMPLETE_ORIGINAL_LOG_STREAM_INSPECTION",
+2026-12-03T19:38:21.7717147Z   "tail": {
+2026-12-03T19:38:21.7717257Z     "matched": 162491,
+2026-12-03T19:38:21.7717368Z     "omitted_older": 162371,
+2026-12-03T19:38:21.7717501Z     "retained": 120,
+2026-12-03T19:38:21.7717592Z     "rows": [
+2026-12-03T19:38:21.7717710Z       {
+2026-12-03T19:38:21.7717806Z         "line": 162372,
+2026-12-03T19:38:21.7717932Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7718199Z         "raw_sha256": "860eafb8c39001dbaedcc6e4167e04b69b9aab14e87f9f1b6c228851ad510b15",
+2026-12-03T19:38:21.7718346Z         "text": "2026-12-03T19:09:22.5544060Z CASE_END 22402 0.062s",
+2026-12-03T19:38:21.7718522Z         "text_truncated": false
+2026-12-03T19:38:21.7718616Z       },
+2026-12-03T19:38:21.7718781Z       {
+2026-12-03T19:38:21.7718887Z         "line": 162373,
+2026-12-03T19:38:21.7719010Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7719241Z         "raw_sha256": "a9ed15dbe479fef94d5aea24b23d4616e9b6aa919b978523a4f54ffed5d8dc85",
+2026-12-03T19:38:21.7719356Z         "text": "2026-12-03T19:09:22.5544375Z ",
+2026-12-03T19:38:21.7719489Z         "text_truncated": false
+2026-12-03T19:38:21.7719604Z       },
+2026-12-03T19:38:21.7719719Z       {
+2026-12-03T19:38:21.7719814Z         "line": 162374,
+2026-12-03T19:38:21.7719940Z         "raw_bytes": 149,
+2026-12-03T19:38:21.7720163Z         "raw_sha256": "f267d3eb57761eedc0601961c3be417b0f1c514b08d9415a762fb5c4e016ba7e",
+2026-12-03T19:38:21.7720572Z         "text": "2026-12-03T19:09:22.5545000Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-8000] ",
+2026-12-03T19:38:21.7720697Z         "text_truncated": false
+2026-12-03T19:38:21.7720790Z       },
+2026-12-03T19:38:21.7720903Z       {
+2026-12-03T19:38:21.7721025Z         "line": 162375,
+2026-12-03T19:38:21.7721150Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7721373Z         "raw_sha256": "20e4aa49f153d356d0f6bcb574e1ac117339e6311b420e42a67cb52de405a0a4",
+2026-12-03T19:38:21.7721729Z         "text": "2026-12-03T19:09:22.5550045Z CASE_START 22403 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7721861Z         "text_truncated": false
+2026-12-03T19:38:21.7721940Z       },
+2026-12-03T19:38:21.7722077Z       {
+2026-12-03T19:38:21.7722196Z         "line": 162376,
+2026-12-03T19:38:21.7722296Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7722518Z         "raw_sha256": "880b680cbd0a37eb9a8b111e676e6f16933022dccca2dceef14a055ded4958be",
+2026-12-03T19:38:21.7722621Z         "text": "2026-12-03T19:09:22.6098019Z ",
+2026-12-03T19:38:21.7722782Z         "text_truncated": false
+2026-12-03T19:38:21.7722873Z       },
+2026-12-03T19:38:21.7722989Z       {
+2026-12-03T19:38:21.7723083Z         "line": 162377,
+2026-12-03T19:38:21.7723197Z         "raw_bytes": 162,
+2026-12-03T19:38:21.7723434Z         "raw_sha256": "2649f344776331459ec3e30ef007c177038a5515f52ea0f08803d31f7e076d05",
+2026-12-03T19:38:21.7723856Z         "text": "2026-12-03T19:09:22.6103206Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-8000] PASSED [ 97%]",
+2026-12-03T19:38:21.7724019Z         "text_truncated": false
+2026-12-03T19:38:21.7724108Z       },
+2026-12-03T19:38:21.7724228Z       {
+2026-12-03T19:38:21.7724369Z         "line": 162378,
+2026-12-03T19:38:21.7724463Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7724685Z         "raw_sha256": "994d04267ea085b005022db3b0f3789c53769ffcc92f2bb43f76a60a390cfb55",
+2026-12-03T19:38:21.7724800Z         "text": "2026-12-03T19:09:22.6103966Z ",
+2026-12-03T19:38:21.7725063Z         "text_truncated": false
+2026-12-03T19:38:21.7725223Z       },
+2026-12-03T19:38:21.7725353Z       {
+2026-12-03T19:38:21.7725448Z         "line": 162379,
+2026-12-03T19:38:21.7725575Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7725801Z         "raw_sha256": "dfb383f327793eda4fe6a01544932d653631b61142d7e6507f0176bc366509dc",
+2026-12-03T19:38:21.7725958Z         "text": "2026-12-03T19:09:22.6110015Z CASE_END 22403 0.047s",
+2026-12-03T19:38:21.7726096Z         "text_truncated": false
+2026-12-03T19:38:21.7726186Z       },
+2026-12-03T19:38:21.7726302Z       {
+2026-12-03T19:38:21.7726400Z         "line": 162380,
+2026-12-03T19:38:21.7726535Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7726767Z         "raw_sha256": "f151b35583d0e1ce8611ef9980819b3019f2604ed1b1232dc666e96eb2db28e5",
+2026-12-03T19:38:21.7726877Z         "text": "2026-12-03T19:09:22.6110484Z ",
+2026-12-03T19:38:21.7727091Z         "text_truncated": false
+2026-12-03T19:38:21.7727199Z       },
+2026-12-03T19:38:21.7727324Z       {
+2026-12-03T19:38:21.7727427Z         "line": 162381,
+2026-12-03T19:38:21.7727614Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7727850Z         "raw_sha256": "335791bec398d58bf19bc5ad5d9d2a2e5e9a4245c19c69d9cda5761c4deb3141",
+2026-12-03T19:38:21.7728245Z         "text": "2026-12-03T19:09:22.6111083Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-16000] ",
+2026-12-03T19:38:21.7728378Z         "text_truncated": false
+2026-12-03T19:38:21.7728477Z       },
+2026-12-03T19:38:21.7728594Z       {
+2026-12-03T19:38:21.7728710Z         "line": 162382,
+2026-12-03T19:38:21.7728839Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7729065Z         "raw_sha256": "f881a5c424a6cad30b161334038452c2a323d44173bba160fac219d948174807",
+2026-12-03T19:38:21.7729436Z         "text": "2026-12-03T19:09:22.6115686Z CASE_START 22404 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7729561Z         "text_truncated": false
+2026-12-03T19:38:21.7729651Z       },
+2026-12-03T19:38:21.7729775Z       {
+2026-12-03T19:38:21.7730363Z         "line": 162383,
+2026-12-03T19:38:21.7730487Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7730728Z         "raw_sha256": "040cf1403c0366a640683bcc4e722889f674ad6f69843d53fb49829853b32f2d",
+2026-12-03T19:38:21.7730842Z         "text": "2026-12-03T19:09:22.6641189Z ",
+2026-12-03T19:38:21.7730973Z         "text_truncated": false
+2026-12-03T19:38:21.7731058Z       },
+2026-12-03T19:38:21.7731200Z       {
+2026-12-03T19:38:21.7731299Z         "line": 162384,
+2026-12-03T19:38:21.7731427Z         "raw_bytes": 163,
+2026-12-03T19:38:21.7731658Z         "raw_sha256": "46e5a11488eac3e5ed85cf6bc8cbe32b10fe49800dd5515d4d63b6de7be15fa1",
+2026-12-03T19:38:21.7732072Z         "text": "2026-12-03T19:09:22.6646329Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-16000] PASSED [ 97%]",
+2026-12-03T19:38:21.7732251Z         "text_truncated": false
+2026-12-03T19:38:21.7732342Z       },
+2026-12-03T19:38:21.7732478Z       {
+2026-12-03T19:38:21.7732601Z         "line": 162385,
+2026-12-03T19:38:21.7732688Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7732932Z         "raw_sha256": "740791954731269d392bb7ba4533a7fdfe1e82eba575ed046952261dd45a9b50",
+2026-12-03T19:38:21.7733040Z         "text": "2026-12-03T19:09:22.6647043Z ",
+2026-12-03T19:38:21.7733166Z         "text_truncated": false
+2026-12-03T19:38:21.7733306Z       },
+2026-12-03T19:38:21.7733409Z       {
+2026-12-03T19:38:21.7733571Z         "line": 162386,
+2026-12-03T19:38:21.7733669Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7733895Z         "raw_sha256": "b458b7ca2b0eac7cbe7c2b449175d9529546244635f8a460a69df1f4e7e98f2d",
+2026-12-03T19:38:21.7734039Z         "text": "2026-12-03T19:09:22.6652576Z CASE_END 22404 0.063s",
+2026-12-03T19:38:21.7734159Z         "text_truncated": false
+2026-12-03T19:38:21.7734267Z       },
+2026-12-03T19:38:21.7734394Z       {
+2026-12-03T19:38:21.7734488Z         "line": 162387,
+2026-12-03T19:38:21.7734616Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7734835Z         "raw_sha256": "e6a3f0a0b1354f3a3030afde5377c8e43a47b2c4ac3580f31ad1d2cc53d19c03",
+2026-12-03T19:38:21.7735142Z         "text": "2026-12-03T19:09:22.6653209Z ",
+2026-12-03T19:38:21.7735316Z         "text_truncated": false
+2026-12-03T19:38:21.7735449Z       },
+2026-12-03T19:38:21.7735578Z       {
+2026-12-03T19:38:21.7735677Z         "line": 162388,
+2026-12-03T19:38:21.7735815Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7736058Z         "raw_sha256": "7734f7d1c7d88ca04e86e99854ad94b69e1f265cf141d23d9d9d6bebb0d04c3d",
+2026-12-03T19:38:21.7736462Z         "text": "2026-12-03T19:09:22.6655263Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-24000] ",
+2026-12-03T19:38:21.7736593Z         "text_truncated": false
+2026-12-03T19:38:21.7736686Z       },
+2026-12-03T19:38:21.7736801Z       {
+2026-12-03T19:38:21.7736928Z         "line": 162389,
+2026-12-03T19:38:21.7737054Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7737338Z         "raw_sha256": "9b4a6051fcc5c8aebda7d420970be069dac2de017158a871235d9e268934b282",
+2026-12-03T19:38:21.7737709Z         "text": "2026-12-03T19:09:22.6660293Z CASE_START 22405 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7737839Z         "text_truncated": false
+2026-12-03T19:38:21.7737943Z       },
+2026-12-03T19:38:21.7738060Z       {
+2026-12-03T19:38:21.7738183Z         "line": 162390,
+2026-12-03T19:38:21.7738283Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7738524Z         "raw_sha256": "494ca65b7b7a828cf26199b5966b0eae8cad40d3713d9157034fd93a888794d0",
+2026-12-03T19:38:21.7738647Z         "text": "2026-12-03T19:09:22.7192668Z ",
+2026-12-03T19:38:21.7738773Z         "text_truncated": false
+2026-12-03T19:38:21.7738862Z       },
+2026-12-03T19:38:21.7738979Z       {
+2026-12-03T19:38:21.7739064Z         "line": 162391,
+2026-12-03T19:38:21.7739214Z         "raw_bytes": 163,
+2026-12-03T19:38:21.7739446Z         "raw_sha256": "4e1b779e552c513ac58a9321fc55ae63b3b847d99ace8d831fc51cd91432f1ad",
+2026-12-03T19:38:21.7739866Z         "text": "2026-12-03T19:09:22.7197888Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-24000] PASSED [ 97%]",
+2026-12-03T19:38:21.7740014Z         "text_truncated": false
+2026-12-03T19:38:21.7740095Z       },
+2026-12-03T19:38:21.7740236Z       {
+2026-12-03T19:38:21.7740362Z         "line": 162392,
+2026-12-03T19:38:21.7740460Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7740690Z         "raw_sha256": "6efc2008894538aba3bbe883bccefbb06b1865eec88cb4a8155d63506006a7fe",
+2026-12-03T19:38:21.7740790Z         "text": "2026-12-03T19:09:22.7198692Z ",
+2026-12-03T19:38:21.7740937Z         "text_truncated": false
+2026-12-03T19:38:21.7741027Z       },
+2026-12-03T19:38:21.7741148Z       {
+2026-12-03T19:38:21.7741246Z         "line": 162393,
+2026-12-03T19:38:21.7741379Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7741632Z         "raw_sha256": "867c23144cad900e7a0371cdb447345aa77707fea51c9d14abfd9d4e4b9a5f2b",
+2026-12-03T19:38:21.7741776Z         "text": "2026-12-03T19:09:22.7205061Z CASE_END 22405 0.047s",
+2026-12-03T19:38:21.7741906Z         "text_truncated": false
+2026-12-03T19:38:21.7741998Z       },
+2026-12-03T19:38:21.7742100Z       {
+2026-12-03T19:38:21.7742207Z         "line": 162394,
+2026-12-03T19:38:21.7742381Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7742624Z         "raw_sha256": "062221fc0b878c245985fded8dd47f1313eda8755843e89d0f687c8b58513aa2",
+2026-12-03T19:38:21.7742735Z         "text": "2026-12-03T19:09:22.7205348Z ",
+2026-12-03T19:38:21.7742850Z         "text_truncated": false
+2026-12-03T19:38:21.7742952Z       },
+2026-12-03T19:38:21.7743081Z       {
+2026-12-03T19:38:21.7743174Z         "line": 162395,
+2026-12-03T19:38:21.7743304Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7743519Z         "raw_sha256": "a17de7272a76e78f8ae9d16dc5509a5b13d974264f40b9c32c166137b965a0d4",
+2026-12-03T19:38:21.7743924Z         "text": "2026-12-03T19:09:22.7205978Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-44100] ",
+2026-12-03T19:38:21.7744076Z         "text_truncated": false
+2026-12-03T19:38:21.7744164Z       },
+2026-12-03T19:38:21.7744297Z       {
+2026-12-03T19:38:21.7744393Z         "line": 162396,
+2026-12-03T19:38:21.7744523Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7744762Z         "raw_sha256": "12d35cb37b820fff3fed8a4158c36696ff95bcaa70a0774a7f7c99dbbb7fa360",
+2026-12-03T19:38:21.7745291Z         "text": "2026-12-03T19:09:22.7211407Z CASE_START 22406 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7745433Z         "text_truncated": false
+2026-12-03T19:38:21.7745524Z       },
+2026-12-03T19:38:21.7745648Z       {
+2026-12-03T19:38:21.7745780Z         "line": 162397,
+2026-12-03T19:38:21.7745894Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7746216Z         "raw_sha256": "b6e67938a96eeea458a896f72f20a4034ccbae2df446a6a4e2f005e535bd03d0",
+2026-12-03T19:38:21.7746329Z         "text": "2026-12-03T19:09:22.7745165Z ",
+2026-12-03T19:38:21.7746456Z         "text_truncated": false
+2026-12-03T19:38:21.7746559Z       },
+2026-12-03T19:38:21.7746673Z       {
+2026-12-03T19:38:21.7746766Z         "line": 162398,
+2026-12-03T19:38:21.7746890Z         "raw_bytes": 163,
+2026-12-03T19:38:21.7747122Z         "raw_sha256": "cedd57a9060efcba970a9b31efe686028964f276ed3a08e21871b9fe779c7097",
+2026-12-03T19:38:21.7747542Z         "text": "2026-12-03T19:09:22.7750056Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-44100] PASSED [ 97%]",
+2026-12-03T19:38:21.7747687Z         "text_truncated": false
+2026-12-03T19:38:21.7747777Z       },
+2026-12-03T19:38:21.7747894Z       {
+2026-12-03T19:38:21.7748012Z         "line": 162399,
+2026-12-03T19:38:21.7748114Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7748332Z         "raw_sha256": "90b3221204fe91c00658f7c17a59367ffd71cb31811ad50a0bd11c46a78d611e",
+2026-12-03T19:38:21.7748439Z         "text": "2026-12-03T19:09:22.7750739Z ",
+2026-12-03T19:38:21.7748562Z         "text_truncated": false
+2026-12-03T19:38:21.7748639Z       },
+2026-12-03T19:38:21.7748787Z       {
+2026-12-03T19:38:21.7748880Z         "line": 162400,
+2026-12-03T19:38:21.7749001Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7749226Z         "raw_sha256": "ae350d27b6502d32c180c8a268b9ab543ef6b556102649cdc86f3fd9977b5012",
+2026-12-03T19:38:21.7749358Z         "text": "2026-12-03T19:09:22.7756029Z CASE_END 22406 0.062s",
+2026-12-03T19:38:21.7749504Z         "text_truncated": false
+2026-12-03T19:38:21.7749593Z       },
+2026-12-03T19:38:21.7749705Z       {
+2026-12-03T19:38:21.7749800Z         "line": 162401,
+2026-12-03T19:38:21.7749910Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7750164Z         "raw_sha256": "9647eb58b3c19259950a5f41cd7242f18db2cb001a34183e36fec8eadb82ef1d",
+2026-12-03T19:38:21.7750276Z         "text": "2026-12-03T19:09:22.7756793Z ",
+2026-12-03T19:38:21.7750400Z         "text_truncated": false
+2026-12-03T19:38:21.7750489Z       },
+2026-12-03T19:38:21.7750591Z       {
+2026-12-03T19:38:21.7750694Z         "line": 162402,
+2026-12-03T19:38:21.7750825Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7751050Z         "raw_sha256": "9c416efbb78c1c4fa3ca8cff232a2ce98b1c584b5987eafa4cb55bbbab985c37",
+2026-12-03T19:38:21.7751473Z         "text": "2026-12-03T19:09:22.7758528Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-48000] ",
+2026-12-03T19:38:21.7751587Z         "text_truncated": false
+2026-12-03T19:38:21.7751703Z       },
+2026-12-03T19:38:21.7751824Z       {
+2026-12-03T19:38:21.7751918Z         "line": 162403,
+2026-12-03T19:38:21.7752040Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7752237Z         "raw_sha256": "36e80a5dcced3e5c6ebf40251677a2c7968b95463495e5f070b269df1cd10586",
+2026-12-03T19:38:21.7752668Z         "text": "2026-12-03T19:09:22.7763829Z CASE_START 22407 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7752802Z         "text_truncated": false
+2026-12-03T19:38:21.7752889Z       },
+2026-12-03T19:38:21.7753004Z       {
+2026-12-03T19:38:21.7753113Z         "line": 162404,
+2026-12-03T19:38:21.7753232Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7753469Z         "raw_sha256": "b3d54e6471edab35e93d4514bac7f438c022ab25e3a1ff8751ec58aae56363b0",
+2026-12-03T19:38:21.7753577Z         "text": "2026-12-03T19:09:22.8299483Z ",
+2026-12-03T19:38:21.7753702Z         "text_truncated": false
+2026-12-03T19:38:21.7753791Z       },
+2026-12-03T19:38:21.7753903Z       {
+2026-12-03T19:38:21.7754007Z         "line": 162405,
+2026-12-03T19:38:21.7754127Z         "raw_bytes": 163,
+2026-12-03T19:38:21.7754345Z         "raw_sha256": "b9255d4532a60975aa37332a92e1d0b15c80d8ec7e62fc5e9756b924d60c9252",
+2026-12-03T19:38:21.7754807Z         "text": "2026-12-03T19:09:22.8306382Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-48000] PASSED [ 97%]",
+2026-12-03T19:38:21.7755068Z         "text_truncated": false
+2026-12-03T19:38:21.7755187Z       },
+2026-12-03T19:38:21.7755304Z       {
+2026-12-03T19:38:21.7755423Z         "line": 162406,
+2026-12-03T19:38:21.7755518Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7755755Z         "raw_sha256": "8e9324fd1a1b8ad94ade55464425ba746467df96d94738be3ed778ea5fbc7e38",
+2026-12-03T19:38:21.7755875Z         "text": "2026-12-03T19:09:22.8306978Z ",
+2026-12-03T19:38:21.7755999Z         "text_truncated": false
+2026-12-03T19:38:21.7756103Z       },
+2026-12-03T19:38:21.7756218Z       {
+2026-12-03T19:38:21.7756338Z         "line": 162407,
+2026-12-03T19:38:21.7756443Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7756660Z         "raw_sha256": "986170a63a4cd5ca4325821aa4d059415fb606e87eb7183c5de1cb84959a78d1",
+2026-12-03T19:38:21.7756806Z         "text": "2026-12-03T19:09:22.8311961Z CASE_END 22407 0.047s",
+2026-12-03T19:38:21.7756931Z         "text_truncated": false
+2026-12-03T19:38:21.7757006Z       },
+2026-12-03T19:38:21.7757142Z       {
+2026-12-03T19:38:21.7757235Z         "line": 162408,
+2026-12-03T19:38:21.7757373Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7757590Z         "raw_sha256": "a06389f726d1fc086436fdbf5a4262ef31a53b10f24517d79503e4fbddced4e2",
+2026-12-03T19:38:21.7757691Z         "text": "2026-12-03T19:09:22.8312413Z ",
+2026-12-03T19:38:21.7757842Z         "text_truncated": false
+2026-12-03T19:38:21.7757931Z       },
+2026-12-03T19:38:21.7758046Z       {
+2026-12-03T19:38:21.7758140Z         "line": 162409,
+2026-12-03T19:38:21.7758251Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7758489Z         "raw_sha256": "33ac702d8ce812570569624fcb0e88a1a36d647ea4fe493844071fc836064812",
+2026-12-03T19:38:21.7758870Z         "text": "2026-12-03T19:09:22.8315033Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-96000] ",
+2026-12-03T19:38:21.7759012Z         "text_truncated": false
+2026-12-03T19:38:21.7759099Z       },
+2026-12-03T19:38:21.7759200Z       {
+2026-12-03T19:38:21.7759305Z         "line": 162410,
+2026-12-03T19:38:21.7759436Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7759660Z         "raw_sha256": "1914060a183a96f7efaac9ebc44f4ea27d6fb5929e97413cde2604b1996d319b",
+2026-12-03T19:38:21.7760065Z         "text": "2026-12-03T19:09:22.8319871Z CASE_START 22408 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7760178Z         "text_truncated": false
+2026-12-03T19:38:21.7760277Z       },
+2026-12-03T19:38:21.7760418Z       {
+2026-12-03T19:38:21.7760539Z         "line": 162411,
+2026-12-03T19:38:21.7760637Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7760840Z         "raw_sha256": "955b5e391070fa551fb9051d86993900ef44fc39f1593e3b39a9e79de042bd1b",
+2026-12-03T19:38:21.7760959Z         "text": "2026-12-03T19:09:22.8846375Z ",
+2026-12-03T19:38:21.7761095Z         "text_truncated": false
+2026-12-03T19:38:21.7761184Z       },
+2026-12-03T19:38:21.7761296Z       {
+2026-12-03T19:38:21.7761388Z         "line": 162412,
+2026-12-03T19:38:21.7761513Z         "raw_bytes": 163,
+2026-12-03T19:38:21.7761760Z         "raw_sha256": "3aced82d1954a04c32cda4dcc0bd2ad7788b20095bace330fbb8f137d8992a3d",
+2026-12-03T19:38:21.7762169Z         "text": "2026-12-03T19:09:22.8848397Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-96000] PASSED [ 97%]",
+2026-12-03T19:38:21.7762299Z         "text_truncated": false
+2026-12-03T19:38:21.7762386Z       },
+2026-12-03T19:38:21.7762502Z       {
+2026-12-03T19:38:21.7762631Z         "line": 162413,
+2026-12-03T19:38:21.7762727Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7762941Z         "raw_sha256": "49107d057f82ff9f7515082ade2010253d342d445e95b89fa1c9039391ae4a3a",
+2026-12-03T19:38:21.7763049Z         "text": "2026-12-03T19:09:22.8849118Z ",
+2026-12-03T19:38:21.7763231Z         "text_truncated": false
+2026-12-03T19:38:21.7763329Z       },
+2026-12-03T19:38:21.7763444Z       {
+2026-12-03T19:38:21.7763537Z         "line": 162414,
+2026-12-03T19:38:21.7763659Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7763877Z         "raw_sha256": "bb1ae7159d84c2995d9424ea20763c7932d95021d9e506b92d386b951c234c9a",
+2026-12-03T19:38:21.7764030Z         "text": "2026-12-03T19:09:22.8854342Z CASE_END 22408 0.063s",
+2026-12-03T19:38:21.7764155Z         "text_truncated": false
+2026-12-03T19:38:21.7764244Z       },
+2026-12-03T19:38:21.7764359Z       {
+2026-12-03T19:38:21.7764441Z         "line": 162415,
+2026-12-03T19:38:21.7764600Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7764822Z         "raw_sha256": "efe024ea85649b14fd6c18833124d80ef6e154163b0d9c27ca79f11601cde5ff",
+2026-12-03T19:38:21.7765064Z         "text": "2026-12-03T19:09:22.8854576Z ",
+2026-12-03T19:38:21.7765226Z         "text_truncated": false
+2026-12-03T19:38:21.7765304Z       },
+2026-12-03T19:38:21.7765445Z       {
+2026-12-03T19:38:21.7765547Z         "line": 162416,
+2026-12-03T19:38:21.7765672Z         "raw_bytes": 151,
+2026-12-03T19:38:21.7765893Z         "raw_sha256": "73091932e9c51ff5cf75d3cc7b286680669e47f759a168d83e0f306c95cefd5d",
+2026-12-03T19:38:21.7766288Z         "text": "2026-12-03T19:09:22.8855076Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-192000] ",
+2026-12-03T19:38:21.7766436Z         "text_truncated": false
+2026-12-03T19:38:21.7766522Z       },
+2026-12-03T19:38:21.7766637Z       {
+2026-12-03T19:38:21.7766730Z         "line": 162417,
+2026-12-03T19:38:21.7766839Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7767150Z         "raw_sha256": "07f9ede062956b3fb8ad4c1180a463623dd904c695f092efe049b52e0d79e92b",
+2026-12-03T19:38:21.7767524Z         "text": "2026-12-03T19:09:22.8860027Z CASE_START 22409 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7767658Z         "text_truncated": false
+2026-12-03T19:38:21.7767746Z       },
+2026-12-03T19:38:21.7767867Z       {
+2026-12-03T19:38:21.7768011Z         "line": 162418,
+2026-12-03T19:38:21.7768110Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7768339Z         "raw_sha256": "691eccff6a612abdc0a40d6f6275958f6ca44c7a2a21e868ae6eb4c5c747df60",
+2026-12-03T19:38:21.7768448Z         "text": "2026-12-03T19:09:22.9416509Z ",
+2026-12-03T19:38:21.7768620Z         "text_truncated": false
+2026-12-03T19:38:21.7768723Z       },
+2026-12-03T19:38:21.7768854Z       {
+2026-12-03T19:38:21.7768968Z         "line": 162419,
+2026-12-03T19:38:21.7769112Z         "raw_bytes": 164,
+2026-12-03T19:38:21.7769328Z         "raw_sha256": "74d5887492c189680c77ec135066db1a2406b816e2dcee16cdc3aa38cbf832bc",
+2026-12-03T19:38:21.7769756Z         "text": "2026-12-03T19:09:22.9421511Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-1-192000] PASSED [ 97%]",
+2026-12-03T19:38:21.7769899Z         "text_truncated": false
+2026-12-03T19:38:21.7769989Z       },
+2026-12-03T19:38:21.7770108Z       {
+2026-12-03T19:38:21.7770204Z         "line": 162420,
+2026-12-03T19:38:21.7770327Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7770569Z         "raw_sha256": "4f3cef2b8c713f3b87402c068d677e8dc84b62e0f7449f04d2865c4a0c4b6599",
+2026-12-03T19:38:21.7770680Z         "text": "2026-12-03T19:09:22.9422376Z ",
+2026-12-03T19:38:21.7770830Z         "text_truncated": false
+2026-12-03T19:38:21.7770922Z       },
+2026-12-03T19:38:21.7771040Z       {
+2026-12-03T19:38:21.7771146Z         "line": 162421,
+2026-12-03T19:38:21.7771269Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7771494Z         "raw_sha256": "c6464214141154396423a8fcf3eb74de058342f5d59edba0a0af526efaf0453c",
+2026-12-03T19:38:21.7771639Z         "text": "2026-12-03T19:09:22.9427138Z CASE_END 22409 0.046s",
+2026-12-03T19:38:21.7771766Z         "text_truncated": false
+2026-12-03T19:38:21.7771867Z       },
+2026-12-03T19:38:21.7771981Z       {
+2026-12-03T19:38:21.7772134Z         "line": 162422,
+2026-12-03T19:38:21.7772260Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7772487Z         "raw_sha256": "294eeb6b6573f0699ffc026e342bfecd6822bfb231652d4502228a4eae6a7ff0",
+2026-12-03T19:38:21.7772609Z         "text": "2026-12-03T19:09:22.9427371Z ",
+2026-12-03T19:38:21.7772738Z         "text_truncated": false
+2026-12-03T19:38:21.7772828Z       },
+2026-12-03T19:38:21.7772947Z       {
+2026-12-03T19:38:21.7773032Z         "line": 162423,
+2026-12-03T19:38:21.7773181Z         "raw_bytes": 149,
+2026-12-03T19:38:21.7773423Z         "raw_sha256": "e7eb79f712d778831c1e91636dd0f712c323a5599ee3e618a5b1b9c7e4da6cb8",
+2026-12-03T19:38:21.7773821Z         "text": "2026-12-03T19:09:22.9427982Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-2-8000] ",
+2026-12-03T19:38:21.7773950Z         "text_truncated": false
+2026-12-03T19:38:21.7774030Z       },
+2026-12-03T19:38:21.7774169Z       {
+2026-12-03T19:38:21.7774270Z         "line": 162424,
+2026-12-03T19:38:21.7774394Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7774623Z         "raw_sha256": "23d10a1ad2a0876843f70d7626aeaf23a34f0c46e71ce25d1b44932e9777a48f",
+2026-12-03T19:38:21.7775096Z         "text": "2026-12-03T19:09:22.9433601Z CASE_START 22410 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7775274Z         "text_truncated": false
+2026-12-03T19:38:21.7775381Z       },
+2026-12-03T19:38:21.7775499Z       {
+2026-12-03T19:38:21.7775594Z         "line": 162425,
+2026-12-03T19:38:21.7775708Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7775959Z         "raw_sha256": "f8f8adbb1993e31792a2a7cd6a59390b123cae238e93e3a138b241f39d0d8cb5",
+2026-12-03T19:38:21.7776068Z         "text": "2026-12-03T19:09:22.9955987Z ",
+2026-12-03T19:38:21.7776194Z         "text_truncated": false
+2026-12-03T19:38:21.7776284Z       },
+2026-12-03T19:38:21.7776391Z       {
+2026-12-03T19:38:21.7776500Z         "line": 162426,
+2026-12-03T19:38:21.7776656Z         "raw_bytes": 162,
+2026-12-03T19:38:21.7776893Z         "raw_sha256": "f61dbf2a153e6af6a74ea5af9748c83da7ecc07fe42f8d5eaabbdaa837ce3d47",
+2026-12-03T19:38:21.7777311Z         "text": "2026-12-03T19:09:22.9960755Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-2-8000] PASSED [ 97%]",
+2026-12-03T19:38:21.7777482Z         "text_truncated": false
+2026-12-03T19:38:21.7777584Z       },
+2026-12-03T19:38:21.7777711Z       {
+2026-12-03T19:38:21.7777835Z         "line": 162427,
+2026-12-03T19:38:21.7777933Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7778151Z         "raw_sha256": "5520eebff73664701e560bac5b2627c5a3ee8c7e877a4c3b8ed6acd4c6f8718c",
+2026-12-03T19:38:21.7778290Z         "text": "2026-12-03T19:09:22.9961428Z ",
+2026-12-03T19:38:21.7778427Z         "text_truncated": false
+2026-12-03T19:38:21.7778515Z       },
+2026-12-03T19:38:21.7778634Z       {
+2026-12-03T19:38:21.7778730Z         "line": 162428,
+2026-12-03T19:38:21.7778859Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7779101Z         "raw_sha256": "c191d2675b7443c319cecd87abbdc734a1f1785f6b1ac4ae4acf14e5ce32409b",
+2026-12-03T19:38:21.7779244Z         "text": "2026-12-03T19:09:22.9966760Z CASE_END 22410 0.063s",
+2026-12-03T19:38:21.7779373Z         "text_truncated": false
+2026-12-03T19:38:21.7779465Z       },
+2026-12-03T19:38:21.7779600Z       {
+2026-12-03T19:38:21.7779707Z         "line": 162429,
+2026-12-03T19:38:21.7779831Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7780055Z         "raw_sha256": "68fc88d26e1fc2296f4a95b78635e747bf1df70ff3a2d8697187bb9b0489d248",
+2026-12-03T19:38:21.7780166Z         "text": "2026-12-03T19:09:22.9967480Z ",
+2026-12-03T19:38:21.7780292Z         "text_truncated": false
+2026-12-03T19:38:21.7780391Z       },
+2026-12-03T19:38:21.7780505Z       {
+2026-12-03T19:38:21.7780599Z         "line": 162430,
+2026-12-03T19:38:21.7780725Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7781014Z         "raw_sha256": "f16dc5c1c7f4b7b6f499bb0bb1af85a9a8c9e1f6413712e4e1e1462f47f9b815",
+2026-12-03T19:38:21.7781420Z         "text": "2026-12-03T19:09:22.9968182Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-2-16000] ",
+2026-12-03T19:38:21.7781549Z         "text_truncated": false
+2026-12-03T19:38:21.7781639Z       },
+2026-12-03T19:38:21.7781759Z       {
+2026-12-03T19:38:21.7781845Z         "line": 162431,
+2026-12-03T19:38:21.7781992Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7782220Z         "raw_sha256": "12d83f1b9635ff9b5bda9dc6271cc5507812698c3d731b0d4547ad22f6ad748a",
+2026-12-03T19:38:21.7782575Z         "text": "2026-12-03T19:09:22.9972454Z CASE_START 22411 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7782717Z         "text_truncated": false
+2026-12-03T19:38:21.7782796Z       },
+2026-12-03T19:38:21.7782935Z       {
+2026-12-03T19:38:21.7783032Z         "line": 162432,
+2026-12-03T19:38:21.7783159Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7783386Z         "raw_sha256": "69765d35cce6d41063aa4e3a864caf8c84a597708e82a7c7d29230c468a3411b",
+2026-12-03T19:38:21.7783486Z         "text": "2026-12-03T19:09:23.0505158Z ",
+2026-12-03T19:38:21.7783633Z         "text_truncated": false
+2026-12-03T19:38:21.7783720Z       },
+2026-12-03T19:38:21.7783837Z       {
+2026-12-03T19:38:21.7783953Z         "line": 162433,
+2026-12-03T19:38:21.7784068Z         "raw_bytes": 163,
+2026-12-03T19:38:21.7784317Z         "raw_sha256": "b4f5afad73f416f1376a5962d361ac519b4c59b67e9ff5716de929729f370ea3",
+2026-12-03T19:38:21.7784737Z         "text": "2026-12-03T19:09:23.0510674Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-2-16000] PASSED [ 97%]",
+2026-12-03T19:38:21.7784865Z         "text_truncated": false
+2026-12-03T19:38:21.7785082Z       },
+2026-12-03T19:38:21.7785202Z       {
+2026-12-03T19:38:21.7785354Z         "line": 162434,
+2026-12-03T19:38:21.7785461Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7785716Z         "raw_sha256": "3cc6b6afb08b17305187be3bdf8a8fdbe01b4782e07be25ddd79c9bcc3f958cf",
+2026-12-03T19:38:21.7785832Z         "text": "2026-12-03T19:09:23.0511609Z ",
+2026-12-03T19:38:21.7785945Z         "text_truncated": false
+2026-12-03T19:38:21.7786047Z       },
+2026-12-03T19:38:21.7786174Z       {
+2026-12-03T19:38:21.7786326Z         "line": 162435,
+2026-12-03T19:38:21.7786456Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7786672Z         "raw_sha256": "c1f75d86afa041a49e1a361e0822ac82c9383fd14afe3faa036dc6d50874498a",
+2026-12-03T19:38:21.7786832Z         "text": "2026-12-03T19:09:23.0516975Z CASE_END 22411 0.047s",
+2026-12-03T19:38:21.7786968Z         "text_truncated": false
+2026-12-03T19:38:21.7787077Z       },
+2026-12-03T19:38:21.7787194Z       {
+2026-12-03T19:38:21.7787289Z         "line": 162436,
+2026-12-03T19:38:21.7787415Z         "raw_bytes": 31,
+2026-12-03T19:38:21.7787652Z         "raw_sha256": "72a99792b3baf119c068655971785cef0c90bb6e71725e5f05da228e3d6c9998",
+2026-12-03T19:38:21.7787759Z         "text": "2026-12-03T19:09:23.0517223Z ",
+2026-12-03T19:38:21.7787884Z         "text_truncated": false
+2026-12-03T19:38:21.7788015Z       },
+2026-12-03T19:38:21.7788140Z       {
+2026-12-03T19:38:21.7788246Z         "line": 162437,
+2026-12-03T19:38:21.7788384Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7788626Z         "raw_sha256": "ee561f64fc736e8d8fd240edbe4df0ed249bfd59e6f3e95789205c8be8d4de85",
+2026-12-03T19:38:21.7789017Z         "text": "2026-12-03T19:09:23.0517749Z tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected[oversized-riff-2-24000] ",
+2026-12-03T19:38:21.7789150Z         "text_truncated": false
+2026-12-03T19:38:21.7789254Z       },
+2026-12-03T19:38:21.7789367Z       {
+2026-12-03T19:38:21.7789461Z         "line": 162438,
+2026-12-03T19:38:21.7789586Z         "raw_bytes": 142,
+2026-12-03T19:38:21.7789867Z         "raw_sha256": "5a653715340b84820eeedc51a3bec5df1d5256ed11cf2edf660cebb96744c50d",
+2026-12-03T19:38:21.7790259Z         "text": "2026-12-03T19:09:23.0522548Z CASE_START 22412 tests/audio/test_speech_pcm_container_contract.py\u003a\u003atest_ambiguous_speech_container_is_rejected",
+2026-12-03T19:38:21.7790386Z         "text_truncated": false
+2026-12-03T19:38:21.7790477Z       },
+2026-12-03T19:38:21.7790595Z       {
+2026-12-03T19:38:21.7790684Z         "line": 162439,
+2026-12-03T19:38:21.7790827Z         "raw_bytes": 67,
+2026-12-03T19:38:21.7791051Z         "raw_sha256": "e10b135b5ee61aee8490b9410264c68ffe2d714276d1f686dbe94baa56adfc2b",
+2026-12-03T19:38:21.7791250Z         "text": "2026-12-03T19:09:23.2120693Z \u0023\u0023[error]The operation was canceled.",
+2026-12-03T19:38:21.7791378Z         "text_truncated": false
+2026-12-03T19:38:21.7791459Z       },
+2026-12-03T19:38:21.7791611Z       {
+2026-12-03T19:38:21.7791708Z         "line": 162440,
+2026-12-03T19:38:21.7791832Z         "raw_bytes": 108,
+2026-12-03T19:38:21.7792061Z         "raw_sha256": "f4c3737ff727577ce00acb9451736733e8fc64aa8c590e2495358a64538728c6",
+2026-12-03T19:38:21.7792349Z         "text": "2026-12-03T19:09:23.2970094Z \u0023\u0023[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+2026-12-03T19:38:21.7792501Z         "text_truncated": false
+2026-12-03T19:38:21.7792591Z       },
+2026-12-03T19:38:21.7792707Z       {
+2026-12-03T19:38:21.7792803Z         "line": 162441,
+2026-12-03T19:38:21.7792919Z         "raw_bytes": 36,
+2026-12-03T19:38:21.7793180Z         "raw_sha256": "91eda27a7dbb7a97c0cc954829d620e3360f0eb60558fe9a238492a646f0c825",
+2026-12-03T19:38:21.7793302Z         "text": "2026-12-03T19:09:23.2970829Z with:",
+2026-12-03T19:38:21.7793435Z         "text_truncated": false
+2026-12-03T19:38:21.7793526Z       },
+2026-12-03T19:38:21.7793631Z       {
+2026-12-03T19:38:21.7793739Z         "line": 162442,
+2026-12-03T19:38:21.7793872Z         "raw_bytes": 92,
+2026-12-03T19:38:21.7794103Z         "raw_sha256": "fdc328ab4ea46866dc3144fdf04df8b9e29f438ca0fc167aae91cb427d5ff6f2",
+2026-12-03T19:38:21.7794349Z         "text": "2026-12-03T19:09:23.2971239Z   name: carr-audio-52d8e377992ac68c86cf598cdc3f69d15e66c726-1",
+2026-12-03T19:38:21.7794466Z         "text_truncated": false
+2026-12-03T19:38:21.7794589Z       },
+2026-12-03T19:38:21.7794712Z       {
+2026-12-03T19:38:21.7794807Z         "line": 162443,
+2026-12-03T19:38:21.7795052Z         "raw_bytes": 69,
+2026-12-03T19:38:21.7795335Z         "raw_sha256": "5b40c311f3679654ac5de6065e28ebc1a5c2b0646d7e0a2576b244f95a3f008a",
+2026-12-03T19:38:21.7795535Z         "text": "2026-12-03T19:09:23.2971780Z   path: carr-library/audio-ci-results/",
+2026-12-03T19:38:21.7795673Z         "text_truncated": false
+2026-12-03T19:38:21.7795762Z       },
+2026-12-03T19:38:21.7795879Z       {
+2026-12-03T19:38:21.7795995Z         "line": 162444,
+2026-12-03T19:38:21.7796124Z         "raw_bytes": 56,
+2026-12-03T19:38:21.7796364Z         "raw_sha256": "cf36d5963fa10bf21fd379dfda3a3877721eb9cc2a862c43c850a1ba7e0479e1",
+2026-12-03T19:38:21.7796526Z         "text": "2026-12-03T19:09:23.2972188Z   if-no-files-found: warn",
+2026-12-03T19:38:21.7796655Z         "text_truncated": false
+2026-12-03T19:38:21.7796746Z       },
+2026-12-03T19:38:21.7796866Z       {
+2026-12-03T19:38:21.7796969Z         "line": 162445,
+2026-12-03T19:38:21.7797093Z         "raw_bytes": 50,
+2026-12-03T19:38:21.7797354Z         "raw_sha256": "030a661a1492e774f47f69404c63e7822babc01552855d572e609775bb6af4e8",
+2026-12-03T19:38:21.7797503Z         "text": "2026-12-03T19:09:23.2972521Z   retention-days: 7",
+2026-12-03T19:38:21.7797627Z         "text_truncated": false
+2026-12-03T19:38:21.7797725Z       },
+2026-12-03T19:38:21.7797835Z       {
+2026-12-03T19:38:21.7797930Z         "line": 162446,
+2026-12-03T19:38:21.7798051Z         "raw_bytes": 53,
+2026-12-03T19:38:21.7798271Z         "raw_sha256": "31616a2a72ac606519230361a15b0ebbbbd03b2c161506cf21d6f3ebaca61c30",
+2026-12-03T19:38:21.7798431Z         "text": "2026-12-03T19:09:23.2972831Z   compression-level: 6",
+2026-12-03T19:38:21.7798556Z         "text_truncated": false
+2026-12-03T19:38:21.7798701Z       },
+2026-12-03T19:38:21.7798813Z       {
+2026-12-03T19:38:21.7798896Z         "line": 162447,
+2026-12-03T19:38:21.7799037Z         "raw_bytes": 49,
+2026-12-03T19:38:21.7799263Z         "raw_sha256": "a8db661f7e11fda0b43a3f9be2330024415cd5cc8df28b3e6da40a3b6a5e7900",
+2026-12-03T19:38:21.7799405Z         "text": "2026-12-03T19:09:23.2973141Z   overwrite: false",
+2026-12-03T19:38:21.7799537Z         "text_truncated": false
+2026-12-03T19:38:21.7799614Z       },
+2026-12-03T19:38:21.7799750Z       {
+2026-12-03T19:38:21.7799842Z         "line": 162448,
+2026-12-03T19:38:21.7799983Z         "raw_bytes": 60,
+2026-12-03T19:38:21.7800186Z         "raw_sha256": "b4d3d697d4da81694960b2afb0bdc80791add2c6d2a1904cbeb85cc7bce911f4",
+2026-12-03T19:38:21.7800364Z         "text": "2026-12-03T19:09:23.2973474Z   include-hidden-files: false",
+2026-12-03T19:38:21.7800509Z         "text_truncated": false
+2026-12-03T19:38:21.7800597Z       },
+2026-12-03T19:38:21.7800711Z       {
+2026-12-03T19:38:21.7800808Z         "line": 162449,
+2026-12-03T19:38:21.7800918Z         "raw_bytes": 46,
+2026-12-03T19:38:21.7801154Z         "raw_sha256": "49a228a46851ce0249ee9a19412d9ab37af0de45c6886408d507f79e24a79091",
+2026-12-03T19:38:21.7801292Z         "text": "2026-12-03T19:09:23.2973813Z   archive: true",
+2026-12-03T19:38:21.7801429Z         "text_truncated": false
+2026-12-03T19:38:21.7801522Z       },
+2026-12-03T19:38:21.7801612Z       {
+2026-12-03T19:38:21.7801771Z         "line": 162450,
+2026-12-03T19:38:21.7801907Z         "raw_bytes": 35,
+2026-12-03T19:38:21.7802103Z         "raw_sha256": "8f492611027bee4114fa97e1be5a148340e7ff0cd6b9bfc50c04e9c1ddc05df2",
+2026-12-03T19:38:21.7802248Z         "text": "2026-12-03T19:09:23.2974150Z env:",
+2026-12-03T19:38:21.7802364Z         "text_truncated": false
+2026-12-03T19:38:21.7802469Z       },
+2026-12-03T19:38:21.7802609Z       {
+2026-12-03T19:38:21.7802702Z         "line": 162451,
+2026-12-03T19:38:21.7802823Z         "raw_bytes": 46,
+2026-12-03T19:38:21.7803036Z         "raw_sha256": "eb216dceafa8099c7244ae3e963fa3c68fb5e6f2c1e9fdfa17f1f65a1854c7b2",
+2026-12-03T19:38:21.7803205Z         "text": "2026-12-03T19:09:23.2974397Z   PYTHONUTF8: 1",
+2026-12-03T19:38:21.7803337Z         "text_truncated": false
+2026-12-03T19:38:21.7803427Z       },
+2026-12-03T19:38:21.7803540Z       {
+2026-12-03T19:38:21.7803634Z         "line": 162452,
+2026-12-03T19:38:21.7803793Z         "raw_bytes": 52,
+2026-12-03T19:38:21.7804008Z         "raw_sha256": "3789c72862cf282f6ff0b0c1554111761e67602a89e70b269ec8e07c5896c30e",
+2026-12-03T19:38:21.7804180Z         "text": "2026-12-03T19:09:23.2974683Z   PYTHONUNBUFFERED: 1",
+2026-12-03T19:38:21.7804307Z         "text_truncated": false
+2026-12-03T19:38:21.7804397Z       },
+2026-12-03T19:38:21.7804513Z       {
+2026-12-03T19:38:21.7804618Z         "line": 162453,
+2026-12-03T19:38:21.7804737Z         "raw_bytes": 50,
+2026-12-03T19:38:21.7805082Z         "raw_sha256": "7291e7f73568c51055796d74ea2b679c7ec7b8121b8a35e51706fcb18a373b2d",
+2026-12-03T19:38:21.7805293Z         "text": "2026-12-03T19:09:23.2974983Z   HF_HUB_OFFLINE: 1",
+2026-12-03T19:38:21.7805429Z         "text_truncated": false
+2026-12-03T19:38:21.7805543Z       },
+2026-12-03T19:38:21.7805661Z       {
+2026-12-03T19:38:21.7805753Z         "line": 162454,
+2026-12-03T19:38:21.7805879Z         "raw_bytes": 56,
+2026-12-03T19:38:21.7806057Z         "raw_sha256": "0475524539821cca0d2d639a663b0b9b8ebe2b0566c489a4383987c305f027a3",
+2026-12-03T19:38:21.7806260Z         "text": "2026-12-03T19:09:23.2975279Z   TRANSFORMERS_OFFLINE: 1",
+2026-12-03T19:38:21.7806385Z         "text_truncated": false
+2026-12-03T19:38:21.7806473Z       },
+2026-12-03T19:38:21.7806584Z       {
+2026-12-03T19:38:21.7806666Z         "line": 162455,
+2026-12-03T19:38:21.7806824Z         "raw_bytes": 48,
+2026-12-03T19:38:21.7807101Z         "raw_sha256": "21f51b6b951e402bf9f180a87b5af80d6e79b733eed6d0dc2035e78615661d42",
+2026-12-03T19:38:21.7807286Z         "text": "2026-12-03T19:09:23.2975601Z   DO_NOT_TRACK: 1",
+2026-12-03T19:38:21.7807472Z         "text_truncated": false
+2026-12-03T19:38:21.7807554Z       },
+2026-12-03T19:38:21.7807693Z       {
+2026-12-03T19:38:21.7807789Z         "line": 162456,
+2026-12-03T19:38:21.7807909Z         "raw_bytes": 57,
+2026-12-03T19:38:21.7808110Z         "raw_sha256": "7ab5f1ab55c1b93dcdaf5546252bf8d92156cd241121faf55fdf1d678e6f8ed5",
+2026-12-03T19:38:21.7808296Z         "text": "2026-12-03T19:09:23.2975880Z   CARR_LONG_AUDIO_TESTS: 1",
+2026-12-03T19:38:21.7808449Z         "text_truncated": false
+2026-12-03T19:38:21.7808541Z       },
+2026-12-03T19:38:21.7808737Z       {
+2026-12-03T19:38:21.7808836Z         "line": 162457,
+2026-12-03T19:38:21.7808947Z         "raw_bytes": 93,
+2026-12-03T19:38:21.7809150Z         "raw_sha256": "3ad32c7655e3422782e8860e5654dcc540da27a6a9c8f91d7322c39266ecdf4c",
+2026-12-03T19:38:21.7809437Z         "text": "2026-12-03T19:09:23.2976388Z   pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T19:38:21.7809565Z         "text_truncated": false
+2026-12-03T19:38:21.7809660Z       },
+2026-12-03T19:38:21.7809778Z       {
+2026-12-03T19:38:21.7809883Z         "line": 162458,
+2026-12-03T19:38:21.7810019Z         "raw_bytes": 108,
+2026-12-03T19:38:21.7810213Z         "raw_sha256": "f69f891e0d7bf3a180357c7e7d4e5a53756424a746f582965cef549be6cfdde4",
+2026-12-03T19:38:21.7810538Z         "text": "2026-12-03T19:09:23.2977223Z   PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64/lib/pkgconfig",
+2026-12-03T19:38:21.7810657Z         "text_truncated": false
+2026-12-03T19:38:21.7810760Z       },
+2026-12-03T19:38:21.7810883Z       {
+2026-12-03T19:38:21.7810977Z         "line": 162459,
+2026-12-03T19:38:21.7811115Z         "raw_bytes": 94,
+2026-12-03T19:38:21.7811317Z         "raw_sha256": "9715cece06d0e5208cbd81de4f40a8d23ec8804e7b9e462a2078af6e6cc3f16e",
+2026-12-03T19:38:21.7811589Z         "text": "2026-12-03T19:09:23.2977888Z   Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T19:38:21.7811726Z         "text_truncated": false
+2026-12-03T19:38:21.7811821Z       },
+2026-12-03T19:38:21.7811936Z       {
+2026-12-03T19:38:21.7812030Z         "line": 162460,
+2026-12-03T19:38:21.7812150Z         "raw_bytes": 95,
+2026-12-03T19:38:21.7812354Z         "raw_sha256": "7a4a75ea596e3a0040a4deb914d42101060a27607f21b8b066895e29e57a875f",
+2026-12-03T19:38:21.7812620Z         "text": "2026-12-03T19:09:23.2978496Z   Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T19:38:21.7812803Z         "text_truncated": false
+2026-12-03T19:38:21.7812892Z       },
+2026-12-03T19:38:21.7813010Z       {
+2026-12-03T19:38:21.7813113Z         "line": 162461,
+2026-12-03T19:38:21.7813234Z         "raw_bytes": 95,
+2026-12-03T19:38:21.7813437Z         "raw_sha256": "7501e761a09eeb49f6d8d33fd7a9fc5874d7bd8c19ad04f863a83e932b1f3fe3",
+2026-12-03T19:38:21.7813701Z         "text": "2026-12-03T19:09:23.2979074Z   Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T19:38:21.7813828Z         "text_truncated": false
+2026-12-03T19:38:21.7813931Z       },
+2026-12-03T19:38:21.7814057Z       {
+2026-12-03T19:38:21.7814153Z         "line": 162462,
+2026-12-03T19:38:21.7814275Z         "raw_bytes": 99,
+2026-12-03T19:38:21.7814464Z         "raw_sha256": "40be75464f8fee4698c7daa376eacd31d4c656c36fa37f3d784f71a549a2d9b5",
+2026-12-03T19:38:21.7814765Z         "text": "2026-12-03T19:09:23.2979700Z   CARR_FFMPEG: D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffmpeg.exe",
+2026-12-03T19:38:21.7814892Z         "text_truncated": false
+2026-12-03T19:38:21.7815140Z       },
+2026-12-03T19:38:21.7815266Z       {
+2026-12-03T19:38:21.7815349Z         "line": 162463,
+2026-12-03T19:38:21.7815497Z         "raw_bytes": 43,
+2026-12-03T19:38:21.7815696Z         "raw_sha256": "64908bc7d607c89749fc6c9f6c91b235f1548dbba21074d7a2f3dede0656c9c5",
+2026-12-03T19:38:21.7815889Z         "text": "2026-12-03T19:09:23.2980208Z \u0023\u0023[endgroup]",
+2026-12-03T19:38:21.7816017Z         "text_truncated": false
+2026-12-03T19:38:21.7816092Z       },
+2026-12-03T19:38:21.7816279Z       {
+2026-12-03T19:38:21.7816375Z         "line": 162464,
+2026-12-03T19:38:21.7816497Z         "raw_bytes": 86,
+2026-12-03T19:38:21.7816698Z         "raw_sha256": "246fce3cda832bf3ba4cd142c68821425a7133fcb7ac36424cdbd5b5bc781ef7",
+2026-12-03T19:38:21.7816935Z         "text": "2026-12-03T19:09:23.5401817Z With the provided path, there will be 35 files uploaded",
+2026-12-03T19:38:21.7817105Z         "text_truncated": false
+2026-12-03T19:38:21.7817194Z       },
+2026-12-03T19:38:21.7817308Z       {
+2026-12-03T19:38:21.7817400Z         "line": 162465,
+2026-12-03T19:38:21.7817510Z         "raw_bytes": 54,
+2026-12-03T19:38:21.7817716Z         "raw_sha256": "4655cac73c3059d19fbe8498d95ae23ce81d9df1770785d8173f09abdd8b4368",
+2026-12-03T19:38:21.7817913Z         "text": "2026-12-03T19:09:23.5407326Z Artifact name is valid!",
+2026-12-03T19:38:21.7818039Z         "text_truncated": false
+2026-12-03T19:38:21.7818127Z       },
+2026-12-03T19:38:21.7818231Z       {
+2026-12-03T19:38:21.7818335Z         "line": 162466,
+2026-12-03T19:38:21.7818483Z         "raw_bytes": 61,
+2026-12-03T19:38:21.7818678Z         "raw_sha256": "236c4a46373bb476744e8b0dec7cb4fc8593e28d159bc05917d44f81ea1961cd",
+2026-12-03T19:38:21.7818866Z         "text": "2026-12-03T19:09:23.5409027Z Root directory input is valid!",
+2026-12-03T19:38:21.7818968Z         "text_truncated": false
+2026-12-03T19:38:21.7819128Z       },
+2026-12-03T19:38:21.7819259Z       {
+2026-12-03T19:38:21.7819354Z         "line": 162467,
+2026-12-03T19:38:21.7819478Z         "raw_bytes": 108,
+2026-12-03T19:38:21.7819676Z         "raw_sha256": "d7acb206d29a9bb4a2fb73ae8101fc2ee2c307218d20f676c81765a53524b79d",
+2026-12-03T19:38:21.7819988Z         "text": "2026-12-03T19:09:23.7633481Z Uploading artifact: carr-audio-52d8e377992ac68c86cf598cdc3f69d15e66c726-1.zip",
+2026-12-03T19:38:21.7820139Z         "text_truncated": false
+2026-12-03T19:38:21.7820229Z       },
+2026-12-03T19:38:21.7820339Z       {
+2026-12-03T19:38:21.7820431Z         "line": 162468,
+2026-12-03T19:38:21.7820555Z         "raw_bytes": 83,
+2026-12-03T19:38:21.7820755Z         "raw_sha256": "0619270d0c2f45895d6b297126d50ecf88cc283f40304bf240ccc0980d6baa1c",
+2026-12-03T19:38:21.7820989Z         "text": "2026-12-03T19:09:23.7669152Z Beginning upload of artifact content to blob storage",
+2026-12-03T19:38:21.7821093Z         "text_truncated": false
+2026-12-03T19:38:21.7821206Z       },
+2026-12-03T19:38:21.7821375Z       {
+2026-12-03T19:38:21.7821480Z         "line": 162469,
+2026-12-03T19:38:21.7821601Z         "raw_bytes": 51,
+2026-12-03T19:38:21.7821799Z         "raw_sha256": "62d3d062e83a88127477c3ef8be7cd57c5bc936a66be7c4df69e0204b56d4535",
+2026-12-03T19:38:21.7821974Z         "text": "2026-12-03T19:09:23.9342598Z Uploaded bytes 85913",
+2026-12-03T19:38:21.7822064Z         "text_truncated": false
+2026-12-03T19:38:21.7822200Z       },
+2026-12-03T19:38:21.7822310Z       {
+2026-12-03T19:38:21.7822404Z         "line": 162470,
+2026-12-03T19:38:21.7822542Z         "raw_bytes": 83,
+2026-12-03T19:38:21.7822736Z         "raw_sha256": "bea5db6f4f473a4407f8fb9bd21f7232322e8c5b822d9e6cbb648e5b71cbe69f",
+2026-12-03T19:38:21.7822990Z         "text": "2026-12-03T19:09:23.9507200Z Finished uploading artifact content to blob storage!",
+2026-12-03T19:38:21.7823088Z         "text_truncated": false
+2026-12-03T19:38:21.7823206Z       },
+2026-12-03T19:38:21.7823324Z       {
+2026-12-03T19:38:21.7823408Z         "line": 162471,
+2026-12-03T19:38:21.7823555Z         "raw_bytes": 133,
+2026-12-03T19:38:21.7823750Z         "raw_sha256": "17cfd76425c463b4fa21a0b5b1a6010c7c8d54446c43cc0f559495db1d963ce3",
+2026-12-03T19:38:21.7824115Z         "text": "2026-12-03T19:09:23.9508008Z SHA256 digest of uploaded artifact is 9effedd5914ce7db573ff97d5afd909c5fa9e370ec9f0a0de6285d9061a8f4e1",
+2026-12-03T19:38:21.7824217Z         "text_truncated": false
+2026-12-03T19:38:21.7824337Z       },
+2026-12-03T19:38:21.7824472Z       {
+2026-12-03T19:38:21.7824567Z         "line": 162472,
+2026-12-03T19:38:21.7824687Z         "raw_bytes": 57,
+2026-12-03T19:38:21.7825057Z         "raw_sha256": "9fe383e4caaeed856ef881c016560c32ad55d51216db6fa26ada9ec35ccee272",
+2026-12-03T19:38:21.7825250Z         "text": "2026-12-03T19:09:23.9508680Z Finalizing artifact upload",
+2026-12-03T19:38:21.7825369Z         "text_truncated": false
+2026-12-03T19:38:21.7825823Z       },
+2026-12-03T19:38:21.7825957Z       {
+2026-12-03T19:38:21.7826051Z         "line": 162473,
+2026-12-03T19:38:21.7826176Z         "raw_bytes": 141,
+2026-12-03T19:38:21.7826389Z         "raw_sha256": "a5ba9f0d394ee00f89e96ec69e3c249ee5717ebab7d458ec1761f79d7cbc4af4",
+2026-12-03T19:38:21.7826786Z         "text": "2026-12-03T19:09:24.3746910Z Artifact carr-audio-52d8e377992ac68c86cf598cdc3f69d15e66c726-1 successfully finalized. Artifact ID 15762819852",
+2026-12-03T19:38:21.7826890Z         "text_truncated": false
+2026-12-03T19:38:21.7827006Z       },
+2026-12-03T19:38:21.7827109Z       {
+2026-12-03T19:38:21.7827212Z         "line": 162474,
+2026-12-03T19:38:21.7827346Z         "raw_bytes": 179,
+2026-12-03T19:38:21.7827552Z         "raw_sha256": "dce271123c4b1ae7bd06c25b1ecf1836f973db0fc16b0e48a9511c377fc83ee2",
+2026-12-03T19:38:21.7828080Z         "text": "2026-12-03T19:09:24.3747959Z Artifact carr-audio-52d8e377992ac68c86cf598cdc3f69d15e66c726-1 has been successfully uploaded! Final size is 85913 bytes. Artifact ID is 15762819852",
+2026-12-03T19:38:21.7828195Z         "text_truncated": false
+2026-12-03T19:38:21.7828298Z       },
+2026-12-03T19:38:21.7828424Z       {
+2026-12-03T19:38:21.7828517Z         "line": 162475,
+2026-12-03T19:38:21.7828640Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7828843Z         "raw_sha256": "0491f24bc8deba013e7e23c79eba4ae2474f3e770dee5b3cdace747940d4af43",
+2026-12-03T19:38:21.7829276Z         "text": "2026-12-03T19:09:24.3754572Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47163343239/artifacts/15762819852",
+2026-12-03T19:38:21.7829413Z         "text_truncated": false
+2026-12-03T19:38:21.7829517Z       },
+2026-12-03T19:38:21.7829631Z       {
+2026-12-03T19:38:21.7829727Z         "line": 162476,
+2026-12-03T19:38:21.7829850Z         "raw_bytes": 48,
+2026-12-03T19:38:21.7830105Z         "raw_sha256": "38bf2766e29e8b1f6435e4e97e39eaae37f548adcd70fec8053af0ea589ac07d",
+2026-12-03T19:38:21.7830275Z         "text": "2026-12-03T19:09:24.4784956Z Post job cleanup.",
+2026-12-03T19:38:21.7830402Z         "text_truncated": false
+2026-12-03T19:38:21.7830491Z       },
+2026-12-03T19:38:21.7830650Z       {
+2026-12-03T19:38:21.7830755Z         "line": 162477,
+2026-12-03T19:38:21.7830889Z         "raw_bytes": 82,
+2026-12-03T19:38:21.7831082Z         "raw_sha256": "76759a66e2d602c114a9b78f932109406a3363c92c0148b34a7191a1ddb712b5",
+2026-12-03T19:38:21.7831329Z         "text": "2026-12-03T19:09:24.7354863Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" version",
+2026-12-03T19:38:21.7831457Z         "text_truncated": false
+2026-12-03T19:38:21.7831556Z       },
+2026-12-03T19:38:21.7831672Z       {
+2026-12-03T19:38:21.7831766Z         "line": 162478,
+2026-12-03T19:38:21.7831887Z         "raw_bytes": 59,
+2026-12-03T19:38:21.7832081Z         "raw_sha256": "14e5d6dcec22f6f20bc28ce894011e6ca34b1cc9453c567a69c7ab6891038c62",
+2026-12-03T19:38:21.7832303Z         "text": "2026-12-03T19:09:24.7681840Z git version 2.56.1.windows.1",
+2026-12-03T19:38:21.7832429Z         "text_truncated": false
+2026-12-03T19:38:21.7832518Z       },
+2026-12-03T19:38:21.7832632Z       {
+2026-12-03T19:38:21.7832717Z         "line": 162479,
+2026-12-03T19:38:21.7832891Z         "raw_bytes": 148,
+2026-12-03T19:38:21.7833089Z         "raw_sha256": "76607453d917b8bb99c769eaebdab7d9d62166f024a69edb26ff2083cc891e33",
+2026-12-03T19:38:21.7833482Z         "text": "2026-12-03T19:09:24.7751324Z Temporarily overriding HOME='D:\\a\\_temp\\cf71790f-e037-417d-89d9-34d1efc55d51' before making global git config changes",
+2026-12-03T19:38:21.7833608Z         "text_truncated": false
+2026-12-03T19:38:21.7833684Z       },
+2026-12-03T19:38:21.7833836Z       {
+2026-12-03T19:38:21.7833930Z         "line": 162480,
+2026-12-03T19:38:21.7834086Z         "raw_bytes": 113,
+2026-12-03T19:38:21.7834288Z         "raw_sha256": "e1e5ef0efc41a229d6cd389ce5579f27929090b2277262fc6f1c0d3c6be67acf",
+2026-12-03T19:38:21.7834583Z         "text": "2026-12-03T19:09:24.7752496Z Adding repository directory to the temporary git global config as a safe directory",
+2026-12-03T19:38:21.7834732Z         "text_truncated": false
+2026-12-03T19:38:21.7834820Z       },
+2026-12-03T19:38:21.7835054Z       {
+2026-12-03T19:38:21.7835163Z         "line": 162481,
+2026-12-03T19:38:21.7835277Z         "raw_bytes": 150,
+2026-12-03T19:38:21.7835504Z         "raw_sha256": "f53b31b4765e821e1de45cb7567976e635cec849280fb24d0345f44938dc7b08",
+2026-12-03T19:38:21.7835925Z         "text": "2026-12-03T19:09:24.7764157Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+2026-12-03T19:38:21.7836052Z         "text_truncated": false
+2026-12-03T19:38:21.7836139Z       },
+2026-12-03T19:38:21.7836243Z       {
+2026-12-03T19:38:21.7836357Z         "line": 162482,
+2026-12-03T19:38:21.7836490Z         "raw_bytes": 65,
+2026-12-03T19:38:21.7836685Z         "raw_sha256": "88793bc125a13ec2602d10a25a840d0445572ffe382f29ad16ac1944b9c6c4e7",
+2026-12-03T19:38:21.7836889Z         "text": "2026-12-03T19:09:24.8121639Z Removing SSH command configuration",
+2026-12-03T19:38:21.7837017Z         "text_truncated": false
+2026-12-03T19:38:21.7837122Z       },
+2026-12-03T19:38:21.7837247Z       {
+2026-12-03T19:38:21.7837340Z         "line": 162483,
+2026-12-03T19:38:21.7837460Z         "raw_bytes": 131,
+2026-12-03T19:38:21.7837651Z         "raw_sha256": "16062873f1fc6651b731520de698a99ce3119f1a0f114f5075d1bbb0a6bf98dd",
+2026-12-03T19:38:21.7838019Z         "text": "2026-12-03T19:09:24.8133789Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand",
+2026-12-03T19:38:21.7838155Z         "text_truncated": false
+2026-12-03T19:38:21.7838242Z       },
+2026-12-03T19:38:21.7838356Z       {
+2026-12-03T19:38:21.7838471Z         "line": 162484,
+2026-12-03T19:38:21.7838593Z         "raw_bytes": 236,
+2026-12-03T19:38:21.7838797Z         "raw_sha256": "7be48f0e84922b664d9f4d8d8e5b69ad260c62a1033db85223ee14726fbdf6e0",
+2026-12-03T19:38:21.7839393Z         "text": "2026-12-03T19:09:24.8532952Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"",
+2026-12-03T19:38:21.7839572Z         "text_truncated": false
+2026-12-03T19:38:21.7839661Z       },
+2026-12-03T19:38:21.7839775Z       {
+2026-12-03T19:38:21.7839877Z         "line": 162485,
+2026-12-03T19:38:21.7839997Z         "raw_bytes": 57,
+2026-12-03T19:38:21.7840239Z         "raw_sha256": "98c7e671b88774c7a55f911055e29177c2dded2d22bcdcd7112a2723d11ab11e",
+2026-12-03T19:38:21.7840396Z         "text": "2026-12-03T19:09:25.3396094Z Removing HTTP extra header",
+2026-12-03T19:38:21.7840578Z         "text_truncated": false
+2026-12-03T19:38:21.7840688Z       },
+2026-12-03T19:38:21.7840801Z       {
+2026-12-03T19:38:21.7840899Z         "line": 162486,
+2026-12-03T19:38:21.7841024Z         "raw_bytes": 158,
+2026-12-03T19:38:21.7841255Z         "raw_sha256": "dd143b97dcb580d7b65c7e88dd15020c0aff3bbb96ed83b8bd6df98354f2b426",
+2026-12-03T19:38:21.7841661Z         "text": "2026-12-03T19:09:25.3408000Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader",
+2026-12-03T19:38:21.7841795Z         "text_truncated": false
+2026-12-03T19:38:21.7841900Z       },
+2026-12-03T19:38:21.7842014Z       {
+2026-12-03T19:38:21.7842099Z         "line": 162487,
+2026-12-03T19:38:21.7842240Z         "raw_bytes": 284,
+2026-12-03T19:38:21.7842459Z         "raw_sha256": "528611d93b86b02e7c5fe995f7830b46c927d73e0836be7ef1be6e24caced824",
+2026-12-03T19:38:21.7843188Z         "text": "2026-12-03T19:09:25.3734233Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"",
+2026-12-03T19:38:21.7843315Z         "text_truncated": false
+2026-12-03T19:38:21.7843391Z       },
+2026-12-03T19:38:21.7843527Z       {
+2026-12-03T19:38:21.7843622Z         "line": 162488,
+2026-12-03T19:38:21.7843761Z         "raw_bytes": 94,
+2026-12-03T19:38:21.7843981Z         "raw_sha256": "7d53dc589b681773d0dbc5e2de53d4f064883de780d5508487d000a193e179e6",
+2026-12-03T19:38:21.7844208Z         "text": "2026-12-03T19:09:25.8726060Z Removing includeIf entries pointing to credentials config files",
+2026-12-03T19:38:21.7844358Z         "text_truncated": false
+2026-12-03T19:38:21.7844446Z       },
+2026-12-03T19:38:21.7844564Z       {
+2026-12-03T19:38:21.7844655Z         "line": 162489,
+2026-12-03T19:38:21.7844765Z         "raw_bytes": 134,
+2026-12-03T19:38:21.7845179Z         "raw_sha256": "7990bcfbe172194a8d2d0e0802bfa9d73c4da2c764e5870db07c51dcdf29658d",
+2026-12-03T19:38:21.7845541Z         "text": "2026-12-03T19:09:25.8744565Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:",
+2026-12-03T19:38:21.7845671Z         "text_truncated": false
+2026-12-03T19:38:21.7845761Z       },
+2026-12-03T19:38:21.7845862Z       {
+2026-12-03T19:38:21.7846010Z         "line": 162490,
+2026-12-03T19:38:21.7846105Z         "raw_bytes": 182,
+2026-12-03T19:38:21.7846330Z         "raw_sha256": "96c02e691ce8e5a39e47baca81770072afae949cffa7bc76a602d0184d3adb66",
+2026-12-03T19:38:21.7846783Z         "text": "2026-12-03T19:09:25.9072385Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"",
+2026-12-03T19:38:21.7846897Z         "text_truncated": false
+2026-12-03T19:38:21.7847061Z       },
+2026-12-03T19:38:21.7847224Z       {
+2026-12-03T19:38:21.7847344Z         "line": 162491,
+2026-12-03T19:38:21.7847452Z         "raw_bytes": 59,
+2026-12-03T19:38:21.7847670Z         "raw_sha256": "32866e6c4533dac2ec22a6df6f2530240eaf9706808b7c15b934296cfd427ed3",
+2026-12-03T19:38:21.7847851Z         "text": "2026-12-03T19:09:26.4226329Z Cleaning up orphan processes",
+2026-12-03T19:38:21.7847987Z         "text_truncated": false
+2026-12-03T19:38:21.7848078Z       }
+2026-12-03T19:38:21.7848251Z     ]
+2026-12-03T19:38:21.7848356Z   },
+2026-12-03T19:38:21.7848470Z   "unmatched_case_ends": 0,
+2026-12-03T19:38:21.7848621Z   "whole_original_log": {
+2026-12-03T19:38:21.7848718Z     "bytes": 13984881,
+2026-12-03T19:38:21.7848844Z     "lines": 162491,
+2026-12-03T19:38:21.7848961Z     "raw_bytes_preserved_by_hash": true,
+2026-12-03T19:38:21.7849089Z     "read_to_eof": true,
+2026-12-03T19:38:21.7849325Z     "sha256": "5923818c2cad29272234b03cc6f6b8cc8fe4c1e36e3dc649646ac6aa8a34aa77"
+2026-12-03T19:38:21.7849416Z   }
+2026-12-03T19:38:21.7849546Z }
+2026-12-03T19:38:21.7849652Z AUDIO52_ORIGINAL_LOG_JSON_END
+2026-12-03T19:38:21.7984691Z Cleaning up orphan processes

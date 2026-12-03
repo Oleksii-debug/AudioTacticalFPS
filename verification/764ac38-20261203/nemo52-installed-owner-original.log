@@ -1,0 +1,994 @@
+﻿2026-12-03T20:07:21.7125345Z Current runner version: '2.338.2'
+2026-12-03T20:07:21.7145615Z ##[group]Runner Image Provisioner
+2026-12-03T20:07:21.7146122Z Hosted Compute Agent
+2026-12-03T20:07:21.7146447Z Version: 20261111.635
+2026-12-03T20:07:21.7146794Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T20:07:21.7147208Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T20:07:21.7147591Z Worker ID: {4a39ab45-eb84-4d5a-9b0d-8e082bc277dc}
+2026-12-03T20:07:21.7147974Z Region: centralus
+2026-12-03T20:07:21.7148264Z Cloud: Azure
+2026-12-03T20:07:21.7148557Z ##[endgroup]
+2026-12-03T20:07:21.7149307Z ##[group]Operating System
+2026-12-03T20:07:21.7149652Z Microsoft Windows Server 2022
+2026-12-03T20:07:21.7149979Z 10.0.20348
+2026-12-03T20:07:21.7150251Z Datacenter
+2026-12-03T20:07:21.7150543Z ##[endgroup]
+2026-12-03T20:07:21.7150853Z ##[group]Runner Image
+2026-12-03T20:07:21.7151176Z Image: windows-2022
+2026-12-03T20:07:21.7151488Z Version: 20261129.381.1
+2026-12-03T20:07:21.7152417Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T20:07:21.7153268Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T20:07:21.7153790Z ##[endgroup]
+2026-12-03T20:07:21.7154448Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T20:07:21.7155634Z Contents: write
+2026-12-03T20:07:21.7155969Z Metadata: read
+2026-12-03T20:07:21.7156291Z ##[endgroup]
+2026-12-03T20:07:21.7157717Z Secret source: Actions
+2026-12-03T20:07:21.7158278Z Cache mode: write
+2026-12-03T20:07:21.7158709Z Prepare workflow directory
+2026-12-03T20:07:21.7429498Z Prepare all required actions
+2026-12-03T20:07:21.7493184Z Getting action download info
+2026-12-03T20:07:22.1453646Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T20:07:22.2586981Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T20:07:22.4194619Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T20:07:22.7050774Z Complete job name: owner-companion
+2026-12-03T20:07:22.9644929Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T20:07:22.9645631Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T20:07:22.9646301Z [36;1m"NEMO_CORE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-core52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8[0m
+2026-12-03T20:07:22.9647281Z [36;1m"NEMO_CORE_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-core52-evidence')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8[0m
+2026-12-03T20:07:22.9648228Z [36;1m"NEMO_QA=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-qa52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8[0m
+2026-12-03T20:07:22.9649091Z [36;1m"NEMO_PACK=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-pack52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8[0m
+2026-12-03T20:07:22.9650060Z [36;1m"NEMO_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-evidence52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8[0m
+2026-12-03T20:07:22.9651090Z [36;1m"NEMO_HANDOFF=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-private-handoff52')" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8[0m
+2026-12-03T20:07:22.9858370Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:07:22.9859078Z env:
+2026-12-03T20:07:22.9859333Z   PYTHONUTF8: 1
+2026-12-03T20:07:22.9859614Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:22.9859903Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:22.9860174Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:22.9860477Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:22.9860734Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:22.9861022Z ##[endgroup]
+2026-12-03T20:07:24.3207512Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:07:24.3210095Z with:
+2026-12-03T20:07:24.3210599Z   path: qualification
+2026-12-03T20:07:24.3211175Z   ref: 21193dac26f34f678a12c35ac097cf612f64e1e7
+2026-12-03T20:07:24.3211885Z   persist-credentials: false
+2026-12-03T20:07:24.3212523Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:24.3217467Z   token: ***
+2026-12-03T20:07:24.3217955Z   ssh-strict: true
+2026-12-03T20:07:24.3218451Z   ssh-user: git
+2026-12-03T20:07:24.3218943Z   clean: true
+2026-12-03T20:07:24.3219446Z   sparse-checkout-cone-mode: true
+2026-12-03T20:07:24.3220039Z   fetch-depth: 1
+2026-12-03T20:07:24.3220525Z   fetch-tags: false
+2026-12-03T20:07:24.3221027Z   show-progress: true
+2026-12-03T20:07:24.3221525Z   lfs: false
+2026-12-03T20:07:24.3221986Z   submodules: false
+2026-12-03T20:07:24.3222495Z   set-safe-directory: true
+2026-12-03T20:07:24.3223076Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:07:24.3223723Z env:
+2026-12-03T20:07:24.3224171Z   PYTHONUTF8: 1
+2026-12-03T20:07:24.3224665Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:24.3225247Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:24.3225777Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:24.3226366Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:24.3226861Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:24.3227459Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:07:24.3228227Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:07:24.3229014Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:07:24.3229669Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:07:24.3230385Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:07:24.3231186Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:07:24.3231906Z ##[endgroup]
+2026-12-03T20:07:24.4468031Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:24.4469950Z ##[group]Getting Git version info
+2026-12-03T20:07:24.4470937Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification'
+2026-12-03T20:07:24.5112340Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:07:24.5347167Z git version 2.56.1.windows.1
+2026-12-03T20:07:24.5377488Z ##[endgroup]
+2026-12-03T20:07:24.5385695Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\649244c1-e617-4014-adb1-109ffb5f6b2a\.gitconfig'
+2026-12-03T20:07:24.5403228Z Temporarily overriding HOME='D:\a\_temp\649244c1-e617-4014-adb1-109ffb5f6b2a' before making global git config changes
+2026-12-03T20:07:24.5404861Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:07:24.5410867Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T20:07:24.5649746Z ##[group]Determining repository object format
+2026-12-03T20:07:24.5651573Z ##[endgroup]
+2026-12-03T20:07:24.5652491Z ##[group]Initializing the repository
+2026-12-03T20:07:24.5658881Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T20:07:24.6980081Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/
+2026-12-03T20:07:24.7012731Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:24.8093622Z ##[endgroup]
+2026-12-03T20:07:24.8093972Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:07:24.8103645Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T20:07:24.8366780Z ##[endgroup]
+2026-12-03T20:07:24.8367285Z ##[group]Setting up auth
+2026-12-03T20:07:24.8367551Z Removing SSH command configuration
+2026-12-03T20:07:24.8376662Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:07:24.8625747Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:07:27.8825362Z Removing HTTP extra header
+2026-12-03T20:07:27.8837947Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:07:27.9082401Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:07:28.4495145Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:07:28.4504818Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:07:28.4775724Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:07:28.9085171Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T20:07:28.9352095Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path D:\a\_temp\git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:28.9606814Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path D:\a\_temp\git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:28.9990895Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git.path /github/runner_temp/git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:29.0246480Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/qualification/.git/worktrees/*.path /github/runner_temp/git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:29.0506071Z ##[endgroup]
+2026-12-03T20:07:29.0506446Z ##[group]Fetching the repository
+2026-12-03T20:07:29.0516423Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 21193dac26f34f678a12c35ac097cf612f64e1e7
+2026-12-03T20:07:32.1580991Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:32.1581586Z  * branch            21193dac26f34f678a12c35ac097cf612f64e1e7 -> FETCH_HEAD
+2026-12-03T20:07:32.1620654Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 21193dac26f34f678a12c35ac097cf612f64e1e7^{object}
+2026-12-03T20:07:32.1965332Z 21193dac26f34f678a12c35ac097cf612f64e1e7
+2026-12-03T20:07:32.1992653Z ##[endgroup]
+2026-12-03T20:07:32.1993011Z ##[group]Determining the checkout info
+2026-12-03T20:07:32.1993522Z ##[endgroup]
+2026-12-03T20:07:32.2000112Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T20:07:32.2541407Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:07:32.2787497Z ##[group]Checking out the ref
+2026-12-03T20:07:32.2794549Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 21193dac26f34f678a12c35ac097cf612f64e1e7
+2026-12-03T20:07:32.7670684Z Note: switching to '21193dac26f34f678a12c35ac097cf612f64e1e7'.
+2026-12-03T20:07:32.7671101Z 
+2026-12-03T20:07:32.7671324Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:07:32.7671638Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:07:32.7671962Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:07:32.7672141Z 
+2026-12-03T20:07:32.7672284Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:07:32.7673486Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:07:32.7673667Z 
+2026-12-03T20:07:32.7673902Z   git switch -c <new-branch-name>
+2026-12-03T20:07:32.7674011Z 
+2026-12-03T20:07:32.7674083Z Or undo this operation with:
+2026-12-03T20:07:32.7674183Z 
+2026-12-03T20:07:32.7674252Z   git switch -
+2026-12-03T20:07:32.7674326Z 
+2026-12-03T20:07:32.7674455Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:07:32.7674639Z 
+2026-12-03T20:07:32.7674764Z HEAD is now at 21193da Resolve NeMo temporary paths after the runner starts
+2026-12-03T20:07:32.7862805Z ##[endgroup]
+2026-12-03T20:07:32.9233252Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T20:07:32.9470478Z 21193dac26f34f678a12c35ac097cf612f64e1e7
+2026-12-03T20:07:32.9508387Z ##[group]Removing auth
+2026-12-03T20:07:32.9508599Z Removing SSH command configuration
+2026-12-03T20:07:32.9515632Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:07:32.9770299Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:07:33.4179798Z Removing HTTP extra header
+2026-12-03T20:07:33.4187184Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:07:33.4462849Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:07:33.8710022Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:07:33.8716639Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:07:33.8932017Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-03T20:07:33.8932634Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-03T20:07:33.8933086Z includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T20:07:33.8933455Z includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T20:07:33.8965982Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path
+2026-12-03T20:07:33.9206516Z D:\a\_temp\git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:33.9240481Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git.path D\:\\a\\_temp\\git\-credentials\-951b8f62\-757c\-4f05\-b8b3\-9c83d94def7b\.config
+2026-12-03T20:07:33.9507907Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path
+2026-12-03T20:07:33.9731023Z D:\a\_temp\git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:33.9765529Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/qualification/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-951b8f62\-757c\-4f05\-b8b3\-9c83d94def7b\.config
+2026-12-03T20:07:34.0017717Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git.path
+2026-12-03T20:07:34.0231120Z /github/runner_temp/git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:34.0261361Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git.path \/github\/runner_temp\/git\-credentials\-951b8f62\-757c\-4f05\-b8b3\-9c83d94def7b\.config
+2026-12-03T20:07:34.0509171Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path
+2026-12-03T20:07:34.0726234Z /github/runner_temp/git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config
+2026-12-03T20:07:34.0757463Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/qualification/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-951b8f62\-757c\-4f05\-b8b3\-9c83d94def7b\.config
+2026-12-03T20:07:34.1006550Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:07:34.5121303Z Removing credentials config 'D:\a\_temp\git-credentials-951b8f62-757c-4f05-b8b3-9c83d94def7b.config'
+2026-12-03T20:07:34.5131258Z ##[endgroup]
+2026-12-03T20:07:34.5398407Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T20:07:34.5398692Z with:
+2026-12-03T20:07:34.5398824Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:34.5398981Z   path: application
+2026-12-03T20:07:34.5399129Z   ref: 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:07:34.5399299Z   persist-credentials: false
+2026-12-03T20:07:34.5400743Z   token: ***
+2026-12-03T20:07:34.5400853Z   ssh-strict: true
+2026-12-03T20:07:34.5400963Z   ssh-user: git
+2026-12-03T20:07:34.5401063Z   clean: true
+2026-12-03T20:07:34.5401184Z   sparse-checkout-cone-mode: true
+2026-12-03T20:07:34.5401327Z   fetch-depth: 1
+2026-12-03T20:07:34.5401434Z   fetch-tags: false
+2026-12-03T20:07:34.5401550Z   show-progress: true
+2026-12-03T20:07:34.5401669Z   lfs: false
+2026-12-03T20:07:34.5401773Z   submodules: false
+2026-12-03T20:07:34.5401889Z   set-safe-directory: true
+2026-12-03T20:07:34.5402027Z   allow-unsafe-pr-checkout: false
+2026-12-03T20:07:34.5402204Z env:
+2026-12-03T20:07:34.5402305Z   PYTHONUTF8: 1
+2026-12-03T20:07:34.5402422Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:34.5402561Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:34.5402685Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:34.5402823Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:34.5402934Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:34.5403076Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:07:34.5403261Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:07:34.5403471Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:07:34.5403636Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:07:34.5403808Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:07:34.5404007Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:07:34.5404177Z ##[endgroup]
+2026-12-03T20:07:34.6256535Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:34.6259850Z ##[group]Getting Git version info
+2026-12-03T20:07:34.6260334Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS\application'
+2026-12-03T20:07:34.6655298Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:07:34.6888978Z git version 2.56.1.windows.1
+2026-12-03T20:07:34.6919758Z ##[endgroup]
+2026-12-03T20:07:34.6925862Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\3a4fe71c-b27d-420c-9b45-7b713eb791ff\.gitconfig'
+2026-12-03T20:07:34.6943495Z Temporarily overriding HOME='D:\a\_temp\3a4fe71c-b27d-420c-9b45-7b713eb791ff' before making global git config changes
+2026-12-03T20:07:34.6944104Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:07:34.6951591Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:07:34.7198754Z ##[group]Determining repository object format
+2026-12-03T20:07:34.7200743Z ##[endgroup]
+2026-12-03T20:07:34.7201440Z ##[group]Initializing the repository
+2026-12-03T20:07:34.7208206Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:07:34.7461594Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/
+2026-12-03T20:07:34.7495410Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:34.7745746Z ##[endgroup]
+2026-12-03T20:07:34.7746036Z ##[group]Disabling automatic garbage collection
+2026-12-03T20:07:34.7753797Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T20:07:34.7990741Z ##[endgroup]
+2026-12-03T20:07:34.7990989Z ##[group]Setting up auth
+2026-12-03T20:07:34.7991744Z Removing SSH command configuration
+2026-12-03T20:07:34.8000532Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:07:34.8251841Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:07:35.2623555Z Removing HTTP extra header
+2026-12-03T20:07:35.2637172Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:07:35.2964485Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:07:35.7347631Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:07:35.7357777Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:07:35.7629827Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:07:36.2056654Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T20:07:36.2332257Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D:\a\_temp\git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:36.2596173Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D:\a\_temp\git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:36.2860672Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git.path /github/runner_temp/git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:36.3125323Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/application/.git/worktrees/*.path /github/runner_temp/git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:36.3422179Z ##[endgroup]
+2026-12-03T20:07:36.3422438Z ##[group]Fetching the repository
+2026-12-03T20:07:36.3422975Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:07:37.9574359Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T20:07:37.9575196Z  * branch            52d8e377992ac68c86cf598cdc3f69d15e66c726 -> FETCH_HEAD
+2026-12-03T20:07:37.9608652Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 52d8e377992ac68c86cf598cdc3f69d15e66c726^{object}
+2026-12-03T20:07:37.9835127Z 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:07:37.9860796Z ##[endgroup]
+2026-12-03T20:07:37.9861041Z ##[group]Determining the checkout info
+2026-12-03T20:07:37.9862245Z ##[endgroup]
+2026-12-03T20:07:37.9869622Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T20:07:38.0146224Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T20:07:38.0392786Z ##[group]Checking out the ref
+2026-12-03T20:07:38.0400379Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:07:38.5003871Z Note: switching to '52d8e377992ac68c86cf598cdc3f69d15e66c726'.
+2026-12-03T20:07:38.5004239Z 
+2026-12-03T20:07:38.5004452Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T20:07:38.5004782Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T20:07:38.5005158Z state without impacting any branches by switching back to a branch.
+2026-12-03T20:07:38.5005350Z 
+2026-12-03T20:07:38.5005482Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T20:07:38.5006644Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T20:07:38.5006849Z 
+2026-12-03T20:07:38.5006923Z   git switch -c <new-branch-name>
+2026-12-03T20:07:38.5007048Z 
+2026-12-03T20:07:38.5007115Z Or undo this operation with:
+2026-12-03T20:07:38.5007235Z 
+2026-12-03T20:07:38.5007299Z   git switch -
+2026-12-03T20:07:38.5007385Z 
+2026-12-03T20:07:38.5007531Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T20:07:38.5007744Z 
+2026-12-03T20:07:38.5007948Z HEAD is now at 52d8e37 Integrate local setup, translation, voices and completed accessibility repairs
+2026-12-03T20:07:38.5064142Z ##[endgroup]
+2026-12-03T20:07:38.5327209Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T20:07:38.5552319Z 52d8e377992ac68c86cf598cdc3f69d15e66c726
+2026-12-03T20:07:38.5583931Z ##[group]Removing auth
+2026-12-03T20:07:38.5584191Z Removing SSH command configuration
+2026-12-03T20:07:38.5592152Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:07:38.5839595Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:07:39.1390641Z Removing HTTP extra header
+2026-12-03T20:07:39.1399194Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:07:39.1692183Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:07:39.5983246Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:07:39.5989786Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:07:39.6197170Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T20:07:39.6198034Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T20:07:39.6198343Z includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T20:07:39.6198589Z includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T20:07:39.6229417Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path
+2026-12-03T20:07:39.6448404Z D:\a\_temp\git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:39.6482435Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git.path D\:\\a\\_temp\\git\-credentials\-41fc88a0\-06d1\-4236\-bd3c\-742044c0d763\.config
+2026-12-03T20:07:39.6738432Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path
+2026-12-03T20:07:39.6961954Z D:\a\_temp\git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:39.6996072Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/application/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-41fc88a0\-06d1\-4236\-bd3c\-742044c0d763\.config
+2026-12-03T20:07:39.7256494Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git.path
+2026-12-03T20:07:39.7474337Z /github/runner_temp/git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:39.7505837Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git.path \/github\/runner_temp\/git\-credentials\-41fc88a0\-06d1\-4236\-bd3c\-742044c0d763\.config
+2026-12-03T20:07:39.7760054Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/application/.git/worktrees/*.path
+2026-12-03T20:07:39.7975622Z /github/runner_temp/git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config
+2026-12-03T20:07:39.8007013Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/application/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-41fc88a0\-06d1\-4236\-bd3c\-742044c0d763\.config
+2026-12-03T20:07:39.8258189Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:07:40.2405660Z Removing credentials config 'D:\a\_temp\git-credentials-41fc88a0-06d1-4236-bd3c-742044c0d763.config'
+2026-12-03T20:07:40.2414256Z ##[endgroup]
+2026-12-03T20:07:40.2689655Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T20:07:40.2689932Z with:
+2026-12-03T20:07:40.2690063Z   python-version: 3.11.9
+2026-12-03T20:07:40.2690199Z   check-latest: false
+2026-12-03T20:07:40.2691595Z   token: ***
+2026-12-03T20:07:40.2691777Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T20:07:40.2691997Z   update-environment: true
+2026-12-03T20:07:40.2692144Z   allow-prereleases: false
+2026-12-03T20:07:40.2692276Z   freethreaded: false
+2026-12-03T20:07:40.2692389Z env:
+2026-12-03T20:07:40.2692487Z   PYTHONUTF8: 1
+2026-12-03T20:07:40.2692607Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:40.2692740Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:40.2692866Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:40.2693004Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:40.2693119Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:40.2693272Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:07:40.2693505Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:07:40.2693700Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:07:40.2693850Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:07:40.2694016Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:07:40.2694205Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:07:40.2694376Z ##[endgroup]
+2026-12-03T20:07:40.3756819Z ##[group]Installed versions
+2026-12-03T20:07:40.3786567Z Successfully set up CPython (3.11.9)
+2026-12-03T20:07:40.3787077Z ##[endgroup]
+2026-12-03T20:07:40.3987917Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:07:40.3988237Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:07:40.3988387Z [36;1m$code = @'[0m
+2026-12-03T20:07:40.3988546Z [36;1mimport ast, hashlib, json, os, pathlib, subprocess, sys[0m
+2026-12-03T20:07:40.3988796Z [36;1mroot = pathlib.Path(os.environ['GITHUB_WORKSPACE']).resolve()[0m
+2026-12-03T20:07:40.3989015Z [36;1mqualification = root / 'qualification'[0m
+2026-12-03T20:07:40.3989189Z [36;1mapplication = root / 'application'[0m
+2026-12-03T20:07:40.3989388Z [36;1mevidence = pathlib.Path(os.environ['NEMO_EVIDENCE'])[0m
+2026-12-03T20:07:40.3989587Z [36;1mevidence.mkdir(exist_ok=False)[0m
+2026-12-03T20:07:40.3989733Z [36;1mexpected = {[0m
+2026-12-03T20:07:40.3989997Z [36;1m    "carr-library/packaging/build_nemo_owner_pack.py": "ef0dc76ad7b1022ccb0537129bd923fa33df0f2c",[0m
+2026-12-03T20:07:40.3990603Z [36;1m    "carr-library/tests/packaging/test_nemo_owner_pack.py": "e5253eaf3be500b7a85eba9906a0b51371b7e30b",[0m
+2026-12-03T20:07:40.3990991Z [36;1m    "carr-library/scripts/qualify_nemo_owner_pack.py": "ffd2a372b08f777071409a0e1d8d69401e6fe457",[0m
+2026-12-03T20:07:40.3991359Z [36;1m    "carr-library/scripts/qualify_nemo_owner_pack.ps1": "375082546254cd24e0833e4012c5be493e437ad4",[0m
+2026-12-03T20:07:40.3991818Z [36;1m    "carr-library/scripts/bind_nemo_owner_delivery.py": "e7864c3a6a5005e2d920280967d963e7903d37da",[0m
+2026-12-03T20:07:40.3992355Z [36;1m    "carr-library/packaging/NEMO_OWNER_SETUP.txt": "cfff5c740c3157b4581843c634941b3b5b27bfe0",[0m
+2026-12-03T20:07:40.3992918Z [36;1m    "carr-library/scripts/prepare_owner_engine_core.ps1": "18f79042d06839850efa175f5b25b69796d6f143",[0m
+2026-12-03T20:07:40.3993512Z [36;1m    "carr-library/scripts/qualify_musicgen_owner_kit.py": "63b9ead3e1032272b469a0ec94e6cfefd0963c0f",[0m
+2026-12-03T20:07:40.3994099Z [36;1m    "carr-library/scripts/publish_owner_draft.py": "7abbd74f15771e593894add35c5b6873ea5d23b0",[0m
+2026-12-03T20:07:40.3994529Z [36;1m    "carr-library/tests/packaging/test_owner_draft_delivery.py": "5200ea7f3539e827d108e8721896d9749a3ecf32"[0m
+2026-12-03T20:07:40.3994800Z [36;1m}[0m
+2026-12-03T20:07:40.3994914Z [36;1mapplication_pins = {[0m
+2026-12-03T20:07:40.3995207Z [36;1m    "carr-library/scripts/qualification/res07/native_diarization_probe.py": "fea0a8354f881c96510dd3f14ef1973eaee27b9e",[0m
+2026-12-03T20:07:40.3995694Z [36;1m    "carr-library/scripts/qualification/res07/test_native_diarization_probe.py": "eab38cc70d102d92cfacbf3a4975ad8519157c97",[0m
+2026-12-03T20:07:40.3996178Z [36;1m    "carr-library/scripts/qualification/res07/product_diarization_probe.py": "f5e57c69cdbbb23ebafd1ae90382f59d8ea343e4",[0m
+2026-12-03T20:07:40.3996651Z [36;1m    "carr-library/scripts/qualification/res07/test_product_diarization_probe.py": "5255c8d874c3dcb0839c81b6af3891711c35c698",[0m
+2026-12-03T20:07:40.3997114Z [36;1m    "carr-library/scripts/qualification/res07/score_observation.py": "6def34797c7170dc2b1eb417d7d0a3324483d35a",[0m
+2026-12-03T20:07:40.3997544Z [36;1m    "carr-library/scripts/qualification/res07/observation_file.py": "e21c51115d527e9269957d1342eeeb7dda859b24",[0m
+2026-12-03T20:07:40.3997951Z [36;1m    "carr-library/packaging/prepare_nemo_diarization.py": "51d5513449150122b776e821a1280ea28fcf7681",[0m
+2026-12-03T20:07:40.3998350Z [36;1m    "carr-library/src/carr_library/transcription_diarization.py": "0e62444d7c7f1569902c12b0e6c9878b93a198a2",[0m
+2026-12-03T20:07:40.3998765Z [36;1m    "carr-library/src/carr_library/transcription_subtitles.py": "707341aa6358f933a40fd4c177e13aeef12a15b4",[0m
+2026-12-03T20:07:40.3999130Z [36;1m    "carr-library/scripts/ci_check.py": "5dc6c08d9903be0b5523982cd8291008e7acea3a",[0m
+2026-12-03T20:07:40.3999459Z [36;1m    "carr-library/packaging/source_wheel.py": "8e74ae23a7f299824dcee67c326580738be98651"[0m
+2026-12-03T20:07:40.3999701Z [36;1m}[0m
+2026-12-03T20:07:40.3999809Z [36;1mdef git(directory, *args):[0m
+2026-12-03T20:07:40.4001675Z [36;1m    return subprocess.check_output(['git', '--no-replace-objects', '-C', str(directory), *args], timeout=20)[0m
+2026-12-03T20:07:40.4002079Z [36;1massert git(qualification, 'rev-parse', 'HEAD').decode().strip() == os.environ['GITHUB_SHA'][0m
+2026-12-03T20:07:40.4002454Z [36;1massert git(application, 'rev-parse', 'HEAD').decode().strip() == '52d8e377992ac68c86cf598cdc3f69d15e66c726'[0m
+2026-12-03T20:07:40.4002867Z [36;1massert git(application, 'rev-parse', 'HEAD^{tree}').decode().strip() == 'c9abece6d9dd8a49a3280aff2ab9ad623427b492'[0m
+2026-12-03T20:07:40.4003268Z [36;1mresult = [][0m
+2026-12-03T20:07:40.4003655Z [36;1mfor directory, commit, selected in ((qualification, os.environ['GITHUB_SHA'], expected), (application, '52d8e377992ac68c86cf598cdc3f69d15e66c726', application_pins)):[0m
+2026-12-03T20:07:40.4004084Z [36;1m    git(directory, 'diff', '--exit-code', 'HEAD', '--')[0m
+2026-12-03T20:07:40.4004765Z [36;1m    for relative, wanted in selected.items():[0m
+2026-12-03T20:07:40.4004948Z [36;1m        path = directory / relative[0m
+2026-12-03T20:07:40.4005109Z [36;1m        raw = path.read_bytes()[0m
+2026-12-03T20:07:40.4005337Z [36;1m        blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()[0m
+2026-12-03T20:07:40.4005671Z [36;1m        assert blob == wanted and raw == git(directory, 'show', commit + ':' + relative), relative[0m
+2026-12-03T20:07:40.4005922Z [36;1m        if path.suffix == '.py':[0m
+2026-12-03T20:07:40.4006162Z [36;1m            tree = ast.parse(raw.decode('utf-8'), filename=str(path), feature_version=(3, 11))[0m
+2026-12-03T20:07:40.4006415Z [36;1m            compile(tree, str(path), 'exec')[0m
+2026-12-03T20:07:40.4006748Z [36;1m        result.append(dict(root=str(directory), relative=relative, blob=blob, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))[0m
+2026-12-03T20:07:40.4007145Z [36;1mworkflow = qualification / '.github/workflows/resonance-nemo-owner-52.yml'[0m
+2026-12-03T20:07:40.4007381Z [36;1mraw = workflow.read_bytes()[0m
+2026-12-03T20:07:40.4007671Z [36;1massert raw == git(qualification, 'show', os.environ['GITHUB_SHA'] + ':.github/workflows/resonance-nemo-owner-52.yml')[0m
+2026-12-03T20:07:40.4008195Z [36;1mresult.append(dict(root=str(qualification), relative=workflow.relative_to(qualification).as_posix(), bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest()))[0m
+2026-12-03T20:07:40.4008760Z [36;1m(evidence / 'committed-source-before.json').write_text(json.dumps(result, sort_keys=True, indent=2) + '\n', encoding='utf-8', newline='\n')[0m
+2026-12-03T20:07:40.4009315Z [36;1mprint(json.dumps(dict(status='PASS', files=len(result), compile='CPYTHON_3_11', application='52d8e377992ac68c86cf598cdc3f69d15e66c726', native='NOT_RUN')))[0m
+2026-12-03T20:07:40.4009669Z [36;1m'@[0m
+2026-12-03T20:07:40.4009810Z [36;1m$code | python -I -B -X utf8 -[0m
+2026-12-03T20:07:40.4010077Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Exact committed source or Python syntax admission failed.' }[0m
+2026-12-03T20:07:40.4010510Z [36;1mforeach ($path in @('carr-library/scripts/prepare_owner_engine_core.ps1','carr-library/scripts/qualify_nemo_owner_pack.ps1')) {[0m
+2026-12-03T20:07:40.4010832Z [36;1m  $tokens=$null; $errors=$null[0m
+2026-12-03T20:07:40.4011234Z [36;1m  [System.Management.Automation.Language.Parser]::ParseFile((Join-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification') $path),[ref]$tokens,[ref]$errors) | Out-Null[0m
+2026-12-03T20:07:40.4011722Z [36;1m  if ($errors.Count -ne 0) { throw 'A committed PowerShell helper did not parse.' }[0m
+2026-12-03T20:07:40.4011951Z [36;1m}[0m
+2026-12-03T20:07:40.4163789Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:07:40.4164022Z env:
+2026-12-03T20:07:40.4164135Z   PYTHONUTF8: 1
+2026-12-03T20:07:40.4164262Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:40.4164398Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:40.4164547Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:40.4164682Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:40.4165603Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:40.4165750Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:07:40.4165941Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:07:40.4166137Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:07:40.4166287Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:07:40.4166457Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:07:40.4166648Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:07:40.4166865Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:40.4167132Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:07:40.4167389Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:40.4167616Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:40.4168007Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:40.4168194Z ##[endgroup]
+2026-12-03T20:07:45.3720954Z {"status": "PASS", "files": 22, "compile": "CPYTHON_3_11", "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "native": "NOT_RUN"}
+2026-12-03T20:07:45.4783578Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:07:45.4783871Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:07:45.4784114Z [36;1m$project=Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library'[0m
+2026-12-03T20:07:45.4784378Z [36;1m$target=Join-Path $env:NEMO_EVIDENCE 'owner-contracts.json'[0m
+2026-12-03T20:07:45.4784567Z [36;1m$code = @'[0m
+2026-12-03T20:07:45.4784722Z [36;1mimport importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T20:07:45.4784952Z [36;1mproject, target = map(pathlib.Path, sys.argv[1:3])[0m
+2026-12-03T20:07:45.4785277Z [36;1mselected = [('tests/packaging/test_nemo_owner_pack.py',12), ('tests/packaging/test_owner_draft_delivery.py',13)][0m
+2026-12-03T20:07:45.4785581Z [36;1mresults=[][0m
+2026-12-03T20:07:45.4785731Z [36;1mfor i,(relative, expected) in enumerate(selected):[0m
+2026-12-03T20:07:45.4785922Z [36;1m    name='nemo_owner_contract_'+str(i)[0m
+2026-12-03T20:07:45.4786178Z [36;1m    spec=importlib.util.spec_from_file_location(name, project/relative)[0m
+2026-12-03T20:07:45.4786777Z [36;1m    module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)[0m
+2026-12-03T20:07:45.4787207Z [36;1m    suite=unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T20:07:45.4787501Z [36;1m    assert suite.countTestCases()==expected,(relative,suite.countTestCases())[0m
+2026-12-03T20:07:45.4787773Z [36;1m    result=unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T20:07:45.4788053Z [36;1m    assert result.wasSuccessful() and result.testsRun==expected and not result.skipped[0m
+2026-12-03T20:07:45.4788393Z [36;1m    results.append(dict(path=relative,passed=result.testsRun,failed=0,skipped=0))[0m
+2026-12-03T20:07:45.4788781Z [36;1mtarget.write_text(json.dumps(dict(status='PASS',modules=results,total=25),indent=2)+'\n',encoding='utf-8',newline='\n')[0m
+2026-12-03T20:07:45.4789070Z [36;1m'@[0m
+2026-12-03T20:07:45.4789328Z [36;1m$code | python -I -B -X utf8 - $project $target 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'owner-contracts.txt')[0m
+2026-12-03T20:07:45.4789699Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The full 25 owner data-boundary contracts failed.' }[0m
+2026-12-03T20:07:45.4816171Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:07:45.4816371Z env:
+2026-12-03T20:07:45.4816478Z   PYTHONUTF8: 1
+2026-12-03T20:07:45.4816602Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:45.4816738Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:45.4816864Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:45.4816999Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:45.4817111Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:45.4817263Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:07:45.4817450Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:07:45.4817646Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:07:45.4817795Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:07:45.4817965Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:07:45.4818160Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:07:45.4818378Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:45.4818629Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:07:45.4818878Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:45.4819102Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:45.4819324Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:45.4819506Z ##[endgroup]
+2026-12-03T20:07:48.0829391Z [31;1mtest_complete_zip_roundtrip_keeps_source_and_empty_file (nemo_owner_contract_0.NemoOwnerPackContracts.test_complete_zip_roundtrip_keeps_source_and_empty_file) ... ok[0m
+2026-12-03T20:07:48.0839919Z [31;1mtest_copy_refuses_changed_source_without_modifying_it (nemo_owner_contract_0.NemoOwnerPackContracts.test_copy_refuses_changed_source_without_modifying_it) ... ok[0m
+2026-12-03T20:07:48.1795904Z [31;1mtest_existing_extraction_destination_is_never_overwritten (nemo_owner_contract_0.NemoOwnerPackContracts.test_existing_extraction_destination_is_never_overwritten) ... ok[0m
+2026-12-03T20:07:48.1926434Z [31;1mtest_expired_deadline_cannot_publish_archive (nemo_owner_contract_0.NemoOwnerPackContracts.test_expired_deadline_cannot_publish_archive) ... ok[0m
+2026-12-03T20:07:48.2000499Z [31;1mtest_linked_source_file_is_not_an_independent_pack_input (nemo_owner_contract_0.NemoOwnerPackContracts.test_linked_source_file_is_not_an_independent_pack_input) ... ok[0m
+2026-12-03T20:07:48.2545513Z [31;1mtest_missing_and_extra_members_are_rejected (nemo_owner_contract_0.NemoOwnerPackContracts.test_missing_and_extra_members_are_rejected) ... ok[0m
+2026-12-03T20:07:48.2614418Z [31;1mtest_receipt_write_is_exclusive_and_keeps_existing_bytes (nemo_owner_contract_0.NemoOwnerPackContracts.test_receipt_write_is_exclusive_and_keeps_existing_bytes) ... ok[0m
+2026-12-03T20:07:48.2699381Z [31;1mtest_same_length_member_change_is_rejected (nemo_owner_contract_0.NemoOwnerPackContracts.test_same_length_member_change_is_rejected) ... ok[0m
+2026-12-03T20:07:48.2776777Z [31;1mtest_selected_stage_keeps_only_runtime_model_and_original_notices (nemo_owner_contract_0.NemoOwnerPackContracts.test_selected_stage_keeps_only_runtime_model_and_original_notices) ... ok[0m
+2026-12-03T20:07:48.2855191Z [31;1mtest_selected_stage_rejects_changed_reviewed_asset_pins (nemo_owner_contract_0.NemoOwnerPackContracts.test_selected_stage_rejects_changed_reviewed_asset_pins) ... ok[0m
+2026-12-03T20:07:48.3125747Z [31;1mtest_unsafe_case_colliding_linked_and_stored_members_are_rejected (nemo_owner_contract_0.NemoOwnerPackContracts.test_unsafe_case_colliding_linked_and_stored_members_are_rejected) ... ok[0m
+2026-12-03T20:07:48.4448608Z [31;1mtest_wrong_whole_archive_digest_is_rejected_before_extraction (nemo_owner_contract_0.NemoOwnerPackContracts.test_wrong_whole_archive_digest_is_rejected_before_extraction) ... ok[0m
+2026-12-03T20:07:48.4464144Z [31;1m[0m
+2026-12-03T20:07:48.4466948Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:07:48.4483132Z [31;1mRan 12 tests in 0.884s[0m
+2026-12-03T20:07:48.4486004Z [31;1m[0m
+2026-12-03T20:07:48.4488556Z [31;1mOK[0m
+2026-12-03T20:07:54.2629554Z [31;1mtest_application_identity_is_separate_from_owner_container_repository (nemo_owner_contract_1.OwnerDraftTests.test_application_identity_is_separate_from_owner_container_repository) ... ok[0m
+2026-12-03T20:07:54.2632817Z [31;1mtest_credentials_cannot_be_sent_to_download_or_arbitrary_host (nemo_owner_contract_1.OwnerDraftTests.test_credentials_cannot_be_sent_to_download_or_arbitrary_host) ... ok[0m
+2026-12-03T20:07:54.2648473Z [31;1mtest_duplicate_paths_names_and_probe_name_are_rejected (nemo_owner_contract_1.OwnerDraftTests.test_duplicate_paths_names_and_probe_name_are_rejected) ... ok[0m
+2026-12-03T20:07:54.3077002Z [31;1mtest_linked_payload_is_rejected (nemo_owner_contract_1.OwnerDraftTests.test_linked_payload_is_rejected) ... ok[0m
+2026-12-03T20:07:54.3082891Z [31;1mtest_manifest_rejects_application_substitution (nemo_owner_contract_1.OwnerDraftTests.test_manifest_rejects_application_substitution) ... ok[0m
+2026-12-03T20:07:54.3103449Z [31;1mtest_manifest_rejects_missing_or_changed_bytes (nemo_owner_contract_1.OwnerDraftTests.test_manifest_rejects_missing_or_changed_bytes) ... ok[0m
+2026-12-03T20:07:54.3129166Z [31;1mtest_no_path_traversal_or_windows_path_aliases (nemo_owner_contract_1.OwnerDraftTests.test_no_path_traversal_or_windows_path_aliases) ... ok[0m
+2026-12-03T20:07:54.3148516Z [31;1mtest_probe_only_rejects_payload_before_any_api_access (nemo_owner_contract_1.OwnerDraftTests.test_probe_only_rejects_payload_before_any_api_access) ... ok[0m
+2026-12-03T20:07:54.3167883Z [31;1mtest_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft (nemo_owner_contract_1.OwnerDraftTests.test_probe_only_uses_no_owner_payload_and_deletes_its_own_empty_draft) ... ok[0m
+2026-12-03T20:07:54.3195891Z [31;1mtest_real_payload_waits_for_all_anonymous_probe_routes (nemo_owner_contract_1.OwnerDraftTests.test_real_payload_waits_for_all_anonymous_probe_routes) ... ok[0m
+2026-12-03T20:07:54.3207403Z [31;1mtest_redirect_is_not_followed_and_anonymous_request_has_no_token (nemo_owner_contract_1.OwnerDraftTests.test_redirect_is_not_followed_and_anonymous_request_has_no_token) ... ok[0m
+2026-12-03T20:07:54.3229983Z [31;1mtest_upload_refuses_input_changed_after_review_before_network (nemo_owner_contract_1.OwnerDraftTests.test_upload_refuses_input_changed_after_review_before_network) ... ok[0m
+2026-12-03T20:07:54.3327646Z [31;1mtest_visibility_and_remote_digest_failures_never_upload_payload (nemo_owner_contract_1.OwnerDraftTests.test_visibility_and_remote_digest_failures_never_upload_payload) ... ok[0m
+2026-12-03T20:07:54.3329506Z [31;1m[0m
+2026-12-03T20:07:54.3335847Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:07:54.3341747Z [31;1mRan 13 tests in 0.076s[0m
+2026-12-03T20:07:54.3344605Z [31;1m[0m
+2026-12-03T20:07:54.3355448Z [31;1mOK[0m
+2026-12-03T20:07:54.4136451Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:07:54.4136727Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:07:54.4136922Z [36;1m$qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T20:07:54.4137172Z [36;1m$project=Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'[0m
+2026-12-03T20:07:54.4137760Z [36;1m& (Join-Path $qual 'carr-library/scripts/prepare_owner_engine_core.ps1') -ApplicationCheckout $project -Work $env:NEMO_CORE -Evidence $env:NEMO_CORE_EVIDENCE -Stage Prepare[0m
+2026-12-03T20:07:54.4166136Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:07:54.4166341Z env:
+2026-12-03T20:07:54.4166454Z   PYTHONUTF8: 1
+2026-12-03T20:07:54.4166579Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:07:54.4166712Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:07:54.4166837Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:07:54.4166979Z   DO_NOT_TRACK: 1
+2026-12-03T20:07:54.4167123Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:07:54.4167270Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:07:54.4167463Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:07:54.4167656Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:07:54.4167806Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:07:54.4167975Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:07:54.4168165Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:07:54.4168391Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:54.4168639Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:07:54.4168886Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:54.4169116Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:54.4169339Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:07:54.4169519Z ##[endgroup]
+2026-12-03T20:08:00.6377923Z Collecting setuptools==84.2.1
+2026-12-03T20:08:00.8439634Z   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+2026-12-03T20:08:00.8995463Z Collecting wheel==0.48.0
+2026-12-03T20:08:00.9131381Z   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+2026-12-03T20:08:00.9653005Z Collecting packaging<27,>=25
+2026-12-03T20:08:00.9799752Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T20:08:01.0137090Z Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T20:08:01.1042119Z    ---------------------------------------- 876.3/876.3 kB 19.8 MB/s  0:00:00
+2026-12-03T20:08:01.1174887Z Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T20:08:01.1486329Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T20:08:01.5947128Z Installing collected packages: setuptools, packaging, wheel
+2026-12-03T20:08:01.5952250Z   Attempting uninstall: setuptools
+2026-12-03T20:08:01.5965967Z     Found existing installation: setuptools 65.5.0
+2026-12-03T20:08:02.5799356Z     Uninstalling setuptools-65.5.0:
+2026-12-03T20:08:02.6315349Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T20:08:04.6521607Z 
+2026-12-03T20:08:04.6529018Z Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T20:08:05.8168478Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T20:08:05.9526092Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T20:08:06.0914752Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T20:08:06.1042417Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T20:08:06.1754415Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T20:08:06.1878099Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T20:08:06.4066132Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T20:08:06.4259853Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T20:08:06.7704935Z      ---------------------------------------- 4.0/4.0 MB 11.5 MB/s  0:00:00
+2026-12-03T20:08:06.9182287Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T20:08:06.9318521Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T20:08:07.2308935Z      ---------------------------------------- 12.6/12.6 MB 43.9 MB/s  0:00:00
+2026-12-03T20:08:07.3806719Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T20:08:07.3947762Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T20:08:07.5078096Z      ---------------------------------------- 7.3/7.3 MB 64.4 MB/s  0:00:00
+2026-12-03T20:08:07.5602549Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T20:08:07.5728367Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T20:08:07.6294415Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T20:08:07.6434260Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T20:08:07.7492977Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T20:08:07.7689509Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T20:08:07.8242532Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-03T20:08:07.8594921Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T20:08:07.8727131Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T20:08:07.9313586Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T20:08:07.9444083Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T20:08:08.0033991Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T20:08:08.0209134Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T20:08:08.2472540Z      ---------------------------------------- 16.5/16.5 MB 74.3 MB/s  0:00:00
+2026-12-03T20:08:08.3021526Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T20:08:08.3160332Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T20:08:08.3620984Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T20:08:08.3780044Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T20:08:08.4573023Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T20:08:08.4730291Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T20:08:08.6566176Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T20:08:08.6777325Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T20:08:08.7437512Z      ---------------------------------------- 3.8/3.8 MB 56.5 MB/s  0:00:00
+2026-12-03T20:08:08.8613750Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T20:08:08.8855884Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T20:08:08.9453768Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T20:08:08.9582308Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T20:08:08.9833256Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\comtypes-1.5.0-py3-none-any.whl
+2026-12-03T20:08:08.9837738Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl
+2026-12-03T20:08:08.9842182Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\filelock-3.29.0-py3-none-any.whl
+2026-12-03T20:08:08.9864695Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl
+2026-12-03T20:08:08.9924459Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl
+2026-12-03T20:08:08.9961468Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl
+2026-12-03T20:08:08.9967534Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\platformdirs-4.10.0-py3-none-any.whl
+2026-12-03T20:08:08.9974517Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\pypdf-7.1.1-py3-none-any.whl
+2026-12-03T20:08:08.9996060Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl
+2026-12-03T20:08:09.0002284Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\python_docx-1.2.0-py3-none-any.whl
+2026-12-03T20:08:09.0007127Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl
+2026-12-03T20:08:09.0076714Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T20:08:09.0086066Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl
+2026-12-03T20:08:09.0091875Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl
+2026-12-03T20:08:09.0098241Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl
+2026-12-03T20:08:09.0119285Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl
+2026-12-03T20:08:09.0127109Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl
+2026-12-03T20:08:09.0131683Z Saved d:\a\_temp\nemo-owner-core52\wheelhouse\pycparser-3.12-py3-none-any.whl
+2026-12-03T20:08:09.0133142Z Successfully downloaded comtypes defusedxml filelock lxml numpy pillow platformdirs pypdf pypdfium2 python-docx typing-extensions wxpython bibtexparser pylatexenc quickjs-ng cryptography cffi pycparser
+2026-12-03T20:08:09.9372741Z Processing .\.
+2026-12-03T20:08:09.9395842Z   Preparing metadata (pyproject.toml): started
+2026-12-03T20:08:10.5542859Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-12-03T20:08:10.5590310Z Building wheels for collected packages: universal-research-library
+2026-12-03T20:08:10.5605872Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-12-03T20:08:11.7995366Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-12-03T20:08:11.8047815Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2726348 sha256=e23a726930a9e25007abd64619ad2e3a3e92efaec89c939805359040ed307738
+2026-12-03T20:08:11.8049049Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-eai9hage\wheels\d3\3a\54\35152d30dd05c19c20a9d4ce61408a8499953092c52e0bb92a
+2026-12-03T20:08:11.8108603Z Successfully built universal-research-library
+2026-12-03T20:08:28.8032543Z {"target": "Windows x64 / CPython 3.11", "wheels": 19, "output": "D:\\a\\_temp\\nemo-owner-core52\\core", "manifest_sha256": "579fc80780369a4def11812d47a6a14255fd8aff7854662bd6f28b6771f11e27"}
+2026-12-03T20:08:29.1335296Z Резонанс: локальна підготовка Windows
+2026-12-03T20:08:29.1335815Z Початкова папка: D:\a\_temp\nemo-owner-core52\core
+2026-12-03T20:08:29.1336526Z Нова папка: D:\a\_temp\nemo-owner-core52\prepared
+2026-12-03T20:08:29.1338103Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T20:08:29.1339892Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T20:08:29.1340954Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T20:08:29.1342067Z Лише план: без завантажень і запису файлів. Для запуску додайте --interactive.
+2026-12-03T20:08:41.7620878Z Резонанс: локальна підготовка Windows
+2026-12-03T20:08:41.7621312Z Початкова папка: D:\a\_temp\nemo-owner-core52\core
+2026-12-03T20:08:41.7621636Z Нова папка: D:\a\_temp\nemo-owner-core52\prepared
+2026-12-03T20:08:41.7622220Z Буде завантажено: https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.52.37029-hfcedb63_45.conda (836810 bytes)
+2026-12-03T20:08:41.7623553Z Буде завантажено: https://files.pythonhosted.org/packages/43/a3/c6155f5c1cce691cb80dfd38627046e50af3ee9ddc5d0b45b9b063bfb8c9/zstandard-0.25.0-cp311-cp311-win_amd64.whl (506183 bytes)
+2026-12-03T20:08:41.7624341Z Програму ще не буде встановлено. Початкова папка залишиться без змін.
+2026-12-03T20:08:41.7624722Z Підготовлено. Для встановлення відкрийте:
+2026-12-03T20:08:41.7625987Z D:\a\_temp\nemo-owner-core52\prepared\Install.cmd
+2026-12-03T20:08:41.7626410Z Ця підготовлена папка призначена для вашого локального використання.
+2026-12-03T20:08:45.4807992Z Verifying complete. Creating the application environment.
+2026-12-03T20:08:47.3582049Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmpi63n2yyf
+2026-12-03T20:08:47.3734390Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpi63n2yyf\setuptools-79.0.1-py3-none-any.whl
+2026-12-03T20:08:47.3811014Z Processing C:\Users\RUNNER~1\AppData\Local\Temp\tmpi63n2yyf\pip-26.3-py3-none-any.whl
+2026-12-03T20:08:47.5081523Z Installing collected packages: setuptools, pip
+2026-12-03T20:08:48.8510003Z 
+2026-12-03T20:08:48.8514005Z Successfully installed pip-26.3 setuptools-79.0.1
+2026-12-03T20:08:50.0319912Z Looking in links: file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/bibtexparser-2.1.0-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/cffi-2.1.1-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/comtypes-1.5.0-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/cryptography-50.0.2-cp311-abi3-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/defusedxml-0.7.1-py2.py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/filelock-3.29.0-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/lxml-6.1.3-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/numpy-2.4.6-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/pillow-13.0.0-cp311-cp311-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/platformdirs-4.10.0-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/pycparser-3.12-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/pylatexenc-2.11-py2.py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/pypdf-7.1.1-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/pypdfium2-5.13.0-py3-none-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/python_docx-1.2.0-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl, file:///D:/a/_temp/nemo-owner-core52/prepared/wheelhouse/wxpython-4.2.4-cp311-cp311-win_amd64.whl
+2026-12-03T20:08:50.0479803Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\bibtexparser-2.1.0-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 20))
+2026-12-03T20:08:50.0540282Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\cffi-2.1.1-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 21))
+2026-12-03T20:08:50.0593080Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\comtypes-1.5.0-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 22))
+2026-12-03T20:08:50.0634228Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\cryptography-50.0.2-cp311-abi3-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 23))
+2026-12-03T20:08:50.0740139Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\defusedxml-0.7.1-py2.py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 24))
+2026-12-03T20:08:50.0780997Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\filelock-3.29.0-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 25))
+2026-12-03T20:08:50.0817767Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\lxml-6.1.3-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 26))
+2026-12-03T20:08:50.0919399Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\numpy-2.4.6-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 27))
+2026-12-03T20:08:50.1190321Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\pillow-13.0.0-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 28))
+2026-12-03T20:08:50.1349683Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\platformdirs-4.10.0-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 29))
+2026-12-03T20:08:50.1380363Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\pycparser-3.12-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 30))
+2026-12-03T20:08:50.1413074Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\pylatexenc-2.11-py2.py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 31))
+2026-12-03T20:08:50.1445141Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\pypdf-7.1.1-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 32))
+2026-12-03T20:08:50.1493575Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\pypdfium2-5.13.0-py3-none-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 33))
+2026-12-03T20:08:50.1613175Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\python_docx-1.2.0-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 34))
+2026-12-03T20:08:50.1648606Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 35))
+2026-12-03T20:08:50.1685555Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 36))
+2026-12-03T20:08:50.1715212Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\universal_research_library-0.2.0.dev3-py3-none-any.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 37))
+2026-12-03T20:08:50.1822162Z Processing D:\a\_temp\nemo-owner-core52\prepared\wheelhouse\wxpython-4.2.4-cp311-cp311-win_amd64.whl (from -r D:\a\_temp\nemo-owner-core52\prepared\.venv\carr-install-a39qf837\install.lock (line 38))
+2026-12-03T20:08:50.2581642Z Installing collected packages: pylatexenc, wxpython, universal-research-library, typing-extensions, quickjs-ng, python-docx, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, cryptography, comtypes, cffi, bibtexparser
+2026-12-03T20:08:55.5703975Z 
+2026-12-03T20:08:55.5712867Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 universal-research-library-0.2.0.dev3 wxpython-4.2.4
+2026-12-03T20:08:56.0776192Z No broken requirements found.
+2026-12-03T20:08:56.5632757Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "NOT_INCLUDED"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T20:08:57.9742634Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T20:08:58.0085194Z Installation complete. Open ResearchLibrary.cmd. Research data has not been changed.
+2026-12-03T20:08:58.4786582Z No broken requirements found.
+2026-12-03T20:08:58.9671929Z {"status": "PASS", "platform": "win32", "machine": "AMD64", "python": "3.11.18", "windows_execution": "PASS", "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN", "checks": ["wx desktop extension", "PDFium renderer", "lxml document parser", "Pillow image extension"], "semantic": {"status": "NOT_INCLUDED"}, "ocr": {"status": "NOT_INCLUDED"}, "bundle_target": "Windows x64 / CPython 3.11"}
+2026-12-03T20:09:00.4421197Z {"status": "PASS", "checks": ["original import", "scoped search", "exact quotation", "workspace isolation", "saved research", "reopen persistence", "academic reading list", "bibliography export", "backup and restore"], "native_gui": "NOT_RUN", "windows_nvda": "NOT_RUN"}
+2026-12-03T20:09:12.7971610Z {"manifest_sha256": "458473193acd557503c457eb4c5afd44e912fc4d791a0d9a8561cd8a512a7040", "payload_files": 546, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 474, "source_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "source_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492", "status": "PASS", "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c", "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl", "wheel_sha256": "e23a726930a9e25007abd64619ad2e3a3e92efaec89c939805359040ed307738"}
+2026-12-03T20:09:12.8488504Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:12.8488779Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:12.8488991Z [36;1m$project=Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'[0m
+2026-12-03T20:09:12.8489267Z [36;1m$installed=Join-Path $env:NEMO_CORE 'prepared/.venv/Scripts/python.exe'[0m
+2026-12-03T20:09:12.8489697Z [36;1m$target=Join-Path $env:NEMO_EVIDENCE 'original-source-contracts.json'[0m
+2026-12-03T20:09:12.8489900Z [36;1m$code = @'[0m
+2026-12-03T20:09:12.8490056Z [36;1mimport importlib.util, json, pathlib, sys, unittest[0m
+2026-12-03T20:09:12.8490269Z [36;1mproject,target=map(pathlib.Path,sys.argv[1:3])[0m
+2026-12-03T20:09:12.8490479Z [36;1mdirectory=project/'scripts/qualification/res07'[0m
+2026-12-03T20:09:12.8490660Z [36;1msys.path.insert(0,str(directory))[0m
+2026-12-03T20:09:12.8490804Z [36;1mrows=[][0m
+2026-12-03T20:09:12.8491081Z [36;1mfor i,(name,expected) in enumerate((('test_native_diarization_probe.py',21),('test_product_diarization_probe.py',11))):[0m
+2026-12-03T20:09:12.8491477Z [36;1m    spec=importlib.util.spec_from_file_location('nemo_source_contract_'+str(i),directory/name)[0m
+2026-12-03T20:09:12.8491857Z [36;1m    module=importlib.util.module_from_spec(spec);sys.modules[spec.name]=module;spec.loader.exec_module(module)[0m
+2026-12-03T20:09:12.8492196Z [36;1m    suite=unittest.defaultTestLoader.loadTestsFromModule(module)[0m
+2026-12-03T20:09:12.8492470Z [36;1m    assert suite.countTestCases()==expected,(name,suite.countTestCases())[0m
+2026-12-03T20:09:12.8492730Z [36;1m    result=unittest.TextTestRunner(verbosity=2).run(suite)[0m
+2026-12-03T20:09:12.8493002Z [36;1m    assert result.wasSuccessful() and result.testsRun==expected and not result.skipped[0m
+2026-12-03T20:09:12.8493300Z [36;1m    rows.append(dict(path=name,passed=result.testsRun,failed=0,skipped=0))[0m
+2026-12-03T20:09:12.8493725Z [36;1mtarget.write_text(json.dumps(dict(status='PASS',modules=rows,total=32,scope='SOURCE_SYNTHETIC_ADMISSION_ONLY'),indent=2)+'\n',encoding='utf-8',newline='\n')[0m
+2026-12-03T20:09:12.8494059Z [36;1m'@[0m
+2026-12-03T20:09:12.8494327Z [36;1m$code | & $installed -B -X utf8 - $project $target 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'original-source-contracts.txt')[0m
+2026-12-03T20:09:12.8494738Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The unchanged complete 21 plus 11 source contracts failed.' }[0m
+2026-12-03T20:09:12.8518389Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:09:12.8518575Z env:
+2026-12-03T20:09:12.8518676Z   PYTHONUTF8: 1
+2026-12-03T20:09:12.8518793Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:12.8518922Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:09:12.8519044Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:09:12.8519183Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:12.8519294Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:12.8519433Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:09:12.8519623Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:09:12.8519809Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:09:12.8519961Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:09:12.8520123Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:09:12.8520311Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:09:12.8520526Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:12.8520771Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:09:12.8521016Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:12.8521235Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:12.8521453Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:12.8521629Z ##[endgroup]
+2026-12-03T20:09:13.5911282Z [31;1mtest_actual_pcm_crop_matches_same_reference_time_window (nemo_source_contract_0.NativeProbeContracts.test_actual_pcm_crop_matches_same_reference_time_window) ... ok[0m
+2026-12-03T20:09:13.5916164Z [31;1mtest_admitted_output_reuses_pcm_der_schema_and_keeps_non_asr_scope (nemo_source_contract_0.NativeProbeContracts.test_admitted_output_reuses_pcm_der_schema_and_keeps_non_asr_scope) ... ok[0m
+2026-12-03T20:09:13.5919824Z [31;1mtest_asset_pin_checks_actual_bytes_and_materialization (nemo_source_contract_0.NativeProbeContracts.test_asset_pin_checks_actual_bytes_and_materialization) ... ok[0m
+2026-12-03T20:09:13.5923419Z [31;1mtest_avx_preflight_fails_closed_before_native_execution (nemo_source_contract_0.NativeProbeContracts.test_avx_preflight_fails_closed_before_native_execution) ... ok[0m
+2026-12-03T20:09:13.5928912Z [31;1mtest_crop_preserves_three_speakers_and_overlap_without_reference_cherry_picking (nemo_source_contract_0.NativeProbeContracts.test_crop_preserves_three_speakers_and_overlap_without_reference_cherry_picking) ... ok[0m
+2026-12-03T20:09:13.5931956Z [31;1mtest_firewall_rule_does_not_claim_isolation_with_disabled_profiles (nemo_source_contract_0.NativeProbeContracts.test_firewall_rule_does_not_claim_isolation_with_disabled_profiles) ... ok[0m
+2026-12-03T20:09:13.5935366Z [31;1mtest_inventory_detects_content_change (nemo_source_contract_0.NativeProbeContracts.test_inventory_detects_content_change) ... ok[0m
+2026-12-03T20:09:13.5938149Z [31;1mtest_inventory_detects_extra_empty_directories (nemo_source_contract_0.NativeProbeContracts.test_inventory_detects_extra_empty_directories) ... ok[0m
+2026-12-03T20:09:13.6440522Z [31;1mtest_malformed_native_output_never_yields_an_accepted_observation (nemo_source_contract_0.NativeProbeContracts.test_malformed_native_output_never_yields_an_accepted_observation) ... ok[0m
+2026-12-03T20:09:13.6525592Z [31;1mtest_manifest_rejects_an_alternate_engine_even_with_callers_hash (nemo_source_contract_0.NativeProbeContracts.test_manifest_rejects_an_alternate_engine_even_with_callers_hash) ... ok[0m
+2026-12-03T20:09:13.6664151Z [31;1mtest_native_failure_survives_unavailable_stderr_evidence (nemo_source_contract_0.NativeProbeContracts.test_native_failure_survives_unavailable_stderr_evidence) ... ok[0m
+2026-12-03T20:09:13.6805694Z [31;1mtest_negative_native_exit_remains_observed_in_failed_report (nemo_source_contract_0.NativeProbeContracts.test_negative_native_exit_remains_observed_in_failed_report) ... ok[0m
+2026-12-03T20:09:13.6875134Z [31;1mtest_preparation_failure_is_retained_without_claiming_inference (nemo_source_contract_0.NativeProbeContracts.test_preparation_failure_is_retained_without_claiming_inference) ... ok[0m
+2026-12-03T20:09:13.6949433Z [31;1mtest_publish_never_replaces_existing_evidence (nemo_source_contract_0.NativeProbeContracts.test_publish_never_replaces_existing_evidence) ... ok[0m
+2026-12-03T20:09:13.6954960Z [31;1mtest_relative_path_rejects_windows_aliases_and_escape (nemo_source_contract_0.NativeProbeContracts.test_relative_path_rejects_windows_aliases_and_escape) ... ok[0m
+2026-12-03T20:09:13.6969330Z [31;1mtest_report_write_failure_does_not_replace_primary_admission_error (nemo_source_contract_0.NativeProbeContracts.test_report_write_failure_does_not_replace_primary_admission_error) ... ok[0m
+2026-12-03T20:09:13.7017889Z [31;1mtest_successful_processing_still_fails_if_receipt_cannot_be_published (nemo_source_contract_0.NativeProbeContracts.test_successful_processing_still_fails_if_receipt_cannot_be_published) ... ok[0m
+2026-12-03T20:09:13.7086868Z [31;1mtest_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure (nemo_source_contract_0.NativeProbeContracts.test_unavailable_cpu_never_starts_native_and_is_retained_as_preflight_failure) ... ok[0m
+2026-12-03T20:09:13.7209964Z [31;1mtest_zero_native_exit_cannot_hide_invalid_output (nemo_source_contract_0.NativeProbeContracts.test_zero_native_exit_cannot_hide_invalid_output) ... ok[0m
+2026-12-03T20:09:13.7269156Z [31;1mtest_zip_preserves_plain_native_layout (nemo_source_contract_0.NativeProbeContracts.test_zip_preserves_plain_native_layout) ... ok[0m
+2026-12-03T20:09:13.7326050Z [31;1mtest_zip_rejects_escape_duplicate_case_and_link (nemo_source_contract_0.NativeProbeContracts.test_zip_rejects_escape_duplicate_case_and_link) ... ok[0m
+2026-12-03T20:09:13.7337921Z [31;1m[0m
+2026-12-03T20:09:13.7341004Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:09:13.7355342Z [31;1mRan 21 tests in 0.256s[0m
+2026-12-03T20:09:13.7358061Z [31;1m[0m
+2026-12-03T20:09:13.7360781Z [31;1mOK[0m
+2026-12-03T20:09:13.8244902Z [31;1mtest_changed_committed_module_is_refused (nemo_source_contract_1.ProductProbeContracts.test_changed_committed_module_is_refused) ... ok[0m
+2026-12-03T20:09:13.8334315Z [31;1mtest_containment_and_existing_destination_do_not_modify_source (nemo_source_contract_1.ProductProbeContracts.test_containment_and_existing_destination_do_not_modify_source) ... ok[0m
+2026-12-03T20:09:14.0290360Z [31;1mtest_empty_silence_round_trips_as_success (nemo_source_contract_1.ProductProbeContracts.test_empty_silence_round_trips_as_success) ... ok[0m
+2026-12-03T20:09:14.1363278Z [31;1mtest_failed_native_attempt_retains_attempt_state_and_firewall_scope (nemo_source_contract_1.ProductProbeContracts.test_failed_native_attempt_retains_attempt_state_and_firewall_scope) ... ok[0m
+2026-12-03T20:09:14.2401168Z [31;1mtest_independent_complete_pack_uses_real_product_inspection (nemo_source_contract_1.ProductProbeContracts.test_independent_complete_pack_uses_real_product_inspection) ... ok[0m
+2026-12-03T20:09:14.3440481Z [31;1mtest_mutation_of_callers_original_project_is_refused (nemo_source_contract_1.ProductProbeContracts.test_mutation_of_callers_original_project_is_refused) ... ok[0m
+2026-12-03T20:09:14.4501999Z [31;1mtest_primary_native_failure_survives_report_write_failure (nemo_source_contract_1.ProductProbeContracts.test_primary_native_failure_survives_report_write_failure) ... ok[0m
+2026-12-03T20:09:14.6556426Z [31;1mtest_saved_and_exported_project_preserves_native_provenance (nemo_source_contract_1.ProductProbeContracts.test_saved_and_exported_project_preserves_native_provenance) ... ok[0m
+2026-12-03T20:09:14.8493281Z [31;1mtest_silence_false_positive_preserves_failed_case_evidence (nemo_source_contract_1.ProductProbeContracts.test_silence_false_positive_preserves_failed_case_evidence) ... ok[0m
+2026-12-03T20:09:14.8610517Z [31;1mtest_source_change_is_refused_before_copy (nemo_source_contract_1.ProductProbeContracts.test_source_change_is_refused_before_copy) ... ok[0m
+2026-12-03T20:09:14.8691502Z [31;1mtest_source_identity_uses_exact_committed_blobs_and_source_mode (nemo_source_contract_1.ProductProbeContracts.test_source_identity_uses_exact_committed_blobs_and_source_mode) ... ok[0m
+2026-12-03T20:09:14.8693884Z [31;1m[0m
+2026-12-03T20:09:14.8697184Z [31;1m----------------------------------------------------------------------[0m
+2026-12-03T20:09:14.8700280Z [31;1mRan 11 tests in 1.053s[0m
+2026-12-03T20:09:14.8703450Z [31;1m[0m
+2026-12-03T20:09:14.8706711Z [31;1mOK[0m
+2026-12-03T20:09:14.9421325Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:14.9421617Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:14.9421842Z [36;1m$project=Join-Path $env:GITHUB_WORKSPACE 'application/carr-library'[0m
+2026-12-03T20:09:14.9422130Z [36;1m$installed=Join-Path $env:NEMO_CORE 'prepared/.venv/Scripts/python.exe'[0m
+2026-12-03T20:09:14.9422464Z [36;1m$native=Join-Path $project 'scripts/qualification/res07/native_diarization_probe.py'[0m
+2026-12-03T20:09:14.9422757Z [36;1m$nativeEvidence=Join-Path $env:NEMO_EVIDENCE 'native'[0m
+2026-12-03T20:09:14.9423188Z [36;1m$output=& $installed -B -X utf8 $native prepare --work-dir $env:NEMO_QA --evidence-dir $nativeEvidence --source-commit '52d8e377992ac68c86cf598cdc3f69d15e66c726'[0m
+2026-12-03T20:09:14.9423654Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The original fixed input preparation failed.' }[0m
+2026-12-03T20:09:14.9423914Z [36;1m$raw=($output -join [Environment]::NewLine)[0m
+2026-12-03T20:09:14.9424202Z [36;1m$prepared=$raw | ConvertFrom-Json[0m
+2026-12-03T20:09:14.9424641Z [36;1mif ($prepared.manifest_sha256 -notmatch '^[0-9a-f]{64}$' -or -not (Test-Path -LiteralPath $prepared.executable -PathType Leaf)) { throw 'The original QA preparation identity is incomplete.' }[0m
+2026-12-03T20:09:14.9425178Z [36;1m$raw | Set-Content -LiteralPath (Join-Path $env:NEMO_EVIDENCE 'native-prepared.json') -Encoding utf8[0m
+2026-12-03T20:09:14.9448981Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:09:14.9449165Z env:
+2026-12-03T20:09:14.9449272Z   PYTHONUTF8: 1
+2026-12-03T20:09:14.9449400Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:14.9449534Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:09:14.9449662Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:09:14.9449798Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:14.9449917Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:14.9450069Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:09:14.9450267Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:09:14.9450460Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:09:14.9450616Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:09:14.9450786Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:09:14.9450976Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:09:14.9451195Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:14.9451447Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:09:14.9451697Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:14.9451929Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:14.9452143Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:14.9452317Z ##[endgroup]
+2026-12-03T20:09:18.7620450Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:18.7620686Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:18.7620968Z [36;1m$application=Join-Path $env:GITHUB_WORKSPACE 'application'[0m
+2026-12-03T20:09:18.7621462Z [36;1m$qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T20:09:18.7622041Z [36;1m$installed=Join-Path $env:NEMO_CORE 'prepared/.venv/Scripts/python.exe'[0m
+2026-12-03T20:09:18.7622414Z [36;1m$prepared=Get-Content -LiteralPath (Join-Path $env:NEMO_EVIDENCE 'native-prepared.json') -Raw | ConvertFrom-Json[0m
+2026-12-03T20:09:18.7622847Z [36;1m$receipt=Join-Path $env:NEMO_EVIDENCE 'pack.json'[0m
+2026-12-03T20:09:18.7623797Z [36;1m& $installed -I -B -X utf8 (Join-Path $qual 'carr-library/packaging/build_nemo_owner_pack.py') --application-checkout $application --source-commit '52d8e377992ac68c86cf598cdc3f69d15e66c726' --qa-work $env:NEMO_QA --qa-manifest-sha256 $prepared.manifest_sha256 --model-card-sha256 '5fe88ca4020d2ee134f806a0a02c52c19855b73047bc2e6f25b9171e1abeebfd' --output $env:NEMO_PACK --receipt $receipt 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'pack.txt')[0m
+2026-12-03T20:09:18.7624761Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete owner companion packaging failed.' }[0m
+2026-12-03T20:09:18.7647906Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:09:18.7648093Z env:
+2026-12-03T20:09:18.7648194Z   PYTHONUTF8: 1
+2026-12-03T20:09:18.7648314Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:18.7648451Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:09:18.7648574Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:09:18.7648706Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:18.7648817Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:18.7648956Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:09:18.7649135Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:09:18.7649321Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:09:18.7649468Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:09:18.7649626Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:09:18.7649813Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:09:18.7650015Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:18.7650249Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:09:18.7650488Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:18.7650816Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:18.7651032Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:18.7651205Z ##[endgroup]
+2026-12-03T20:09:33.1817550Z {"archive": {"all_member_bytes_rechecked": true, "bytes": 110468012, "files": 88, "path": "D:\\a\\_temp\\nemo-owner-pack52\\companion.zip", "sha256": "2a4f7aee45b50f9c45b1fd5d6e8ddb690eb1776f90dee4e05ba3be481a8a9d8e"}, "inference": "NOT_RUN", "moved": {"bytes": 140197528, "files": 88, "manifest_sha256": "f58c3bc09a85e8d707ccca1621c6dc06664c56ae7293825318486fabd36f634b", "root": "D:\\a\\_temp\\nemo-owner-pack52\\moved-companion", "runtime_manifest": "D:\\a\\_temp\\nemo-owner-pack52\\moved-companion\\runtime-manifest.json"}, "receipt": "D:\\a\\_temp\\nemo-owner-evidence52\\pack.json", "schema": "resonance-nemo-owner-pack/1", "status": "PACK_READY_FOR_INSTALLED_QUALIFICATION"}
+2026-12-03T20:09:33.2299407Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:09:33.2299661Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:09:33.2299870Z [36;1m$application=Join-Path $env:GITHUB_WORKSPACE 'application'[0m
+2026-12-03T20:09:33.2300112Z [36;1m$qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T20:09:33.2300471Z [36;1m$prepared=Get-Content -LiteralPath (Join-Path $env:NEMO_EVIDENCE 'native-prepared.json') -Raw | ConvertFrom-Json[0m
+2026-12-03T20:09:33.2301467Z [36;1m& (Join-Path $qual 'carr-library/scripts/qualify_nemo_owner_pack.ps1') -ApplicationCheckout $application -QualificationRoot $qual -QualificationCommit $env:GITHUB_SHA -CoreWork $env:NEMO_CORE -CoreEvidence $env:NEMO_CORE_EVIDENCE -QAWork $env:NEMO_QA -QAHash $prepared.manifest_sha256 -PackRoot $env:NEMO_PACK -PackReceipt (Join-Path $env:NEMO_EVIDENCE 'pack.json') -Evidence $env:NEMO_EVIDENCE[0m
+2026-12-03T20:09:33.2327481Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:09:33.2327676Z env:
+2026-12-03T20:09:33.2327787Z   PYTHONUTF8: 1
+2026-12-03T20:09:33.2327917Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:09:33.2328053Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:09:33.2328183Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:09:33.2328320Z   DO_NOT_TRACK: 1
+2026-12-03T20:09:33.2328433Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:09:33.2328577Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:09:33.2328774Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:09:33.2328970Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:09:33.2329124Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:09:33.2329297Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:09:33.2329491Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:09:33.2329709Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:33.2329961Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:09:33.2330212Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:33.2330448Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:33.2330669Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:09:33.2331167Z ##[endgroup]
+2026-12-03T20:09:53.8963761Z {"acceptance": "NOT_CERTIFIED", "child_exit_code": 0, "cpu_preflight": {"api": "Kernel32.IsProcessorFeaturePresent", "features": {"39": true, "40": true}, "full_x86_64_v3_validation": "NOT_PERFORMED", "verified": "AVX_AND_AVX2_AVAILABLE"}, "distribution": "NOT_CERTIFIED", "duration_ms": 30000, "elapsed_inference_seconds": 1.0159999999999627, "elapsed_total_seconds": 19.139999999999986, "environment": {"machine": "AMD64", "python": "3.11.18", "release": "10", "system": "Windows", "version": "10.0.20348"}, "firewall_after": {"enforced": true, "observed": {"profiles_enabled": [true, true, true], "program": "D:\\a\\_temp\\nemo-owner-qa52\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe", "rule_active": true, "service_running": true}, "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"}, "firewall_before": {"enforced": true, "observed": {"profiles_enabled": [true, true, true], "program": "D:\\a\\_temp\\nemo-owner-qa52\\pack\\runtime\\nemo-speech-0.3.1-windows-x86_64-cpu\\bin\\nemo-speech.exe", "rule_active": true, "service_running": true}, "scope": "ADMITTED_PRIMARY_EXECUTABLE_ONLY"}, "fixture": {"annotation_source": "Published AMI manual-word-derived only_words RTTM; not reannotated here", "audio_license": "CC-BY-4.0", "bits_per_sample": 16, "crop_ms": [30000, 60000], "duration_ms": 30000, "original": "test_files/diar/ami_en2002d_2132.wav", "original_bytes": 1920044, "original_duration_ms": 60000, "original_git_blob": "40397e464c4f51d8c71f8859d056ad99fb1ba6ff", "original_reference_speakers": 4, "pcm": "fixture/ami_en2002d_2162_5.wav", "recording_id": "ami_en2002d_2162_5", "reference": "fixture/ami_en2002d_2162_5.rttm", "reference_bytes": 1472, "reference_git_blob": "2c6230367a667712aa90e911b392d197d02872f0", "reference_license": "Apache-2.0", "reference_speakers": 3, "repository": "NVIDIA/NeMo-Speech.cpp", "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8", "sample_rate_hz": 16000}, "hypothesis_sha256": "65a2e9e368bfd93c47ac2446a830b314afebcccd3c21bf7089a4f80439aa1e05", "inference": "NATIVE_PIPELINE_RETURNED", "listening": "NOT_RUN", "manifest_sha256": "2b30108c2ffcf466c66f59292558c53bb7d2af0dc8aef92d09ed30555dbf6647", "media_sha256": "4527ce02cf8b2e6e219882fafabe42b2f38f631eb039f2d05012e00c3646440e", "metrics": {"cue_timing": {"reason": "Annotations not supplied.", "status": "NOT_RUN"}, "der": {"result": {"collar_ms": 0, "confusion_speaker_ms": 2880, "correct_speaker_ms": 20002, "der": 0.33704445334401284, "duration_ms": 30000, "error_speaker_ms": 8416, "false_alarm_speaker_ms": 3448, "hypothesis_speaker_ms": 26330, "hypothesis_speakers": 3, "hypothesis_to_reference": {"speaker_1": "FEO070", "speaker_2": "MEE073", "speaker_3": "MEE071"}, "missed_speaker_ms": 2088, "overlap_scored": true, "reference_overlap_ms": 1210, "reference_speaker_ms": 24970, "reference_speakers": 3}, "status": "MEASURED"}, "wer": {"reason": "Annotations not supplied.", "status": "NOT_RUN"}}, "model": {"bytes": 107012128, "file": "model/Nemotron-3-Diarization.q8_0.gguf", "license": "OpenMDW-1.1", "max_speakers": 8, "repository": "nvidia/Nemotron-3-Diarization", "revision": "f667ed73aee57d40cc39428eb768b4fd87a0a29e", "sha256": "08456d9e22cd9a323c0364d98375f3746d6e68507ebb705cd46438c534c7a3a1"}, "os_network_isolation": true, "output_formats": ["rttm", "res07-observation-v1"], "phase": "complete", "quality": "MEASURED_SINGLE_PUBLIC_ENGLISH_CROP", "quality_gate": "NOT_DEFINED", "reference_sha256": "9de1764d77b06cb396271ff481ecb517a384ef5543e68d5daa1c2dec5f752f74", "runtime": {"archive": "nemo-speech-0.3.1-windows-x86_64-cpu.zip", "archive_bytes": 8704456, "archive_sha256": "18b422adc6866fcc0778c6505a5ea0bd5d4e10e4916cde6b8687b63ac25ae3c8", "executable": "runtime/nemo-speech-0.3.1-windows-x86_64-cpu/bin/nemo-speech.exe", "license": "Apache-2.0 plus bundled third-party notices", "release": "v0.3.1", "repository": "NVIDIA/NeMo-Speech.cpp", "requirement": "Windows x64; upstream x86-64-v3 / AVX2 prebuilt", "revision": "abb0523d8c9cd47737ebf0f6cbe389e5537ff0f8"}, "schema": "res07-native-diarization-run-v1", "source_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "status": "PASS", "stderr_bytes": 79, "stderr_evidence": "native-stderr.txt", "stderr_sha256": "187facf679f77fa35f6c6d5721069d4b742b403e2c3a90588ddc3d180139e42a", "stdout_bytes": 1091, "ukrainian_quality": "NOT_RUN"}
+2026-12-03T20:10:23.7132274Z {"manifest_sha256": "458473193acd557503c457eb4c5afd44e912fc4d791a0d9a8561cd8a512a7040", "payload_files": 546, "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 474, "source_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "source_tree": "c9abece6d9dd8a49a3280aff2ab9ad623427b492", "status": "PASS", "verifier_sha256": "cb970e3ab12efe612dfc12e4afa168211f6a3b32a341129428108e60150e7b1c", "wheel_relative": "wheelhouse/universal_research_library-0.2.0.dev3-py3-none-any.whl", "wheel_sha256": "e23a726930a9e25007abd64619ad2e3a3e92efaec89c939805359040ed307738"}
+2026-12-03T20:10:23.7598423Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:23.7598689Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:23.7598887Z [36;1m$qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T20:10:23.7599754Z [36;1m& python -I -B -X utf8 (Join-Path $qual 'carr-library/scripts/bind_nemo_owner_delivery.py') --qualification-root $qual --qualification-commit $env:GITHUB_SHA --evidence $env:NEMO_EVIDENCE --core-evidence $env:NEMO_CORE_EVIDENCE --pack-root $env:NEMO_PACK --pack-receipt (Join-Path $env:NEMO_EVIDENCE 'pack.json') --output $env:NEMO_HANDOFF 2>&1 | Tee-Object (Join-Path $env:NEMO_EVIDENCE 'bind.txt')[0m
+2026-12-03T20:10:23.7600701Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The complete installed observation could not be admitted for delivery.' }[0m
+2026-12-03T20:10:23.7600984Z [36;1m$code = @'[0m
+2026-12-03T20:10:23.7601140Z [36;1mimport hashlib,json,os,pathlib,subprocess[0m
+2026-12-03T20:10:23.7601373Z [36;1mtarget=pathlib.Path(os.environ['NEMO_EVIDENCE'])[0m
+2026-12-03T20:10:23.7601653Z [36;1mrows=json.loads((target/'committed-source-before.json').read_text(encoding='utf-8'))[0m
+2026-12-03T20:10:23.7601900Z [36;1mfor row in rows:[0m
+2026-12-03T20:10:23.7602099Z [36;1m    root=pathlib.Path(row['root']);path=root/row['relative'];raw=path.read_bytes()[0m
+2026-12-03T20:10:23.7602431Z [36;1m    assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'],row['relative'][0m
+2026-12-03T20:10:23.7602708Z [36;1mfor name in ('qualification','application'):[0m
+2026-12-03T20:10:23.7602922Z [36;1m    root=pathlib.Path(os.environ['GITHUB_WORKSPACE'])/name[0m
+2026-12-03T20:10:23.7603254Z [36;1m    subprocess.run(['git','--no-replace-objects','-C',str(root),'diff','--exit-code','HEAD','--'],check=True,timeout=30)[0m
+2026-12-03T20:10:23.7603701Z [36;1m(target/'committed-source-after.json').write_text(json.dumps(rows,sort_keys=True,indent=2)+'\n',encoding='utf-8',newline='\n')[0m
+2026-12-03T20:10:23.7604100Z [36;1mprint(json.dumps(dict(status='PASS',source_files=len(rows),source_unchanged=True)))[0m
+2026-12-03T20:10:23.7604322Z [36;1m'@[0m
+2026-12-03T20:10:23.7604443Z [36;1m$code | python -I -B -X utf8 -[0m
+2026-12-03T20:10:23.7604676Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Qualification or application source changed.' }[0m
+2026-12-03T20:10:23.7629387Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:23.7629580Z env:
+2026-12-03T20:10:23.7629686Z   PYTHONUTF8: 1
+2026-12-03T20:10:23.7629807Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:23.7629940Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:10:23.7630063Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:10:23.7630198Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:23.7630305Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:23.7630446Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:10:23.7630640Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:10:23.7630839Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:10:23.7630994Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:10:23.7631163Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:10:23.7631351Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:10:23.7631563Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:23.7631809Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:23.7632054Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:23.7632275Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:23.7632494Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:23.7632668Z ##[endgroup]
+2026-12-03T20:10:25.3714392Z {"application_commit": "52d8e377992ac68c86cf598cdc3f69d15e66c726", "files": [{"bytes": 110468012, "file": "Resonance-Nemotron-Windows-52d8.zip", "name": "Resonance-Nemotron-Windows-52d8.zip", "sha256": "2a4f7aee45b50f9c45b1fd5d6e8ddb690eb1776f90dee4e05ba3be481a8a9d8e"}, {"bytes": 6062, "file": "NEMO_OWNER_SETUP.txt", "name": "NEMO_OWNER_SETUP.txt", "sha256": "a2e663dc09e3c4bb9725af3a94f56b41c51595a8926ed7aecd4ace83a3e38194"}, {"bytes": 5791, "file": "NEMO_READ_ME_UK.txt", "name": "NEMO_READ_ME_UK.txt", "sha256": "c2362638572edd1911ca48d23f132144bdd4432775f2e5bd6e6645ab600e0631"}, {"bytes": 146721, "file": "qualification.json", "name": "qualification.json", "sha256": "16fa3f76dd106de5fb30607699306ab1b522fc35e53359f0dd90ed8391eec6ff"}], "private_publication": "NOT_RUN", "status": "READY"}
+2026-12-03T20:10:25.7906424Z {"status": "PASS", "source_files": 22, "source_unchanged": true}
+2026-12-03T20:10:25.8438356Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-03T20:10:25.8438614Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-03T20:10:25.8438831Z [36;1m$qual=Join-Path $env:GITHUB_WORKSPACE 'qualification'[0m
+2026-12-03T20:10:25.8439875Z [36;1m& python -I -B -X utf8 (Join-Path $qual 'carr-library/scripts/publish_owner_draft.py') --repository $env:GITHUB_REPOSITORY --application-repository 'Oleksii-debug/AudioTacticalFPS' --application-commit '52d8e377992ac68c86cf598cdc3f69d15e66c726' --artifact-dir $env:NEMO_HANDOFF --manifest (Join-Path $env:NEMO_HANDOFF 'delivery-manifest.json') --receipt (Join-Path $env:NEMO_EVIDENCE 'private-owner-publication.json')[0m
+2026-12-03T20:10:25.8440843Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'The owner-private handoff was not completed.' }[0m
+2026-12-03T20:10:25.8466125Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T20:10:25.8466331Z env:
+2026-12-03T20:10:25.8466447Z   PYTHONUTF8: 1
+2026-12-03T20:10:25.8466595Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:25.8466736Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:10:25.8466859Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:10:25.8466998Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:25.8467119Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:25.8467264Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:10:25.8467460Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:10:25.8467648Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:10:25.8467806Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:10:25.8467978Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:10:25.8468170Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:10:25.8468387Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:25.8468636Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:25.8468908Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:25.8469153Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:25.8469394Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:25.8471033Z   GH_TOKEN: ***
+2026-12-03T20:10:25.8471148Z ##[endgroup]
+2026-12-03T20:10:56.7890219Z {"asset_count": 4, "owner_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/tag/untagged-0c68fd2a53486b3ab565", "probe_only": false, "release_id": 468287338, "status": "PASS", "visibility_probe": "PASS_ANONYMOUS_404"}
+2026-12-03T20:10:56.8334805Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T20:10:56.8335079Z with:
+2026-12-03T20:10:56.8335262Z   name: nemo-owner-52-evidence-21193dac26f34f678a12c35ac097cf612f64e1e7
+2026-12-03T20:10:56.8335924Z   path: D:\a\_temp\nemo-owner-evidence52/**/*.json
+D:\a\_temp\nemo-owner-evidence52/**/*.txt
+D:\a\_temp\nemo-owner-evidence52/**/*.log
+D:\a\_temp\nemo-owner-core52-evidence/**/*.json
+D:\a\_temp\nemo-owner-core52-evidence/**/*.txt
+D:\a\_temp\nemo-owner-core52-evidence/**/*.log
+
+2026-12-03T20:10:56.8336488Z   if-no-files-found: warn
+2026-12-03T20:10:56.8336615Z   retention-days: 14
+2026-12-03T20:10:56.8336896Z   compression-level: 6
+2026-12-03T20:10:56.8337013Z   overwrite: false
+2026-12-03T20:10:56.8337133Z   include-hidden-files: false
+2026-12-03T20:10:56.8337263Z   archive: true
+2026-12-03T20:10:56.8337370Z env:
+2026-12-03T20:10:56.8337469Z   PYTHONUTF8: 1
+2026-12-03T20:10:56.8337588Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T20:10:56.8337752Z   PYTHONUNBUFFERED: 1
+2026-12-03T20:10:56.8337880Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T20:10:56.8338015Z   DO_NOT_TRACK: 1
+2026-12-03T20:10:56.8338126Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T20:10:56.8338266Z   NEMO_CORE: D:\a\_temp\nemo-owner-core52
+2026-12-03T20:10:56.8338456Z   NEMO_CORE_EVIDENCE: D:\a\_temp\nemo-owner-core52-evidence
+2026-12-03T20:10:56.8338644Z   NEMO_QA: D:\a\_temp\nemo-owner-qa52
+2026-12-03T20:10:56.8338797Z   NEMO_PACK: D:\a\_temp\nemo-owner-pack52
+2026-12-03T20:10:56.8338970Z   NEMO_EVIDENCE: D:\a\_temp\nemo-owner-evidence52
+2026-12-03T20:10:56.8339163Z   NEMO_HANDOFF: D:\a\_temp\nemo-owner-private-handoff52
+2026-12-03T20:10:56.8339385Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:56.8339637Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T20:10:56.8339885Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:56.8340117Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:56.8340338Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T20:10:56.8340518Z ##[endgroup]
+2026-12-03T20:10:56.9714138Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-03T20:10:56.9715714Z The least common ancestor is D:\a\_temp. This will be the root directory of the artifact
+2026-12-03T20:10:56.9716144Z With the provided path, there will be 56 files uploaded
+2026-12-03T20:10:56.9719744Z Artifact name is valid!
+2026-12-03T20:10:56.9720615Z Root directory input is valid!
+2026-12-03T20:10:57.2562194Z Uploading artifact: nemo-owner-52-evidence-21193dac26f34f678a12c35ac097cf612f64e1e7.zip
+2026-12-03T20:10:57.2588711Z Beginning upload of artifact content to blob storage
+2026-12-03T20:10:57.5008631Z Uploaded bytes 81069
+2026-12-03T20:10:57.5407032Z Finished uploading artifact content to blob storage!
+2026-12-03T20:10:57.5407933Z SHA256 digest of uploaded artifact is dbb90e6ca4fceb01c31c3a92873cb16c836d938f9541519bc1d2b3901229534a
+2026-12-03T20:10:57.5408621Z Finalizing artifact upload
+2026-12-03T20:10:58.0278683Z Artifact nemo-owner-52-evidence-21193dac26f34f678a12c35ac097cf612f64e1e7 successfully finalized. Artifact ID 15768653577
+2026-12-03T20:10:58.0279576Z Artifact nemo-owner-52-evidence-21193dac26f34f678a12c35ac097cf612f64e1e7 has been successfully uploaded! Final size is 81069 bytes. Artifact ID is 15768653577
+2026-12-03T20:10:58.0285363Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47192483824/artifacts/15768653577
+2026-12-03T20:10:58.0551277Z Post job cleanup.
+2026-12-03T20:10:58.1762918Z Post job cleanup.
+2026-12-03T20:10:58.3054640Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:10:58.3282188Z git version 2.56.1.windows.1
+2026-12-03T20:10:58.3323011Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\6e95215d-1093-4e59-a35b-b493e8b79b5e\.gitconfig'
+2026-12-03T20:10:58.3341281Z Temporarily overriding HOME='D:\a\_temp\6e95215d-1093-4e59-a35b-b493e8b79b5e' before making global git config changes
+2026-12-03T20:10:58.3342106Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:10:58.3352398Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\application
+2026-12-03T20:10:58.3597442Z Removing SSH command configuration
+2026-12-03T20:10:58.3606789Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:10:58.3843480Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:10:58.7998981Z Removing HTTP extra header
+2026-12-03T20:10:58.8007589Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:10:58.8253727Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:10:59.2497481Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:10:59.2497937Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:10:59.2738130Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:10:59.7089804Z Post job cleanup.
+2026-12-03T20:10:59.8262578Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T20:10:59.8476608Z git version 2.56.1.windows.1
+2026-12-03T20:10:59.8515457Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\975b9a6a-6368-4aaf-8cab-dd11fed41376\.gitconfig'
+2026-12-03T20:10:59.8531394Z Temporarily overriding HOME='D:\a\_temp\975b9a6a-6368-4aaf-8cab-dd11fed41376' before making global git config changes
+2026-12-03T20:10:59.8531998Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T20:10:59.8539838Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS\qualification
+2026-12-03T20:10:59.8774428Z Removing SSH command configuration
+2026-12-03T20:10:59.8783470Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T20:10:59.9026762Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T20:11:00.2979871Z Removing HTTP extra header
+2026-12-03T20:11:00.2987957Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T20:11:00.3233904Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T20:11:00.7027815Z Removing includeIf entries pointing to credentials config files
+2026-12-03T20:11:00.7037815Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T20:11:00.7282886Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T20:11:01.1273567Z Cleaning up orphan processes

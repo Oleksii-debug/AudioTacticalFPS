@@ -1,0 +1,49 @@
+{
+  "schema": "resonance-local-streaming-deadline-fixture-alignment/1",
+  "application_parent": "8c179ec256487b92f230111e40dcb8b2e49209e3",
+  "application_commit": "9f806f90f663d399a6e21ed31f339d594a3d25d9",
+  "application_tree": "409a645fad9bbfc7bfaeb2caf82538ed63f73242",
+  "leaves": 3255,
+  "path": "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+  "before": "304347d62484e3a61f622202f2fd7293adaa1305",
+  "after": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",
+  "transform": {
+    "before": "@pytest.mark.parametrize('remote,elapsed', [(False, 301.0), (True, 121.0)])",
+    "after": "@pytest.mark.parametrize('remote,elapsed', [(False, 601.0), (True, 121.0)])",
+    "count": 1
+  },
+  "inverse": "BYTE_EXACT",
+  "full_tree_delta": [
+    {
+      "path": "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+      "before": "304347d62484e3a61f622202f2fd7293adaa1305",
+      "after": "e3d25f498f1314bbea0a16dc4d0c501d6e23fbf0",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "original_failure": "df2f01d5c09773063adb9a62f0afa05de50c427b",
+  "preserved": "All12 test cases, remote121 boundary, one-read and one-close assertions, complete5-module6-minute gate and all product source remain byte-identical to the original600 candidate.",
+  "reviewed_related_sources": [
+    "carr-library/tests/acquisition/test_providers.py",
+    "carr-library/tests/assistant/test_local_llm.py",
+    "carr-library/tests/audio/test_res01_copy_enrollment.py",
+    "carr-library/tests/citations/test_res11_word_transport_boundaries.py",
+    "carr-library/tests/citations/test_word_transport.py",
+    "carr-library/tests/e2e/test_provider_budget_transitions.py",
+    "carr-library/tests/e2e/test_provider_gateway.py",
+    "carr-library/tests/e2e/test_provider_ledger_lifetime.py",
+    "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+    "carr-library/tests/e2e/test_provider_transport_contract.py",
+    "carr-library/tests/e2e/test_res06_local_llm_wait.py",
+    "carr-library/tests/e2e/test_res14_active_provider_reservation.py",
+    "carr-library/tests/e2e/test_res14_llm_response_admission.py",
+    "carr-library/tests/e2e/test_res14_provider_composition.py",
+    "carr-library/tests/loopback/test_local_planning.py",
+    "carr-library/tests/reader/test_res02_live_transport.py",
+    "carr-library/tests/ui/probe_catalog_quality_providers.py",
+    "carr-library/tests/ui/probe_literature_matrix_providers.py"
+  ],
+  "new_actual_execution": "NOT_RUN",
+  "main_head": "40a08a18e8a8e3a0015772be4c4caa520f004896"
+}

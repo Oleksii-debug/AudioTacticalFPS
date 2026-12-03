@@ -1,0 +1,17 @@
+{
+  "schema": "resonance-audio52-safe-log-output-peer/1",
+  "status": "SOURCE_REVIEW_CLEAR",
+  "baseline": "1a62bb9837e4c9ae5bd11de204722c869ba22bc9",
+  "candidate": "a63157aab852bb6158aaa6c3134d70b55674f1f0",
+  "original_reader_execution": "Existing reader succeeded; original command-like log text was interpreted by Actions output handling.",
+  "changes": [
+    "Only final JSON formatting is multiline and literal # / :: are encoded as JSON Unicode escapes.",
+    "Round-trip equality preserves all original decoded log evidence and metadata; literal Actions command tokens must be absent.",
+    "Original API requests, stream hash/EOF bounds, parsing/retention logic, exact source identity and sanitized errors are byte-identical.",
+    "Existing512KiB output bound is retained."
+  ],
+  "exact_inverse": true,
+  "new_log_reader_execution": "NOT_RUN_BY_REVIEW",
+  "audio_tests": "NOT_RUN_BY_REVIEW",
+  "reviewer": "runtime_route"
+}

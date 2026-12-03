@@ -1,0 +1,41 @@
+{
+  "schema": "resonance-nemo-workflow-context-repair/1",
+  "base_commit": "596181beefbc5d1b5d162ec756bfe35af53c77a5",
+  "base_tree": "a81044c42a4864ee2b32d781e8ec4c9286f311c0",
+  "original_run": {
+    "id": 47187521945,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47187521945",
+    "head": "596181beefbc5d1b5d162ec756bfe35af53c77a5",
+    "conclusion": "failure",
+    "jobs": 0,
+    "check_runs": 0,
+    "created_at": "2026-12-03T19:40:07Z",
+    "annotation": "NOT_RETRIEVED; public page unavailable, check-suite route disallowed, allowed commit check-runs returns zero",
+    "model_acquisition": "NOT_RUN",
+    "contracts": "NOT_RUN",
+    "inference": "NOT_RUN"
+  },
+  "official_source": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability",
+  "cause": "The exact workflow uses runner.temp in jobs.owner-companion.env; the official availability table excludes runner from that field. Source-proven configuration defect consistent with the zero-job validation failure.",
+  "file": {
+    "path": ".github/workflows/resonance-nemo-owner-52.yml",
+    "before": "76e0f763ed8daf31a27801d8303da80d8203afcf",
+    "after": "ec6ccc4f7891ff973d1d2fc4bc716df138f82e35",
+    "utf8_bytes": 18401,
+    "transforms": [
+      {
+        "before": "      NEMO_CORE: ${{ runner.temp }}/nemo-owner-core52\n      NEMO_CORE_EVIDENCE: ${{ runner.temp }}/nemo-owner-core52-evidence\n      NEMO_QA: ${{ runner.temp }}/nemo-owner-qa52\n      NEMO_PACK: ${{ runner.temp }}/nemo-owner-pack52\n      NEMO_EVIDENCE: ${{ runner.temp }}/nemo-owner-evidence52\n      NEMO_HANDOFF: ${{ runner.temp }}/nemo-owner-private-handoff52\n",
+        "after": ""
+      },
+      {
+        "before": "          git config --global core.autocrlf false\n",
+        "after": "          git config --global core.autocrlf false\n          \"NEMO_CORE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-core52')\" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8\n          \"NEMO_CORE_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-core52-evidence')\" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8\n          \"NEMO_QA=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-qa52')\" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8\n          \"NEMO_PACK=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-pack52')\" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8\n          \"NEMO_EVIDENCE=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-evidence52')\" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8\n          \"NEMO_HANDOFF=$(Join-Path $env:RUNNER_TEMP 'nemo-owner-private-handoff52')\" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8\n"
+      }
+    ],
+    "inverse": "Exact original reconstructed; removal region restored immediately before steps."
+  },
+  "preserved": "All six resulting path names/locations, application52, source57 contracts, runtime/model/300s/900s budgets, all firewall rules/checks, installed474/562/563, private-only delivery and evidence globs",
+  "original_peer": "ee6b14cdcdc733b1c8f105b862c5e6181c6f00fc",
+  "candidate_tree": "1f8f5fc9e3c7b5e8f1e4ce4301b9d8fbf5ee235a",
+  "status": "SOURCE_READY_ACTUAL_CORRECTED_RUN_NOT_STARTED"
+}

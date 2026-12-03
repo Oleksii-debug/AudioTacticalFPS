@@ -1,0 +1,70 @@
+{
+  "schema": "resonance-cold-local-planner-budget-source/1",
+  "base_application_commit": "2fa3ef74dc3a31d3a7d362d420cc439a3955ccfd",
+  "base_application_tree": "888120ed825742b856a4613e7bb1ab13cf94079f",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "before": "4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4",
+      "after": "f58dc522ee5df41c7baf1b22b648e542e1e4feb6",
+      "transforms": [
+        {
+          "before": "# CPU-only local models may need minutes before sending a non-streaming reply.\n# Keep these budgets separate from remote transports and language discovery.\nLOCAL_LLM_TOTAL_SECONDS = 300",
+          "after": "# CPU-only local models may need minutes before sending a non-streaming reply.\n# A cold stock Qwen planner can exceed five minutes; retain a bounded ten-minute\n# local-only budget and the existing 0.2-second cancellation polling.\n# Keep these budgets separate from remote transports and language discovery.\nLOCAL_LLM_TOTAL_SECONDS = 600",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res06_local_llm_wait.py",
+      "before": "7efde34d41d5f88c75e88112499f65d2502e93f1",
+      "after": "f3d33e56e801335e98f3b5223a1d1f6158c7b290",
+      "transforms": [
+        {
+          "before": "@pytest.mark.parametrize('delay', [0, 0.1, 29, 31, 90, 121, 240, 299])",
+          "after": "@pytest.mark.parametrize('delay', [0, 0.1, 29, 31, 90, 121, 240, 299, 300, 301, 450, 599])",
+          "count": 1
+        },
+        {
+          "before": "@pytest.mark.parametrize('delay', [300, 301, 1000])",
+          "after": "@pytest.mark.parametrize('delay', [600, 601, 1000])",
+          "count": 1
+        },
+        {
+          "before": "assert state.now == pytest.approx(300)",
+          "after": "assert state.now == pytest.approx(600)",
+          "count": 1
+        },
+        {
+          "before": "@pytest.mark.parametrize('cancel_at', [0.1, 31, 121, 240])",
+          "after": "@pytest.mark.parametrize('cancel_at', [0.1, 31, 121, 240, 301, 450, 599])",
+          "count": 1
+        },
+        {
+          "before": "invoke(299, cancel_at=cancel_at)",
+          "after": "invoke(599.5, cancel_at=cancel_at)",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "inverse": "EXACT",
+  "original_actual_failure": "6ba740bb78f74c9e0eff903268c7abb89e8e7a6e",
+  "actual_diagnostic": "95d9dcceb571e1e201949f8dbe6e14379e954286",
+  "observations": [
+    "An actual exact1852-token initial P01 request exceeded the original300-second production budget and produced no completed response.",
+    "A separate unchanged original request returned HTTP200headers after263.328seconds, but the diagnostic itself then hit WinError10038 while adjusting its closed socket. This is incomplete diagnostic evidence, not product acceptance or a completed response.",
+    "The measured cold-request latency leaves little headroom within five minutes; provide one bounded ten-minute local-only window without retransmission."
+  ],
+  "old_budget_seconds": 300,
+  "new_budget_seconds": 600,
+  "scope_preserved": [
+    "Only local openai-compatible /chat/completions requests use the changed budget.",
+    "Remote transports and language discovery retain existing120-second total/30-second I/O limits.",
+    "Existing30-second connect/header/body I/O limits, 0.2-second cancellation polling, response byte/header bounds, explicit approval, ledger semantics, and no automatic retry remain byte-for-byte unchanged.",
+    "Local translation independently remains600seconds; no translation prompt, sampler, grammar, model or source bytes are changed.",
+    "Existing24-case test module expands to31 cases. Original early-wait/cancel/remote/translation/selector/no-retry assertions stay; late cancellation is exercised through599seconds and exhaustion at600/601/1000."
+  ],
+  "execution": "NOT_RUN",
+  "required_next": "Run the complete source module plus existing gateway/transport/planning contracts and all six unchanged actual Qwen planning cases before integrating or claiming this remedy."
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "audio52-measured-aggregate-budget-correction/1",
+  "base_application": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+  "base_tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+  "path": ".github/workflows/carr-audio.yml",
+  "before_blob": "cb21f34dbfd80a2e038833b1dfbb4e46f49b2df6",
+  "after_blob": "86fbeb2b178dd2de9b1b542fcc606838db0c6175",
+  "transforms": [
+    {
+      "before": "    timeout-minutes: 90\n",
+      "after": "    timeout-minutes: 120\n",
+      "count": 1
+    }
+  ],
+  "inverse": "BYTE_EXACT",
+  "actual_evidence": {
+    "original_run": 47163343239,
+    "original_job": 144456572331,
+    "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "original_log_bytes": 13984881,
+    "original_log_sha256": "5923818c2cad29272234b03cc6f6b8cc8fe4c1e36e3dc649646ac6aa8a34aa77",
+    "reader_run": 47186176264,
+    "reader_job": 144538632731,
+    "reader_raw": "9237a9522174aa7e5a52c3c2376ec4ad1b9c1704",
+    "all_selected_evidence": "45ae4f0ec56e59e543bbc19b8b0adbb7ff68ce9e",
+    "collected": 22965,
+    "completed_case_markers": 22411,
+    "started_case_markers": 22412,
+    "not_started": 553,
+    "interrupted_cases": 1,
+    "job_seconds_before_cancellation": 5400,
+    "regression_step_seconds": 4559,
+    "last_active_milliseconds_before_cancellation": 159.8145,
+    "longest_completed_case_seconds": 49.469
+  },
+  "scope": "Only the complete Windows audio job aggregate scheduler budget changes90→120minutes. Every original test selection, import mode, flag, native step, per-case/process timeout, assertion, artifact and condition is byte-identical. The original cancelled result remains incomplete; no test rerun/cancel/ref update is performed by this source preparation.",
+  "new_execution": "NOT_RUN",
+  "source_execution": "NOT_RUN"
+}

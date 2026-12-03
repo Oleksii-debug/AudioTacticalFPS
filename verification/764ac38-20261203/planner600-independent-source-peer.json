@@ -1,0 +1,68 @@
+{
+  "schema": "resonance-cold-planner600-independent-source-review/1",
+  "reviewer": "product_failures",
+  "production_packet": "b37b1bae63af26dffb9408528613a9fa1249142e",
+  "invocation_packet": "4bc856ae3c9d49b3e282451af178d0c09e7aec59",
+  "observation_packet": "366eaca91583b15a41fbfadaa96dd2ac0ecb473b",
+  "verdict": "NO_CONCRETE_SOURCE_API_OR_FIXTURE_BLOCKER",
+  "full_exact_inverses": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "transforms": 1,
+      "exact_forward_inverse": true
+    },
+    {
+      "path": "carr-library/tests/e2e/test_res06_local_llm_wait.py",
+      "transforms": 5,
+      "exact_forward_inverse": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py",
+      "transforms": 3,
+      "exact_forward_inverse": true
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_assistant_probe.py",
+      "transforms": 3,
+      "exact_forward_inverse": true
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-assistant.yml",
+      "transforms": 7,
+      "exact_forward_inverse": true
+    }
+  ],
+  "full_tree_checks": [
+    {
+      "scope": "application",
+      "before": "888120ed825742b856a4613e7bb1ab13cf94079f",
+      "after": "98b36db24d4561c38222f930c07b4459e329f090",
+      "leaves": 3255,
+      "changed_paths": 2,
+      "all_modes_and_blobs": true
+    },
+    {
+      "scope": "qualification",
+      "before": "8c56c7f7ef22ed4772e0004df76cc9af4b66a013",
+      "after": "37852c14a67effaa679689d48c0b59f4dee21d6c",
+      "leaves": 3258,
+      "changed_paths": 3,
+      "all_modes_and_blobs": true
+    }
+  ],
+  "controller_application_pins_checked": 10,
+  "findings": [
+    "The entire production source differs only in LOCAL_LLM_TOTAL_SECONDS 300→600 and its explanatory comment. Only explicit local openai-compatible /chat/completions receives it; unchanged remote120 total/30 I/O, translation600,0.2-second header polling, cancellation/one-request/no-retry/cleanup remain byte-exact.",
+    "The full 31-case module covers12 successful delays up to599, three600+ deadline refusals, seven early/late cancellations, readiness cancellation, selector/error paths, two unaffected short-route cases and four translation-specific cases. No case/assertion removed; the amended cancellation response delay is599.5 so every tested cancellation precedes readiness.",
+    "Observation rows now reference the existing mutable calls list before ledger/model entry; finally reports attempted transport_calls separately from completed model_requests. All six prompts, proposal/review/cancel/reopen/no-replay/Studio/literal/negative assertions are unchanged.",
+    "The workflow preserves full original source modules and adds all five full wait/transport/gateway/ledger modules before model acquisition. Exact separate candidate application and controller pins match the full new application tree; no source admission was relaxed.",
+    "Stock runtime/model/native owner/firewall/3000-second overall controller bound remain unchanged. A600-second per-call allowance does not itself certify all six cold calls will finish within the shared overall bound."
+  ],
+  "original_failure_boundary": "Original P01 timed out at300; diagnostic first headers at263.328 seconds then observer WinError10038 do not establish a complete model response.",
+  "execution": {
+    "compile": "NOT_RUN_BY_REVIEWER",
+    "source_tests": "NOT_RUN_BY_REVIEWER",
+    "model_cases": "NOT_RUN_BY_REVIEWER",
+    "main_application": "UNCHANGED_BY_REVIEW"
+  }
+}

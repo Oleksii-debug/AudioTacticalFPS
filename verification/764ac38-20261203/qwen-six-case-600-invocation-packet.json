@@ -1,0 +1,90 @@
+{
+  "schema": "resonance-six-case-cold-planner-candidate-qualification/1",
+  "base_qualification_commit": "95f47404afce10578eadfd5f811b533af238bada",
+  "base_qualification_tree": "8c56c7f7ef22ed4772e0004df76cc9af4b66a013",
+  "application_commit": "8c179ec256487b92f230111e40dcb8b2e49209e3",
+  "application_tree": "98b36db24d4561c38222f930c07b4459e329f090",
+  "application_source_packet": "b37b1bae63af26dffb9408528613a9fa1249142e",
+  "branch": "resonance/qwen-assistant-600-20261203-764ac38",
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualification/res09/qualify_qwen_assistant.py",
+      "before": "321e731491f255a2f896c231d9973aff95402384",
+      "after": "9e454df535b127319cf79ce99c0b5b52c563ad49",
+      "transforms": [
+        {
+          "before": "APP = \"52d8e377992ac68c86cf598cdc3f69d15e66c726\"",
+          "after": "APP = \"8c179ec256487b92f230111e40dcb8b2e49209e3\"",
+          "count": 1
+        },
+        {
+          "before": "TREE = \"c9abece6d9dd8a49a3280aff2ab9ad623427b492\"",
+          "after": "TREE = \"98b36db24d4561c38222f930c07b4459e329f090\"",
+          "count": 1
+        },
+        {
+          "before": "\"src/carr_library/providers.py\": \"4cf123906b3f3b8d9867c65c05c482e7fbdcf4d4\"",
+          "after": "\"src/carr_library/providers.py\": \"f58dc522ee5df41c7baf1b22b648e542e1e4feb6\"",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/qwen_assistant_probe.py",
+      "before": "59b18d22eed02f5075317bc55b2b9a7cc81307bf",
+      "after": "3ee0b5dc6c259dc41bf006e8052ca327b8fca75f",
+      "source_packet": "366eaca91583b15a41fbfadaa96dd2ac0ecb473b"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen-assistant.yml",
+      "before": "bfa1257e3d1c19a24e9ad8264192b5cf0eaf5046",
+      "after": "a36e66b1db4f37985847b08406942bf081a77a58",
+      "transforms": [
+        {
+          "before": "name: Actual local Qwen assistant planning",
+          "after": "name: Actual local Qwen assistant cold-model completion",
+          "count": 1
+        },
+        {
+          "before": "APP52d8",
+          "after": "APP8c179",
+          "count": 1
+        },
+        {
+          "before": "resonance/qwen-assistant-20261203-764ac38",
+          "after": "resonance/qwen-assistant-600-20261203-764ac38",
+          "count": 1
+        },
+        {
+          "before": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+          "after": "8c179ec256487b92f230111e40dcb8b2e49209e3",
+          "count": 2
+        },
+        {
+          "before": "c9abece6d9dd8a49a3280aff2ab9ad623427b492",
+          "after": "98b36db24d4561c38222f930c07b4459e329f090",
+          "count": 1
+        },
+        {
+          "before": "resonance-qwen-assistant-52d8-",
+          "after": "resonance-qwen-assistant-8c179-",
+          "count": 1
+        },
+        {
+          "before": "      - name: Prepare only the exact already selected Qwen7B and b6000 assets",
+          "after": "      - name: Verify the complete local wait, cancellation and original transport contracts\n        timeout-minutes: 6\n        run: |\n          $ErrorActionPreference = 'Stop'\n          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'application/carr-library')\n          & $env:QWEN_CONTROLLER -B -X utf8 scripts/ci_check.py --jobs 2 tests/e2e/test_res06_local_llm_wait.py tests/e2e/test_provider_gateway.py tests/e2e/test_provider_transport_boundaries.py tests/e2e/test_provider_transport_contract.py tests/e2e/test_provider_ledger_lifetime.py 2>&1 | Tee-Object \"$env:QWEN_EVIDENCE/cold-planner-transport-contracts.txt\"\n          if ($LASTEXITCODE -ne 0) { throw 'A complete cold-model, cancellation, ledger or original transport module failed or skipped.' }\n      - name: Prepare only the exact already selected Qwen7B and b6000 assets",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "full_inverse_for_controller_and_workflow": true,
+  "scope": [
+    "Actual normal ProviderGateway/DirectTransport against the explicitly changed600-second local-only candidate; no diagnostic transport, prompt/model/grammar substitution or silent budget override.",
+    "All six original cases, explicit review/no implicit execution/cancel/no duplicate/source-literal/Studio/save-reopen checks remain unchanged.",
+    "Original complete18numeric,85setup/adapter and all assistant modules remain; five complete transport/gateway/ledger modules are added before acquisition.",
+    "Stock model/native setup, PowerShell7 boundary, WFPnative/controller controls, owned process lifetime, occupied-endpoint negative control and final exact source/asset identity checks remain unchanged.",
+    "Failed transport observations are now retained in existing report finally; no completed model request is invented from an attempted transport call."
+  ],
+  "execution": "NOT_RUN"
+}

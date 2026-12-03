@@ -1,0 +1,35 @@
+{
+  "schema": "resonance-main40-complete-bundle-original-failure/1",
+  "application_commit": "40a08a18e8a8e3a0015772be4c4caa520f004896",
+  "application_tree": "23588b5dc40f56c55212aa80db1ff586567489ee",
+  "run": 47175602658,
+  "job": 144500466535,
+  "conclusion": "failure",
+  "raw_log_blob": "080cb05a3c003b14adfc2410438960c99a7e7e81",
+  "raw_characters": 5552724,
+  "artifact": {
+    "id": 15767620869,
+    "bytes": 951863,
+    "sha256": "59eb5b1c9fb45f7c3a843a9db38f73762bca7ec7c51069a4d30c7b594bdfa5ef",
+    "files": 391
+  },
+  "completed": [
+    "Earlier Linux portable, Windows commands and Windows native-preparation jobs passed.",
+    "All original required source groups passed, including252 in the complete source workflow stage.",
+    "Actual installed complete-bundle queue, historical migration, SaveAll, clip-modal and source Unicode/control checks passed before the observed native live-reader activation failure."
+  ],
+  "failure": {
+    "step": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "step_started_at": "2026-12-03T19:48:01Z",
+    "step_completed_at": "2026-12-03T19:50:38Z",
+    "file": "carr-library/scripts/windows_live_reading_smoke.py",
+    "operation": "poll→press(window.controls['voices'])",
+    "assertion": "Expected an enabled native live-reader button.",
+    "source_and_modal_cleanup": "PASS"
+  },
+  "boundaries": [
+    "No completed full-bundle acceptance, standard Setup lifecycle or final private Setup delivery from this run.",
+    "The exact source of the native enabled-state failure is being diagnosed; it is not yet attributed to production or the probe.",
+    "Earlier APP52 and separate component receipts remain under their original source identities."
+  ]
+}

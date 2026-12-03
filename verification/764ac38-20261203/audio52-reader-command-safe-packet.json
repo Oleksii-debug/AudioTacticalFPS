@@ -1,0 +1,45 @@
+{
+  "schema": "audio52-log-command-safe-transport/1",
+  "original": {
+    "application": "52d8e377992ac68c86cf598cdc3f69d15e66c726",
+    "run": 47163343239,
+    "job": 144456572331,
+    "conclusion": "cancelled"
+  },
+  "first_reader": {
+    "commit": "dcb3760ecb2c82935d6b9985c4d2220a790ec759",
+    "run": 47185265441,
+    "job": 144535350917,
+    "conclusion": "success",
+    "raw_blob": "67cf06c79a2ccc14595ca6cc471315c7b522273f",
+    "evidence_status": "OUTPUT_NOT_RECOVERABLE",
+    "observed": "Original ##[error] text inside serialized JSON was interpreted as a new legacy Actions error annotation and truncated; the result JSON is invalid."
+  },
+  "source": {
+    "path": ".github/workflows/resonance-inspect-audio52-timeout.yml",
+    "before": "1a62bb9837e4c9ae5bd11de204722c869ba22bc9",
+    "after": "a63157aab852bb6158aaa6c3134d70b55674f1f0",
+    "transforms": [
+      {
+        "before": "    raw = json.dumps(result, ensure_ascii=True, sort_keys=True, separators=(\",\", \":\"))\n    require(len(raw.encode(\"ascii\")) <= 512 * 1024, \"Selected evidence exceeds its output bound.\")",
+        "after": "    raw = json.dumps(result, ensure_ascii=True, sort_keys=True, indent=2)\n    # Original log text must not become a new GitHub workflow command.\n    raw = raw.replace(\"#\", \"\\\\u0023\").replace(\"::\", \"\\\\u003a\\\\u003a\")\n    require(\"##[\" not in raw and \"::\" not in raw and json.loads(raw) == result,\n            \"Log transport changed the selected original evidence.\")\n    require(len(raw.encode(\"ascii\")) <= 512 * 1024, \"Selected evidence exceeds its output bound.\")"
+      }
+    ],
+    "inverse": "BYTE_EXACT"
+  },
+  "peer": "696b32e25829aa8217631e608df6813d3a9e9895",
+  "publication": {
+    "parent": "dcb3760ecb2c82935d6b9985c4d2220a790ec759",
+    "commit": "ad456ef655ddb479662ddc32228971689df88ac6",
+    "tree": "6a49a2855b916ed5afa08e4d6dc36006da77389f",
+    "leaves": 3255,
+    "full_union": "EXACT_ONE_WORKFLOW_REPLACEMENT",
+    "lease": "EXPECTED_DCB_FORCE_FALSE_PASS",
+    "ref_readback": "EXACT_AD456",
+    "run": 47186176264,
+    "observed_status": "queued"
+  },
+  "unchanged": "Original API/authentication/download/EOF/hash/case selection/bounds and240s/5min reader budget remain byte-identical. No actual audio test rerun, timeout increase or application modification.",
+  "tool_reset": "After the publication, the orchestration runtime was replaced. The exact ref and new run were read back before further action; no ref action was repeated.",
+  "new_native_execution": "NOT_RUN"
+}
