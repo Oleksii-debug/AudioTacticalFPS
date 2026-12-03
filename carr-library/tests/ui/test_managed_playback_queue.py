@@ -301,9 +301,9 @@ def test_save_all_adopts_committed_receipt_and_requires_review_without_repeating
     measured(window)
     writes = []
     real = playlist.replace_json_file
-    def replace_once(source, destination):
+    def replace_once(source, destination, **kwargs):
         writes.append(destination)
-        return real(source, destination)
+        return real(source, destination, **kwargs)
     def refuse(directory):
         raise OSError('Synthetic final directory durability failure')
     monkeypatch.setattr(playlist, 'replace_json_file', replace_once)
