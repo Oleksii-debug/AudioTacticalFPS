@@ -1,0 +1,70 @@
+{
+  "abi": 4,
+  "pointer_bytes": 8,
+  "structures": {
+    "ov_audio": {
+      "alignment": 8,
+      "offsets": {
+        "channels": 16,
+        "n_samples": 8,
+        "sample_rate": 12,
+        "samples": 0
+      },
+      "size": 24
+    },
+    "ov_init_params": {
+      "alignment": 8,
+      "offsets": {
+        "abi_version": 0,
+        "clamp_fp16": 25,
+        "codec_path": 16,
+        "device": 32,
+        "model_path": 8,
+        "use_fa": 24
+      },
+      "size": 40
+    },
+    "ov_tts_params": {
+      "alignment": 8,
+      "offsets": {
+        "T_override": 32,
+        "abi_version": 0,
+        "cancel": 128,
+        "cancel_user_data": 136,
+        "chunk_duration_sec": 36,
+        "chunk_threshold_sec": 40,
+        "denoise": 44,
+        "dump_dir": 120,
+        "instruct": 24,
+        "lang": 16,
+        "mg_class_temperature": 68,
+        "mg_guidance_scale": 52,
+        "mg_layer_penalty_factor": 60,
+        "mg_num_step": 48,
+        "mg_position_temperature": 64,
+        "mg_seed": 72,
+        "mg_t_shift": 56,
+        "on_chunk": 144,
+        "on_chunk_user_data": 152,
+        "postproc": 160,
+        "preprocess_prompt": 45,
+        "ref_T": 88,
+        "ref_audio_24k": 96,
+        "ref_audio_tokens": 80,
+        "ref_n_samples": 104,
+        "ref_text": 112,
+        "text": 8
+      },
+      "size": 168
+    },
+    "ov_voice_ref": {
+      "alignment": 8,
+      "offsets": {
+        "num_codebooks": 12,
+        "ref_T": 8,
+        "ref_codes": 0
+      },
+      "size": 16
+    }
+  }
+}

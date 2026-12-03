@@ -534,7 +534,7 @@ def toolchain_text(zig, source):
     ]
     for kind in ('SHARED', 'EXE'):
         lines.append(f'set(CMAKE_{kind}_LINKER_FLAGS_INIT '
-                     '"-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console")')
+                     '"-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug")')
     return '\n'.join(lines) + '\n'
 
 
@@ -646,7 +646,7 @@ def build_one(label, *, upstream, product, work, evidence, tools, lock, commands
     layout_c.write_text(layout_source(), encoding='ascii', newline='\n')
     commands.run(label + '-compile-layout', [str(tools['zig']), 'cc', '-target', 'x86_64-windows-gnu',
         '-std=c11', '-O2', '-Werror', '-Wall', '-Wextra', '-pedantic', '-I', str(source / 'src'),
-        '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console',
+        '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug',
         str(layout_c), '-o', str(layout_exe)], cwd=directory, env=env, timeout=300)
     layout_image = inspect_file(layout_exe)
     if layout_image['dll'] or layout_image['subsystem'] != 3:

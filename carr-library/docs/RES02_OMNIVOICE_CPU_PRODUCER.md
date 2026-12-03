@@ -143,14 +143,18 @@ approval or installed-product acceptance. Those remain distinct requirements.
 
 ## Current acceptance
 
-The original receiver `2d31f0970c8c15b4be4ec1b268b86c3e47873d7c`
-completed both portable jobs with all 39 tests passing. Its actual Windows
-third-party producer failed during the first CMake compiler check, before any
-qualified DLL or native ABI result. The original failed run remains a failure.
-The baseline correction described below requires fresh portable and actual
-native execution; no successful build, DLL hash, reproducibility or model
-inference is claimed by this source change. Existing application `_ASSETS` and
-private-profile identities remain unchanged.
+Exact producer `b37fdf23cc872857edff88ffb48814896d9dab56` completed all
+39 portable contracts on each OS and both actual Windows C-layout/native ABI
+checks. Its final independent full-DLL equality check failed: the two original
+2,627,584-byte DLLs differ at 20 byte positions in PDB-derived GUID and timestamp
+metadata. The original run remains a failure, and neither DLL is an admitted
+reproducible runtime. The observed operands and narrow release-link correction
+are retained in the final section below.
+
+The new correction is source-only until its own portable and native jobs
+execute. No new DLL hash, successful reproducibility, inference or application
+installation is claimed. Existing application `_ASSETS` and private-profile
+identities remain unchanged.
 
 ## Qualified process-helper source binding
 
@@ -282,3 +286,62 @@ This fresh-runner observation supports the bounded delay-declaration correction,
 Microsoft's [delay-load contract](https://learn.microsoft.com/en-us/cpp/build/reference/linker-support-for-delay-loaded-dlls) resolves such a declaration when its function is called. The [API-set loader contract](https://learn.microsoft.com/en-us/windows/win32/apiindex/api-set-loader-operation) permits optional contracts to be unavailable on a device. The candidate therefore keeps every eager dependency and every package-owned delay dependency required, while recording System32 delay declarations without explicitly loading them. It does not convert a failed required edge to a deferred one, nor make any claim about loader-internal transitive attempts.
 
 Every required-edge failure permanently emits its actual parent path/hash/size, package-or-System32 origin, import kind, target basename and original exception. Diagnostic failure remains a note on that same original exception. The two existing graph methods exercise retained eager cycles, declared OS delay edges, strict package-delay/eager refusals, diagnostic error ordering and the combined edge cap; all39 complete methods remain selected. Actual candidate loading, exact C layout/defaults, dependency byte rechecks, both independent builds and full DLL equality remain mandatory.
+
+
+## Observed PDB-derived mismatch and explicit release debug policy
+
+Original producer [run47138039602](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138039602)
+on exact `b37fdf23cc872857edff88ffb48814896d9dab56` passed both 39-case
+portable jobs. Its native job `144365845844` finished both builds and both
+actual C-layout/native ABI checks, then refused unequal runtime bytes.
+Read-only collector `938afd10c4bcb9c7daed53d841d1dde1683547de` completed
+[run47143573972](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47143573972),
+including its four inert observer contracts. It authenticated the complete
+original archive, rechecked every member and both original native receipts,
+and inspected the original DLLs without loading or rebuilding them.
+
+The original DLL hashes are
+`356d816e415810c55ca2fd3d7983b04de6a41591a8a53494b1798edf57203a4a`
+and `60e2ad925cde02134b9f30d2c2b413e41e60209ea71d880a695ca3f318ddf0b9`.
+Both are exactly 2,627,584 bytes. Their `.text`, `.rdata`, `.data`,
+`.pdata`, `.tls` and `.reloc` section hashes match. The complete raw
+comparison finds exactly four differing ranges: 4-byte COFF timestamp at128,
+4-byte debug-directory timestamps at2554372 and2554400, and 8-byte CodeView
+GUID prefix at2554428. No ranges were omitted. Both embedded PDB paths are the
+same literal `libomnivoice.pdb`. Both retained native receipts say
+`NATIVE_ABI_PASS` and match the same compiled C layout and upstream version.
+Those are bounded successful subchecks within an overall failed producer.
+
+Pinned [Zig0.14.1 COFF code](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/src/link/Coff.zig#L1865-L1875)
+requests debug output and an absolute per-build PDB path unless the selected
+debug format is stripped. Its basename-only alternate path explains why the
+DLL path strings already match. The same release's
+[LLD PDB builder](https://github.com/ziglang/zig-bootstrap/blob/d057fffdd2105c0434afeebf0da04f32404979a9/lld/COFF/PDB.cpp#L1673-L1680)
+includes the absolute PDB path in the PDB contents. The
+[PDB writer](https://github.com/ziglang/zig-bootstrap/blob/d057fffdd2105c0434afeebf0da04f32404979a9/llvm/lib/DebugInfo/PDB/Native/PDBFileBuilder.cpp#L344-L363)
+hashes those contents into the first eight GUID bytes. The
+[COFF writer](https://github.com/ziglang/zig-bootstrap/blob/d057fffdd2105c0434afeebf0da04f32404979a9/lld/COFF/Writer.cpp#L2187-L2235)
+then hashes the PE, including that GUID, into the reproducible timestamp fields.
+This source path accounts for the exact observed field differences; the PDB
+contents themselves were not added to the runtime artifact by the producer.
+
+The recipe now explicitly adds `--strip-debug` to both shared/executable
+linker settings and the independent C-layout compilation.
+[Zig's pinned argument parser](https://github.com/ziglang/zig/blob/d03a147ea0a590ca711b3db07106effc559b0fc6/src/main.zig#L2578-L2583)
+maps this supported linker option to the strip debug format. The release link
+therefore omits PDB generation at build time. It does not rewrite or normalize
+an existing DLL or substitute a timestamp value. The existing CPU method
+checks both generated link settings and the actual C-observer command literal;
+all 39 complete methods remain selected.
+
+Official source/tool versions, the baseline CPU/ISA settings, explicit console
+subsystem, ASLR/high-entropy/NX requests, exact public exports, normal native
+loading and dependency closure, C layout/default values, source/tool rechecks
+and full raw two-DLL equality remain unchanged. New compilation, native ABI and
+reproducibility are **NOT_RUN** for this correction until its exact gate runs.
+
+The full original decoded collector log, its exact emitted comparison and
+collection objects, and independently rehashed original ABI/layout/PE/toolchain
+files are preserved under
+`evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/`.
+The original producer logs are also retained on collector source938afd10.

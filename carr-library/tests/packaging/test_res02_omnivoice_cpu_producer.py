@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
 import copy
 import hashlib
@@ -628,12 +629,23 @@ class Boundaries(unittest.TestCase):
         # both the shared runtime and CMake's executable/compiler checks.
         # The actual first DLL used subsystem2. Explicit console selection
         # satisfies the unchanged strict subsystem3 runtime/layout contract.
-        linker_flags = '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console'
+        linker_flags = '-Wl,-Brepro,--dynamicbase,--high-entropy-va,--nxcompat,--subsystem,console,--strip-debug'
         self.assertEqual(toolchain.count(linker_flags), 2)
         for kind in ('SHARED', 'EXE'):
             self.assertIn('set(CMAKE_' + kind + '_LINKER_FLAGS_INIT "'
                           + linker_flags + '")', toolchain)
         self.assertNotIn('--no-insert-timestamp', toolchain)
+        # The original DLLs differed only in PDB-derived GUID/timestamp
+        # metadata. Omit debug generation while linking each release output;
+        # never patch or normalize the produced DLL bytes to pass equality.
+        self.assertEqual(toolchain.count('--strip-debug'), 2)
+        module = ast.parse(Path(producer.__file__).read_text(encoding='utf-8'))
+        build_one = next(node for node in module.body
+                         if isinstance(node, ast.FunctionDef) and node.name == 'build_one')
+        linker_literals = [node.value for node in ast.walk(build_one)
+                           if isinstance(node, ast.Constant) and isinstance(node.value, str)
+                           and node.value.startswith('-Wl,')]
+        self.assertEqual(linker_literals, [linker_flags])
 
     def test_pinned_rc_and_archive_rules_are_bound_after_platform_initialization(self):
         zig, source = self.root / 'tool with spaces/zig.exe', self.root / 'build-a/source'

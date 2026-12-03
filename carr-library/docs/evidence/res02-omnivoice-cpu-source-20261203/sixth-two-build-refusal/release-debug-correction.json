@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "kind": "omnivoice-original-pdb-reproducibility-correction",
+  "parent": "b37fdf23cc872857edff88ffb48814896d9dab56",
+  "parent_tree": "8a656f0fb3306dbbdbddd6d88839f2839f64b2de",
+  "producer": {
+    "run": 47138039602,
+    "job": 144365845844,
+    "head": "b37fdf23cc872857edff88ffb48814896d9dab56",
+    "status": "FAIL",
+    "boundary": "raw two-runtime binary equality",
+    "portable_contracts": {
+      "linux": 39,
+      "windows": 39
+    },
+    "actual_native_results": [
+      {
+        "build": "build-a",
+        "result": "NATIVE_ABI_PASS",
+        "version": "a5bd24f6b675 (2026-11-13)",
+        "layout_sha256": "6d6ebea798ffdcecfa5ed0afb228169ec52fcaa58157cd17822765de309d2e23",
+        "artifact": {
+          "bytes": 2627584,
+          "sha256": "356d816e415810c55ca2fd3d7983b04de6a41591a8a53494b1798edf57203a4a"
+        }
+      },
+      {
+        "build": "build-b",
+        "result": "NATIVE_ABI_PASS",
+        "version": "a5bd24f6b675 (2026-11-13)",
+        "layout_sha256": "6d6ebea798ffdcecfa5ed0afb228169ec52fcaa58157cd17822765de309d2e23",
+        "artifact": {
+          "bytes": 2627584,
+          "sha256": "60e2ad925cde02134b9f30d2c2b413e41e60209ea71d880a695ca3f318ddf0b9"
+        }
+      }
+    ]
+  },
+  "collector": {
+    "run": 47143573972,
+    "job": 144385360163,
+    "head": "938afd10c4bcb9c7daed53d841d1dde1683547de",
+    "tree": "feb832fc06ff9874a9d2a9e2db31554b285e759d",
+    "status": "COLLECTED",
+    "portable_contracts": 4,
+    "source_artifact": {
+      "bytes": 4718489,
+      "sha256": "a83e1774a182431421730496ff446bbdfa2df32ed0ebee418777f823fed1a299",
+      "downloaded_and_hashed": true,
+      "metadata": {
+        "id": 15743785236,
+        "node_id": "MDg6QXJ0aWZhY3QxNTc0Mzc4NTIzNg==",
+        "name": "res02-omnivoice-cpu-observations-b37fdf23cc872857edff88ffb48814896d9dab56",
+        "size_in_bytes": 4718489,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15743785236",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15743785236/zip",
+        "expired": false,
+        "digest": "sha256:a83e1774a182431421730496ff446bbdfa2df32ed0ebee418777f823fed1a299",
+        "created_at": "2026-12-03T15:28:13Z",
+        "updated_at": "2026-12-03T15:28:13Z",
+        "expires_at": "2026-12-17T15:28:12Z",
+        "workflow_run": {
+          "id": 47138039602,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "verification/res02-omnivoice-cpu-source-20261203",
+          "head_sha": "b37fdf23cc872857edff88ffb48814896d9dab56"
+        }
+      }
+    },
+    "primary": {
+      "bytes": 3357389,
+      "sha256": "538f4323a0ef1618001cadb4bfdeb494d14f1ca7bf8aebc187881fc3cad8538a"
+    },
+    "collection_artifact": {
+      "id": 15743724100,
+      "bytes": 2821696,
+      "sha256": "604a4148961bf1af5f2f859ffe9c54f5af010dd0b3aec0bffc754070cc1c292a",
+      "digest_source": "GitHub artifact API; not downloaded again by the assistant"
+    }
+  },
+  "raw_difference": {
+    "equal": false,
+    "a_bytes": 2627584,
+    "b_bytes": 2627584,
+    "a_sha256": "356d816e415810c55ca2fd3d7983b04de6a41591a8a53494b1798edf57203a4a",
+    "b_sha256": "60e2ad925cde02134b9f30d2c2b413e41e60209ea71d880a695ca3f318ddf0b9",
+    "differing_byte_positions": 20,
+    "range_count": 4,
+    "ranges": [
+      {
+        "offset": 128,
+        "end": 132,
+        "bytes": 4,
+        "a_bytes": 4,
+        "b_bytes": 4,
+        "a_sha256": "835df64ccb7c6ece60f4d5bf960ee0d5834d24c2bade9755af1194ebd0ab279f",
+        "b_sha256": "2f09c475b05781b176a70e30189d98363fc4833634676f97503da219902e9d12",
+        "a_prefix_hex": "0c791139",
+        "b_prefix_hex": "a1f91728"
+      },
+      {
+        "offset": 2554372,
+        "end": 2554376,
+        "bytes": 4,
+        "a_bytes": 4,
+        "b_bytes": 4,
+        "a_sha256": "835df64ccb7c6ece60f4d5bf960ee0d5834d24c2bade9755af1194ebd0ab279f",
+        "b_sha256": "2f09c475b05781b176a70e30189d98363fc4833634676f97503da219902e9d12",
+        "a_prefix_hex": "0c791139",
+        "b_prefix_hex": "a1f91728"
+      },
+      {
+        "offset": 2554400,
+        "end": 2554404,
+        "bytes": 4,
+        "a_bytes": 4,
+        "b_bytes": 4,
+        "a_sha256": "835df64ccb7c6ece60f4d5bf960ee0d5834d24c2bade9755af1194ebd0ab279f",
+        "b_sha256": "2f09c475b05781b176a70e30189d98363fc4833634676f97503da219902e9d12",
+        "a_prefix_hex": "0c791139",
+        "b_prefix_hex": "a1f91728"
+      },
+      {
+        "offset": 2554428,
+        "end": 2554436,
+        "bytes": 8,
+        "a_bytes": 8,
+        "b_bytes": 8,
+        "a_sha256": "a28bc755826048362284456960a6f2d383f6cfcb78eda2645bf4f7ae23d5dd97",
+        "b_sha256": "8c0341d168145c7f1e46d06ff730e9c94613b3a576f829d34da4ce72f5c7ba17",
+        "a_prefix_hex": "396ef8dcf48585b1",
+        "b_prefix_hex": "7d2013b8dc576069"
+      }
+    ],
+    "omitted_ranges": 0,
+    "maximum_ranges": 64
+  },
+  "normalization": "NONE",
+  "fields": [
+    "COFF TimeDateStamp",
+    "two debug directory TimeDateStamp values",
+    "PDB GUID first eight bytes"
+  ],
+  "matching_sections": [
+    ".text",
+    ".rdata",
+    ".data",
+    ".pdata",
+    ".tls",
+    ".reloc"
+  ],
+  "pdb_path": "libomnivoice.pdb",
+  "primary_sources": [
+    {
+      "repository": "ziglang/zig",
+      "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+      "path": "src/main.zig",
+      "blob": "911e1dc1af4c4ed052a9d5310b04161d093d6be7",
+      "lines": [
+        2578,
+        2583
+      ],
+      "contract": "--strip-debug maps to mod_opts.strip=true"
+    },
+    {
+      "repository": "ziglang/zig",
+      "commit": "d03a147ea0a590ca711b3db07106effc559b0fc6",
+      "path": "src/link/Coff.zig",
+      "blob": "dc899e2b5689a31c90f773cfa129387fc1db1437",
+      "lines": [
+        1865,
+        1875
+      ],
+      "contract": "The strip debug format omits -DEBUG and PDB creation; other formats embed only the PDB basename in PE"
+    },
+    {
+      "repository": "ziglang/zig-bootstrap",
+      "commit": "d057fffdd2105c0434afeebf0da04f32404979a9",
+      "path": "lld/COFF/PDB.cpp",
+      "blob": "c0739b37aeb0f3f3e414f087671735efadb79c75",
+      "lines": [
+        1673,
+        1680
+      ],
+      "contract": "The PDB contents include its absolute output path"
+    },
+    {
+      "repository": "ziglang/zig-bootstrap",
+      "commit": "d057fffdd2105c0434afeebf0da04f32404979a9",
+      "path": "llvm/lib/DebugInfo/PDB/Native/PDBFileBuilder.cpp",
+      "blob": "06e379c3f6d237ca82d1846a9852a573a33b32d9",
+      "lines": [
+        344,
+        363
+      ],
+      "contract": "PDB content hash supplies the first8 GUID bytes; trailing8 are LLD PDB."
+    },
+    {
+      "repository": "ziglang/zig-bootstrap",
+      "commit": "d057fffdd2105c0434afeebf0da04f32404979a9",
+      "path": "lld/COFF/Writer.cpp",
+      "blob": "f776c76a47ae96041f4efabdd3a8f215e4faccfb",
+      "lines": [
+        2187,
+        2235
+      ],
+      "contract": "PE content including PDB GUID supplies reproducible header/debug timestamp fields"
+    }
+  ],
+  "change": {
+    "production_files": 1,
+    "command_literal_sites": 2,
+    "added_option": "--strip-debug",
+    "scope": "generated SHARED/EXE link settings and actual C-layout compiler command",
+    "debug_policy": "Omit release PDB generation at link time",
+    "postprocessing": "NONE",
+    "guards": "UNCHANGED",
+    "source_tool_model_pins": "UNCHANGED",
+    "workflows": "UNCHANGED",
+    "portable_methods": 39
+  },
+  "status": {
+    "new_portable_contracts": "NOT_RUN",
+    "new_compilation": "NOT_RUN",
+    "new_native_abi": "NOT_RUN",
+    "new_raw_binary_equality": "NOT_RUN",
+    "model_inference": "NOT_RUN",
+    "application_build_install": "NOT_RUN"
+  },
+  "evidence": [
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/original-collector-primary.log",
+      "bytes": 3357389,
+      "sha256": "538f4323a0ef1618001cadb4bfdeb494d14f1ca7bf8aebc187881fc3cad8538a"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/emitted-binary-comparison.json",
+      "bytes": 10334,
+      "sha256": "6e80533e6c41986e7d1fca46b535a3b036342b961c72427d2857f97fc6c1fb08"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/emitted-collection.json",
+      "bytes": 26050,
+      "sha256": "4faeef9286726e85043191474618de14a30cc028f9be4a540548dd9b46cf0560"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-a/abi-layout.json",
+      "bytes": 1522,
+      "sha256": "6d6ebea798ffdcecfa5ed0afb228169ec52fcaa58157cd17822765de309d2e23"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-a/native-abi.json",
+      "bytes": 110303,
+      "sha256": "f03060798adc1f7cdd2d085142d6e99fd3bd61c23df85959da61ca9a69028080"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-a/pe-observation.json",
+      "bytes": 1363,
+      "sha256": "c2eca73e816fe920ecf161089c78998d99c6740f9921a355d6eba82421199526"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-a/toolchain.cmake",
+      "bytes": 1580,
+      "sha256": "fcebf02aefeadb6442c4843515f485b6c56d9d9f02143b8da74d28148fdd957d"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-b/abi-layout.json",
+      "bytes": 1522,
+      "sha256": "6d6ebea798ffdcecfa5ed0afb228169ec52fcaa58157cd17822765de309d2e23"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-b/native-abi.json",
+      "bytes": 110303,
+      "sha256": "faa1dd801b7f3e99afa14f7c52ec5e24c1fd2fee3116718b8e7ec658df51dda5"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-b/pe-observation.json",
+      "bytes": 1363,
+      "sha256": "70f91d10dfdbb35a215b13cf92ea91c4b2163b0b439e7817d693c32764ee3da4"
+    },
+    {
+      "path": "carr-library/docs/evidence/res02-omnivoice-cpu-source-20261203/sixth-two-build-refusal/build-b/toolchain.cmake",
+      "bytes": 1580,
+      "sha256": "32ae56fdfbbd54e63769bc1a6d863be950405b5b1090482c479b05b8c32f9e53"
+    }
+  ],
+  "evidence_scope": "Original member texts were independently rehashed against the authenticated collector observations. Emitted JSON objects retain the exact primary-line payload plus LF; they are not represented as original ZIP file bytes. Full decoded primary is retained literally. No DLL was rebuilt or loaded by the collector."
+}
