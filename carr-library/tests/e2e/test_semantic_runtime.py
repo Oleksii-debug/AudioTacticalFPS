@@ -4,8 +4,10 @@ The model is prepared explicitly by the build operator; these tests do not
 download files. No fixture score is presented as a held-out relevance study.
 """
 from copy import deepcopy
+import json
 import os
 from pathlib import Path
+import shutil
 from unittest.mock import patch
 
 import pytest
@@ -64,6 +66,32 @@ def test_actual_application_semantic_scope_and_original_quotes(ranker, tmp_path)
     assert app.search(workspace, 'trains manufacturing towns', mode='semantic', collection=collection) == ()
     with pytest.raises(ValueError):
         app.copy(workspace, hit.ref, hit.revision, 'quote')
+
+
+@pytest.mark.parametrize('paged', [False, True], ids=['complete', 'paged'])
+def test_actual_minilm_exact_edition_excludes_lookalike_sources(ranker, tmp_path, paged):
+    app = LibraryApp(tmp_path / 'exact-edition-library', semantic_ranker=ranker)
+    workspace = app.create_workspace('Exact source selection')
+    raw = 'Залізниця з’єднувала промислові міста.'
+    selected = app.add_text(workspace, 'Shared title', raw, edition='1924')
+    app.add_text(workspace, 'Shared title', 'Trains linked manufacturing towns.', edition='1924')
+    actual_rank = ranker.rank
+    seen = []
+
+    def observe(query, candidates, **options):
+        seen.extend(candidates)
+        return actual_rank(query, candidates, **options)
+
+    with patch.object(ranker, 'rank', side_effect=observe):
+        result = (app.search_page if paged else app.search)(workspace,
+            'How did trains link manufacturing towns?', mode='semantic', edition_id=selected['edition'])
+    hits = result.results if paged else result
+    hit, = hits
+    assert len(seen) == 1 and seen[0][1] == raw
+    assert seen[0][0][1] == selected['edition']
+    assert hit.edition_id == selected['edition'] and hit.verified
+    assert ('hybrid RRF rank' if paged else 'MiniLM') in hit.reason
+    assert hit.quote == raw and app.copy(workspace, hit.ref, hit.revision, 'quote') == raw
 
 
 def test_long_source_tail_is_not_silently_truncated(ranker, tmp_path):
@@ -187,3 +215,26 @@ def test_actual_semantic_snapshot_survives_concurrent_membership_revocation(rank
     # Removing membership is not deleting the source.
     fresh, = app.search(workspace, query, mode='semantic', title='Railway')
     assert fresh.quote == raw and app.copy(workspace, fresh.ref, fresh.revision, 'quote') == raw
+
+
+def test_installation_diagnostic_executes_included_model_and_rejects_missing_weights(ranker, tmp_path):
+    """The shipped check runs the same native model and source-copy routes.
+
+    Use independent regular copies because the production model admission
+    intentionally rejects hard links and symlinks. No optional desktop import
+    is substituted for model verification or actual inference here.
+    """
+    from carr_library.native_checks import _check_semantic_runtime
+
+    model = tmp_path / 'models' / 'minilm'
+    shutil.copytree(ranker.directory, model)
+    (model.parent / 'minilm-manifest.json').write_text(
+        json.dumps(APPROVED_MANIFEST), encoding='utf-8')
+    report = _check_semantic_runtime(tmp_path)
+    assert report['status'] == report['inference'] == report['model_bundle'] == 'PASS'
+    assert report['cross_language_checks'] == ['English to Ukrainian', 'Ukrainian to English']
+    assert report['exact_source_quotes'] == report['workspace_isolation'] == 'PASS'
+    assert report['quality_qualification'] == 'NOT_DECIDED'
+    (model / 'model_optimized.onnx').unlink()
+    with pytest.raises(ValueError, match='Missing or unexpected model files'):
+        _check_semantic_runtime(tmp_path)

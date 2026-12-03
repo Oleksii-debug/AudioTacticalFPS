@@ -4,7 +4,6 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
-import zipfile
 
 import pytest
 
@@ -59,18 +58,32 @@ def prepared(tmp_path):
     return bundle, evidence, commit, output
 
 
-def test_delivery_copies_exact_observed_bytes_without_mutating_inputs(prepared):
+def test_local_reconstruction_copies_exact_observed_bytes_without_mutating_inputs(prepared):
     bundle, evidence, commit, output = prepared
     before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
-    package.deliver(*prepared)
+    result = package.reconstruct(*prepared)
     assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
-    assert (output / "windows-qualification.json").read_bytes() == (evidence / "qualification.json").read_bytes()
-    application = next(output.glob("*-Application-*.zip"))
-    with zipfile.ZipFile(application) as archive:
-        for relative in package.METADATA:
-            assert archive.read("Universal-Research-Library/" + relative) == (evidence / relative).read_bytes()
-        assert archive.read("Universal-Research-Library/bundle-manifest.json") == (evidence / "bundle-manifest.json").read_bytes()
+    assert result["transfer_authorized"] is False
+    assert result["qualification_sha256"] == package.digest(evidence / "qualification.json")
+    for relative in package.METADATA:
+        assert (output / relative).read_bytes() == (evidence / relative).read_bytes()
+    assert (output / "bundle-manifest.json").read_bytes() == (evidence / "bundle-manifest.json").read_bytes()
+    manifest = json.loads((output / "bundle-manifest.json").read_bytes())
+    assert {path.relative_to(output).as_posix() for path in output.rglob("*") if path.is_file()} == (
+        set(manifest["files"]) | {"bundle-manifest.json"})
+    for relative, expected in manifest["files"].items():
+        assert package.digest(output / relative) == expected
     assert not list(output.parent.glob("res10-qualified-*"))
+
+
+def test_successful_local_receipt_does_not_authorize_runtime_transfer(prepared):
+    bundle, evidence, commit, output = prepared
+    before = {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()}
+    with pytest.raises(ValueError, match="Supplemental native runtime distribution clearance"):
+        package.deliver(*prepared)
+    assert not output.exists()
+    assert not list(output.parent.glob("res10-qualified-*"))
+    assert {path.relative_to(bundle): path.read_bytes() for path in bundle.rglob("*") if path.is_file()} == before
 
 
 @pytest.mark.parametrize("gate", ["offline_install", "production_native_checks", "installed_contracts",
@@ -127,18 +140,16 @@ def test_changed_executable_is_not_adapted_or_published(prepared):
     assert not list(output.parent.glob("res10-qualified-*"))
 
 
-def test_receipt_is_captured_before_private_archive_publication(prepared, monkeypatch):
+def test_receipt_is_captured_before_private_local_publication(prepared, monkeypatch):
     bundle, evidence, commit, output = prepared
     original = (evidence / "qualification.json").read_bytes()
-    load = package.module
-    delivery = load("create_delivery")
-    create = delivery.create_delivery
+    from carr_library import file_publication
+    publish = file_publication.publish_directory_no_replace
 
     def mutate_after_validation(*args, **kwargs):
         (evidence / "qualification.json").write_bytes(b'{"status":"FAIL"}')
-        return create(*args, **kwargs)
+        return publish(*args, **kwargs)
 
-    monkeypatch.setattr(delivery, "create_delivery", mutate_after_validation)
-    monkeypatch.setattr(package, "module", lambda name: delivery if name == "create_delivery" else load(name))
-    package.deliver(*prepared)
-    assert (output / "windows-qualification.json").read_bytes() == original
+    monkeypatch.setattr(file_publication, "publish_directory_no_replace", mutate_after_validation)
+    result = package.reconstruct(*prepared)
+    assert result["qualification_sha256"] == hashlib.sha256(original).hexdigest()

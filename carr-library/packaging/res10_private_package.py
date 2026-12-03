@@ -2,8 +2,10 @@
 
 This orchestrates the existing builders. It publishes no runtime binaries.
 Use ``assemble`` on Windows for qualification, then use the uploaded first-party
-wheel with ``assemble --wheel`` locally. ``deliver`` requires the successful
-Windows receipt and compares every delivered file before calling create_delivery.
+wheel with ``assemble --wheel`` locally. ``reconstruct`` requires the successful
+Windows receipt and restores its exact bytes to a new private local bundle.
+``deliver`` additionally applies the current transfer policy; local qualification
+does not authorize redistribution of the Microsoft runtime supplement.
 The profile includes no semantic model, audio runtime or native EXE launcher.
 """
 import argparse
@@ -130,7 +132,7 @@ def assemble(work, commit, wheel=None):
                       "bundle": str(bundle), "manifest_sha256": digest(bundle / "bundle-manifest.json")}))
 
 
-def deliver(bundle, evidence, commit, output):
+def _qualified_bundle(bundle, evidence, commit, output, *, transfer):
     source(commit)
     delivery, verifier = module("create_delivery"), module("install_windows")
     bundle, evidence, output = (delivery._absolute(path) for path in (bundle, evidence, output))
@@ -197,14 +199,34 @@ def deliver(bundle, evidence, commit, output):
         (staged / "bundle-manifest.json").write_bytes(raw)
         verifier.verify(staged, manifest_bytes=raw)
         delivery._unchanged_directories(parents)
-        ready = Path(temporary) / "delivery"
-        result = delivery.create_delivery(staged, commit, ready)
-        delivery._write_verified_bytes(ready / "windows-qualification.json", receipt_raw, lambda: False)
+        if transfer:
+            ready = Path(temporary) / "delivery"
+            # Keep the canonical runtime transfer gate. A successful local
+            # Windows installation is not an entitlement to ship its DLLs.
+            result = delivery.create_delivery(staged, commit, ready)
+            delivery._write_verified_bytes(ready / "windows-qualification.json", receipt_raw, lambda: False)
+        else:
+            ready = staged
+            result = {"status": "QUALIFIED_LOCAL_BUNDLE", "source_commit": commit,
+                      "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+                      "qualification_sha256": hashlib.sha256(receipt_raw).hexdigest(),
+                      "transfer_authorized": False}
         delivery._unchanged_directories(parents)
         from carr_library.file_publication import publish_directory_no_replace
         publish_directory_no_replace(ready, output)
         result["output"] = str(output)
         print(json.dumps(result, indent=2))
+        return result
+
+
+def reconstruct(bundle, evidence, commit, output):
+    """Restore qualified Windows bytes for local installation, without transfer."""
+    return _qualified_bundle(bundle, evidence, commit, output, transfer=False)
+
+
+def deliver(bundle, evidence, commit, output):
+    """Apply both exact qualification and current runtime redistribution gates."""
+    return _qualified_bundle(bundle, evidence, commit, output, transfer=True)
 
 
 def main():
@@ -214,14 +236,17 @@ def main():
     build.add_argument("--work", required=True, type=Path)
     build.add_argument("--source-commit", required=True)
     build.add_argument("--wheel", type=Path, help="Exact first-party wheel from Windows qualification")
-    delivery = commands.add_parser("deliver")
-    delivery.add_argument("--bundle", required=True, type=Path)
-    delivery.add_argument("--evidence", required=True, type=Path)
-    delivery.add_argument("--source-commit", required=True)
-    delivery.add_argument("--output", required=True, type=Path)
+    for action in ("reconstruct", "deliver"):
+        delivery = commands.add_parser(action)
+        delivery.add_argument("--bundle", required=True, type=Path)
+        delivery.add_argument("--evidence", required=True, type=Path)
+        delivery.add_argument("--source-commit", required=True)
+        delivery.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     if args.command == "assemble":
         assemble(args.work, args.source_commit, args.wheel)
+    elif args.command == "reconstruct":
+        reconstruct(args.bundle, args.evidence, args.source_commit, args.output)
     else:
         deliver(args.bundle, args.evidence, args.source_commit, args.output)
 

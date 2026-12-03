@@ -2,8 +2,9 @@
 
 Run after the installer has verified and installed the bundle. These checks
 load real extension modules; a wheel inventory alone cannot detect a missing
-Windows DLL. The canonical OCR diagnostic performs its own bounded synthetic
-recognition check. No model session, network request or user document is used.
+Windows DLL. Included MiniLM and OCR packages also run bounded synthetic
+inference through their production adapters. No network request or user
+document is used.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import platform
 import re
 import stat
 import sys
+from tempfile import TemporaryDirectory
 
 MAX_MANIFEST = 8 * 1024 * 1024
 MAX_FILES = 50000
@@ -26,6 +28,65 @@ NATIVE_MODULES = (
     ('lxml document parser', 'lxml.etree'),
     ('Pillow image extension', 'PIL._imaging'),
 )
+
+
+def _check_semantic_runtime(bundle_root):
+    """Verify the included model and exercise real cross-language retrieval.
+
+    A native-extension import cannot discover missing weights, a changed
+    tokenizer or an incompatible ONNX graph. Reuse the pinned ranker and the
+    public library service so this installation check also covers source
+    authorization, exact quote copying and the cache's local storage path.
+    These fixed synthetic examples check installation, not general relevance
+    quality or whether a source answers an arbitrary research question.
+    """
+    semantic = import_module('carr_library.semantic')
+    ranker = semantic.OfflineSemanticRanker(
+        bundle_root / 'models' / 'minilm',
+        bundle_root / 'models' / 'minilm-manifest.json')
+    application = import_module('carr_library.application')
+    checks = []
+    with TemporaryDirectory(prefix='research-library-model-check-') as temp:
+        app = application.LibraryApp(Path(temp) / 'library', semantic_ranker=ranker)
+        workspace = app.create_workspace('Synthetic model check')
+        foreign = app.create_workspace('Separate synthetic library')
+        app.add_text(foreign, 'Excluded source',
+                     'Trains linked manufacturing towns in another library.')
+        cases = (
+            ('English to Ukrainian', 'How did trains link manufacturing towns?',
+             'Залізниця з’єднувала промислові міста.'),
+            ('Ukrainian to English', 'Як залізниця сполучала промислові міста?',
+             'Railway transport connected industrial cities.'),
+        )
+        for label, query, raw in cases:
+            collection = app.create_collection(workspace, label)
+            imported = app.add_text(workspace, label, raw, collections=(collection,))
+            if imported['state'] != 'complete':
+                raise RuntimeError('The synthetic model-check source was not imported.')
+            notices = []
+            hits = app.search(workspace, query, mode='semantic', collection=collection,
+                              limit=5, timeout=30.0, on_status=notices.append)
+            if (notices or len(hits) != 1 or hits[0].edition_id != imported['edition']
+                    or hits[0].quote != raw or hits[0].verified is not True
+                    or 'MiniLM' not in hits[0].reason):
+                raise RuntimeError('The included model failed the synthetic ' + label + ' retrieval check.')
+            hit = hits[0]
+            if app.copy(workspace, hit.ref, hit.revision, 'quote') != raw:
+                raise RuntimeError('The model result did not preserve its exact source quotation.')
+            checks.append(label)
+        # A collection belongs to its original workspace. Reusing the same
+        # collection selector in another library must fail, not broaden scope.
+        try:
+            app.search(foreign, cases[0][1], mode='semantic', collection=collection,
+                       limit=5, timeout=30.0)
+        except ValueError:
+            pass
+        else:
+            raise RuntimeError('The model-check collection escaped its source library.')
+    return {'status': 'PASS', 'telemetry': 'disabled', 'inference': 'PASS',
+            'model_bundle': 'PASS', 'cross_language_checks': checks,
+            'exact_source_quotes': 'PASS', 'workspace_isolation': 'PASS',
+            'quality_qualification': 'NOT_DECIDED'}
 
 
 def _unique_object(pairs):
@@ -117,7 +178,9 @@ def check_native_dependencies(bundle_root):
             component = 'tokenizers native extension'
             import_module('tokenizers.tokenizers')
             report['checks'].append(component)
-            report['semantic'] = {'status': 'PASS', 'telemetry': 'disabled', 'inference': 'NOT_RUN'}
+            component = 'bundled MiniLM inference and source retrieval'
+            report['semantic'] = _check_semantic_runtime(root)
+            report['checks'].append(component)
         if manifest['bundled_ocr']:
             report['ocr']['status'] = 'FAIL'
             component = 'bundled OCR engine'
