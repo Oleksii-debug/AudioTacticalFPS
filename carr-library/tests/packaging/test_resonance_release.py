@@ -508,3 +508,33 @@ def test_source_defined_content_mode_never_calls_release_and_writes_only_verifie
     assert printed["status"] == ("PUBLISHED_AWAITING_PUBLIC_VERIFICATION" if public_failure else "PUBLISHED")
     assert "public-synthetic-test-token" not in json.dumps(printed)
     assert len([e for e in client.events if e[0] == "POST" and e[1].endswith("/git/refs")]) == 1
+
+
+def test_tree_hash_matches_real_git_mktree_for_unsorted_names_and_modes(tmp_path):
+    import shutil
+    import subprocess
+    git = shutil.which("git")
+    assert git is not None, "Git is required to verify the publication object encoding."
+    repository = tmp_path / "object-oracle.git"
+    subprocess.run([git, "init", "--bare", "--quiet", "--object-format=sha1", str(repository)],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    # Directory names sort as if followed by '/', which differs from ordinary
+    # lexical ordering for pairs such as a.b, a/, a0. -z preserves raw names.
+    entries = {
+        "a0": dict(mode="100644", type="blob", sha="1" * 40),
+        "é.txt": dict(mode="100755", type="blob", sha="2" * 40),
+        "a": dict(mode="040000", type="tree", sha="3" * 40),
+        "z-link": dict(mode="120000", type="blob", sha="4" * 40),
+        "b": dict(mode="040000", type="tree", sha="5" * 40),
+        "a.b": dict(mode="100644", type="blob", sha="6" * 40),
+        "line\nbreak": dict(mode="100644", type="blob", sha="7" * 40),
+        "b.c": dict(mode="100644", type="blob", sha="8" * 40),
+        "gitlink": dict(mode="160000", type="commit", sha="9" * 40),
+        ".github": dict(mode="040000", type="tree", sha="a" * 40),
+    }
+    encoded = b"".join((value["mode"] + " " + value["type"] + " " + value["sha"]
+                        + "\t" + name).encode("utf-8") + b"\0"
+                       for name, value in entries.items())
+    process = subprocess.run([git, "--git-dir", str(repository), "mktree", "--missing", "-z"],
+                              input=encoded, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert process.stdout.decode("ascii").strip() == content_publisher.tree_hash(entries)
