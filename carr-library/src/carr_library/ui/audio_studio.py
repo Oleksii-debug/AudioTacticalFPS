@@ -1262,6 +1262,8 @@ class AudioStudioDialog:
     def reload_voices(self, event=None):
         def loaded(value):
             rows, details = value
+            # Only exact owned status lines are translated; IDs and external details stay literal.
+            details = '\n'.join(_studio_text(self, line) for line in details.split('\n'))
             self.voice_rows = [item for item in rows if item.get('available', True)]
             self.voice.SetItems([f"{item['name']} — {', '.join(item.get('languages') or ())} — {item['id']}"
                                  for item in self.voice_rows])

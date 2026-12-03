@@ -31,6 +31,7 @@ SCRIPT_HELP = (
 )
 
 _UK = {
+    "sapi4: SAPI 4 needs an explicitly verified installed 32-bit voice. Open Local engine profiles, then Review installed SAPI 4. No voice is selected automatically.": "sapi4: Для SAPI 4 потрібна явна локальна перевірка встановленого 32-бітного голосу. Відкрийте «Профілі локальних рушіїв», потім «Перевірити встановлений SAPI 4». Голос не вибирається автоматично.",
     'Audio setup is already open. Use its separate window to continue.': 'Встановлення аудіокомпонентів уже відкрито. Перейдіть до його окремого вікна для продовження.',
     'Ukrainian voice setup is already open. Use its separate window to continue.': 'Встановлення українських голосів уже відкрито. Перейдіть до його окремого вікна для продовження.',
     "This setup is available in the installed Windows application.": "Це встановлення доступне у встановленій програмі для Windows.",

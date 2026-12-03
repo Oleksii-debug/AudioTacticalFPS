@@ -3,6 +3,7 @@ from .studio_dialog_language import dialog_translator
 
 
 _UK = {
+    "SAPI 4 needs an explicitly verified installed 32-bit voice. Open Local engine profiles, then Review installed SAPI 4. No voice is selected automatically.": "Для SAPI 4 потрібна явна локальна перевірка встановленого 32-бітного голосу. Відкрийте «Профілі локальних рушіїв», потім «Перевірити встановлений SAPI 4». Голос не вибирається автоматично.",
     'Read aloud — {title}': 'Читання вголос — {title}',
     'Live source reading': 'Читання джерела вголос',
     'Read-only &text; the highlighted utterance is an exact source range': 'Текст лише для читання; виділений уривок точно відповідає джерелу (&T)',

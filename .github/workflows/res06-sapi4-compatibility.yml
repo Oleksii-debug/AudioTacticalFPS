@@ -8,6 +8,9 @@ on:
       - 'carr-library/tests/audio/test_sapi4_contract.py'
       - 'carr-library/tests/ui/test_sapi4_setup.py'
       - 'carr-library/tests/ui/test_engine_settings.py'
+      - 'carr-library/tests/ui/test_res02_voice_status.py'
+      - 'carr-library/tests/ui/test_res13_engine_locale.py'
+      - 'carr-library/tests/ui/test_res13_engine_projection.py'
       - '.github/workflows/res06-sapi4-compatibility.yml'
   workflow_dispatch:
 
@@ -67,6 +70,9 @@ jobs:
             tests/audio/test_sapi4_contract.py \
             tests/ui/test_sapi4_setup.py \
             tests/ui/test_engine_settings.py \
+            tests/ui/test_res02_voice_status.py \
+            tests/ui/test_res13_engine_locale.py \
+            tests/ui/test_res13_engine_projection.py \
             tests/audio/test_engine_profiles.py \
             tests/audio/test_model_manifest.py \
             tests/ui/test_transcription_dialog.py
