@@ -2,20 +2,20 @@
   "schema": 1,
   "kind": "resonance-composed-source-qualification",
   "product": {
-    "commit": "ab63415b2c9f9f0500ee587a9a22502c44a39ba3",
-    "tree": "9481a7ad04b71aa0d7b7b8044c68c5eb046efd60",
-    "source_tree": "f997593d37636f2b621d76745b0939150aa4d188",
+    "commit": "c034269e998ea9632d5b2a9899f12aab557b3a2a",
+    "tree": "b8e0234970a408deb6c54ce6bcc639553ff11b96",
+    "source_tree": "0147a05aef4156b528e4cd45ba5efd368b8bcb9c",
     "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
-    "ci_check_blob": "a5d05b22f5d72c51665cc27ce878d554fb0cd63b"
+    "ci_check_blob": "011d1eeff6c0721a71201848bb98a08d028baf7c"
   },
   "counts": {
-    "unique_offline": 248,
-    "strict_unique_offline": 245,
-    "common": 219,
-    "linux_offline": 224,
-    "windows_offline": 246,
-    "loopback": 4,
-    "mixed": 3
+    "unique_offline": 286,
+    "strict_unique_offline": 282,
+    "common": 251,
+    "linux_offline": 258,
+    "windows_offline": 283,
+    "loopback": 5,
+    "mixed": 4
   },
   "groups": {
     "common": [
@@ -237,11 +237,44 @@
       "tests/audio/test_res03_completion_receipt.py",
       "tests/assistant/test_translation_qwen3_wire.py",
       "tests/ui/test_api_connections_locale.py",
-      "tests/ui/test_translation_locale.py"
+      "tests/ui/test_translation_locale.py",
+      "tests/audio/test_res03_publication_admission.py",
+      "tests/audio/test_res05_generation_intent.py",
+      "tests/audio/test_res12_windows_json_rename_cleanup.py",
+      "tests/e2e/test_res10_archive_directory_import.py",
+      "tests/extract/test_ocr_language_regions.py",
+      "tests/extract/test_ocr_page_coverage.py",
+      "tests/extract/test_res10_archive_extra.py",
+      "tests/extract/test_res10_distinct_geometry.py",
+      "tests/extract/test_res10_docx_cell_revisions.py",
+      "tests/extract/test_res10_docx_grid.py",
+      "tests/extract/test_res10_epub_anchor_authority.py",
+      "tests/extract/test_res10_epub_encryption_structure.py",
+      "tests/extract/test_res10_epub_navigation_structure.py",
+      "tests/extract/test_res10_epub_package_structure.py",
+      "tests/extract/test_res10_preset_snapshot.py",
+      "tests/packaging/test_res14_pdfium_sbom_identity.py",
+      "tests/search/test_res11_lexical_cross_language_control.py",
+      "tests/test_res10_ocr_empty_candidates.py",
+      "tests/ui/test_accessible_check_list.py",
+      "scripts/qualification/res07/test_public_asr_quality_matrix.py",
+      "scripts/qualification/res10/test_process_death_corpus.py",
+      "tests/audio/test_omnivoice_worker_admission.py",
+      "tests/audio/test_res03_master_playback_preflight.py",
+      "tests/audio/test_res04_output_inventory.py",
+      "tests/audio/test_res08_playback_source.py",
+      "tests/packaging/test_res15_check_junit.py",
+      "tests/packaging/test_res15_nested_outcome_receipts.py",
+      "tests/packaging/test_res15_nvda_console.py",
+      "tests/packaging/test_res15_required_execution.py",
+      "tests/packaging/test_res15_runner_receipt_structure.py",
+      "tests/packaging/test_res15_strict_lifecycle.py",
+      "tests/packaging/test_res15_unique_selection.py"
     ],
     "linux": [
       "tests/storage/test_res12_descriptor_close.py",
-      "tests/test_res12_native_lock_nontruncating.py"
+      "tests/test_res12_native_lock_nontruncating.py",
+      "tests/extract/test_res10_osd_consistency.py"
     ],
     "windows": [
       "tests/ui/test_keyboard_labels.py",
@@ -269,27 +302,34 @@
       "tests/audio/test_res08_vorbis_pages.py",
       "tests/test_res08_mp3_count_conversion.py",
       "tests/test_res08_mp3_frame_count.py",
-      "tests/test_res08_ogg_continuation.py"
+      "tests/test_res08_ogg_continuation.py",
+      "tests/audio/test_measured_book_audio.py",
+      "tests/audio/test_music.py",
+      "tests/audio/test_res05_musicgen_strict_receipt.py",
+      "tests/audio/test_res05_sfx_seed_geometry.py"
     ],
     "loopback": [
       "tests/packaging/test_local_model_setup.py",
       "tests/loopback/test_translation_qwen_adapter.py",
       "tests/security/test_update_https.py",
-      "tests/loopback/test_translation_qwen3_adapter.py"
+      "tests/loopback/test_translation_qwen3_adapter.py",
+      "tests/packaging/test_local_qwen3_setup.py"
     ],
     "mixed": [
       "tests/storage/test_res12_restore_writer_close.py",
       "tests/test_res12_persistent_admission_gate.py",
-      "tests/audio/test_res12_read_descriptor_adoption.py"
+      "tests/audio/test_res12_read_descriptor_adoption.py",
+      "tests/audio/test_music_adapters.py"
     ]
   },
   "scheduling": {
     "linux_only": {
       "modules": [
         "tests/storage/test_res12_descriptor_close.py",
-        "tests/test_res12_native_lock_nontruncating.py"
+        "tests/test_res12_native_lock_nontruncating.py",
+        "tests/extract/test_res10_osd_consistency.py"
       ],
-      "reason": "Complete modules exercise POSIX directory-fsync or native held-leaf replacement semantics. They are explicitly NOT_SCHEDULED on Windows; the three mixed modules retain their actual platform guards and exact separate skip obligations."
+      "reason": "Complete modules exercise POSIX directory-fsync/native held-leaf replacement plus the reviewed real Tesseract OSD/font fixture. They are explicitly NOT_SCHEDULED on Windows. Four complete mixed modules retain their separate exact platform obligations; no missing native dependency is an accepted Linux skip."
     },
     "windows_only": {
       "modules": [
@@ -321,9 +361,13 @@
         "tests/audio/test_res08_vorbis_pages.py",
         "tests/test_res08_mp3_count_conversion.py",
         "tests/test_res08_mp3_frame_count.py",
-        "tests/test_res08_ogg_continuation.py"
+        "tests/test_res08_ogg_continuation.py",
+        "tests/audio/test_measured_book_audio.py",
+        "tests/audio/test_music.py",
+        "tests/audio/test_res05_musicgen_strict_receipt.py",
+        "tests/audio/test_res05_sfx_seed_geometry.py"
       ],
-      "reason": "Run against the product's reviewed pinned Windows FFmpeg runtime. This receiver has no reviewed Linux FFmpeg archive pin; these complete media modules are explicitly NOT_SCHEDULED on Linux."
+      "reason": "These complete modules use the product's reviewed pinned Windows FFmpeg runtime and remain NOT_SCHEDULED on Linux. The separate complete mixed music-adapter module uses the existing RES-05 observed Linux distribution FluidSynth/FFmpeg fixture; that narrow native fixture does not qualify this Windows runtime or schedule these omitted modules."
     }
   },
   "suite_sources": {
@@ -345,7 +389,12 @@
     "final_c737": "c7371ebf004449b1cd915dbc6f17ca791fcd345c",
     "canonical_9cf": "9cf10b2e68fbad0f4b62d29578b1cd3e90add984",
     "final_89bf": "89bf2dfbaa1e04de5c8cf541df7fa9dd0989ea2f",
-    "qwen3_union": "ab63415b2c9f9f0500ee587a9a22502c44a39ba3"
+    "qwen3_union": "ab63415b2c9f9f0500ee587a9a22502c44a39ba3",
+    "canonical_4615": "4615b48d7875497bada4ef1c06fa440cc0f400b2",
+    "coherent_20e": "20e30ff10b18974a8b1199c0d33a561e612d546e",
+    "measured_fluidsynth_fixture": "711e66ed4ecba0379d8e25cbb70d2cedf4b9907c",
+    "canonical_7d4": "7d4b8a4e321fa9403efe7d4e118a00b2ed489dac",
+    "coherent_c034": "c034269e998ea9632d5b2a9899f12aab557b3a2a"
   },
   "claims": {
     "application_build": "NOT_RUN",
@@ -357,11 +406,11 @@
     "managed_windows_update": "NOT_RUN"
   },
   "strict_counts": {
-    "unique_offline": 245,
-    "common": 219,
-    "linux_offline": 221,
-    "windows_offline": 243,
-    "loopback": 4
+    "unique_offline": 282,
+    "common": 251,
+    "linux_offline": 254,
+    "windows_offline": 279,
+    "loopback": 5
   },
   "mixed_platform": {
     "node_ids": [
@@ -394,7 +443,33 @@
       "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer[none-_open_payload_file]",
       "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[setup]",
       "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[cancel]",
-      "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]"
+      "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]",
+      "tests/audio/test_music_adapters.py::test_actual_fluidsynth_renders_original_midi_and_resumes",
+      "tests/audio/test_music_adapters.py::test_actual_production_scene_selects_fluidsynth_and_rechecks_cached_assets",
+      "tests/audio/test_music_adapters.py::test_soundfont_profile_requires_review_before_starting_worker",
+      "tests/audio/test_music_adapters.py::test_ace_step_requires_trusted_code_and_exact_reviewed_entrypoints",
+      "tests/audio/test_music_adapters.py::test_isolated_ace_step_contract_and_pcm_receipt_without_weights",
+      "tests/audio/test_music_adapters.py::test_isolated_ace_step_worker_blocks_egress_and_escaped_results[network]",
+      "tests/audio/test_music_adapters.py::test_isolated_ace_step_worker_blocks_egress_and_escaped_results[outside]",
+      "tests/audio/test_music_adapters.py::test_new_music_engines_are_typed_explicit_and_round_trip",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[outside.unlink()-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[(root / \"empty\").rmdir()-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[(root / \"new-dir\").mkdir()-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[outside.rename(stage / \"moved\")-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[scratch.write_bytes(b\"new\"); scratch.rename(root / \"new-name\")-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[scratch.write_bytes(b\"new\"); scratch.replace(outside)-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.truncate(outside, 1)-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.utime(outside, (1, 1))-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.chmod(outside, 0o400)-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.link(outside, stage / \"alias\")-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[os.symlink(outside, stage / \"alias\")-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[pathlib.Path(\"../outside.bin\").unlink()-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[outside.write_bytes(b\"new\")-False]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[assert outside.read_bytes() == b\"reviewed fixture\"-True]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[scratch.write_bytes(b\"new\"); scratch.rename(stage / \"renamed\"); (stage / \"renamed\").unlink()-True]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[(stage / \"child\").mkdir(); (stage / \"child\" / \"file\").write_bytes(b\"new\"); shutil.rmtree(stage / \"child\")-True]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[pathlib.Path(\"relative\").mkdir(); pathlib.Path(\"relative\").rmdir()-True]",
+      "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[fd = os.open(root, os.O_RDONLY); os.unlink(\"outside.bin\", dir_fd=fd); os.close(fd)-False]"
     ],
     "linux": {
       "expected_skip_ids": [
@@ -403,8 +478,9 @@
         "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[cancel]",
         "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup[none]"
       ],
-      "expected_passed": 26,
-      "expected_skipped": 4
+      "expected_passed": 52,
+      "expected_skipped": 4,
+      "expected_skip_reasons": {}
     },
     "windows": {
       "expected_skip_ids": [
@@ -419,11 +495,54 @@
         "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[type]",
         "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[fdopen]",
         "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[cancel]",
-        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[none]"
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_posix_descriptor_transfer[none]",
+        "tests/audio/test_music_adapters.py::test_actual_fluidsynth_renders_original_midi_and_resumes",
+        "tests/audio/test_music_adapters.py::test_actual_production_scene_selects_fluidsynth_and_rechecks_cached_assets",
+        "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[fd = os.open(root, os.O_RDONLY); os.unlink(\"outside.bin\", dir_fd=fd); os.close(fd)-False]"
       ],
-      "expected_passed": 18,
-      "expected_skipped": 12
+      "expected_passed": 41,
+      "expected_skipped": 15,
+      "expected_skip_reasons": {
+        "tests/audio/test_music_adapters.py::test_actual_fluidsynth_renders_original_midi_and_resumes": "Actual FluidSynth shared-library fixture requires Linux.",
+        "tests/audio/test_music_adapters.py::test_actual_production_scene_selects_fluidsynth_and_rechecks_cached_assets": "Actual FluidSynth shared-library fixture requires Linux.",
+        "tests/audio/test_music_adapters.py::test_ace_step_worker_path_mutations[fd = os.open(root, os.O_RDONLY); os.unlink(\"outside.bin\", dir_fd=fd); os.close(fd)-False]": "Explicit directory descriptor fixture requires Linux procfs."
+      }
     },
     "admission": "Require exactly the real collected node IDs and the listed platform skips, zero failures/errors, positive passing cases and exit0. Any other missing case or skip fails the separate platform-obligations group. Do not report overall zero skips; the unchanged strict groups retain zero-skip admission."
-  }
+  },
+  "native_fixture_scope": {
+    "linux": {
+      "kind": "OBSERVED_DISTRIBUTION_RUNTIME",
+      "packages": [
+        "tesseract-ocr",
+        "tesseract-ocr-osd",
+        "tesseract-ocr-eng",
+        "tesseract-ocr-ukr",
+        "tesseract-ocr-slk",
+        "fonts-dejavu-core",
+        "fluidsynth",
+        "timgm6mb-soundfont",
+        "ffmpeg"
+      ],
+      "use": [
+        "tests/extract/test_res10_osd_consistency.py",
+        "tests/audio/test_music_adapters.py"
+      ],
+      "admission": "Real native dependencies must be present; original version outputs and fixed input hashes are observed before and after their complete modules. The library profile independently rechecks actual version, fixed SoundFont and both notices; no Linux skip is accepted for this music module."
+    },
+    "windows": {
+      "kind": "EXISTING_PINNED_FFMPEG",
+      "use": [
+        "tests/audio/test_music_adapters.py"
+      ],
+      "admission": "The same verified Windows runtime and before/after equality used by the strict media group also wrap this complete mixed music module."
+    }
+  },
+  "separate_native_obligations": [
+    {
+      "module": "tests/e2e/test_managed_ocr_import.py",
+      "status": "NOT_SCHEDULED",
+      "reason": "Retained source differs only in comments from its previously separate native qualification; complete7cases require the actual discovered OCR executable and exact installed OcrModelStore fast eng/osd closure. The Linux distribution OSD fixture does not establish that separate installed model-store authority."
+    }
+  ]
 }

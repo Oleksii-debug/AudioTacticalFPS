@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import traceback
@@ -24,7 +25,107 @@ VERDICT = re.compile(
     r"^(PASS|FAIL): ((?:tests|scripts/qualification|docs/reference)/[^\s:]+\.py): "
     r"junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), "
     r"elapsed_seconds=([0-9.]+)\r?$", re.MULTILINE)
-EXPECTED_GROUP_COUNTS = dict(common=219, linux=2, windows=2, windows_media=22, loopback=4, mixed=3)
+EXPECTED_GROUP_COUNTS = dict(common=251, linux=3, windows=2, windows_media=26, loopback=5, mixed=4)
+MUSIC_ADAPTER_SUITE = "tests/audio/test_music_adapters.py"
+
+# Strict modules continue to use the product PYTEST_CHILD unchanged. This
+# separate observer admits only the exact complete native-platform obligations.
+MIXED_PYTEST_CHILD = r'''
+execution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)
+if execution_mode != "source":
+    raise SystemExit("Mixed platform obligations require the exact source checkout.")
+import json
+from pathlib import Path
+from collections import Counter
+contract = json.loads(sys.argv.pop(1))
+expected_nodes = contract["node_ids"]
+expected_skips = contract["expected_skips"]
+if (type(expected_nodes) is not list or not expected_nodes
+        or len(set(expected_nodes)) != len(expected_nodes)
+        or any(type(node) is not str or not node for node in expected_nodes)
+        or type(expected_skips) is not dict
+        or not set(expected_skips).issubset(expected_nodes)
+        or any(reason is not None and (type(reason) is not str or not reason)
+               for reason in expected_skips.values())
+        or Path.cwd().resolve(strict=True) != Path(source_checkout).resolve(strict=True)):
+    raise SystemExit("Invalid exact mixed lifecycle contract.")
+try:
+    import onnxruntime
+except ImportError:
+    pass
+else:
+    onnxruntime.disable_telemetry_events()
+import pytest
+
+class ExactPlatformObligations:
+    def __init__(self):
+        self.invalid = False
+        self.selected = Counter()
+        self.outcomes = {node: [] for node in expected_nodes}
+
+    def pytest_collection_finish(self, session):
+        self.selected = Counter(item.nodeid for item in session.items)
+        if self.selected != Counter(expected_nodes):
+            self.invalid = True
+
+    def pytest_collectreport(self, report):
+        if report.failed or report.skipped:
+            self.invalid = True
+
+    def pytest_deselected(self, items):
+        if items:
+            self.invalid = True
+
+    def pytest_runtest_logreport(self, report):
+        if hasattr(report, "wasxfail") or report.failed:
+            self.invalid = True
+        # Passing subtests are not separate setup/call/teardown phases.
+        if type(report) is not pytest.TestReport:
+            if report.skipped:
+                self.invalid = True
+            return
+        if report.nodeid not in self.outcomes or report.when not in ("setup", "call", "teardown"):
+            self.invalid = True
+            return
+        self.outcomes[report.nodeid].append((report.when, report.outcome))
+        if report.skipped:
+            if report.nodeid not in expected_skips or report.when == "teardown":
+                self.invalid = True
+                return
+            detail = report.longrepr
+            if not isinstance(detail, tuple) or len(detail) != 3 or type(detail[2]) is not str:
+                self.invalid = True
+                return
+            reason = detail[2].removeprefix("Skipped: ")
+            required = expected_skips[report.nodeid]
+            if required is not None and reason != required:
+                self.invalid = True
+
+    def complete(self):
+        if self.invalid or self.selected != Counter(expected_nodes):
+            return False
+        for node, rows in self.outcomes.items():
+            observed = Counter(rows)
+            if len(rows) != len(observed) or any(count != 1 for count in observed.values()):
+                return False
+            if node in expected_skips:
+                allowed = (
+                    Counter((("setup", "skipped"), ("teardown", "passed"))),
+                    Counter((("setup", "passed"), ("call", "skipped"), ("teardown", "passed"))),
+                )
+                if observed not in allowed:
+                    return False
+            elif observed != Counter((("setup", "passed"), ("call", "passed"), ("teardown", "passed"))):
+                return False
+        return True
+
+policy = ExactPlatformObligations()
+status = pytest.main(sys.argv[1:], plugins=[policy])
+if status == pytest.ExitCode.OK and not policy.complete():
+    print("FAIL: incomplete or unexpected mixed native lifecycle/selection/outcome", flush=True)
+    status = pytest.ExitCode.TESTS_FAILED
+raise SystemExit(status)
+'''
 
 
 def stamp():
@@ -63,25 +164,27 @@ def inventory():
             raise ValueError("The explicit full-module inventory is malformed: " + key)
     offline = [item for key in ("common", "linux", "windows", "windows_media")
                for item in groups[key]]
-    if (len(offline) != 245 or len(set(offline)) != 245
+    if (len(offline) != 282 or len(set(offline)) != 282
             or set(offline).intersection(groups["loopback"])):
         raise ValueError("The finite suite union contains a duplicate or wrong count.")
-    if manifest["counts"] != dict(unique_offline=248, strict_unique_offline=245,
-                                  common=219, linux_offline=224,
-                                  windows_offline=246, loopback=4, mixed=3):
+    if manifest["counts"] != dict(unique_offline=286, strict_unique_offline=282,
+                                  common=251, linux_offline=258,
+                                  windows_offline=283, loopback=5, mixed=4):
         raise ValueError("The reviewed platform inventory counts changed.")
-    if manifest["strict_counts"] != dict(unique_offline=245, common=219, linux_offline=221,
-                                         windows_offline=243, loopback=4):
+    if manifest["strict_counts"] != dict(unique_offline=282, common=251, linux_offline=254,
+                                         windows_offline=279, loopback=5):
         raise ValueError("The strict zero-skip inventory counts changed.")
     if set(groups["mixed"]).intersection(offline + groups["loopback"]):
         raise ValueError("A mixed module duplicates a strict module.")
     mixed = manifest["mixed_platform"]
     nodes = mixed["node_ids"]
-    if (type(nodes) is not list or len(nodes) != 30 or len(set(nodes)) != 30
+    if (type(nodes) is not list or len(nodes) != 56 or len(set(nodes)) != 56
             or any(type(node) is not str or node.split("::", 1)[0] not in groups["mixed"]
-                   or re.fullmatch(r"[a-zA-Z0-9_/\[\].:-]+", node) is None for node in nodes)):
+                   or re.fullmatch(r"(?:tests|scripts/qualification)/[a-zA-Z0-9_/]+\.py::"
+                                   r"test_[a-zA-Z0-9_]+(?:\[[\x20-\x7e]{1,512}\])?",
+                                   node) is None for node in nodes)):
         raise ValueError("The complete mixed node inventory changed.")
-    for name, passed, skipped in (("linux", 26, 4), ("windows", 18, 12)):
+    for name, passed, skipped in (("linux", 52, 4), ("windows", 41, 15)):
         row = mixed[name]
         if (row["expected_passed"] != passed or row["expected_skipped"] != skipped
                 or type(row["expected_skip_ids"]) is not list
@@ -89,6 +192,12 @@ def inventory():
                 or len(set(row["expected_skip_ids"])) != skipped
                 or not set(row["expected_skip_ids"]).issubset(nodes)):
             raise ValueError("The exact native-platform skip obligations changed.")
+        reasons = row.get("expected_skip_reasons")
+        native_skips = {node for node in row["expected_skip_ids"]
+                        if node.startswith(MUSIC_ADAPTER_SUITE + "::")}
+        if (type(reasons) is not dict or set(reasons) != native_skips
+                or any(type(reason) is not str or not reason for reason in reasons.values())):
+            raise ValueError("The exact Linux-only music skip reasons changed.")
     return manifest
 
 
@@ -178,6 +287,7 @@ def runtime(project):
                      dateutil=dateutil.__version__, pytz=pytz.__version__,
                      tzdata=tzdata.__version__, six=six.__version__)
     native = None
+    linux_fixtures = linux_native_inputs() if sys.platform == "linux" else None
     if os.name == "nt":
         import wx
         import comtypes
@@ -187,10 +297,77 @@ def runtime(project):
                 dont_write_bytecode=sys.dont_write_bytecode, utf8_mode=sys.flags.utf8_mode,
                 application_distribution="ABSENT", source_origins=origins,
                 schema=revisions.CURRENT_SCHEMA_VERSION, native_dependencies=native,
-                numerical_dependencies=numerical,
+                numerical_dependencies=numerical, linux_native_fixtures=linux_fixtures,
                 dependencies=sorted((dict(name=item.metadata["Name"], version=item.version)
                                      for item in metadata.distributions()),
                                     key=lambda item: item["name"].lower()))
+
+
+def linux_native_inputs():
+    """Observe the existing RES-05/RES-10 distribution fixture; no runtime admission."""
+    if sys.platform != "linux":
+        raise AssertionError("The native distribution fixture is Linux-only.")
+    fixed = (
+        "/usr/bin/ffmpeg", "/usr/bin/ffprobe", "/usr/bin/fluidsynth", "/usr/bin/tesseract",
+        "/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3",
+        "/usr/share/sounds/sf2/TimGM6mb.sf2",
+        "/usr/share/doc/timgm6mb-soundfont/copyright",
+        "/usr/share/doc/libfluidsynth3/copyright",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/tesseract-ocr/5/tessdata/osd.traineddata",
+        "/usr/share/tesseract-ocr/5/tessdata/eng.traineddata",
+        "/usr/share/tesseract-ocr/5/tessdata/ukr.traineddata",
+        "/usr/share/tesseract-ocr/5/tessdata/slk.traineddata",
+    )
+    files = []
+    for name in fixed:
+        path = Path(name).resolve(strict=True)
+        before = path.stat()
+        if not path.is_file() or not 0 < before.st_size <= 128 * 1024**2:
+            raise AssertionError("A native fixture input is absent or exceeds its byte bound: " + name)
+        hashed = digest(path)
+        after = path.stat()
+        if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+                after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+            raise AssertionError("A native fixture input changed during observation: " + name)
+        files.append(dict(requested=name, path=str(path), bytes=after.st_size, sha256=hashed))
+    soundfont = next(row for row in files if row["requested"].endswith("/TimGM6mb.sf2"))
+    if soundfont["sha256"] != "c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854":
+        raise AssertionError("The reviewed TimGM6mb SoundFont changed.")
+    versions = {}
+    for name in ("ffmpeg", "fluidsynth", "tesseract"):
+        actual = Path(shutil.which(name) or "/missing").resolve(strict=True)
+        if actual != Path("/usr/bin/" + name).resolve(strict=True):
+            raise AssertionError("The native fixture command resolves outside its observed input: " + name)
+        arguments = ["-version"] if name == "ffmpeg" else ["--version"]
+        result = subprocess.run([str(actual), *arguments], capture_output=True, timeout=15, check=True)
+        raw = result.stdout + result.stderr
+        if not raw or len(raw) > 64 * 1024:
+            raise AssertionError("Native version evidence is absent or exceeds its bound: " + name)
+        versions[name] = raw.decode("utf-8")
+    return dict(kind="OBSERVED_LINUX_DISTRIBUTION_FIXTURE", files=files,
+                version_output=versions, package_policy="existing RES-05/RES-10 native fixture only",
+                executable_runtime_admission="NOT_GRANTED")
+
+
+def mixed_native_environment(project, environment):
+    """Use actual media for the complete mixed music module on either host."""
+    if os.name != "nt":
+        observed = linux_native_inputs()
+        environment["CARR_FFMPEG"] = "/usr/bin/ffmpeg"
+        environment["RES05_NATIVE_FIXTURES"] = "1"
+        return observed
+    sys.path[:0] = [str(project / "src"), str(project)]
+    from carr_library.audio import runtime as media_runtime
+    if Path(media_runtime.__file__).resolve() != project / "src/carr_library/audio/runtime.py":
+        raise AssertionError("Mixed media admission resolved outside the selected source.")
+    root = Path(environment["COMPOSED_FFMPEG_DIR"]).resolve(strict=True)
+    observed = media_runtime.verify_runtime(root)
+    if observed.get("native_validation", {}).get("status") != "PASS":
+        raise AssertionError("The mixed module requires completed pinned media preparation.")
+    environment["CARR_FFMPEG"] = str(root / "ffmpeg.exe")
+    environment["PATH"] = str(root) + os.pathsep + environment["PATH"]
+    return dict(kind="EXISTING_PINNED_WINDOWS_FFMPEG", receipt=observed)
 
 
 def group_modules(manifest, phase):
@@ -223,6 +400,8 @@ def run_group(project, evidence, phase, manifest, report):
          source=report["identity_before"], required_suites=modules, started_at=report["started_at"]))
     log_path = evidence / (phase + ".log")
     environment = dict(os.environ)
+    if phase == "platform" and sys.platform == "linux":
+        report["native_fixture_before"] = linux_native_inputs()
     if phase == "media":
         sys.path[:0] = [str(project / "src"), str(project)]
         from carr_library.audio import runtime as media_runtime
@@ -272,6 +451,17 @@ def run_group(project, evidence, phase, manifest, report):
                 raise
             suite_failure.add_note("Post-suite media verification also failed: "
                                    + report["media_verification_error"])
+    if phase == "platform" and sys.platform == "linux":
+        try:
+            report["native_fixture_after"] = linux_native_inputs()
+            if report["native_fixture_after"] != report["native_fixture_before"]:
+                raise AssertionError("The native OCR/distribution fixture changed during its complete module.")
+        except BaseException as exc:
+            report["native_fixture_error"] = type(exc).__name__ + ": " + str(exc)
+            if suite_failure is None:
+                raise
+            suite_failure.add_note("Post-suite native fixture verification also failed: "
+                                   + report["native_fixture_error"])
     if suite_failure is not None:
         raise suite_failure
     report["status"] = "PASS"
@@ -301,6 +491,8 @@ def validate_mixed_junit(raw, suite, platform_name, manifest, returncode):
             raise AssertionError("A mixed case has the wrong source identity.")
         node = suite + "::" + case.attrib["name"]
         skips = case.findall("skipped")
+        if list(case.iter("skipped")) != skips:
+            raise AssertionError("A nested skip is not an exact native-platform outcome.")
         if len(skips) > 1 or any(item.get("type") != "pytest.skip" for item in skips):
             raise AssertionError("XFAIL or malformed skip evidence is not a platform obligation.")
         rows.append(dict(nodeid=node, status="SKIPPED" if skips else "PASSED",
@@ -310,12 +502,16 @@ def validate_mixed_junit(raw, suite, platform_name, manifest, returncode):
         raise AssertionError("The complete mixed module omitted, duplicated or added a node.")
     if {row["nodeid"] for row in rows if row["status"] == "SKIPPED"} != skipped:
         raise AssertionError("The actual native-platform skip set differs from the reviewed set.")
+    reasons = contract[platform_name]["expected_skip_reasons"]
+    if any(row["nodeid"] in reasons and row["skip_reason"] != reasons[row["nodeid"]]
+           for row in rows):
+        raise AssertionError("A Linux-only native fixture has the wrong exact skip reason.")
     return dict(status="PASS", suite=suite, passed=len(rows) - len(skipped),
                 failed=0, skipped=len(skipped), pytest_exit=returncode, node_results=rows)
 
 
 def run_mixed_worker(project, evidence, manifest, report, index):
-    """Use the shipped runner's offline child and native-family owner unchanged."""
+    """Use the shipped offline boundary/owner and exact mixed lifecycle observer."""
     suite = manifest["groups"]["mixed"][index]
     report["required_suites"] = [suite]
     report["network_scope"] = "OFFLINE"
@@ -337,32 +533,62 @@ def run_mixed_worker(project, evidence, manifest, report, index):
     temporary = evidence / ("mixed-" + str(index) + "-pytest")
     if junit.exists() or temporary.exists():
         raise AssertionError("Each complete mixed module requires fresh evidence paths.")
+    platform_name = "windows" if os.name == "nt" else "linux"
+    expected_nodes = [node for node in manifest["mixed_platform"]["node_ids"]
+                      if node.startswith(suite + "::")]
+    reasons = manifest["mixed_platform"][platform_name]["expected_skip_reasons"]
+    expected_skips = {node: reasons.get(node)
+                      for node in manifest["mixed_platform"][platform_name]["expected_skip_ids"]
+                      if node.startswith(suite + "::")}
+    lifecycle = dict(node_ids=expected_nodes, expected_skips=expected_skips)
     command = [sys.executable, "-B", "-X", "utf8", "-c",
-               "REQUIRE_ALL_COLLECTED = True\n" + runner.PYTEST_CHILD,
-               "offline", "source", str(project), "-o", "addopts=",
+               runner.NETWORK_POLICY + runner.INSTALLED_IDENTITY + MIXED_PYTEST_CHILD,
+               "offline", "source", str(project), json.dumps(lifecycle), "-o", "addopts=",
                "-o", "xfail_strict=true", "-o", "faulthandler_timeout=120",
                "-o", "junit_family=xunit2", "-vv", "--durations=5",
                "--junitxml", str(junit), "--basetemp", str(temporary),
                "--", str(project / suite)]
     report["command"] = command
-    # The original helper retains its private output spools and native family
-    # until settlement, including an exited leader and surviving descendants.
-    returncode = runner._run_test_process(command, env=environment, cwd=project)
-    report["pytest_exit"] = returncode
-    if junit.stat().st_size > 256 * 1024:
-        raise AssertionError("Original mixed JUnit exceeds its read bound.")
-    raw = junit.read_bytes()
-    report["junit"] = dict(path=junit.name, bytes=len(raw),
-                           sha256=hashlib.sha256(raw).hexdigest())
-    platform_name = "windows" if os.name == "nt" else "linux"
-    row = validate_mixed_junit(raw, suite, platform_name, manifest, returncode)
-    report["module_results"] = [row]
-    report.update(status="PASS", modules=1, passed=row["passed"], failed=0,
-                  skipped=row["skipped"])
+    native_fixture = suite == MUSIC_ADAPTER_SUITE
+    if native_fixture:
+        report["native_fixture_before"] = mixed_native_environment(project, environment)
+    failure = None
+    try:
+        # The original helper retains its private output spools and native family
+        # until settlement, including an exited leader and surviving descendants.
+        returncode = runner._run_test_process(command, env=environment, cwd=project)
+        report["pytest_exit"] = returncode
+        if junit.stat().st_size > 256 * 1024:
+            raise AssertionError("Original mixed JUnit exceeds its read bound.")
+        raw = junit.read_bytes()
+        report["junit"] = dict(path=junit.name, bytes=len(raw),
+                               sha256=hashlib.sha256(raw).hexdigest())
+        platform_name = "windows" if os.name == "nt" else "linux"
+        row = validate_mixed_junit(raw, suite, platform_name, manifest, returncode)
+        report["module_results"] = [row]
+        report.update(status="PASS", modules=1, passed=row["passed"], failed=0,
+                      skipped=row["skipped"])
+    except BaseException as exc:
+        failure = exc
+    finally:
+        if native_fixture:
+            try:
+                report["native_fixture_after"] = mixed_native_environment(project, dict(os.environ))
+                if report["native_fixture_after"] != report["native_fixture_before"]:
+                    raise AssertionError("The actual mixed media inputs changed during the complete module.")
+            except BaseException as exc:
+                report["native_fixture_error"] = type(exc).__name__ + ": " + str(exc)
+                if failure is None:
+                    failure = exc
+                else:
+                    failure.add_note("Post-suite native verification also failed: "
+                                     + report["native_fixture_error"])
+    if failure is not None:
+        raise failure
 
 
 def run_mixed(project, evidence, manifest, control_commit, report):
-    """Execute all three complete modules independently and retain each original verdict."""
+    """Execute all four complete modules independently and retain each original verdict."""
     modules = manifest["groups"]["mixed"]
     report.update(required_suites=modules, network_scope="OFFLINE", module_results=[],
                   workers=[])
@@ -411,6 +637,13 @@ def run_mixed(project, evidence, manifest, control_commit, report):
                     "windows" if os.name == "nt" else "linux", manifest, child.get("pytest_exit"))
             if child.get("module_results") != [row]:
                 raise AssertionError("Mixed worker verdict differs from its complete JUnit.")
+            if suite == MUSIC_ADAPTER_SUITE:
+                before = child.get("native_fixture_before")
+                if (type(before) is not dict or not before
+                        or child.get("native_fixture_after") != before):
+                    raise AssertionError("The complete mixed music module has no stable real native fixture.")
+                worker["native_fixture_before"] = before
+                worker["native_fixture_after"] = child["native_fixture_after"]
             report["module_results"].append(row)
             worker["status"] = "PASS"
         except BaseException as exc:
@@ -426,7 +659,7 @@ def run_mixed(project, evidence, manifest, control_commit, report):
     expected = manifest["mixed_platform"]["windows" if os.name == "nt" else "linux"]
     if first_failure is not None:
         raise first_failure
-    if (len(rows) != 3 or report["passed"] != expected["expected_passed"]
+    if (len(rows) != 4 or report["passed"] != expected["expected_passed"]
             or report["skipped"] != expected["expected_skipped"]):
         raise AssertionError("Complete platform obligations do not match the reviewed totals.")
     report["expected_skip_ids"] = expected["expected_skip_ids"]
@@ -462,8 +695,8 @@ def finalize(evidence, manifest, control_commit, report):
     report["platform_skip_obligations"] = obligation
     report["strict_groups_skipped"] = 0
     report.update(status="PASS", groups={key: row["status"] for key, row in records.items()},
-                  totals=dict(modules=len(tested), offline_modules=len(required) - 4,
-                              loopback_modules=4, passed=sum(x["passed"] for x in tested),
+                  totals=dict(modules=len(tested), offline_modules=len(required) - 5,
+                              loopback_modules=5, passed=sum(x["passed"] for x in tested),
                               failed=sum(x["failed"] for x in tested),
                               skipped=sum(x["skipped"] for x in tested)),
                   not_scheduled=(
@@ -477,7 +710,7 @@ def main(argv=None):
     parser.add_argument("--phase", required=True,
                         choices=("identity", "common", "platform", "media", "loopback", "mixed",
                                  "mixed-worker", "final"))
-    parser.add_argument("--mixed-suite", type=int, choices=(0, 1, 2))
+    parser.add_argument("--mixed-suite", type=int, choices=(0, 1, 2, 3))
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--control-commit", required=True)
@@ -489,7 +722,7 @@ def main(argv=None):
     evidence = args.evidence.resolve(strict=True)
     project = args.project.resolve(strict=True)
     report = dict(schema=1, phase=args.phase, status="FAIL", started_at=stamp(),
-                  source_only=True, python=sys.version, actual_models="NOT_RUN",
+                  source_only=True, python=sys.version, actual_model_qualification="NOT_RUN",
                   application_build="NOT_RUN", application_install="NOT_RUN",
                   native_uia_msaa_acceptance="NOT_RUN", nvda_acceptance="NOT_RUN",
                   managed_windows_update="NOT_RUN")
