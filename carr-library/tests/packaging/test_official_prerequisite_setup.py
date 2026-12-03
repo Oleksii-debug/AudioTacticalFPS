@@ -40,6 +40,15 @@ def prepared(tmp_path, monkeypatch):
                                  requires=['fixture==1.0'], entrypoint=True)
     root = tmp_path / 'program'
     fixtures.builder.build_bundle(application, wheels, lock, root)
+    # Both entrypoints use the full source-bound profile. The interpreter is
+    # explicitly nonexecutable fixture data, as in the owner-local setup suite.
+    (root / 'runtime').mkdir()
+    interpreter = root / 'runtime/python.exe'
+    interpreter.write_bytes(b'PUBLIC NONEXECUTABLE PYTHON SENTINEL')
+    manifest = json.loads((root / 'bundle-manifest.json').read_bytes())
+    manifest.update(bundled_python=True, source_commit='a' * 40, source_tree='b' * 40)
+    manifest['files']['runtime/python.exe'] = hashlib.sha256(interpreter.read_bytes()).hexdigest()
+    (root / 'bundle-manifest.json').write_text(json.dumps(manifest) + '\n', encoding='utf-8')
     external = tmp_path / 'external'
     external.mkdir()
     monkeypatch.setattr(setup, 'HERE', root / 'tools/native-setup')
@@ -94,8 +103,8 @@ def test_existing_builder_seals_only_helper_and_entrypoint_and_preserves_deliver
 
 def test_completed_in_place_install_uses_existing_forwarder_without_derived_copy(prepared, monkeypatch):
     # The official route completes the same canonical installer in this folder.
-    # Exercise the existing owner resolver against the real sealed inventory;
-    # only the final process launch is substituted.
+    # Exercise the existing owner resolver against the real sealed inventory
+    # and synthetic completion marker; the final process launch is substituted.
     environment = prepared.root / '.venv'
     (environment / 'Scripts').mkdir(parents=True)
     (environment / 'Scripts/python.exe').write_bytes(b'synthetic interpreter, never executed')
