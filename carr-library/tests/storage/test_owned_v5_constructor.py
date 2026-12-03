@@ -1,4 +1,6 @@
 """Actual constructor borrowing keeps the genuine V5 owner's native lock."""
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from carr_library.application import LibraryApp
@@ -47,3 +49,13 @@ def test_foreign_and_revoked_constructor_owners_cannot_create_directories(v5_app
         assert not foreign.exists()
     with pytest.raises(WriterGuardError):
         LibraryApp(app.root, writer_owner=owner)
+
+
+def test_constructor_cannot_borrow_a_different_threads_writer_owner(v5_app):
+    app, _, _ = v5_app
+    with writer_lease(app.root) as owner:
+        with ThreadPoolExecutor(max_workers=1) as workers:
+            future = workers.submit(LibraryApp, app.root, writer_owner=owner)
+            with pytest.raises(WriterGuardError, match='process and thread'):
+                future.result(timeout=10)
+        owner.check(app.root)

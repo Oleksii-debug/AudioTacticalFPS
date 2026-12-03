@@ -29,11 +29,12 @@ from ._files import (
     read_bytes, snapshot_reader, sync_directory)
 from .anchors import Anchor
 from .installation import unpack
-from .managed_installation import WindowsManagedSetupAdapter, setup_receipt
+from .managed_installation import (
+    MAX_UNINSTALL_FILE, UNINSTALL_FILES, WindowsManagedSetupAdapter, setup_receipt)
 from .schema_transition import (
     LocalSchemaTransitionReviewer, SchemaTransitionReview, SOURCE_FINGERPRINT, DESTINATION_FINGERPRINT,
-    _observe_library, _require_bridge)
-from .schema_transition_data import _publish_record, prepare_transition_data
+    _database_identity, _observe_library, _require_bridge)
+from .schema_transition_data import _publish_record, _record_failure, prepare_transition_data
 from .schema_transition_package import download_transition_package
 from .schema_transition_pairing import create_pairing
 from .schema_transition_records import _hash, _inputs, _object, _separate
@@ -78,12 +79,37 @@ def _copy_database(source, target, expected, check):
     if os.path.lexists(target):
         if file_snapshot(target, MAX_DATABASE, check) != expected:
             raise TrustError('A retained database copy has unexpected bytes; keep it for review.')
+        # A previous interrupted attempt may have completed bytes but failed
+        # durability. Re-establish it before reusing that exact retained copy.
+        stream, failure = target.open('r+b'), None
+        try:
+            os.fsync(stream.fileno())
+        except BaseException as error:
+            failure = error
+        try:
+            stream.close()
+        except BaseException as error:
+            failure = _record_failure(failure, 'closing a retained database copy', error)
+        try:
+            sync_directory(target.parent)
+        except BaseException as error:
+            failure = _record_failure(failure, 'syncing a retained database copy', error)
+        if failure is not None:
+            raise failure
+        if file_snapshot(target, MAX_DATABASE, check) != expected:
+            raise TrustError('A retained database copy changed during durability checking.')
         return
     before = file_info(source)
     if before.st_size != expected['bytes']:
         raise TrustError('The source database size changed before copying.')
     checksum, count = sha256(), 0
-    with snapshot_reader(source, before) as incoming, target.open('xb') as output:
+    context = snapshot_reader(source, before)
+    incoming = output = None
+    primary, created = None, False
+    try:
+        incoming = context.__enter__()
+        output = target.open('xb')
+        created = True
         while block := incoming.read(min(1024 * 1024, before.st_size + 1 - count)):
             check()
             count += len(block)
@@ -94,13 +120,43 @@ def _copy_database(source, target, expected, check):
             raise TrustError('The database changed while copying retained bytes.')
         output.flush()
         os.fsync(output.fileno())
+    except BaseException as error:
+        primary = error
+    if output is not None:
+        try:
+            output.close()
+        except BaseException as error:
+            primary = _record_failure(primary, 'closing the database copy', error)
+    if incoming is not None:
+        try:
+            # Finish the source identity check and close its owned handle even
+            # when writing or closing the destination already failed.
+            context.__exit__(None, None, None)
+        except BaseException as error:
+            primary = _record_failure(primary, 'closing the database source', error)
+    if created:
+        try:
+            sync_directory(target.parent)
+        except BaseException as error:
+            primary = _record_failure(primary, 'syncing the database-copy directory', error)
+    if primary is not None:
+        raise primary
     if file_snapshot(target, MAX_DATABASE, check) != expected:
         raise TrustError('The completed database copy changed.')
-    sync_directory(target.parent)
 
 
 def _image(snapshot):
     return {key: snapshot[key] for key in ('bytes', 'sha256')}
+
+
+
+def _live_image(root, check):
+    """Observe the closed live main file only while preserving any sidecars."""
+    before = _database_identity(root)
+    result = file_snapshot(root / 'library.sqlite', MAX_DATABASE, check)
+    if _database_identity(root) != before:
+        raise TrustError('The live catalog changed during its closed-file observation.')
+    return result
 
 
 def _namespace(inputs):
@@ -352,7 +408,7 @@ class ManagedSchemaTransition:
         inputs, old = state['inputs'], state['inputs']['intent']['source_database']
         original = dict(bytes=old['bytes'], sha256=old['sha256'])
         self._unchanged_inputs(state, writer, installation)
-        if (file_snapshot(self.data / 'library.sqlite', MAX_DATABASE, check) != original
+        if (_live_image(self.data, check) != original
                 or payload_snapshot(self.data, check) != state['record']['live_payload']):
             raise TrustError('The live V5 library changed before data publication.')
         _copy_database(self.data / 'library.sqlite', inputs['work'] / 'original-v5.sqlite',
@@ -363,7 +419,7 @@ class ManagedSchemaTransition:
         self._event(state, 'publishing-data')
         self._unchanged_inputs(state, writer, installation)
         check()
-        if file_snapshot(self.data / 'library.sqlite', MAX_DATABASE, check) != original:
+        if _live_image(self.data, check) != original:
             raise TrustError('The live V5 catalog changed before its atomic replacement.')
         os.replace(candidate, self.data / 'library.sqlite')
         _sync(self.data, inputs['work'])
@@ -378,7 +434,7 @@ class ManagedSchemaTransition:
         inputs, old = state['inputs'], state['inputs']['intent']['source_database']
         original = dict(bytes=old['bytes'], sha256=old['sha256'])
         live = self.data / 'library.sqlite'
-        current = file_snapshot(live, MAX_DATABASE, check)
+        current = _live_image(self.data, check)
         if current != original:
             if state['output'] is None or current != _image(state['output']):
                 raise TrustError('Unexpected live database edits require review; no old snapshot was restored.')
@@ -389,14 +445,50 @@ class ManagedSchemaTransition:
             candidate = inputs['work'] / 'rollback-v5.sqlite'
             _copy_database(retained, candidate, original, check)
             writer.check(self.data)
-            if file_snapshot(live, MAX_DATABASE, check) != current:
+            if _live_image(self.data, check) != current:
                 raise TrustError('The live database changed during rollback; retain every version.')
             os.replace(candidate, live)
         _sync(self.data, inputs['work'])
-        if file_snapshot(live, MAX_DATABASE, check) != original:
+        if _live_image(self.data, check) != original:
             raise TrustError('The V5 rollback did not retain the exact original database bytes.')
-        catalog_snapshot(self.data, 5, check)
+        self._observe_v5(state)
         writer.check(self.data)
+
+    def _observe_v5(self, state):
+        # The approved original may be a closed WAL-format main database. Use
+        # the original private-copy observer rather than changing live journal
+        # mode or requiring B's staged rollback-journal representation.
+        if os.path.lexists(self.data / '.restore-incomplete'):
+            raise TrustError('The live V5 library has incomplete restore state.')
+        with TemporaryDirectory(prefix='.recovery-v5-', dir=state['inputs']['work']) as tmp:
+            return _observe_library(self.data, Path(tmp) / 'catalog.sqlite', lambda: False)
+
+    def _verify_restored_a(self, state):
+        inputs = state['inputs']
+        current = self.adapter.verify_current(self.root)
+        if any(current[key] != value for key, value in inputs['proof']['old'].items()):
+            raise TrustError('The terminal original program differs from the paired A identity.')
+        bundle = self.adapter.maintenance.bundle(self.root / 'app', current['bundle_sha256'],
+                                                  allow_installed=True)
+        if bundle['source_commit'] != inputs['pairing']['binding']['bridge_source_commit']:
+            raise TrustError('The restored program is not the original genuine bridge source.')
+        wrapper = self.adapter._read_wrapper(self.root, inputs['previous'] / 'wrapper',
+                                              inputs['pairing']['wrapper_sha256'])
+        if self.adapter.registration.snapshot(self.root) != wrapper['registration']:
+            raise TrustError('The restored A registration or shortcuts changed.')
+        for name in UNINSTALL_FILES:
+            expected = wrapper['files'][name]
+            path = self.root / name
+            if expected is None:
+                if os.path.lexists(path):
+                    raise TrustError('An unexpected original uninstaller file appeared.')
+            else:
+                raw = read_bytes(path, MAX_UNINSTALL_FILE)
+                if (len(raw), _sha(raw)) != (expected['bytes'], expected['sha256']):
+                    raise TrustError('The restored A uninstaller differs from its captured bytes.')
+        # Later valid user edits in A are retained: numeric/schema integrity is
+        # rechecked without comparing this observation to the old raw hash.
+        self._observe_v5(state)
 
     def _rollback(self, state, writer, installation):
         self._restore_data(state, writer, installation)
@@ -405,6 +497,7 @@ class ManagedSchemaTransition:
         inputs, pair = state['inputs'], state['inputs']['pairing']
         self.adapter.restore(self.root, inputs['proof_path'],
             pair['program_proof']['sha256'], pair['wrapper_sha256'], installation)
+        self._verify_restored_a(state)
         self._event(state, 'rolled-back')
 
     def apply(self, repository, reviewed, *, cancelled=lambda: False):
@@ -524,6 +617,7 @@ class ManagedSchemaTransition:
             if current != before or state['phase'] in ('committed', 'complete'):
                 raise TrustError('Protected state changed; automatic downgrade is refused.')
             if state['phase'] == 'rolled-back':
+                self._verify_restored_a(state)
                 return self._result(state)
             self._rollback(state, writer, installation)
             return self._result(state)
