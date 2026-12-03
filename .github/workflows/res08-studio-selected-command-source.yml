@@ -103,7 +103,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
-          "$SOURCE_PYTHON" -I -B verification/carr-library/scripts/qualify_res08_selected_command.py \
+          "$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_res08_selected_command.py \
             --phase baseline --project baseline/carr-library \
             --evidence studio-choice-results/baseline \
             2>&1 | tee studio-choice-results/baseline.log
@@ -112,7 +112,7 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
           set -euo pipefail
-          "$SOURCE_PYTHON" -I -B verification/carr-library/scripts/qualify_res08_selected_command.py \
+          "$SOURCE_PYTHON" -I -B -X utf8 verification/carr-library/scripts/qualify_res08_selected_command.py \
             --phase fixed --project fixed/carr-library \
             --evidence studio-choice-results/fixed \
             2>&1 | tee studio-choice-results/fixed.log

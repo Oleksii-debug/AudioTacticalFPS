@@ -78,7 +78,7 @@ def baseline(ci, project, evidence):
                        DO_NOT_TRACK='1')
     prelude = ('import sys\nsys.path[:0] = ' + repr([str(project / 'src'), str(project)]) +
                '\nREQUIRE_ALL_COLLECTED = True\n')
-    command = [sys.executable, '-I', '-B', '-c', prelude + ci['PYTEST_CHILD'],
+    command = [sys.executable, '-I', '-B', '-X', 'utf8', '-c', prelude + ci['PYTEST_CHILD'],
                'offline', 'source', str(project), '-o', 'addopts=', '-o', 'xfail_strict=true',
                '-o', 'faulthandler_timeout=120', '-vv', '--junitxml', str(report),
                '--basetemp', str(evidence / 'baseline-temp'), '--', *nodes]
