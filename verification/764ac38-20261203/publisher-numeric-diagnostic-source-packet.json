@@ -1,0 +1,55 @@
+{
+  "schema": "resonance-qwen3-private-publisher-numeric-diagnostic/1",
+  "scope": "SOURCE_REVIEW_READY_NO_MODEL_PAYLOAD",
+  "files": [
+    {
+      "path": "carr-library/scripts/observe_owner_publisher.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b42f92e6ce47808215ae489dc9aacddb8a35f2e",
+      "bytes": 10634,
+      "sha256": "245008ad731adf0976a06cd9790372e19c6284cb6c12fec7c7b26177550c144f"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_owner_publisher_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0eefac5232fcbb126aed709b217a21ee8805eb48",
+      "bytes": 6758,
+      "sha256": "02143be33d475dbbd3e5623c2731474ed5a2af6d34411f5c115d3932cf8bcf74"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-publisher-diagnostic.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3adcf2de0799ada9c14c7fdc43de663fe43811d",
+      "bytes": 5450,
+      "sha256": "2113c74131be7fc2092c5a92de29dda7409183e327a21195d46c9c6148292059"
+    }
+  ],
+  "baseline": {
+    "commit": "b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474",
+    "tree": "51eb28006aa1f8d15cbd0d3d7bc529d5dea9b8a0",
+    "original_publisher": "7abbd74f15771e593894add35c5b6873ea5d23b0"
+  },
+  "tree": {
+    "sha": "325c1e392a12d0da21545bcbdce518dd271f5822",
+    "leaves": 3269,
+    "whole_union": true
+  },
+  "contracts": {
+    "observer": 6,
+    "original_publisher": 13,
+    "total": 19
+  },
+  "behavior": "Temporarily subclasses only the source-bound publisher connection factory; request/header/body arguments and original response object are delegated. Stock main/guards/expected status decide outcome. Numeric-only recorder captures closed stage/auth/status/epoch/rate headers before stock refusal and restores class/argv in finally. This workflow invokes ONLY stock --probe-only with a harmless57-byte probe; creates/deletes only its own fresh private draft, no model/runtime/assets/downloads.",
+  "no_request_retries_or_wait_added": true,
+  "original_attempt2": {
+    "job": 144677543343,
+    "raw": "ab77c6be1b6dfa3012f24303ee36d1bf70574b48",
+    "status": "FAIL_HTTP403_BEFORE_ANY_NEW_DRAFT",
+    "conversion": "PASS",
+    "exact_original_failure_request": "UNOBSERVED"
+  },
+  "execution": "NOT_RUN"
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "resonance-qwen3-actual-conversion-and-incomplete-handoff/1",
+  "run": 47222915839,
+  "job": 144669589832,
+  "qualification_commit": "b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474",
+  "raw_log": "5d5559607c3dc66d0ea5a9ffe795aa4b39513fbe",
+  "reader": {
+    "commit": "43ed60b49b2fa7bd183df9b59495028348132c7e",
+    "run": 47224666338,
+    "job": 144675697620,
+    "status": "SUCCESS",
+    "raw_log": "985f1e54f728a2ad0cfc165cb9ad0754ed5aa970",
+    "original_evidence": "af1b836a6e1888c8861edb8437ca29ee101d9c43"
+  },
+  "original_workflow_status": "FAIL",
+  "source34": "PASS",
+  "exact27_wheel_audit": "PASS",
+  "abi": {
+    "interop_threads": 1,
+    "numpy": "1.26.4",
+    "stock_q8_round_trip": "PASS",
+    "tensor_numpy_from_numpy_bf16_float32": "PASS",
+    "threads": 2,
+    "torch": "2.2.1+cpu",
+    "torch_cuda": null,
+    "transformers": "4.57.6"
+  },
+  "conversion": {
+    "status": "PASS_STOCK_CONVERSION",
+    "seconds": 67.732016875,
+    "peak_rss_bytes": 4514861056,
+    "bytes": 4280403712,
+    "tensors": 398,
+    "shards": [
+      {
+        "file": "qwen3-4b-instruct-2507-q8_0-00001-of-00003.gguf",
+        "bytes": 1598997024,
+        "sha256": "d61430b480d87c434f720d3614b3852ad9088222307d4963a5182c97e0464475",
+        "tensors": 121
+      },
+      {
+        "file": "qwen3-4b-instruct-2507-q8_0-00002-of-00003.gguf",
+        "bytes": 1594915392,
+        "sha256": "a67891080f9b193e2f4f26bc21067b3ac4094ca678d74a8e9190964f5d179c70",
+        "tensors": 164
+      },
+      {
+        "file": "qwen3-4b-instruct-2507-q8_0-00003-of-00003.gguf",
+        "bytes": 1086491296,
+        "sha256": "0adc40e259982ab69bf5115b0d9a38602de35ec64cd3dba74dca5a5ac2eab21f",
+        "tensors": 113
+      }
+    ],
+    "source": {
+      "commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+      "files_count": 1358,
+      "unchanged": true,
+      "wheel_count": null
+    },
+    "installed": {
+      "commit": null,
+      "files_count": 0,
+      "unchanged": true,
+      "wheel_count": 27
+    },
+    "network": {
+      "host_netns": "net:[4026531833]",
+      "interfaces": [
+        [
+          1,
+          "lo"
+        ]
+      ],
+      "native_external_connects": [
+        {
+          "blocked": true,
+          "errno": 101,
+          "family": "AF_INET"
+        },
+        {
+          "blocked": true,
+          "errno": 101,
+          "family": "AF_INET6"
+        }
+      ],
+      "own_netns": "net:[4026532750]"
+    }
+  },
+  "private_publication": {
+    "application_commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+    "application_repository": "Oleksii-debug/AudioTacticalFPS",
+    "assets": [
+      {
+        "bytes": 1598997024,
+        "id": 829467864,
+        "name": "qwen3-4b-instruct-2507-q8_0-00001-of-00003.gguf",
+        "sha256": "d61430b480d87c434f720d3614b3852ad9088222307d4963a5182c97e0464475"
+      }
+    ],
+    "container_commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+    "id": 468465288,
+    "owner_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/releases/tag/untagged-41f480586a1a4c21ab89",
+    "probe_only": false,
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "schema": 1,
+    "status": "INCOMPLETE",
+    "tag": "resonance-owner-47222915839-1-a689b2f5",
+    "visibility_probe": "PASS_ANONYMOUS_404"
+  },
+  "retention": {
+    "application_commit": "545fafb5bdb7664cef545ca67518c6fd0289a4a3",
+    "files": [
+      {
+        "bytes": 1598997024,
+        "file": "qwen3-4b-instruct-2507-q8_0-00001-of-00003.gguf",
+        "name": "qwen3-4b-instruct-2507-q8_0-00001-of-00003.gguf",
+        "sha256": "d61430b480d87c434f720d3614b3852ad9088222307d4963a5182c97e0464475"
+      },
+      {
+        "bytes": 1594915392,
+        "file": "qwen3-4b-instruct-2507-q8_0-00002-of-00003.gguf",
+        "name": "qwen3-4b-instruct-2507-q8_0-00002-of-00003.gguf",
+        "sha256": "a67891080f9b193e2f4f26bc21067b3ac4094ca678d74a8e9190964f5d179c70"
+      },
+      {
+        "bytes": 1086491296,
+        "file": "qwen3-4b-instruct-2507-q8_0-00003-of-00003.gguf",
+        "name": "qwen3-4b-instruct-2507-q8_0-00003-of-00003.gguf",
+        "sha256": "0adc40e259982ab69bf5115b0d9a38602de35ec64cd3dba74dca5a5ac2eab21f"
+      },
+      {
+        "bytes": 11343,
+        "file": "QWEN3_LICENSE.txt",
+        "name": "QWEN3_LICENSE.txt",
+        "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+      },
+      {
+        "bytes": 8168,
+        "file": "QWEN3_MODEL_CARD.md",
+        "name": "QWEN3_MODEL_CARD.md",
+        "sha256": "8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd"
+      },
+      {
+        "bytes": 492062,
+        "file": "qwen3-converted-inputs.json",
+        "name": "qwen3-converted-inputs.json",
+        "sha256": "51143c97f13284855512bac04aa5ea838a1aaabbf1c5c5bbc97e2da23359885e"
+      }
+    ],
+    "manifest_sha256": "35f5550623f74fad285ee384097f277e20f155165960830e1800a24cb3024583",
+    "method": "same-filesystem move after owned converter exit; no second GGUF copy",
+    "native_or_quality_pass": false,
+    "qualification_commit": "b8bd3ac95d5ac8befe2a643db36eb2ae96ce1474",
+    "schema": "resonance-qwen3-converted-retention/1",
+    "status": "PRIVATE_INPUTS_READY_FOR_NATIVE_QUALIFICATION"
+  },
+  "current_numeric_observation": {
+    "observations": [
+      {
+        "credentials": false,
+        "observed_at_epoch": 1796339429,
+        "payload_downloaded": false,
+        "retry-after": null,
+        "stage": "release_metadata",
+        "status": 404,
+        "x-ratelimit-limit": 60,
+        "x-ratelimit-remaining": 58,
+        "x-ratelimit-reset": 1796341164
+      },
+      {
+        "credentials": false,
+        "observed_at_epoch": 1796339429,
+        "payload_downloaded": false,
+        "retry-after": null,
+        "stage": "second_shard_metadata",
+        "status": 404,
+        "x-ratelimit-limit": 60,
+        "x-ratelimit-remaining": 57,
+        "x-ratelimit-reset": 1796341164
+      }
+    ],
+    "original_handoff_status": "FAIL",
+    "schema": 1,
+    "scope": "Current bounded status observation; not a retrospective cause or a privacy admission."
+  },
+  "cause_scope": "Original generic http_403 occurred after shard2 uploaded and before its progress append; exact API substage/headers were not retained. A later separate runner now returns genuine404 with57+ remaining. This is not retrospective proof of original rate exhaustion.",
+  "native_windows64": "NOT_RUN",
+  "linguistic_quality": "NOT_REVIEWED",
+  "user_ready_delivery": "INCOMPLETE"
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "resonance-qwen3-three-stock-backend-proxy-admission/1",
+  "base_commit": "fae8e6f128e1c437cc615526ff22906dd83238ca",
+  "base_tree": "dcfd475c8c5cc3d962735de3c600c2bbcc5b7745",
+  "tree": "51eb28006aa1f8d15cbd0d3d7bc529d5dea9b8a0",
+  "paths": [
+    {
+      "path": "carr-library/scripts/qualification/res09/convert_qwen3_offline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b7b88cde2c9fa74a55dd360730591359bbcc9d2",
+      "sha256": "a9636c012074101b69be947fad412ba821d4aa5489e3800091ae464d701b5fc7"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/own_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0999ea45e7ac4c8cbc5f57582cfa5517e35eda5c",
+      "sha256": "f1b95f767608fa75f7c20f2587e5e45bab32c0f331c7a39a1263b0c3ab49c01d"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res09/retain_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f0a3fe514329072668de01db034e8b1af2dc69e",
+      "sha256": "55220a52e0f597201af033f9d05998b1c4809196313ca5aa7a778148bcf14a0c"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_qwen3_conversion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "814c4b7e9b5068e1dddaee39a8b32b0958ec82fd",
+      "sha256": "74d6d255f30f302a494ee63a87e6b7318ebfd13957abf6aea1818c7973394898"
+    },
+    {
+      "path": ".github/workflows/resonance-qwen3-translation.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0f6e329811820b828dbb99dd6ab628a83db3390",
+      "sha256": "aeed084ca7e3628cfef45b33f30073f7d915cf36c1d26445d1aaf501863069de"
+    }
+  ],
+  "actual_diagnostic": {
+    "commit": "5b4c5ce6e0b324baa4ae9d5a57319df36124b6c4",
+    "run": 47221581146,
+    "job": 144664912777,
+    "original_log": "29b70613e681c608764df1b1cdce2b8cb7745826",
+    "all30_fileless_modules": "f610407ee029aba47f02aa2f79dc2a98565d2e17",
+    "source31": "PASS",
+    "origin_verdict": "FAIL_UNCHANGED_GUARD",
+    "model_weights": "NOT_ACQUIRED",
+    "artifact": {
+      "id": 15782173352,
+      "bytes": 1739977,
+      "sha256": "b832c34a63ec6ef1c44eccf9dc82d0af20cc4bc515bd1ebaaf0e1a89e4cfd7ca"
+    }
+  },
+  "primary_sources": [
+    {
+      "path": "torch/backends/cudnn/__init__.py",
+      "upstream": "https://github.com/pytorch/pytorch/blob/6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0/torch/backends/cudnn/__init__.py",
+      "blob": "204868c29b6c9b469c6611acbe9e66f39c33ff01",
+      "bytes": 6532,
+      "sha256": "fbe578441f213d335dd55e0a8d387fa05f83d566379663bd6d6218d55ecdca4b",
+      "exact_match_to_actual_audited_wheel": true
+    },
+    {
+      "path": "torch/backends/mkldnn/__init__.py",
+      "upstream": "https://github.com/pytorch/pytorch/blob/6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0/torch/backends/mkldnn/__init__.py",
+      "blob": "b2f936e9791b42d7e7943ff70d1ff627e2a8fe8d",
+      "bytes": 2855,
+      "sha256": "427dd243066c66b68e5937b63aee75b1ca018a7187dd1701b9e36d0ad1673bed",
+      "exact_match_to_actual_audited_wheel": true
+    },
+    {
+      "path": "torch/backends/quantized/__init__.py",
+      "upstream": "https://github.com/pytorch/pytorch/blob/6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0/torch/backends/quantized/__init__.py",
+      "blob": "85009753e0aee1a9c2b7d0743d44171f70affbd3",
+      "bytes": 1858,
+      "sha256": "7da788810ffdcf3afe94ba79ec4f17ee7aafa4d83f1928dea5d0ae6edd49783f",
+      "exact_match_to_actual_audited_wheel": true
+    },
+    {
+      "path": "torch/backends/__init__.py",
+      "upstream": "https://github.com/pytorch/pytorch/blob/6c8c5ad5eaf47a62fafbb4a2747198cbffbf1ff0/torch/backends/__init__.py",
+      "blob": "b5deca9f5ca7e16bb7deadf72e6664aa2879e66f",
+      "bytes": 1673,
+      "sha256": "debf1a62b0a54f264681e4ea32c607de3388a8b973629dd240d9da38969dd8f3",
+      "exact_match_to_actual_audited_wheel": true
+    }
+  ],
+  "transforms": {
+    "converter": [
+      {
+        "before": "def origins(upstream, data, installed_inventory):",
+        "after": "def fileless_metadata(data, installed_inventory):\n    \"\"\"Bounded inert stock-module metadata; this never grants origin admission.\"\"\"\n    expected = {\"torch\", \"numpy\", \"transformers\", \"safetensors\", \"tokenizers\", \"sentencepiece\",\n                \"huggingface_hub\", \"jinja2\", \"yaml\", \"tqdm\", \"packaging\", \"regex\", \"fsspec\",\n                \"sympy\", \"networkx\", \"requests\", \"certifi\", \"urllib3\", \"charset_normalizer\", \"idna\", \"filelock\"}\n    prefix = Path(sys.prefix).resolve(strict=True)\n    installed = {Path(item[\"path\"]).as_posix(): item for item in installed_inventory[\"installed_files\"]}\n    files, rows = {}, []\n    def text(value):\n        require(isinstance(value, str) and len(value) <= 512, \"Module metadata string exceeds its bound.\")\n        return value\n    def source_file(value):\n        if not isinstance(value, str) or not value:\n            return None\n        path = Path(value).resolve(strict=True)\n        if not path.is_relative_to(prefix):\n            return \"OUTSIDE_INSTALLED_PREFIX\"\n        key = path.relative_to(prefix).as_posix()\n        if key not in files:\n            require(len(files) < 128, \"Module metadata file inventory exceeds its bound.\")\n            observed = {\"path\": str(path), \"bytes\": data.regular(path).st_size, \"sha256\": data.digest(path)}\n            original = installed.get(key)\n            observed[\"original_wheel\"] = original\n            observed[\"matches_original_wheel\"] = (original is not None\n                and observed[\"bytes\"] == original[\"bytes\"] and observed[\"sha256\"] == original[\"sha256\"])\n            files[key] = observed\n        return key\n    for name, module in sorted(sys.modules.items()):\n        top = name.split(\".\")[0]\n        if top not in expected and top != \"gguf\" and not name.startswith(\"google.protobuf\"):\n            continue\n        if not isinstance(module, types.ModuleType) or vars(module).get(\"__file__\"):\n            continue\n        require(len(rows) < 256, \"Module metadata inventory exceeds its bound.\")\n        cls = type(module)\n        row = {\"name\": text(name), \"type_module\": text(cls.__module__),\n               \"type_name\": text(cls.__qualname__), \"registered\": sys.modules.get(name) is module,\n               \"namespace_paths\": [], \"parents\": [], \"methods\": {}}\n        for value in vars(module).get(\"__path__\", ()):\n            require(len(row[\"namespace_paths\"]) < 16, \"Namespace metadata exceeds its bound.\")\n            path = Path(value).resolve(strict=True)\n            row[\"namespace_paths\"].append(str(path) if path.is_relative_to(prefix) else \"OUTSIDE_INSTALLED_PREFIX\")\n        class_module = sys.modules.get(cls.__module__)\n        row[\"class_module_file\"] = source_file(vars(class_module).get(\"__file__\")) if isinstance(class_module, types.ModuleType) else None\n        for member in (\"__init__\", \"__getattr__\"):\n            method = vars(cls).get(member)\n            if isinstance(method, types.FunctionType):\n                row[\"methods\"][member] = {\"module\": text(method.__module__),\n                    \"source_file\": source_file(method.__code__.co_filename),\n                    \"line\": method.__code__.co_firstlineno}\n        current_name, current = name, module\n        for _ in range(8):\n            if \".\" not in current_name:\n                break\n            parent_name, _, leaf = current_name.rpartition(\".\")\n            parent = sys.modules.get(parent_name)\n            is_module = isinstance(parent, types.ModuleType)\n            row[\"parents\"].append({\"name\": text(parent_name), \"module\": is_module,\n                \"direct_binding\": is_module and vars(parent).get(leaf) is current,\n                \"current_registered\": sys.modules.get(current_name) is current,\n                \"file\": source_file(vars(parent).get(\"__file__\")) if is_module else None})\n            if not is_module:\n                break\n            current_name, current = parent_name, parent\n        rows.append(row)\n    value = {\"scope\": \"DIAGNOSTIC_METADATA_ONLY_NO_ADMISSION\", \"rows\": rows, \"files\": files}\n    require(len(json.dumps(value, ensure_ascii=True).encode(\"ascii\")) <= 256 * 1024,\n            \"Complete module metadata exceeds its bound.\")\n    return value\n\n\ndef origins(upstream, data, installed_inventory):"
+      },
+      {
+        "before": "        report[\"loaded_origins_before\"] = origins(args.upstream, data, report[\"installed_before\"])\n",
+        "after": "        report[\"fileless_module_metadata\"] = fileless_metadata(data, report[\"installed_before\"])\n        print(json.dumps({\"stock_fileless_module_metadata\": report[\"fileless_module_metadata\"]}, ensure_ascii=True), flush=True)\n        report[\"loaded_origins_before\"] = origins(args.upstream, data, report[\"installed_before\"])\n"
+      },
+      {
+        "before": "def fileless_metadata(data, installed_inventory):",
+        "after": "def backend_proxy_origin(name, module, prefix, installed, data):\n    \"\"\"Admit only the three observed stock Torch2.2.1 backend module proxies.\"\"\"\n    classes = {\"torch.backends.cudnn\": \"CudnnModule\",\n               \"torch.backends.mkldnn\": \"MkldnnModule\",\n               \"torch.backends.quantized\": \"QuantizedEngine\"}\n    require(name in classes and isinstance(module, types.ModuleType), \"Unadmitted backend proxy.\")\n    torch, parent, native = (sys.modules.get(key) for key in (\"torch\", \"torch.backends\", \"torch._C\"))\n    leaf = name.rsplit(\".\", 1)[1]\n    require(all(isinstance(value, types.ModuleType) for value in (torch, parent, native))\n            and vars(torch).get(\"backends\") is parent and vars(torch).get(\"_C\") is native\n            and vars(parent).get(leaf) is module and sys.modules.get(name) is module,\n            \"The backend proxy is not directly registered by its exact parents.\")\n    original = vars(module).get(\"m\")\n    cls = type(module)\n    require(isinstance(original, types.ModuleType) and original is not module\n            and vars(original).get(\"__name__\") == name and vars(original).get(\"torch\") is torch\n            and cls.__module__ == name and cls.__name__ == classes[name]\n            and vars(original).get(classes[name]) is cls,\n            \"The backend proxy does not wrap its original source module and class.\")\n    torch_file = vars(torch).get(\"__file__\")\n    require(isinstance(torch_file, str), \"The exact Torch package origin is missing.\")\n    package = Path(torch_file).resolve(strict=True).parent\n    source = package / \"backends\" / leaf / \"__init__.py\"\n    require(isinstance(vars(original).get(\"__file__\"), str)\n            and Path(vars(original)[\"__file__\"]).resolve(strict=True) == source,\n            \"The wrapped backend module source path changed.\")\n    source_record = audited_origin(source, prefix, installed, data)\n    def method(owner, member, file, namespace, declared_module):\n        value = vars(owner).get(member)\n        require(isinstance(value, types.FunctionType) and value.__module__ == declared_module\n                and Path(value.__code__.co_filename).resolve(strict=True) == file\n                and value.__globals__ is namespace,\n                \"A backend proxy method source or globals changed.\")\n    method(cls, \"__init__\", source, vars(original), name)\n    base_record = None\n    if leaf == \"quantized\":\n        require(cls.__bases__ == (types.ModuleType,), \"The quantized proxy base class changed.\")\n        method(cls, \"__getattr__\", source, vars(original), name)\n    else:\n        base = vars(parent).get(\"PropModule\")\n        require(isinstance(base, type) and base.__module__ == \"torch.backends\"\n                and base.__name__ == \"PropModule\" and base.__bases__ == (types.ModuleType,)\n                and cls.__bases__ == (base,) and vars(original).get(\"PropModule\") is base,\n                \"The exact shared backend proxy base changed.\")\n        base_source = package / \"backends/__init__.py\"\n        require(isinstance(vars(parent).get(\"__file__\"), str)\n                and Path(vars(parent)[\"__file__\"]).resolve(strict=True) == base_source,\n                \"The shared backend proxy source path changed.\")\n        base_record = audited_origin(base_source, prefix, installed, data)\n        method(base, \"__init__\", base_source, vars(parent), \"torch.backends\")\n        method(base, \"__getattr__\", base_source, vars(parent), \"torch.backends\")\n    filename = vars(native).get(\"__file__\")\n    require(isinstance(filename, str)\n            and any(filename.endswith(suffix) for suffix in importlib.machinery.EXTENSION_SUFFIXES),\n            \"The backend proxy native owner is not an audited extension.\")\n    return {\"python_proxy\": name + \".\" + classes[name], \"source\": source_record,\n            \"shared_proxy_source\": base_record, \"wrapped_module\": name,\n            \"native_extension\": audited_origin(filename, prefix, installed, data)}\n\n\ndef fileless_metadata(data, installed_inventory):"
+      },
+      {
+        "before": "        if name == \"torch._VF\":\n            result[name] = vf_module_origin(module, prefix, installed, data)\n            continue\n",
+        "after": "        if name == \"torch._VF\":\n            result[name] = vf_module_origin(module, prefix, installed, data)\n            continue\n        if name in (\"torch.backends.cudnn\", \"torch.backends.mkldnn\", \"torch.backends.quantized\"):\n            result[name] = backend_proxy_origin(name, module, prefix, installed, data)\n            continue\n"
+      }
+    ],
+    "owner": [
+      {
+        "before": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+        "after": "3b7b88cde2c9fa74a55dd360730591359bbcc9d2"
+      }
+    ],
+    "binder": [
+      {
+        "before": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+        "after": "3b7b88cde2c9fa74a55dd360730591359bbcc9d2"
+      }
+    ],
+    "tests": {
+      "baseline": "ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da",
+      "addition_before_main": "\n    def _backend_proxy_fixture(self, root, leaf):\n        prefix, package, modules, installed, _, _ = self._native_origin_fixture(root)\n        backend_dir = package / \"backends\"\n        backend_dir.mkdir()\n        base_source = backend_dir / \"__init__.py\"\n        base_source.write_text(\n            \"class PropModule(types.ModuleType):\\n\"\n            \"    def __init__(self, original, name):\\n\"\n            \"        super().__init__(name)\\n\"\n            \"        self.m = original\\n\"\n            \"    def __getattr__(self, attr):\\n\"\n            \"        return self.m.__getattribute__(attr)\\n\", encoding=\"utf-8\")\n        parent = types.ModuleType(\"torch.backends\")\n        parent.__file__ = str(base_source)\n        vars(parent).update(types=types)\n        exec(compile(base_source.read_bytes(), str(base_source), \"exec\"), vars(parent))\n        modules[\"torch\"].backends = parent\n        modules[\"torch.backends\"] = parent\n        source = backend_dir / leaf / \"__init__.py\"\n        source.parent.mkdir()\n        class_name = {\"cudnn\": \"CudnnModule\", \"mkldnn\": \"MkldnnModule\", \"quantized\": \"QuantizedEngine\"}[leaf]\n        if leaf == \"quantized\":\n            body = (\"class QuantizedEngine(types.ModuleType):\\n\"\n                    \"    def __init__(self, original, name):\\n\"\n                    \"        super().__init__(name)\\n\"\n                    \"        self.m = original\\n\"\n                    \"    def __getattr__(self, attr):\\n\"\n                    \"        return self.m.__getattribute__(attr)\\n\")\n        else:\n            body = (\"class \" + class_name + \"(PropModule):\\n\"\n                    \"    def __init__(self, original, name):\\n\"\n                    \"        super().__init__(original, name)\\n\")\n        source.write_text(body, encoding=\"utf-8\")\n        name = \"torch.backends.\" + leaf\n        original = types.ModuleType(name)\n        original.__file__ = str(source)\n        vars(original).update(types=types, torch=modules[\"torch\"], PropModule=parent.PropModule)\n        exec(compile(source.read_bytes(), str(source), \"exec\"), vars(original))\n        proxy = vars(original)[class_name](original, name)\n        setattr(parent, leaf, proxy)\n        modules[name] = proxy\n        for path in (base_source, source):\n            key = path.relative_to(prefix).as_posix()\n            installed[key] = {\"path\": key, \"bytes\": path.stat().st_size, \"sha256\": data.digest(path)}\n        return prefix, modules, installed, proxy, original, source\n\n    def test_all_three_stock_backend_proxy_shapes_bind_wrapped_source_and_native_owner(self):\n        for leaf in (\"cudnn\", \"mkldnn\", \"quantized\"):\n            with self.subTest(leaf=leaf), tempfile.TemporaryDirectory() as temporary:\n                prefix, modules, installed, proxy, original, source = self._backend_proxy_fixture(Path(temporary), leaf)\n                with patch.object(converter, \"sys\", Namespace(modules=modules, prefix=str(prefix))):\n                    report = converter.backend_proxy_origin(original.__name__, proxy, prefix, installed, data)\n                    self.assertEqual(data.digest(source), report[\"source\"][\"sha256\"])\n                    self.assertEqual(original.__name__, report[\"wrapped_module\"])\n                    self.assertEqual(data.digest(Path(modules[\"torch._C\"].__file__)),\n                                     report[\"native_extension\"][\"sha256\"])\n                    self.assertEqual(leaf == \"quantized\", report[\"shared_proxy_source\"] is None)\n                    observed = converter.origins(Path(temporary), data, {\"installed_files\": list(installed.values())})\n                    self.assertEqual(report, observed[original.__name__])\n\n    def test_backend_proxy_refuses_unbound_original_class_method_and_native_changes(self):\n        for case in (\"unbound\", \"original\", \"class\", \"method\", \"base\", \"native\"):\n            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:\n                prefix, modules, installed, proxy, original, source = self._backend_proxy_fixture(Path(temporary), \"cudnn\")\n                if case == \"unbound\":\n                    modules[\"torch.backends\"].cudnn = types.ModuleType(original.__name__)\n                elif case == \"original\":\n                    proxy.m = types.ModuleType(original.__name__)\n                elif case == \"class\":\n                    vars(original)[\"CudnnModule\"] = types.ModuleType\n                elif case == \"method\":\n                    type(proxy).__init__ = lambda self, *args: None\n                elif case == \"base\":\n                    vars(original)[\"PropModule\"] = types.ModuleType\n                else:\n                    installed[next(key for key in installed if \"_C.\" in key)][\"sha256\"] = \"0\" * 64\n                with patch.object(converter, \"sys\", Namespace(modules=modules, prefix=str(prefix))):\n                    with self.assertRaises(RuntimeError):\n                        converter.backend_proxy_origin(original.__name__, proxy, prefix, installed, data)\n\n    def test_unknown_backend_and_changed_wrapped_source_remain_refused(self):\n        with tempfile.TemporaryDirectory() as temporary:\n            prefix, modules, installed, proxy, original, source = self._backend_proxy_fixture(Path(temporary), \"quantized\")\n            with patch.object(converter, \"sys\", Namespace(modules=modules, prefix=str(prefix))):\n                with self.assertRaisesRegex(RuntimeError, \"Unadmitted backend\"):\n                    converter.backend_proxy_origin(\"torch.backends.other\", proxy, prefix, installed, data)\n                raw = source.read_bytes()\n                source.write_bytes(b\"#\" + raw[1:])\n                with self.assertRaisesRegex(RuntimeError, \"audited original wheel\"):\n                    converter.backend_proxy_origin(original.__name__, proxy, prefix, installed, data)\n\n"
+    },
+    "workflow": [
+      {
+        "before": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+        "after": "3b7b88cde2c9fa74a55dd360730591359bbcc9d2"
+      },
+      {
+        "before": "c34e06c3a5938aa02c43f368ab2bc620c3d409ee",
+        "after": "0999ea45e7ac4c8cbc5f57582cfa5517e35eda5c"
+      },
+      {
+        "before": "a2743354c9269e2a90d004ec09687ae35cb0947b",
+        "after": "8f0a3fe514329072668de01db034e8b1af2dc69e"
+      },
+      {
+        "before": "ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da",
+        "after": "814c4b7e9b5068e1dddaee39a8b32b0958ec82fd"
+      },
+      {
+        "before": "all31 finite",
+        "after": "all34 finite"
+      },
+      {
+        "before": "(\"carr-library/tests/packaging/test_qwen3_conversion.py\",18)",
+        "after": "(\"carr-library/tests/packaging/test_qwen3_conversion.py\",21)"
+      },
+      {
+        "before": "result.testsRun == 31",
+        "after": "result.testsRun == 34"
+      },
+      {
+        "before": "\"tests\":31",
+        "after": "\"tests\":34"
+      }
+    ]
+  },
+  "scope": [
+    "Explicitly admit only actual observed cudnn.CudnnModule, mkldnn.MkldnnModule and quantized.QuantizedEngine.",
+    "Require exact direct sys.modules/torch/backends parent identity and wrapped original ModuleType m with original class binding.",
+    "Require exact constructor/getattr globals/code source, exact shared PropModule base where applicable, original audited Python bytes and original audited native extension.",
+    "Original torch._C/VF/ordinary/namespace guards retained byte-exact; unknown fileless modules still refuse.",
+    "Complete bounded actual metadata retained before admission, and new3 methods preserve original18 bodies;21+13=34 source cases.",
+    "Full original model acquisition/conversion/retention guards and offline/owned bounds unchanged."
+  ],
+  "proof": {
+    "full_union_leaves": 3266,
+    "changed_paths": 5,
+    "all_remote_readbacks": true,
+    "all_forward_inverse": true
+  },
+  "execution": "NOT_RUN"
+}

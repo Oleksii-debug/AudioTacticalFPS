@@ -1,0 +1,70 @@
+{
+  "schema": "dev4-owner-kit-forward-source-compatibility/1",
+  "qualified_application": {
+    "commit": "f07e394bbcdb731d62d7df84d6f918a5e4bef162",
+    "tree": "f00a52ed397723c3234d51fd11d5e1a6d393b731",
+    "actual_native_status": "CURRENT_RUN_PENDING"
+  },
+  "later_application": {
+    "commit": "1cd0cb8456148abe0d938f9217f8204dd82c274d",
+    "tree": "87d7e6921987a5927c5f3948192246a5d587f22f"
+  },
+  "full_untruncated_application_tree_comparison": {
+    "before": 3258,
+    "after": 3258,
+    "only_four_indexed_planner_changes": [
+      {
+        "path": "carr-library/src/carr_library/assistant/llm.py",
+        "before": "a82b0628db95bc9d275040b4eb3c571a7d5491e2",
+        "after": "79eba7038e79f683cf953bcb07618ea3382b5de3"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_local_llm.py",
+        "before": "6d6ce3cc1b2fffefd1ab6aa2c804a84996e1d61b",
+        "after": "dd12c973c8a3d3c5b3fc97e2eda64c943e4ef96b"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_json_object_planning.py",
+        "before": "b5735038c733eb34cd9d12b79b9e80a3f9fd9b81",
+        "after": "fdd2b7073f68608df51911cd3b3bdbecb77c3295"
+      },
+      {
+        "path": "carr-library/tests/assistant/test_res06_prompt_studio_contract.py",
+        "before": "55a0e2e1d08ab2fd69e35601f34864de591b9f02",
+        "after": "5e8e3efec4da07cfd4ca9922e5e02133c3a9b3c0"
+      }
+    ]
+  },
+  "unchanged_delivery_runtime_sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_worker.py",
+      "blob": "184fb64c0e66015455abab882973db95e133a53c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob": "8b4a3a7f9a3645a37730f9c6a285718e825045cd"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob": "f3ee5f3a33b1d16f8f0b1a09db4ee2086623ed71"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "blob": "3b989fba4c7556c8f8102ca8ebc205b043b7495d"
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "d1d9314fd78cec4ece69398949018e8b79977ca9"
+    }
+  ],
+  "runtime_admission": {
+    "manifest": "LocalModelManifest.load permits only schema_version, engine, model_id, revision, license, files, settings, license_accepted, trusted_weights and personal_noncommercial; application commit/tree are not admitted manifest fields.",
+    "profile": "EngineProfileStore.inspect/register validates the chosen model manifest hash, complete local files, explicit trust and engine-specific runtime; it does not compare the running application commit.",
+    "companion": "Added companion binds only the original worker/bootstrap byte hashes and exact DLL-buffer correction, with no f07 application pin.",
+    "separate_provenance": "Consuming f07 commit/tree remain factual historical qualification/provenance. The separate file is hash-verified data, not an application-version gate."
+  },
+  "owner_setup_path": "Extract complete kit and select its local-model.json in installed local-engine settings; no f07-pinned installer/controller is included among the added owner files.",
+  "result": "NO_USER_RUNTIME_REJECTION_FROM_THE_HISTORICAL_F07_QUALIFICATION_PIN",
+  "scope": "Static compatibility proof for exactly1cd0cb versusf07; original actual native10 remains attributed to its executed f07 application. No actual1cd native replay or complete-product acceptance is inferred.",
+  "supersedes": "72e606eabdb6bd2978d1eb4bbbe29aa84426061d (manifest field spelling/list correction only)"
+}

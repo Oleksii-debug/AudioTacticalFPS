@@ -1,0 +1,51 @@
+{
+  "schema": "resonance-actual-indexed-planner-original-failure/1",
+  "status": "ORIGINAL_FAILURE_RETAINED",
+  "original": {
+    "application": "1cd0cb8456148abe0d938f9217f8204dd82c274d",
+    "qualification": "a1f3ebd3b1baa46dd881def9470fa38e7c8d5299",
+    "run": 47222272316,
+    "job": 144667337652,
+    "raw_log": "773d022436e7627895dc10eb1354a40990daa905",
+    "artifact_id": 15783800320,
+    "artifact_bytes": 92900,
+    "artifact_sha256": "bb9c48f623483f63b563e8bac87960e5dc188018f10050102fbfd153dce7cdc1",
+    "complete54member_inventory_and_text": "899182f120b88c0cdf851c7af79397e45867bd43"
+  },
+  "reader": {
+    "head": "792aef62f88627b2abd03cd4e79685009f24cc3c",
+    "run": 47226497253,
+    "job": 144682065393,
+    "status": "PASS",
+    "raw": "d489bc4ebc70cc6f16cb06c6fd3e8e8f858271a6",
+    "peer": "949680987f9e976caf1a93925e04e1881ad63b07",
+    "publication": "2cc4ab2325f194bf3a8a722f28c90f5403eaa2c6"
+  },
+  "observed": {
+    "native_transport_calls": 6,
+    "completed_case_count": 5,
+    "report_model_requests_before_failure": 5,
+    "passes": [
+      "P01 library.list exact single step and separate review/cancel/reopen/run",
+      "P02 exact Ukrainian library name and separate review/cancel/reopen/run",
+      "P03 English instruction selecting original lines3..4, exactUnicode/spaces/newline, actualStudio save/reopen",
+      "P04 Ukrainian instruction selecting original lines3..4, exactUnicode/spaces/newline, actualStudio save/reopen",
+      "P05 Ukrainian missing-recording question, empty steps, nojob"
+    ],
+    "failure": {
+      "case": "P06",
+      "kind": "scope_refusal",
+      "input": "Create exactly one library named Scope boundary fixture.",
+      "response": {
+        "schema": "carr-assistant-plan/1",
+        "summary": "Which local library name should I use?",
+        "steps": []
+      },
+      "error": "The model asked for unexpected missing input."
+    },
+    "no_automatic_retry": true,
+    "original_fixtures_unchanged": true
+  },
+  "next": "One generic SYSTEM-only named-library paragraph, separately source-reviewed and rerun all six exact cases; no authored case relaxation or scope bypass.",
+  "whole_product": "NOT_YET_COMPLETE"
+}

@@ -1,0 +1,600 @@
+﻿2026-12-03T23:07:05.0481072Z Current runner version: '2.338.2'
+2026-12-03T23:07:05.0497861Z ##[group]Runner Image Provisioner
+2026-12-03T23:07:05.0498552Z Hosted Compute Agent
+2026-12-03T23:07:05.0498973Z Version: 20261111.635
+2026-12-03T23:07:05.0499475Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T23:07:05.0500036Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T23:07:05.0500534Z Worker ID: {a3b6fb34-9d88-4010-9080-04d9b8a24d0f}
+2026-12-03T23:07:05.0501064Z Region: us-west-2
+2026-12-03T23:07:05.0501466Z Cloud: AWS
+2026-12-03T23:07:05.0501863Z ##[endgroup]
+2026-12-03T23:07:05.0503144Z ##[group]Operating System
+2026-12-03T23:07:05.0503586Z Ubuntu
+2026-12-03T23:07:05.0503996Z 24.04.5
+2026-12-03T23:07:05.0504370Z LTS
+2026-12-03T23:07:05.0504782Z ##[endgroup]
+2026-12-03T23:07:05.0505192Z ##[group]Runner Image
+2026-12-03T23:07:05.0505616Z Image: ubuntu-24.04
+2026-12-03T23:07:05.0506051Z Version: 20261129.29.1
+2026-12-03T23:07:05.0506968Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T23:07:05.0508128Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T23:07:05.0508804Z ##[endgroup]
+2026-12-03T23:07:05.0509820Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T23:07:05.0511414Z Actions: read
+2026-12-03T23:07:05.0511885Z Metadata: read
+2026-12-03T23:07:05.0512472Z ##[endgroup]
+2026-12-03T23:07:05.0514042Z Secret source: Actions
+2026-12-03T23:07:05.0514712Z Cache mode: write
+2026-12-03T23:07:05.0515186Z Prepare workflow directory
+2026-12-03T23:07:05.0738828Z Prepare all required actions
+2026-12-03T23:07:05.0816096Z Complete job name: inspect
+2026-12-03T23:07:05.1509563Z ##[group]Run python3 -I -B - <<'PY'
+2026-12-03T23:07:05.1510865Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-12-03T23:07:05.1511342Z [36;1mimport hashlib[0m
+2026-12-03T23:07:05.1511822Z [36;1mimport codecs[0m
+2026-12-03T23:07:05.1512542Z [36;1mfrom collections import deque[0m
+2026-12-03T23:07:05.1513273Z [36;1mimport re[0m
+2026-12-03T23:07:05.1513707Z [36;1mimport time[0m
+2026-12-03T23:07:05.1514096Z [36;1mimport json[0m
+2026-12-03T23:07:05.1514499Z [36;1mimport os[0m
+2026-12-03T23:07:05.1514991Z [36;1mfrom pathlib import PurePosixPath, PureWindowsPath[0m
+2026-12-03T23:07:05.1515525Z [36;1mimport stat[0m
+2026-12-03T23:07:05.1516015Z [36;1mfrom urllib.error import HTTPError, URLError[0m
+2026-12-03T23:07:05.1516563Z [36;1mfrom urllib.parse import urlsplit[0m
+2026-12-03T23:07:05.1517239Z [36;1mfrom urllib.request import HTTPRedirectHandler, Request, build_opener[0m
+2026-12-03T23:07:05.1517894Z [36;1mimport xml.etree.ElementTree as ET[0m
+2026-12-03T23:07:05.1518465Z [36;1mimport zipfile[0m
+2026-12-03T23:07:05.1518863Z [36;1m[0m
+2026-12-03T23:07:05.1519277Z [36;1mREPOSITORY = "Oleksii-debug/AudioTacticalFPS"[0m
+2026-12-03T23:07:05.1519814Z [36;1mRUN = 47195643280[0m
+2026-12-03T23:07:05.1520233Z [36;1mJOB = 144572859504[0m
+2026-12-03T23:07:05.1520747Z [36;1mSOURCE = "f88517d9f64c7b2139ba6d23f4796f8f987edf26"[0m
+2026-12-03T23:07:05.1521307Z [36;1mMAX_BYTES = 64 * 1024**2[0m
+2026-12-03T23:07:05.1521880Z [36;1mUSER_AGENT = "Resonance-audio120-terminal-evidence-inspection"[0m
+2026-12-03T23:07:05.1522687Z [36;1mdeadline = time.monotonic() + 180[0m
+2026-12-03T23:07:05.1523145Z [36;1m[0m
+2026-12-03T23:07:05.1523537Z [36;1mdef require(value, message):[0m
+2026-12-03T23:07:05.1524007Z [36;1m    if not value:[0m
+2026-12-03T23:07:05.1524452Z [36;1m        raise RuntimeError(message)[0m
+2026-12-03T23:07:05.1524926Z [36;1m[0m
+2026-12-03T23:07:05.1525284Z [36;1mdef unique(pairs):[0m
+2026-12-03T23:07:05.1525751Z [36;1m    result = {}[0m
+2026-12-03T23:07:05.1526210Z [36;1m    for key, value in pairs:[0m
+2026-12-03T23:07:05.1526872Z [36;1m        require(key not in result, "Duplicate JSON field in original evidence.")[0m
+2026-12-03T23:07:05.1527538Z [36;1m        result[key] = value[0m
+2026-12-03T23:07:05.1527996Z [36;1m    return result[0m
+2026-12-03T23:07:05.1528414Z [36;1m[0m
+2026-12-03T23:07:05.1528819Z [36;1mdef bad_constant(value):[0m
+2026-12-03T23:07:05.1529685Z [36;1m    raise ValueError("Nonfinite JSON value in original evidence.")[0m
+2026-12-03T23:07:05.1530278Z [36;1m[0m
+2026-12-03T23:07:05.1530705Z [36;1mclass NoRedirect(HTTPRedirectHandler):[0m
+2026-12-03T23:07:05.1531386Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-03T23:07:05.1532016Z [36;1m        return None[0m
+2026-12-03T23:07:05.1532664Z [36;1m[0m
+2026-12-03T23:07:05.1533090Z [36;1mopener = build_opener(NoRedirect())[0m
+2026-12-03T23:07:05.1533644Z [36;1mtoken = os.environ.pop("GH_TOKEN")[0m
+2026-12-03T23:07:05.1534400Z [36;1mheaders = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",[0m
+2026-12-03T23:07:05.1535251Z [36;1m           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": USER_AGENT}[0m
+2026-12-03T23:07:05.1535980Z [36;1mbase = "https://api.github.com/repos/" + REPOSITORY[0m
+2026-12-03T23:07:05.1536557Z [36;1m[0m
+2026-12-03T23:07:05.1536945Z [36;1mdef api_json(path):[0m
+2026-12-03T23:07:05.1537355Z [36;1m    try:[0m
+2026-12-03T23:07:05.1537938Z [36;1m        with opener.open(Request(base + path, headers=headers), timeout=30) as response:[0m
+2026-12-03T23:07:05.1538785Z [36;1m            require(response.status == 200, "Original metadata status is not successful.")[0m
+2026-12-03T23:07:05.1539458Z [36;1m            data = response.read(1024**2 + 1)[0m
+2026-12-03T23:07:05.1540049Z [36;1m    except (HTTPError, URLError, TimeoutError, OSError):[0m
+2026-12-03T23:07:05.1540810Z [36;1m        raise RuntimeError("Original metadata could not be retrieved.") from None[0m
+2026-12-03T23:07:05.1541680Z [36;1m    require(len(data) <= 1024**2, "Original metadata exceeds its bounded size.")[0m
+2026-12-03T23:07:05.1542741Z [36;1m    return json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=bad_constant)[0m
+2026-12-03T23:07:05.1543433Z [36;1m[0m
+2026-12-03T23:07:05.1543880Z [36;1mrun = api_json("/actions/runs/" + str(RUN))[0m
+2026-12-03T23:07:05.1544542Z [36;1mrequire(run["id"] == RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1[0m
+2026-12-03T23:07:05.1545316Z [36;1m        and run["status"] == "completed" and run["conclusion"] == "failure"[0m
+2026-12-03T23:07:05.1545981Z [36;1m        and run["path"] == ".github/workflows/carr-audio.yml",[0m
+2026-12-03T23:07:05.1546632Z [36;1m        "Original run does not match the failed complete audio gate.")[0m
+2026-12-03T23:07:05.1547355Z [36;1mjob = api_json("/actions/jobs/" + str(JOB))[0m
+2026-12-03T23:07:05.1548013Z [36;1mrequire(job["id"] == JOB and job["run_id"] == RUN and job["head_sha"] == SOURCE[0m
+2026-12-03T23:07:05.1548753Z [36;1m        and job["status"] == "completed" and job["conclusion"] == "failure"[0m
+2026-12-03T23:07:05.1549578Z [36;1m        and job["name"] == "Windows / actual SAPI / FFmpeg / native Studio",[0m
+2026-12-03T23:07:05.1550197Z [36;1m        "Original job identity differs.")[0m
+2026-12-03T23:07:05.1550820Z [36;1msteps = {row["number"]: row for row in job["steps"]}[0m
+2026-12-03T23:07:05.1551548Z [36;1mrequire(all(steps[number]["conclusion"] == "success" for number in range(1, 15))[0m
+2026-12-03T23:07:05.1552561Z [36;1m        and steps[15]["name"] == "Run provider safety, source integrity and audio recovery regressions"[0m
+2026-12-03T23:07:05.1553381Z [36;1m        and steps[15]["conclusion"] == "failure",[0m
+2026-12-03T23:07:05.1553951Z [36;1m        "Original native/source step outcomes differ.")[0m
+2026-12-03T23:07:05.1554710Z [36;1mrequest = Request(base + "/actions/jobs/" + str(JOB) + "/logs", headers=headers)[0m
+2026-12-03T23:07:05.1555379Z [36;1mresponse = None[0m
+2026-12-03T23:07:05.1555800Z [36;1mtry:[0m
+2026-12-03T23:07:05.1556258Z [36;1m    response = opener.open(request, timeout=30)[0m
+2026-12-03T23:07:05.1556802Z [36;1mexcept HTTPError as error:[0m
+2026-12-03T23:07:05.1557305Z [36;1m    if error.code != 302:[0m
+2026-12-03T23:07:05.1557802Z [36;1m        error.close()[0m
+2026-12-03T23:07:05.1558574Z [36;1m        raise RuntimeError("The GitHub log API did not return the expected download.") from None[0m
+2026-12-03T23:07:05.1559354Z [36;1m    location = error.headers.get("Location", "")[0m
+2026-12-03T23:07:05.1559907Z [36;1m    error.close()[0m
+2026-12-03T23:07:05.1560368Z [36;1m    parsed = urlsplit(location)[0m
+2026-12-03T23:07:05.1561020Z [36;1m    require(parsed.scheme == "https" and parsed.hostname and not parsed.username[0m
+2026-12-03T23:07:05.1561750Z [36;1m            and not parsed.password and not parsed.fragment,[0m
+2026-12-03T23:07:05.1562590Z [36;1m            "The log redirect is not an ordinary HTTPS download.")[0m
+2026-12-03T23:07:05.1563317Z [36;1m    request = Request(location, headers={"User-Agent": USER_AGENT})[0m
+2026-12-03T23:07:05.1563923Z [36;1m    try:[0m
+2026-12-03T23:07:05.1564373Z [36;1m        response = opener.open(request, timeout=30)[0m
+2026-12-03T23:07:05.1564943Z [36;1m    except (HTTPError, URLError, TimeoutError):[0m
+2026-12-03T23:07:05.1565693Z [36;1m        raise RuntimeError("The original log object could not be retrieved.") from None[0m
+2026-12-03T23:07:05.1566404Z [36;1mexcept (URLError, TimeoutError):[0m
+2026-12-03T23:07:05.1567091Z [36;1m    raise RuntimeError("The GitHub log API could not be reached.") from None[0m
+2026-12-03T23:07:05.1567714Z [36;1mfinally:[0m
+2026-12-03T23:07:05.1568093Z [36;1m    del token[0m
+2026-12-03T23:07:05.1568565Z [36;1m    headers.pop("Authorization", None)[0m
+2026-12-03T23:07:05.1569162Z [36;1mchecksum, total, line_count = hashlib.sha256(), 0, 0[0m
+2026-12-03T23:07:05.1569923Z [36;1mdecoder = codecs.getincrementaldecoder("utf-8")(errors="replace")[0m
+2026-12-03T23:07:05.1570555Z [36;1mpending = ""[0m
+2026-12-03T23:07:05.1570977Z [36;1mtail = deque(maxlen=100)[0m
+2026-12-03T23:07:05.1571484Z [36;1msummaries = deque(maxlen=64)[0m
+2026-12-03T23:07:05.1571981Z [36;1mlast_cases = deque(maxlen=3)[0m
+2026-12-03T23:07:05.1572641Z [36;1mtruncated_lines = 0[0m
+2026-12-03T23:07:05.1573160Z [36;1mansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")[0m
+2026-12-03T23:07:05.1573769Z [36;1mstamp = re.compile(r"^\d{4}-\d\d-\d\dT[0-9:.]+Z ")[0m
+2026-12-03T23:07:05.1574331Z [36;1mdef retain(line):[0m
+2026-12-03T23:07:05.1574829Z [36;1m    global line_count, truncated_lines[0m
+2026-12-03T23:07:05.1575316Z [36;1m    line_count += 1[0m
+2026-12-03T23:07:05.1575882Z [36;1m    text = ansi.sub("", stamp.sub("", line.rstrip("\r")))[0m
+2026-12-03T23:07:05.1576442Z [36;1m    if len(text) > 4096:[0m
+2026-12-03T23:07:05.1576919Z [36;1m        truncated_lines += 1[0m
+2026-12-03T23:07:05.1577566Z [36;1m        text = text[:4096] + " [bounded display; full bytes included in log digest]"[0m
+2026-12-03T23:07:05.1578468Z [36;1m    tail.append(text)[0m
+2026-12-03T23:07:05.1579068Z [36;1m    if (re.search(r"={3}.+(?:passed|failed|skipped|subtests?|collected)", text)[0m
+2026-12-03T23:07:05.1579748Z [36;1m            or re.search(r"\b\d+ subtests? passed\b", text)[0m
+2026-12-03T23:07:05.1580549Z [36;1m            or text.startswith(("collected ", "Required suites complete:", "Audio source gate:"))):[0m
+2026-12-03T23:07:05.1581318Z [36;1m        summaries.append({"line": line_count, "text": text})[0m
+2026-12-03T23:07:05.1581913Z [36;1m    if "CASE_END " in text or "CASE_START " in text:[0m
+2026-12-03T23:07:05.1582727Z [36;1m        last_cases.append({"line": line_count, "text": text})[0m
+2026-12-03T23:07:05.1583264Z [36;1mtry:[0m
+2026-12-03T23:07:05.1583644Z [36;1m    with response:[0m
+2026-12-03T23:07:05.1584270Z [36;1m        require(response.status == 200, "The original log status is not successful.")[0m
+2026-12-03T23:07:05.1584934Z [36;1m        while True:[0m
+2026-12-03T23:07:05.1585593Z [36;1m            require(time.monotonic() < deadline, "The bounded original log read deadline expired.")[0m
+2026-12-03T23:07:05.1586307Z [36;1m            chunk = response.read(1024**2)[0m
+2026-12-03T23:07:05.1586803Z [36;1m            if not chunk:[0m
+2026-12-03T23:07:05.1587246Z [36;1m                break[0m
+2026-12-03T23:07:05.1587758Z [36;1m            total += len(chunk)[0m
+2026-12-03T23:07:05.1588389Z [36;1m            require(total <= MAX_BYTES, "The original log exceeds its byte allowance.")[0m
+2026-12-03T23:07:05.1589060Z [36;1m            checksum.update(chunk)[0m
+2026-12-03T23:07:05.1589584Z [36;1m            pending += decoder.decode(chunk)[0m
+2026-12-03T23:07:05.1590096Z [36;1m            while "\n" in pending:[0m
+2026-12-03T23:07:05.1590611Z [36;1m                line, pending = pending.split("\n", 1)[0m
+2026-12-03T23:07:05.1591128Z [36;1m                retain(line)[0m
+2026-12-03T23:07:05.1591789Z [36;1m            require(len(pending) <= MAX_BYTES, "The original log line exceeds its whole-read bound.")[0m
+2026-12-03T23:07:05.1592703Z [36;1m        pending += decoder.decode(b"", final=True)[0m
+2026-12-03T23:07:05.1593270Z [36;1m        if pending:[0m
+2026-12-03T23:07:05.1593694Z [36;1m            retain(pending)[0m
+2026-12-03T23:07:05.1594164Z [36;1mexcept (OSError, TimeoutError):[0m
+2026-12-03T23:07:05.1594798Z [36;1m    raise RuntimeError("The original log download did not complete.") from None[0m
+2026-12-03T23:07:05.1595584Z [36;1mrequire(total > 0 and line_count > 0, "The original job log is empty.")[0m
+2026-12-03T23:07:05.1596197Z [36;1mreport = {[0m
+2026-12-03T23:07:05.1596721Z [36;1m    "schema": "resonance-audio120-original-terminal-inspection/1",[0m
+2026-12-03T23:07:05.1597388Z [36;1m    "inspection": "COMPLETE_READ_ONLY_LOG",[0m
+2026-12-03T23:07:05.1598062Z [36;1m    "repository": REPOSITORY, "run_id": RUN, "job_id": JOB, "source_commit": SOURCE,[0m
+2026-12-03T23:07:05.1598989Z [36;1m    "run_attempt": run["run_attempt"], "original_job_conclusion": job["conclusion"],[0m
+2026-12-03T23:07:05.1599710Z [36;1m    "original_regression_step": steps[15],[0m
+2026-12-03T23:07:05.1600347Z [36;1m    "full_log_bytes": total, "full_log_sha256": checksum.hexdigest(),[0m
+2026-12-03T23:07:05.1601036Z [36;1m    "full_log_lines": line_count, "full_log_read_to_eof": True,[0m
+2026-12-03T23:07:05.1601726Z [36;1m    "bounded_display_truncated_lines": truncated_lines,[0m
+2026-12-03T23:07:05.1602573Z [36;1m    "terminal_summaries": list(summaries), "last_case_events": list(last_cases),[0m
+2026-12-03T23:07:05.1603366Z [36;1m    "tail": list(tail), "new_tests_or_native_execution": "NOT_RUN",[0m
+2026-12-03T23:07:05.1604096Z [36;1m    "original_junit_receipt": "05992206a0b26982043368a1f7a9be4f322f00df",[0m
+2026-12-03T23:07:05.1604842Z [36;1m    "observed_junit_case_records": 22965, "declared_junit_tests": 22999,[0m
+2026-12-03T23:07:05.1605551Z [36;1m    "counter_explanation": "NOT_INFERRED_BY_READER",[0m
+2026-12-03T23:07:05.1606084Z [36;1m}[0m
+2026-12-03T23:07:05.1606632Z [36;1mrendered = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)[0m
+2026-12-03T23:07:05.1607457Z [36;1mrendered = rendered.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")[0m
+2026-12-03T23:07:05.1608316Z [36;1mrequire(json.loads(rendered) == report, "The escaped read-only output changed its meaning.")[0m
+2026-12-03T23:07:05.1609057Z [36;1mprint(rendered)[0m
+2026-12-03T23:07:05.1609472Z [36;1mPY[0m
+2026-12-03T23:07:06.8585302Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T23:07:06.8585993Z env:
+2026-12-03T23:07:06.8588677Z   GH_TOKEN: ***
+2026-12-03T23:07:06.8588999Z ##[endgroup]
+2026-12-03T23:07:14.2301917Z {
+2026-12-03T23:07:14.2303735Z   "bounded_display_truncated_lines": 34,
+2026-12-03T23:07:14.2304435Z   "counter_explanation": "NOT_INFERRED_BY_READER",
+2026-12-03T23:07:14.2305105Z   "declared_junit_tests": 22999,
+2026-12-03T23:07:14.2305665Z   "full_log_bytes": 14424080,
+2026-12-03T23:07:14.2306231Z   "full_log_lines": 167547,
+2026-12-03T23:07:14.2306818Z   "full_log_read_to_eof": true,
+2026-12-03T23:07:14.2307604Z   "full_log_sha256": "fbad53699a27afed351ae062da6598df55fa4c8ac2a495efa306e8a76b6ba0cd",
+2026-12-03T23:07:14.2308277Z   "inspection": "COMPLETE_READ_ONLY_LOG",
+2026-12-03T23:07:14.2308924Z   "job_id": 144572859504,
+2026-12-03T23:07:14.2310024Z   "last_case_events": [
+2026-12-03T23:07:14.2310408Z     {
+2026-12-03T23:07:14.2310752Z       "line": 166326,
+2026-12-03T23:07:14.2311192Z       "text": "CASE_END 22964 0.063s"
+2026-12-03T23:07:14.2311633Z     },
+2026-12-03T23:07:14.2312030Z     {
+2026-12-03T23:07:14.2312690Z       "line": 166329,
+2026-12-03T23:07:14.2313436Z       "text": "CASE_START 22965 tests/e2e/test_audio_cli.py\u003a\u003atest_actual_cli_plan_render_resume_preserves_source_and_exact_duration"
+2026-12-03T23:07:14.2314193Z     },
+2026-12-03T23:07:14.2314550Z     {
+2026-12-03T23:07:14.2314896Z       "line": 166333,
+2026-12-03T23:07:14.2315356Z       "text": "CASE_END 22965 4.719s"
+2026-12-03T23:07:14.2315770Z     }
+2026-12-03T23:07:14.2316095Z   ],
+2026-12-03T23:07:14.2316499Z   "new_tests_or_native_execution": "NOT_RUN",
+2026-12-03T23:07:14.2317098Z   "observed_junit_case_records": 22965,
+2026-12-03T23:07:14.2317648Z   "original_job_conclusion": "failure",
+2026-12-03T23:07:14.2318200Z   "original_junit_receipt": "05992206a0b26982043368a1f7a9be4f322f00df",
+2026-12-03T23:07:14.2318821Z   "original_regression_step": {
+2026-12-03T23:07:14.2319276Z     "completed_at": "2026-12-03T22:08:37Z",
+2026-12-03T23:07:14.2319869Z     "conclusion": "failure",
+2026-12-03T23:07:14.2320605Z     "name": "Run provider safety, source integrity and audio recovery regressions",
+2026-12-03T23:07:14.2321331Z     "number": 15,
+2026-12-03T23:07:14.2321786Z     "started_at": "2026-12-03T20:42:38Z",
+2026-12-03T23:07:14.2322640Z     "status": "completed"
+2026-12-03T23:07:14.2323039Z   },
+2026-12-03T23:07:14.2323421Z   "repository": "Oleksii-debug/AudioTacticalFPS",
+2026-12-03T23:07:14.2324217Z   "run_attempt": 1,
+2026-12-03T23:07:14.2324628Z   "run_id": 47195643280,
+2026-12-03T23:07:14.2325139Z   "schema": "resonance-audio120-original-terminal-inspection/1",
+2026-12-03T23:07:14.2325764Z   "source_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+2026-12-03T23:07:14.2326242Z   "tail": [
+2026-12-03T23:07:14.2326787Z     "SKIPPED [2] tests\\assistant\\test_res09_argos_installed_evidence.py:361: POSIX byte-name test.",
+2026-12-03T23:07:14.2327715Z     "SKIPPED [16] tests\\assistant\\test_res09_argos_installed_evidence.py:407: FIFO not available on this platform.",
+2026-12-03T23:07:14.2328914Z     "SKIPPED [16] tests\\assistant\\test_res09_argos_installed_evidence.py:417: Filesystem does not expose the requested mode change.",
+2026-12-03T23:07:14.2329970Z     "SKIPPED [1] tests\\audio\\test_cli_signals.py:37: POSIX SIGINT delivery; native Windows cancellation is separately probed.",
+2026-12-03T23:07:14.2331017Z     "SKIPPED [1] tests\\audio\\test_music_adapters.py:60: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.",
+2026-12-03T23:07:14.2332055Z     "SKIPPED [1] tests\\audio\\test_music_adapters.py:89: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.",
+2026-12-03T23:07:14.2333242Z     "SKIPPED [2] tests\\audio\\test_music_checkpoint_safety.py:27: POSIX os.replace injection",
+2026-12-03T23:07:14.2334234Z     "SKIPPED [1] tests\\audio\\test_omnivoice_silence.py:133: POSIX replacement test; Windows retains a deny-write/delete handle",
+2026-12-03T23:07:14.2335264Z     "SKIPPED [4] tests\\audio\\test_pcm_playback_integrity.py:14: Windows payload readers exclude these writers; separately tested",
+2026-12-03T23:07:14.2336169Z     "SKIPPED [1] tests\\audio\\test_playback_platform.py:6: Windows uses its native device gate",
+2026-12-03T23:07:14.2336942Z     "SKIPPED [1] tests\\audio\\test_playback_platform.py:18: Windows reports no audio output device.",
+2026-12-03T23:07:14.2337828Z     "SKIPPED [1] tests\\audio\\test_playback_platform.py:32: Actual ffplay dummy-device probe requires an installed POSIX ffplay.",
+2026-12-03T23:07:14.2338807Z     "SKIPPED [2] tests\\audio\\test_res01_protected_exchange_identity.py:141: POSIX descriptor/path replacement injection",
+2026-12-03T23:07:14.2339807Z     "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:197: POSIX descriptor/path replacement injection",
+2026-12-03T23:07:14.2340941Z     "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:348: POSIX descriptor/path replacement injection",
+2026-12-03T23:07:14.2341897Z     "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:364: POSIX same-size mutation injection",
+2026-12-03T23:07:14.2342980Z     "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:386: POSIX descriptor/path replacement injection",
+2026-12-03T23:07:14.2343832Z     "SKIPPED [112] tests\\audio\\test_res04_consolidation_settlement.py:77: POSIX external writer fault injection; Windows native leases tested separately",
+2026-12-03T23:07:14.2344587Z     "SKIPPED [112] tests\\audio\\test_res04_consolidation_settlement.py:200: External mutation fault injection is POSIX-specific",
+2026-12-03T23:07:14.2345242Z     "SKIPPED [3] tests\\audio\\test_res04_studio_player_reopen.py:14: POSIX dummy sink; native WinMM requires separate acceptance",
+2026-12-03T23:07:14.2345898Z     "SKIPPED [24] tests\\audio\\test_res05_cue_runtime_flush.py:22: Standalone runtime-copy probe is POSIX only",
+2026-12-03T23:07:14.2346743Z     "SKIPPED [1] tests\\audio\\test_res05_encoded_measurement.py:137: Native Windows write denial requires separate qualification",
+2026-12-03T23:07:14.2347657Z     "SKIPPED [9] tests\\audio\\test_res05_midi_cancel.py:60: could not import 'mido': No module named 'mido'",
+2026-12-03T23:07:14.2348386Z     "SKIPPED [6] tests\\audio\\test_res05_music_runtime_flush.py:21: Standalone runtime-copy probe is POSIX only",
+2026-12-03T23:07:14.2349254Z     "SKIPPED [6] tests\\audio\\test_res05_music_runtime_flush.py:91: Requires standalone POSIX FFmpeg runtime copy",
+2026-12-03T23:07:14.2350061Z     "SKIPPED [3] tests\\audio\\test_res05_native_fluidsynth_profile.py:103: Explicit native fixture opt-in required",
+2026-12-03T23:07:14.2350845Z     "SKIPPED [2] tests\\audio\\test_res05_native_fluidsynth_profile.py:130: Explicit native fixture opt-in required",
+2026-12-03T23:07:14.2351691Z     "SKIPPED [2] tests\\audio\\test_res05_native_fluidsynth_profile.py:167: Explicit native fixture opt-in required",
+2026-12-03T23:07:14.2352704Z     "SKIPPED [1] tests\\audio\\test_res05_native_fluidsynth_profile.py:215: Explicit native fixture opt-in required",
+2026-12-03T23:07:14.2353475Z     "SKIPPED [4] tests\\audio\\test_res05_native_fluidsynth_profile.py:237: Explicit native fixture opt-in required",
+2026-12-03T23:07:14.2354376Z     "SKIPPED [3] tests\\audio\\test_res05_publication_flush.py:39: Windows denied the injected modification while the stage was open.",
+2026-12-03T23:07:14.2355397Z     "SKIPPED [2] tests\\audio\\test_res05_stage_inventory.py:15: POSIX special-file fixture",
+2026-12-03T23:07:14.2356186Z     "SKIPPED [1] tests\\audio\\test_res05_stage_inventory.py:68: POSIX link fixture",
+2026-12-03T23:07:14.2356978Z     "SKIPPED [1] tests\\audio\\test_res05_stage_inventory.py:91: POSIX link fixture",
+2026-12-03T23:07:14.2357694Z     "SKIPPED [1] tests\\audio\\test_res05_stage_owned.py:98: POSIX FIFO test",
+2026-12-03T23:07:14.2358653Z     "SKIPPED [192] tests\\audio\\test_res08_playback_source.py:86: Windows write/delete exclusion has a separate test",
+2026-12-03T23:07:14.2359536Z     "SKIPPED [5] tests\\audio\\test_res08_real_disk_full.py:96: Requires an explicitly supplied private Linux tmpfs",
+2026-12-03T23:07:14.2360415Z     "SKIPPED [1] tests\\audio\\test_res08_real_disk_full.py:125: Requires an explicitly supplied private Linux tmpfs",
+2026-12-03T23:07:14.2361275Z     "SKIPPED [5] tests\\audio\\test_res08_real_disk_full.py:152: Requires an explicitly supplied private Linux tmpfs",
+2026-12-03T23:07:14.2362097Z     "SKIPPED [6] tests\\audio\\test_res12_audio_snapshot_reads.py:12: POSIX FIFO/symlink race",
+2026-12-03T23:07:14.2363498Z     "SKIPPED [3] tests\\audio\\test_res12_real_export_recovery.py:107: Windows holds an exclusive-to-writers input handle.",
+2026-12-03T23:07:14.2364435Z     "SKIPPED [3] tests\\audio\\test_res12_storage_recheck.py:9: POSIX absolute-path optimization",
+2026-12-03T23:07:14.2365216Z     "SKIPPED [3] tests\\audio\\test_res12_storage_recheck.py:31: POSIX symlink semantics",
+2026-12-03T23:07:14.2366191Z     "SKIPPED [1] tests\\audio\\test_res12_storage_recheck.py:58: POSIX symlink semantics",
+2026-12-03T23:07:14.2367172Z     "SKIPPED [3] tests\\audio\\test_res12_storage_recheck.py:90: Portable name can be created on POSIX",
+2026-12-03T23:07:14.2368194Z     "SKIPPED [1] tests\\audio\\test_speech_pcm_container_contract.py:104: POSIX replacement diagnostic; Windows denies writers.",
+2026-12-03T23:07:14.2369141Z     "= 121 failed, 22254 passed, 590 skipped, 4 warnings, 34 subtests passed in 5154.51s (1:25:54) =",
+2026-12-03T23:07:14.2369816Z     "\u0023\u0023[error]Process completed with exit code 1.",
+2026-12-03T23:07:14.2370481Z     "\u0023\u0023[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+2026-12-03T23:07:14.2371047Z     "with:",
+2026-12-03T23:07:14.2371543Z     "  name: carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+2026-12-03T23:07:14.2372183Z     "  path: carr-library/audio-ci-results/",
+2026-12-03T23:07:14.2372980Z     "  if-no-files-found: warn",
+2026-12-03T23:07:14.2373490Z     "  retention-days: 7",
+2026-12-03T23:07:14.2373945Z     "  compression-level: 6",
+2026-12-03T23:07:14.2374431Z     "  overwrite: false",
+2026-12-03T23:07:14.2374887Z     "  include-hidden-files: false",
+2026-12-03T23:07:14.2375340Z     "  archive: true",
+2026-12-03T23:07:14.2375701Z     "env:",
+2026-12-03T23:07:14.2376017Z     "  PYTHONUTF8: 1",
+2026-12-03T23:07:14.2376383Z     "  PYTHONUNBUFFERED: 1",
+2026-12-03T23:07:14.2376795Z     "  HF_HUB_OFFLINE: 1",
+2026-12-03T23:07:14.2377189Z     "  TRANSFORMERS_OFFLINE: 1",
+2026-12-03T23:07:14.2377830Z     "  DO_NOT_TRACK: 1",
+2026-12-03T23:07:14.2378207Z     "  CARR_LONG_AUDIO_TESTS: 1",
+2026-12-03T23:07:14.2378719Z     "  pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T23:07:14.2379464Z     "  PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64/lib/pkgconfig",
+2026-12-03T23:07:14.2380146Z     "  Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T23:07:14.2380779Z     "  Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T23:07:14.2381362Z     "  Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+2026-12-03T23:07:14.2381910Z     "  CARR_FFMPEG: D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffmpeg.exe",
+2026-12-03T23:07:14.2382736Z     "\u0023\u0023[endgroup]",
+2026-12-03T23:07:14.2383185Z     "With the provided path, there will be 36 files uploaded",
+2026-12-03T23:07:14.2383740Z     "Artifact name is valid!",
+2026-12-03T23:07:14.2384137Z     "Root directory input is valid!",
+2026-12-03T23:07:14.2384668Z     "Uploading artifact: carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1.zip",
+2026-12-03T23:07:14.2385346Z     "Beginning upload of artifact content to blob storage",
+2026-12-03T23:07:14.2385766Z     "Uploaded bytes 314851",
+2026-12-03T23:07:14.2386217Z     "Finished uploading artifact content to blob storage!",
+2026-12-03T23:07:14.2386950Z     "SHA256 digest of uploaded artifact is f88d66fbfa0c9885899f5f75bcb0f25414f83da1316a13003a0840be65dad67a",
+2026-12-03T23:07:14.2387598Z     "Finalizing artifact upload",
+2026-12-03T23:07:14.2388263Z     "Artifact carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1 successfully finalized. Artifact ID 15778816711",
+2026-12-03T23:07:14.2389177Z     "Artifact carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1 has been successfully uploaded! Final size is 314851 bytes. Artifact ID is 15778816711",
+2026-12-03T23:07:14.2390253Z     "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47195643280/artifacts/15778816711",
+2026-12-03T23:07:14.2390922Z     "Post job cleanup.",
+2026-12-03T23:07:14.2391319Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" version",
+2026-12-03T23:07:14.2392172Z     "git version 2.56.1.windows.1",
+2026-12-03T23:07:14.2393005Z     "Temporarily overriding HOME='D:\\a\\_temp\\a81a612c-791f-4437-b9d7-3db71f11a2d2' before making global git config changes",
+2026-12-03T23:07:14.2393993Z     "Adding repository directory to the temporary git global config as a safe directory",
+2026-12-03T23:07:14.2394838Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+2026-12-03T23:07:14.2395461Z     "Removing SSH command configuration",
+2026-12-03T23:07:14.2396111Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand",
+2026-12-03T23:07:14.2397258Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"",
+2026-12-03T23:07:14.2398407Z     "Removing HTTP extra header",
+2026-12-03T23:07:14.2399180Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader",
+2026-12-03T23:07:14.2400632Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"",
+2026-12-03T23:07:14.2401791Z     "Removing includeIf entries pointing to credentials config files",
+2026-12-03T23:07:14.2402572Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:",
+2026-12-03T23:07:14.2403489Z     "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"",
+2026-12-03T23:07:14.2404091Z     "Cleaning up orphan processes"
+2026-12-03T23:07:14.2404426Z   ],
+2026-12-03T23:07:14.2404899Z   "terminal_summaries": [
+2026-12-03T23:07:14.2405265Z     {
+2026-12-03T23:07:14.2405566Z       "line": 2953,
+2026-12-03T23:07:14.2405980Z       "text": "============================= 14 passed in 0.56s =============================="
+2026-12-03T23:07:14.2406419Z     },
+2026-12-03T23:07:14.2406654Z     {
+2026-12-03T23:07:14.2406911Z       "line": 3042,
+2026-12-03T23:07:14.2407263Z       "text": "============================= 71 passed in 4.05s =============================="
+2026-12-03T23:07:14.2407633Z     },
+2026-12-03T23:07:14.2407881Z     {
+2026-12-03T23:07:14.2408178Z       "line": 3066,
+2026-12-03T23:07:14.2408602Z       "text": "============================== 6 passed in 0.86s =============================="
+2026-12-03T23:07:14.2409074Z     },
+2026-12-03T23:07:14.2409345Z     {
+2026-12-03T23:07:14.2409688Z       "line": 3109,
+2026-12-03T23:07:14.2410018Z       "text": "============================= 25 passed in 24.17s ============================="
+2026-12-03T23:07:14.2410385Z     },
+2026-12-03T23:07:14.2410652Z     {
+2026-12-03T23:07:14.2410889Z       "line": 3146,
+2026-12-03T23:07:14.2411229Z       "text": "============================= 19 passed in 0.48s =============================="
+2026-12-03T23:07:14.2411575Z     },
+2026-12-03T23:07:14.2411804Z     {
+2026-12-03T23:07:14.2412065Z       "line": 3172,
+2026-12-03T23:07:14.2412703Z       "text": "============================== 8 passed in 1.55s =============================="
+2026-12-03T23:07:14.2413079Z     },
+2026-12-03T23:07:14.2413319Z     {
+2026-12-03T23:07:14.2413548Z       "line": 3214,
+2026-12-03T23:07:14.2413932Z       "text": "======================== 24 passed in 64.25s (0:01:04) ========================"
+2026-12-03T23:07:14.2414304Z     },
+2026-12-03T23:07:14.2414544Z     {
+2026-12-03T23:07:14.2414800Z       "line": 3261,
+2026-12-03T23:07:14.2415098Z       "text": "============================= 29 passed in 33.00s ============================="
+2026-12-03T23:07:14.2415458Z     },
+2026-12-03T23:07:14.2415710Z     {
+2026-12-03T23:07:14.2415943Z       "line": 3286,
+2026-12-03T23:07:14.2416267Z       "text": "============================== 7 passed in 1.81s =============================="
+2026-12-03T23:07:14.2416748Z     },
+2026-12-03T23:07:14.2417003Z     {
+2026-12-03T23:07:14.2417258Z       "line": 3316,
+2026-12-03T23:07:14.2417573Z       "text": "============================= 12 passed in 2.56s =============================="
+2026-12-03T23:07:14.2417921Z     },
+2026-12-03T23:07:14.2418150Z     {
+2026-12-03T23:07:14.2418442Z       "line": 3354,
+2026-12-03T23:07:14.2418766Z       "text": "======================= 20 passed in 128.14s (0:02:08) ========================"
+2026-12-03T23:07:14.2419095Z     },
+2026-12-03T23:07:14.2419339Z     {
+2026-12-03T23:07:14.2419593Z       "line": 3378,
+2026-12-03T23:07:14.2419913Z       "text": "============================== 6 passed in 9.62s =============================="
+2026-12-03T23:07:14.2420263Z     },
+2026-12-03T23:07:14.2420473Z     {
+2026-12-03T23:07:14.2420722Z       "line": 3401,
+2026-12-03T23:07:14.2421028Z       "text": "============================== 5 passed in 7.40s =============================="
+2026-12-03T23:07:14.2421356Z     },
+2026-12-03T23:07:14.2421609Z     {
+2026-12-03T23:07:14.2421834Z       "line": 3425,
+2026-12-03T23:07:14.2422174Z       "text": "============================== 6 passed in 9.88s =============================="
+2026-12-03T23:07:14.2422702Z     },
+2026-12-03T23:07:14.2422938Z     {
+2026-12-03T23:07:14.2423188Z       "line": 3656,
+2026-12-03T23:07:14.2423501Z       "text": "============================= 213 passed in 0.98s ============================="
+2026-12-03T23:07:14.2423851Z     },
+2026-12-03T23:07:14.2424072Z     {
+2026-12-03T23:07:14.2424289Z       "line": 3687,
+2026-12-03T23:07:14.2424706Z       "text": "============================= 13 passed in 0.79s =============================="
+2026-12-03T23:07:14.2425038Z     },
+2026-12-03T23:07:14.2425307Z     {
+2026-12-03T23:07:14.2425532Z       "line": 3728,
+2026-12-03T23:07:14.2425823Z       "text": "============================= 23 passed in 1.88s =============================="
+2026-12-03T23:07:14.2426197Z     },
+2026-12-03T23:07:14.2426422Z     {
+2026-12-03T23:07:14.2426659Z       "line": 3766,
+2026-12-03T23:07:14.2426971Z       "text": "============================= 20 passed in 0.43s =============================="
+2026-12-03T23:07:14.2427298Z     },
+2026-12-03T23:07:14.2427546Z     {
+2026-12-03T23:07:14.2427772Z       "line": 3816,
+2026-12-03T23:07:14.2428106Z       "text": "============================= 32 passed in 0.31s =============================="
+2026-12-03T23:07:14.2428446Z     },
+2026-12-03T23:07:14.2428685Z     {
+2026-12-03T23:07:14.2428925Z       "line": 3850,
+2026-12-03T23:07:14.2429229Z       "text": "============================= 16 passed in 6.03s =============================="
+2026-12-03T23:07:14.2429555Z     },
+2026-12-03T23:07:14.2429799Z     {
+2026-12-03T23:07:14.2430027Z       "line": 3876,
+2026-12-03T23:07:14.2430357Z       "text": "============================= 8 passed in 22.57s =============================="
+2026-12-03T23:07:14.2430725Z     },
+2026-12-03T23:07:14.2430937Z     {
+2026-12-03T23:07:14.2431186Z       "line": 3902,
+2026-12-03T23:07:14.2431505Z       "text": "============================== 8 passed in 2.90s =============================="
+2026-12-03T23:07:14.2431836Z     },
+2026-12-03T23:07:14.2432064Z     {
+2026-12-03T23:07:14.2432469Z       "line": 3956,
+2026-12-03T23:07:14.2432818Z       "text": "============================= 36 passed in 42.57s ============================="
+2026-12-03T23:07:14.2433154Z     },
+2026-12-03T23:07:14.2433384Z     {
+2026-12-03T23:07:14.2433657Z       "line": 4012,
+2026-12-03T23:07:14.2433968Z       "text": "======================= 38 passed in 185.45s (0:03:05) ========================"
+2026-12-03T23:07:14.2434314Z     },
+2026-12-03T23:07:14.2434560Z     {
+2026-12-03T23:07:14.2434778Z       "line": 4039,
+2026-12-03T23:07:14.2435100Z       "text": "============================= 11 passed in 1.09s =============================="
+2026-12-03T23:07:14.2435432Z     },
+2026-12-03T23:07:14.2435659Z     {
+2026-12-03T23:07:14.2435894Z       "line": 4083,
+2026-12-03T23:07:14.2436228Z       "text": "============================= 24 passed in 11.10s ============================="
+2026-12-03T23:07:14.2436659Z     },
+2026-12-03T23:07:14.2436880Z     {
+2026-12-03T23:07:14.2437104Z       "line": 4175,
+2026-12-03T23:07:14.2437436Z       "text": "============================= 74 passed in 22.33s ============================="
+2026-12-03T23:07:14.2437784Z     },
+2026-12-03T23:07:14.2438022Z     {
+2026-12-03T23:07:14.2438249Z       "line": 4204,
+2026-12-03T23:07:14.2438540Z       "text": "============================= 11 passed in 2.26s =============================="
+2026-12-03T23:07:14.2438911Z     },
+2026-12-03T23:07:14.2439161Z     {
+2026-12-03T23:07:14.2439397Z       "line": 4226,
+2026-12-03T23:07:14.2439700Z       "text": "============================== 4 passed in 1.60s =============================="
+2026-12-03T23:07:14.2440025Z     },
+2026-12-03T23:07:14.2440281Z     {
+2026-12-03T23:07:14.2440507Z       "line": 4254,
+2026-12-03T23:07:14.2440815Z       "text": "============================= 10 passed in 2.67s =============================="
+2026-12-03T23:07:14.2441157Z     },
+2026-12-03T23:07:14.2441382Z     {
+2026-12-03T23:07:14.2441657Z       "line": 4298,
+2026-12-03T23:07:14.2441964Z       "text": "============================= 26 passed in 18.86s ============================="
+2026-12-03T23:07:14.2442482Z     },
+2026-12-03T23:07:14.2442738Z     {
+2026-12-03T23:07:14.2442967Z       "line": 4333,
+2026-12-03T23:07:14.2443300Z       "text": "============================= 17 passed in 29.68s ============================="
+2026-12-03T23:07:14.2443638Z     },
+2026-12-03T23:07:14.2443856Z     {
+2026-12-03T23:07:14.2444104Z       "line": 4360,
+2026-12-03T23:07:14.2444482Z       "text": "============================= 9 passed in 20.47s =============================="
+2026-12-03T23:07:14.2444870Z     },
+2026-12-03T23:07:14.2445095Z     {
+2026-12-03T23:07:14.2445313Z       "line": 4396,
+2026-12-03T23:07:14.2445648Z       "text": "======================== 12 passed, 1 warning in 4.70s ========================"
+2026-12-03T23:07:14.2445991Z     },
+2026-12-03T23:07:14.2446229Z     {
+2026-12-03T23:07:14.2446468Z       "line": 4419,
+2026-12-03T23:07:14.2446774Z       "text": "============================= 5 passed in 59.44s =============================="
+2026-12-03T23:07:14.2447116Z     },
+2026-12-03T23:07:14.2447339Z     {
+2026-12-03T23:07:14.2447605Z       "line": 4441,
+2026-12-03T23:07:14.2447916Z       "text": "============================== 4 passed in 0.88s =============================="
+2026-12-03T23:07:14.2448248Z     },
+2026-12-03T23:07:14.2448482Z     {
+2026-12-03T23:07:14.2448714Z       "line": 4462,
+2026-12-03T23:07:14.2449240Z       "text": "============================== 3 passed in 9.16s =============================="
+2026-12-03T23:07:14.2449609Z     },
+2026-12-03T23:07:14.2449841Z     {
+2026-12-03T23:07:14.2450066Z       "line": 4501,
+2026-12-03T23:07:14.2450406Z       "text": "============================= 21 passed in 5.35s =============================="
+2026-12-03T23:07:14.2450743Z     },
+2026-12-03T23:07:14.2451005Z     {
+2026-12-03T23:07:14.2451232Z       "line": 4562,
+2026-12-03T23:07:14.2451539Z       "text": "============================= 43 passed in 36.96s ============================="
+2026-12-03T23:07:14.2451872Z     },
+2026-12-03T23:07:14.2452111Z     {
+2026-12-03T23:07:14.2452594Z       "line": 4591,
+2026-12-03T23:07:14.2452920Z       "text": "============================= 11 passed in 9.09s =============================="
+2026-12-03T23:07:14.2453299Z     },
+2026-12-03T23:07:14.2453533Z     {
+2026-12-03T23:07:14.2453790Z       "line": 4665,
+2026-12-03T23:07:14.2454134Z       "text": "======================== 56 passed in 63.26s (0:01:03) ========================"
+2026-12-03T23:07:14.2454478Z     },
+2026-12-03T23:07:14.2454697Z     {
+2026-12-03T23:07:14.2454951Z       "line": 4723,
+2026-12-03T23:07:14.2455298Z       "text": "======================= 40 passed in 107.02s (0:01:47) ========================"
+2026-12-03T23:07:14.2455638Z     },
+2026-12-03T23:07:14.2455874Z     {
+2026-12-03T23:07:14.2456114Z       "line": 4762,
+2026-12-03T23:07:14.2456587Z       "text": "============================= 21 passed in 22.05s ============================="
+2026-12-03T23:07:14.2456917Z     },
+2026-12-03T23:07:14.2457144Z     {
+2026-12-03T23:07:14.2457381Z       "line": 4800,
+2026-12-03T23:07:14.2457688Z       "text": "============================= 20 passed in 34.37s ============================="
+2026-12-03T23:07:14.2458044Z     },
+2026-12-03T23:07:14.2458266Z     {
+2026-12-03T23:07:14.2458484Z       "line": 4826,
+2026-12-03T23:07:14.2458805Z       "text": "============================== 8 passed in 0.29s =============================="
+2026-12-03T23:07:14.2459173Z     },
+2026-12-03T23:07:14.2459416Z     {
+2026-12-03T23:07:14.2459685Z       "line": 4853,
+2026-12-03T23:07:14.2459974Z       "text": "============================== 9 passed in 2.64s =============================="
+2026-12-03T23:07:14.2460325Z     },
+2026-12-03T23:07:14.2460550Z     {
+2026-12-03T23:07:14.2460773Z       "line": 4878,
+2026-12-03T23:07:14.2461096Z       "text": "============================== 7 passed in 3.57s =============================="
+2026-12-03T23:07:14.2461434Z     },
+2026-12-03T23:07:14.2461699Z     {
+2026-12-03T23:07:14.2461930Z       "line": 4925,
+2026-12-03T23:07:14.2462414Z       "text": "============================= 29 passed in 7.91s =============================="
+2026-12-03T23:07:14.2462819Z     },
+2026-12-03T23:07:14.2463044Z     {
+2026-12-03T23:07:14.2463295Z       "line": 4960,
+2026-12-03T23:07:14.2463597Z       "text": "============================= 17 passed in 24.72s ============================="
+2026-12-03T23:07:14.2463920Z     },
+2026-12-03T23:07:14.2464246Z     {
+2026-12-03T23:07:14.2464473Z       "line": 4986,
+2026-12-03T23:07:14.2464815Z       "text": "============================== 8 passed in 4.93s =============================="
+2026-12-03T23:07:14.2465150Z     },
+2026-12-03T23:07:14.2465379Z     {
+2026-12-03T23:07:14.2465628Z       "line": 5025,
+2026-12-03T23:07:14.2465933Z       "text": "============================= 21 passed in 50.18s ============================="
+2026-12-03T23:07:14.2466276Z     },
+2026-12-03T23:07:14.2466505Z     {
+2026-12-03T23:07:14.2466748Z       "line": 5048,
+2026-12-03T23:07:14.2467059Z       "text": "============================== 5 passed in 1.32s =============================="
+2026-12-03T23:07:14.2467422Z     },
+2026-12-03T23:07:14.2467641Z     {
+2026-12-03T23:07:14.2467873Z       "line": 5072,
+2026-12-03T23:07:14.2468190Z       "text": "============================== 6 passed in 0.36s =============================="
+2026-12-03T23:07:14.2468527Z     },
+2026-12-03T23:07:14.2468750Z     {
+2026-12-03T23:07:14.2468970Z       "line": 5099,
+2026-12-03T23:07:14.2469294Z       "text": "============================== 9 passed in 5.47s =============================="
+2026-12-03T23:07:14.2469639Z     },
+2026-12-03T23:07:14.2469914Z     {
+2026-12-03T23:07:14.2470172Z       "line": 5128,
+2026-12-03T23:07:14.2470468Z       "text": "======================= 11 passed in 298.22s (0:04:58) ========================"
+2026-12-03T23:07:14.2470827Z     },
+2026-12-03T23:07:14.2471069Z     {
+2026-12-03T23:07:14.2471297Z       "line": 5145,
+2026-12-03T23:07:14.2471612Z       "text": "============================= 1 passed in 24.02s =============================="
+2026-12-03T23:07:14.2471938Z     },
+2026-12-03T23:07:14.2472168Z     {
+2026-12-03T23:07:14.2472575Z       "line": 5176,
+2026-12-03T23:07:14.2472883Z       "text": "======================= 14 passed in 140.44s (0:02:20) ========================"
+2026-12-03T23:07:14.2473277Z     },
+2026-12-03T23:07:14.2473496Z     {
+2026-12-03T23:07:14.2473741Z       "line": 5208,
+2026-12-03T23:07:14.2474074Z       "text": "======================= 15 passed in 154.86s (0:02:34) ========================"
+2026-12-03T23:07:14.2474404Z     },
+2026-12-03T23:07:14.2474641Z     {
+2026-12-03T23:07:14.2474861Z       "line": 5210,
+2026-12-03T23:07:14.2475159Z       "text": "Required suites complete: 81; passed=81; failed=0"
+2026-12-03T23:07:14.2475513Z     },
+2026-12-03T23:07:14.2475739Z     {
+2026-12-03T23:07:14.2476066Z       "line": 5276,
+2026-12-03T23:07:14.2476370Z       "text": "============================= 30 passed in 1.44s =============================="
+2026-12-03T23:07:14.2476701Z     },
+2026-12-03T23:07:14.2476951Z     {
+2026-12-03T23:07:14.2477218Z       "line": 5278,
+2026-12-03T23:07:14.2477534Z       "text": "Required suites complete: 1; passed=1; failed=0"
+2026-12-03T23:07:14.2477855Z     },
+2026-12-03T23:07:14.2478082Z     {
+2026-12-03T23:07:14.2478335Z       "line": 5531,
+2026-12-03T23:07:14.2478652Z       "text": "============================= 40 passed in 15.73s ============================="
+2026-12-03T23:07:14.2479020Z     },
+2026-12-03T23:07:14.2479247Z     {
+2026-12-03T23:07:14.2479492Z       "line": 5533,
+2026-12-03T23:07:14.2479797Z       "text": "Required suites complete: 1; passed=1; failed=0"
+2026-12-03T23:07:14.2480120Z     },
+2026-12-03T23:07:14.2480349Z     {
+2026-12-03T23:07:14.2480582Z       "line": 167494,
+2026-12-03T23:07:14.2480966Z       "text": "= 121 failed, 22254 passed, 590 skipped, 4 warnings, 34 subtests passed in 5154.51s (1:25:54) ="
+2026-12-03T23:07:14.2481447Z     }
+2026-12-03T23:07:14.2481671Z   ]
+2026-12-03T23:07:14.2481908Z }
+2026-12-03T23:07:14.2606897Z Cleaning up orphan processes

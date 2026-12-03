@@ -1,0 +1,83 @@
+{
+  "schema": "resonance-qwen3-stock-backend-proxy-root-peer/1",
+  "reviewer": "root",
+  "packet": "791c546ea9ffe8794dbc4f75eb9e10bc477f23a2",
+  "parent": "fae8e6f128e1c437cc615526ff22906dd83238ca",
+  "tree": "51eb28006aa1f8d15cbd0d3d7bc529d5dea9b8a0",
+  "status": "PASS_SCOPED_SOURCE_REVIEW",
+  "independent_full_forward_inverse": [
+    {
+      "name": "converter",
+      "baseline": "c8f7bf827e78d432939e3e82a4850a4184a26e8a",
+      "candidate": "3b7b88cde2c9fa74a55dd360730591359bbcc9d2",
+      "exact": true
+    },
+    {
+      "name": "owner",
+      "baseline": "c34e06c3a5938aa02c43f368ab2bc620c3d409ee",
+      "candidate": "0999ea45e7ac4c8cbc5f57582cfa5517e35eda5c",
+      "exact": true
+    },
+    {
+      "name": "binder",
+      "baseline": "a2743354c9269e2a90d004ec09687ae35cb0947b",
+      "candidate": "8f0a3fe514329072668de01db034e8b1af2dc69e",
+      "exact": true
+    },
+    {
+      "name": "tests",
+      "baseline": "ce730309d17f7dc2cc1a01830a5ee2f2bb9fd0da",
+      "candidate": "814c4b7e9b5068e1dddaee39a8b32b0958ec82fd",
+      "exact": true
+    },
+    {
+      "name": "workflow",
+      "baseline": "ebe38a1badd82882e0235a7d247dd48aeaf22597",
+      "candidate": "b0f6e329811820b828dbb99dd6ab628a83db3390",
+      "exact": true
+    }
+  ],
+  "primary_sources_reviewed": [
+    {
+      "path": "torch/backends/cudnn/__init__.py",
+      "blob": "204868c29b6c9b469c6611acbe9e66f39c33ff01"
+    },
+    {
+      "path": "torch/backends/mkldnn/__init__.py",
+      "blob": "b2f936e9791b42d7e7943ff70d1ff627e2a8fe8d"
+    },
+    {
+      "path": "torch/backends/quantized/__init__.py",
+      "blob": "85009753e0aee1a9c2b7d0743d44171f70affbd3"
+    },
+    {
+      "path": "torch/backends/__init__.py",
+      "blob": "b5deca9f5ca7e16bb7deadf72e6664aa2879e66f"
+    }
+  ],
+  "actual_diagnostic": {
+    "commit": "5b4c5ce6e0b324baa4ae9d5a57319df36124b6c4",
+    "run": 47221581146,
+    "job": 144664912777,
+    "original_log": "29b70613e681c608764df1b1cdce2b8cb7745826",
+    "all30_fileless_modules": "f610407ee029aba47f02aa2f79dc2a98565d2e17",
+    "source31": "PASS",
+    "origin_verdict": "FAIL_UNCHANGED_GUARD",
+    "model_weights": "NOT_ACQUIRED",
+    "artifact": {
+      "id": 15782173352,
+      "bytes": 1739977,
+      "sha256": "b832c34a63ec6ef1c44eccf9dc82d0af20cc4bc515bd1ebaaf0e1a89e4cfd7ca"
+    }
+  },
+  "findings": [
+    "Only the three actual stock backend proxy names are admitted; direct parent/sys.modules identity, original wrapped module/class and exact globals are all required.",
+    "Constructors and proxy methods bind audited original wheel source; Cudnn/Mkldnn share the exact audited PropModule base; QuantizedEngine directly extends ModuleType.",
+    "All three bind original audited torch._C native extension; changed source/native bytes, unbound parent, substituted class/method/original module and unknown backend remain refused.",
+    "Existing registered native-child, VF, ordinary-file and namespace guards remain byte-identical through the scoped transforms.",
+    "All18 prior conversion methods remain exactly preserved;3 meaningful added proxy methods yield21+13publisher=34 required source cases.",
+    "Complete bounded fileless metadata is retained before unchanged nonmatching refusals; no model weights were acquired in the original diagnostic."
+  ],
+  "native_conversion": "PENDING",
+  "permission": "Proceed exact reviewed tree over fae8 lease, run full34 source cases and original ABI then conversion, with original actual/native/quality boundaries."
+}

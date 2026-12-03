@@ -1,0 +1,255 @@
+name: Retain original six large-source evidence archives
+on:
+  push:
+    branches: [resonance/inspect-large6-20261203-764ac38]
+    paths: [.github/workflows/resonance-inspect-large6.yml]
+  workflow_dispatch:
+permissions:
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read all six pinned original evidence archives as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import PurePosixPath, PureWindowsPath
+          import stat
+          import time
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          import zipfile
+          
+          REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
+          RUN = 47195643309
+          SOURCE = "f88517d9f64c7b2139ba6d23f4796f8f987edf26"
+          PINS = [
+            {
+              "id": 15771218129,
+              "name": "carr-large-windows-2022-257-129-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+              "bytes": 5691,
+              "sha256": "56f7f1dc16ae985341836f24685bf4e97dc4f40b8b4a8b0c4decf8d1e106a1bd",
+              "job": 144572858997,
+              "job_name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+              "report": "actual-size.json"
+            },
+            {
+              "id": 15771609378,
+              "name": "carr-legacy-queue-windows-2022-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+              "bytes": 5414,
+              "sha256": "c0ebeef3441bd115ee6691b6fb04d9c050e7965cf90177215120db7db38662a1",
+              "job": 144572858313,
+              "job_name": "windows-2022 actual 513 MiB legacy playback queue",
+              "report": "actual-513-mib.json"
+            },
+            {
+              "id": 15772158129,
+              "name": "carr-large-ubuntu-24.04-257-129-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+              "bytes": 5690,
+              "sha256": "36063dc09d54956a2bdfdb7044cda1e770a44b0325a87dadf306cc90b9e08799",
+              "job": 144572859149,
+              "job_name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+              "report": "actual-size.json"
+            },
+            {
+              "id": 15772386501,
+              "name": "carr-legacy-queue-ubuntu-24.04-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+              "bytes": 5324,
+              "sha256": "b57837ac097609dcbdeaad02e9a10259d37b5cfdb5f5dbdb171dcd16c8b87215",
+              "job": 144572859057,
+              "job_name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+              "report": "actual-513-mib.json"
+            },
+            {
+              "id": 15773092826,
+              "name": "carr-large-ubuntu-24.04-2048-2048-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+              "bytes": 5682,
+              "sha256": "05185bf31947b55a3f95cd44f87f65e9f4f178ed6b1884f815a60b31adf101c7",
+              "job": 144572858989,
+              "job_name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+              "report": "actual-size.json"
+            },
+            {
+              "id": 15776400972,
+              "name": "carr-large-windows-2022-2048-2048-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+              "bytes": 5701,
+              "sha256": "550e89f757feb0e97973b230923edcef37b070927e57da57fa829e2d36ac2029",
+              "job": 144572859218,
+              "job_name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+              "report": "actual-size.json"
+            }
+          ]
+          USER_AGENT = "Resonance-original-six-large-evidence-inspection"
+          deadline = time.monotonic() + 480
+          
+          def require(value, message):
+              if not value:
+                  raise RuntimeError(message)
+          
+          def unique(pairs):
+              value = {}
+              for key, item in pairs:
+                  require(key not in value, "Duplicate JSON field in original evidence.")
+                  value[key] = item
+              return value
+          
+          def bad_constant(value):
+              raise ValueError("Nonfinite JSON field in original evidence.")
+          
+          def decoded(raw):
+              return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique,
+                                parse_constant=bad_constant)
+          
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          opener = build_opener(NoRedirect())
+          token = os.environ.pop("GH_TOKEN")
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": USER_AGENT}
+          base = "https://api.github.com/repos/" + REPOSITORY
+          
+          def api_json(path):
+              require(time.monotonic() < deadline, "The bounded metadata deadline expired.")
+              try:
+                  with opener.open(Request(base + path, headers=headers), timeout=30) as response:
+                      require(response.status == 200, "Original metadata status is not successful.")
+                      raw = response.read(1024**2 + 1)
+              except (HTTPError, URLError, TimeoutError, OSError):
+                  raise RuntimeError("Original metadata could not be retrieved.") from None
+              require(len(raw) <= 1024**2, "Original metadata exceeds its size allowance.")
+              return decoded(raw)
+          
+          def download(pin):
+              require(time.monotonic() < deadline, "The bounded archive deadline expired.")
+              request = Request(base + "/actions/artifacts/" + str(pin["id"]) + "/zip", headers=headers)
+              response = None
+              try:
+                  response = opener.open(request, timeout=30)
+              except HTTPError as error:
+                  if error.code != 302:
+                      error.close()
+                      raise RuntimeError("The GitHub archive API did not return the expected download.") from None
+                  location = error.headers.get("Location", "")
+                  error.close()
+                  parsed = urlsplit(location)
+                  require(parsed.scheme == "https" and parsed.hostname and not parsed.username
+                          and not parsed.password and not parsed.fragment,
+                          "The archive redirect is not an ordinary HTTPS download.")
+                  request = Request(location, headers={"User-Agent": USER_AGENT})
+                  try:
+                      response = opener.open(request, timeout=30)
+                  except (HTTPError, URLError, TimeoutError, OSError):
+                      raise RuntimeError("The original archive object could not be retrieved.") from None
+              except (URLError, TimeoutError, OSError):
+                  raise RuntimeError("The GitHub archive API could not be reached.") from None
+              try:
+                  with response:
+                      require(response.status == 200, "The original archive status is not successful.")
+                      raw = response.read(pin["bytes"] + 1)
+              except (OSError, TimeoutError):
+                  raise RuntimeError("The original archive download did not complete.") from None
+              require(len(raw) == pin["bytes"] and hashlib.sha256(raw).hexdigest() == pin["sha256"],
+                      "Original archive bytes differ.")
+              return raw
+          
+          run = api_json("/actions/runs/" + str(RUN))
+          require(run["id"] == RUN and run["head_sha"] == SOURCE and run["run_attempt"] == 1
+                  and run["status"] == "completed" and run["conclusion"] == "success"
+                  and run["path"] == ".github/workflows/carr-large-sources.yml",
+                  "The original successful six-job run differs.")
+          jobs_record = api_json("/actions/runs/" + str(RUN) + "/jobs?per_page=100")
+          require(jobs_record["total_count"] == 6 and len(jobs_record["jobs"]) == 6,
+                  "The original job inventory differs.")
+          jobs = {row["id"]: row for row in jobs_record["jobs"]}
+          require(set(jobs) == {pin["job"] for pin in PINS}, "The original six jobs differ.")
+          artifacts_record = api_json("/actions/runs/" + str(RUN) + "/artifacts?per_page=100")
+          require(artifacts_record["total_count"] == 6 and len(artifacts_record["artifacts"]) == 6,
+                  "The original archive inventory differs.")
+          artifacts = {row["id"]: row for row in artifacts_record["artifacts"]}
+          require(set(artifacts) == {pin["id"] for pin in PINS}, "The original six archives differ.")
+          result = []
+          try:
+              for pin in PINS:
+                  job, artifact = jobs[pin["job"]], artifacts[pin["id"]]
+                  require(job["id"] == pin["job"] and job["run_id"] == RUN
+                          and job["head_sha"] == SOURCE and job["name"] == pin["job_name"]
+                          and job["status"] == "completed" and job["conclusion"] == "success",
+                          "An original successful job identity differs.")
+                  require(artifact["name"] == pin["name"] and artifact["size_in_bytes"] == pin["bytes"]
+                          and artifact["digest"] == "sha256:" + pin["sha256"] and artifact["expired"] is False
+                          and artifact["workflow_run"]["id"] == RUN
+                          and artifact["workflow_run"]["head_sha"] == SOURCE,
+                          "An original archive metadata pin differs.")
+                  raw = download(pin)
+                  files, texts, json_values, by_basename = {}, {}, {}, {}
+                  with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                      entries = archive.infolist()
+                      names = [entry.filename for entry in entries]
+                      require(0 < len(entries) <= 64 and len(set(names)) == len(names)
+                              and len({name.casefold() for name in names}) == len(names)
+                              and sum(entry.file_size for entry in entries) <= 4 * 1024**2,
+                              "The original evidence member inventory exceeds its bound.")
+                      for entry in entries:
+                          require(time.monotonic() < deadline, "The bounded member-read deadline expired.")
+                          name = PurePosixPath(entry.filename)
+                          kind = stat.S_IFMT(entry.external_attr >> 16)
+                          require(entry.filename and not name.is_absolute()
+                                  and not PureWindowsPath(entry.filename).drive
+                                  and ".." not in name.parts and "\\" not in entry.filename
+                                  and "\x00" not in entry.filename and not entry.flag_bits & 1
+                                  and kind in (0, stat.S_IFREG, stat.S_IFDIR)
+                                  and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                                  and 0 <= entry.file_size <= 1024**2,
+                                  "An original evidence member is not bounded ordinary data.")
+                          if entry.is_dir():
+                              require(entry.file_size == 0, "A directory carries unexpected bytes.")
+                              continue
+                          require(name.suffix in (".json", ".txt", ".log", ".xml"),
+                                  "An unexpected payload was included in the evidence archive.")
+                          data = archive.read(entry)
+                          require(len(data) == entry.file_size, "An original member is truncated.")
+                          files[entry.filename] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                                                  "crc32": format(entry.CRC, "08x")}
+                          text = data.decode("utf-8")
+                          texts[entry.filename] = text
+                          require(name.name not in by_basename, "An original evidence basename is ambiguous.")
+                          by_basename[name.name] = entry.filename
+                          if name.suffix == ".json":
+                              json_values[entry.filename] = decoded(data)
+                  required = {"tested-commit.txt", "installed-packages.json", "contracts.txt",
+                              pin["report"], pin["report"].replace(".json", ".txt")}
+                  require(required <= set(by_basename), "A complete original report is absent.")
+                  require(texts[by_basename["tested-commit.txt"]].strip() == SOURCE,
+                          "The retained tested commit differs from the original job.")
+                  require(isinstance(json_values[by_basename[pin["report"]]], dict),
+                          "The actual original measurement report is not a JSON object.")
+                  result.append({"pin": pin, "member_count": len(entries), "ordinary_files": len(files),
+                                 "member_sha256_crc": files, "complete_texts": texts,
+                                 "complete_json": json_values, "job_steps": job["steps"],
+                                 "all_member_bytes_verified": True})
+          finally:
+              headers.pop("Authorization", None)
+              del token
+          report = {"schema": "resonance-original-large-six-member-retention/1",
+                    "inspection": "COMPLETE_READ_ONLY_ARTIFACTS", "repository": REPOSITORY,
+                    "run_id": RUN, "source_commit": SOURCE, "run_attempt": 1,
+                    "original_run_conclusion": "success", "original_jobs": 6,
+                    "artifacts": result, "parent_original_log_receipt": "c65641da960fc271937de8ebb974ede67ddf8ae4",
+                    "new_tests_or_native_execution": "NOT_RUN", "payload_extraction_or_execution": "NONE"}
+          rendered = json.dumps(report, ensure_ascii=True, sort_keys=True, indent=2)
+          require(len(rendered.encode("utf-8")) <= 8 * 1024**2, "The retained evidence output exceeds its bound.")
+          rendered = rendered.replace("#", "\\u0023").replace("::", "\\u003a\\u003a")
+          require(json.loads(rendered) == report, "The escaped evidence output changed its meaning.")
+          print(rendered)
+          PY

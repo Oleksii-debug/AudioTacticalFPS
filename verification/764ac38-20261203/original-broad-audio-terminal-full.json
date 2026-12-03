@@ -1,0 +1,402 @@
+{
+  "bounded_display_truncated_lines": 34,
+  "counter_explanation": "NOT_INFERRED_BY_READER",
+  "declared_junit_tests": 22999,
+  "full_log_bytes": 14424080,
+  "full_log_lines": 167547,
+  "full_log_read_to_eof": true,
+  "full_log_sha256": "fbad53699a27afed351ae062da6598df55fa4c8ac2a495efa306e8a76b6ba0cd",
+  "inspection": "COMPLETE_READ_ONLY_LOG",
+  "job_id": 144572859504,
+  "last_case_events": [
+    {
+      "line": 166326,
+      "text": "CASE_END 22964 0.063s"
+    },
+    {
+      "line": 166329,
+      "text": "CASE_START 22965 tests/e2e/test_audio_cli.py::test_actual_cli_plan_render_resume_preserves_source_and_exact_duration"
+    },
+    {
+      "line": 166333,
+      "text": "CASE_END 22965 4.719s"
+    }
+  ],
+  "new_tests_or_native_execution": "NOT_RUN",
+  "observed_junit_case_records": 22965,
+  "original_job_conclusion": "failure",
+  "original_junit_receipt": "05992206a0b26982043368a1f7a9be4f322f00df",
+  "original_regression_step": {
+    "completed_at": "2026-12-03T22:08:37Z",
+    "conclusion": "failure",
+    "name": "Run provider safety, source integrity and audio recovery regressions",
+    "number": 15,
+    "started_at": "2026-12-03T20:42:38Z",
+    "status": "completed"
+  },
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_attempt": 1,
+  "run_id": 47195643280,
+  "schema": "resonance-audio120-original-terminal-inspection/1",
+  "source_commit": "f88517d9f64c7b2139ba6d23f4796f8f987edf26",
+  "tail": [
+    "SKIPPED [2] tests\\assistant\\test_res09_argos_installed_evidence.py:361: POSIX byte-name test.",
+    "SKIPPED [16] tests\\assistant\\test_res09_argos_installed_evidence.py:407: FIFO not available on this platform.",
+    "SKIPPED [16] tests\\assistant\\test_res09_argos_installed_evidence.py:417: Filesystem does not expose the requested mode change.",
+    "SKIPPED [1] tests\\audio\\test_cli_signals.py:37: POSIX SIGINT delivery; native Windows cancellation is separately probed.",
+    "SKIPPED [1] tests\\audio\\test_music_adapters.py:60: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.",
+    "SKIPPED [1] tests\\audio\\test_music_adapters.py:89: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.",
+    "SKIPPED [2] tests\\audio\\test_music_checkpoint_safety.py:27: POSIX os.replace injection",
+    "SKIPPED [1] tests\\audio\\test_omnivoice_silence.py:133: POSIX replacement test; Windows retains a deny-write/delete handle",
+    "SKIPPED [4] tests\\audio\\test_pcm_playback_integrity.py:14: Windows payload readers exclude these writers; separately tested",
+    "SKIPPED [1] tests\\audio\\test_playback_platform.py:6: Windows uses its native device gate",
+    "SKIPPED [1] tests\\audio\\test_playback_platform.py:18: Windows reports no audio output device.",
+    "SKIPPED [1] tests\\audio\\test_playback_platform.py:32: Actual ffplay dummy-device probe requires an installed POSIX ffplay.",
+    "SKIPPED [2] tests\\audio\\test_res01_protected_exchange_identity.py:141: POSIX descriptor/path replacement injection",
+    "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:197: POSIX descriptor/path replacement injection",
+    "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:348: POSIX descriptor/path replacement injection",
+    "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:364: POSIX same-size mutation injection",
+    "SKIPPED [1] tests\\audio\\test_res01_protected_exchange_identity.py:386: POSIX descriptor/path replacement injection",
+    "SKIPPED [112] tests\\audio\\test_res04_consolidation_settlement.py:77: POSIX external writer fault injection; Windows native leases tested separately",
+    "SKIPPED [112] tests\\audio\\test_res04_consolidation_settlement.py:200: External mutation fault injection is POSIX-specific",
+    "SKIPPED [3] tests\\audio\\test_res04_studio_player_reopen.py:14: POSIX dummy sink; native WinMM requires separate acceptance",
+    "SKIPPED [24] tests\\audio\\test_res05_cue_runtime_flush.py:22: Standalone runtime-copy probe is POSIX only",
+    "SKIPPED [1] tests\\audio\\test_res05_encoded_measurement.py:137: Native Windows write denial requires separate qualification",
+    "SKIPPED [9] tests\\audio\\test_res05_midi_cancel.py:60: could not import 'mido': No module named 'mido'",
+    "SKIPPED [6] tests\\audio\\test_res05_music_runtime_flush.py:21: Standalone runtime-copy probe is POSIX only",
+    "SKIPPED [6] tests\\audio\\test_res05_music_runtime_flush.py:91: Requires standalone POSIX FFmpeg runtime copy",
+    "SKIPPED [3] tests\\audio\\test_res05_native_fluidsynth_profile.py:103: Explicit native fixture opt-in required",
+    "SKIPPED [2] tests\\audio\\test_res05_native_fluidsynth_profile.py:130: Explicit native fixture opt-in required",
+    "SKIPPED [2] tests\\audio\\test_res05_native_fluidsynth_profile.py:167: Explicit native fixture opt-in required",
+    "SKIPPED [1] tests\\audio\\test_res05_native_fluidsynth_profile.py:215: Explicit native fixture opt-in required",
+    "SKIPPED [4] tests\\audio\\test_res05_native_fluidsynth_profile.py:237: Explicit native fixture opt-in required",
+    "SKIPPED [3] tests\\audio\\test_res05_publication_flush.py:39: Windows denied the injected modification while the stage was open.",
+    "SKIPPED [2] tests\\audio\\test_res05_stage_inventory.py:15: POSIX special-file fixture",
+    "SKIPPED [1] tests\\audio\\test_res05_stage_inventory.py:68: POSIX link fixture",
+    "SKIPPED [1] tests\\audio\\test_res05_stage_inventory.py:91: POSIX link fixture",
+    "SKIPPED [1] tests\\audio\\test_res05_stage_owned.py:98: POSIX FIFO test",
+    "SKIPPED [192] tests\\audio\\test_res08_playback_source.py:86: Windows write/delete exclusion has a separate test",
+    "SKIPPED [5] tests\\audio\\test_res08_real_disk_full.py:96: Requires an explicitly supplied private Linux tmpfs",
+    "SKIPPED [1] tests\\audio\\test_res08_real_disk_full.py:125: Requires an explicitly supplied private Linux tmpfs",
+    "SKIPPED [5] tests\\audio\\test_res08_real_disk_full.py:152: Requires an explicitly supplied private Linux tmpfs",
+    "SKIPPED [6] tests\\audio\\test_res12_audio_snapshot_reads.py:12: POSIX FIFO/symlink race",
+    "SKIPPED [3] tests\\audio\\test_res12_real_export_recovery.py:107: Windows holds an exclusive-to-writers input handle.",
+    "SKIPPED [3] tests\\audio\\test_res12_storage_recheck.py:9: POSIX absolute-path optimization",
+    "SKIPPED [3] tests\\audio\\test_res12_storage_recheck.py:31: POSIX symlink semantics",
+    "SKIPPED [1] tests\\audio\\test_res12_storage_recheck.py:58: POSIX symlink semantics",
+    "SKIPPED [3] tests\\audio\\test_res12_storage_recheck.py:90: Portable name can be created on POSIX",
+    "SKIPPED [1] tests\\audio\\test_speech_pcm_container_contract.py:104: POSIX replacement diagnostic; Windows denies writers.",
+    "= 121 failed, 22254 passed, 590 skipped, 4 warnings, 34 subtests passed in 5154.51s (1:25:54) =",
+    "##[error]Process completed with exit code 1.",
+    "##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "with:",
+    "  name: carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1",
+    "  path: carr-library/audio-ci-results/",
+    "  if-no-files-found: warn",
+    "  retention-days: 7",
+    "  compression-level: 6",
+    "  overwrite: false",
+    "  include-hidden-files: false",
+    "  archive: true",
+    "env:",
+    "  PYTHONUTF8: 1",
+    "  PYTHONUNBUFFERED: 1",
+    "  HF_HUB_OFFLINE: 1",
+    "  TRANSFORMERS_OFFLINE: 1",
+    "  DO_NOT_TRACK: 1",
+    "  CARR_LONG_AUDIO_TESTS: 1",
+    "  pythonLocation: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "  PKG_CONFIG_PATH: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64/lib/pkgconfig",
+    "  Python_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "  Python2_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "  Python3_ROOT_DIR: C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "  CARR_FFMPEG: D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffmpeg.exe",
+    "##[endgroup]",
+    "With the provided path, there will be 36 files uploaded",
+    "Artifact name is valid!",
+    "Root directory input is valid!",
+    "Uploading artifact: carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1.zip",
+    "Beginning upload of artifact content to blob storage",
+    "Uploaded bytes 314851",
+    "Finished uploading artifact content to blob storage!",
+    "SHA256 digest of uploaded artifact is f88d66fbfa0c9885899f5f75bcb0f25414f83da1316a13003a0840be65dad67a",
+    "Finalizing artifact upload",
+    "Artifact carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1 successfully finalized. Artifact ID 15778816711",
+    "Artifact carr-audio-f88517d9f64c7b2139ba6d23f4796f8f987edf26-1 has been successfully uploaded! Final size is 314851 bytes. Artifact ID is 15778816711",
+    "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47195643280/artifacts/15778816711",
+    "Post job cleanup.",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" version",
+    "git version 2.56.1.windows.1",
+    "Temporarily overriding HOME='D:\\a\\_temp\\a81a612c-791f-4437-b9d7-3db71f11a2d2' before making global git config changes",
+    "Adding repository directory to the temporary git global config as a safe directory",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --global --add safe.directory D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+    "Removing SSH command configuration",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp core\\.sshCommand",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'core\\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\\\"\"",
+    "Removing HTTP extra header",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp http\\.https\\:\\/\\/github\\.com\\/\\.extraheader",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"sh -c \\\"git config --local --name-only --get-regexp 'http\\.https\\:\\/\\/github\\.com\\/\\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\\\"\"",
+    "Removing includeIf entries pointing to credentials config files",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" config --local --name-only --get-regexp ^includeIf\\.gitdir:",
+    "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" submodule foreach --recursive \"git config --local --show-origin --name-only --get-regexp remote.origin.url\"",
+    "Cleaning up orphan processes"
+  ],
+  "terminal_summaries": [
+    {
+      "line": 2953,
+      "text": "============================= 14 passed in 0.56s =============================="
+    },
+    {
+      "line": 3042,
+      "text": "============================= 71 passed in 4.05s =============================="
+    },
+    {
+      "line": 3066,
+      "text": "============================== 6 passed in 0.86s =============================="
+    },
+    {
+      "line": 3109,
+      "text": "============================= 25 passed in 24.17s ============================="
+    },
+    {
+      "line": 3146,
+      "text": "============================= 19 passed in 0.48s =============================="
+    },
+    {
+      "line": 3172,
+      "text": "============================== 8 passed in 1.55s =============================="
+    },
+    {
+      "line": 3214,
+      "text": "======================== 24 passed in 64.25s (0:01:04) ========================"
+    },
+    {
+      "line": 3261,
+      "text": "============================= 29 passed in 33.00s ============================="
+    },
+    {
+      "line": 3286,
+      "text": "============================== 7 passed in 1.81s =============================="
+    },
+    {
+      "line": 3316,
+      "text": "============================= 12 passed in 2.56s =============================="
+    },
+    {
+      "line": 3354,
+      "text": "======================= 20 passed in 128.14s (0:02:08) ========================"
+    },
+    {
+      "line": 3378,
+      "text": "============================== 6 passed in 9.62s =============================="
+    },
+    {
+      "line": 3401,
+      "text": "============================== 5 passed in 7.40s =============================="
+    },
+    {
+      "line": 3425,
+      "text": "============================== 6 passed in 9.88s =============================="
+    },
+    {
+      "line": 3656,
+      "text": "============================= 213 passed in 0.98s ============================="
+    },
+    {
+      "line": 3687,
+      "text": "============================= 13 passed in 0.79s =============================="
+    },
+    {
+      "line": 3728,
+      "text": "============================= 23 passed in 1.88s =============================="
+    },
+    {
+      "line": 3766,
+      "text": "============================= 20 passed in 0.43s =============================="
+    },
+    {
+      "line": 3816,
+      "text": "============================= 32 passed in 0.31s =============================="
+    },
+    {
+      "line": 3850,
+      "text": "============================= 16 passed in 6.03s =============================="
+    },
+    {
+      "line": 3876,
+      "text": "============================= 8 passed in 22.57s =============================="
+    },
+    {
+      "line": 3902,
+      "text": "============================== 8 passed in 2.90s =============================="
+    },
+    {
+      "line": 3956,
+      "text": "============================= 36 passed in 42.57s ============================="
+    },
+    {
+      "line": 4012,
+      "text": "======================= 38 passed in 185.45s (0:03:05) ========================"
+    },
+    {
+      "line": 4039,
+      "text": "============================= 11 passed in 1.09s =============================="
+    },
+    {
+      "line": 4083,
+      "text": "============================= 24 passed in 11.10s ============================="
+    },
+    {
+      "line": 4175,
+      "text": "============================= 74 passed in 22.33s ============================="
+    },
+    {
+      "line": 4204,
+      "text": "============================= 11 passed in 2.26s =============================="
+    },
+    {
+      "line": 4226,
+      "text": "============================== 4 passed in 1.60s =============================="
+    },
+    {
+      "line": 4254,
+      "text": "============================= 10 passed in 2.67s =============================="
+    },
+    {
+      "line": 4298,
+      "text": "============================= 26 passed in 18.86s ============================="
+    },
+    {
+      "line": 4333,
+      "text": "============================= 17 passed in 29.68s ============================="
+    },
+    {
+      "line": 4360,
+      "text": "============================= 9 passed in 20.47s =============================="
+    },
+    {
+      "line": 4396,
+      "text": "======================== 12 passed, 1 warning in 4.70s ========================"
+    },
+    {
+      "line": 4419,
+      "text": "============================= 5 passed in 59.44s =============================="
+    },
+    {
+      "line": 4441,
+      "text": "============================== 4 passed in 0.88s =============================="
+    },
+    {
+      "line": 4462,
+      "text": "============================== 3 passed in 9.16s =============================="
+    },
+    {
+      "line": 4501,
+      "text": "============================= 21 passed in 5.35s =============================="
+    },
+    {
+      "line": 4562,
+      "text": "============================= 43 passed in 36.96s ============================="
+    },
+    {
+      "line": 4591,
+      "text": "============================= 11 passed in 9.09s =============================="
+    },
+    {
+      "line": 4665,
+      "text": "======================== 56 passed in 63.26s (0:01:03) ========================"
+    },
+    {
+      "line": 4723,
+      "text": "======================= 40 passed in 107.02s (0:01:47) ========================"
+    },
+    {
+      "line": 4762,
+      "text": "============================= 21 passed in 22.05s ============================="
+    },
+    {
+      "line": 4800,
+      "text": "============================= 20 passed in 34.37s ============================="
+    },
+    {
+      "line": 4826,
+      "text": "============================== 8 passed in 0.29s =============================="
+    },
+    {
+      "line": 4853,
+      "text": "============================== 9 passed in 2.64s =============================="
+    },
+    {
+      "line": 4878,
+      "text": "============================== 7 passed in 3.57s =============================="
+    },
+    {
+      "line": 4925,
+      "text": "============================= 29 passed in 7.91s =============================="
+    },
+    {
+      "line": 4960,
+      "text": "============================= 17 passed in 24.72s ============================="
+    },
+    {
+      "line": 4986,
+      "text": "============================== 8 passed in 4.93s =============================="
+    },
+    {
+      "line": 5025,
+      "text": "============================= 21 passed in 50.18s ============================="
+    },
+    {
+      "line": 5048,
+      "text": "============================== 5 passed in 1.32s =============================="
+    },
+    {
+      "line": 5072,
+      "text": "============================== 6 passed in 0.36s =============================="
+    },
+    {
+      "line": 5099,
+      "text": "============================== 9 passed in 5.47s =============================="
+    },
+    {
+      "line": 5128,
+      "text": "======================= 11 passed in 298.22s (0:04:58) ========================"
+    },
+    {
+      "line": 5145,
+      "text": "============================= 1 passed in 24.02s =============================="
+    },
+    {
+      "line": 5176,
+      "text": "======================= 14 passed in 140.44s (0:02:20) ========================"
+    },
+    {
+      "line": 5208,
+      "text": "======================= 15 passed in 154.86s (0:02:34) ========================"
+    },
+    {
+      "line": 5210,
+      "text": "Required suites complete: 81; passed=81; failed=0"
+    },
+    {
+      "line": 5276,
+      "text": "============================= 30 passed in 1.44s =============================="
+    },
+    {
+      "line": 5278,
+      "text": "Required suites complete: 1; passed=1; failed=0"
+    },
+    {
+      "line": 5531,
+      "text": "============================= 40 passed in 15.73s ============================="
+    },
+    {
+      "line": 5533,
+      "text": "Required suites complete: 1; passed=1; failed=0"
+    },
+    {
+      "line": 167494,
+      "text": "= 121 failed, 22254 passed, 590 skipped, 4 warnings, 34 subtests passed in 5154.51s (1:25:54) ="
+    }
+  ]
+}

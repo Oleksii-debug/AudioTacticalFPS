@@ -1,0 +1,133 @@
+{
+  "schema": "resonance-current-setup-nvda-source-template-peer/1",
+  "status": "PASS_BOUND_SOURCE_AND_UNBOUND_TEMPLATE_REVIEW",
+  "packet": "59e31b9447c915c16d060367fdff9a551e93847d",
+  "application": "74266ec9be996490aaacc4fd8db2ebb58e03fe42",
+  "tree": "f8b1c04c03534b2e57ff2e6864a85723d62db4f6",
+  "files": [
+    {
+      "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+      "blob": "3b21f3eee46e65a55c05bcd41c08990c5db1fe2b",
+      "sha256": "a95dc74169838ecf14973f536be9f96f00349a40be447d544744c87fa13fc987",
+      "bytes": 10352
+    },
+    {
+      "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+      "blob": "c21b87049184f93a2213ecf3e19694f61a36e5c3",
+      "sha256": "3c7894991ded1e6773a7991b4ce443d13b8c583f754e95daf48a2df91607103b",
+      "bytes": 25426
+    },
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "blob": "46636500d732f4e415790f2245b04a052624aff2",
+      "sha256": "fec421062a24ea8a56e3e919729e2dd18ce6395330cf03c73e38842cbaff6972",
+      "bytes": 45477
+    },
+    {
+      "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+      "blob": "078c5b09b6ba105434d010071e76f318370d2385",
+      "sha256": "94b036a2b71b8f1efea04549eea618ac84cc888190f431867c1d325cb4b680d4",
+      "bytes": 8370
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "blob": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "sha256": "36231000e4864e7aeea11bbde9d966d344cd4133fcd62214e1164d1d38b2af72",
+      "bytes": 17493
+    }
+  ],
+  "exact_inverses": [
+    {
+      "path": "carr-library/scripts/prepare_setup_nvda_core.ps1",
+      "before": "d541d38e229401bf8e070199551dc99a271e1bc4",
+      "after": "3b21f3eee46e65a55c05bcd41c08990c5db1fe2b",
+      "counts": [
+        1,
+        1,
+        1
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualify_setup_nvda_installed_identity.py",
+      "before": "26d60d366e00d26b6b6c6bd8aa545332e3e1cb03",
+      "after": "c21b87049184f93a2213ecf3e19694f61a36e5c3",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/windows_setup_nvda_smoke.py",
+      "before": "8ba7113e541ba1984b5cf335f176a9d283bc93c0",
+      "after": "46636500d732f4e415790f2245b04a052624aff2",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/read_standard_setup_owner_assets.py",
+      "before": "c2a929eed8e960e406fe9647b99d7c6ce1d8dc5e",
+      "after": "078c5b09b6ba105434d010071e76f318370d2385",
+      "counts": [
+        1,
+        1
+      ],
+      "forward_inverse": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_setup_nvda.py",
+      "before": "8e3720cc20d87378781c3f6bb2224f60a0f73fc0",
+      "after": "746fb177ff46f3440cfcb8619b5a8ee54a84c407",
+      "counts": [
+        1,
+        1
+      ],
+      "forward_inverse": "EXACT"
+    }
+  ],
+  "template": {
+    "blob": "8b2f00785535fc1c69eb2f3a18ace887e55f0576",
+    "bytes": 20485,
+    "sha256": "984500f676260bdd66667852202f04af512b4cb52f95e4925c005d0508ed5492",
+    "remaining_placeholders": [
+      "@@APP_COMMIT@@",
+      "@@APP_TREE@@",
+      "@@CORE_HELPER_BLOB@@",
+      "@@IDENTITY_HELPER_BLOB@@",
+      "@@NATIVE_HELPER_BLOB@@",
+      "@@NATIVE_TESTS_BLOB@@",
+      "@@ASSETS_READER_BLOB@@",
+      "@@ASSETS_TESTS_BLOB@@",
+      "@@INPUT_CONTRACT_BLOB@@"
+    ],
+    "private_asset_contract": "PENDING_ACTUAL_COMPILED_MAIN_DELIVERY"
+  },
+  "findings": [
+    "Allfive full baseline/candidate pairs were independently fetched; each of18 declared identity/count substitutions is unique and every full inverse is byte-exact. No native or admission function body changes beyond those literals.",
+    "APP74266/tree f8b1 bindings agree across CORE producer, installed verifier, native helper, asset reader and fixture. Counts correctly distinguish475Python,547payload,564archive including oneRECORD and563 original installed-byte comparisons.",
+    "Installed admission reads ci_check from the exact application commit and extracts its unchanged INSTALLED_IDENTITY AST literal; it has no stale hard-coded5dc pin. Allsix frozen native/helper/toolchain source pins independently match complete current74266 tree.",
+    "Template's exact add-only source union is feasible: allnine selected qualifier/contract/workflow paths are absent from current app. Qualification checkout uses full history for source comparison; app remains separately checked out at exactcommit/tree.",
+    "All54 complete source contracts (17wizard+14landing+12retention+11assetreader) precede private asset acquisition. Both prepare-nvda and run CLI argument names and core/assets receipt keys match the exact helpers.",
+    "Only two exact private inputs are selected from the separately authenticated five-asset draft contract; download still delegates to the unchanged267df reader/publisher boundary. No asset IDs, sizes or hashes are invented or approved by this review.",
+    "Actual Setup is the downloaded retained executable, bound to complete original lifecycle/source-wheel/toolchain evidence. Separate CORE build supplies only the driver and does not rebuild or substitute that Setup.",
+    "Original16 native keyboard/generated-speech observations, owned process deadlines/cleanup, default-No decisions, actual visible install and uninstall checks remain unchanged. Automated native observation does not attest human approval, listening, Authenticode or SmartScreen.",
+    "Workflow limits preserve headroom (120min job,30min CORE,5min prepare,45min native,10min after-check), token is scoped only to private acquisition, and public upload selects bounded authored logs/JSON rather than executable/archive payload."
+  ],
+  "limits": {
+    "final_contract_and_expanded_template": "REQUIRES_ACTUAL_ASSET_BINDING_AND_FINAL_READBACK",
+    "new_compile_or_tests": "NOT_RUN_BY_REVIEWER",
+    "native_setup": "NOT_RUN",
+    "main_or_ref_change_by_peer": "NONE"
+  }
+}

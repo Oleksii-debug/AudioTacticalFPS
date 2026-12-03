@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "task": "Read exact original indexed planner failure; no re-execution",
+  "parent": "5f8e5e61d84b79da324a129e332b25bc5df51d65",
+  "base_tree": "0691159cfa204932ebe8133c3af5fdc5d1c8ba11",
+  "path": ".github/workflows/resonance-inspect-planner-source-boundary.yml",
+  "baseline": "f881914dd9b18be3ea02402bbad9b9ca1452eb35",
+  "candidate": "728fed890c78f71fd2066a685ee0f01a7b6a6859",
+  "transforms": [
+    [
+      "ARTIFACT_ID = 15778664823",
+      "ARTIFACT_ID = 15783800320"
+    ],
+    [
+      "EXPECTED_SIZE = 64785",
+      "EXPECTED_SIZE = 92900"
+    ],
+    [
+      "EXPECTED_SHA = \"4c10002cbe0506802887901b03655280caf1f90440bae011c6cd3206ac469b79\"",
+      "EXPECTED_SHA = \"bb9c48f623483f63b563e8bac87960e5dc188018f10050102fbfd153dce7cdc1\""
+    ],
+    [
+      "SOURCE = \"08cbb7c168c59a105113338a6b3b46011ee2e4d3\"",
+      "SOURCE = \"a1f3ebd3b1baa46dd881def9470fa38e7c8d5299\""
+    ],
+    [
+      "\"original_run\": 47215957015",
+      "\"original_run\": 47222272316"
+    ],
+    [
+      "require(len(files) == 39, \"The complete original actual planning inventory differs.\")",
+      "require(len(files) == 54, \"The complete original actual planning inventory differs.\")"
+    ]
+  ],
+  "full_inverse_exact": true,
+  "observed": {
+    "run": 47222272316,
+    "job": 144667337652,
+    "raw_log": "773d022436e7627895dc10eb1354a40990daa905",
+    "artifact_id": 15783800320,
+    "artifact_size": 92900,
+    "artifact_sha256": "bb9c48f623483f63b563e8bac87960e5dc188018f10050102fbfd153dce7cdc1",
+    "uploaded_files": 54
+  },
+  "unchanged": [
+    "read only ZIP membership and bounded UTF8 original texts",
+    "native fixtures and their rejection behavior",
+    "API-only credentials, no redirect forwarding",
+    "archive size, traversal, ordinary file, CRC and exact hashes",
+    "never execute artifact code"
+  ]
+}
