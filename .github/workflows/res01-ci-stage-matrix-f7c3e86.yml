@@ -1,0 +1,76 @@
+name: RES-01 exact receiving stage and matrix source qualification
+on:
+  push:
+    branches: [res01/ci-stage-matrix-f7c3e86]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f7c3e8664e06e7c70035e8bfffdffec866bce765
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Record exact source and provision source-test dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res01-source-results
+          git rev-parse HEAD | tee res01-source-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "f7c3e8664e06e7c70035e8bfffdffec866bce765"
+          git rev-parse HEAD:carr-library | tee res01-source-results/product-tree.txt
+          python -m pip install pytest==9.0.2 numpy==2.3.5
+          python -c "import tomllib,subprocess,sys; p=tomllib.load(open('pyproject.toml','rb')); subprocess.check_call([sys.executable,'-m','pip','install',*p['project']['dependencies']])"
+          python -m pip install --only-binary=:all: imageio-ffmpeg==0.6.0
+          python -m pip check
+          python -m pip list --format=json > res01-source-results/dependencies.json
+      - name: Provision exact source-test FFmpeg wheel
+        run: |
+          set -euo pipefail
+          python - <<'PY' | tee res01-source-results/ffmpeg-provision.txt
+          import hashlib, os, pathlib, shutil, subprocess
+          import imageio_ffmpeg
+          os.environ.pop('IMAGEIO_FFMPEG_EXE', None)
+          source = pathlib.Path(imageio_ffmpeg.get_ffmpeg_exe())
+          folder = pathlib.Path(os.environ['RUNNER_TEMP']) / 'res01-ffmpeg'
+          folder.mkdir(parents=True, exist_ok=True)
+          target = folder / ('ffmpeg.exe' if os.name == 'nt' else 'ffmpeg')
+          shutil.copy2(source, target)
+          with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as file:
+              file.write(str(folder) + '\n')
+          with target.open('rb') as file:
+              print('FFmpeg SHA256:', hashlib.file_digest(file, 'sha256').hexdigest())
+          subprocess.run([str(target), '-version'], check=True)
+          PY
+      - name: Exercise exact receiving candidate source tests
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          ffmpeg -version > res01-source-results/ffmpeg.txt
+          python -m pytest -q -rs tests/audio/test_kx47_pinned_loader_abi.py tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_dialog_manifest_authority.py tests/audio/test_res01_portable_receipt.py tests/audio/test_omnivoice_silence.py tests/audio/test_res01_omnivoice_acceptance_probe.py tests/audio/test_res01_timeline_authority.py tests/audio/test_res01_dry_stem.py tests/audio/test_voice_reference_pcm_quality.py tests/audio/test_voice_reference_admission.py tests/audio/test_openvoice_reference_container.py tests/audio/test_engine_registry_transaction.py tests/audio/test_engine_profiles.py tests/audio/test_res01_ci_scope.py tests/audio/test_res01_omnivoice_reference_runtime_matrix.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res01-source-results/source.xml')
+          cases = [case for case in root.iter('testcase')
+                   if case.get('classname', '').endswith('test_res01_omnivoice_reference_runtime_matrix')]
+          if len(cases) != 16 or len({case.get('name') for case in cases}) != 16 or any(
+              case.find(tag) is not None for case in cases for tag in ('skipped','failure','error')):
+              raise SystemExit('Required 16 runtime matrix cases were not all executed successfully')
+          print('Required reference/runtime matrix: 16 PASS')
+          PY
