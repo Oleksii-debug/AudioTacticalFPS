@@ -76,7 +76,7 @@ jobs:
       - name: Require actual installed preference, lifecycle and appearance contracts
         timeout-minutes: 8
         run: |
-          & $env:CARR_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 tests/reader/test_voice_preferences.py tests/ui/test_reader_voice_preferences.py tests/ui/test_live_reading.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/ui/test_res02_discovery_handoff.py tests/ui/test_res02_voice_status.py tests/reader/test_res02_checkpoint_source_commit.py 2>&1 | Tee-Object ci-results/reader-preferences.txt
+          & $env:CARR_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 tests/reader/test_voice_preferences.py tests/ui/test_reader_voice_preferences.py tests/ui/test_live_reading_locale.py tests/ui/test_live_reading.py tests/reader/test_appearance.py tests/ui/test_reader_appearance.py tests/ui/test_res02_discovery_handoff.py tests/ui/test_res02_voice_status.py tests/reader/test_res02_checkpoint_source_commit.py 2>&1 | Tee-Object ci-results/reader-preferences.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the exact official portable NVDA and unchanged upstream spy
         timeout-minutes: 6
