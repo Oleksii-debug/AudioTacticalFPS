@@ -204,8 +204,9 @@ def test_stop_after_boundary_skips_next_review_work(endpoint, monkeypatch, bound
         monkeypatch.setattr(llm, '_object', stop)
     elif boundary == 'proposal':
         original = llm.parse_local_proposal
-        def stop(*args):
-            result = original(*args)
+        def stop(*args, **kwargs):
+            assert kwargs == {'instruction': GOAL}
+            result = original(*args, **kwargs)
             e.stopped = True
             return result
         monkeypatch.setattr(llm, 'parse_local_proposal', stop)

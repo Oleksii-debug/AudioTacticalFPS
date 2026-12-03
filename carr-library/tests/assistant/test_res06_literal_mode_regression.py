@@ -80,7 +80,8 @@ def test_prompt_distinguishes_field_from_enum_and_preserves_exact_source():
     assert 'exactly one of the JSON strings "narration" or "script"' in llm.SYSTEM
     assert 'text is the field name, not a mode' in llm.SYSTEM
     assert 'repeated spaces' in llm.SYSTEM
-    assert 'decoded arguments.text equals the selected passage exactly' in llm.SYSTEM
+    assert 'JSON escaping is permitted only when decoded text is identical.' in llm.SYSTEM
+    assert 'The application copies the inclusive range exactly.' in llm.SYSTEM
     assert 'omit\ninput_kind when using that object' in llm.SYSTEM
 
 
@@ -88,4 +89,7 @@ def test_prompt_distinguishes_field_from_enum_and_preserves_exact_source():
 def test_instruction_payload_keeps_exact_codepoints(text):
     instruction = "Prepare only an editable draft: " + text
     request = llm.local_plan_request(instruction)
-    assert json.loads(request.text[len(llm.SYSTEM):]) == {"instruction": instruction}
+    payload = json.loads(request.text[len(llm.SYSTEM):])
+    assert payload == {"instruction_lines": [
+        [number, line] for number, line in enumerate(instruction.splitlines(keepends=True), 1)]}
+    assert "".join(line for _, line in payload["instruction_lines"]) == instruction
