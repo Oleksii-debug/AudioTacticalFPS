@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import platform
+import runpy
 import subprocess
 import sys
 import time
@@ -42,71 +43,6 @@ class ObservedRegistry:
                            'voice': settings['voice'], 'language': settings['language'],
                            'pcm_sha256': sha(output), 'elapsed_seconds': time.monotonic() - started})
         return result
-
-
-def load_acceptance_helper(product, relative, name):
-    """Load an existing acceptance helper without adding checkout paths."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(name, product / relative)
-    if spec is None or spec.loader is None:
-        raise RuntimeError('The required installed acceptance helper is unavailable.')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def admit_installed(args, product):
-    """Reuse the ordinary installed desktop and wheel-record admission."""
-    import importlib.metadata
-    desktop = load_acceptance_helper(product, 'scripts/windows_installed_desktop_smoke.py',
-                                     '_piper_installed_desktop_acceptance')
-    bundle, manifest_digest = desktop.admit(args)
-    import carr_library
-    origin = load_acceptance_helper(product, 'scripts/windows_automatic_ocr_smoke.py',
-                                    '_piper_installed_record_acceptance')
-    package = origin._installed_package_root(
-        importlib.metadata.distributions(), carr_library.__file__, product)
-    expected = (bundle / '.venv/Lib/site-packages/carr_library').resolve(strict=True)
-    if package != expected:
-        raise AssertionError('The imported Studio package belongs to another installation.')
-    return package, {'bundle': str(bundle), 'manifest_sha256': manifest_digest,
-                     'interpreter': str(Path(sys.executable).resolve(strict=True)),
-                     'package_root': str(package), 'source_commit': args.source_commit}
-
-
-def installed_modules(package, product, *, require_studio=False):
-    """Bind all loaded product modules to installed files and candidate bytes."""
-    hashes = {}
-    expected_source = product / 'src/carr_library'
-    for name, module in tuple(sys.modules.items()):
-        if name != 'carr_library' and not name.startswith('carr_library.'):
-            continue
-        relative = Path(*name.split('.')[1:])
-        filename = getattr(module, '__file__', None)
-        if filename is None:
-            origins = [Path(path).resolve(strict=True) for path in module.__path__]
-            if origins != [package / relative]:
-                raise AssertionError('Namespace package is outside the installed wheel: ' + name)
-            continue
-        relative = relative / '__init__.py' if hasattr(module, '__path__') else relative.with_suffix('.py')
-        actual = Path(filename).resolve(strict=True)
-        if actual != package / relative:
-            raise AssertionError('Module is outside the installed wheel: ' + name)
-        digest = sha(actual)
-        if digest != sha(expected_source / relative):
-            raise AssertionError('Installed module differs from the selected source: ' + name)
-        hashes[name] = digest
-    required = ('carr_library',)
-    if require_studio:
-        required += ('carr_library.ui.audio_studio', 'carr_library.runtime_settings',
-                     'carr_library.audio.backup', 'carr_library.audio.engines',
-                     'carr_library.audio.model_manifest', 'carr_library.audio.production',
-                     'carr_library.audio.ffmpeg', 'carr_library.audio.mp3_gapless',
-                     'carr_library.audio.piper_module_worker')
-    for name in required:
-        if name not in hashes:
-            raise AssertionError('Required installed Studio module was not executed: ' + name)
-    return hashes
 
 
 def main():
@@ -142,7 +78,12 @@ def main():
             'src/carr_library/audio/mp3_gapless.py', 'src/carr_library/audio/ffmpeg.py',
             'src/carr_library/runtime_settings.py', 'src/carr_library/ui/audio_studio.py')}
         if args.bundle is not None:
-            installed_package, binding = admit_installed(args, product)
+            helper_path = product / 'scripts/installed_qualification.py'
+            qualification = runpy.run_path(str(helper_path))
+            admit_installed = qualification['admit_installed']
+            installed_modules = qualification['installed_modules']
+            installed_package, binding = admit_installed(args.bundle, args.source_commit, product)
+            report['installed_helper_sha256'] = sha(helper_path)
             if args.source_commit != report['source_commit']:
                 raise AssertionError('The installed qualification source differs from this checkout.')
             report['installed_binding'] = binding
@@ -317,9 +258,14 @@ def main():
         assert sha(args.manifest) == report['runtime_manifest_sha256']
         assert sha(original) == original_hash
         if installed_package is not None:
-            package_after, binding_after = admit_installed(args, product)
+            package_after, binding_after = admit_installed(args.bundle, args.source_commit, product)
             assert package_after == installed_package and binding_after == report['installed_binding']
-            module_hashes = installed_modules(installed_package, product, require_studio=True)
+            module_hashes = installed_modules(installed_package, product, required=(
+                'carr_library.ui.audio_studio', 'carr_library.runtime_settings',
+                'carr_library.audio.backup', 'carr_library.audio.engines',
+                'carr_library.audio.model_manifest', 'carr_library.audio.production',
+                'carr_library.audio.ffmpeg', 'carr_library.audio.mp3_gapless',
+                'carr_library.audio.piper_module_worker'))
             phase('installed_studio_module_origins', modules=len(module_hashes),
                   module_sha256=module_hashes, manifest_sha256=binding_after['manifest_sha256'])
         report['status'] = 'PASS'
