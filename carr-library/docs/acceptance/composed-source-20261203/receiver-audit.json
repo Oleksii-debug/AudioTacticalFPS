@@ -585,5 +585,25 @@
     "prior_scopes": "All 199 previous offline modules and three loopback modules preserved. The complete mixed module sources and all sixteen exact node/skip obligations remain unchanged.",
     "trigger_behavior": "Unchanged exact branch-only matrix, two jobs, two workers per strict group, 45-minute job bound.",
     "execution": "NOT_RUN"
+  },
+  "current_common_step_budget": {
+    "change": "Common aggregate step 28 to 32 minutes only",
+    "reason": "Eleven additional complete common modules join the same bounded two-worker runner. The actual previous 186-module phase used 1568.349 seconds of its 1680-second aggregate step.",
+    "original_control": "2399c20eddfa9a70d4e0e9fd344d4441c349d65e",
+    "original_run": 47115109734,
+    "original_job": 144283884068,
+    "original_common_command_started_utc": "2026-12-03T13:32:51.3764567Z",
+    "original_common_pass_summary_utc": "2026-12-03T13:58:59.7257014Z",
+    "observed_primary_log_interval_seconds": 1568.349,
+    "phase_json_internal_duration": "NOT_EXPOSED_IN_PRIMARY_SUMMARY",
+    "original_status": "PASS",
+    "original_common_modules": 186,
+    "selected_common_modules": 197,
+    "job_minutes": 45,
+    "workers": 2,
+    "individual_suite_seconds": 600,
+    "faulthandler_seconds": 120,
+    "oracles": "UNCHANGED",
+    "new_execution": "NOT_RUN"
   }
 }
