@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "scope": "Complete exact8ffd Ubuntu/Windows source matrix; Windows native parser and declined-CMD route",
+  "source_commit": "8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+  "source_tree": "8e71a4d42a1fbbda978fbd140380844620c2b800",
+  "run": 47062885157,
+  "run_conclusion": "success",
+  "unique_source_cases": 63,
+  "windows": {
+    "job": 144102479619,
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 2.52,
+    "strict_seconds": 2.97,
+    "native_powershell_parser": "PASS",
+    "native_declined_cmd": "PASS",
+    "original_observation_commit": "c937d87d09fbbed8bba0de71f06980c69ec99304"
+  },
+  "ubuntu": {
+    "job": 144102479954,
+    "passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_seconds": 1.25,
+    "strict_seconds": 1.69,
+    "native_only_steps": "Correctly skipped by Windows condition",
+    "log_characters": 40129,
+    "log_first": "﻿2026-12-03T09:56:53.1325002Z Current runner version: '2.338.2'",
+    "log_last": "2026-12-03T09:57:13.3257015Z Cleaning up orphan processes"
+  },
+  "final_api_updated_at": "2026-12-03T09:57:16Z",
+  "observed_utc": "2026-12-03 09:59:10 UTC",
+  "artifacts": [
+    {
+      "id": 15705732621,
+      "name": "res14-owner-bootstrap-source-ubuntu-24.04-8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+      "bytes": 3354,
+      "digest": "sha256:5fa49e6b8e0a1a508fe3a1f82fa921b9fe6836ccdb355a163a72dd687620507e",
+      "expires_at": "2026-12-10T09:57:11Z",
+      "downloaded": false
+    },
+    {
+      "id": 15705543224,
+      "name": "res14-owner-bootstrap-source-windows-2022-8ffd192175a9321fbc64fbde37c57c8de29f3dfa",
+      "bytes": 3715,
+      "digest": "sha256:7320d09735e588931d69699168868cdd2fbc4bd199d8c5ae976c9c252adeddf7",
+      "expires_at": "2026-12-10T09:49:17Z",
+      "downloaded": false
+    }
+  ],
+  "full_owner_installation": "NOT_RUN: separate current run47062881584 remains queued",
+  "full_owner_receipt": "PENDING",
+  "final_handoff": "NOT_RUN",
+  "retained_original_windows_files": [
+    {
+      "path": "windows-job.original.log",
+      "git_blob": "4da1cbc2ad779b957ac9ef55f82c09584e68a115",
+      "utf8_bytes": 48713
+    },
+    {
+      "path": "windows-observation.workflow-run.original.json",
+      "git_blob": "b509da4bd51db1f82c3c616d15b675094ffcad57",
+      "utf8_bytes": 14740
+    },
+    {
+      "path": "windows-observation.artifacts.tool.json",
+      "git_blob": "e75264bb3f0101f375bc4d4cc9bb6da9dc5ac173",
+      "utf8_bytes": 939
+    },
+    {
+      "path": "windows-observation.jobs.tool.json",
+      "git_blob": "37c50791636f447a3fa28778a91c4a4a11a57508",
+      "utf8_bytes": 2521
+    },
+    {
+      "path": "windows-acceptance.json",
+      "git_blob": "0ecf93faac6bbe1b348db0cb90a49c552a8d6604",
+      "utf8_bytes": 2898
+    }
+  ],
+  "new_original_files": [
+    {
+      "path": "ubuntu-job.original.log",
+      "git_blob": "fda20af69840c4d90a604e6319d58250fd37dab8",
+      "utf8_bytes": 40211
+    },
+    {
+      "path": "final.workflow-run.original.json",
+      "git_blob": "418a7bf9f29972ea0f44fc8b01ede345138aaf46",
+      "utf8_bytes": 14748
+    },
+    {
+      "path": "final.artifacts.tool.json",
+      "git_blob": "e34991bc7effed24a3cbf2688dcb5050126d1556",
+      "utf8_bytes": 1854
+    },
+    {
+      "path": "final.jobs.tool.json",
+      "git_blob": "c1cd2d5f0f5dccfb076f7edff10968efa6f3208b",
+      "utf8_bytes": 4356
+    }
+  ],
+  "provenance": "All original complete job logs are retained without reconstruction. Generic-fetch run JSON is preserved verbatim; full structured artifacts/jobs responses are serialized without filtering. The same63 cases ran on each OS, not126 different cases. Whole source-matrix SUCCESS does not replace the separate full-owner installation."
+}
