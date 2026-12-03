@@ -1,4 +1,5 @@
 """Adversarial operation boundaries on the existing local voice adapters."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -310,3 +311,49 @@ def test_espeak_refresh_drops_removed_installed_voices(monkeypatch):
     monkeypatch.setattr(engines, '_run', lambda *args, **kwargs: next(lines))
     assert engine.voices()[0].id == 'espeak-ng:en-old'
     assert [voice.id for voice in engine.voices()] == ['espeak-ng:uk-new']
+
+
+@pytest.mark.parametrize('module_key', ['PSModulePath', 'psmodulepath', 'PsMoDuLePaTh'])
+@pytest.mark.parametrize('operation', ['voices', 'speak'])
+def test_sapi_child_rebuilds_module_path_without_changing_request_or_parent(
+        tmp_path, monkeypatch, module_key, operation):
+    inherited = r'C:\Program Files\PowerShell\7\Modules'
+    monkeypatch.setenv(module_key, inherited)
+    monkeypatch.setenv('CARR_SAPI_BOUNDARY_SENTINEL', 'original parent value')
+    source_environment = engines.offline_environment()
+    # Plain child mappings may carry mixed-case names even on Windows.
+    source_environment[module_key] = inherited
+    monkeypatch.setattr(engines, 'offline_environment', lambda: source_environment)
+    binary = tmp_path / 'inert Windows PowerShell fixture.exe'
+    binary.write_bytes(b'NONEXECUTABLE SAPI PROCESS-BOUNDARY FIXTURE')
+    engine = engines.SAPI5Engine(binary, timeout=37, native_fallback=False)
+    request = {'operation': operation}
+    if operation == 'speak':
+        request.update(voice='Exact installed voice', voice_id='exact-installed-id',
+                       text='Literal Україна $(value).', output=str(tmp_path / 'speech.wav'),
+                       rate=0, volume=100)
+    cancelled = lambda: False
+    calls = []
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+        return b'exact unchanged worker response'
+    monkeypatch.setattr(engines, '_run', run)
+
+    assert engine._call(request, cancelled=cancelled) == b'exact unchanged worker response'
+    assert len(calls) == 1
+    command, options = calls[0]
+    assert command[:-1] == [binary, '-NoLogo', '-NoProfile', '-NonInteractive', '-Sta', '-EncodedCommand']
+    assert base64.b64decode(command[-1]).decode('utf-16-le') == engines._SAPI_SCRIPT
+    assert options['data'] == json.dumps(request, ensure_ascii=True).encode('utf-8')
+    assert options['cancelled'] is cancelled and options['timeout'] == 37
+    assert options['output'] == request.get('output')
+    child_environment = options['env']
+    assert child_environment is not source_environment
+    assert not any(key.upper() == 'PSMODULEPATH' for key in child_environment)
+    assert child_environment['CARR_SAPI_BOUNDARY_SENTINEL'] == 'original parent value'
+    for name in ('HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE', 'HF_DATASETS_OFFLINE',
+                 'HF_HUB_DISABLE_TELEMETRY', 'DO_NOT_TRACK'):
+        assert child_environment[name] == source_environment[name] == '1'
+    assert source_environment[module_key] == os.environ[module_key] == inherited
+    assert os.environ['CARR_SAPI_BOUNDARY_SENTINEL'] == 'original parent value'
+    assert engine._native_fallback is False and engine._use_native is False
