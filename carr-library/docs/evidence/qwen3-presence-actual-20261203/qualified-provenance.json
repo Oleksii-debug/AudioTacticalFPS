@@ -1,0 +1,2064 @@
+{
+  "qualification": {
+    "schema": "res09-qwen3-presence-qualification/1",
+    "status": "DIAGNOSTIC_RUNTIME_PASS",
+    "source": {
+      "commit": "bd1b25ce740dffa534f184988662f40d46d0b204",
+      "tree": "244c78f917792d8c7af3aa75e7a1fd92fe18ba09",
+      "clean": true,
+      "application_installed": false,
+      "application_source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+      "base_product": "c7371ebf004449b1cd915dbc6f17ca791fcd345c"
+    },
+    "source_interpreter": {
+      "executable": "D:\\a\\_temp\\res09-qwen3-presence-python\\environment\\Scripts\\python.exe",
+      "version": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "win32",
+      "bits": 64,
+      "executable_bytes": {
+        "bytes": 262144,
+        "sha256": "5f30bb77bd52857b933c7140f5ecc853491626a8710e7ce52ced8575073e5697"
+      }
+    },
+    "base_public80_product": "4d24865b49c7ad4bc7c746694cbdb40d770f00d9",
+    "family": "qwen3-8b-q6_k-nonthinking",
+    "cases_sha256": "4ac368718ed2f7b5e685124eb23dd3e1b1f56deda56e111751e23ad53ae54bd2",
+    "arms": [
+      1.5,
+      0
+    ],
+    "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE",
+    "quality_acceptance": "NOT_ACCEPTED",
+    "linguistic_review": "NOT_RUN",
+    "application_build_install": "NOT_RUN",
+    "profile_default_change": "NONE",
+    "source_lock_sha256": "cbb717f46fa09ce297753e9c60edfd8dd3fa2be025d077a84b7ab59760256f3a",
+    "runtime": {
+      "archive": {
+        "bytes": 14374025,
+        "name": "llama-b6000-bin-win-cpu-x64.zip",
+        "sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d",
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b6000/llama-b6000-bin-win-cpu-x64.zip"
+      },
+      "files": {
+        "LICENSE-curl": {
+          "bytes": 1062,
+          "sha256": "55f407e7e7100c3188c8988374f472e0a7c0ecaf7ee3ff4796ea391274cc346d"
+        },
+        "LICENSE-httplib": {
+          "bytes": 1095,
+          "sha256": "d5eab7ee2adb2247b367450741f932c6820a883a45ea682a4e2588a8d28b88e9"
+        },
+        "LICENSE-jsonhpp": {
+          "bytes": 1096,
+          "sha256": "61e08da79c44061654015ce6b0c4061c23ee1dd18237fbf09e9bfda3c0ea2831"
+        },
+        "LICENSE-linenoise": {
+          "bytes": 1498,
+          "sha256": "6d7830bc0b53fa551168ef13b12e27073f451edd751d4b4b2ff03442cfe77378"
+        },
+        "ggml-base.dll": {
+          "bytes": 640000,
+          "sha256": "434d7214e88269bd2f0b0ddecbfc0a604e312eafd793a2b4a25d706ea5a2a5d8"
+        },
+        "ggml-cpu-alderlake.dll": {
+          "bytes": 802816,
+          "sha256": "6219d6af471df233177248767648431ed18c16d894b4b3c6071c0ee1386a8c46"
+        },
+        "ggml-cpu-haswell.dll": {
+          "bytes": 804864,
+          "sha256": "43db88c3c15d5a7d8b4bd537fad137dbf982b417dc00704a5028f34521bff934"
+        },
+        "ggml-cpu-icelake.dll": {
+          "bytes": 1000960,
+          "sha256": "0c788f6a98ea2b1a34d589227d715e52fa8b13c9ad8ecdeb0511179c31840aeb"
+        },
+        "ggml-cpu-sandybridge.dll": {
+          "bytes": 740864,
+          "sha256": "41b3bb461dfd3b944a7818a1e7b4d0378944529f856199dc1c412770651efa5e"
+        },
+        "ggml-cpu-sapphirerapids.dll": {
+          "bytes": 1263616,
+          "sha256": "3b045ea0452459d9b5eda467a96f87bc7d2915512cddce9af837cdd2a8414c74"
+        },
+        "ggml-cpu-skylakex.dll": {
+          "bytes": 997888,
+          "sha256": "8f2a2dde5df2e607b059855c5b1200acf126fdf2c5e6d5cd8ef73003d7e212b8"
+        },
+        "ggml-cpu-sse42.dll": {
+          "bytes": 642560,
+          "sha256": "ee256abb7857bf7fbfdf07c8714ffa624b1e738e74965c75ed2f73404e518533"
+        },
+        "ggml-cpu-x64.dll": {
+          "bytes": 632832,
+          "sha256": "2ca919d5fd20441f8726eb66a05dbd7642463ddc7c2dd94aa28e317e7e8c07a0"
+        },
+        "ggml-rpc.dll": {
+          "bytes": 130560,
+          "sha256": "1facb12f87324a8020e39ea2da2d07ff1e3bacbda8fa55bb87ae0817ff0fdfd3"
+        },
+        "ggml.dll": {
+          "bytes": 93696,
+          "sha256": "4d49f97674f1c95c33103ed6e7563b468d9dfa5b7b540c76ef315449cb464af5"
+        },
+        "libcurl-x64.dll": {
+          "bytes": 3144776,
+          "sha256": "5bd5fda8cf2bef630dd4eed5e60b65af2aed9c76c1818c36133701c09cf6d0ac"
+        },
+        "libomp140.x86_64.dll": {
+          "bytes": 634936,
+          "sha256": "9ab1cb787e52b2a36133899c01c1db1f876067d1471cd224ead85f40a8152b99"
+        },
+        "llama-batched-bench.exe": {
+          "bytes": 2518016,
+          "sha256": "5fc8e6213028137a4ed38c149f7d0e23b6ef7b3d25d5a2d3e1007f1ad8978cf2"
+        },
+        "llama-bench.exe": {
+          "bytes": 406528,
+          "sha256": "49481808435b2c3ceabf0686a2c3ffb3e9c15844ef2d329b908218b65124647f"
+        },
+        "llama-cli.exe": {
+          "bytes": 2542080,
+          "sha256": "f0abc7d39bd7742c6c446f7e50f127504d5ba68b7308fc5fbe8848d95002f116"
+        },
+        "llama-gemma3-cli.exe": {
+          "bytes": 27648,
+          "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+        },
+        "llama-gguf-split.exe": {
+          "bytes": 60416,
+          "sha256": "5556c0d253886634d5789d4aa2dc4cbb7f48c2eef27f8a63613bcc86952a6d80"
+        },
+        "llama-imatrix.exe": {
+          "bytes": 2607616,
+          "sha256": "f9be05bf054d852393df5e1d4bb9329f17eb702d5d376f234bada24535b7048c"
+        },
+        "llama-llava-cli.exe": {
+          "bytes": 27648,
+          "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+        },
+        "llama-minicpmv-cli.exe": {
+          "bytes": 27648,
+          "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+        },
+        "llama-mtmd-cli.exe": {
+          "bytes": 2524672,
+          "sha256": "d72ad1cd489ce3205f32ecae5612ab646777877343480940dd0273a19fe52f7f"
+        },
+        "llama-perplexity.exe": {
+          "bytes": 2645504,
+          "sha256": "c21ee342af8ffd2b16763adcc2953ff0dbc2062a8b0b0aeb6b2c637d22daadf1"
+        },
+        "llama-quantize.exe": {
+          "bytes": 266752,
+          "sha256": "d6c23be63d16756f2e887f5af0a3e9c90594c9dc6151441f6631f0aca3ee30df"
+        },
+        "llama-qwen2vl-cli.exe": {
+          "bytes": 27648,
+          "sha256": "8a08cc9dcb50c7e0f12205447e4d90133a628f6e280443fab2601ce53317bad6"
+        },
+        "llama-run.exe": {
+          "bytes": 1984000,
+          "sha256": "af22e1ab320ec3af381bf80cf5964151bb781ecbce51f03fc9c0b1501e079449"
+        },
+        "llama-server.exe": {
+          "bytes": 5690880,
+          "sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699"
+        },
+        "llama-tokenize.exe": {
+          "bytes": 207360,
+          "sha256": "72a62fa81d083ab174c127561411637a090b7401dd960b9e6ad874320aff41ad"
+        },
+        "llama-tts.exe": {
+          "bytes": 2626560,
+          "sha256": "ed8872be5e7653fdbb8a679185c53b2fd13ed99e263c565975b85819f7db8d90"
+        },
+        "llama.dll": {
+          "bytes": 1834496,
+          "sha256": "981860004efecc95393df6de7288c39b7e34834c620524ca8e9c29d4d9c84019"
+        },
+        "mtmd.dll": {
+          "bytes": 672768,
+          "sha256": "da517a76a27c9863edf5e7d95f07d8ea439181ff2d8473b333b6e84117dc128f"
+        },
+        "rpc-server.exe": {
+          "bytes": 51712,
+          "sha256": "50ddc2afff8d6baa9c4ea86e82801c352b04491af1871627c6c71df81e4e0145"
+        }
+      },
+      "platform": "Windows-x64-CPU",
+      "release": "b6000",
+      "repository": "ggml-org/llama.cpp",
+      "revision": "4762ad7316dcdec20016ab5985fb46a27902204d"
+    },
+    "model": {
+      "alias": "qwen3-8b-q6_k-nonthinking",
+      "repository": "Qwen/Qwen3-8B-GGUF",
+      "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+      "license": "Apache-2.0",
+      "files": {
+        "Qwen3-8B-Q6_K.gguf": {
+          "bytes": 6725899040,
+          "sha256": "cb042ccd76795a8830d6be6bd4165245847cc68e41797b13bd61aed4c2cfbce6",
+          "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q6_K.gguf"
+        }
+      }
+    },
+    "prompt": {
+      "protocol": "qwen3-translation-native-nonthinking/1",
+      "repository": "QwenLM/Qwen3",
+      "revision": "7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e",
+      "path": "docs/source/assets/qwen3_nonthinking.jinja",
+      "git_blob_sha1": "2f196ec2df32c5cb3534ac1a7d2f564bb14c6d6a",
+      "subset": "One system message, one data-only user message, no tools, add_generation_prompt=true.",
+      "assistant_prefix": "<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    },
+    "baseline_sampling": {
+      "temperature": 0.7,
+      "seed": 42,
+      "top_k": 20,
+      "top_p": 0.8,
+      "min_p": 0,
+      "repeat_penalty": 1,
+      "presence_penalty": 1.5,
+      "frequency_penalty": 0,
+      "repeat_last_n": 64
+    },
+    "server_process": {
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-presence-runtime\\native\\llama-server.exe",
+        "--model",
+        "D:\\a\\_temp\\res09-qwen3-presence-runtime\\assets\\models\\Qwen3-8B-Q6_K.gguf",
+        "--alias",
+        "qwen3-8b-q6_k-nonthinking",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18093",
+        "--ctx-size",
+        "4096",
+        "--parallel",
+        "1",
+        "--threads",
+        "2",
+        "--threads-batch",
+        "2",
+        "--n-gpu-layers",
+        "0",
+        "--chat-template",
+        "chatml",
+        "--no-webui",
+        "--override-tensor",
+        ".*=CPU",
+        "--batch-size",
+        "128",
+        "--ubatch-size",
+        "64",
+        "--no-warmup",
+        "--no-context-shift"
+      ],
+      "pid": 7932,
+      "owned_family_settled": true
+    },
+    "server": {
+      "health_sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+      "models_sha256": "06ebc08c680af9eba41793fc2db9b5bfb0558906bcc28486d68d5992b445d6f6",
+      "health": {
+        "status": "ok"
+      },
+      "models": {
+        "models": [
+          {
+            "name": "qwen3-8b-q6_k-nonthinking",
+            "model": "qwen3-8b-q6_k-nonthinking",
+            "modified_at": "",
+            "size": "",
+            "digest": "",
+            "type": "model",
+            "description": "",
+            "tags": [
+              ""
+            ],
+            "capabilities": [
+              "completion"
+            ],
+            "parameters": "",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "",
+              "families": [
+                ""
+              ],
+              "parameter_size": "",
+              "quantization_level": ""
+            }
+          }
+        ],
+        "object": "list",
+        "data": [
+          {
+            "id": "qwen3-8b-q6_k-nonthinking",
+            "object": "model",
+            "created": 1796321627,
+            "owned_by": "llamacpp",
+            "meta": {
+              "vocab_type": 2,
+              "n_vocab": 151936,
+              "n_ctx_train": 40960,
+              "n_embd": 4096,
+              "n_params": 8190735360,
+              "size": 6719942656
+            }
+          }
+        ]
+      },
+      "endpoint": "http://127.0.0.1:18093",
+      "leader_pid": 7932,
+      "executable_launch": "direct-native-no-interpreter-wrapper",
+      "listening_observed_in_owned_log": true,
+      "api_weight_attestation": false
+    },
+    "probe_process": {
+      "command": [
+        "D:\\a\\_temp\\res09-qwen3-presence-python\\environment\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import pathlib,runpy,sys;p=pathlib.Path(sys.argv[1]);s=pathlib.Path(sys.argv[2]);sys.path[:0]=[str(p/'carr-library/src'),str(p/'carr-library'),str(p/'carr-library/scripts')];sys.argv=sys.argv[2:];runpy.run_path(str(s),run_name='__main__')",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\res09_qwen3_presence_probe.py",
+        "--product",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "--source-commit",
+        "bd1b25ce740dffa534f184988662f40d46d0b204",
+        "--origin",
+        "http://127.0.0.1:18093",
+        "--output",
+        "D:\\a\\_temp\\res09-qwen3-presence-runtime\\probe",
+        "--allow-loopback"
+      ],
+      "pid": 2876,
+      "returncode": 0,
+      "owned_family_settled": true,
+      "status": "PASS",
+      "seconds": 424.5319999999999,
+      "stdout": {
+        "bytes": 33214,
+        "sha256": "500a35d54565ba924f4562f57da8d984b6925fca6028b1c0a822438b1e0220ac"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "probe": {
+      "schema": "res09-qwen3-presence-probe/1",
+      "status": "DIAGNOSTIC_HTTP_PASS",
+      "source": {
+        "commit": "bd1b25ce740dffa534f184988662f40d46d0b204",
+        "tree": "244c78f917792d8c7af3aa75e7a1fd92fe18ba09",
+        "clean": true,
+        "application_installed": false,
+        "application_source_tree": "f15bdfec2bb12835eef78dd8109bd0c69eb5fb3d",
+        "base_product": "c7371ebf004449b1cd915dbc6f17ca791fcd345c"
+      },
+      "family": "qwen3-8b-q6_k-nonthinking",
+      "endpoint": "http://127.0.0.1:18093",
+      "cases_sha256": "4ac368718ed2f7b5e685124eb23dd3e1b1f56deda56e111751e23ad53ae54bd2",
+      "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE",
+      "quality_acceptance": "NOT_ACCEPTED",
+      "linguistic_review": "NOT_RUN",
+      "model_identity": "NOT_ATTESTED_BY_API",
+      "pairs": [
+        {
+          "id": "Q004",
+          "direction": "en-uk",
+          "selection": "known_error",
+          "source": "The spring broke in spring, not in winter.",
+          "source_sha256": "6d388f1d2a16528bed69d8e87b38964550bce2249a88b5cf603c91d8d8e60b93",
+          "arms": [
+            {
+              "index": 1,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-01.request.json",
+              "request_sha256": "dd6ac5e78b0f896cb8a16cf50dd7168592585dd8b12dab4e28b2c886da0a6f95",
+              "response_file": "http-01.response.json",
+              "response_sha256": "0cd265f66cbfba250c1b2c05b8b4f5e7c76c2c0dadfe74c958f05de376c8332d",
+              "derivative": "Весна розірвалася в весну, а не в зиму.",
+              "derivative_sha256": "819af91fd78af7f1ee407df5c6daa4c7aa3056a81fbc30bad40048453350966d",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 26.547000000000025
+            },
+            {
+              "index": 2,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-02.request.json",
+              "request_sha256": "2e5411e1135d76b95b767a1f7ec5c3fdcb6515b716e75c00173ff8384a786d0a",
+              "response_file": "http-02.response.json",
+              "response_sha256": "f1147e82475770caeac2ba57f65f34b79ad16483332686552abdd41e73000fb5",
+              "derivative": "Весна розірвалася весною, а не взимку.",
+              "derivative_sha256": "fb057fe6c032e6a3dfb608e081ce38275d2691c9266599355ba91916512d770a",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 24.922000000000025
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q007",
+          "direction": "en-uk",
+          "selection": "known_error",
+          "source": "Only three of the seventeen samples passed.",
+          "source_sha256": "2e732b56c9559692fe93c87f9ad02268bd56d551af2ccc0541bee9c503bebc9e",
+          "arms": [
+            {
+              "index": 3,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-03.request.json",
+              "request_sha256": "22f6ba38a920b60e9e485bc17d5c383d428846aae92d3598034b0a1d38ee4707",
+              "response_file": "http-03.response.json",
+              "response_sha256": "3a8a17954bdbd604c2077dc8d558b78c65b82507f2aae7ea3684dfdcc4ea7e9f",
+              "derivative": "Тільки три з семнадцяти вибірок пройшли.",
+              "derivative_sha256": "aaf0c7204776c3721bed4b89b322999cb61d959e14bfe53abe2d70346cafed68",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 25.03099999999995
+            },
+            {
+              "index": 4,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-04.request.json",
+              "request_sha256": "8935a82b4ed13c91854dd367fbc30a529ca73165b73d7eb29e372fc4d2e0409f",
+              "response_file": "http-04.response.json",
+              "response_sha256": "3aa6f80304e69518776f8e58deb2233d0d96737f1b217765da7f4d21c276fbab",
+              "derivative": "Тільки три з семнадцяти пробок пройшли.",
+              "derivative_sha256": "8e71f683e6bb5b957511667916f7cf3d79f85f5a78e7d8714250977b56e7594f",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 23.59400000000005
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q025",
+          "direction": "en-uk",
+          "selection": "known_error",
+          "source": "Turn the volume down before starting the recording.",
+          "source_sha256": "8d7675fb16af7d63b28c0d35b904d69e2733336998c27cb2cf2c1424479c3ce9",
+          "arms": [
+            {
+              "index": 5,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-05.request.json",
+              "request_sha256": "8de9bc3935fee94a6fe02704ea69125a30bbe30f233e4da6bc0818f6f99fab39",
+              "response_file": "http-05.response.json",
+              "response_sha256": "067816f4b7c0f13d326a034799a407e237bbe8873592a3685c22141c1cc91fa5",
+              "derivative": "Підготуйтеся до запису, перед тим як знизити гучність.",
+              "derivative_sha256": "ca31c3861b400c7ab26823b0eaf6294ca9747af3669faf328ddd140e623e4c17",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 26.42100000000005
+            },
+            {
+              "index": 6,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-06.request.json",
+              "request_sha256": "6426434e3b0f8fe8af74d13c3b93893bd363fe93fb6a5b60c0e03ee028ebe359",
+              "response_file": "http-06.response.json",
+              "response_sha256": "8b283c345f3e4b0e46ae4cc64a59c4c12de0be37b62e4b3e9bd44c4758d33320",
+              "derivative": "Підготуйтеся до запису, перед тим як знизити гучність.",
+              "derivative_sha256": "ca31c3861b400c7ab26823b0eaf6294ca9747af3669faf328ddd140e623e4c17",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 26.64099999999985
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q029",
+          "direction": "en-uk",
+          "selection": "known_error",
+          "source": "The cranes flew over the wetland at dawn.",
+          "source_sha256": "c769361154c7d81fb0509da8826d61a2cc4222f3eecacfa5f17d97803bb90984",
+          "arms": [
+            {
+              "index": 7,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-07.request.json",
+              "request_sha256": "c6be2f6b94fe39d22491f87d1e50db118334c384049238a3b2613a988e1a2439",
+              "response_file": "http-07.response.json",
+              "response_sha256": "c10019886e84e45bd0fa896b9496c65a8a82985a82b730d6f495b653e9957421",
+              "derivative": "Гусени летіли над заболоттям о ранку.",
+              "derivative_sha256": "4d70ab02bff8684340ffdfee30f95203a4cf6e9134572ecdc724b8968d8c0271",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 23.563000000000102
+            },
+            {
+              "index": 8,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-08.request.json",
+              "request_sha256": "201a6745cbe9c72fd8509b84227d620e6421aff7ec2537afdb02eca930c694b6",
+              "response_file": "http-08.response.json",
+              "response_sha256": "62fe1060336c92d8614897197b43c306db736f3f75ba5c4dd27c9e412edfb010",
+              "derivative": "Гусени летіли над заболоттям о ранку.",
+              "derivative_sha256": "4d70ab02bff8684340ffdfee30f95203a4cf6e9134572ecdc724b8968d8c0271",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 23.436999999999898
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q020",
+          "direction": "uk-en",
+          "selection": "known_error",
+          "source": "Дослідження виявило зв’язок, а не доказ причинно-наслідкового зв’язку.",
+          "source_sha256": "8212861db55c9e8b157eb657c9bae6a9835d3564cecd101b8a7895b821a1876a",
+          "arms": [
+            {
+              "index": 9,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-09.request.json",
+              "request_sha256": "327ffb43a797928486fbf355ffc70f5b44c91e81f93c9a7aa3aff738d8fbdf2a",
+              "response_file": "http-09.response.json",
+              "response_sha256": "68efe82f11b9cedaed13abdd3c382501f85a4ea9b943f4d1fcdadf202f758be8",
+              "derivative": "Research found an association, not evidence of a causal relationship.",
+              "derivative_sha256": "0265dd9a591880c695c7d2789c333dad219d5b19f78cc46bc2d30366aecca99c",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 27.797000000000025
+            },
+            {
+              "index": 10,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-10.request.json",
+              "request_sha256": "f6f03f8383358d949a91015ea6bb14331e6dec1bedefd83e3a1e23913a5c040f",
+              "response_file": "http-10.response.json",
+              "response_sha256": "dfc1603215b5a07ffee665a72968700f548aa3046a92df4670d6819c26e77cc0",
+              "derivative": "Research found an association, not evidence of a causal relationship.",
+              "derivative_sha256": "0265dd9a591880c695c7d2789c333dad219d5b19f78cc46bc2d30366aecca99c",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 27.125
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q022",
+          "direction": "uk-en",
+          "selection": "known_error",
+          "source": "На позначці написано «чернетка»; документ не є остаточною версією.",
+          "source_sha256": "a78cb0bff4a282d496b90fbb836670969c7bc91d002ac9b6b23e84c79f246f61",
+          "arms": [
+            {
+              "index": 11,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-11.request.json",
+              "request_sha256": "d127486be68665a6715446e9c27ebe91306133b197162365e0441c96c20d9f4b",
+              "response_file": "http-11.response.json",
+              "response_sha256": "79b82728b44269e85078be81b5e317604686ae34d9f4871917202274280df153",
+              "derivative": "The label reads \"чернетка\"; the document is not the final version.",
+              "derivative_sha256": "7e2d4d27270e4db21923459137439a961e8bf8a3c8d9250f101edcf6760c6bfc",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 27.35900000000015
+            },
+            {
+              "index": 12,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-12.request.json",
+              "request_sha256": "7fc3c706eb9ad1f63ab09f056c98b359a1c5dc2c0b58663d6099a5383fb10c5b",
+              "response_file": "http-12.response.json",
+              "response_sha256": "e8422d71003f6c784a3204f1b59b781858a737fce6b47551e42132c54f442166",
+              "derivative": "The label reads «чернетка»; the document is not the final version.",
+              "derivative_sha256": "bc3e8cad3fd077cf598d40f926b121bf72154e971daf29b9af7d18a89c7fd28f",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 27.25
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q010",
+          "direction": "en-uk",
+          "selection": "control",
+          "source": "The measured length is 1.25 metres, not 12.5 metres.",
+          "source_sha256": "1745430c7a0e204412dadf14bd7be368a602645919861a43e493654693c4680a",
+          "arms": [
+            {
+              "index": 13,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-13.request.json",
+              "request_sha256": "0d880a4becde9bc84586c23400577fda4ca481a6b6774b35cb951d8c5db7f3d8",
+              "response_file": "http-13.response.json",
+              "response_sha256": "59db71fde7f87fe8724c952ce771a206ce572e56833cb89ed72361a9a16b3255",
+              "derivative": "Виміряна довжина становить 1.25 метрів, а не 12.5 метрів.",
+              "derivative_sha256": "9ca649cab48c10900dc265256c693b56795a3e6cccab929d5089c80dc7c39bcb",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 30.26599999999985
+            },
+            {
+              "index": 14,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-14.request.json",
+              "request_sha256": "1e6e33ed1b0729ec821d49e9908449b686dde4c545ccedb756aa67571bc147f1",
+              "response_file": "http-14.response.json",
+              "response_sha256": "61928b55bc3df5408de1a5ce36612494867edf07019f5e0c457c4bc46e6bf3b3",
+              "derivative": "Виміряна довжина становить 1.25 метрів, а не 12.5 метрів.",
+              "derivative_sha256": "9ca649cab48c10900dc265256c693b56795a3e6cccab929d5089c80dc7c39bcb",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 29.85900000000015
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        },
+        {
+          "id": "Q014",
+          "direction": "uk-en",
+          "selection": "control",
+          "source": "Якщо архів не пройде перевірку, не встановлюйте його.",
+          "source_sha256": "63fcd85e93012194662fbbde6ac555a685027c985c83dfa47635c8cdaef8fcb8",
+          "arms": [
+            {
+              "index": 15,
+              "presence_penalty": 1.5,
+              "status": "VALIDATED",
+              "request_file": "http-15.request.json",
+              "request_sha256": "1410de0df3ec7ae0564b802ecf441634dd2a89944500d96c3404a82a01a0f86a",
+              "response_file": "http-15.response.json",
+              "response_sha256": "23e44bf88152ef0479757c646ce2546a740226e48d9c56b867a340652527a0b9",
+              "derivative": "If the archive fails the check, do not install it.",
+              "derivative_sha256": "637e8bc7aa912a7b985efb41f5f8932e25b0a60925b0f7ede4f993a6768e5d43",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 1.5,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 26.047000000000025
+            },
+            {
+              "index": 16,
+              "presence_penalty": 0,
+              "status": "VALIDATED",
+              "request_file": "http-16.request.json",
+              "request_sha256": "6efda7df2bdbf550a4ac4b121be036294f5f71466aa2b8fd8fd04b80e7e309ed",
+              "response_file": "http-16.response.json",
+              "response_sha256": "1fc9b51f546c227bdcc071f76d0d3c8a0000efb69dc1f01fa640f0a1444149d1",
+              "derivative": "If the archive fails the check, do not install it.",
+              "derivative_sha256": "637e8bc7aa912a7b985efb41f5f8932e25b0a60925b0f7ede4f993a6768e5d43",
+              "generation_settings": {
+                "n_predict": 1536,
+                "seed": 42,
+                "temperature": 0.699999988079071,
+                "dynatemp_range": 0,
+                "dynatemp_exponent": 1,
+                "top_k": 20,
+                "top_p": 0.800000011920929,
+                "min_p": 0,
+                "top_n_sigma": -1,
+                "xtc_probability": 0,
+                "xtc_threshold": 0.10000000149011612,
+                "typical_p": 1,
+                "repeat_last_n": 64,
+                "repeat_penalty": 1,
+                "presence_penalty": 0,
+                "frequency_penalty": 0,
+                "dry_multiplier": 0,
+                "dry_base": 1.75,
+                "dry_allowed_length": 2,
+                "dry_penalty_last_n": 4096,
+                "dry_sequence_breakers": [
+                  "\n",
+                  ":",
+                  "\"",
+                  "*"
+                ],
+                "mirostat": 0,
+                "mirostat_tau": 5,
+                "mirostat_eta": 0.10000000149011612,
+                "stop": [],
+                "max_tokens": 1536,
+                "n_keep": 0,
+                "n_discard": 0,
+                "ignore_eos": false,
+                "stream": false,
+                "logit_bias": [],
+                "n_probs": 0,
+                "min_keep": 0,
+                "grammar": "char ::= [^\"\\\\\\x7F\\x00-\\x1F] | [\\\\] ([\"\\\\bfnrt] | \"u\" [0-9a-fA-F]{4})\nroot ::= \"{\" space translation-kv \"}\" space\nspace ::= | \" \" | \"\\n\"{1,2} [ \\t]{0,20}\ntranslation ::= \"\\\"\" char+ \"\\\"\" space\ntranslation-kv ::= \"\\\"translation\\\"\" space \":\" space translation\n",
+                "grammar_lazy": false,
+                "grammar_triggers": [],
+                "preserved_tokens": [],
+                "chat_format": "Content-only",
+                "reasoning_format": "deepseek",
+                "reasoning_in_content": false,
+                "thinking_forced_open": false,
+                "samplers": [
+                  "penalties",
+                  "dry",
+                  "top_n_sigma",
+                  "top_k",
+                  "typ_p",
+                  "top_p",
+                  "min_p",
+                  "xtc",
+                  "temperature"
+                ],
+                "speculative.n_max": 16,
+                "speculative.n_min": 0,
+                "speculative.p_min": 0.75,
+                "timings_per_token": false,
+                "post_sampling_probs": false,
+                "lora": []
+              },
+              "seconds": 25.546999999999798
+            }
+          ],
+          "scope": "KNOWN_CASE_DIAGNOSTIC_NOT_ACCEPTANCE"
+        }
+      ],
+      "model_declaration_sha256": "8214c41db1fd158af6d6522e47a02ddf2045d1ec308b9bfbf918ba56caae8242",
+      "loaded_product_origins": {
+        "carr_library.offline_policy": {
+          "path": "carr-library/src/carr_library/offline_policy.py",
+          "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+        },
+        "carr_library": {
+          "path": "carr-library/src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        "carr_library.assistant.models": {
+          "path": "carr-library/src/carr_library/assistant/models.py",
+          "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+        },
+        "carr_library.assistant.planner": {
+          "path": "carr-library/src/carr_library/assistant/planner.py",
+          "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+        },
+        "carr_library.native_file_metadata": {
+          "path": "carr-library/src/carr_library/native_file_metadata.py",
+          "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+        },
+        "carr_library.assistant.backup_receipt": {
+          "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+          "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+        },
+        "carr_library.assistant.local_tools": {
+          "path": "carr-library/src/carr_library/assistant/local_tools.py",
+          "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+        },
+        "carr_library.assistant.schedule_model": {
+          "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+          "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+        },
+        "carr_library.assistant.validation": {
+          "path": "carr-library/src/carr_library/assistant/validation.py",
+          "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+        },
+        "carr_library.ingest": {
+          "namespace": "carr-library/src/carr_library/ingest"
+        },
+        "carr_library.ingest.writer_guard": {
+          "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+          "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+        },
+        "carr_library.audio": {
+          "path": "carr-library/src/carr_library/audio/__init__.py",
+          "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+        },
+        "carr_library.audio.paths": {
+          "path": "carr-library/src/carr_library/audio/paths.py",
+          "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+        },
+        "carr_library.audio.jobs": {
+          "path": "carr-library/src/carr_library/audio/jobs.py",
+          "sha256": "2dd5280ac343129459ac24a22f2a0cde5a2190b76694b7ef33291b6f3e800c28"
+        },
+        "carr_library.assistant.state": {
+          "path": "carr-library/src/carr_library/assistant/state.py",
+          "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+        },
+        "carr_library.assistant.service": {
+          "path": "carr-library/src/carr_library/assistant/service.py",
+          "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+        },
+        "carr_library.assistant": {
+          "path": "carr-library/src/carr_library/assistant/__init__.py",
+          "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+        },
+        "carr_library.assistant.translation_qwen": {
+          "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+          "sha256": "1ce18c0ac6b0152cedaac053c256a46737f739bdfc3d4ffabd65bc470f09fb69"
+        },
+        "carr_library.audio.capture_types": {
+          "path": "carr-library/src/carr_library/audio/capture_types.py",
+          "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+        },
+        "carr_library.audio.capture_process": {
+          "path": "carr-library/src/carr_library/audio/capture_process.py",
+          "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+        },
+        "carr_library.audio.model_manifest": {
+          "path": "carr-library/src/carr_library/audio/model_manifest.py",
+          "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+        },
+        "carr_library.file_publication": {
+          "path": "carr-library/src/carr_library/file_publication.py",
+          "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+        },
+        "carr_library.installation_lease": {
+          "path": "carr-library/src/carr_library/installation_lease.py",
+          "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+        },
+        "carr_library.providers": {
+          "path": "carr-library/src/carr_library/providers.py",
+          "sha256": "43fe52a10431c2ed82fee9d12a23e577aa171d48e28f9da557996be8d5fc8094"
+        },
+        "carr_library.assistant.translation_qwen3": {
+          "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+          "sha256": "db65d569a978be35a9d9d816b2ceab5046ebaac45100a2f849e90d6411115b10"
+        }
+      }
+    },
+    "retained_inputs_reverified_after_family_settlement": true,
+    "cases": 8,
+    "requests": 16,
+    "loaded_product_origins": {
+      "carr_library.offline_policy": {
+        "path": "carr-library/src/carr_library/offline_policy.py",
+        "sha256": "0c6dc28dae77999b6edf12a27a758c9b5c2ac0383b34faa908d15340a0a71fa0"
+      },
+      "carr_library": {
+        "path": "carr-library/src/carr_library/__init__.py",
+        "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+      },
+      "carr_library.assistant.models": {
+        "path": "carr-library/src/carr_library/assistant/models.py",
+        "sha256": "60fef4da41390cbea45e2e6550d02a8afb8453d3c130afff56b99df22010ee40"
+      },
+      "carr_library.assistant.planner": {
+        "path": "carr-library/src/carr_library/assistant/planner.py",
+        "sha256": "e8c1d3c094ccad795dded79712953e4e30995bd7d88b5cc094f469662f72fd94"
+      },
+      "carr_library.native_file_metadata": {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "sha256": "0c9aa8eb1219061d40d59bf6ef0106bf8cdb67afb09993c82cab5f607869336e"
+      },
+      "carr_library.assistant.backup_receipt": {
+        "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+        "sha256": "d846853ccf9a6c8de1c5008ae8f35cc05eedd9b04d96b70142aa36a677d3b336"
+      },
+      "carr_library.assistant.local_tools": {
+        "path": "carr-library/src/carr_library/assistant/local_tools.py",
+        "sha256": "5599c24095ca723c0e320270c8154ea55c300b3d878bba00f4bfa97916697e8d"
+      },
+      "carr_library.assistant.schedule_model": {
+        "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+        "sha256": "f04a154cddbc860b56799be5e212e7b8603d10e4f7ddef03f6f588361625bb3e"
+      },
+      "carr_library.assistant.validation": {
+        "path": "carr-library/src/carr_library/assistant/validation.py",
+        "sha256": "64eebce6d4123fd5f8db59288f7bbe3edde9ecef55adff338ae16861ea475004"
+      },
+      "carr_library.ingest": {
+        "namespace": "carr-library/src/carr_library/ingest"
+      },
+      "carr_library.ingest.writer_guard": {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692"
+      },
+      "carr_library.audio": {
+        "path": "carr-library/src/carr_library/audio/__init__.py",
+        "sha256": "1c83328fac53f953a7feff40cd274c8210f494394d8c17ee21d23f6aeab7d04f"
+      },
+      "carr_library.audio.paths": {
+        "path": "carr-library/src/carr_library/audio/paths.py",
+        "sha256": "b49cd93ca7e85eb6ab1e5bfcd8e06d6b55fe83d5255effcc531c7c2b774f6308"
+      },
+      "carr_library.audio.jobs": {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "sha256": "2dd5280ac343129459ac24a22f2a0cde5a2190b76694b7ef33291b6f3e800c28"
+      },
+      "carr_library.assistant.state": {
+        "path": "carr-library/src/carr_library/assistant/state.py",
+        "sha256": "55143c57af8b36ee746c28ca09481288f3ef8ece68e72a1c390d65e6d4abbbec"
+      },
+      "carr_library.assistant.service": {
+        "path": "carr-library/src/carr_library/assistant/service.py",
+        "sha256": "396bca428e4db88d3a5608f3f41886940fcc660158de003ab2021a8c83714d14"
+      },
+      "carr_library.assistant": {
+        "path": "carr-library/src/carr_library/assistant/__init__.py",
+        "sha256": "acde3d94b806106d83dcc2af6713c4ab1e3e5e3b65367c44940c512b1ddd702f"
+      },
+      "carr_library.assistant.translation_qwen": {
+        "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+        "sha256": "1ce18c0ac6b0152cedaac053c256a46737f739bdfc3d4ffabd65bc470f09fb69"
+      },
+      "carr_library.audio.capture_types": {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"
+      },
+      "carr_library.audio.capture_process": {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+      },
+      "carr_library.audio.model_manifest": {
+        "path": "carr-library/src/carr_library/audio/model_manifest.py",
+        "sha256": "09101c79de68855e58d8de1636814d06055f86c1d7a324a8781b9efb58c2df17"
+      },
+      "carr_library.file_publication": {
+        "path": "carr-library/src/carr_library/file_publication.py",
+        "sha256": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3"
+      },
+      "carr_library.installation_lease": {
+        "path": "carr-library/src/carr_library/installation_lease.py",
+        "sha256": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a"
+      },
+      "carr_library.assistant.translation_qwen3": {
+        "path": "carr-library/src/carr_library/assistant/translation_qwen3.py",
+        "sha256": "db65d569a978be35a9d9d816b2ceab5046ebaac45100a2f849e90d6411115b10"
+      },
+      "carr_library.audio.windows_job": {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+      }
+    },
+    "original_pair_frames": 8
+  },
+  "files": {
+    "invocation.json": {
+      "bytes": 1409,
+      "sha256": "a1da8b050ba0ddb18ca5454ebb27ed54244325caa02b500f3692797df7b53cc0"
+    },
+    "probe.process.json": {
+      "bytes": 1251,
+      "sha256": "e5097b571321d8493590be6e21cfe9b3ab0ed8ab1fd6f1eadf5ea0ed93046fd9"
+    },
+    "probe.stdout.log": {
+      "bytes": 33214,
+      "sha256": "500a35d54565ba924f4562f57da8d984b6925fca6028b1c0a822438b1e0220ac"
+    },
+    "probe.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "server.stdout.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "server.stderr.log": {
+      "bytes": 23983,
+      "sha256": "04dd71632f387077bd09d9233f9f1280f9578360b8811f806d87d0ec07203696"
+    },
+    "probe/http-01.request.json": {
+      "bytes": 1119,
+      "sha256": "dd6ac5e78b0f896cb8a16cf50dd7168592585dd8b12dab4e28b2c886da0a6f95"
+    },
+    "probe/http-01.response.json": {
+      "bytes": 2217,
+      "sha256": "0cd265f66cbfba250c1b2c05b8b4f5e7c76c2c0dadfe74c958f05de376c8332d"
+    },
+    "probe/http-02.request.json": {
+      "bytes": 1117,
+      "sha256": "2e5411e1135d76b95b767a1f7ec5c3fdcb6515b716e75c00173ff8384a786d0a"
+    },
+    "probe/http-02.response.json": {
+      "bytes": 2217,
+      "sha256": "f1147e82475770caeac2ba57f65f34b79ad16483332686552abdd41e73000fb5"
+    },
+    "probe/http-03.request.json": {
+      "bytes": 1120,
+      "sha256": "22f6ba38a920b60e9e485bc17d5c383d428846aae92d3598034b0a1d38ee4707"
+    },
+    "probe/http-03.response.json": {
+      "bytes": 2223,
+      "sha256": "3a8a17954bdbd604c2077dc8d558b78c65b82507f2aae7ea3684dfdcc4ea7e9f"
+    },
+    "probe/http-04.request.json": {
+      "bytes": 1118,
+      "sha256": "8935a82b4ed13c91854dd367fbc30a529ca73165b73d7eb29e372fc4d2e0409f"
+    },
+    "probe/http-04.response.json": {
+      "bytes": 2221,
+      "sha256": "3aa6f80304e69518776f8e58deb2233d0d96737f1b217765da7f4d21c276fbab"
+    },
+    "probe/http-05.request.json": {
+      "bytes": 1128,
+      "sha256": "8de9bc3935fee94a6fe02704ea69125a30bbe30f233e4da6bc0818f6f99fab39"
+    },
+    "probe/http-05.response.json": {
+      "bytes": 2256,
+      "sha256": "067816f4b7c0f13d326a034799a407e237bbe8873592a3685c22141c1cc91fa5"
+    },
+    "probe/http-06.request.json": {
+      "bytes": 1126,
+      "sha256": "6426434e3b0f8fe8af74d13c3b93893bd363fe93fb6a5b60c0e03ee028ebe359"
+    },
+    "probe/http-06.response.json": {
+      "bytes": 2256,
+      "sha256": "8b283c345f3e4b0e46ae4cc64a59c4c12de0be37b62e4b3e9bd44c4758d33320"
+    },
+    "probe/http-07.request.json": {
+      "bytes": 1118,
+      "sha256": "c6be2f6b94fe39d22491f87d1e50db118334c384049238a3b2613a988e1a2439"
+    },
+    "probe/http-07.response.json": {
+      "bytes": 2215,
+      "sha256": "c10019886e84e45bd0fa896b9496c65a8a82985a82b730d6f495b653e9957421"
+    },
+    "probe/http-08.request.json": {
+      "bytes": 1116,
+      "sha256": "201a6745cbe9c72fd8509b84227d620e6421aff7ec2537afdb02eca930c694b6"
+    },
+    "probe/http-08.response.json": {
+      "bytes": 2215,
+      "sha256": "62fe1060336c92d8614897197b43c306db736f3f75ba5c4dd27c9e412edfb010"
+    },
+    "probe/http-09.request.json": {
+      "bytes": 1209,
+      "sha256": "327ffb43a797928486fbf355ffc70f5b44c91e81f93c9a7aa3aff738d8fbdf2a"
+    },
+    "probe/http-09.response.json": {
+      "bytes": 2307,
+      "sha256": "68efe82f11b9cedaed13abdd3c382501f85a4ea9b943f4d1fcdadf202f758be8"
+    },
+    "probe/http-10.request.json": {
+      "bytes": 1207,
+      "sha256": "f6f03f8383358d949a91015ea6bb14331e6dec1bedefd83e3a1e23913a5c040f"
+    },
+    "probe/http-10.response.json": {
+      "bytes": 2307,
+      "sha256": "dfc1603215b5a07ffee665a72968700f548aa3046a92df4670d6819c26e77cc0"
+    },
+    "probe/http-11.request.json": {
+      "bytes": 1199,
+      "sha256": "d127486be68665a6715446e9c27ebe91306133b197162365e0441c96c20d9f4b"
+    },
+    "probe/http-11.response.json": {
+      "bytes": 2308,
+      "sha256": "79b82728b44269e85078be81b5e317604686ae34d9f4871917202274280df153"
+    },
+    "probe/http-12.request.json": {
+      "bytes": 1197,
+      "sha256": "7fc3c706eb9ad1f63ab09f056c98b359a1c5dc2c0b58663d6099a5383fb10c5b"
+    },
+    "probe/http-12.response.json": {
+      "bytes": 2304,
+      "sha256": "e8422d71003f6c784a3204f1b59b781858a737fce6b47551e42132c54f442166"
+    },
+    "probe/http-13.request.json": {
+      "bytes": 1129,
+      "sha256": "0d880a4becde9bc84586c23400577fda4ca481a6b6774b35cb951d8c5db7f3d8"
+    },
+    "probe/http-13.response.json": {
+      "bytes": 2254,
+      "sha256": "59db71fde7f87fe8724c952ce771a206ce572e56833cb89ed72361a9a16b3255"
+    },
+    "probe/http-14.request.json": {
+      "bytes": 1127,
+      "sha256": "1e6e33ed1b0729ec821d49e9908449b686dde4c545ccedb756aa67571bc147f1"
+    },
+    "probe/http-14.response.json": {
+      "bytes": 2254,
+      "sha256": "61928b55bc3df5408de1a5ce36612494867edf07019f5e0c457c4bc46e6bf3b3"
+    },
+    "probe/http-15.request.json": {
+      "bytes": 1174,
+      "sha256": "1410de0df3ec7ae0564b802ecf441634dd2a89944500d96c3404a82a01a0f86a"
+    },
+    "probe/http-15.response.json": {
+      "bytes": 2253,
+      "sha256": "23e44bf88152ef0479757c646ce2546a740226e48d9c56b867a340652527a0b9"
+    },
+    "probe/http-16.request.json": {
+      "bytes": 1172,
+      "sha256": "6efda7df2bdbf550a4ac4b121be036294f5f71466aa2b8fd8fd04b80e7e309ed"
+    },
+    "probe/http-16.response.json": {
+      "bytes": 2253,
+      "sha256": "1fc9b51f546c227bdcc071f76d0d3c8a0000efb69dc1f01fa640f0a1444149d1"
+    },
+    "probe/models.response.json": {
+      "bytes": 567,
+      "sha256": "8214c41db1fd158af6d6522e47a02ddf2045d1ec308b9bfbf918ba56caae8242"
+    },
+    "probe/runtime-evidence.json": {
+      "bytes": 57550,
+      "sha256": "54d775baa00f43150dfcfc42a6cab6aeac595cad09a5c255033008d585a377b4"
+    },
+    "qualification.json": {
+      "bytes": 77920,
+      "sha256": "b058bf0b57008afe28e11d7449ea1c58639c7f823bb0fcce394c95f37cbdaee3"
+    }
+  }
+}
