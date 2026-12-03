@@ -20,7 +20,7 @@ from uuid import uuid4
 from .audio import capture_process, media_worker
 from .audio.capture_types import AudioBudget, AudioCancelled, AudioCleanupPending
 from .audio.ffmpeg import wav_info
-from .audio.jobs import (atomic_json, checked_directory, file_identity, publish_new,
+from .audio.jobs import (RenderCancelled, atomic_json, checked_directory, file_identity, publish_new,
                          verified_reader)
 from .audio.model_manifest import LocalModelManifest, digest_file, local_path, offline_environment
 from .operations import ResourceBroker, ResourceCancelled, ResourceRequest, ResourceStateError
@@ -259,18 +259,18 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
     work_root = checked_directory(root / 'runtime', create=True)
     if work_root.is_relative_to(runtime.manifest.root):
         raise ValueError('Keep the reviewed diarization pack separate from writable library runtime data.')
-    coordinator = broker or ResourceBroker.for_app(root, cancelled=stopped)
-    if (coordinator.root != root / 'runtime/resources'
-            or coordinator.policy_path != root / 'state/operations/resources.json'):
-        raise ResourceStateError('The resource coordinator belongs to a different library.')
-    limits = coordinator.limits
-    if limits.memory_bytes <= 0:
-        raise ValueError('Configure a positive shared memory allowance before speaker detection.')
-    # Input capture, decoded mono PCM, bounded RTTM/observation and free reserve.
-    disk = 2 * source_info.st_size + math.ceil(snapshot['duration_ms'] / 1000 * 32000) + 64 * 1024**2
-    request = ResourceRequest(cpu_slots=limits.cpu_slots, memory_bytes=limits.memory_bytes,
-        disk_bytes=disk, disk_path=work_root)
     try:
+        coordinator = broker or ResourceBroker.for_app(root, cancelled=stopped)
+        if (coordinator.root != root / 'runtime/resources'
+                or coordinator.policy_path != root / 'state/operations/resources.json'):
+            raise ResourceStateError('The resource coordinator belongs to a different library.')
+        limits = coordinator.limits
+        if limits.memory_bytes <= 0:
+            raise ValueError('Configure a positive shared memory allowance before speaker detection.')
+        # Input capture, decoded mono PCM, bounded RTTM/observation and free reserve.
+        disk = 2 * source_info.st_size + math.ceil(snapshot['duration_ms'] / 1000 * 32000) + 64 * 1024**2
+        request = ResourceRequest(cpu_slots=limits.cpu_slots, memory_bytes=limits.memory_bytes,
+            disk_bytes=disk, disk_path=work_root)
         with coordinator.reserve(request, operation_id='diarization:' + uuid4().hex,
                 cancelled=stopped, timeout=min(60, timeout)) as lease:
             def running_cancelled():
@@ -353,5 +353,5 @@ def diarize_project(project, media, manifest, *, expected_manifest_sha256, priva
                 if subtitles._bytes(project, cancelled=running_cancelled) != original_project:
                     raise ValueError('The subtitle project changed during speaker detection; run it again.')
                 return result
-    except ResourceCancelled as error:
-        raise InterruptedError('Speaker detection stopped while waiting for shared resources.') from error
+    except (ResourceCancelled, RenderCancelled, AudioCancelled) as error:
+        raise InterruptedError('Local speaker detection cancelled; the project was not changed.') from error

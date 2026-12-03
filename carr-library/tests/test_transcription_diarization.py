@@ -542,3 +542,42 @@ def test_empty_time_cue_does_not_acquire_a_detected_speaker(environment):
     revised = env['run']()
     assert revised['cues'][0]['speakers'] == []
     assert revised['cues'][1]['speakers'] == ['speaker_2']
+
+
+def test_stop_during_actual_immutable_copy_uses_public_cancellation_contract(environment, monkeypatch):
+    env = environment
+    actual = native.publish_new
+    checks = []
+    stop = threading.Event()
+    def copying(source, destination, *, cancelled, expected_identity):
+        def stop_during_copy():
+            checks.append(True)
+            if len(checks) >= 5:
+                stop.set()
+            return stop.is_set() or cancelled()
+        return actual(source, destination, cancelled=stop_during_copy, expected_identity=expected_identity)
+    monkeypatch.setattr(native, 'publish_new', copying)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run'](cancelled=stop.is_set)
+    assert isinstance(captured.value.__cause__, native.RenderCancelled)
+    assert len(checks) >= 5 and env['calls'] == []
+    assert_clean(env)
+
+
+def test_stop_inside_existing_media_probe_uses_public_cancellation_contract(environment, monkeypatch):
+    env = environment
+    env['media'].write_bytes(b'encoded fixture requiring FFprobe')
+    env['project']['source']['input_sha256'] = sha256(env['media'].read_bytes()).hexdigest()
+    @contextmanager
+    def processors(**kwargs):
+        yield env['media'].parent / 'ffmpeg', env['media'].parent / 'ffprobe', ('1' * 64, '2' * 64)
+    def stopped_probe(*args, **kwargs):
+        assert len(env['broker'].snapshot()['leases']) == 1
+        raise native.AudioCancelled('Stopped during the existing FFprobe boundary')
+    monkeypatch.setattr(native.media_worker, 'processors', processors)
+    monkeypatch.setattr(native.media_worker, 'probe_media', stopped_probe)
+    with pytest.raises(InterruptedError, match='project was not changed') as captured:
+        env['run']()
+    assert isinstance(captured.value.__cause__, native.AudioCancelled)
+    assert env['calls'] == []
+    assert_clean(env)
