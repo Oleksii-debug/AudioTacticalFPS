@@ -1243,9 +1243,12 @@ class PublicationService:
             if monotonic() - started > self.timeout:
                 raise TimeoutError('Publication verification exceeded its time budget.')
 
+        check()
         with project_lock(self.root):
+            check()
             path = self.root / ('publication-' + publication_id + '.json')
             record = _publication_receipt(read_json(path, limit=MAX_JSON_BYTES), publication_id)
+            check()
             if record['project_root'] != str(self.root) and output is None:
                 raise ValueError('This receipt was restored elsewhere. Explicitly select the existing book to verify.')
             selected = local_path(output if output is not None else record['output'])
@@ -1260,7 +1263,9 @@ class PublicationService:
                 inspect = inspect_pcm_parts
             provenance = inspect(selected,
                 cancelled=lambda: cancelled() or monotonic() - started > self.timeout, max_bytes=self.max_bytes)
-            if provenance.get('publication_id') != publication_id or provenance.get('source') != record['source']:
+            check()
+            if (provenance.get('publication_id') != publication_id
+                    or canonical(provenance.get('source')) != canonical(record['source'])):
                 raise ValueError('Publication provenance differs from the saved source receipt.')
             if _digest(selected, check, self.max_bytes) != record['artifact']:
                 raise ValueError('The publication changed during structural verification.')
@@ -1268,6 +1273,7 @@ class PublicationService:
             # Recover a move whose directory fsync failed before its receipt
             # could be completed. Verification never rewrites the book itself.
             _sync_directory(selected.parent)
+            check()
             record.update(status='complete', project_root=str(self.root), output=str(selected))
             atomic_json(path, record)
             return record

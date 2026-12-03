@@ -25,6 +25,7 @@ on:
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
@@ -53,6 +54,7 @@ on:
       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
       - 'carr-library/tests/audio/test_res03_render_stop.py'
+      - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
       - 'carr-library/tests/audio/test_res03_marker_receipt_integration.py'
@@ -246,6 +248,17 @@ jobs:
           suites = list(ET.parse('res03-source-results/role-stems.xml').getroot().iter('testsuite'))
           assert sum(int(x.get('tests', '0')) for x in suites) >= 35, suites
           assert all(int(x.get('skipped', '0')) == 0 for x in suites)
+          PY
+      - name: Publication verification receipt and cancellation boundaries
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/audio/test_res03_publication_verify_boundary.py --junitxml=res03-source-results/publication-verify-boundary.xml 2>&1 | tee res03-source-results/publication-verify-boundary.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          suites = list(ET.parse('res03-source-results/publication-verify-boundary.xml').getroot().iter('testsuite'))
+          assert sum(int(x.get('tests', '0')) for x in suites) == 20, suites
+          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
           PY
       - name: Two-chapter selective render
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
