@@ -133,7 +133,7 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
     # Gold documents are single, unpaginated UTF-8 originals, not just strings
     # that happen to contain the returned quote. Reopen the exact reference and
     # independently bind its source, offsets, display locator and citation.
-    from carr_library.citations.anchors import Identity, Locator, format_citation, resolve
+    from carr_library.citations.anchors import Identity, Locator, Metadata, format_citation, resolve
 
     ranked = []
     for hit in hits:
@@ -153,7 +153,7 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
             anchor = page.anchor
             resolve(anchor, expected, locator, raw)
             if (page.raw_text != raw or anchor.quote != hit.quote
-                    or anchor.metadata.title != identity or hit.title != identity
+                    or anchor.metadata != Metadata(None, identity) or hit.title != identity
                     or hit.page != locator.display()
                     or page.citation != format_citation(anchor) or hit.citation != page.citation):
                 raise ValueError('Reopened gold source or citation differs.')
