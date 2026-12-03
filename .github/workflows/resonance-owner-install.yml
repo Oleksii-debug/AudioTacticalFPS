@@ -86,6 +86,7 @@ jobs:
           Copy-Item (Join-Path $work 'local-install-receipt.json') 'owner-install-results/local-install-receipt.json'
           $receipt = Get-Content (Join-Path $work 'local-install-receipt.json') -Raw | ConvertFrom-Json
           if ($receipt.status -ne 'PASS' -or $receipt.source_commit -ne $env:GITHUB_SHA) { throw 'Owner setup did not confirm this exact installed source.' }
+          if ($receipt.shortcut_target_integrity -ne 'PASS' -or !$receipt.start_menu_shortcut -or !(Test-Path -LiteralPath $receipt.start_menu_shortcut -PathType Leaf)) { throw 'Full owner setup did not create and read back its exact Unicode Start-menu shortcut.' }
           if (Test-Path -LiteralPath (Join-Path $base '.venv')) { throw 'Owner setup changed the transferred base.' }
 
       - name: Exercise installed native desktop and real local runtime with egress blocked
@@ -223,7 +224,7 @@ jobs:
           python -B packaging/create_delivery.py --bundle $base --source-commit $env:GITHUB_SHA --output $output --single-archive 2>&1 | Tee-Object 'owner-install-results/archive-creation.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item (Join-Path $output 'delivery-verification.json') 'owner-install-results/delivery-verification.json'
-          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
+          @{schema=1; status='PASS'; source_commit=$env:GITHUB_SHA; transferred_base_manifest=$original.manifest_sha256; actual_owner_setup='PASS'; unicode_start_menu_shortcut='PASS'; installed_native_desktop='PASS'; native_launcher='PASS'; native_sapi_studio_production='PASS'; native_reader_uk='PASS'; private_transcription_preparation_contracts='PASS'; installed_transcription_helpers='PASS'; private_transcription_inference='NOT_RUN'; automatic_audio_activation='PASS'; offline_runtime='PASS'; installed_semantic_ocr_reader='PASS'; transferred_supplemental_runtime=$false; transferred_ffmpeg=$false; actual_nvda='SEPARATE_GATE'; authenticode='NOT_CLAIMED'} | ConvertTo-Json -Depth 4 | Set-Content 'owner-install-results/qualification.json'
 
       - name: Retain verified owner installation files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

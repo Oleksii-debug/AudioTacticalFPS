@@ -359,6 +359,9 @@ def composition(base, tmp_path, monkeypatch):
     snapshot = {name: digest(base / name) for name in plan["manifest"]["files"]}
     monkeypatch.setattr(setup, "_require_host", lambda _: None)
     monkeypatch.setattr(setup, "_job_factory", lambda _: None)
+    # Synthetic composition must not write to the host Start menu. The actual
+    # saved Unicode shortcut is required by the separate installed Windows gate.
+    monkeypatch.setattr(setup, "_install_shortcut", lambda *args: None)
     monkeypatch.setattr(setup.shutil, "disk_usage", lambda _: SimpleNamespace(free=2**50))
     acquired = {helper_record["name"]: helper_bytes, "fixture.conda": package.read_bytes()}
 
@@ -489,3 +492,78 @@ def test_real_windows_job_runs_isolated_python_with_retained_log(tmp_path):
     assert report["steps"][0]["status"] == "PASS"
     assert b"owned setup child" in (tmp_path / "real-job.log").read_bytes()
     assert not setup._RETAINED_PROCESSES
+
+
+@pytest.fixture
+def shortcut_plan(base, tmp_path):
+    helper = base / "tools/native-setup/setup_local_native.py"
+    helper.write_text(
+        "from pathlib import Path\n"
+        "def _shortcut(target, value, work):\n"
+        "    (work / 'executed.txt').write_text(value['source_commit'], encoding='utf-8')\n"
+        "    result = work / 'synthetic-shortcut.lnk'\n"
+        "    result.write_bytes(b'PUBLIC NONEXECUTABLE SHORTCUT SENTINEL')\n"
+        "    return result\n", encoding="utf-8")
+    reseal(base)
+    plan = setup._admit(base)
+    target = tmp_path / "installed-target"
+    target.mkdir()
+    work = tmp_path / "shortcut-work"
+    work.mkdir()
+    return SimpleNamespace(plan=plan, helper=helper, target=target, work=work)
+
+
+def test_full_setup_reuses_the_admitted_shortcut_helper(shortcut_plan):
+    case = shortcut_plan
+    source_before = case.helper.read_bytes()
+    result = setup._install_shortcut(case.plan, case.target, {"source_commit": "f" * 40}, case.work)
+    assert result == case.work / "synthetic-shortcut.lnk"
+    assert result.read_bytes() == b"PUBLIC NONEXECUTABLE SHORTCUT SENTINEL"
+    assert (case.work / "executed.txt").read_text() == "f" * 40
+    assert case.helper.read_bytes() == source_before
+
+
+def test_full_setup_refuses_changed_shortcut_code_before_execution(shortcut_plan):
+    case = shortcut_plan
+    case.helper.write_text("raise AssertionError('UNADMITTED HELPER MUST NOT EXECUTE')\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="checksum"):
+        setup._install_shortcut(case.plan, case.target, {"source_commit": "f" * 40}, case.work)
+    assert list(case.work.iterdir()) == []
+
+
+def test_older_full_setup_does_not_discover_an_unsealed_shortcut(shortcut_plan):
+    case = shortcut_plan
+    case.helper.unlink()
+    reseal(case.plan["root"])
+    case.plan = setup._admit(case.plan["root"])
+    # A later file outside this admitted inventory cannot become executable input.
+    case.helper.write_text("raise AssertionError('UNSEALED HELPER MUST NOT EXECUTE')\n", encoding="utf-8")
+    assert setup._install_shortcut(case.plan, case.target, {}, case.work) is None
+    assert list(case.work.iterdir()) == []
+
+
+def test_full_setup_rechecks_shortcut_code_before_reporting_success(shortcut_plan):
+    case = shortcut_plan
+    case.helper.write_text(
+        "from pathlib import Path\n"
+        "def _shortcut(target, value, work):\n"
+        "    Path(__file__).write_bytes(b'changed during admitted execution')\n"
+        "    return None\n", encoding="utf-8")
+    reseal(case.plan["root"])
+    case.plan = setup._admit(case.plan["root"])
+    with pytest.raises(ValueError, match="checksum"):
+        setup._install_shortcut(case.plan, case.target, {}, case.work)
+
+
+@pytest.mark.parametrize("payload", [b"", b"x" * (1024 * 1024 + 1)])
+def test_full_setup_does_not_accept_an_invalid_shortcut_file(shortcut_plan, payload):
+    case = shortcut_plan
+    target = case.work / "synthetic-shortcut.lnk"
+    target.write_bytes(payload)
+    case.helper.write_text(
+        "def _shortcut(target, value, work):\n"
+        "    return work / 'synthetic-shortcut.lnk'\n", encoding="utf-8")
+    reseal(case.plan["root"])
+    case.plan = setup._admit(case.plan["root"])
+    with pytest.raises(ValueError, match="bounded regular file"):
+        setup._install_shortcut(case.plan, case.target, {}, case.work)

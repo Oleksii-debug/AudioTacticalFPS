@@ -404,6 +404,31 @@ def _receipt(output, owned, report):
         os.fsync(stream.fileno())
 
 
+def _install_shortcut(plan, bundle, manifest, work):
+    """Reuse the exact sealed native helper, including its Unicode readback."""
+    name = "tools/native-setup/setup_local_native.py"
+    expected = plan["manifest"]["files"].get(name)
+    if expected is None:
+        # Older full-setup bundles keep their existing program-folder launcher.
+        # Never discover or execute an unsealed helper beside those bundles.
+        return None
+    _unchanged(plan)
+    root, installer = plan["root"], plan["installer"]
+    raw = installer._read_metadata(root, root / name, MAX_SOURCE, expected=expected)
+    module = types.ModuleType("_resonance_sealed_shortcut")
+    module.__file__ = str(root / name)
+    exec(compile(raw, module.__file__, "exec", dont_inherit=True), module.__dict__)
+    shortcut = module._shortcut(bundle, manifest, work)
+    if installer._read_metadata(root, root / name, MAX_SOURCE, expected=expected) != raw:
+        raise ValueError("The sealed shortcut helper changed during setup.")
+    _unchanged(plan)
+    if shortcut is not None:
+        info = _plain(shortcut)
+        if not 0 < info.st_size <= 1024 * 1024:
+            raise ValueError("The completed shortcut is not a bounded regular file.")
+    return shortcut
+
+
 def _install(plan, output, *, with_audio=False):
     _require_host(plan)
     output = _output(output, plan["root"])
@@ -432,6 +457,7 @@ def _install(plan, output, *, with_audio=False):
         "bundle": str(bundle), "installed_python": str(bundle / ".venv/Scripts/python.exe"),
         "inputs": list(plan["inputs"]), "steps": [], "process_cleanup": "CONFIRMED",
         "public_signing": "NOT_PROVIDED",
+        "start_menu_shortcut": None, "shortcut_target_integrity": "NOT_RUN",
     }
     try:
         work.mkdir(mode=0o700)
@@ -499,6 +525,10 @@ def _install(plan, output, *, with_audio=False):
             report["ffmpeg"] = str(audio / "runtime/ffmpeg.exe")
             report["audio_archive_sha256"] = audio_manifest["archive_sha256"]
             report["audio_source_commit"] = audio_manifest["source_commit"]
+        shortcut = _install_shortcut(plan, bundle, attached, work)
+        if shortcut is not None:
+            report["start_menu_shortcut"] = str(shortcut)
+            report["shortcut_target_integrity"] = "PASS"
         report["status"] = "PASS"
         return report
     except BaseException as error:
@@ -552,6 +582,8 @@ def main(argv=None):
                 return 0
         report = _install(plan, output, with_audio=args.with_audio)
         print("Встановлення завершено. Відкрийте: " + report["launcher"])
+        if report["start_menu_shortcut"] is not None:
+            print("Ярлик у меню Пуск: " + report["start_menu_shortcut"])
         print("Звіт про встановлення: " + str(output / "local-install-receipt.json"))
         if report["audio"] == "PASS":
             print("Локальний аудіокомпонент підготовлено: " + report["audio_runtime"])
