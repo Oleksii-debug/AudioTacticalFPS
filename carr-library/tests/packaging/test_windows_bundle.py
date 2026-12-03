@@ -69,6 +69,31 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertEqual((self.output / "START_V3_UK.txt").read_bytes(),
                          (ROOT / "docs/START_V3_UK.txt").read_bytes())
 
+    def test_shipped_command_templates_retain_windows_bytes_and_seals(self):
+        # The actual Windows front door failed before Python with LF command
+        # files. Exercise the real builder, raw copies and manifest together.
+        self.build()
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())
+        expected = {
+            "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
+            "Setup.cmd", "SetupLocalAudio.cmd", "SetupLocalNative.cmd",
+            "SetupUkrainianVoices.cmd",
+        }
+        self.assertEqual({path.name for path in self.output.glob("*.cmd")}, expected)
+        for name in sorted(expected):
+            with self.subTest(command=name):
+                source = (ROOT / "packaging" / name).read_bytes()
+                shipped = (self.output / name).read_bytes()
+                self.assertEqual(shipped, source)
+                self.assertFalse(shipped.startswith(b"\xef\xbb\xbf"))
+                shipped.decode("utf-8", errors="strict")
+                self.assertTrue(shipped.endswith(b"\r\n"))
+                without_endings = shipped.replace(b"\r\n", b"")
+                self.assertNotIn(b"\r", without_endings)
+                self.assertNotIn(b"\n", without_endings)
+                self.assertEqual(hashlib.sha256(shipped).hexdigest(), manifest["files"][name])
+        installer.verify(self.output)
+
     def test_generated_install_lock_is_admitted_by_offline_bootstrap(self):
         # The real builder uses synthetic wheel bytes; no pip or setup is run.
         self.build()
