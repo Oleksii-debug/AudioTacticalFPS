@@ -110,7 +110,7 @@ def test_real_gateway_sends_only_the_selected_goal_and_never_submits_it(configur
     route, payload = planner_server['requests'][0]
     assert route == '/v1/chat/completions' and payload['model'] == profile.model
     assert payload['stream'] is False
-    assert payload['messages'][0]['content'].endswith('{"instruction": "Create one named library."}')
+    assert payload['messages'][0]['content'].endswith('{"instruction_lines": [[1, "Create one named library."]]}')
     assert 'Never transmit' not in json.dumps(payload) and str(selected) not in json.dumps(payload)
     service = AssistantService(app)
     result = service.run(service.submit(plan))

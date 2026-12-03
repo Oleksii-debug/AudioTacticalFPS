@@ -37,6 +37,15 @@ reader.page(edition,revision,page,topic?), evidence.search(query,field?,tag?,lim
 document.convert(path,name), voice.list(limit?), audio.plan(text OR script),
 audio.effects(script,target,effects,voice?,language?,master_mix?), player.inspect(path).
 audio.transcribe(path,name,runtime_manifest,runtime_manifest_sha256,settings).
+For library.create, copy the explicitly supplied library name into arguments.name.
+The name may be unquoted and contain several words. Quotation marks are optional;
+exclude only surrounding delimiters or punctuation belonging to the command.
+Do not ask for a library name that the instruction already supplies. Ask for it
+only when it is missing. A name is string data, not an extra permission field.
+For example, Create a library named Travel notes. supplies the name Travel notes.
+Complete library creation example: {"schema":"carr-assistant-plan/1","summary":"Create the named library","steps":[{"tool":"library.create","arguments":{"name":"Travel notes"}}]}
+Use the actual supplied name, never the example name. The application separately
+checks permissions before accepting a proposed action.
 For transcription, use only the exact user-provided reviewed manifest hash and
 all seventeen explicit settings. Ask for missing values; never invent runtime authority.
 reader.page needs the exact known revision. document.convert writes a new TXT plus provenance.
