@@ -150,7 +150,8 @@ def main():
                 inventory.append(dict(path=item.filename, bytes=len(payload),
                     sha256=hashlib.sha256(payload).hexdigest(), crc_verified=True))
                 if item.filename in SELECTED:
-                    require(len(payload) <= 256 * 1024,
+                    maximum = 16 * 1024**2 if item.filename == PREFIX + "qualification.json" else 256 * 1024
+                    require(len(payload) <= maximum,
                             "Original selected diagnostic is oversized: " + item.filename)
                     payloads[item.filename] = payload
         require(set(payloads) == SELECTED, "The three exact original JSON diagnostics are incomplete.")
@@ -187,6 +188,8 @@ def main():
             payload = payloads[path]
             basename = PurePosixPath(path).name
             (evidence / basename).write_bytes(payload)
+            if basename == "qualification.json":
+                continue  # Full source inventory is retained and hashed, never printed.
             text = payload.decode("utf-8")
             print("ORIGINAL_OMNIVOICE_PE_DIAGNOSTIC " + json.dumps(dict(
                 path=path, name=basename, bytes=len(payload),
