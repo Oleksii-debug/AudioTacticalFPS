@@ -191,3 +191,9 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 | `DONE` | Справжня збірка повної переносної бази й локальне встановлення з bundled Python та аудіо. | Той самий fdd-прогін: ці етапи PASS. Наступний desktop-прогін коректно відкрив і закрив українське вікно, але його child завершився помилкою під час друку шляху; [оригінальний FAIL](acceptance/product-finish-20261203/owner-desktop-utf8-failure-native.json) збережено. Фінальний ZIP і передача тоді `NOT_RUN`. |
 
 Виправлення child перевірене незалежними оглядами, але нове нативне виконання ще `IN_PROGRESS`. Реальне озвучення NVDA лишається окремим відкритим gate; [діагностичний run](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47046366178) читає виключно точний оригінальний artifact невдалого ac262.
+
+### Повторне приймання source-модулів на Linux
+
+| Статус | Виконаний обсяг | Доказ і межа |
+|---|---|---|
+| `DONE` | Повторна перевірка обох виправлених source-модулів на Linux. | [Run 47031779427](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47031779427), [квитанція](acceptance/product-finish-20261203/portable-finish-contracts.json): extractor 7/7 та NVDA admission 22/22, без skips/errors/xfail/unexpected successes. Це ті самі випадки, вже пройдені на Windows; фактичне озвучення й фізична доступність до цього обсягу не входять. |

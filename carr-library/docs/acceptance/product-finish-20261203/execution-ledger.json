@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-03T06:03:30Z",
+  "updated_utc": "2026-12-03T06:16:41Z",
   "product_runtime_source": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
   "consumer_candidate": "a17d99c14108338aa89ad8f5c69835d6d045224d",
   "completed": [
@@ -106,7 +106,26 @@
       "failed": 0,
       "skipped": 0,
       "receipt": "final-nvda-speech-failure.json",
-      "limit": "Only source admission tests and real runtime/PID preflight passed. The following actual NVDA speech qualification failed in both languages."
+      "limit": "Only source admission tests and real runtime/PID preflight passed. The following actual NVDA speech qualification failed in both languages.",
+      "additional_validation": [
+        {
+          "workflow_source": "ea7e9e8eee374ccd19dddb2621aa5fb554700979",
+          "tested_source": "ac262b701a5b410a04671e643b920481e90f1245",
+          "run_id": 47031779427,
+          "job_id": 143998128133,
+          "status": "DONE",
+          "platform": "Linux",
+          "module": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+          "cases": 22,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "receipt": "portable-finish-contracts.json",
+          "same_cases_not_additional_unique_cases": true
+        }
+      ]
     },
     {
       "scope": "Corrected Windows owner assembly source contracts",
@@ -122,7 +141,26 @@
       "extractor_cases": 7,
       "extractor_subtests": 11,
       "receipt": "owner-desktop-utf8-failure.json",
-      "limit": "Executed source contracts only; overlapping previous suites are not extra unique cases."
+      "limit": "Executed source contracts only; overlapping previous suites are not extra unique cases.",
+      "additional_validation": [
+        {
+          "workflow_source": "ea7e9e8eee374ccd19dddb2621aa5fb554700979",
+          "tested_source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+          "run_id": 47031779427,
+          "job_id": 143998128133,
+          "status": "DONE",
+          "platform": "Linux",
+          "module": "carr-library/tests/packaging/test_owner_delivery_assembly.py",
+          "cases": 7,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "expected_failures": 0,
+          "unexpected_successes": 0,
+          "receipt": "portable-finish-contracts.json",
+          "same_cases_not_additional_unique_cases": true
+        }
+      ]
     },
     {
       "scope": "Transferable base assembly and actual bundled-Python owner setup with audio",
@@ -149,7 +187,10 @@
       "source": "a17d99c14108338aa89ad8f5c69835d6d045224d",
       "run_id": 47046994403,
       "preceding_failed_source": "5ec490b4bfec6f12d60c503eb69a3d36a85cbe58",
-      "preceding_failure_receipt": "main-windows-held-member-failure.json"
+      "preceding_failure_receipt": "main-windows-held-member-failure.json",
+      "linux_job_id": 144049112649,
+      "windows_job_id": 144049113042,
+      "commands_job_id": 144049113175
     },
     {
       "scope": "Actual NVDA after direct process identity correction",
@@ -164,12 +205,6 @@
         "status": "IN_PROGRESS",
         "scope": "Read exact existing failed artifact; no new actual NVDA execution"
       }
-    },
-    {
-      "scope": "Linux verification of corrected owner assembly and NVDA admission source modules",
-      "status": "IN_PROGRESS",
-      "source": "ea7e9e8eee374ccd19dddb2621aa5fb554700979",
-      "run_id": 47031779427
     }
   ],
   "failed_preserved": [
