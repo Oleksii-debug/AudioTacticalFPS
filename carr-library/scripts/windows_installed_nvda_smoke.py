@@ -244,8 +244,10 @@ def owned(command, work, process_log):
             stop_owned_process(child)
 
 
-def wait_owned(child, deadline, logs):
+def wait_owned(child, deadline, logs, *, observer_error=None):
     while child.poll() is None:
+        if observer_error is not None:
+            require(not observer_error.exists(), 'The application observer failed; see observer-error.json.')
         require(monotonic() < deadline, 'The owned qualification process timed out.')
         for path in logs:
             read_log(path)
@@ -253,6 +255,8 @@ def wait_owned(child, deadline, logs):
             child.wait(timeout=.05)
         except subprocess.TimeoutExpired:
             pass
+    if observer_error is not None:
+        require(not observer_error.exists(), 'The application observer failed; see observer-error.json.')
     require(child.returncode == 0, 'The owned qualification process failed: ' + str(child.returncode))
 
 
@@ -319,6 +323,33 @@ def prepared(args, report, bundle):
     return work, receipt
 
 
+def queue_observer_when_ready(stop, deadline, callback, error_path):
+    """Post only after the real entrypoint has created its native main loop."""
+    try:
+        while not stop.wait(.02):
+            require(monotonic() < deadline, 'The application main loop did not become ready.')
+            wx = sys.modules.get('wx')
+            # wxPyApp publishes GetApp during its native constructor. Do not
+            # touch that wrapper while construction/import is still in flight.
+            running = getattr(getattr(wx, 'App', None), 'IsMainLoopRunning', None)
+            if not callable(running) or not callable(getattr(wx, 'GetApp', None)):
+                continue
+            if not running():
+                continue
+            application = wx.GetApp()
+            require(application is not None, 'The running application instance is missing.')
+            wx.CallAfter(callback, application)
+            return True
+        return False
+    except Exception as error:
+        # A daemon-thread exception must fail the owned parent promptly; it
+        # must not leave the real desktop idle until the outer deadline.
+        write_json(error_path, dict(status='FAIL', error_type=type(error).__name__,
+                                   error=str(error), traceback=traceback.format_exc()))
+        traceback.print_exc()
+        return False
+
+
 def observe_child(args, report, probe):
     import carr_library
     from carr_library import __main__ as entrypoint, preferences
@@ -334,7 +365,7 @@ def observe_child(args, report, probe):
     original_preferences = preferences.preference_file
     preferences.preference_file = lambda: settings
     stop = threading.Event()
-    state = {'frame': None, 'errors': [], 'position': 0, 'observations': [], 'closing': False}
+    state = {'frame': None, 'application': None, 'errors': [], 'position': 0, 'observations': [], 'closing': False}
     deadline = monotonic() + 85
     report['observations'] = state['observations']
 
@@ -352,6 +383,7 @@ def observe_child(args, report, probe):
     def live(control):
         import wx
         frame = state['frame']
+        require(wx.GetApp() is state['application'], 'The observed application instance changed.')
         require(monotonic() < deadline, 'The native NVDA observation timed out.')
         require(api.GetForegroundWindow() == frame.GetHandle(),
                 'The actual application lost Windows foreground ownership.')
@@ -459,16 +491,20 @@ def observe_child(args, report, probe):
         except Exception:
             fail()
 
-    def enqueue():
-        while not stop.wait(.02):
-            wx = sys.modules.get('wx')
-            if wx is not None and callable(getattr(wx, 'GetApp', None)) and wx.GetApp() is not None:
-                wx.CallAfter(start_observer)
-                return
-            if monotonic() >= deadline:
-                return
+    def start_bound_observer(application):
+        import wx
+        try:
+            require(wx.IsMainThread() and wx.GetApp() is application
+                    and application.IsMainLoopRunning(),
+                    'The observer did not enter its captured running application.')
+            state['application'] = application
+            start_observer()
+        except Exception:
+            fail()
 
-    watcher = threading.Thread(target=enqueue, name='nvda-desktop-observer', daemon=True)
+    watcher = threading.Thread(target=queue_observer_when_ready,
+        args=(stop, deadline, start_bound_observer, work / 'observer-error.json'),
+        name='nvda-desktop-observer', daemon=True)
     watcher.start()
     try:
         code = entrypoint.main(['--data-dir', str(data), '--ui-language', 'uk'])
@@ -532,7 +568,8 @@ def run(args, report, bundle):
             '--child', '--bundle', str(bundle), '--source-commit', args.source_commit,
             '--work-dir', str(work), '--report', str(child_report)]
         with owned(child_command, work, child_log) as child:
-            wait_owned(child, deadline, (log, process_log, child_log))
+            wait_owned(child, deadline, (log, process_log, child_log),
+                       observer_error=work / 'observer-error.json')
         require(child_report.is_file(), 'The installed native child produced no result.')
         result = json.loads(child_report.read_bytes())
         require(result.get('status') == 'PASS' and result.get('source_commit') == args.source_commit
@@ -588,7 +625,7 @@ def main(argv=None):
     finally:
         if not args.child:
             for name in ('prepare-nvda.log', 'prepare-process.log', 'nvda.log',
-                         'nvda-process.log', 'application-process.log'):
+                         'nvda-process.log', 'application-process.log', 'observer-error.json'):
                 path = args.work_dir / name
                 if path.is_file():
                     try:

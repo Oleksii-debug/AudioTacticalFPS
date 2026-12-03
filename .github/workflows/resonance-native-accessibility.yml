@@ -1,5 +1,5 @@
 name: Resonance current installed native accessibility
-run-name: Native accessibility / 47616c6 / ${{ github.sha }}
+run-name: Native accessibility / 722c2c0 / ${{ github.sha }}
 on:
   push:
     branches: [resonance/native-accessibility-20261203-764ac38]
@@ -8,6 +8,8 @@ on:
       - carr-library/scripts/qualify_native_accessibility.ps1
       - carr-library/tests/ui/native_res11_academic_edition_smoke.py
       - carr-library/tests/ui/test_native_installed_origin_guard.py
+      - carr-library/scripts/windows_installed_nvda_smoke.py
+      - carr-library/tests/ui/test_windows_installed_nvda_smoke.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,7 +45,7 @@ jobs:
       - name: Check out the unchanged application candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 47616c6d0940060fe7286db22a475fbfc279778b
+          ref: 722c2c0e19b601fad39c34cdea9b828ba2fe2dff
           path: application
           persist-credentials: false
       - name: Set up native x64 CPython
@@ -54,7 +56,7 @@ jobs:
       - name: Verify the exact application and parse qualification PowerShell
         run: |
           $source = (git --no-replace-objects rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $source -ne '47616c6d0940060fe7286db22a475fbfc279778b') { throw 'Application source mismatch.' }
+          if ($LASTEXITCODE -ne 0 -or $source -ne '722c2c0e19b601fad39c34cdea9b828ba2fe2dff') { throw 'Application source mismatch.' }
           $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
           $script = Join-Path $qualification 'scripts/qualify_native_accessibility.ps1'
           $tokens = $null
@@ -75,6 +77,8 @@ jobs:
               'tests/ui/test_audio_native_probe_policy.py',
               'src/carr_library/audio/dordiai_worker.py',
               'tests/audio/test_dordiai_native_child.py',
+              'scripts/windows_installed_nvda_smoke.py',
+              'tests/ui/test_windows_installed_nvda_smoke.py',
           )
           for name in paths:
               source = (root / name).read_text(encoding='utf-8')
@@ -83,7 +87,9 @@ jobs:
           qualification = pathlib.Path(sys.argv[2]).resolve(strict=True)
           qualification_paths = ('tests/ui/native_res11_academic_edition_smoke.py',
                                  'tests/ui/test_native_installed_origin_guard.py',
-                                 'tests/ui/native_nvda_research_smoke.py')
+                                 'tests/ui/native_nvda_research_smoke.py',
+                                 'scripts/windows_installed_nvda_smoke.py',
+                                 'tests/ui/test_windows_installed_nvda_smoke.py')
           for name in qualification_paths:
               source = (qualification / name).read_text(encoding='utf-8')
               ast.parse(source, filename=name, feature_version=(3, 11))
@@ -106,6 +112,36 @@ jobs:
         run: |
           $test = Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library/tests/ui/test_native_installed_origin_guard.py'
           & python -I -B -X utf8 $test 2>&1 | Tee-Object ci-results/native-installed-origin-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require all fourteen landing observer lifetime contracts
+        timeout-minutes: 3
+        run: |
+          $qualification = (Resolve-Path (Join-Path $env:GITHUB_WORKSPACE 'qualification/carr-library')).Path
+          $checkLandingContracts = @'
+          import hashlib, importlib.util, json, pathlib, sys, unittest
+          qualification = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          application = pathlib.Path.cwd().resolve(strict=True)
+          expected = {
+              'scripts/windows_installed_nvda_smoke.py': 'b522f8f3aead468577110d6cba392d27e1a5fc67',
+              'tests/ui/test_windows_installed_nvda_smoke.py': '9e5e76b296f4221f057519fb0f29909c33321e5d',
+          }
+          for relative, digest in expected.items():
+              for root in (application, qualification):
+                  payload = (root / relative).read_bytes()
+                  observed = hashlib.sha1(b'blob ' + str(len(payload)).encode('ascii') + b'\0' + payload).hexdigest()
+                  assert observed == digest, (root, relative, observed)
+          test = qualification / 'tests/ui/test_windows_installed_nvda_smoke.py'
+          spec = importlib.util.spec_from_file_location('landing_observer_contracts', test)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+          assert suite.countTestCases() == 14
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          assert result.testsRun == 14 and result.wasSuccessful() and not result.skipped
+          print(json.dumps(dict(status='PASS', tests_run=result.testsRun, skipped=0,
+                                scope='complete stdlib landing observer contracts; no native speech claim')))
+          '@
+          $checkLandingContracts | & python -I -B -X utf8 - $qualification 2>&1 | Tee-Object ci-results/native-landing-observer-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Assemble the existing sealed core and pinned OCR sources
         timeout-minutes: 20
@@ -184,7 +220,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: resonance-native-accessibility-47616c6-${{ github.run_id }}-${{ github.run_attempt }}
+          name: resonance-native-accessibility-722c2c0-${{ github.run_id }}-${{ github.run_attempt }}
           path: application/carr-library/ci-results/
           if-no-files-found: error
           retention-days: 7
