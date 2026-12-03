@@ -16,7 +16,7 @@ concurrency:
 jobs:
   native-providers:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 35
     defaults:
       run:
         shell: pwsh
@@ -78,9 +78,9 @@ jobs:
           "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require source label construction and receiver failure integrity
         id: source-contracts
-        timeout-minutes: 3
+        timeout-minutes: 12
         run: |
-          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual cross-process UIA and MSAA for search and bibliographic controls
         if: ${{ always() && steps.dependencies.outcome == 'success' }}
