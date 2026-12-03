@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 8
     steps:
-      - name: Verify exact failed runs and original artifact ZIP bytes
+      - name: Read only exact admitted text members from pinned original ZIP bytes
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -123,10 +123,178 @@ jobs:
                           error.close()
               raise RuntimeError("The archive redirect limit was exceeded")
           
-          base = Path(os.environ["RUNNER_TEMP"]) / "resonance-nvda-evidence-reader"
-          base.mkdir(exist_ok=False)
-          prepared = []
-          for spec in SPECS:
+          
+          # Read only the eleven named text members from the already pinned ZIP bytes.
+          # There is no extraction, filesystem publication or execution of archive members.
+          import re
+          import xml.etree.ElementTree as ET
+          import zlib
+          
+          remaining = 512 * 1024
+          incomplete_count = 0
+          diagnostic_truncations = 0
+          MAX_RECORD_OUTPUT = 28 * 1024
+          
+          def emit(value):
+              global remaining, incomplete_count, diagnostic_truncations
+              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True)
+              original_size = len(encoded.encode("ascii")) + 1
+              if original_size > MAX_RECORD_OUTPUT:
+                  # Keep a separately bounded slot for every named observation, so one
+                  # unexpectedly verbose log cannot suppress the other independent files.
+                  diagnostic_truncations += 1
+                  summary = {key: value[key] for key in
+                      ("kind", "artifact_id", "run_id", "path", "availability", "bytes", "sha256")
+                      if key in value}
+                  prefix_length = MAX_RECORD_OUTPUT // 3
+                  while True:
+                      shortened = {**summary, "incomplete": True,
+                          "diagnostic_output_truncated": True,
+                          "original_serialized_bytes": original_size,
+                          "serialized_json_prefix": encoded[:prefix_length],
+                          "omitted_serialized_characters": len(encoded) - prefix_length}
+                      candidate = json.dumps(shortened, ensure_ascii=True, sort_keys=True)
+                      if len(candidate.encode("ascii")) + 1 <= MAX_RECORD_OUTPUT:
+                          value, encoded = shortened, candidate
+                          break
+                      prefix_length //= 2
+                      require(prefix_length > 0, "Unable to bound diagnostic metadata")
+              size = len(encoded.encode("ascii")) + 1
+              require(size <= remaining, "The total diagnostic output allowance was exceeded")
+              remaining -= size
+              if value.get("incomplete") is True:
+                  incomplete_count += 1
+              print(encoded, flush=True)
+          
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate JSON key in original evidence")
+                  result[key] = value
+              return result
+          
+          def json_value(text):
+              return json.loads(text, object_pairs_hook=unique_object)
+          
+          def malformed(record, text, error):
+              record.update(incomplete=True, parse_error=str(error)[:1000],
+                  text_prefix=text[:4096], omitted_characters=max(0, len(text) - 4096))
+              emit(record)
+          
+          def summarize_text(record, text, format_name):
+              if format_name in ("json", "keyboard-result", "announcements"):
+                  try:
+                      value = json_value(text)
+                  except (ValueError, RuntimeError) as error:
+                      malformed(record, text, error)
+                      return
+                  if format_name == "keyboard-result":
+                      require(type(value) is dict and value.get("source_commit") == SOURCE
+                              and value.get("status") == "FAIL",
+                              "Keyboard result is not the original failed source")
+                  if format_name == "announcements":
+                      require(type(value) is dict and value.get("source_sha") == SOURCE
+                              and value.get("status") == "FAIL",
+                              "Announcement result is not the original failed source")
+                  record["value"] = value
+              elif format_name == "events":
+                  terminal_newline = text.endswith("\n")
+                  lines = text.split("\n")
+                  if terminal_newline:
+                      lines.pop()
+                  elif text == "":
+                      lines = []
+                  require(len(lines) <= 10000, "The original event count exceeds its allowance")
+                  ready, errors = [], []
+                  parsed_objects = non_object_rows = malformed_rows = 0
+                  trailing_parse = "NONE" if terminal_newline or not text else "NOT_PARSED"
+                  for index, line in enumerate(lines):
+                      trailing = not terminal_newline and index == len(lines) - 1
+                      try:
+                          event = json_value(line)
+                      except (ValueError, RuntimeError) as error:
+                          malformed_rows += 1
+                          if len(errors) < 16:
+                              errors.append({"line": index + 1, "terminal_fragment": trailing,
+                                  "error": str(error)[:1000], "text_prefix": line[:1024],
+                                  "omitted_characters": max(0, len(line) - 1024)})
+                          if trailing:
+                              trailing_parse = "MALFORMED_JSON"
+                          continue
+                      if type(event) is not dict:
+                          non_object_rows += 1
+                          if len(errors) < 16:
+                              errors.append({"line": index + 1, "terminal_fragment": trailing,
+                                  "error": "NON_OBJECT_JSON", "text_prefix": line[:1024],
+                                  "omitted_characters": max(0, len(line) - 1024)})
+                          if trailing:
+                              trailing_parse = "NON_OBJECT_JSON"
+                          continue
+                      parsed_objects += 1
+                      if trailing:
+                          trailing_parse = "COMPLETE_JSON_OBJECT_WITHOUT_NEWLINE"
+                      if event.get("kind") == "observer_ready":
+                          ready.append(event)
+                  record.update(observer_ready=ready[:8], observer_ready_count=len(ready),
+                      omitted_observer_ready=max(0, len(ready) - 8),
+                      total_lines=len(lines), parsed_objects=parsed_objects,
+                      non_object_rows=non_object_rows, malformed_rows=malformed_rows,
+                      terminal_newline=terminal_newline, trailing_fragment_parse=trailing_parse,
+                      parsing_observations=errors,
+                      omitted_parsing_observations=max(0, malformed_rows + non_object_rows - len(errors)),
+                      incomplete=(not terminal_newline or malformed_rows > 0
+                                  or non_object_rows > 0 or len(ready) != 1),
+                      expectation_source="windows_nvda_smoke.py@2b22ecbd4a2e3b23b6039cfb6824503145919f61",
+                      expected_version="2026.3.2", expected_synthesizer="espeak",
+                      expected_target_pid_source="nvda/en/process-ownership.json:app_pid")
+              elif format_name in ("robot", "junit"):
+                  require("<!DOCTYPE" not in text.upper() and "<!ENTITY" not in text.upper(),
+                          "Unexpected XML declarations in Robot evidence")
+                  try:
+                      document = ET.fromstring(text)
+                  except ET.ParseError as error:
+                      malformed(record, text, error)
+                      return
+                  if format_name == "junit":
+                      record["tests"] = [{"name": item.get("name"),
+                          "failures": [{"kind": child.tag, "message": child.get("message"),
+                              "text": child.text or ""} for child in item
+                              if child.tag in ("failure", "error", "skipped")]}
+                          for item in document.iter("testcase")]
+                  else:
+                      record["tests"] = [{"name": item.get("name"),
+                          "status": [{"status": status.get("status"), "text": status.text or ""}
+                                     for status in item.findall("status")]}
+                          for item in document.iter("test")]
+                      messages = []
+                      for message in document.iter("msg"):
+                          value = message.text or ""
+                          if message.get("level") in ("FAIL", "ERROR", "WARN") or re.search(
+                                  r"speech|synth|announce|focus|Traceback|observer|exception", value, re.I):
+                              messages.append({"level": message.get("level"), "text": value})
+                      record["messages"] = messages[:160]
+                      record["omitted_matching_messages"] = max(0, len(messages) - 160)
+                      if record["omitted_matching_messages"]:
+                          record["incomplete"] = True
+              elif format_name == "nvda-log":
+                  lines = text.splitlines()
+                  selected = set(range(min(18, len(lines))))
+                  for index, line in enumerate(lines):
+                      if re.search(r"ERROR|WARNING|synth|espeak|audio|endpoint|Traceback|observer", line, re.I):
+                          selected.update(range(max(0, index - 2), min(len(lines), index + 8)))
+                  indices = sorted(selected)
+                  record["lines"] = [{"line": index + 1, "text": lines[index]} for index in indices[:350]]
+                  record["omitted_matching_lines"] = max(0, len(indices) - 350)
+                  if record["omitted_matching_lines"]:
+                      record["incomplete"] = True
+                  record["total_lines"] = len(lines)
+              elif format_name == "text":
+                  record["text"] = text
+              else:
+                  raise RuntimeError("Unknown exact evidence format")
+              emit(record)
+          
+          def verified_archive_bytes(spec):
               artifact = api_json(f"/repos/{REPO}/actions/artifacts/{spec['id']}")
               run = api_json(f"/repos/{REPO}/actions/runs/{spec['run_id']}")
               identity = artifact.get("workflow_run", {})
@@ -151,270 +319,188 @@ jobs:
               require(len(raw) == spec["bytes"]
                       and hashlib.sha256(raw).hexdigest() == spec["sha256"],
                       "Original artifact ZIP bytes differ from the pinned evidence")
-              selected = []
-              with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-                  infos = archive.infolist()
-                  require(0 < len(infos) <= MAX_MEMBERS
-                          and sum(info.file_size for info in infos) <= MAX_EXPANDED,
-                          "Artifact member count or expanded size exceeds the allowance")
-                  names = {}
-                  aliases = set()
-                  for info in infos:
-                      name = info.orig_filename
-                      require(name == info.filename and "\\" not in name and "\0" not in name,
-                              "Artifact contains a rewritten raw path")
-                      logical = name[:-1] if info.is_dir() else name
-                      parts = PurePosixPath(logical).parts
-                      require(bool(parts) and not logical.startswith("/")
-                              and "/".join(parts) == logical and len(parts) <= 16
-                              and len(name.encode("utf-8")) <= 1024
-                              and all(part not in ("", ".", "..") and ":" not in part for part in parts),
-                              "Artifact contains a noncanonical path")
-                      require(logical.casefold() not in aliases, "Artifact has aliased member names")
-                      aliases.add(logical.casefold())
-                      kind = stat.S_IFMT(info.external_attr >> 16)
-                      require(kind in (0, stat.S_IFDIR if info.is_dir() else stat.S_IFREG)
-                              and not info.flag_bits & 1
-                              and info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
-                              and info.file_size <= 8 * 1024 * 1024,
-                              "Artifact contains an unsupported kind, encryption or oversized member")
-                      if not info.is_dir():
-                          # Opening checks that local and central directory names agree.
-                          with archive.open(info):
-                              pass
-                          names[name] = info
-                  for name, format_name, maximum in spec["files"]:
-                      if name not in names:
-                          selected.append({"path": name, "format": format_name,
-                                           "availability": "NOT_PRODUCED"})
-                          continue
-                      info = names[name]
-                      require(info.file_size <= maximum, "Named evidence exceeds its byte allowance: " + name)
-                      with archive.open(info) as stream:
-                          data = stream.read(maximum + 1)
-                      require(len(data) == info.file_size and len(data) <= maximum,
-                              "Named evidence has inconsistent bytes: " + name)
-                      selected.append({"path": name, "format": format_name,
-                          "availability": "PRESENT", "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
-              prepared.append({**spec, "selected": selected})
-              print(json.dumps({"kind": "verified_original_artifact", "artifact_id": spec["id"],
-                  "run_id": spec["run_id"], "source_commit": SOURCE, "archive_bytes": len(raw),
-                  "archive_sha256": spec["sha256"],
-                  "present_paths": [row["path"] for row in selected if row["availability"] == "PRESENT"],
-                  "missing_paths": [row["path"] for row in selected if row["availability"] == "NOT_PRODUCED"]},
-                  ensure_ascii=True, sort_keys=True))
-          with (base / "allowed.json").open("x", encoding="utf-8") as stream:
-              json.dump({"source_commit": SOURCE, "artifacts": prepared}, stream, sort_keys=True)
-          PY
-
-      - name: Download only the pinned keyboard evidence artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          artifact-ids: '15689158362'
-          run-id: '47029470790'
-          repository: Oleksii-debug/AudioTacticalFPS
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/resonance-nvda-evidence-reader/downloads/keyboard
-          merge-multiple: true
-
-      - name: Download only the pinned RES13 evidence artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          artifact-ids: '15689922844'
-          run-id: '47029470773'
-          repository: Oleksii-debug/AudioTacticalFPS
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/resonance-nvda-evidence-reader/downloads/res13
-          merge-multiple: true
-
-      - name: Print only hash-verified named textual observations
-        shell: bash
-        run: |
-          python3 -I -B - <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-          import re
-          import xml.etree.ElementTree as ET
+              return raw
           
-          SOURCE = "2b22ecbd4a2e3b23b6039cfb6824503145919f61"
-          base = Path(os.environ["RUNNER_TEMP"]) / "resonance-nvda-evidence-reader"
-          manifest = json.loads((base / "allowed.json").read_text(encoding="utf-8"))
-          if manifest.get("source_commit") != SOURCE:
-              raise RuntimeError("The prepared evidence source changed")
-          remaining = 512 * 1024
-          incomplete_count = 0
           
-          def require(condition, message):
-              if not condition:
-                  raise RuntimeError(message)
+          def member_facts(info, index):
+              name = info.orig_filename
+              return {
+                  "member_index": index,
+                  "path": name[:1024],
+                  "omitted_path_characters": max(0, len(name) - 1024),
+                  "normalized_path": info.filename[:1024],
+                  "is_directory": info.is_dir(),
+                  "create_system": info.create_system,
+                  "external_attr": info.external_attr,
+                  "kind": stat.S_IFMT(info.external_attr >> 16),
+                  "flag_bits": info.flag_bits,
+                  "compression": info.compress_type,
+                  "declared_bytes": info.file_size,
+                  "compressed_bytes": info.compress_size,
+              }
           
-          def emit(value):
-              global remaining, incomplete_count
-              encoded = json.dumps(value, ensure_ascii=True, sort_keys=True)
-              size = len(encoded.encode("ascii")) + 1
-              require(size <= remaining, "The total diagnostic output allowance was exceeded")
-              remaining -= size
-              if value.get("incomplete") is True:
-                  incomplete_count += 1
-              print(encoded, flush=True)
+          def logical_name(name, is_directory):
+              return name[:-1] if is_directory and name.endswith("/") else name
           
-          def unique_object(pairs):
-              result = {}
-              for key, value in pairs:
-                  require(key not in result, "Duplicate JSON key in original evidence")
-                  result[key] = value
-              return result
+          def member_issues(info, alias_count, maximum=8 * 1024 * 1024):
+              name = info.orig_filename
+              logical = logical_name(name, info.is_dir())
+              parts = PurePosixPath(logical).parts
+              issues = []
+              if name != info.filename or "\\" in name or "\0" in name:
+                  issues.append("REWRITTEN_OR_NONPOSIX_RAW_NAME")
+              if not (bool(parts) and not logical.startswith("/")
+                      and "/".join(parts) == logical and len(parts) <= 16
+                      and len(name.encode("utf-8")) <= 1024
+                      and all(part not in ("", ".", "..") and ":" not in part for part in parts)):
+                  issues.append("NONCANONICAL_PATH")
+              if alias_count != 1:
+                  issues.append("ALIASED_MEMBER_NAME")
+              kind = stat.S_IFMT(info.external_attr >> 16)
+              expected_kind = stat.S_IFDIR if info.is_dir() else stat.S_IFREG
+              if kind not in (0, expected_kind):
+                  issues.append("UNSUPPORTED_KIND")
+              if info.flag_bits & 1:
+                  issues.append("ENCRYPTED_MEMBER")
+              if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+                  issues.append("UNSUPPORTED_COMPRESSION")
+              if not 0 <= info.file_size <= maximum:
+                  issues.append("MEMBER_BYTE_ALLOWANCE_EXCEEDED")
+              return issues
           
-          def json_value(text):
-              return json.loads(text, object_pairs_hook=unique_object)
+          def record_for(spec, name):
+              return {"kind": "original_evidence", "artifact_id": spec["id"],
+                      "run_id": spec["run_id"], "path": name}
           
-          def malformed(record, text, error):
-              record.update(incomplete=True, parse_error=str(error)[:1000],
-                  text_prefix=text[:4096], omitted_characters=max(0, len(text) - 4096))
-              emit(record)
-          
-          for artifact in manifest["artifacts"]:
-              root = base / "downloads" / artifact["key"]
-              require(root.is_dir() and not root.is_symlink(), "Missing isolated artifact destination")
-              for row in artifact["selected"]:
-                  record = {"kind": "original_evidence", "artifact_id": artifact["id"],
-                            "run_id": artifact["run_id"], "path": row["path"]}
-                  if row.get("availability") == "NOT_PRODUCED":
-                      record.update(availability="NOT_PRODUCED", incomplete=True)
-                      emit(record)
-                      continue
-                  require(row.get("availability") == "PRESENT", "Unknown evidence availability")
-                  path = root / row["path"]
-                  require(path.is_file() and not path.is_symlink(), "Missing regular named evidence")
-                  current = root
-                  for component in Path(row["path"]).parts:
-                      current = current / component
-                      require(not current.is_symlink(), "Linked artifact evidence path")
-                  with path.open("rb") as stream:
-                      raw = stream.read(row["bytes"] + 1)
-                  require(len(raw) == row["bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"],
-                          "Pinned action extraction differs from the original ZIP member")
-                  record.update(availability="PRESENT", bytes=len(raw), sha256=row["sha256"])
-                  try:
-                      text = raw.decode("utf-8-sig")
-                  except UnicodeDecodeError as error:
-                      record.update(incomplete=True, utf8_error={"reason": error.reason,
-                          "start": error.start, "end": error.end}, raw_prefix_hex=raw[:64].hex())
-                      emit(record)
-                      continue
-                  format_name = row["format"]
-                  if format_name in ("json", "keyboard-result", "announcements"):
-                      try:
-                          value = json_value(text)
-                      except (ValueError, RuntimeError) as error:
-                          malformed(record, text, error)
-                          continue
-                      if format_name == "keyboard-result":
-                          require(type(value) is dict and value.get("source_commit") == SOURCE
-                                  and value.get("status") == "FAIL",
-                                  "Keyboard result is not the original failed source")
-                      if format_name == "announcements":
-                          require(type(value) is dict and value.get("source_sha") == SOURCE
-                                  and value.get("status") == "FAIL",
-                                  "Announcement result is not the original failed source")
-                      record["value"] = value
-                  elif format_name == "events":
-                      terminal_newline = text.endswith("\n")
-                      lines = text.split("\n")
-                      if terminal_newline:
-                          lines.pop()
-                      elif text == "":
-                          lines = []
-                      require(len(lines) <= 10000, "The original event count exceeds its allowance")
-                      ready, errors = [], []
-                      parsed_objects = non_object_rows = malformed_rows = 0
-                      trailing_parse = "NONE" if terminal_newline or not text else "NOT_PARSED"
-                      for index, line in enumerate(lines):
-                          trailing = not terminal_newline and index == len(lines) - 1
-                          try:
-                              event = json_value(line)
-                          except (ValueError, RuntimeError) as error:
-                              malformed_rows += 1
-                              if len(errors) < 16:
-                                  errors.append({"line": index + 1, "terminal_fragment": trailing,
-                                      "error": str(error)[:1000], "text_prefix": line[:1024],
-                                      "omitted_characters": max(0, len(line) - 1024)})
-                              if trailing:
-                                  trailing_parse = "MALFORMED_JSON"
-                              continue
-                          if type(event) is not dict:
-                              non_object_rows += 1
-                              if len(errors) < 16:
-                                  errors.append({"line": index + 1, "terminal_fragment": trailing,
-                                      "error": "NON_OBJECT_JSON", "text_prefix": line[:1024],
-                                      "omitted_characters": max(0, len(line) - 1024)})
-                              if trailing:
-                                  trailing_parse = "NON_OBJECT_JSON"
-                              continue
-                          parsed_objects += 1
-                          if trailing:
-                              trailing_parse = "COMPLETE_JSON_OBJECT_WITHOUT_NEWLINE"
-                          if event.get("kind") == "observer_ready":
-                              ready.append(event)
-                      record.update(observer_ready=ready[:8], observer_ready_count=len(ready),
-                          omitted_observer_ready=max(0, len(ready) - 8),
-                          total_lines=len(lines), parsed_objects=parsed_objects,
-                          non_object_rows=non_object_rows, malformed_rows=malformed_rows,
-                          terminal_newline=terminal_newline, trailing_fragment_parse=trailing_parse,
-                          parsing_observations=errors,
-                          omitted_parsing_observations=max(0, malformed_rows + non_object_rows - len(errors)),
-                          incomplete=(not terminal_newline or malformed_rows > 0
-                                      or non_object_rows > 0 or len(ready) != 1),
-                          expectation_source="windows_nvda_smoke.py@2b22ecbd4a2e3b23b6039cfb6824503145919f61",
-                          expected_version="2026.3.2", expected_synthesizer="espeak",
-                          expected_target_pid_source="nvda/en/process-ownership.json:app_pid")
-                  elif format_name in ("robot", "junit"):
-                      require("<!DOCTYPE" not in text.upper() and "<!ENTITY" not in text.upper(),
-                              "Unexpected XML declarations in Robot evidence")
-                      try:
-                          document = ET.fromstring(text)
-                      except ET.ParseError as error:
-                          malformed(record, text, error)
-                          continue
-                      if format_name == "junit":
-                          record["tests"] = [{"name": item.get("name"),
-                              "failures": [{"kind": child.tag, "message": child.get("message"),
-                                  "text": child.text or ""} for child in item
-                                  if child.tag in ("failure", "error", "skipped")]}
-                              for item in document.iter("testcase")]
-                      else:
-                          record["tests"] = [{"name": item.get("name"),
-                              "status": [{"status": status.get("status"), "text": status.text or ""}
-                                         for status in item.findall("status")]}
-                              for item in document.iter("test")]
-                          messages = []
-                          for message in document.iter("msg"):
-                              value = message.text or ""
-                              if message.get("level") in ("FAIL", "ERROR", "WARN") or re.search(
-                                      r"speech|synth|announce|focus|Traceback|observer|exception", value, re.I):
-                                  messages.append({"level": message.get("level"), "text": value})
-                          record["messages"] = messages[:160]
-                          record["omitted_matching_messages"] = max(0, len(messages) - 160)
-                  elif format_name == "nvda-log":
-                      lines = text.splitlines()
-                      selected = set(range(min(18, len(lines))))
-                      for index, line in enumerate(lines):
-                          if re.search(r"ERROR|WARNING|synth|espeak|audio|endpoint|Traceback|observer", line, re.I):
-                              selected.update(range(max(0, index - 2), min(len(lines), index + 8)))
-                      indices = sorted(selected)
-                      record["lines"] = [{"line": index + 1, "text": lines[index]} for index in indices[:350]]
-                      record["omitted_matching_lines"] = max(0, len(indices) - 350)
-                      record["total_lines"] = len(lines)
-                  elif format_name == "text":
-                      record["text"] = text
-                  else:
-                      raise RuntimeError("Unknown exact evidence format")
+          def present_text(record, data, format_name):
+              try:
+                  text = data.decode("utf-8-sig")
+              except UnicodeDecodeError as error:
+                  record.update(incomplete=True, utf8_error={"reason": error.reason,
+                      "start": error.start, "end": error.end}, raw_prefix_hex=data[:64].hex())
                   emit(record)
+                  return
+              try:
+                  summarize_text(record, text, format_name)
+              except Exception as error:
+                  # Content guards still refuse this observation. Other admitted members
+                  # remain independently readable; no source/status mismatch is accepted.
+                  refusal = {key: record[key] for key in
+                      ("kind", "artifact_id", "run_id", "path", "availability", "bytes", "sha256")}
+                  refusal.update(incomplete=True, content_admission="REFUSED",
+                                 error_type=type(error).__name__, error=str(error)[:1000])
+                  emit(refusal)
+          
+          for spec in SPECS:
+              stage = "metadata_and_pinned_zip"
+              try:
+                  raw_archive = verified_archive_bytes(spec)
+                  stage = "central_directory"
+                  with zipfile.ZipFile(io.BytesIO(raw_archive)) as archive:
+                      infos = archive.infolist()
+                      require(0 < len(infos) <= MAX_MEMBERS
+                              and sum(info.file_size for info in infos) <= MAX_EXPANDED,
+                              "Artifact member count or expanded size exceeds the allowance")
+                      emit({"kind": "verified_original_artifact_bytes", "artifact_id": spec["id"],
+                          "run_id": spec["run_id"], "source_commit": SOURCE,
+                          "archive_bytes": len(raw_archive), "archive_sha256": spec["sha256"],
+                          "member_count": len(infos),
+                          "declared_expanded_bytes": sum(info.file_size for info in infos),
+                          "whole_archive_acceptance": "NOT_CLAIMED",
+                          "unselected_members_opened": 0})
+          
+                      # Index metadata only. Even invalid or unsupported unselected
+                      # members are never opened, decompressed or passed to an extractor.
+                      aliases = {}
+                      for index, info in enumerate(infos):
+                          alias_keys = {
+                              logical_name(info.orig_filename, info.is_dir()).casefold(),
+                              logical_name(info.filename, info.is_dir()).casefold(),
+                          }
+                          for alias in alias_keys:
+                              aliases.setdefault(alias, set()).add(index)
+                      exact_names = {name for name, _, _ in spec["files"]}
+                      unselected_diagnostics = []
+                      unselected_diagnostic_count = 0
+                      for index, info in enumerate(infos):
+                          if info.orig_filename in exact_names or info.filename in exact_names:
+                              continue
+                          logical = logical_name(info.orig_filename, info.is_dir()).casefold()
+                          issues = member_issues(info, len(aliases[logical]))
+                          if issues:
+                              unselected_diagnostic_count += 1
+                              if len(unselected_diagnostics) < 24:
+                                  unselected_diagnostics.append({
+                                      **member_facts(info, index), "admission_facts": issues})
+                      emit({"kind": "unselected_member_metadata", "artifact_id": spec["id"],
+                          "run_id": spec["run_id"], "opened_or_decompressed": False,
+                          "unsupported_member_count": unselected_diagnostic_count,
+                          "members": unselected_diagnostics,
+                          "omitted_member_metadata": max(0, unselected_diagnostic_count - 24),
+                          "whole_archive_acceptance": "NOT_CLAIMED"})
+          
+                      for name, format_name, maximum in spec["files"]:
+                          record = record_for(spec, name)
+                          matches = [(index, info) for index, info in enumerate(infos)
+                                     if info.orig_filename == name or info.filename == name]
+                          if not matches:
+                              record.update(availability="NOT_PRODUCED", incomplete=True)
+                              emit(record)
+                              continue
+                          if len(matches) != 1:
+                              record.update(availability="NOT_ADMITTED", incomplete=True,
+                                  admission_facts=["MULTIPLE_EXACT_NAME_CANDIDATES"],
+                                  candidate_count=len(matches),
+                                  candidates=[member_facts(info, index)
+                                              for index, info in matches[:4]])
+                              emit(record)
+                              continue
+                          index, info = matches[0]
+                          issues = member_issues(info, len(aliases.get(name.casefold(), set())), maximum)
+                          if info.is_dir():
+                              issues.append("NAMED_TEXT_IS_DIRECTORY")
+                          if issues:
+                              record.update(availability="NOT_ADMITTED", incomplete=True,
+                                  admission_facts=issues, member=member_facts(info, index))
+                              emit(record)
+                              continue
+                          try:
+                              # This is the sole member-open call, reached only for an
+                              # exact allowlisted, independently admitted text member.
+                              # zipfile checks local/central names and the complete CRC.
+                              with archive.open(info) as stream:
+                                  data = stream.read(maximum + 1)
+                                  require(stream.read(1) == b"", "Named evidence exceeded its byte allowance")
+                              require(len(data) == info.file_size and len(data) <= maximum,
+                                      "Named evidence has inconsistent bytes")
+                              require(zlib.crc32(data) & 0xffffffff == info.CRC,
+                                      "Named evidence failed its original CRC")
+                          except Exception as error:
+                              record.update(availability="NOT_ADMITTED", incomplete=True,
+                                  member=member_facts(info, index),
+                                  error_type=type(error).__name__, error=str(error)[:1000])
+                              emit(record)
+                              continue
+                          record.update(availability="PRESENT", bytes=len(data),
+                                        sha256=hashlib.sha256(data).hexdigest(),
+                                        crc32=f"{info.CRC:08x}")
+                          present_text(record, data, format_name)
+              except Exception as error:
+                  # Do not echo transport exceptions or signed storage URLs. A failed
+                  # artifact admits no unverified bytes and cannot block the other pin.
+                  safe_detail = str(error)[:1000] if isinstance(error, RuntimeError) else None
+                  emit({"kind": "artifact_not_admitted", "artifact_id": spec["id"],
+                        "run_id": spec["run_id"], "stage": stage,
+                        "incomplete": True, "error_type": type(error).__name__,
+                        "error": safe_detail, "acceptance_verdict": "NOT_GENERATED"})
+          
           emit({"kind": "reader_complete", "status": "EVIDENCE_READ",
                 "source_commit": SOURCE, "acceptance_verdict": "NOT_GENERATED",
+                "whole_archive_acceptance": "NOT_CLAIMED", "archive_extraction": "NOT_PERFORMED",
+                "unselected_members_opened": 0,
                 "evidence_incomplete": incomplete_count > 0,
-                "incomplete_named_observations": incomplete_count,
-                "artifacts": [artifact["id"] for artifact in manifest["artifacts"]]})
+                "incomplete_observations": incomplete_count,
+                "diagnostic_output_truncations": diagnostic_truncations,
+                "artifacts": [spec["id"] for spec in SPECS]})
+          
           PY
