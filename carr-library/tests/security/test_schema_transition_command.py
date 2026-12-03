@@ -7,7 +7,10 @@ publisher. The normal paired coordinator, resource gate and writer locks run.
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
+import io
+import json
 import sqlite3
+import sys
 
 import pytest
 
@@ -203,3 +206,64 @@ def test_health_timeout_cannot_be_unbounded_or_inferred_from_large_capacity(oper
         apply(data, health_timeout=seconds, capacity_profile='large-source-v1')
     assert data.adapter.started == data.child.calls == 0
     assert data.app.database.read_bytes() == data.old_database
+
+
+@pytest.mark.parametrize('encoding', ('ascii', 'cp1252'))
+@pytest.mark.parametrize('action', ('review', 'apply', 'recover'))
+def test_cli_result_preserves_unicode_paths_on_strict_console(
+        tmp_path, monkeypatch, encoding, action):
+    """Exercise the real parser/printer; the already-completed service is synthetic."""
+    root = str(tmp_path / 'Бібліотека — Prameň & AT&T 📖')
+    fields = dict(program=root + '/програма', data=root + '/джерела',
+        recovery=root + '/відновлення', cache=root + '/кеш',
+        bootstrap=root + '/довірений-корінь.json', bootstrap_sha256='a' * 64,
+        product='carr-test', channel='stable', current_build='1',
+        bridge_source_commit='b' * 40, anchor_profile='synthetic-profile',
+        anchor_reference='synthetic-reference')
+    optional = dict(repository=None, plan_target=None, plan_sha256=None,
+                    package_sha256=None, library_sha256=None)
+    if action in ('review', 'apply'):
+        fields.update(repository=root + '/видавець', plan_target='transition.json')
+    if action == 'apply':
+        fields.update(plan_sha256='c' * 64, package_sha256='d' * 64,
+                      library_sha256='e' * 64)
+    arguments = [action]
+    for name, value in fields.items():
+        arguments.extend(('--' + name.replace('_', '-'), value))
+    maintenance = object()
+    expected_arguments = dict(optional, **fields)
+    expected_arguments.update(action=action, current_build=1,
+                              health_timeout=300, capacity_profile=None,
+                              maintenance=maintenance)
+    result = dict(operation=action, bridge_source_commit='b' * 40)
+    if action == 'review':
+        result.update(status='review-only', executable_authority=False,
+                      source_schema=5, destination_schema=6,
+                      library=dict(root=fields['data'], database_sha256='e' * 64))
+    else:
+        result.update(status='complete', schema=6, library_root=fields['data'],
+                      journal=fields['recovery'] + '/перехід.json',
+                      previous=fields['program'] + '/попередня-версія',
+                      backup=fields['recovery'] + '/резервна-копія',
+                      backup_sha256='f' * 64, data_directory_replaced=False)
+    completed = []
+
+    def transition(**received):
+        completed.append(received)
+        return result
+
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding=encoding, errors='strict', newline='\n')
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(command, 'run_transition', transition)
+            patch.setattr(sys, 'stdout', stream)
+            assert command.main(arguments, maintenance=maintenance) == 0
+        stream.flush()
+        encoded = buffer.getvalue()
+    finally:
+        stream.close()
+    assert completed == [expected_arguments]
+    assert encoded.isascii()
+    assert encoded.endswith(b'\n') and encoded.count(b'\n') == 1
+    assert json.loads(encoded.decode(encoding)) == result

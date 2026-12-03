@@ -151,5 +151,5 @@ def argument_parser():
 def main(argv=None, *, maintenance):
     arguments = vars(argument_parser().parse_args(argv))
     result = run_transition(**arguments, maintenance=maintenance)
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True), flush=True)
+    print(json.dumps(result, ensure_ascii=True, sort_keys=True), flush=True)
     return 0
