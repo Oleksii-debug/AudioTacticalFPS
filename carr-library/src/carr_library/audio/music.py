@@ -804,6 +804,22 @@ _ACESTEP_WORKER = r'''
 import contextlib, json, os, pathlib, shutil, sys, wave
 job = json.loads(sys.stdin.buffer.read())
 stage = pathlib.Path(job['stage']).resolve()
+def stage_path(value, dir_fd=-1):
+    if not isinstance(value, (str, bytes)):
+        return False
+    target = pathlib.Path(os.fsdecode(value))
+    # On Linux, shutil.rmtree uses directory-relative mutations. Bind the
+    # descriptor to its real directory before allowing such operations.
+    if not target.is_absolute() and dir_fd not in (None, -1):
+        try:
+            base = (pathlib.Path('/proc/self/fd') / str(dir_fd)).resolve(strict=True)
+            if not base.is_dir() or not os.path.samestat(os.fstat(dir_fd), base.stat()):
+                return False
+            target = base / target
+        except (OSError, RuntimeError, ValueError):
+            return False
+    return target.resolve().is_relative_to(stage)
+
 def audit(event, args):
     if event in {'socket.connect', 'socket.connect_ex', 'socket.bind', 'socket.getaddrinfo',
                  'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'}:
@@ -813,8 +829,25 @@ def audit(event, args):
         flags = args[2] if len(args) > 2 else 0
         writing = ((isinstance(mode, str) and any(c in mode for c in 'wax+')) or
                    (isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC)))
-        if writing and not pathlib.Path(os.fsdecode(args[0])).resolve().is_relative_to(stage):
+        if writing and not stage_path(args[0]):
             raise PermissionError('ACE-Step worker may only write its staging directory')
+    # Opening files is not the only way Python code can mutate a reviewed
+    # model installation. Guard ordinary path-based mutations as well.
+    # This is defense in depth, not a native-code or hostile-package sandbox.
+    if event in {'os.link', 'os.symlink'}:
+        raise PermissionError('ACE-Step worker denies filesystem links')
+    if event == 'os.rename':
+        allowed = stage_path(args[0], args[2]) and stage_path(args[1], args[3])
+    elif event in {'os.remove', 'os.rmdir', 'os.mkdir'}:
+        allowed = stage_path(args[0], args[-1])
+    elif event in {'os.chmod', 'os.chown', 'os.utime'} and isinstance(args[0], (str, bytes)):
+        allowed = stage_path(args[0], args[-1])
+    elif event in {'os.truncate', 'os.chflags', 'os.setxattr', 'os.removexattr'} and isinstance(args[0], (str, bytes)):
+        allowed = stage_path(args[0])
+    else:
+        allowed = True
+    if not allowed:
+        raise PermissionError('ACE-Step worker may only mutate its staging directory')
 sys.addaudithook(audit)
 # -S disabled startup .pth and sitecustomize execution. Only this completely
 # inventoried package directory is added; no user-site or project import path.

@@ -204,3 +204,80 @@ def test_new_music_engines_are_typed_explicit_and_round_trip():
         assert ProductionPlan.from_dict(plan.to_dict()) == plan
         with pytest.raises(ValueError, match='manifest'):
             parse_script(f'[music engine={engine}]\n[pause 2]')
+
+
+# Actual isolated Python worker subprocesses, not neural inference. The
+# installed model stand-ins must survive path mutations outside staging.
+@pytest.mark.parametrize('operation,allowed', [
+    ('outside.unlink()', False),
+    ('(root / "empty").rmdir()', False),
+    ('(root / "new-dir").mkdir()', False),
+    ('outside.rename(stage / "moved")', False),
+    ('scratch.write_bytes(b"new"); scratch.rename(root / "new-name")', False),
+    ('scratch.write_bytes(b"new"); scratch.replace(outside)', False),
+    ('os.truncate(outside, 1)', False),
+    ('os.utime(outside, (1, 1))', False),
+    ('os.chmod(outside, 0o400)', False),
+    ('os.link(outside, stage / "alias")', False),
+    ('os.symlink(outside, stage / "alias")', False),
+    ('pathlib.Path("../outside.bin").unlink()', False),
+    ('outside.write_bytes(b"new")', False),  # existing open guard control
+    ('assert outside.read_bytes() == b"reviewed fixture"', True),
+    ('scratch.write_bytes(b"new"); scratch.rename(stage / "renamed"); '
+     '(stage / "renamed").unlink()', True),
+    ('(stage / "child").mkdir(); (stage / "child" / "file").write_bytes(b"new"); '
+     'shutil.rmtree(stage / "child")', True),
+    ('pathlib.Path("relative").mkdir(); pathlib.Path("relative").rmdir()', True),
+    ('fd = os.open(root, os.O_RDONLY); os.unlink("outside.bin", dir_fd=fd); os.close(fd)', False),
+])
+def test_ace_step_worker_path_mutations(tmp_path, operation, allowed):
+    import os
+    import stat
+    import subprocess
+
+    if 'dir_fd=fd' in operation and (os.unlink not in os.supports_dir_fd or not Path('/proc/self/fd').is_dir()):
+        pytest.skip('Explicit directory descriptor fixture requires Linux procfs.')
+    outside = tmp_path / 'outside.bin'
+    outside.write_bytes(b'reviewed fixture')
+    (tmp_path / 'empty').mkdir()
+    before = outside.stat()
+    package = fake_ace_package(tmp_path)
+    request = request_for_worker(tmp_path, package)
+    module = package / 'acestep/inference.py'
+    needle = " path = pathlib.Path(save_dir) / 'synthetic.wav'\n"
+    body = module.read_text(encoding='utf-8')
+    injection = (' import os, shutil\n stage = pathlib.Path(save_dir)\n root = stage.parent\n'
+                 ' outside = root / "outside.bin"\n scratch = stage / "scratch"\n '
+                 + operation + '\n')
+    assert body.count(needle) == 1
+    module.write_text(body.replace(needle, injection + needle), encoding='utf-8')
+    process = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', music._ACESTEP_WORKER],
+        input=json.dumps(request).encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=request['stage'], timeout=10, check=False)
+    try:
+        if allowed:
+            assert process.returncode == 0, process.stderr.decode(errors='replace')
+            assert json.loads(process.stdout) == {'engine':'ace-step', 'frames':80000,
+                'sample_rate':8000, 'channels':1}
+            with wave.open(request['output'], 'rb') as result:
+                assert result.getnframes() == 80000
+                assert result.getsampwidth() == 2
+        else:
+            assert process.returncode != 0
+            assert any(message in process.stderr for message in (
+                b'ACE-Step worker may only mutate its staging directory',
+                b'ACE-Step worker denies filesystem links',
+                b'ACE-Step worker may only write its staging directory'))
+            assert not Path(request['output']).exists()
+        assert outside.read_bytes() == b'reviewed fixture'
+        after = outside.stat()
+        assert after.st_mtime_ns == before.st_mtime_ns
+        assert stat.S_IMODE(after.st_mode) == stat.S_IMODE(before.st_mode)
+        assert (tmp_path / 'empty').is_dir()
+        assert not (tmp_path / 'new-dir').exists()
+        assert not (tmp_path / 'new-name').exists()
+        assert not (Path(request['stage']) / 'alias').exists()
+    finally:
+        # A failed baseline chmod test must not leave a read-only test file.
+        if outside.exists():
+            outside.chmod(stat.S_IMODE(before.st_mode))
