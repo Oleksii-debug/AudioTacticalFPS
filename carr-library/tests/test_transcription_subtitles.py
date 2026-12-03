@@ -82,7 +82,7 @@ def test_invalid_or_noninteger_timings_are_refused(project, bad):
 
 
 def test_cross_cue_order_invalid_unicode_and_duplicate_speakers_are_refused(project):
-    for change in (dict(start_ms=2000), dict(end_ms=100), dict(text='bad\x00text'),
+    for change in (dict(start_ms=2000), dict(end_ms=99), dict(text='bad\x00text'),
                    dict(text='bad\ud800'), dict(speakers=['same', 'same'])):
         values = dict(text='Safe', start_ms=100, end_ms=1500, speakers=[])
         values.update(change)
@@ -285,3 +285,43 @@ def test_cli_split_and_merge_saved_project_without_runtime(project, tmp_path, ca
     assert merged_project['cues'][0]['text'] == 'Добрий \nдень.'
     assert len(merged_project['cues']) == len(project['cues'])
     assert original.read_bytes() == before and split.exists()
+
+
+@pytest.mark.parametrize('mode', ['timed_json_edges', 'timed_json_empty'])
+def test_editor_retains_complete_source_bridge_timing_contract(prepared_environment, real_protocol_child, mode):
+    import runpy
+    service, manifest, source, settings = prepared_environment(mode=mode, settings={'output_json': True})
+    identity = service.prepare([source], manifest, settings)
+    summary = service.run(identity, manifest, timeout=10)
+    row = next(item for item in summary['outputs'] if item['format'] == 'json')
+    raw = (Path(summary['results_root']) / row['path']).read_bytes()
+    transcript = json.loads(raw)
+    verified_segments = runpy.run_path(str(Path(__file__).parents[1] / 'scripts/supplied_asr_v43_bridge.py'))['verified_segments']
+    verified_segments(dict(transcript, detected_language='uk'), {'language': 'auto'})
+    project = edits.from_verified(service, identity, row['path'])
+    assert project['duration_ms'] == round(transcript['duration'] * 1000)
+    assert project['source']['output_sha256'] == sha256(raw).hexdigest()
+    assert [cue['text'] for cue in project['cues']] == [item['text'] for item in transcript['segments']]
+    if mode == 'timed_json_edges':
+        assert [(cue['start_ms'], cue['end_ms']) for cue in project['cues']] == [(250, 250), (2000, 4750)]
+        assert '00:00:00,250 --> 00:00:00,250' in edits.render(project, 'srt').decode()
+        assert '00:00:02,000 --> 00:00:04,750' in edits.render(project, 'srt').decode()
+    else:
+        assert project['duration_ms'] == 0 and project['cues'] == []
+        assert edits.render(project, 'srt') == b''
+
+
+def test_retained_tail_has_same_one_second_limit_as_the_worker(project):
+    project['cues'][-1]['end_ms'] = project['duration_ms'] + 1000
+    assert edits.validate_project(project) is project
+    project['cues'][-1]['end_ms'] += 1
+    with pytest.raises(ValueError):
+        edits.validate_project(project)
+
+
+def test_empty_timing_interval_never_acquires_an_imported_speaker(project, tmp_path):
+    project['cues'][0]['end_ms'] = project['cues'][0]['start_ms']
+    path = tmp_path / 'speaker-observation.json'
+    path.write_text(json.dumps(observation(project, [dict(speaker='A', start_ms=0, end_ms=3000)])))
+    result = edits.import_speakers(project, path)
+    assert [cue['speakers'] for cue in result['cues']] == [[], ['A'], []]

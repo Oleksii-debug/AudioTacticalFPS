@@ -165,10 +165,16 @@ for format in ('txt', 'srt', 'vtt', 'json'):
     for number, indices in enumerate(groups):
         relative = 'output-' + str(number) + '.' + format
         data = ('Synthetic protocol text; не реальна транскрипція. ' + str(indices) + '\n').encode('utf-8')
-        if mode == 'timed_json' and format == 'json':
-            data = json.dumps(dict(text='Добрий день. Hello world.', duration=4.0,
+        if mode in ('timed_json', 'timed_json_edges', 'timed_json_empty') and format == 'json':
+            transcript = dict(text='Добрий день. Hello world.', duration=4.0,
                 segments=[dict(start=0.25, end=1.5, text='Добрий день.'),
-                          dict(start=2.0, end=3.75, text='Hello world.')]), ensure_ascii=False).encode('utf-8')
+                          dict(start=2.0, end=3.75, text='Hello world.')])
+            if mode == 'timed_json_edges':
+                transcript['segments'][0]['end'] = 0.25
+                transcript['segments'][1]['end'] = 4.75
+            elif mode == 'timed_json_empty':
+                transcript.update(text='', duration=0.0, segments=[])
+            data = json.dumps(transcript, ensure_ascii=False).encode('utf-8')
         (root / relative).write_bytes(data)
         outputs.append(dict(path=relative, format=format, source_indexes=indices,
                             bytes=len(data), sha256=digest(data)))

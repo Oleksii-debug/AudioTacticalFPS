@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import importlib.util
+from io import BytesIO
 import json
 from pathlib import Path
 import shutil
@@ -17,7 +18,7 @@ import stat
 import sys
 import tarfile
 import tempfile
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -30,6 +31,7 @@ PROJECT = HERE.parent
 REPOSITORY = PROJECT.parent
 sys.path.insert(0, str(PROJECT / "src"))
 
+from carr_library import native_runtime as NATIVE
 from carr_library.audio.jobs import file_identity, verified_reader
 from carr_library.audio.model_manifest import (
     LocalModelManifest, _complete_inventory, _digest_snapshot, _relative,
@@ -50,6 +52,7 @@ BUNDLE = _module("companion_windows_bundle", HERE / "build_windows_bundle.py")
 BRIDGE = PROJECT / "scripts/supplied_asr_v43_bridge.py"
 PYTHON_PIN = HERE / "windows-python.json"
 ASR_PINS = {"faster-whisper": "1.2.1", "ctranslate2": "4.8.0", "av": "17.1.0"}
+SHARED_PROFILE = "windows-semantic-cp311.lock"
 INSTALLER_VERSION = "0.7.0"
 MAX_INPUT_BYTES = 8 * 1024**3
 
@@ -125,11 +128,12 @@ def _stage_wheels(wheelhouse, lock, destination):
     for name, version in ASR_PINS.items():
         if name not in pins or pins[name][0] != version:
             raise ValueError("Use the pinned supplied-ASR dependency versions: " + name)
-    # Shared packages must retain the product's reviewed Windows versions.
-    for shared_path in (HERE / "windows-cp311.lock", HERE / "windows-semantic-cp311.lock"):
-        for name, (version, _hashes) in BUNDLE.read_lock(shared_path).items():
-            if name in pins and pins[name][0] != version:
-                raise ValueError("A shared Windows dependency differs from the product pin: " + name)
+    # This isolated ASR interpreter uses the existing complete inference profile.
+    # The core desktop profile is an alternative (including a different NumPy
+    # pin), not a second set of simultaneous requirements for one interpreter.
+    for name, (version, _hashes) in BUNDLE.read_lock(HERE / SHARED_PROFILE).items():
+        if name in pins and pins[name][0] != version:
+            raise ValueError("A shared Windows dependency differs from the inference profile: " + name)
     selected, inventory = {}, {}
     for source in sorted(local_path(wheelhouse).iterdir()):
         if source.suffix != ".whl":
@@ -198,13 +202,48 @@ def _extract_python(archive_path, destination):
     return runtime
 
 
+def _stable_launcher(data):
+    """Keep PyPA's Windows launcher/code; remove generated ZIP clock metadata."""
+    if not data.startswith(b"MZ"):
+        raise ValueError("The pinned installer did not generate a Windows launcher.")
+    with ZipFile(BytesIO(data)) as archive:
+        members = archive.infolist()
+        if len(members) != 1 or members[0].filename != "__main__.py":
+            raise ValueError("The pinned Windows launcher's generated ZIP layout changed.")
+        prefix = data[:members[0].header_offset]
+        code = archive.read(members[0])
+    # Generate the ZIP separately, retaining the original PE/shebang prefix and
+    # concatenated-ZIP offsets. This touches no wheel-supplied executable.
+    frozen = BytesIO()
+    info = ZipInfo("__main__.py", date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 0
+    info.external_attr = 0o600 << 16
+    with ZipFile(frozen, "w") as archive:
+        archive.writestr(info, code)
+    return prefix + frozen.getvalue()
+
+
 def _install_wheels(selected, runtime):
     """Use PyPA's installer with an explicit Windows scheme, on either host OS."""
     if importlib.metadata.version("installer") != INSTALLER_VERSION:
         raise ValueError("Use pinned build dependency installer==" + INSTALLER_VERSION)
     from installer import install
     from installer.destinations import SchemeDictionaryDestination
+    from installer.scripts import Script
     from installer.sources import WheelFile
+
+    class StableWindowsDestination(SchemeDictionaryDestination):
+        def write_script(self, name, module, attr, section):
+            script_name, data = Script(name, module, attr, section).generate(
+                self.interpreter, self.script_kind)
+            # Normalize before write_to_fs hashes bytes for installed RECORD.
+            # The pinned base destination's permission behavior is preserved.
+            with BytesIO(_stable_launcher(data)) as stream:
+                entry = self.write_to_fs("scripts", script_name, stream, is_executable=True)
+            path = Path(self._path_with_destdir("scripts", script_name))
+            mode = path.stat().st_mode
+            path.chmod(mode | ((mode & 0o444) >> 2))
+            return entry
 
     # Only the owned, freshly extracted tree is changed. Stock bootstrap pip
     # and setuptools are replaced by the exact locked inference closure.
@@ -216,7 +255,7 @@ def _install_wheels(selected, runtime):
         shutil.rmtree(scripts)
     scheme = {"purelib": str(site), "platlib": str(site), "scripts": str(scripts),
               "headers": str(runtime / "Include"), "data": str(runtime)}
-    destination = SchemeDictionaryDestination(scheme,
+    destination = StableWindowsDestination(scheme,
         interpreter=r"<launcher_dir>\..\python.exe", script_kind="win-amd64",
         bytecode_optimization_levels=())
     for path, _version, _metadata in (value for _name, value in sorted(selected.items())):
@@ -227,6 +266,40 @@ def _install_wheels(selected, runtime):
     for name in ("faster_whisper", "ctranslate2", "av"):
         if not (site / name / "__init__.py").is_file():
             raise ValueError("The installed companion is missing an inference package: " + name)
+
+
+def _stage_native_runtime(source, runtime, provenance, expected):
+    """Reuse the reviewed private supplement; leave CPython's DLLs untouched."""
+    source = local_path(source)
+    admitted = NATIVE.verify_native_runtime(source)
+    if admitted != expected:
+        raise ValueError("The private native supplement changed after admission.")
+    inner, inner_hash = NATIVE._read_snapshot(source / NATIVE.MANIFEST)
+    if inner_hash != admitted["manifest_sha256"]:
+        raise ValueError("The private native manifest changed after admission.")
+    for name, checksum in NATIVE.HOST_DLLS.items():
+        actual, _size = _digest_snapshot(runtime / name, require_unlinked=True, max_bytes=NATIVE.MAX_BYTES)
+        if actual != checksum:
+            raise ValueError("The pinned bundled Python host DLL changed: " + name)
+    existing = {path.name.casefold() for path in runtime.iterdir()}
+    if any(name.casefold() in existing for name in NATIVE.DLLS):
+        raise ValueError("An app-local native supplement DLL collides with existing runtime content.")
+    # Keep the entire approved supplement, including original Microsoft notices,
+    # its inner manifest, source lock and static compatibility record.
+    inventory = {**inner["files"], NATIVE.MANIFEST: inner_hash}
+    for name, checksum in sorted(inventory.items()):
+        _copy(source / name, provenance / name, checksum, maximum=NATIVE.MAX_BYTES)
+    if NATIVE.verify_native_runtime(provenance) != admitted:
+        raise ValueError("The private native supplement changed while being copied.")
+    # A parent process's AddDllDirectory does not apply to the ASR subprocess.
+    # Place only the admitted MSVCP files beside its python.exe. Windows loader
+    # behavior still requires actual target execution; no DLL is loaded here.
+    for name, (_size, checksum) in sorted(NATIVE.DLLS.items()):
+        _copy(provenance / "bin" / name, runtime / name, checksum, maximum=NATIVE.MAX_BYTES)
+    for name, checksum in NATIVE.HOST_DLLS.items():
+        if _digest_snapshot(runtime / name, require_unlinked=True, max_bytes=NATIVE.MAX_BYTES)[0] != checksum:
+            raise ValueError("The bundled Python host DLL changed during native staging: " + name)
+    return admitted
 
 
 def _model_input(path, expected_sha256):
@@ -246,7 +319,7 @@ def _model_input(path, expected_sha256):
     return model
 
 
-def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
+def build(*, worker, python_archive, native_runtime, wheelhouse, lock, reviewed_lock_sha256,
           model_manifest, reviewed_model_sha256, output, provenance=()):
     """Publish one new sealed companion. Never alter an existing installation."""
     output = local_path(output, must_exist=False)
@@ -256,10 +329,11 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
         raise ValueError("Private runtime output must stay outside the public repository.")
     if not output.parent.is_dir():
         raise ValueError("Create the private output parent before building.")
-    for source in (worker, python_archive, wheelhouse, lock, model_manifest, *provenance):
+    for source in (worker, python_archive, native_runtime, wheelhouse, lock, model_manifest, *provenance):
         source = local_path(source)
         if source.is_relative_to(output) or output.is_relative_to(source if source.is_dir() else source.parent):
             raise ValueError("The companion output must be separate from all input directories.")
+    native_admission = NATIVE.verify_native_runtime(local_path(native_runtime))
     original = PREPARER._read_source(local_path(worker))
     prepared = PREPARER.prepare(original)
     if hashlib.sha256(prepared).hexdigest() != PREPARER.PREPARED_SHA256:
@@ -268,6 +342,7 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
     model = _model_input(model_manifest, reviewed_model_sha256)
     python_record = _snapshot(PYTHON_PIN, 1024**2)
     python_pin = json.loads(python_record)
+    shared_profile_record = _snapshot(HERE / SHARED_PROFILE, 1024**2)
     with tempfile.TemporaryDirectory(prefix="res07-private-", dir=output.parent) as temp:
         scratch = Path(temp)
         staged = scratch / "companion"
@@ -277,10 +352,14 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
         frozen_lock = records / "windows-asr-cp311.lock"
         _copy(lock, frozen_lock, reviewed_lock_sha256, maximum=1024**2)
         selected, inventory = _stage_wheels(wheelhouse, frozen_lock, scratch / "wheels")
+        if _snapshot(HERE / SHARED_PROFILE, 1024**2) != shared_profile_record:
+            raise ValueError("The selected Windows inference profile changed during assembly.")
+        (records / SHARED_PROFILE).write_bytes(shared_profile_record)
         python_source = scratch / "python.tar.gz"
         _copy(python_archive, python_source, python_pin["download"]["sha256"], maximum=512 * 1024**2)
         runtime = _extract_python(python_source, scratch / "unpacked")
         _install_wheels(selected, runtime)
+        native_report = _stage_native_runtime(native_runtime, runtime, records / "native-runtime", native_admission)
         runtime.rename(staged / "runtime")
         (staged / "supplied_v43.py").write_bytes(prepared)
         (staged / "supplied_asr_v43_bridge.py").write_bytes(bridge)
@@ -304,20 +383,39 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
             "prepared_worker_sha256": PREPARER.PREPARED_SHA256,
             "bridge_sha256": hashlib.sha256(bridge).hexdigest(),
             "model_manifest_sha256": reviewed_model_sha256, "dependency_lock_sha256": reviewed_lock_sha256,
+            "shared_dependency_profile": SHARED_PROFILE,
+            "shared_dependency_profile_sha256": hashlib.sha256(shared_profile_record).hexdigest(),
             "python_archive_sha256": python_pin["download"]["sha256"],
             "wheel_installer": "PyPA installer " + INSTALLER_VERSION,
+            "native_runtime": native_report,
+            "native_app_local_dlls": sorted(NATIVE.DLLS),
             "windows_runtime_execution": "NOT_RUN", "acoustic_acceptance": "NOT_RUN",
             "redistribution_permission": "not_granted_by_this_builder",
         }
         _json(records / "preparation.json", preparation)
         (staged / "READ-ME.txt").write_text(
-            "Private supplied V4.3 ASR companion for Resonance.\n"
-            "Prepared local bytes; Windows execution and acoustic acceptance are NOT_RUN.\n"
-            "Keep this directory intact. Do not install packages or write outputs inside it.\n"
-            "Review runtime-manifest.json using Resonance inspect-runtime, then explicitly register its SHA256.\n"
-            "Use CPU / int8 and the model/languages declared in that manifest.\n"
-            "Owner-source and dependency/model provenance are in provenance/.\n"
-            "Preparation does not grant redistribution rights for private source or other assets.\n",
+            "Приватне локальне середовище розпізнавання для «Резонансу».\n"
+            "\n"
+            "Підключення у Windows\n"
+            "1. Збережіть усю папку разом. Не змінюйте її файли й не встановлюйте всередину додаткові пакети.\n"
+            "2. У вікні «Локальне розпізнавання мовлення» натисніть «Вибрати маніфест середовища» "
+            "та виберіть runtime-manifest.json із цієї папки.\n"
+            "3. Виберіть модель із маніфесту, пристрій CPU, обчислення INT8 і транскрипцію. "
+            "Мову виберіть серед зазначених у маніфесті або використайте автоматичне визначення (auto).\n"
+            "4. Додайте аудіо- або відеофайли, натисніть «Підготувати збережені джерела», "
+            "перевірте налаштування й натисніть «Запустити підготовлене завдання». "
+            "Зберігайте результати поза папкою цього середовища.\n"
+            "\n"
+            "Походження файлів\n"
+            "У provenance/ збережено оригінальний приватний код власника, дані перевірки моделі, "
+            "точні списки залежностей, квитанцію підготовки та оригінальні ліцензійні файли. "
+            "runtime-manifest.json охоплює весь склад папки.\n"
+            "\n"
+            "Межі підготовки\n"
+            "Статус PREPARED підтверджує складання та перевірку локальних файлів. "
+            "Саме складання не запускає розпізнавання і не підтверджує роботу у Windows: "
+            "ці перевірки в квитанції підготовки мають статус NOT_RUN та потребують окремих результатів. "
+            "Підготовка не надає дозволу на публічне поширення приватного коду чи інших матеріалів.\n",
             encoding="utf-8")
         manifest_path = staged / "runtime-manifest.json"
         names = _complete_inventory(staged, manifest_path, cancelled=lambda: False)
@@ -340,7 +438,7 @@ def build(*, worker, python_archive, wheelhouse, lock, reviewed_lock_sha256,
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for option in ("worker", "python-archive", "wheelhouse", "lock", "model-manifest", "output"):
+    for option in ("worker", "python-archive", "native-runtime", "wheelhouse", "lock", "model-manifest", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--reviewed-lock-sha256", required=True)
     parser.add_argument("--reviewed-model-sha256", required=True)

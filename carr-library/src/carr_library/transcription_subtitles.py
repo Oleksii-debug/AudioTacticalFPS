@@ -30,8 +30,11 @@ SCHEMA = 'carr-transcription-subtitle-project/1'
 MAX_BYTES = 16 * 1024**2
 MAX_TEXT_BYTES = 8 * 1024**2
 MAX_CUES = 100000
-MAX_JSON_DEPTH = 64
 MAX_DURATION_MS = 7 * 86400 * 1000
+MAX_JSON_DEPTH = 32
+# Match supplied_asr_v43_bridge.verified_segments: retained model timings may
+# end at duration + 1 second, and zero-duration segments are valid source data.
+ASR_TAIL_MS = 1000
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 _CUE_ID = re.compile(r'cue-[0-9]{6}\Z')
 
@@ -47,7 +50,7 @@ def _text(value, maximum, *, empty=False, multiline=False):
 
 def _integer(value, low, high):
     if type(value) is not int or not low <= value <= high:
-        raise ValueError('Subtitle timing must use integer milliseconds within the recording.')
+        raise ValueError('Subtitle timing must use integer milliseconds within the retained timing bounds.')
     return value
 
 
@@ -83,34 +86,31 @@ def _finite_float(value):
     return result
 
 
-def _check_json_depth(text):
-    """Bound nesting before decoding, without counting literal quoted braces."""
-    depth, quoted, escaped = 0, False, False
-    for char in text:
-        if quoted:
-            if escaped:
-                escaped = False
-            elif char == '\\':
-                escaped = True
-            elif char == '"':
-                quoted = False
-        elif char == '"':
-            quoted = True
-        elif char in '[{':
-            depth += 1
-            if depth > MAX_JSON_DEPTH:
-                raise ValueError('The subtitle JSON is nested too deeply.')
-        elif char in ']}':
-            depth -= 1
-
-
 def _decode(raw):
     if len(raw) > MAX_BYTES:
         raise ValueError('The subtitle file exceeds 16 MiB.')
-    text = raw.decode('utf-8-sig')
-    _check_json_depth(text)
+    # CPython's JSON nesting limit differs between interpreter versions and
+    # decoder implementations. Bound containers before allocating the parsed
+    # tree; braces inside JSON strings are ordinary subtitle text.
+    depth, quoted, escaped = 0, False, False
+    for byte in raw:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:  # backslash
+                escaped = True
+            elif byte == 34:  # double quote
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte in (91, 123):  # array or object
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError('The subtitle JSON is nested too deeply.')
+        elif byte in (93, 125):
+            depth -= 1
     try:
-        return json.loads(text, object_pairs_hook=_unique,
+        return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_unique,
                           parse_constant=_nonfinite, parse_float=_finite_float)
     except RecursionError:
         raise ValueError('The subtitle JSON is nested too deeply.') from None
@@ -153,7 +153,8 @@ def validate_project(value, *, cancelled=lambda: False):
             or not JOB_ID.fullmatch(value['id'])):
         raise ValueError('Unsupported timed subtitle project.')
     _text(value['title'], 200)
-    duration = _integer(value['duration_ms'], 1, MAX_DURATION_MS)
+    duration = _integer(value['duration_ms'], 0, MAX_DURATION_MS)
+    timing_end = min(MAX_DURATION_MS, duration + ASR_TAIL_MS)
     source = value['source']
     if type(source) is not dict or set(source) != {
             'job_id', 'run_id', 'completion_sha256', 'output_path', 'output_sha256',
@@ -185,8 +186,8 @@ def validate_project(value, *, cancelled=lambda: False):
                 or cue['id'] in seen):
             raise ValueError('Subtitle cues require distinct stable identities.')
         seen.add(cue['id'])
-        start = _integer(cue['start_ms'], previous, duration - 1)
-        _integer(cue['end_ms'], start + 1, duration)
+        start = _integer(cue['start_ms'], previous, timing_end)
+        _integer(cue['end_ms'], start, timing_end)
         previous = start
         text = _text(cue['text'], 65536, empty=True, multiline=True)
         total += len(text.encode('utf-8'))
@@ -228,7 +229,7 @@ def from_verified(service, identity, output_relative, *, cancelled=lambda: False
         if type(transcript) is not dict or type(transcript.get('segments')) is not list:
             raise ValueError('The selected JSON has no timed transcript segments.')
         duration = _milliseconds(transcript.get('duration'))
-        if not 1 <= duration <= MAX_DURATION_MS or len(transcript['segments']) > MAX_CUES:
+        if not 0 <= duration <= MAX_DURATION_MS or len(transcript['segments']) > MAX_CUES:
             raise ValueError('The source duration or cue count exceeds the editor bounds.')
         cues = []
         for index, row in enumerate(transcript['segments']):
@@ -409,7 +410,8 @@ def import_speakers(project, path, *, cancelled=lambda: False):
         check_cancelled(cancelled)
         # Each interval is half-open: touching cue boundaries alone is not speech.
         cue['speakers'] = sorted(speaker for speaker, (starts, ends) in indexed.items()
-            if bisect_left(starts, cue['end_ms']) > bisect_right(ends, cue['start_ms']))
+            if cue['start_ms'] < cue['end_ms']
+            and bisect_left(starts, cue['end_ms']) > bisect_right(ends, cue['start_ms']))
     result['speaker_annotation'] = dict(sha256=sha256(raw).hexdigest(),
         media_sha256=project['source']['input_sha256'], mode='imported_intervals')
     return validate_project(result, cancelled=cancelled)
