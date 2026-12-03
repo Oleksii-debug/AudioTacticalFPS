@@ -16,7 +16,7 @@ from ..providers import (BudgetLedger, JobApproval, ProfileStore, ProviderGatewa
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS,
                          TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
                          LOCAL_TRANSLATION_PROVIDERS, QWEN_TRANSLATION_PROVIDER,
-                         google_v3_parent)
+                         QWEN3_TRANSLATION_PROVIDER, google_v3_parent)
 from ..research.export_file import _filename, _destination
 from ..audio.jobs import publish_noreplace
 from .studio_dialog_language import accessible_caption, dialog_translator
@@ -178,7 +178,8 @@ def show_api_connections(frame):
                 'Google Cloud Translation Basic v2 (NMT)',
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
-                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)'])
+                'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
+                'Local Qwen3 translation (English/Ukrainian; Qwen3 8B Q6_K)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS)[provider_index]
@@ -201,11 +202,13 @@ def show_api_connections(frame):
                 fields.update(endpoint='https://translation.googleapis.com/v3/projects/' + project.strip()
                               + '/locations/' + location.strip(), model='general/nmt')
                 google_v3_parent(fields['endpoint'])
-            elif provider == QWEN_TRANSLATION_PROVIDER:
-                from ..assistant.translation_qwen import MODEL
-                fields['model'] = MODEL
+            elif provider in (QWEN_TRANSLATION_PROVIDER, QWEN3_TRANSLATION_PROVIDER):
+                from ..assistant import translation_qwen, translation_qwen3
+                qwen3 = provider == QWEN3_TRANSLATION_PROVIDER
+                adapter = translation_qwen3 if qwen3 else translation_qwen
+                fields['model'] = adapter.MODEL
                 prompts.append(('endpoint', 'Selected llama.cpp b6000 origin; explicit loopback IP and port',
-                                'http://127.0.0.1:18089'))
+                                'http://127.0.0.1:18093' if qwen3 else 'http://127.0.0.1:18089'))
             elif provider == LOCAL_TRANSLATION_PROVIDER:
                 prompts.extend([
                     ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),

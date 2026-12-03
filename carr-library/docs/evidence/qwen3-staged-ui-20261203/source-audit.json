@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "kind": "qwen3-staged-product-ui",
+  "base": "c6a41621cd99f9714ba47da0a04f683386055346",
+  "base_source_tree": "d5b54af0a754d6e395e57a34c388cc841c487e76",
+  "endpoint": "http://127.0.0.1:18093",
+  "changes": [
+    "Expose a separate Qwen3 choice with its exact family/model and a distinct loopback default.",
+    "Keep English/Ukrainian explicit for both native Qwen adapters; no unsupported automatic-language choice.",
+    "Use the existing model-readiness consent/status in both languages, retaining its distinction from model-byte or linguistic attestation.",
+    "Extend complete existing UI modules through real configuration handlers, persisted profile checks, cancelled forms, queued workspace handoff and explicit language/readiness behavior."
+  ],
+  "additional_parameterized_cases": 7,
+  "execution": "NOT_RUN",
+  "publication": "UNREFERENCED_CANDIDATE",
+  "installation_registration_default_profile": "NOT_PERFORMED",
+  "product_adoption": "Requires actual source tests and separate model qualification; this checkpoint does not activate the family in the composed product."
+}

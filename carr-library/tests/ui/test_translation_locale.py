@@ -239,14 +239,18 @@ def test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui(open
     ('uk', 'Мова оригіналу', 'Максимальне погоджене резервування в доларах США; без ціни за замовчуванням',
      'Отримати перелік мов', 'Перегляд, перелік мов і стан оплати'),
 ])
+@pytest.mark.parametrize('adapter,model,endpoint', [
+    ('qwen-local-translation', 'qwen2.5-7b-instruct-q4_k_m', 'http://127.0.0.1:18089'),
+    ('qwen3-local-translation', 'qwen3-8b-q6_k-nonthinking', 'http://127.0.0.1:18093'),
+])
 def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
-        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name):
-    from carr_library.assistant.translation_qwen import ADAPTER, MODEL
+        open_workspace, monkeypatch, language, source_name, budget_name, fetch_name, status_name,
+        adapter, model, endpoint):
     original = PresentationService.__init__
     def initialize(self, root):
         original(self, root)
-        self.profile = ProviderProfile('qwen-local', 'Qwen reviewed connection', ADAPTER,
-            'http://127.0.0.1:18089', MODEL, ('translation',), local=True)
+        self.profile = ProviderProfile('qwen-local', 'Qwen selected connection', adapter,
+            endpoint, model, ('translation',), local=True)
     monkeypatch.setattr(PresentationService, '__init__', initialize)
     def refresh(self, profile, *, approval, cancelled):
         assert not cancelled() and approval.mode == 'LOCAL_ONLY'
@@ -263,7 +267,7 @@ def test_qwen_full_dialog_uses_explicit_pair_and_truthful_readiness(
         view.click(fetch_name)
         view.drain()
         assert view.service.calls == [('readiness',)] and len(view.questions) == 1
-        assert 'Qwen' in view.questions[0][0] and '127.0.0.1:18089' in view.questions[0][0]
+        assert 'Qwen' in view.questions[0][0] and endpoint in view.questions[0][0]
         message = view.find(status_name).value
         assert 'Qwen' in message
         assert ('not attested' if language == 'en' else 'не підтверджує') in message
