@@ -1,6 +1,7 @@
-"""Create a private two-archive delivery from an already sealed complete bundle.
+"""Create a private verified delivery from an already sealed complete bundle.
 
-Extract BOTH archives into the same destination before running Install.cmd.
+The default uses two archives. --single-archive includes the complete bundle
+and its corresponding sources in one ZIP. Extract completely before setup.
 The unchanged bundle manifest requires their union. No supplied Python code,
 native executable or model is loaded. Use private local build directories.
 The currently reviewed FFmpeg packs and supplemental Microsoft runtime are
@@ -340,11 +341,23 @@ def verify_archives(application, source_companion, manifest_bytes, expected_sour
             "sources": _verify_archive(_absolute(source_companion), sources, cancelled)}
 
 
+def verify_complete_archive(archive, manifest_bytes, expected_source_commit, *, cancelled=lambda: False):
+    """Verify one complete archive, including the exact corresponding sources."""
+    data = _manifest(manifest_bytes, expected_source_commit)
+    expected = {PREFIX + name: digest for name, digest in data["files"].items()}
+    expected[PREFIX + MANIFEST] = hashlib.sha256(manifest_bytes).hexdigest()
+    return _verify_archive(_absolute(archive), expected, cancelled)
+
+
 def _tree(commit):
+    # Provenance is a local read. A partial clone must not fetch missing
+    # objects, and no Git transport is authorized by delivery verification.
+    environment = dict(os.environ, GIT_NO_LAZY_FETCH='1',
+                       GIT_TERMINAL_PROMPT='0', GIT_ALLOW_PROTOCOL='')
     try:
         value = subprocess.check_output(
             ["git", "--no-replace-objects", "-C", str(HERE.parent.parent), "rev-parse", "--verify", commit + "^{tree}"],
-            stderr=subprocess.DEVNULL, text=True, timeout=5).strip()
+            stderr=subprocess.DEVNULL, text=True, timeout=5, env=environment).strip()
         return value if re.fullmatch("[0-9a-f]{40}", value) else None
     except (OSError, subprocess.SubprocessError):
         return None
@@ -381,28 +394,83 @@ def _cleanup(stage, identity, parent_fd):
         shutil.rmtree(stage)
 
 
-def _start_here(application_name, source_name, reused, *, local_native=False):
+def _start_here(application_name, source_name, reused, *, local_setup=False, local_audio=False, local_native=False):
     source_note = ("Архів джерел використано повторно: він залишається у попередньому місці. "
                    "Візьміть його разом з архівом програми.\n" if reused else "")
-    installation = ("запустіть Install.cmd. Перегляньте повідомлення і введіть YES, "
-                    "щоб дозволити завантаження двох перевірених компонентів. Майстер "
-                    "створить нову папку програми для цього користувача й завершить "
-                    "встановлення. Дочекайтеся повідомлення про успішне завершення. "
-                    "Самого архіву програми недостатньо.\n\n" if local_native else
-                    "запустіть Install.cmd і дочекайтеся успішного завершення встановлення. "
-                    "Самого архіву програми недостатньо.\n\n")
+    if local_setup:
+        installation = (
+            "3. У спільній папці повинні бути SetupOnThisPC.cmd та ocr-corresponding-source.tar. "
+            "Запустіть SetupOnThisPC.cmd. Прочитайте запропоновані папку й завантаження та "
+            "підтвердьте підготовку на цьому комп’ютері. Python уже є в комплекті. "
+            "Майстер завантажить лише закріплені допоміжні компоненти з їхніх вихідних "
+            "серверів, перевірить контрольні суми та встановить програму в новій папці. "
+            "Дочекайтеся повідомлення про успішне встановлення.\n\n"
+            "4. Запускайте ResearchLibrary.cmd з ПАПКИ, ЯКУ ПОКАЖЕ МАЙСТЕР "
+            "ПІСЛЯ ВСТАНОВЛЕННЯ. CheckInstallation.cmd у цій папці перевіряє встановлений комплект.\n\n")
+        if local_audio:
+            installation += ("Для окремого налаштування аудіо в установленій папці є "
+                             "SetupLocalAudio.cmd; він покаже точний шлях підготовленого FFmpeg.\n\n")
+    elif local_native:
+        installation = (
+            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+            "Лише після розпакування обох архівів запустіть Install.cmd. Перегляньте "
+            "повідомлення і введіть YES, щоб дозволити завантаження двох перевірених "
+            "компонентів. Майстер створить нову папку програми для цього користувача "
+            "й завершить встановлення. Дочекайтеся повідомлення про успішне завершення.\n\n"
+            "4. Запускайте програму з меню Пуск або через ResearchLibrary.cmd "
+            "з папки, яку покаже майстер після встановлення.\n\n")
+    else:
+        installation = (
+            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
+            "Лише після розпакування обох архівів запустіть Install.cmd і дочекайтеся "
+            "успішного завершення встановлення. Самого архіву програми недостатньо.\n\n"
+            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
+            "використовуйте CheckInstallation.cmd.\n\n")
     return ("Universal Research Library — встановлення у Windows x64\n\n"
             "1. Потрібні обидва ZIP-архіви:\n"
             + application_name + "\n" + source_name + "\n" + source_note + "\n"
             "2. Розпакуйте ОБИДВА архіви в ОДНУ Й ТУ САМУ НОВУ папку призначення. "
             "Під час кожного розпакування вкажіть цю саму папку. Обидва архіви мають "
             "утворити одну спільну папку Universal-Research-Library.\n\n"
-            "3. У спільній папці повинні бути Install.cmd та ocr-corresponding-source.tar. "
-            "Лише після розпакування обох архівів " + installation +
-            "4. Запускайте програму через ResearchLibrary.cmd. Для перевірки встановлення "
-            "використовуйте CheckInstallation.cmd.\n\n"
+            + installation +
             "delivery-verification.json містить точну версію коду й контрольні суми архівів. "
             "Цей приватний пакет призначений для локального встановлення.\n")
+
+
+def _start_here_complete(archive_name, *, local_setup=False, local_audio=False, native_launcher=False, local_native=False):
+    launch = "ResearchLibrary.exe" if native_launcher else "ResearchLibrary.cmd"
+    if local_setup:
+        install = (
+            "3. Запустіть SetupOnThisPC.cmd у розпакованій папці Universal-Research-Library. "
+            "Python уже є в комплекті. Майстер покаже нову папку встановлення та "
+            "потрібні завантаження. Введіть YES, щоб підтвердити підготовку. "
+            "Дочекайтеся повідомлення про успішне встановлення.\n\n"
+            "4. Відкрийте " + launch + " з ПАПКИ, ЯКУ ПОКАЖЕ МАЙСТЕР "
+            "ПІСЛЯ ВСТАНОВЛЕННЯ.\n\n")
+        if local_audio:
+            install += "Підготовлений майстром аудіокомпонент підключається автоматично.\n\n"
+    elif local_native:
+        install = (
+            "3. У розпакованій папці Universal-Research-Library запустіть Install.cmd. "
+            "Майстер покаже потрібні завантаження. Введіть YES, щоб підтвердити "
+            "підготовку, і дочекайтеся успішного встановлення.\n\n"
+            "4. Запускайте програму з меню Пуск або через " + launch +
+            " з папки, яку покаже майстер після встановлення.\n\n")
+    else:
+        install = (
+            "3. У розпакованій папці Universal-Research-Library запустіть Install.cmd "
+            "і дочекайтеся успішного завершення.\n\n"
+            "4. Запускайте програму через " + launch + ".\n\n")
+    return (
+        "Резонанс — встановлення у Windows x64\n\n"
+        "1. Потрібен один повний архів:\n" + archive_name + "\n\n"
+        "2. Розпакуйте цей архів цілком у нову локальну папку. Він містить програму, "
+        "залежності, ліцензії та ocr-corresponding-source.tar. Поєднувати окремі "
+        "архіви не потрібно. Не запускайте програму з вікна перегляду ZIP.\n\n"
+        + install +
+        "CheckInstallation.cmd перевіряє встановлений комплект. Особисті бібліотеки "
+        "зберігайте окремо від папки програми. delivery-verification.json містить "
+        "точну версію коду й контрольну суму повного архіву.\n")
 
 
 def _require_transferable_audio_inventory(data):
@@ -458,9 +526,14 @@ def _write_verified_bytes(path, expected, cancelled):
     return stamp
 
 
-def create_delivery(bundle, expected_source_commit, output, *, source_companion=None, cancelled=lambda: False):
+def create_delivery(bundle, expected_source_commit, output, *, source_companion=None,
+                    single_archive=False, cancelled=lambda: False):
     """Publish a new verified delivery directory; reuse a companion without copying it."""
     _check(cancelled)
+    if type(single_archive) is not bool:
+        raise ValueError("The complete archive selection must be a boolean.")
+    if single_archive and source_companion is not None:
+        raise ValueError("A complete archive includes its sources; a separate companion cannot be reused.")
     bundle, output = _absolute(bundle), _absolute(output)
     _directories(bundle)
     parents = _directories(output.parent)
@@ -487,41 +560,71 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         _unchanged_directories(parents)
         stage = Path(tempfile.mkdtemp(prefix=".carr-delivery-", dir=output.parent))
         identity = _identity(_plain(stage, directory=True))
-        app_name = "Universal-Research-Library-Application-" + expected_source_commit[:12] + ".zip"
+        app_name = (("Resonance-Windows-" if single_archive else "Universal-Research-Library-Application-")
+                    + expected_source_commit[:12] + ".zip")
         source_name = "Universal-Research-Library-Sources-" + expected_source_commit[:12] + ".zip"
-        _write_archive(stage / app_name, bundle, (set(data["files"]) - {SOURCES}) | {MANIFEST},
+        names = (set(data["files"]) if single_archive else set(data["files"]) - {SOURCES}) | {MANIFEST}
+        _write_archive(stage / app_name, bundle, names,
                        data["files"], raw, cancelled)
-        if companion is None:
-            companion = stage / source_name
-            _write_archive(companion, bundle, {SOURCES}, data["files"], raw, cancelled)
-        archives = verify_archives(stage / app_name, companion, raw, expected_source_commit, cancelled=cancelled)
-        if original_companion is not None and archives["sources"] != original_companion:
-            raise ValueError("Source companion changed during delivery creation.")
-        app_stamp = archives["application"].pop("_verified_stamp")
-        companion_stamp = archives["sources"].pop("_verified_stamp")
-        archives["application"].update(path=app_name, reused=False)
-        archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
-                                   reused=source_companion is not None)
+        if single_archive:
+            archives = {"complete": verify_complete_archive(
+                stage / app_name, raw, expected_source_commit, cancelled=cancelled)}
+            archive_stamps = {stage / app_name: archives["complete"].pop("_verified_stamp")}
+            archives["complete"].update(path=app_name, reused=False)
+        else:
+            if companion is None:
+                companion = stage / source_name
+                _write_archive(companion, bundle, {SOURCES}, data["files"], raw, cancelled)
+            archives = verify_archives(stage / app_name, companion, raw, expected_source_commit, cancelled=cancelled)
+            if original_companion is not None and archives["sources"] != original_companion:
+                raise ValueError("Source companion changed during delivery creation.")
+            archive_stamps = {stage / app_name: archives["application"].pop("_verified_stamp"),
+                              companion: archives["sources"].pop("_verified_stamp")}
+            archives["application"].update(path=app_name, reused=False)
+            archives["sources"].update(path=str(companion) if source_companion is not None else source_name,
+                                       reused=source_companion is not None)
         local_native = LOCAL_NATIVE_SETUP_FILES.issubset(data["files"])
-        instructions = (INSTRUCTIONS + " On first installation, Install.cmd asks you to confirm "
-                        "retrieval of two verified setup inputs and completes installation "
-                        "in a new per-user program folder." if local_native else INSTRUCTIONS)
-        report = {"schema": 1, "kind": "private-local-delivery", "source_commit": expected_source_commit,
+        local_setup = (data.get("bundled_python") is True
+                       and {"SetupOnThisPC.cmd", "runtime/python.exe",
+                            "tools/install-setup/setup_local_install.py",
+                            "tools/install-setup/local-install-helper.lock.json"}.issubset(data["files"]))
+        local_audio = {"SetupLocalAudio.cmd", "tools/audio-setup/setup_local_audio.py",
+                       "tools/audio-setup/prepare_ffmpeg_runtime.py",
+                       "tools/audio-setup/audio-runtime/source-lock.json"}.issubset(data["files"])
+        instructions = (INSTRUCTIONS.replace("Only then run Install.cmd.",
+                        "Only then run SetupOnThisPC.cmd to prepare and install on this computer.")
+                        if local_setup else INSTRUCTIONS)
+        if single_archive:
+            instructions = ("Extract the complete ZIP into a new destination. "
+                            "All required corresponding sources are included. Only then run "
+                            + ("SetupOnThisPC.cmd" if local_setup else "Install.cmd") + ".")
+        if local_native and not local_setup:
+            instructions += (" On first installation, Install.cmd asks you to confirm "
+                             "retrieval of two verified setup inputs and completes installation "
+                             "in a new per-user program folder.")
+        report = {"schema": 1, "kind": "private-local-complete-delivery" if single_archive else "private-local-delivery",
+                  "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                   "manifest_bytes": len(raw), "manifest_payload_files": len(data["files"]),
                   "archive_prefix": PREFIX, "archives": archives, "instructions": instructions,
-                  "boundaries": {"manifest_unchanged": True, "both_archives_required": True,
+                  "boundaries": {"manifest_unchanged": True, "both_archives_required": not single_archive,
                                  "inventory": "Only sealed files plus the exact bundle manifest",
                                  "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source",
                                  "native_execution": "NOT_RUN", "model_inference": "NOT_RUN", "nvda": "NOT_RUN"}}
         report_raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8")
         report_stamp = _write_verified_bytes(stage / "delivery-verification.json", report_raw, cancelled)
-        instructions_raw = _start_here(app_name, json.dumps(companion.name, ensure_ascii=False),
-                                       source_companion is not None, local_native=local_native).encode("utf-8")
+        instructions_text = (_start_here_complete(
+            app_name, local_setup=local_setup, local_audio=local_audio,
+            native_launcher=data.get("bundled_launcher") is True and "ResearchLibrary.exe" in data["files"],
+            local_native=local_native)
+            if single_archive else _start_here(
+                app_name, json.dumps(companion.name, ensure_ascii=False), source_companion is not None,
+                local_setup=local_setup, local_audio=local_audio, local_native=local_native))
+        instructions_raw = instructions_text.encode("utf-8")
         instructions_stamp = _write_verified_bytes(stage / "START_HERE_UK.txt", instructions_raw, cancelled)
         _check(cancelled)
-        if (_read_manifest(bundle, cancelled) != raw or _stamp(_plain(companion)) != companion_stamp
-                or _stamp(_plain(stage / app_name)) != app_stamp
+        if (_read_manifest(bundle, cancelled) != raw
+                or any(_stamp(_plain(path)) != stamp for path, stamp in archive_stamps.items())
                 or _stamp(_plain(stage / "delivery-verification.json")) != report_stamp
                 or _stamp(_plain(stage / "START_HERE_UK.txt")) != instructions_stamp):
             raise ValueError("Delivery inputs changed before publication.")
@@ -529,7 +632,7 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
         if _identity(_plain(stage, directory=True)) != identity:
             raise ValueError("Delivery staging directory changed before publication.")
         expected_files = {app_name, "delivery-verification.json", "START_HERE_UK.txt"}
-        if source_companion is None:
+        if not single_archive and source_companion is None:
             expected_files.add(source_name)
         if {p.name for p in stage.iterdir()} != expected_files:
             raise ValueError("Unexpected delivery staging files.")
@@ -552,9 +655,11 @@ def main(argv=None):
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--source-companion", type=Path, help="Reuse an existing verified single-entry Sources ZIP without copying it")
+    parser.add_argument("--single-archive", action="store_true", help="Include the complete sealed bundle and sources in one verified ZIP")
     args = parser.parse_args(argv)
     print(json.dumps(create_delivery(args.bundle, args.source_commit, args.output,
-                                    source_companion=args.source_companion), indent=2))
+                                    source_companion=args.source_companion,
+                                    single_archive=args.single_archive), indent=2))
 
 
 if __name__ == "__main__":

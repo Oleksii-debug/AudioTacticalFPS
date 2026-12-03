@@ -1,0 +1,67 @@
+name: Owner-local audio activation qualification
+
+on:
+  push:
+    branches: ['resonance/local-audio-activation-20261203']
+    paths:
+      - carr-library/src/carr_library/audio/runtime.py
+      - carr-library/tests/audio/test_local_setup_runtime.py
+      - carr-library/tests/audio/test_audio_runtime.py
+      - carr-library/packaging/setup_local_audio.py
+      - carr-library/tests/packaging/test_local_audio_setup.py
+      - .github/workflows/resonance-local-audio-activation.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-audio-activation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Install locked source test dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force local-audio-evidence | Out-Null
+          $actual = git rev-parse HEAD
+          if ($actual -ne $env:GITHUB_SHA) { throw 'Checkout does not match the selected source commit.' }
+          @{ source_commit = $actual; expected_commit = $env:GITHUB_SHA; native_audio_execution = 'NOT_RUN' } | ConvertTo-Json | Set-Content local-audio-evidence/source.json -Encoding utf8
+          python -m pip install --require-hashes -r packaging/windows-cp311.lock 2>&1 | Tee-Object local-audio-evidence/dependencies.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install pytest==9.0.2 2>&1 | Tee-Object local-audio-evidence/test-tools.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact runtime, fresh-process activation and revocation tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_audio_runtime.py tests/audio/test_local_setup_runtime.py tests/packaging/test_local_audio_setup.py 2>&1 | Tee-Object local-audio-evidence/required-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve exact source and execution evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: local-audio-activation-${{ github.sha }}
+          path: carr-library/local-audio-evidence/*
+          if-no-files-found: error
+          retention-days: 7

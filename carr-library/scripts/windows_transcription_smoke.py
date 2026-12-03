@@ -310,10 +310,10 @@ def run_native(*, source=False):
 
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
-            check('native close completed after the synthetic operation acknowledged cancellation',
-                  state['complete'] and service.stopped.is_set())
             if errors:
                 raise AssertionError('\n'.join(errors))
+            check('native close completed after the synthetic operation acknowledged cancellation',
+                  state['complete'] and service.stopped.is_set())
         finally:
             state['active'] = False
             service.release.set()

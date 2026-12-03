@@ -90,6 +90,53 @@ def installed_origins(root, report):
     report['source_sha256'] = hashes
 
 
+def voice_setup_menu(frame, wx, bundle, report):
+    """Use the real native menu; capture only the final external-window opener.
+
+    This proves command routing and verification of the actual shipped files.
+    The separate interactive console/consent/download are deliberately not run
+    by a desktop liveness probe, and are not claimed as native setup acceptance.
+    """
+    from carr_library.ui.keyboard_labels import command_label
+    command = 'engines.ukrainian_setup'
+    manager = frame.keyboard_commands
+    spec = manager.registry.get(command)
+    item = manager.bindings[command].item
+    launch, requests, languages = wx.LaunchDefaultApplication, [], []
+
+    def observe_launch(path):
+        require(Path(path) == bundle / 'SetupUkrainianVoices.cmd',
+                'The command attempted to open a different setup.')
+        requests.append(path)
+        return True
+
+    wx.LaunchDefaultApplication = observe_launch
+    try:
+        for language, caption, status in (
+                ('en', 'Set up Ukrainian voices', 'Opening Ukrainian voice setup.'),
+                ('uk', 'Налаштувати українські голоси', 'Відкриваємо налаштування українських голосів.')):
+            frame.set_interface_language(language)
+            require(item.IsEnabled() and caption in item.GetItemLabelText(),
+                    'The native setup menu is missing its current language or availability.')
+            require(command_label(language, spec) == caption,
+                    'The same setup command is missing from localized command search.')
+            before = len(requests)
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            require(frame.GetEventHandler().ProcessEvent(event), 'The native setup menu event was not handled.')
+            require(len(requests) == before + 1 and status in frame.status.GetValue(),
+                    'The real setup handler did not verify and dispatch the shipped launcher.')
+            languages.append(language)
+    finally:
+        wx.LaunchDefaultApplication = launch
+        frame.set_interface_language('uk')
+    report['ukrainian_voice_setup'] = dict(status='PASS', native_menu_languages=languages,
+        verified_launcher=str(bundle / 'SetupUkrainianVoices.cmd'), native_menu_invocations=len(requests),
+        external_window='NOT_RUN', interactive_consent='NOT_RUN', downloads='NOT_RUN', registration='NOT_RUN',
+        observation='Only the final OS file opener was captured; product admission and native menu routing ran.')
+    report['checks'].extend(['EN/UK native Ukrainian voice setup command',
+        'actual shipped setup inventory verified before dispatch', 'localized setup command search'])
+
+
 def child(args, report):
     import ctypes
     from ctypes import wintypes
@@ -144,6 +191,7 @@ def child(args, report):
             window.update(owner_pid=owner.value, live_before_close=bool(native.IsWindow(window['hwnd'])))
             require(window['hwnd'] and window['live_before_close'] and owner.value == os.getpid(),
                     'The visible desktop must own a live native window in this child process.')
+            voice_setup_menu(frame, wx, args.bundle.resolve(strict=True), report)
             installed_origins(root, report)
             state['shown'] = True
             report['checks'].extend(['real installed main entrypoint', 'actual wxMSW event loop',
@@ -237,7 +285,7 @@ def main(argv=None):
                                    APPDATA=str(private / 'roaming'))
                 (private / 'local').mkdir()
                 (private / 'roaming').mkdir()
-                command = [sys.executable, '-I', '-B', str(Path(__file__).resolve()),
+                command = [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()),
                            '--bundle', str(bundle), '--source-commit', args.source_commit,
                            '--report', str(child_report), '--probe-root', str(private)]
                 with log.open('wb') as stream:
@@ -254,7 +302,10 @@ def main(argv=None):
     except Exception as error:
         report.update(status='FAIL', error=str(error))
     write_report(args.report, report)
-    print(json.dumps(report, ensure_ascii=False), flush=True)
+    # Isolated Python ignores PYTHONUTF8. Keep the stdout JSON lossless even
+    # when a redirected Windows console uses an ANSI code page; the retained
+    # report above remains readable UTF-8 with its original Unicode paths.
+    print(json.dumps(report, ensure_ascii=True), flush=True)
     return 0 if report['status'] == 'PASS' else 1
 
 
