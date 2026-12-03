@@ -1,0 +1,57 @@
+name: RES12 persistent admission gate qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-persistent-gate-afb2a09.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: afb2a09187231d2b65b14d7912df09264261efa7
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = afb2a09187231d2b65b14d7912df09264261efa7
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Exact fixed admission gate regressions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = 4bc342ba49bde22c95660ea6fe544bf88af51632
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/broker.py)" = c99782836ba1c555e237970beb962f82f60cc4f2
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_persistent_admission_gate.py)" = 60fb48e8b2487ffb892fa4d8057fb63a4fb4984a
+          python -m pytest -ra -q tests/test_res12_persistent_admission_gate.py --junitxml=gate.xml
+          python scripts/ci_check.py tests/test_res12_resource_boundaries.py
+      - name: Original implementation negative control
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          git restore --source=3592b283a2572a636c54029e2f67940268274171 -- src/carr_library/operations/_locks.py src/carr_library/operations/broker.py
+          status=0
+          python -m pytest -ra -q tests/test_res12_persistent_admission_gate.py --junitxml=baseline.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('baseline.xml').findall('.//testcase')
+          assert len(cases) == 3
+          assert sum(c.find('failure') is not None for c in cases) == 2
+          assert not any(c.find(t) is not None for c in cases for t in ('error','skipped'))
+          print('Expected original gate regressions: 2 FAIL, 1 PASS')
+          PY
