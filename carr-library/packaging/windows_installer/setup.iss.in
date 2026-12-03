@@ -159,7 +159,7 @@ begin
   Arguments := '-I -B -X utf8 ' + Quote(Bootstrap + '\helpers\maintenance.py') +
     ' ' + Operation + ' --root ' + Quote(ExpandConstant('{app}')) +
     ' --bundle-sha256 ' + BundleHash + ' --setup-sha256 ' + SetupHash;
-  if (Operation = 'install') or (Operation = 'upgrade') or (Operation = 'upgrade-check') then Arguments := Arguments + ' --payload ' + Quote(Bootstrap + '\payload') +
+  if (Operation = 'prerequisites') or (Operation = 'install') or (Operation = 'upgrade') or (Operation = 'upgrade-check') then Arguments := Arguments + ' --payload ' + Quote(Bootstrap + '\payload') +
     ' --setup-source ' + Quote(ExpandConstant('{srcexe}'));
   if UpgradeProof <> '' then Arguments := Arguments + ' --upgrade-proof ' + Quote(UpgradeProof) +
     ' --upgrade-proof-sha256 ' + Quote(UpgradeProofHash);
@@ -200,6 +200,11 @@ begin
   ExtractTemporaryFiles('{tmp}\payload\*');
   ExtractTemporaryFiles('{tmp}\helpers\*');
   SetupHash := Lowercase(GetSHA256OfFile(ExpandConstant('{srcexe}')));
+  if not RunHelper('prerequisites', False) then begin
+    Result := 'The installation prerequisites could not be admitted. Follow the details below, then run this ResonanceSetup.exe again. The program folder and research data were not changed.';
+    Result := WithHelperDetails(Result);
+    Exit;
+  end;
   UpgradeProof := ExpandConstant('{param:CARRUPGRADE|}');
   UpgradeProofHash := ExpandConstant('{param:CARRUPGRADESHA|}');
   UpgradeOwnerPid := StrToIntDef(ExpandConstant('{param:CARRLEASEPID|0}'), 0);

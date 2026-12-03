@@ -1,6 +1,33 @@
 name: RES-07 source qualification
 
 on:
+  push:
+    branches: ['resonance/finalize-product-20261202']
+    paths:
+      - 'carr-library/scripts/qualification/res07/**'
+      - 'carr-library/scripts/supplied_asr_v43_bridge.py'
+      - 'carr-library/src/carr_library/**'
+      - 'carr-library/scripts/prepare_supplied_asr.py'
+      - 'carr-library/scripts/windows_transcription_smoke.py'
+      - 'carr-library/scripts/ci_check.py'
+      - 'carr-library/packaging/source_wheel.py'
+      - 'carr-library/packaging/build_supplied_asr_companion.py'
+      - 'carr-library/packaging/supplied-asr-build-requirements.txt'
+      - 'carr-library/bootstrap/**'
+      - 'carr-library/tests/conftest.py'
+      - 'carr-library/tests/test_transcription*.py'
+      - 'carr-library/tests/test_supplied_asr*.py'
+      - 'carr-library/tests/assistant/test_res07_assistant_checkpoint.py'
+      - 'carr-library/tests/ui/test_res07_session_guards.py'
+      - 'carr-library/tests/packaging/test_source_wheel.py'
+      - 'carr-library/tests/packaging/test_ci_check.py'
+      - 'carr-library/tests/packaging/test_supplied_asr_companion.py'
+      - 'carr-library/tests/storage/*transcription*.py'
+      - 'carr-library/tests/assistant/*transcription*.py'
+      - 'carr-library/tests/ui/*transcription*.py'
+      - 'carr-library/pyproject.toml'
+      - 'carr-library/tests/test_res07_*.py'
+      - '.github/workflows/res07-source-qualification.yml'
   pull_request:
     branches: ['resonance/res07-*', 'resonance/res15-*', 'resonance/cloud-handoff']
     paths:

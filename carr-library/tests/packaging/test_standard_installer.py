@@ -1331,7 +1331,7 @@ def test_generated_setup_passes_bounded_diagnostics_to_visible_failure_paths(tmp
     assert 'Copy(Tail, Length(Tail) - MaxHelperOutput + 1, MaxHelperOutput)' in callback
     assert 'Copy(HelperOutput, Length(HelperOutput) - MaxHelperOutput + 1, MaxHelperOutput)' in callback
     prepare = source.split('function PrepareToInstall', 1)[1].split('procedure CurStepChanged', 1)[0]
-    for operation in ('preflight', 'check', 'install', 'upgrade-check', 'upgrade'):
+    for operation in ('prerequisites', 'preflight', 'check', 'install', 'upgrade-check', 'upgrade'):
         start = "if not RunHelper('" + operation + "', "
         failure = prepare.split(start, 1)[1].split('end;', 1)[0]
         assert 'Result := WithHelperDetails(Result);' in failure
@@ -1343,3 +1343,176 @@ def test_generated_setup_passes_bounded_diagnostics_to_visible_failure_paths(tmp
     entrypoint = (ROOT / 'packaging/windows_installer/maintenance.py').read_text(encoding='utf-8')
     final = entrypoint.split("if __name__ == '__main__':", 1)[1]
     assert '_report_failure(error)' in final and 'raise SystemExit(1)' in final
+
+
+def prerequisite_payload(payload, packages=('wxpython', 'onnxruntime')):
+    """Use actual sealed files and pin admission; no fixture executable runs."""
+    root, _ = payload
+    rows = [('universal-research-library', '3.0.0',
+             root / 'wheelhouse/universal_research_library-3.0.0-py3-none-any.whl')]
+    for name in packages:
+        wheel = root / 'wheelhouse' / (name.replace('-', '_') + '-1.0-py3-none-any.whl')
+        with ZipFile(wheel, 'w') as archive:
+            archive.writestr(name.replace('-', '_') + '-1.0.dist-info/METADATA',
+                             'Metadata-Version: 2.3\nName: ' + name + '\nVersion: 1.0\n')
+        rows.append((name, '1.0', wheel))
+    (root / 'install.lock').write_bytes(('\n'.join(
+        name + '==' + version + ' --hash=sha256:' + checksum(wheel.read_bytes())
+        for name, version, wheel in rows) + '\n').encode('ascii'))
+    return root, reseal(root)
+
+
+def test_standard_prerequisite_failure_is_read_only_and_same_setup_can_retry(
+        tmp_path, payload, monkeypatch, capsys):
+    bundle, expected = prerequisite_payload(payload)
+    root = tmp_path / 'Installed Resonance Ω'
+    setup = tmp_path / 'ResonanceSetup.exe'
+    setup.write_bytes(b'SYNTHETIC setup fixture, never executed')
+    setup_hash = checksum(setup.read_bytes())
+    research = tmp_path / 'existing research.sqlite'
+    research.write_bytes(b'private research remains unchanged')
+    before = service.inventory(tmp_path)
+    available, probes = False, []
+
+    def system_runtime(names):
+        assert not root.exists()
+        probes.append(tuple(names))
+        return [] if available else [name + ' (Windows error 126)' for name in names]
+
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors', system_runtime)
+    command = ['prerequisites', '--root', str(root), '--bundle-sha256', expected,
+               '--setup-sha256', setup_hash, '--payload', str(bundle)]
+    with monkeypatch.context() as guards:
+        guards.setattr(service, 'preflight', lambda *args: pytest.fail('Prerequisites created a managed root.'))
+        guards.setattr(service.shutil, 'copytree', lambda *args, **kwargs: pytest.fail('Prerequisites copied payload.'))
+        guards.setattr(service, '_bootstrap', lambda *args: pytest.fail('Prerequisites launched installation.'))
+        with pytest.raises(RuntimeError, match='Visual C\\+\\+') as failure:
+            service.main(command)
+        service._report_failure(failure.value)
+        visible = capsys.readouterr().err
+        assert 'https://aka.ms/vc14/vc_redist.x64.exe' in visible
+        assert 'MSVCP140.dll' in visible and 'MSVCP140_1.dll' in visible
+        assert 'знову запустіть ResonanceSetup.exe' in visible
+        assert 'run ResonanceSetup.exe again' in visible and 'Install.cmd' not in visible
+        assert service.inventory(tmp_path) == before
+        assert not root.exists() and not list(tmp_path.glob(root.name + '-incomplete-*'))
+
+        available = True
+        assert service.main(command) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result == {'status': 'PASS', 'operation': 'prerequisites', 'bundle_sha256': expected}
+        assert service.inventory(tmp_path) == before
+        assert probes == [('MSVCP140.dll', 'MSVCP140_1.dll')] * 2
+
+    result = service.install(bundle, root, expected, setup_hash,
+                             runner=synthetic_bootstrap, setup_source=setup)
+    assert result['operation'] == 'install'
+    assert service.marker(root)['state'] == 'complete'
+    assert (root / 'app/.venv/.installation-complete').is_file()
+    assert research.read_bytes() == b'private research remains unchanged'
+
+
+@pytest.mark.parametrize('damage', ['manifest-identity', 'wheel-bytes', 'lock-option', 'lock-wheel-mismatch'])
+def test_standard_prerequisites_verify_payload_and_plan_before_system_loading(
+        payload, monkeypatch, damage):
+    root, expected = prerequisite_payload(payload)
+    if damage == 'manifest-identity':
+        expected = '0' * 64
+    elif damage == 'wheel-bytes':
+        (root / 'wheelhouse/wxpython-1.0-py3-none-any.whl').write_bytes(b'changed sealed wheel')
+    else:
+        if damage == 'lock-option':
+            with (root / 'install.lock').open('ab') as stream:
+                stream.write(b'--index-url https://invalid.example/\n')
+        else:
+            raw = (root / 'install.lock').read_bytes()
+            (root / 'install.lock').write_bytes(raw.replace(
+                checksum((root / 'wheelhouse/wxpython-1.0-py3-none-any.whl').read_bytes()).encode(), b'0' * 64))
+        expected = reseal(root)
+    before = service.inventory(root)
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors',
+                        lambda *args: pytest.fail('Unverified payload reached Windows DLL loading.'))
+    with pytest.raises(ValueError):
+        service.prerequisites(root, expected)
+    assert service.inventory(root) == before
+
+
+@pytest.mark.parametrize('packages, expected_dlls', [
+    ((), ()), (('wxpython-extra', 'onnxruntime-helper'), ()),
+    (('wxpython',), ('MSVCP140.dll',)),
+    (('onnxruntime',), ('MSVCP140.dll', 'MSVCP140_1.dll')),
+])
+def test_standard_prerequisites_use_only_exact_payload_dependencies(payload, monkeypatch, packages, expected_dlls):
+    root, expected = prerequisite_payload(payload, packages)
+    probes = []
+
+    def system_runtime(names):
+        probes.append(tuple(names))
+        return []
+
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors', system_runtime)
+    before = service.inventory(root)
+    assert service.prerequisites(root, expected)['status'] == 'PASS'
+    assert probes == ([expected_dlls] if expected_dlls else [])
+    assert service.inventory(root) == before
+
+
+def test_standard_prerequisites_preserve_verified_private_native_route(payload, monkeypatch):
+    root, _ = prerequisite_payload(payload)
+    for name in ('native-runtime/native-manifest.json', 'native-runtime/bin/msvcp140.dll',
+                 'native-runtime/bin/msvcp140_1.dll'):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(('SYNTHETIC sealed input, never executed: ' + name).encode())
+    reseal(root)
+    manifest = json.loads((root / 'bundle-manifest.json').read_bytes())
+    manifest['bundled_native_runtime'] = True
+    raw = (json.dumps(manifest, sort_keys=True) + '\n').encode()
+    (root / 'bundle-manifest.json').write_bytes(raw)
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors',
+                        lambda *args: pytest.fail('A verified private supplement must keep its native checks.'))
+    assert service.prerequisites(root, checksum(raw))['status'] == 'PASS'
+    (root / 'native-runtime/bin/msvcp140.dll').write_bytes(b'damaged')
+    with pytest.raises(ValueError):
+        service.prerequisites(root, checksum(raw))
+
+
+def test_standard_prerequisite_refusal_leaves_existing_installation_unchanged(installed, monkeypatch):
+    root, payload, previous, setup = installed
+    source, expected = prerequisite_payload((payload, previous))
+    before = service.inventory(root)
+    monkeypatch.setattr(service.verifier, '_system_runtime_errors',
+                        lambda names: ['MSVCP140_1.dll (Windows error 126)'])
+    with pytest.raises(RuntimeError, match='ResonanceSetup.exe'):
+        service.main(['prerequisites', '--root', str(root), '--bundle-sha256', expected,
+                      '--setup-sha256', setup, '--payload', str(source)])
+    assert service.inventory(root) == before
+    assert service.owned(root, previous, setup)['bundle_sha256'] == previous
+    assert not list(root.parent.glob(root.name + '-recovery-*'))
+
+
+def test_standard_prerequisite_cli_requires_captured_payload(tmp_path, monkeypatch):
+    root = tmp_path / 'untouched root'
+    monkeypatch.setattr(service, 'preflight', lambda *args: pytest.fail('Missing payload created a root.'))
+    with pytest.raises(SystemExit) as failure:
+        service.main(['prerequisites', '--root', str(root), '--bundle-sha256', 'a' * 64,
+                      '--setup-sha256', 'b' * 64])
+    assert failure.value.code == 2 and not root.exists()
+
+
+def test_generated_setup_checks_prerequisites_before_program_mutation(tmp_path, payload):
+    build.prepare(payload[0], tmp_path / 'prerequisite-setup', manifest_sha256=payload[1])
+    source = (tmp_path / 'prerequisite-setup/ResonanceSetup.iss').read_text(encoding='utf-8-sig')
+    helper = source.split('function RunHelper(', 1)[1].split('function CacheNeeded', 1)[0]
+    admission = helper.split("if (Operation = 'prerequisites')", 1)[1].split('if UpgradeProof', 1)[0]
+    assert "' --payload ' + Quote(Bootstrap + '\\payload')" in admission
+    prepare = source.split('function PrepareToInstall', 1)[1].split('procedure CurStepChanged', 1)[0]
+    gate = prepare.index("RunHelper('prerequisites', False)")
+    assert prepare.index("ExtractTemporaryFiles('{tmp}\\helpers\\*')") < gate
+    for operation in ('preflight', 'check', 'install', 'upgrade-check', 'upgrade'):
+        assert gate < prepare.index("RunHelper('" + operation + "'")
+    assert gate < prepare.index('AcquireLease')
+    failure = prepare[gate:].split('end;', 1)[0]
+    assert 'ResonanceSetup.exe again' in failure and 'WithHelperDetails' in failure
+    assert failure.index('WithHelperDetails') < failure.index('Exit;')
+    assert 'Prepared := True' not in failure

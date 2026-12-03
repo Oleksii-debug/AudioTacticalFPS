@@ -65,6 +65,29 @@ def run_probe(launcher, child):
         assert "CARR_PROGRAM_DIR=\nVALUE=" + str(ready) + "\\\n" in report
         assert str(ready / "ocr") in report
         results.append("unicode-spaces-fixed-argv-offline-optional-runtimes")
+        execute(ready)
+        assert arguments(ready) == args[:-1]
+        assert '--ui-language' not in arguments(ready)
+        results.append("ordinary-launch-forwards-model-without-overriding-saved-language")
+
+        # Exercise the actual legacy CMD branch, with the same explicitly
+        # synthetic native child that observes argv above. No FFmpeg binary
+        # or downloaded setup input is executed by this process-boundary test.
+        audio_command = Path(__file__).resolve().parents[1] / 'SetupLocalAudio.cmd'
+        shutil.copyfile(audio_command, ready / 'SetupLocalAudio.cmd')
+        archive = ready / 'retained audio fixture.zip'
+        archive.write_bytes(b'Synthetic unexecuted setup input')
+        cmd = Path(os.environ['SystemRoot']) / 'System32/cmd.exe'
+        result = subprocess.run([str(cmd), '/d', '/c', '.\\SetupLocalAudio.cmd',
+                                 '--archive', str(archive)], cwd=ready,
+                                input='\n', text=True, capture_output=True,
+                                env=environment, timeout=20)
+        assert result.returncode == 0, (result.returncode, result.stdout, result.stderr)
+        assert arguments(ready) == [str(ready / '.venv/Scripts/python.exe'), '-I', '-B',
+            '-X', 'utf8', str(ready / 'tools/audio-setup/setup_local_audio.py'),
+            '--interactive', '--activate', '--archive', str(archive)]
+        assert archive.read_bytes() == b'Synthetic unexecuted setup input'
+        results.append('legacy-audio-cmd-forwards-confirmed-persistent-activation')
         before = (ready / "probe-app.txt").read_bytes()
         assert json.loads(execute(ready, ["--launcher-check"]).stdout)["state"] == "ready"
         assert (ready / "probe-app.txt").read_bytes() == before

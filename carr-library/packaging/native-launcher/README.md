@@ -61,6 +61,17 @@ changed binaries and unannounced launchers with inert synthetic PE bytes:
 Native Windows acceptance must compile this exact source, run
 probe_windows.py against the actual launcher and synthetic child, and run
 probe_installed_windows.py against the actual installed complete bundle.
+The installed probe also opens the shipped EXE without switches, admits the
+actual venv child and base-runtime arguments, observes a visible native title
+and menu, and closes that owned window normally. Retained process handles bind
+the observed window to the private Job. Platform-directory overrides isolate this
+first-run profile from the account's data and preferences.
+
+scripts/windows_installed_desktop_smoke.py observes actual MiniLM inference
+through the ranker selected by the real desktop entrypoint, changes the
+interface language through the native chooser, then reopens the shipped EXE
+without a language override and checks the persisted Ukrainian title/menu.
+Portable probe-admission tests are separate from these native observations.
 The standard-installer acceptance additionally exercises this launcher
 during real install, repair and uninstall.
 

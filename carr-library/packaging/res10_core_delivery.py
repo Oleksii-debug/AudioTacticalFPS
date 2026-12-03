@@ -18,6 +18,9 @@ HERE = Path(__file__).resolve().parent
 PROOFS = ("core-bundle-manifest.json", "local-bundle-manifest.json",
           "native-runtime-manifest.json", "windows-qualification.json",
           "core-installation-binding.json")
+FULL_GATES = ("semantic_inference", "native_launcher")
+FULL_IDENTITIES = {"model_manifest_sha256": "models/minilm-manifest.json",
+                   "launcher_sha256": "ResearchLibrary.exe"}
 
 
 def _module(name):
@@ -73,10 +76,18 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
             or receipt.get("manifest_sha256") != _sha(local_raw)):
         raise ValueError("A successful Windows receipt for the exact locally installed manifest is required.")
     for flag, expected in (("bundled_python", True), ("bundled_ocr", True),
-                           ("bundled_model", False), ("bundled_audio_runtime", False),
-                           ("bundled_launcher", False)):
+                           ("bundled_audio_runtime", False)):
         if core.get(flag) is not expected or local.get(flag) is not expected:
-            raise ValueError("The evidence does not describe the reviewed OCR transfer-core profile.")
+            raise ValueError("The evidence does not describe a reviewed transfer-core profile.")
+    full = core.get("bundled_model") is True and core.get("bundled_launcher") is True
+    for flag in ("bundled_model", "bundled_launcher"):
+        if core.get(flag) is not full or local.get(flag) is not full:
+            raise ValueError("The evidence mixes the OCR and complete transfer-core profiles.")
+    if full:
+        if (any(receipt.get(gate) != "PASS" for gate in FULL_GATES)
+                or any(name not in core["files"] or receipt.get(key) != core["files"][name]
+                       for key, name in FULL_IDENTITIES.items())):
+            raise ValueError("The complete core requires actual semantic inference and native launcher evidence for its exact files.")
     delivery = _module("create_delivery")
     delivery._require_transferable_runtime_inventory(core)
     if local.get("bundled_native_runtime") is not True:
@@ -101,6 +112,10 @@ def _relationship(verifier, core_raw, local_raw, native_raw, receipt_raw, commit
                "installed_scope": "locally augmented bundle",
                "transferred_scope": "unchanged core",
                "nvda": "NOT_CLAIMED", "signed_release": "NOT_CLAIMED"}
+    if full:
+        binding.update(profile="complete-transfer-core",
+                       **{gate: "PASS" for gate in FULL_GATES},
+                       **{key: core["files"][name] for key, name in FULL_IDENTITIES.items()})
     return core, binding
 
 

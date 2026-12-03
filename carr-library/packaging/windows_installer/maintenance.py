@@ -284,6 +284,14 @@ def bundle(root, expected, *, allow_installed=False):
     return document
 
 
+def prerequisites(payload, expected):
+    """Check this sealed payload before the wrapper creates a managed root."""
+    document = bundle(payload, expected)
+    plan = verifier._offline_install_plan(payload, document['files'], verify_wheels=True)
+    verifier._check_system_native_runtime(document, plan, retry_command='ResonanceSetup.exe')
+    return {'status': 'PASS', 'operation': 'prerequisites', 'bundle_sha256': expected}
+
+
 def marker(root):
     parser = configparser.ConfigParser(interpolation=None, strict=True)
     parser.read_string(read(root / MARKER, 8192).decode('utf-8'))
@@ -770,7 +778,7 @@ def restore_upgrade(root, *, proof_file, proof_sha256, owner, restore_wrapper):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=('preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
+    parser.add_argument('operation', choices=('prerequisites', 'preflight', 'check', 'install', 'uninstall', 'upgrade-check', 'upgrade'))
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--bundle-sha256', required=True)
     parser.add_argument('--setup-sha256', required=True)
@@ -788,6 +796,10 @@ def main(argv=None):
         result = callback(args.payload, args.root, args.bundle_sha256, args.setup_sha256,
             proof_file=args.upgrade_proof, proof_sha256=args.upgrade_proof_sha256,
             owner=args.lease_owner, setup_source=args.setup_source)
+    elif args.operation == 'prerequisites':
+        if args.payload is None:
+            parser.error('Prerequisite admission requires its captured payload.')
+        result = prerequisites(args.payload, args.bundle_sha256)
     elif args.operation == 'preflight':
         preflight(args.root, args.bundle_sha256, args.setup_sha256)
         result = {'status': 'PASS', 'operation': 'preflight'}

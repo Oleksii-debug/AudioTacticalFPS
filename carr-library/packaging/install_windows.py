@@ -277,7 +277,7 @@ def _system_runtime_errors(names):
     return failures
 
 
-def _check_system_native_runtime(manifest, install_plan):
+def _check_system_native_runtime(manifest, install_plan, *, retry_command="Install.cmd"):
     """Catch a missing VC++ prerequisite before creating an incomplete venv."""
     if manifest.get("bundled_native_runtime", False):
         # verify() has already admitted this declared inventory. Its pinned
@@ -296,11 +296,11 @@ def _check_system_native_runtime(manifest, install_plan):
             "Системні бібліотеки недоступні: " + ", ".join(failures) + ".\n"
             "Установіть або відновіть останню версію з офіційного сайту Microsoft: "
             + _VC_REDIST_X64 + "\n"
-            "Потім знову запустіть Install.cmd у цій самій папці. "
+            "Потім знову запустіть " + retry_command + " у цій самій папці. "
             "Середовище програми ще не створено; дослідницькі дані не змінено.\n"
             "Microsoft Visual C++ v14 Redistributable (x64) is required. "
             "Install or repair the latest version from the Microsoft link above, "
-            "then run Install.cmd again in the same folder. "
+            "then run " + retry_command + " again in the same folder. "
             "The application environment has not been created; research data is unchanged.")
 
 

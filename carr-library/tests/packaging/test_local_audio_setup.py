@@ -140,6 +140,33 @@ def test_confirmed_activation_persists_verified_runtime_without_executing_it(pre
     assert setup.runtime.resolve_ffmpeg() == prepared['output'] / 'runtime' / 'ffmpeg.exe'
 
 
+def test_legacy_cmd_switches_prepare_and_persist_the_selected_audio_runtime(prepared, monkeypatch):
+    """Run the real preparer with the fixed switches shipped by the legacy CMD.
+
+    The native launcher probe separately executes that CMD under cmd.exe. This
+    portable fixture verifies its resulting preference and runtime behavior.
+    """
+    from carr_library import preferences
+    raw = (ROOT / 'packaging/SetupLocalAudio.cmd').read_bytes()
+    assert raw.count(b'\n') == raw.count(b'\r\n')
+    prefix = ('"%~dp0.venv\\Scripts\\python.exe" -I -B -X utf8 '
+              '"%~dp0tools\\audio-setup\\setup_local_audio.py" ')
+    commands = [line for line in raw.decode('utf-8').splitlines() if line.startswith(prefix)]
+    assert len(commands) == 1 and commands[0].endswith(' %*')
+    switches = commands[0][len(prefix):-3].split()
+    preferences.remember_interface_language('uk')
+    monkeypatch.setattr('builtins.input', lambda _: 'YES')
+    assert setup.main([*switches, '--output', str(prepared['output']),
+                       '--archive', str(prepared['archive'])]) == 0
+    assert preferences.selected_audio_runtime() == prepared['output'] / 'runtime'
+    assert preferences.selected_interface_language() == 'uk'
+    assert prepared['requests'] == []
+    monkeypatch.delenv('CARR_FFMPEG', raising=False)
+    monkeypatch.setattr(setup.runtime, 'sys', SimpleNamespace(platform='win32', prefix=sys.prefix))
+    monkeypatch.setattr(setup.runtime, 'bundled_ffmpeg', lambda: None)
+    assert setup.runtime.resolve_ffmpeg() == prepared['output'] / 'runtime' / 'ffmpeg.exe'
+
+
 @pytest.mark.parametrize('arguments, answer', [([], 'YES'), (['--interactive'], 'NO')])
 def test_plan_or_refused_activation_keeps_existing_desktop_preferences(prepared, monkeypatch, arguments, answer):
     from carr_library import preferences

@@ -33,6 +33,9 @@ from .capture_types import AudioBudget, integer
 # a mixing algorithm changes, without invalidating expensive speech/music cues.
 MIX_REVISION = 2
 
+# Completed M4A/M4B exports only; reusable PCM chunks keep their identities.
+AAC_MOV_TIMING_REVISION = 1
+
 
 _FFMPEG_THREADS = ContextVar('carr_ffmpeg_threads', default=None)
 
@@ -790,6 +793,9 @@ def transcode(source, output, *, ffmpeg, format, metadata=None, gain_db=0.0, can
                 args += ['-af', f'volume={gain_db:.8f}dB']
             if format in ('mp3', 'm4a', 'm4b', 'aac', 'wma'):
                 args += ['-b:a', '192k']
+            if format in ('m4a', 'm4b') and info.rate in SAMPLE_RATES:
+                # Preserve AAC edit-list and chapter times in source sample units.
+                args += ['-movie_timescale', str(info.rate)]
             if format == 'wma':
                 # WMAv2 cannot encode above 48 kHz; make its rate explicit at every
                 # accepted project rate instead of relying on encoder negotiation.

@@ -57,6 +57,7 @@ from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
 from .trust_status import install_trust_actions
+from .about_dialog import install_about_actions
 
 
 def text_dialog(parent, title, label, value='', *, multiline=False):
@@ -804,6 +805,7 @@ class DesktopFrame(WorkspaceFrame):
         install_operations_actions(self)
         install_reading_import_actions(self)
         install_trust_actions(self)
+        install_about_actions(self)
         install_portable_sync_actions(self)
         install_incremental_backup(self)
 

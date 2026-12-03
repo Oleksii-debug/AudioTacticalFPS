@@ -232,3 +232,90 @@ def test_non_windows_host_cannot_create_actual_installed_binding(prepared, monke
     with pytest.raises(RuntimeError, match="actual Windows"):
         core.bind_core(bundle, bundle.parent / "local", evidence / "windows-qualification.json", commit, output)
     assert not output.exists()
+
+
+@pytest.fixture
+def complete_prepared(prepared):
+    bundle, evidence, commit, output = prepared
+    documents = {name: json.loads((evidence / name).read_bytes()) for name in core.PROOFS}
+    original, local, _, receipt, binding = (documents[name] for name in core.PROOFS)
+    actual = json.loads((bundle / 'bundle-manifest.json').read_bytes())
+    additions = {
+        'models/minilm-manifest.json': encoded({'synthetic': 'never used for inference'}),
+        'models/MODEL_LICENSE.txt': b'SYNTHETIC PUBLIC MODEL NOTICE',
+        'models/minilm/model_optimized.onnx': b'SYNTHETIC NEVER-EXECUTED MODEL',
+        'ResearchLibrary.exe': b'SYNTHETIC NEVER-EXECUTED NATIVE LAUNCHER',
+        'native-launcher-build.json': encoded({'synthetic': 'not a native build'}),
+    }
+    for name, body in additions.items():
+        path = bundle / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    for document in (actual, original, local):
+        document.update(bundled_model=True, bundled_launcher=True)
+        document['files'].update({name: sha(body) for name, body in additions.items()})
+    receipt.update(semantic_inference='PASS', native_launcher='PASS',
+                   model_manifest_sha256=sha(additions['models/minilm-manifest.json']),
+                   launcher_sha256=sha(additions['ResearchLibrary.exe']),
+                   manifest_sha256=sha(encoded(local)))
+    binding.update(profile='complete-transfer-core', semantic_inference='PASS', native_launcher='PASS',
+                   model_manifest_sha256=receipt['model_manifest_sha256'],
+                   launcher_sha256=receipt['launcher_sha256'],
+                   core_manifest_sha256=sha(encoded(original)),
+                   local_manifest_sha256=sha(encoded(local)),
+                   windows_qualification_sha256=sha(encoded(receipt)),
+                   core_payload_files=len(original['files']))
+    (bundle / 'bundle-manifest.json').write_bytes(encoded(actual))
+    for name, document in documents.items():
+        if name != 'native-runtime-manifest.json':
+            (evidence / name).write_bytes(encoded(document))
+    return prepared
+
+
+def test_complete_core_delivers_exact_model_and_launcher_with_no_private_runtime(complete_prepared):
+    bundle, evidence, _, output = complete_prepared
+    before = {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob('*') if p.is_file()}
+    core.deliver_core(*complete_prepared)
+    observed = json.loads((evidence / 'core-bundle-manifest.json').read_bytes())
+    with ZipFile(next(output.glob('*-Application-*.zip'))) as archive:
+        for name in ('ResearchLibrary.exe', 'native-launcher-build.json',
+                     'models/minilm-manifest.json', 'models/minilm/model_optimized.onnx'):
+            assert sha(archive.read('Universal-Research-Library/' + name)) == observed['files'][name]
+        assert not any(name.startswith(('Universal-Research-Library/native-runtime/',
+                                        'Universal-Research-Library/audio-runtime/'))
+                       for name in archive.namelist())
+    binding = json.loads((output / 'core-installation-binding.json').read_bytes())
+    assert binding['profile'] == 'complete-transfer-core'
+    assert binding['semantic_inference'] == binding['native_launcher'] == 'PASS'
+    assert {p.relative_to(bundle): p.read_bytes() for p in bundle.rglob('*') if p.is_file()} == before
+
+
+@pytest.mark.parametrize('field', (*package.WINDOWS_GATES, *core.FULL_GATES, *core.FULL_IDENTITIES))
+@pytest.mark.parametrize('value', [None, 'FAIL'])
+def test_complete_core_refuses_incomplete_or_wrong_exact_native_evidence(complete_prepared, field, value):
+    _, evidence, _, output = complete_prepared
+    path = evidence / 'windows-qualification.json'
+    receipt = json.loads(path.read_bytes())
+    if value is None:
+        receipt.pop(field)
+    else:
+        receipt[field] = value
+    raw = encoded(receipt)
+    path.write_bytes(raw)
+    binding_path = evidence / 'core-installation-binding.json'
+    binding = json.loads(binding_path.read_bytes())
+    binding['windows_qualification_sha256'] = sha(raw)
+    binding_path.write_bytes(encoded(binding))
+    with pytest.raises(ValueError):
+        core.deliver_core(*complete_prepared)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize('name', ['ResearchLibrary.exe', 'models/minilm/model_optimized.onnx'])
+def test_complete_executable_or_model_change_is_never_normalized_as_metadata(complete_prepared, name):
+    bundle, _, _, output = complete_prepared
+    path = bundle / name
+    path.write_bytes(path.read_bytes() + b' changed after qualification')
+    with pytest.raises(ValueError, match='checksum failed'):
+        core.deliver_core(*complete_prepared)
+    assert not output.exists()

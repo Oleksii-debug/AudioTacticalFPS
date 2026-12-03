@@ -1,4 +1,4 @@
-name: RES-10 owner-local Windows installation and delivery
+name: RES-10 complete Windows installation and delivery
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   installed-ocr-package:
     runs-on: windows-2022
-    timeout-minutes: 65
+    timeout-minutes: 110
     defaults:
       run:
         shell: pwsh
@@ -54,17 +54,21 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'res10-private-package'
           New-Item -ItemType Directory -Force $work | Out-Null
           "RES10_PACKAGE_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          $sourceSuites = @('tests/packaging/test_res10_private_package.py', 'tests/packaging/test_install_system_runtime.py', 'tests/packaging/test_res10_core_delivery.py', 'tests/packaging/test_local_native_setup.py', 'tests/test_child_package_origin.py')
+          $sourceSuites = @('tests/packaging/test_res10_private_package.py', 'tests/packaging/test_install_system_runtime.py', 'tests/packaging/test_res10_core_delivery.py', 'tests/packaging/test_assemble_owner_delivery.py', 'tests/packaging/test_local_native_setup.py', 'tests/packaging/test_local_audio_setup.py', 'tests/packaging/test_standard_installer.py', 'tests/packaging/test_native_launcher_bundle.py', 'tests/packaging/test_installed_desktop_probe.py', 'tests/test_child_package_origin.py')
           python -B scripts/ci_check.py --jobs 2 @sourceSuites 2>&1 | Tee-Object (Join-Path $work 'source-contracts.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip download --only-binary=:all: --dest (Join-Path $work 'test-wheels') pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Assemble the unchanged transferable core through existing pinned builders
-        timeout-minutes: 25
+      - name: Assemble the complete transferable core through existing pinned builders
+        timeout-minutes: 35
         run: |
-          python -B packaging/res10_private_package.py assemble --transfer-core --work $env:RES10_PACKAGE_WORK --source-commit $env:GITHUB_SHA
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          python -B packaging/assemble_owner_delivery.py --work (Join-Path $work 'full-profile') --source-commit $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -Recurse -LiteralPath (Join-Path $work 'full-profile/public-evidence') -Destination (Join-Path $work 'public-evidence')
+          Copy-Item -LiteralPath (Join-Path $work 'full-profile/assembly.json') -Destination (Join-Path $work 'public-evidence/assembly.json')
 
       - name: Acquire the two exact owner-local inputs before offline qualification
         timeout-minutes: 5
@@ -73,7 +77,7 @@ jobs:
           $acquire = @'
           import importlib.util, json, pathlib, sys
           work = pathlib.Path(sys.argv[1])
-          core = work / 'bundle'
+          core = work / 'full-profile/transfer-base'
           path = core / 'tools/native-setup/setup_local_native.py'
           spec = importlib.util.spec_from_file_location('owner_local_setup', path)
           setup = importlib.util.module_from_spec(spec)
@@ -99,7 +103,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $work = $env:RES10_PACKAGE_WORK
-          $core = Join-Path $work 'bundle'
+          $core = Join-Path $work 'full-profile/transfer-base'
           $bundle = Join-Path $work 'Резонанс local'
           $evidence = Join-Path $work 'public-evidence'
           $coreBootstrap = Join-Path $core 'runtime/python.exe'
@@ -108,6 +112,7 @@ jobs:
           $ocr = Join-Path $bundle 'ocr'
           $env:CARR_OCR_DIR = $ocr
           $env:CARR_CI_OCR_DIR = $ocr
+          $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
           $env:TESSDATA_PREFIX = Join-Path $ocr 'tessdata'
           $env:PATH = "$ocr;$env:PATH"
           $ruleNames = @()
@@ -132,6 +137,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_installer_launchers_smoke.py --bundle $bundle 2>&1 | Tee-Object (Join-Path $evidence 'shipped-launchers.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B packaging/native-launcher/probe_installed_windows.py --bundle-root $bundle --report (Join-Path $evidence 'installed-native-launcher.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-native-launcher.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_installed_desktop_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --report (Join-Path $evidence 'installed-desktop.json') 2>&1 | Tee-Object (Join-Path $evidence 'installed-desktop.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             # Test-only packages extend the disposable installed environment after
@@ -144,6 +151,8 @@ jobs:
             & $installed -I -B scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/ci_check.py --installed --jobs 2 tests/assistant/test_res06_artifact_receipts.py tests/audio/test_res12_chunk_admission.py tests/audio/test_cache_retained_readers.py tests/assistant/test_artifact_retained_reader.py tests/test_child_package_origin.py tests/test_translation_cli.py tests/e2e/test_research_search_cli.py 2>&1 | Tee-Object (Join-Path $evidence 'installed-retained-output-contracts.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B scripts/ci_check.py --installed tests/e2e/test_semantic_runtime.py 2>&1 | Tee-Object (Join-Path $evidence 'installed-semantic-inference.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & $installed -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report (Join-Path $evidence 'native-ocr-controls.json') 2>&1 | Tee-Object (Join-Path $evidence 'native-ocr-controls.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -159,12 +168,26 @@ jobs:
           manifest = json.loads(raw)
           assert manifest['source_commit'] == sys.argv[3]
           assert manifest['bundled_ocr'] and manifest['bundled_python'] and manifest['bundled_native_runtime']
-          assert not manifest['bundled_model'] and not manifest['bundled_audio_runtime'] and not manifest['bundled_launcher']
+          assert manifest['bundled_model'] and manifest['bundled_launcher'] and not manifest['bundled_audio_runtime']
+          native = json.loads((evidence / 'installed-native-launcher.json').read_bytes())
+          assert native['status'] == 'passed' and native['actual_installed_app_self_test_verified'] is True
+          assert native['checks'] == ['--check-installation', '--self-test']
+          assert native['launcher_sha256'] == manifest['files']['ResearchLibrary.exe']
+          assert native['gui_verified'] is True and native['ordinary_launch']['status'] == 'PASS'
+          assert native['ordinary_launch']['ui_language'] == 'en'
+          desktop = json.loads((evidence / 'installed-desktop.json').read_bytes())
+          assert desktop['status'] == 'PASS' and desktop['source_commit'] == sys.argv[3]
+          assert desktop['semantic_inference'] == 'PASS' and desktop['saved_language'] == 'uk'
+          assert desktop['ordinary_launch']['status'] == 'PASS'
+          assert desktop['ordinary_launch']['ui_language'] == 'uk'
           result = dict(schema=1, status='PASS', platform=sys.platform, source_commit=sys.argv[3],
-                        manifest_sha256=hashlib.sha256(raw).hexdigest(), scope='owner-local OCR and document library; exact native-free transfer core',
+                        manifest_sha256=hashlib.sha256(raw).hexdigest(), scope='complete owner-local MiniLM/OCR/launcher; exact native-free transfer core',
                         full_dependency_count=55, offline_install='PASS', production_native_checks='PASS',
                         shipped_launchers='PASS', installed_desktop='PASS',
                         installed_contracts='PASS', native_ocr_controls='PASS', installed_payload_integrity='PASS',
+                        semantic_inference='PASS', native_launcher='PASS',
+                        model_manifest_sha256=manifest['files']['models/minilm-manifest.json'],
+                        launcher_sha256=native['launcher_sha256'],
                         nvda='NOT_RUN', signed_release='NOT_RUN')
           (evidence / 'qualification.json').write_bytes((json.dumps(result, indent=2) + '\n').encode())
           '@
@@ -176,12 +199,36 @@ jobs:
             foreach ($ruleName in $ruleNames) { Remove-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue }
           }
 
+      - name: Build and qualify the standard EXE from the unchanged transferable core
+        timeout-minutes: 25
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:RES10_PACKAGE_WORK
+          $core = Join-Path $work 'full-profile/transfer-base'
+          $python = Join-Path $work 'Резонанс local/.venv/Scripts/python.exe'
+          $compiler = Join-Path $work 'inno'
+          $prepared = Join-Path $work 'standard-setup'
+          $report = Join-Path $work 'public-evidence/standard-installer'
+          $manifest = (Get-FileHash -LiteralPath (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+          & ./packaging/windows_installer/prepare_inno.ps1 -OutputDirectory $compiler
+          & $python -I -B -X utf8 packaging/windows_installer/build_setup.py --bundle $core --bundle-manifest-sha256 $manifest --output $prepared --iscc (Join-Path $compiler 'tools/ISCC.exe') --toolchain-receipt (Join-Path $compiler 'toolchain-receipt.json') 2>&1 | Tee-Object (Join-Path $work 'public-evidence/standard-installer-build.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/windows_standard_installer_smoke.py --setup (Join-Path $prepared 'compiled/ResonanceSetup.exe') --build-evidence (Join-Path $prepared 'setup-build.json') --work (Join-Path $work 'standard-lifecycle') --report $report 2>&1 | Tee-Object (Join-Path $work 'public-evidence/standard-installer-native.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $prepared 'setup-build.json') -Destination (Join-Path $report 'setup-build.json')
+          Copy-Item -LiteralPath (Join-Path $compiler 'toolchain-receipt.json') -Destination (Join-Path $report 'toolchain-receipt.json')
+          # This entrypoint verifies all native lifecycle results against this
+          # exact core/EXE and calls the existing create_update_target.py guard.
+          # Private native/audio payloads remain forbidden inside opaque EXEs.
+          & $python -I -B -X utf8 packaging/assemble_owner_delivery.py --prepared-setup $prepared --setup-result (Join-Path $report 'result.json') --core $core --source-commit $env:GITHUB_SHA --output (Join-Path $work 'standard-delivery') 2>&1 | Tee-Object (Join-Path $work 'public-evidence/standard-installer-transfer.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Publish only the eligible core and independently verify every archived byte
         timeout-minutes: 10
         run: |
           $work = $env:RES10_PACKAGE_WORK
           $delivery = Join-Path $work 'delivery'
-          python -B packaging/res10_private_package.py deliver-core --bundle (Join-Path $work 'bundle') --evidence (Join-Path $work 'core-evidence') --source-commit $env:GITHUB_SHA --output $delivery
+          python -B packaging/res10_private_package.py deliver-core --bundle (Join-Path $work 'full-profile/transfer-base') --evidence (Join-Path $work 'core-evidence') --source-commit $env:GITHUB_SHA --output $delivery
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $verify = @'
           import hashlib, json, pathlib, sys, zipfile
@@ -193,6 +240,7 @@ jobs:
           assert receipt['manifest_sha256'] == hashlib.sha256(raw).hexdigest()
           assert manifest.get('bundled_native_runtime', False) is False
           assert manifest.get('bundled_audio_runtime', False) is False
+          assert manifest['bundled_model'] is True and manifest['bundled_launcher'] is True
           assert not any(name.split('/')[0].casefold() in ('native-runtime', 'audio-runtime', '.venv') for name in manifest['files'])
           prefix = receipt['archive_prefix']
           expected = {prefix + name: checksum for name, checksum in manifest['files'].items()}
@@ -219,7 +267,7 @@ jobs:
           (root / 'independent-archive-verification.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
           print(json.dumps(result, indent=2))
           '@
-          $verify | python -I -B - $delivery (Join-Path $work 'bundle') $env:GITHUB_SHA
+          $verify | python -I -B - $delivery (Join-Path $work 'full-profile/transfer-base') $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain the exact source, setup and installed qualification evidence
@@ -235,17 +283,24 @@ jobs:
             ${{ runner.temp }}/res10-private-package/public-evidence/*.json
             ${{ runner.temp }}/res10-private-package/public-evidence/*.txt
             ${{ runner.temp }}/res10-private-package/public-evidence/ocr/ocr-manifest.json
+            ${{ runner.temp }}/res10-private-package/public-evidence/models/minilm-manifest.json
             ${{ runner.temp }}/res10-private-package/public-evidence/native-runtime/native-manifest.json
             ${{ runner.temp }}/res10-private-package/public-evidence/notices/wheels/SOURCES.json
+            ${{ runner.temp }}/res10-private-package/public-evidence/standard-installer/*.json
+            ${{ runner.temp }}/res10-private-package/public-evidence/standard-installer/*.log
+            ${{ runner.temp }}/res10-private-package/full-profile/launcher/build-evidence.json
+            ${{ runner.temp }}/res10-private-package/full-profile/launcher/windows-probe.json
           if-no-files-found: error
           retention-days: 7
 
-      - name: Retain the verified owner-local Windows installation package
+      - name: Retain the verified complete core and standard Windows installer
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Resonance-Windows-owner-install-${{ github.sha }}
-          path: ${{ runner.temp }}/res10-private-package/delivery/
+          name: Resonance-Windows-complete-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/res10-private-package/delivery/
+            ${{ runner.temp }}/res10-private-package/standard-delivery/
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

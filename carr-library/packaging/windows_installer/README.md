@@ -22,6 +22,17 @@ The wrapper registers per-user launch, repair and uninstall shortcuts and
 the corresponding Windows installed-program entry. No elevation or
 automatic closing of the application is requested.
 
+Before creating this program directory or copying its payload, setup verifies
+the extracted sealed bundle and its exact wheel plan, then reuses the existing
+installer's dependency-derived System32 prerequisite check. A transfer core
+with wxPython or ONNX Runtime needs the matching Microsoft Visual C++ x64
+runtime. If it is unavailable, the visible setup error provides Microsoft's
+official https://aka.ms/vc14/vc_redist.x64.exe link and asks the user to run
+the same ResonanceSetup.exe again after installing or repairing that
+prerequisite. Setup does not download, augment or reseal its payload. The
+offline installer's final prerequisite and native-import checks still run.
+The portable Install.cmd owner-local route remains a separate supported path.
+
 Only the exact matching setup can repair this installation. An upgrade
 requires a separately reviewed ownership protocol; the portable updater
 must not change managed program files behind these receipts.

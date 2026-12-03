@@ -559,7 +559,7 @@ def _forward(target, action, arguments):
         return 0
     else:
         command = [str(target / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
-                   str(target / 'tools/audio-setup/setup_local_audio.py'), '--interactive', *arguments]
+                   str(target / 'tools/audio-setup/setup_local_audio.py'), '--interactive', '--activate', *arguments]
     return subprocess.call(command, cwd=target, env=environment)
 
 

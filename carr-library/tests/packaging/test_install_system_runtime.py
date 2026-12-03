@@ -167,6 +167,7 @@ def test_missing_desktop_runtime_leaves_bundle_retryable(installation):
     message = str(failure.value)
     assert MICROSOFT_X64 in message
     assert "MSVCP140.dll" in message and "MSVCP140_1.dll" not in message
+    assert "Install.cmd" in message and "ResonanceSetup.exe" not in message
     assert "у цій самій папці" in message and "again in the same folder" in message
     assert "ще не створено" in message and "has not been created" in message
     assert_not_started(state, before)

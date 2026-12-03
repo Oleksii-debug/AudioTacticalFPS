@@ -360,6 +360,20 @@ def test_forward_child_matches_existing_model_and_ocr_launch_contract(tmp_path, 
     assert kwargs['env']['CARR_OCR_DIR'] == str(target / 'ocr')
 
 
+def test_audio_forward_activates_only_the_existing_explicit_owner_setup(tmp_path, monkeypatch):
+    target = tmp_path / 'installed program Україна'
+    calls = []
+    monkeypatch.setattr(setup.subprocess, 'call', lambda *args, **kwargs: calls.append((args, kwargs)) or 23)
+    assert setup._forward(target, 'audio', ['--', '--output', str(tmp_path / 'chosen audio')]) == 23
+    command = calls[0][0][0]
+    assert command == [str(target / '.venv/Scripts/python.exe'), '-I', '-B', '-X', 'utf8',
+                       str(target / 'tools/audio-setup/setup_local_audio.py'), '--interactive', '--activate',
+                       '--output', str(tmp_path / 'chosen audio')]
+    assert calls[0][1]['cwd'] == target
+    assert calls[0][1]['env']['CARR_PROGRAM_DIR'] == str(target)
+    assert not target.exists()
+
+
 @pytest.mark.parametrize('mode', ['launcher-check', 'self-test', 'check-installation'])
 def test_native_diagnostic_does_not_install_without_receipt(core, monkeypatch, mode):
     monkeypatch.setattr(setup, '_install', lambda *a: pytest.fail('A diagnostic must not install.'))
