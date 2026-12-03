@@ -1,0 +1,443 @@
+{
+  "schema": "res02-native-source-completion/1",
+  "status": "DONE_NATIVE_SOURCE_EN_AND_UK",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "qualified_source": {
+    "commit": "80a59192dce94451c50c45b02bb50f84013b6c7d",
+    "tree": "62c0e60ab50e0418c86caaf3f8c9786a053a5275"
+  },
+  "controller": {
+    "commit": "1d46f7a0c4e7024c9ae8d102e9d3be1bc28f159b",
+    "tree": "789e25fb72b664c999c5d79d9172eb183437721c",
+    "branch": "resonance/res02-nvda-prepared-80a-20261203",
+    "workflow_path": ".github/workflows/res02-actual-nvda.yml",
+    "workflow_blob": "554d716c87adea0c6352a60df1fa8aa645869cd6",
+    "change_scope": "Only checkout.ref and RES02_QUALIFIED_SHA are pinned to qualified_source; the existing EN/UK scenarios and all required gates are unchanged."
+  },
+  "primary_run": {
+    "id": 47077963255,
+    "attempt": 1,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47077963255",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "jobs": [
+    {
+      "language": "en",
+      "job_id": 144154073247,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47077963255/job/144154073247",
+      "conclusion": "success",
+      "source": {
+        "complete_modules": 7,
+        "passed": 166,
+        "failed": 0,
+        "skipped": 0,
+        "module_summaries": [
+          {
+            "module": "tests/ui/test_res13_interface_language_dialog.py",
+            "passed": 24,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/ui/test_live_reading_locale.py",
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/e2e/test_desktop_preferences.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/audio/test_publication_alias.py",
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/packaging/test_local_audio_setup.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/audio/test_audio_runtime.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/ui/test_live_reading.py",
+            "passed": 38,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          }
+        ]
+      },
+      "native_reader": {
+        "status": "PASS",
+        "checks": 34,
+        "primary_log_line": 693,
+        "report": "en-native-reader.log-extracted.json",
+        "actual_sapi_voice": {
+          "engine": "sapi5",
+          "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+          "voice_name": "Microsoft David Desktop",
+          "language": "en-US",
+          "advertised_languages": [
+            "en-US"
+          ]
+        },
+        "actual_sapi_pcm": {
+          "voice": {
+            "engine": "sapi5",
+            "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+            "voice_name": "Microsoft David Desktop",
+            "language": "en-US",
+            "advertised_languages": [
+              "en-US"
+            ]
+          },
+          "frames": 59988,
+          "sample_rate": 24000,
+          "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+          "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+          "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+          "controlled_frames": 39992
+        }
+      },
+      "nvda": {
+        "status": "PASS",
+        "checks": 29,
+        "failed_checks": 0,
+        "errors": [],
+        "primary_log_line": 774,
+        "report": "en-nvda.log-extracted.json",
+        "observations_sha256_reported_by_probe": "ca474cfbe125f8aa30583863b372d8ca86e09bac9c41d453502eee83d2b9db3d",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events"
+      },
+      "artifact": {
+        "id": 15711706448,
+        "node_id": "MDg6QXJ0aWZhY3QxNTcxMTcwNjQ0OA==",
+        "name": "res02-actual-nvda-en-1d46f7a0c4e7024c9ae8d102e9d3be1bc28f159b-1",
+        "size_in_bytes": 53726,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15711706448",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15711706448/zip",
+        "expired": false,
+        "digest": "sha256:86e81f920d5d8e370795bc13e563a0c05722f9f68b877957f8bbf0fcb9065f80",
+        "created_at": "2026-12-03T11:05:04Z",
+        "updated_at": "2026-12-03T11:05:04Z",
+        "expires_at": "2026-12-10T11:05:03Z",
+        "workflow_run": {
+          "id": 47077963255,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/res02-nvda-prepared-80a-20261203",
+          "head_sha": "1d46f7a0c4e7024c9ae8d102e9d3be1bc28f159b"
+        }
+      }
+    },
+    {
+      "language": "uk",
+      "job_id": 144154073762,
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47077963255/job/144154073762",
+      "conclusion": "success",
+      "source": {
+        "complete_modules": 7,
+        "passed": 166,
+        "failed": 0,
+        "skipped": 0,
+        "module_summaries": [
+          {
+            "module": "tests/ui/test_res13_interface_language_dialog.py",
+            "passed": 24,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/ui/test_live_reading_locale.py",
+            "passed": 18,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/e2e/test_desktop_preferences.py",
+            "passed": 35,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/audio/test_publication_alias.py",
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/packaging/test_local_audio_setup.py",
+            "passed": 33,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/audio/test_audio_runtime.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "module": "tests/ui/test_live_reading.py",
+            "passed": 38,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          }
+        ]
+      },
+      "native_reader": {
+        "status": "PASS",
+        "checks": 34,
+        "primary_log_line": 693,
+        "report": "uk-native-reader.log-extracted.json",
+        "actual_sapi_voice": {
+          "engine": "sapi5",
+          "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+          "voice_name": "Microsoft David Desktop",
+          "language": "en-US",
+          "advertised_languages": [
+            "en-US"
+          ]
+        },
+        "actual_sapi_pcm": {
+          "voice": {
+            "engine": "sapi5",
+            "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+            "voice_name": "Microsoft David Desktop",
+            "language": "en-US",
+            "advertised_languages": [
+              "en-US"
+            ]
+          },
+          "frames": 59988,
+          "sample_rate": 24000,
+          "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+          "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+          "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+          "controlled_frames": 39992
+        }
+      },
+      "nvda": {
+        "status": "PASS",
+        "checks": 29,
+        "failed_checks": 0,
+        "errors": [],
+        "primary_log_line": 774,
+        "report": "uk-nvda.log-extracted.json",
+        "observations_sha256_reported_by_probe": "04c90c2ec86c509b6763c4cfbeed9235e47f45fc570feceefbc84d9e6b50ea13",
+        "keyboard_input": "native wx.UIActionSimulator",
+        "observation": "NVDA pre_speechQueued and gainFocus events"
+      },
+      "artifact": {
+        "id": 15712325719,
+        "node_id": "MDg6QXJ0aWZhY3QxNTcxMjMyNTcxOQ==",
+        "name": "res02-actual-nvda-uk-1d46f7a0c4e7024c9ae8d102e9d3be1bc28f159b-1",
+        "size_in_bytes": 57180,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15712325719",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15712325719/zip",
+        "expired": false,
+        "digest": "sha256:4d482ba06b610d4d391996dc18bea67c3d103f0464de9ca72f6b8eac5b121f27",
+        "created_at": "2026-12-03T11:07:12Z",
+        "updated_at": "2026-12-03T11:07:12Z",
+        "expires_at": "2026-12-10T11:07:10Z",
+        "workflow_run": {
+          "id": 47077963255,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "resonance/res02-nvda-prepared-80a-20261203",
+          "head_sha": "1d46f7a0c4e7024c9ae8d102e9d3be1bc28f159b"
+        }
+      }
+    }
+  ],
+  "evidence_representation": {
+    "logs": "Complete UTF-8 text returned by GitHub's decoded primary job-log tool, retained without edits. Hashes below describe the retained UTF-8 text, not a downloaded log ZIP.",
+    "reports": "LOG_EXTRACTED_JSON: complete receipt objects parsed from the identified full primary log lines and formatted with indentation. These are not claimed to be the original artifact-member bytes.",
+    "artifact_metadata": "Exact JSON text returned by the GitHub run-artifacts API is preserved in artifacts-api.json; IDs, names, sizes and declared SHA-256 digests match the corresponding primary upload logs.",
+    "artifact_bytes_downloaded": false,
+    "artifact_bytes_independently_verified": false,
+    "artifact_digest_scope": "API_DECLARED_AND_PRIMARY_UPLOAD_LOG_MATCH; not DOWNLOAD_VERIFIED. The executor is unavailable and the GitHub connector accepts UTF-8 text only."
+  },
+  "count_scope": {
+    "source": "166 distinct source cases in each language job; the same seven modules run twice. The two repetitions are not 332 distinct cases.",
+    "native": "Each language separately passed 34 native reader/SAPI checks and 29 actual NVDA keyboard/speech checks. Native checks are not added to pytest case counts.",
+    "sapi_language": "Both interface-language runs deliberately synthesize the same English text with the actual en-US Microsoft David Desktop SAPI voice. This is not a Ukrainian speech-quality qualification."
+  },
+  "prepared_compatibility": {
+    "prepared_commit": "18693ccad46773b60b5a734b4bbbd1052a2cda5f",
+    "verification": "API reads returned identical full contents and Git blob IDs for the 15 critical probe/application/reader/UI paths below.",
+    "paths": [
+      {
+        "path": "carr-library/scripts/windows_nvda_smoke.py",
+        "qualified_blob": "e969e5e3cec96c48e4793d6fe6f2245f492e9ea9",
+        "prepared_blob": "e969e5e3cec96c48e4793d6fe6f2245f492e9ea9",
+        "equal": true
+      },
+      {
+        "path": "carr-library/scripts/windows_live_reading_smoke.py",
+        "qualified_blob": "a1445f26dfaae2dfa9c06a5d7aedfbbfc466d15e",
+        "prepared_blob": "a1445f26dfaae2dfa9c06a5d7aedfbbfc466d15e",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "qualified_blob": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+        "prepared_blob": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/native_runtime.py",
+        "qualified_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+        "prepared_blob": "ae95261fc5d49c6df6deb3e5ca8575ee9de8beaa",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "qualified_blob": "be9460d59088866f84276261bf8da916837a1084",
+        "prepared_blob": "be9460d59088866f84276261bf8da916837a1084",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/workspace_shell.py",
+        "qualified_blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+        "prepared_blob": "454e1986500ad9e886a22111f46613a55169e3fa",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_desk.py",
+        "qualified_blob": "683daef7b62adbe3887678b381b9275032feb54b",
+        "prepared_blob": "683daef7b62adbe3887678b381b9275032feb54b",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+        "qualified_blob": "3781685fe6d2819103fab2c1943d1549b270fc61",
+        "prepared_blob": "3781685fe6d2819103fab2c1943d1549b270fc61",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_desk_labels.py",
+        "qualified_blob": "76ee7759280e4b214785d977bd90d7f091d6a711",
+        "prepared_blob": "76ee7759280e4b214785d977bd90d7f091d6a711",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_desk.py",
+        "qualified_blob": "e888079dc1147a05352a5b60a34281f1d6940856",
+        "prepared_blob": "e888079dc1147a05352a5b60a34281f1d6940856",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/reading_state.py",
+        "qualified_blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+        "prepared_blob": "ada140b39115589ba8dfb4dbea1aa3b0db8943e3",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/federated_search.py",
+        "qualified_blob": "d11214cee2bb1b274d5ce1b5a76bee4aa9f33c85",
+        "prepared_blob": "d11214cee2bb1b274d5ce1b5a76bee4aa9f33c85",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_labels.py",
+        "qualified_blob": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+        "prepared_blob": "bc0878618798cf93860fa2d2dd711ad98c558e81",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/live_reading.py",
+        "qualified_blob": "09fafaee54a609ba15fc53892b363d4995eeaa62",
+        "prepared_blob": "09fafaee54a609ba15fc53892b363d4995eeaa62",
+        "equal": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/live_reading_labels.py",
+        "qualified_blob": "848a1c8b78cd8ba38e3ea9a5bc86a28ebde6e572",
+        "prepared_blob": "848a1c8b78cd8ba38e3ea9a5bc86a28ebde6e572",
+        "equal": true
+      }
+    ],
+    "limits": "The executed source identity remains qualified_source. This is a narrow byte-identity check, not execution of the complete later prepared tree. The transcription-service UTF-8 change from 3748 is outside this NVDA claim."
+  },
+  "boundaries": {
+    "application_installation": "NOT_RUN",
+    "final_installed_owner_package": "STILL_REQUIRES_ITS_EXISTING_INSTALLED_GATE",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "braille": "NOT_RUN",
+    "language_quality": "NOT_CLAIMED",
+    "word_alignment": "NOT_CLAIMED",
+    "full_product": "NOT_QUALIFIED_BY_THIS_RECORD"
+  },
+  "files": [
+    {
+      "path": "job-144154073247-en.log",
+      "utf8_bytes": 113858,
+      "sha256": "197e9dac072ddefbb14394cd5170daed7f0fbd323b5108d39670b24e8247d539",
+      "git_blob": "93ac0cf74f971e6841476c14e61c46c7f0a75731"
+    },
+    {
+      "path": "en-native-reader.log-extracted.json",
+      "utf8_bytes": 2768,
+      "sha256": "fa95412930462b3a6d1cdc8fada03451512b2752b6d033cb0dbc30a22293ad1c",
+      "git_blob": "dd9ae020e0f56746b4d18ea41ba975c7afdd1c09"
+    },
+    {
+      "path": "en-nvda.log-extracted.json",
+      "utf8_bytes": 18156,
+      "sha256": "76d9786455dfee68c8f7ef48ea8690c3814b5abde9473377fd658f10e82a2d21",
+      "git_blob": "327c8a26e9ab1179912e96286742a6d0204e0393"
+    },
+    {
+      "path": "job-144154073762-uk.log",
+      "utf8_bytes": 117692,
+      "sha256": "c91e9a174dddb1a1eb50ecda58ab664ca7565ef1b788d4cf82aa327e16b09956",
+      "git_blob": "2721b5613f7a6c33cba14d044a8a4b00273f097f"
+    },
+    {
+      "path": "uk-native-reader.log-extracted.json",
+      "utf8_bytes": 2768,
+      "sha256": "46786fb696e9e1e8764e15d9508f417df65d72333cd5ad8458f42add1fd9b282",
+      "git_blob": "0dbc0bf4fe4b02d933cbb046bf22cff985429dc8"
+    },
+    {
+      "path": "uk-nvda.log-extracted.json",
+      "utf8_bytes": 21873,
+      "sha256": "3a332a01acf3cb0b636df35fb17810d178804b0a0be58f8bcfb181a6c7f50a08",
+      "git_blob": "38f4fa93a3ae286dffc5dd43d9f529b847a6ee86"
+    },
+    {
+      "path": "artifacts-api.json",
+      "utf8_bytes": 1609,
+      "sha256": "7bf77bdfe61b8ea292107405d47fd5174b9b695f8aa8a8336e2e409d90ead81b",
+      "git_blob": "49ecb4385a5b577a397fc91cdffe9653e7fd641f"
+    }
+  ]
+}

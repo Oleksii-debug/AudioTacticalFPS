@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "ui_language": "en",
+  "checks": [
+    "named read-only native source control",
+    "required live reading actions are present and all buttons have native names",
+    "reader keyboard mnemonics are unique in the selected UI language",
+    "selected UI language reaches source, settings and action accessible names",
+    "native emoji and newline selection identifies exact source",
+    "native Unicode cursor roundtrip 0",
+    "native Unicode cursor roundtrip 7",
+    "native Unicode cursor roundtrip 8",
+    "native Unicode cursor roundtrip 11",
+    "native Unicode cursor roundtrip 38",
+    "native Unicode cursor roundtrip 78",
+    "native reading range includes whole book",
+    "actual installed English SAPI voice enumerated",
+    "voice enumeration requires explicit selection",
+    "unsupported SAPI pitch control stays disabled",
+    "independent playback pitch remains available for SAPI",
+    "actual native keyboard focus reaches selected voice",
+    "actual SAPI utterance became prepared PCM",
+    "actual prepared SAPI voice and requested English locale agree",
+    "measured PCM and exact spoken source digest",
+    "prepared excerpt highlights exact native source range",
+    "preparing does not start a device or advance cursor",
+    "actual SAPI PCM receives independent FFmpeg playback controls",
+    "stretched reader labels original-time mapping as estimated",
+    "preparation retains controlled PCM and keeps exact original source",
+    "stop retains only the last completed text cursor",
+    "stop releases private utterance PCM",
+    "stop releases independent playback PCM",
+    "book resume is exact source-bound",
+    "speech resource reservation is released",
+    "restored cursor uses exact native character position",
+    "where-am-I is exposed through named native status",
+    "native modal exits only after reader owners settle",
+    "immutable source remains byte-identical after the native workflow"
+  ],
+  "actual_sapi_pcm": {
+    "voice": {
+      "engine": "sapi5",
+      "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+      "voice_name": "Microsoft David Desktop",
+      "language": "en-US",
+      "advertised_languages": [
+        "en-US"
+      ]
+    },
+    "frames": 59988,
+    "sample_rate": 24000,
+    "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+    "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+    "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+    "controlled_frames": 39992
+  },
+  "native_controls": "EXECUTED",
+  "physical_playback": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "word_alignment": "NOT_CLAIMED",
+  "language_quality": "NOT_CLAIMED"
+}
