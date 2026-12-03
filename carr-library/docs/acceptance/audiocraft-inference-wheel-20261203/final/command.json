@@ -1,0 +1,38 @@
+{
+  "started_utc": "2026-12-03T07:05:03.912681+00:00",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "memory_limit_bytes": 2147483648,
+  "source_files": {
+    "repack_audiocraft_inference.py": "c3b550c535826058b558e22f2f5909601e0a3d47bc1a2bee1fbc46dcb9de4a0c",
+    "check_audiocraft_inference_wheel.py": "da5ad5c6bf30581aae9ccaa2d1e13a1e7ab091c92204af5987fa8b9a510d8dc5"
+  },
+  "commands": {
+    "tests": [
+      "/workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "/home/agent/resonance-inference-pack-20261203/carr-library/scripts",
+      "-p",
+      "check_audiocraft_inference_wheel.py",
+      "-v"
+    ],
+    "wheel": [
+      "/workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python",
+      "-I",
+      "-B",
+      "/home/agent/resonance-inference-pack-20261203/carr-library/scripts/repack_audiocraft_inference.py",
+      "--source",
+      "/home/agent/audiocraft-upstream-896-20261203",
+      "--output",
+      "/home/agent/audiocraft-inference-wheel-final-20261203/carr_audiocraft_inference-1.4.0a2+resonance.896ec7c47f5e-py3-none-any.whl"
+    ]
+  }
+}
