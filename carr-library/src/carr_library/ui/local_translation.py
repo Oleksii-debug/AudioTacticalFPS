@@ -70,49 +70,72 @@ class TranslationCloseGuard:
 
 
 class SetupProgressObserver:
-    """Use the existing worker-bound progress hub for measured acquisition."""
+    """Observe the existing worker-bound hub without changing setup outcomes."""
     def __init__(self, callback, translate):
         from ..progress import current_progress
         self.parent = current_progress()
         self.callback, self.t = callback, translate
         self.child = None
         self.index = None
+        self.errors = []
 
-    def __call__(self, row):
+    def _error(self, error):
+        if len(self.errors) < 4:
+            self.errors.append(type(error).__name__ + ": " + str(error)[:256])
+
+    def _observe(self, row):
         from ..progress import report_progress
         from ..local_translation_setup import progress_message
+        message = progress_message(row, translate=self.t)
+        if row["phase"] in ("download", "verified"):
+            index, count = row["file_index"], row["file_count"]
+            if index != self.index:
+                if self.child is not None and not self.child.event.terminal:
+                    raise ValueError("A translator input was not verified before the next input.")
+                child = self.parent.child(
+                    self.t("Local translator input {index} of {count}", index=index, count=count),
+                    total=row["total_bytes"], unit="bytes")
+                self.index, self.child = index, child
+            # The whole operation also includes unmeasured build/verification.
+            # Keep its gauge indeterminate; each child reports actual file bytes.
+            report_progress(phase=self.t("Downloading local translator"),
+                message=message, completed=index - 1, total=None)
+            total = row["total_bytes"]
+            if row["phase"] == "verified" and total is None:
+                total = row["received_bytes"]
+            self.child.update(completed=row["received_bytes"], total=total)
+            if row["phase"] == "verified":
+                self.child.complete(verified=True)
+                report_progress(completed=index, total=None)
+        else:
+            report_progress(phase=message, message=message, total=None)
+
+    def __call__(self, row):
         if self.parent is not None:
-            message = progress_message(row, translate=self.t)
-            if row["phase"] in ("download", "verified"):
-                index, count = row["file_index"], row["file_count"]
-                if index != self.index:
+            try:
+                self._observe(row)
+            except Exception as error:
+                self._error(error)
+                try:
                     if self.child is not None and not self.child.event.terminal:
-                        raise ValueError("A translator input was not verified before the next input.")
-                    self.index = index
-                    self.child = self.parent.child(
-                        self.t("Local translator input {index} of {count}", index=index, count=count),
-                        total=row["total_bytes"], unit="bytes")
-                report_progress(phase=self.t("Downloading local translator"),
-                    message=message, completed=index - 1, total=count)
-                total = row["total_bytes"]
-                if row["phase"] == "verified" and total is None:
-                    total = row["received_bytes"]
-                self.child.update(completed=row["received_bytes"], total=total)
-                if row["phase"] == "verified":
-                    self.child.complete(verified=True)
-                    report_progress(completed=index, total=count)
-            else:
-                report_progress(phase=message, message=message, total=None,
-                    total_changed_reason=self.t(
-                        "Downloads are verified; preparation and complete verification have no measured total."))
-        self.callback(row)
+                        self.child.pause(self.t("Progress reporting is unavailable."))
+                except Exception as observer_error:
+                    self._error(observer_error)
+                self.parent = None
+        try:
+            self.callback(row)
+        except Exception as error:
+            self._error(error)
 
     def failed(self, error):
-        if self.child is not None and not self.child.event.terminal:
-            if isinstance(error, InterruptedError):
-                self.child.cancel()
-            else:
-                self.child.fail()
+        try:
+            if self.child is not None and not self.child.event.terminal:
+                if isinstance(error, InterruptedError):
+                    self.child.cancel()
+                else:
+                    self.child.fail()
+        except Exception as observer_error:
+            self._error(observer_error)
 
 
 class LocalTranslationControls:
@@ -177,7 +200,11 @@ class LocalTranslationControls:
 
     def _selected(self, result):
         self.refresh()
-        self.report(self.t("Selected local translation package: {path}", path=result["root"]))
+        message = self.t("Selected local translation package: {path}", path=result["root"])
+        if (result.get("progress_observation") == "UNAVAILABLE"
+                or getattr(self, "_progress_unavailable", False)):
+            message += " " + self.t("Progress reporting is unavailable.")
+        self.report(message)
 
     def _destination(self):
         wx = self.wx
@@ -194,12 +221,18 @@ class LocalTranslationControls:
         return parent / ("Resonance-Translation-" + uuid4().hex[:8])
 
     def _display_progress(self, row):
-        if self.busy() and not self.closing():
-            from ..local_translation_setup import progress_message
-            self.report(progress_message(row, translate=self.t))
+        try:
+            if self.busy() and not self.closing():
+                from ..local_translation_setup import progress_message
+                self.report(progress_message(row, translate=self.t))
+        except Exception:
+            self._progress_unavailable = True
 
     def _progress(self, row):
-        self.wx.CallAfter(self._display_progress, dict(row))
+        try:
+            self.wx.CallAfter(self._display_progress, dict(row))
+        except Exception:
+            self._progress_unavailable = True
 
     def install(self, event=None):
         if self.busy() or self.closing() or self.has_owner():
@@ -220,14 +253,18 @@ class LocalTranslationControls:
         destination = self._destination()
         if destination is None:
             return
+        self._progress_unavailable = False
         def work():
             observer = SetupProgressObserver(self._progress, self.t)
             try:
-                return runtime.acquire_companion(destination, approved=True,
+                result = runtime.acquire_companion(destination, approved=True,
                     cancelled=self.cancelled, progress=observer)
             except BaseException as error:
                 observer.failed(error)
                 raise
+            if observer.errors or self._progress_unavailable:
+                result = {**result, "progress_observation": "UNAVAILABLE"}
+            return result
         self.begin("Preparing the local translator from verified original inputs", work,
             lambda result: self._selected(result))
 

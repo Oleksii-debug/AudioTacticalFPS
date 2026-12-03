@@ -246,16 +246,16 @@ def test_setup_progress_uses_measured_bytes_then_indeterminate_preparation(langu
         observer(row(1, "download", 0, 10))
         observer(row(1, "download", 4, 10))
         assert observer.child.event.percent == 40 and observer.child.event.completed == 4
-        assert parent.event.completed == 0 and parent.event.total == 2
+        assert parent.event.completed == 0 and parent.event.total is None
         observer(row(1, "verified", 10, 10))
         assert observer.child.event.state == "complete" and observer.child.event.verified
-        assert parent.event.completed == 1 and parent.event.total == 2
+        assert parent.event.completed == 1 and parent.event.total is None
         observer(row(2, "download", 0, None))
         observer(row(2, "download", 7, None))
         assert observer.child.event.percent is None and observer.child.event.completed == 7
         observer(row(2, "verified", 7, None))
         assert observer.child.event.total == 7 and observer.child.event.state == "complete"
-        assert parent.event.completed == 2 and parent.event.total == 2
+        assert parent.event.completed == 2 and parent.event.total is None
         for phase in ("setup-tools", "native-runtime", "assembling", "verifying", "installed"):
             observer({"phase": phase})
             assert parent.event.percent is None and parent.event.total is None
@@ -291,3 +291,77 @@ def test_setup_progress_without_bound_hub_keeps_the_actual_callback():
     observer(row)
     observer.failed(RuntimeError("no bound observer"))
     assert rows == [row] and observer.parent is None
+
+
+@pytest.mark.parametrize("failure", ["hub", "dispatch"])
+def test_progress_observer_failure_cannot_hide_verified_installation(monkeypatch, failure):
+    from carr_library import progress
+    from carr_library.ui import local_translation
+    controls, _choices, queued = _action_controls()
+    controls._selected = LocalTranslationControls._selected.__get__(controls)
+    controls.refresh = Mock()
+    parent = progress.ProgressHub().start("Local translator setup")
+    original_update = progress.report_progress
+    error = RuntimeError("synthetic observer failure")
+    if failure == "hub":
+        monkeypatch.setattr(progress, "report_progress", Mock(side_effect=error))
+    else:
+        controls.wx.CallAfter = Mock(side_effect=error)
+    committed = {"root": "/chosen/new-translator", "status": "VERIFIED", "outcome": "INSTALLED"}
+    writes = []
+    def acquire(destination, **kwargs):
+        callback = kwargs["progress"]
+        callback({"phase": "download", "file_index": 1, "file_count": 1,
+                  "filename": "original.bin", "received_bytes": 0,
+                  "total_bytes": 10, "maximum_bytes": 10})
+        callback({"phase": "verified", "file_index": 1, "file_count": 1,
+                  "filename": "original.bin", "received_bytes": 10,
+                  "total_bytes": 10, "maximum_bytes": 10})
+        writes.append(destination)  # this unit seam represents the already verified commit
+        callback({"phase": "installed"})
+        return committed
+    monkeypatch.setattr(local_translation.runtime, "acquire_companion", acquire)
+    controls.install()
+    _title, work, complete = controls.begin.call_args.args
+    with parent.bind():
+        result = work()
+    assert writes == [Path(committed["root"])]
+    assert result["status"] == "VERIFIED" and result["outcome"] == "INSTALLED"
+    assert result["progress_observation"] == "UNAVAILABLE"
+    monkeypatch.setattr(progress, "report_progress", original_update)
+    assert progress.finish_result(parent, result).state == "complete"
+    complete(result)
+    assert "Selected local translation package:" in controls.report.call_args.args[0]
+    assert "Progress reporting is unavailable." in controls.report.call_args.args[0]
+
+
+def test_progress_cleanup_failure_never_replaces_the_original_worker_error(monkeypatch):
+    from carr_library import progress
+    from carr_library.ui import local_translation
+    controls, _choices, _queued = _action_controls()
+    parent = progress.ProgressHub().start("Local translator setup")
+    original = InterruptedError("actual operation cancelled")
+    def acquire(destination, **kwargs):
+        callback = kwargs["progress"]
+        callback({"phase": "download", "file_index": 1, "file_count": 1,
+                  "filename": "original.bin", "received_bytes": 0,
+                  "total_bytes": 10, "maximum_bytes": 10})
+        monkeypatch.setattr(callback.child, "cancel", Mock(side_effect=RuntimeError("observer cleanup")))
+        raise original
+    monkeypatch.setattr(local_translation.runtime, "acquire_companion", acquire)
+    controls.install()
+    _title, work, complete = controls.begin.call_args.args
+    with parent.bind(), pytest.raises(InterruptedError) as caught:
+        work()
+    assert caught.value is original
+    controls._selected.assert_not_called()
+
+
+def test_queued_progress_presentation_failure_stays_an_observer():
+    controls, _choices, queued = _action_controls()
+    controls.busy = lambda: True
+    controls.report = Mock(side_effect=RuntimeError("native status unavailable"))
+    controls._progress({"phase": "assembling"})
+    callback, args = queued.pop()
+    callback(*args)
+    assert controls._progress_unavailable is True
