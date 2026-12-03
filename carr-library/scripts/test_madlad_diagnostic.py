@@ -32,7 +32,9 @@ def test_invalid_requests(overrides):
         request(wire(**overrides))
 
 
-@pytest.mark.parametrize('raw', [b'{}', b'null', b'{"q":1,"q":2}', b'NaN', b'\xff', b'x'*65537])
+@pytest.mark.parametrize('raw', [b'{}', b'null', b'{"q":1,"q":2}', b'NaN', b'\xff', b'x'*65537],
+                         ids=('empty-object', 'null', 'duplicate-key', 'non-json-nan',
+                              'invalid-utf8', 'oversized-wire'))
 def test_invalid_wire(raw):
     with pytest.raises((ValueError, UnicodeError)):
         request(raw)

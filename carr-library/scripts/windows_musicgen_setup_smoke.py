@@ -96,9 +96,91 @@ def trace_native_ui(event, **values):
 
 class CleanupOwnedModals:
     """Unwind one owned modal only after the inner ShowModal has returned."""
-    def __init__(self, wx, frame, finish, failed):
+    def __init__(self, wx, frame, finish, failed, *, native_picker=lambda: None):
         self.wx, self.frame, self.finish, self.failed = wx, frame, finish, failed
         self.pending, self.finished = None, False
+        self.native_picker = native_picker
+        self.native_pending = self.native_completed = self.native_user = None
+        self.native_deadline = None
+        self.native_posted = self.native_poll_pending = self.native_failed = False
+
+    def _native_api(self):
+        if self.native_user is None:
+            user = ctypes.WinDLL("user32", use_last_error=True)
+            for name in ("IsWindow", "IsWindowVisible", "IsWindowEnabled"):
+                function = getattr(user, name)
+                function.argtypes, function.restype = (wintypes.HWND,), wintypes.BOOL
+            user.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+            user.GetWindowThreadProcessId.restype = wintypes.DWORD
+            user.GetWindowTextW.argtypes = (wintypes.HWND, wintypes.LPWSTR, ctypes.c_int)
+            user.GetWindowTextW.restype = ctypes.c_int
+            user.GetWindow.argtypes = (wintypes.HWND, wintypes.UINT)
+            user.GetWindow.restype = wintypes.HWND
+            user.PostMessageW.argtypes = (wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+            user.PostMessageW.restype = wintypes.BOOL
+            self.native_user = user
+        return self.native_user
+
+    def _native_poll(self):
+        self.native_poll_pending = False
+        self.request()
+
+    def _native_picker_ready(self):
+        if self.native_pending is None:
+            captured = self.native_picker()
+            if captured is None or captured == self.native_completed:
+                return True
+            require(type(captured) is dict and set(captured) == {
+                "window", "process_id", "title", "owner_window"},
+                "Native picker cleanup requires the exact captured window identity.")
+            require(all(type(captured[key]) is int and captured[key] > 0
+                        for key in ("window", "process_id", "owner_window"))
+                    and captured["process_id"] == os.getpid()
+                    and type(captured["title"]) is str and 0 < len(captured["title"]) <= 512,
+                    "Refusing native picker cleanup without an owned captured identity.")
+            self.native_pending = dict(captured)
+            self.native_deadline = time.monotonic() + 45
+        captured, user = self.native_pending, self._native_api()
+        handle, owner = captured["window"], captured["owner_window"]
+        visible = False
+        if user.IsWindow(handle):
+            pid, caption = wintypes.DWORD(), ctypes.create_unicode_buffer(513)
+            require(user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+                    and pid.value == captured["process_id"],
+                    "The captured native picker belongs to another process.")
+            copied = user.GetWindowTextW(handle, caption, len(caption))
+            require(0 < copied <= 512 and caption.value == captured["title"]
+                    and int(user.GetWindow(handle, 4) or 0) == owner,
+                    "The captured native picker title or owner changed.")
+            visible = bool(user.IsWindowVisible(handle))
+        owner_exists = bool(user.IsWindow(owner))
+        if owner_exists:
+            owner_pid = wintypes.DWORD()
+            require(user.GetWindowThreadProcessId(owner, ctypes.byref(owner_pid))
+                    and owner_pid.value == captured["process_id"],
+                    "The captured native picker owner belongs to another process.")
+        if not visible and (not owner_exists or user.IsWindowEnabled(owner)):
+            self.native_completed, self.native_pending = captured, None
+            self.native_posted = False
+            trace_native_ui("cleanup-native-picker-settled", **captured)
+            # Defer wx.Close until the native ShowModal's event turn has unwound.
+            self.wx.CallAfter(self.request)
+            return False
+        require(time.monotonic() < self.native_deadline,
+                "The captured native picker did not settle within its existing 45-second allowance.")
+        if visible and not self.native_posted:
+            require(owner_exists and user.IsWindowEnabled(handle),
+                    "Refusing to close a suspended native picker or one without its owned parent.")
+            # Asynchronous WM_CLOSE follows the native dialog's own Cancel path.
+            # Never call EndDialog/DestroyWindow on a suspended outer wx modal.
+            require(user.PostMessageW(handle, 0x0010, 0, 0),
+                    "The owned native picker refused its close request.")
+            self.native_posted = True
+            trace_native_ui("cleanup-native-picker-close-enqueued", **captured)
+        if not self.native_poll_pending:
+            self.native_poll_pending = True
+            self.wx.CallLater(50, self._native_poll)
+        return False
 
     def modals(self):
         found = []
@@ -119,9 +201,15 @@ class CleanupOwnedModals:
         return found
 
     def request(self):
-        if self.finished or self.pending is not None:
+        if self.finished or self.pending is not None or self.native_failed:
             return
         try:
+            try:
+                if not self._native_picker_ready():
+                    return
+            except BaseException:
+                self.native_failed = True
+                raise
             modals = self.modals()
             if not modals:
                 self.finished = True
@@ -373,16 +461,102 @@ class NativeControls:
         self.button(window, (ok,))
         trace_native_ui("native-choice-enqueued", title=title)
 
+
+    def track_picker(self, window, title):
+        """Capture native identity for later cleanup without retaining UIA objects."""
+        self.owned(window)
+        handle = int(window.CurrentNativeWindowHandle)
+        require(handle and window.CurrentName == title and window.CurrentIsEnabled,
+                "The native picker UIA identity is not the requested interactive dialog.")
+        require(getattr(self, "active_picker", None) is None,
+                "A previously tracked native picker is still active.")
+        rows = self.visible_windows()
+        matches = [row for row in rows if row["window"] == handle]
+        require(len(matches) == 1 and matches[0]["title"] == title
+                and matches[0]["process_id"] == os.getpid() and matches[0]["enabled"],
+                "The native picker identity changed before registration.")
+        owner = matches[0]["owner_window"]
+        owners = [row for row in rows if row["window"] == owner]
+        require(owner and owner != handle and len(owners) == 1
+                and owners[0]["process_id"] == os.getpid()
+                and self.user.GetWindow(handle, 4) == owner
+                and self.user.IsWindowVisible(handle) and self.user.IsWindowVisible(owner),
+                "The native picker has no exact visible owned parent.")
+        metadata = {"window": handle, "process_id": os.getpid(),
+                    "title": title, "owner_window": owner}
+        self.active_picker = metadata
+        trace_native_ui("native-picker-tracked", **metadata)
+        return metadata
+
+    def accept_file_picker(self, window, field, expected_path):
+        """Use the real filename edit and the dialog's native default action."""
+        expected_path = str(expected_path)
+        self.owned(window)
+        self.owned(field)
+        require(window.CurrentIsEnabled and field.CurrentIsEnabled,
+                "The native file picker or filename field is disabled.")
+        pattern = self.pattern(field, "Value")
+        require(not pattern.CurrentIsReadOnly and pattern.CurrentValue == expected_path,
+                "The native file picker no longer contains the exact selected path.")
+        handle = int(window.CurrentNativeWindowHandle)
+        require(handle and self.user.IsWindowVisible(handle) and self.user.IsWindowEnabled(handle),
+                "The native file picker is not visible and interactive.")
+        captured_name = field.CurrentName
+        trace_native_ui("native-file-picker-return-focus-begin", window=handle)
+        self.user.SetForegroundWindow(handle)
+        field.SetFocus()
+        require(field.CurrentHasKeyboardFocus,
+                "The native filename edit did not receive keyboard focus.")
+        foreground, pid = self.user.GetForegroundWindow(), wintypes.DWORD()
+        require(foreground == handle and self.user.GetWindowThreadProcessId(foreground, ctypes.byref(pid))
+                and pid.value == os.getpid(),
+                "Refusing file-picker input outside the exact owned foreground window.")
+        require(pattern.CurrentValue == expected_path and field.CurrentHasKeyboardFocus,
+                "The native filename edit changed before acceptance.")
+        # ENTER from the filename edit invokes the native default dialog action.
+        # Do not assume a provider exposes Open/Save as exactly one UIA Button.
+        class Keyboard(ctypes.Structure):
+            _fields_ = [("vk", wintypes.WORD), ("scan", wintypes.WORD), ("flags", wintypes.DWORD),
+                        ("time", wintypes.DWORD), ("extra", ctypes.c_size_t)]
+        class Mouse(ctypes.Structure):
+            _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG), ("data", wintypes.DWORD),
+                        ("flags", wintypes.DWORD), ("time", wintypes.DWORD), ("extra", ctypes.c_size_t)]
+        class Hardware(ctypes.Structure):
+            _fields_ = [("message", wintypes.DWORD), ("low", wintypes.WORD), ("high", wintypes.WORD)]
+        class Payload(ctypes.Union):
+            _fields_ = [("keyboard", Keyboard), ("mouse", Mouse), ("hardware", Hardware)]
+        class Input(ctypes.Structure):
+            _fields_ = [("kind", wintypes.DWORD), ("payload", Payload)]
+        require(ctypes.sizeof(Input) == 40, "This probe requires native Windows x64 INPUT layout.")
+        self.user.SendInput.argtypes = (wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int)
+        self.user.SendInput.restype = wintypes.UINT
+        events = (Input * 2)(Input(1, Payload(keyboard=Keyboard(0x0D, 0, 0, 0, 0))),
+                             Input(1, Payload(keyboard=Keyboard(0x0D, 0, 2, 0, 0))))
+        trace_native_ui("native-file-picker-return-input-begin", window=handle)
+        require(self.user.SendInput(2, events, ctypes.sizeof(Input)) == 2,
+                "Native file-picker acceptance did not enqueue both keyboard events.")
+        self.actions.append({"action": "native-return-file-picker", "name": captured_name,
+                             "value": expected_path, "process_id": pid.value, "window": handle})
+        trace_native_ui("native-file-picker-return-enqueued", action=self.actions[-1])
+
     def picker(self, title, path, *, folder=False, save=False):
         trace_native_ui("native-picker-begin", title=title, folder=folder, save=save)
         window = self.window(title)
+        metadata = self.track_picker(window, title)
+        handle = metadata["window"]
         # Stock qualification runners use the ordinary English Windows shell;
         # product captions are independently selected Ukrainian strings.
         names = ("Folder:", "Folder") if folder else ("File name:", "File name")
         field = self.one(window, self.types.UIA_EditControlTypeId, names, "native Windows path field")
         self.value(field, str(path))
-        self.button(window, ("Select Folder", "Select folder") if folder else (("Save",) if save else ("Open",)))
+        if folder:
+            self.button(window, ("Select Folder", "Select folder"))
+        else:
+            self.accept_file_picker(window, field, path)
         trace_native_ui("native-picker-accept-enqueued", title=title)
+        self.until(lambda: not self.user.IsWindowVisible(handle) or None,
+                   "closed actual native picker: " + title)
+        self.active_picker = None
 
 
 def owned_origins(report):
@@ -518,11 +692,13 @@ def run_ui(args, report):
         if frame and not frame.IsBeingDeleted():
             frame.Close()
 
-    cleanup = CleanupOwnedModals(wx, frame, close_main_frame, errors.append)
+    cleanup = CleanupOwnedModals(wx, frame, close_main_frame, errors.append,
+        native_picker=lambda: getattr(objects.get("native_controls"), "active_picker", None))
     cleanup_fallback_scheduled = False
 
     def cleanup_fallback():
-        if cleanup.pending is not None or cleanup.modals():
+        if (cleanup.native_pending is not None or cleanup.native_failed
+                or cleanup.pending is not None or cleanup.modals()):
             trace_native_ui("cleanup-fallback-awaits-owned-modal")
             return
         trace_native_ui("cleanup-fallback-exit-main-loop")
@@ -550,6 +726,7 @@ def run_ui(args, report):
         try:
             trace_native_ui("observer-begin", phase=args.phase)
             controls = NativeControls(stop, report["native_actions"])
+            objects["native_controls"] = controls
             trace_native_ui("observer-uia-ready")
             if args.phase == "setup":
                 require(not store.snapshot().profiles, "Setup acceptance requires a fresh private registry.")
