@@ -386,3 +386,77 @@ def test_windows_native_alias_cannot_change_an_admitted_child_binding(
     with pytest.raises(PermissionError, match='undeclared native child'):
         invoke()
     assert not entered and not checked
+
+
+def _native_asset_stat_views(monkeypatch, tmp_path, *, offset=1000000000,
+                             change_phase=None, change_field=None):
+    """Use real file bytes with separately controlled path and descriptor stamps."""
+    from carr_library.audio import dordiai_worker as native
+
+    path = tmp_path / 'public-native-asset.bin'
+    payload = b'public synthetic native asset'
+    path.write_bytes(payload)
+    record = dict(path=str(path), sha256=sha256(payload).hexdigest(), bytes=len(payload))
+    original_stat, original_fstat = Path.stat, os.fstat
+    target = original_stat(path)
+    calls = {'path': 0, 'descriptor': 0}
+
+    def changed(info, **overrides):
+        values = {key: getattr(info, key) for key in (
+            'st_dev', 'st_ino', 'st_mode', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}
+        values['st_file_attributes'] = getattr(info, 'st_file_attributes', 0)
+        values.update(overrides)
+        return SimpleNamespace(**values)
+
+    def stat_view(candidate, *args, **kwargs):
+        info = original_stat(candidate, *args, **kwargs)
+        if candidate != path or kwargs.get('follow_symlinks') is False:
+            return info
+        calls['path'] += 1
+        # _path's first ordinary-file check and the pre-open snapshot are
+        # followed by the two final path checks, all through the real API.
+        if calls['path'] > 2 and change_phase == 'path':
+            return changed(info, **{change_field: getattr(info, change_field) + 1})
+        return info
+
+    def descriptor_view(fd):
+        info = original_fstat(fd)
+        if (info.st_dev, info.st_ino) != (target.st_dev, target.st_ino):
+            return info
+        calls['descriptor'] += 1
+        changes = {'st_ctime_ns': info.st_ctime_ns + offset}
+        if ((change_phase == 'opening' and calls['descriptor'] == 1)
+                or (change_phase == 'descriptor' and calls['descriptor'] > 1)):
+            changes[change_field] = changes.get(change_field, getattr(info, change_field)) + 1
+        return changed(info, **changes)
+
+    monkeypatch.setattr(Path, 'stat', stat_view)
+    monkeypatch.setattr(os, 'fstat', descriptor_view)
+    return native, path, record, calls
+
+
+@pytest.mark.parametrize('offset', [-1000000000, 1, 1000000000])
+def test_native_asset_allows_stable_cross_api_ctime_views(monkeypatch, tmp_path, offset):
+    native, path, record, calls = _native_asset_stat_views(
+        monkeypatch, tmp_path, offset=offset)
+    assert native._verified(record) == path
+    assert calls == {'path': 4, 'descriptor': 2}
+
+
+@pytest.mark.parametrize('phase', ['descriptor', 'path'])
+def test_native_asset_rejects_same_api_ctime_change(monkeypatch, tmp_path, phase):
+    native, _, record, calls = _native_asset_stat_views(
+        monkeypatch, tmp_path, change_phase=phase, change_field='st_ctime_ns')
+    with pytest.raises(ValueError, match='changed during reading|differs from its reviewed snapshot'):
+        native._verified(record)
+    assert calls['descriptor'] == 2
+
+
+@pytest.mark.parametrize('phase', ['opening', 'descriptor', 'path'])
+@pytest.mark.parametrize('field', ['st_dev', 'st_ino', 'st_size', 'st_mtime_ns'])
+def test_native_asset_rejects_cross_api_or_later_identity_change(
+        monkeypatch, tmp_path, phase, field):
+    native, _, record, _ = _native_asset_stat_views(
+        monkeypatch, tmp_path, change_phase=phase, change_field=field)
+    with pytest.raises(ValueError, match='changed (before|during) reading|differs from its reviewed snapshot'):
+        native._verified(record)
