@@ -362,7 +362,7 @@ def run_mixed_worker(project, evidence, manifest, report, index):
 
 
 def run_mixed(project, evidence, manifest, control_commit, report):
-    """Execute both complete modules independently and retain each original verdict."""
+    """Execute all three complete modules independently and retain each original verdict."""
     modules = manifest["groups"]["mixed"]
     report.update(required_suites=modules, network_scope="OFFLINE", module_results=[],
                   workers=[])
@@ -477,7 +477,7 @@ def main(argv=None):
     parser.add_argument("--phase", required=True,
                         choices=("identity", "common", "platform", "media", "loopback", "mixed",
                                  "mixed-worker", "final"))
-    parser.add_argument("--mixed-suite", type=int, choices=(0, 1))
+    parser.add_argument("--mixed-suite", type=int, choices=(0, 1, 2))
     parser.add_argument("--project", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--control-commit", required=True)

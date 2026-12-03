@@ -1,9 +1,12 @@
 """Boundary tests for complete mixed-platform source qualification."""
 from __future__ import annotations
 
+from contextlib import redirect_stderr
 import importlib.util
+import io
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -160,6 +163,29 @@ class CompletePlatformObligationTests(unittest.TestCase):
             with self.subTest(suite=suite, platform=platform):
                 with self.assertRaisesRegex(AssertionError, "scope"):
                     self.admit(observation(RESTORE, "linux"), suite, platform)
+
+        # Exercise the shipped argparse choices/phase coupling, then stop at
+        # the first path resolution, before any product or suite is accessed.
+        class Parsed(RuntimeError):
+            pass
+        base = ["--phase", "mixed-worker", "--project", "unused-product",
+                "--evidence", "unused-evidence", "--control-commit", "a" * 40]
+        for index in (0, 1, 2):
+            with self.subTest(parser_index=index):
+                with patch.object(receiver.Path, "resolve", side_effect=Parsed) as resolve:
+                    with self.assertRaises(Parsed):
+                        receiver.main(base + ["--mixed-suite", str(index)])
+                    resolve.assert_called_once_with(strict=True)
+        for arguments in (base + ["--mixed-suite", "-1"],
+                          base + ["--mixed-suite", "3"],
+                          base,
+                          ["--phase", "common", *base[2:], "--mixed-suite", "2"]):
+            with self.subTest(rejected=arguments):
+                with patch.object(receiver.Path, "resolve") as resolve, \
+                     redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                    receiver.main(arguments)
+                self.assertEqual(error.exception.code, 2)
+                resolve.assert_not_called()
 
 
 if __name__ == "__main__":
