@@ -92,3 +92,13 @@ def test_multiple_exact_identifiers_remain_intact_across_chunks():
     assert ''.join(parts) == original
     for item in identifiers:
         assert sum(part.count(item) for part in parts) == 1
+
+
+@pytest.mark.parametrize('identifier', ['QX-17', 'A_B-09', 'LAB_007', 'AB-123-CD'])
+def test_legacy_splitter_retains_historical_boundary(identifier):
+    capacity = len(qwen.legacy_split_text('.' * 4000)[0])
+    original = '.' * (capacity - 2) + identifier + '.' * 100
+    historical = (original[:capacity], original[capacity:])
+    assert qwen.legacy_split_text(original) == historical
+    assert qwen.split_text(original) != historical
+    assert ''.join(qwen.split_text(original)) == original

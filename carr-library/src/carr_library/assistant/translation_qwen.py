@@ -93,6 +93,16 @@ def _exact_identifier_matches(value):
 
 
 def split_text(value):
+    """Current segmentation: preserve exact identifiers at forced boundaries."""
+    return _split_text(value, preserve_identifiers=True)
+
+
+def legacy_split_text(value):
+    """Historical /5 checkpoints retain their original approved boundaries."""
+    return _split_text(value, preserve_identifiers=False)
+
+
+def _split_text(value, *, preserve_identifiers):
     """Keep every source character, with separate literal boundary whitespace."""
     if type(value) is not str or not value:
         raise ValueError('Choose nonempty translation text.')
@@ -102,7 +112,7 @@ def split_text(value):
     if '\x00' in value or _contains_control(value):
         raise ValueError('The selected Qwen text contains reserved model control tokens.')
     value.encode('utf-8', errors='strict')
-    identifiers = iter(_exact_identifier_matches(value))
+    identifiers = iter(_exact_identifier_matches(value)) if preserve_identifiers else iter(())
     identifier = next(identifiers, None)
     parts, start = [], 0
     while start < len(value):

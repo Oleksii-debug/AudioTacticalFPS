@@ -111,7 +111,7 @@ def test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source(lo
     document = capture_text(original, markdown=True)
     identity = submit(local, original, structure=document)
     initial = local.service.jobs.load(identity)
-    assert initial['schema'] == 'carr-translation-job/5'
+    assert initial['schema'] == 'carr-translation-job/6'
     parts, mask = job_parts(initial)
     assert ''.join(parts) == original and sum(mask) > 2
     assert initial['approval']['mode'] == 'LOCAL_ONLY' and initial['approval']['budget_micros'] == 0
@@ -324,3 +324,74 @@ def test_qwen_complete_backup_retains_history_and_exports_without_model(local, t
     assert (tmp_path / 'restored-export/translated.txt').read_bytes() == source_text(document).encode()
     assert restored.gateway.ledger.report(identity) == []
     assert len(local.state.calls) == calls
+
+
+@pytest.mark.parametrize('source,target', [('en', 'uk'), ('uk', 'en')])
+def test_versioned_qwen_checkpoint_keeps_legacy_receipts_and_new_identifier_boundary(
+        local, tmp_path, monkeypatch, source, target):
+    from carr_library.assistant import translation as service_module
+    from carr_library.assistant import translation_state as state_module
+
+    capacity = len(qwen.legacy_split_text('.' * 4000)[0])
+    original = '.' * (capacity - 2) + 'QX-17' + '.' * 100
+    document = capture_text(original, markdown=False)
+    assert qwen.legacy_split_text(original) != qwen.split_text(original)
+
+    def create_job():
+        permit = translation_approval(local.profile, original, source, target, 0,
+                                      structure=document)
+        return local.service.submit(local.profile, original, source, target,
+                                    approval=permit, structure=document)
+
+    # Model the pre-upgrade writer using the exact historical segmentation and
+    # schema. Restore current code before reopening or exporting its checkpoint.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(service_module, 'QWEN_SCHEMA', state_module.QWEN_LEGACY_SCHEMA)
+        legacy.setattr(service_module, 'profile_splitter',
+                       lambda provider, **kwargs: state_module.profile_splitter(
+                           provider, schema=state_module.QWEN_LEGACY_SCHEMA))
+        old_identity = create_job()
+
+    initial = local.service.jobs.load(old_identity)
+    assert initial['schema'] == 'carr-translation-job/5'
+    old_parts, old_mask = job_parts(initial)
+    assert old_parts == qwen.legacy_split_text(original)
+    assert not any('QX-17' in part for part in old_parts)
+    assert initial['approval']['max_calls'] == sum(old_mask) == 2
+
+    stopped = Event()
+    assert local.service.resume(old_identity, cancelled=stopped.is_set,
+        progress=lambda *args: stopped.set() if any(
+            row[0] == 'POST' for row in local.state.calls) else None)['status'] == 'paused'
+    saved = local.service.jobs.load(old_identity)
+    accepted = deepcopy(saved['receipts'])
+    assert len(accepted) == 1
+    assert saved['approval'] == initial['approval']
+    calls_before = len([row for row in local.state.calls if row[0] == 'POST'])
+
+    reopened = TranslationService(local.app.root)
+    assert reopened.resume(old_identity)['status'] == 'complete'
+    complete = reopened.jobs.load(old_identity)
+    assert complete['schema'] == initial['schema']
+    assert complete['approval'] == initial['approval']
+    assert complete['receipts'][:len(accepted)] == accepted
+    assert len([row for row in local.state.calls if row[0] == 'POST']) == calls_before + 1
+    calls_before = len(local.state.calls)
+    assert reopened.resume(old_identity)['status'] == 'complete'
+    reopened.export(old_identity, tmp_path / 'legacy-export')
+    assert len(local.state.calls) == calls_before
+    assert (tmp_path / 'legacy-export/original.txt').read_bytes() == original.encode()
+    assert (tmp_path / 'legacy-export/translated.txt').read_bytes() == original.encode()
+
+    new_identity = create_job()
+    new = local.service.jobs.load(new_identity)
+    assert new['schema'] == 'carr-translation-job/6'
+    new_parts, new_mask = job_parts(new)
+    assert new_parts == qwen.split_text(original)
+    assert any('QX-17' in part for part in new_parts)
+    assert new['approval']['request_hashes'] != initial['approval']['request_hashes']
+    assert new['approval']['max_calls'] == sum(new_mask) == 2
+    assert local.service.resume(new_identity)['status'] == 'complete'
+    reopened.export(new_identity, tmp_path / 'current-export')
+    assert (tmp_path / 'current-export/original.txt').read_bytes() == original.encode()
+    assert (tmp_path / 'current-export/translated.txt').read_bytes() == original.encode()
