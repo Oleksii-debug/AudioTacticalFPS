@@ -222,7 +222,9 @@ def _extract_git(archive, target):
         for item in entries:
             value = item.filename.rstrip("/")
             parts = value.split("/")
-            if (not value or "\\" in value or PurePosixPath(value).is_absolute()
+            # ZipInfo also normalizes names while reading the central directory.
+            if (item.orig_filename != item.filename
+                    or not value or "\\" in value or PurePosixPath(value).is_absolute()
                     or any(p in {"", ".", ".."} or p.rstrip(" .") != p
                            or PureWindowsPath(p).is_reserved() or ":" in p for p in parts)
                     or stat.S_IFMT(item.external_attr >> 16) not in (0, stat.S_IFREG, stat.S_IFDIR)

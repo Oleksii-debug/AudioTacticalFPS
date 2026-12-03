@@ -155,8 +155,13 @@ def test_private_signed_release_asset_redirect_remains_usable():
                                     "cmd/NUL", "cmd/alias. ", "cmd/file:stream"])
 def test_git_extraction_rejects_unsafe_windows_paths(tmp_path, member):
     archive = tmp_path / "tool.zip"
+    entry = ZipInfo(member)
+    # ZipInfo normalizes backslashes on Windows; preserve the intended wire name.
+    entry.filename = member
     with ZipFile(archive, "w") as stream:
-        stream.writestr(member, b"inert")
+        stream.writestr(entry, b"inert")
+    with ZipFile(archive) as stream:
+        assert [item.orig_filename for item in stream.infolist()] == [member]
     with pytest.raises(ValueError):
         setup._extract_git(archive, tmp_path / "git")
     assert not (tmp_path / "outside").exists()
