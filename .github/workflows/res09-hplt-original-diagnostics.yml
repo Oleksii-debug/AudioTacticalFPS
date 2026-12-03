@@ -1,4 +1,4 @@
-name: RES-09 read original failed HPLT conversion diagnostics
+name: RES-09 read original HPLT readiness diagnostics
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Read the fixed original failed conversion archive
+      - name: Read the fixed original readiness-failure archive
         env:
           GH_READ_TOKEN: ${{ github.token }}
         run: python3 -I -B -X utf8 carr-library/scripts/collect_original_hplt_conversion.py

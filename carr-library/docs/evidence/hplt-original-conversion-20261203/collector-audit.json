@@ -1,60 +1,85 @@
 {
   "schema": "res09-hplt-original-conversion-collector/1",
-  "observed_utc": "2026-12-03 13:14:03 UTC",
-  "parent": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
-  "parent_tree": "72f73a5b845a8da6a50ed7e253fe6dd4750cab09",
+  "observed_utc": "2026-12-03 13:54:25 UTC",
+  "parent": "a2177dd54d9dcb19bdfa0391cb7b0828bbffae39",
+  "parent_tree": "474601ed413c580537b0ebf402f6a99f6f4864f1",
   "proposed_branch": "verification/res09-hplt-diagnostics-20261203",
-  "branch_api": "404_NOT_FOUND",
+  "branch_api": {
+    "sha": "a2177dd54d9dcb19bdfa0391cb7b0828bbffae39",
+    "update": "EXPECTED_HEAD_FAST_FORWARD_ONLY"
+  },
   "open_pull_requests": [],
-  "scope": "Read only the exact authenticated original failed conversion ZIP. No model, converter, source tests, application build or installation is run.",
+  "scope": "Read exact original566 readiness/conversion/source receipts; no new model run or server authority.",
   "original": {
-    "run": 47107993903,
+    "run": 47118830252,
     "attempt": 1,
-    "job": 144258805246,
-    "head": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "job": 144297069417,
+    "head": "566a1d319c0ef8a1e658db0b7d5042f852e94132",
     "head_branch": "verification/res09-hplt-runtime-20261203",
     "conclusion": "failure",
     "artifact": {
-      "id": 15721477189,
-      "name": "res09-hplt-runtime-dd4ec4e9dde3db27dff61e92b9b18077c776206f",
-      "bytes": 22361,
-      "sha256": "0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134"
+      "id": 15730280017,
+      "name": "res09-hplt-runtime-566a1d319c0ef8a1e658db0b7d5042f852e94132",
+      "bytes": 26296,
+      "sha256": "e74178e8730d1d8dfd46fa09c65c04c37a101097f4c506977b16f1e5af4a14c5"
     },
     "source28": "PASS_28_0_0",
     "control6": "PASS_6_0_0",
-    "conversion": "EXIT_1",
+    "readiness_error": "ValueError: Readiness is not from this exact bound child.",
+    "conversion": "ORIGINAL_COMPLETE_RECEIPT_TO_BE_READ",
     "inference": "NOT_RUN",
-    "diagnostic_cause": "NOT_YET_READ"
+    "server_leader_pid": "NOT_RECORDED_IN_ORIGINAL_QUALIFIER",
+    "diagnostic_cause": "NOT_INFERRED"
   },
   "selected_original_members": {
     "actual-runtime/original/invocation.json": {
       "bytes": 1266,
-      "sha256": "40b929e46022254869844e4d9fc67da7dff8372e724c1a99df30a0762bbe697d"
+      "sha256": "f086fb84cd841d1651b45111945db26236c07575961d6bd8c82f48a275646c49"
     },
     "actual-runtime/original/qualification.json": {
-      "bytes": 5537,
-      "sha256": "315dd4ea0bcd466340091f1daa51c17f399613d07c5eb27e93ceee4a20a234f3"
+      "bytes": 6928,
+      "sha256": "5e50d92345b513b01639c5b95a9be5d4d5dadf0361629ec111ce1fa5487d9bbd"
     },
     "actual-runtime/original/conversion.process.json": {
-      "bytes": 1231,
-      "sha256": "59d13549c951b9ff0334e9b98c8413b65debae8196fe3637d68376d174d18d41"
+      "bytes": 1228,
+      "sha256": "9092f164910a473994a7f665a1f8ba736a740b49311d872543bd0c307eda757d"
+    },
+    "actual-runtime/original/server-ready.json": {
+      "bytes": 1092,
+      "sha256": "e823471ff47591fb25c82f95c3aaa34a944798d031c8ffbfec6ef2e2e56f3bb2"
     },
     "actual-runtime/original/conversion.stdout.log": {
+      "bytes": 81,
+      "sha256": "79c2177d44a89a338b9304943736506643a4f2bbbf87545beecba5fbe23d196c"
+    },
+    "actual-runtime/original/conversion.stderr.log": {
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
-    "actual-runtime/original/conversion.stderr.log": {
-      "bytes": 2041,
-      "sha256": "ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4"
+    "actual-runtime/original/server.stdout.log": {
+      "bytes": 48,
+      "sha256": "1c062856508dae48c2c8d20ca77cbf19995a3f2e08d64bbdc9b2196f571bcd0a"
+    },
+    "actual-runtime/original/server.stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-runtime/original/inference-trace.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-runtime/original/converted/conversion.json": {
+      "bytes": 7317,
+      "sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194"
     },
     "contracts/source-qualification.json": {
-      "bytes": 14790,
-      "sha256": "055ec2d101a14ff22589661c8acaa6feee1afa6d4ea530205b35a8fcf43a1c8c"
+      "bytes": 14802,
+      "sha256": "f67d12a50bd6be212e2b6894f235ebe576ead842b59c8be09ad0e0f61b4db6d8"
     }
   },
   "original_primary_log": {
-    "utf8_bytes": 98368,
-    "sha256": "8292c82308c9407c318d1d0cd68599e30a37289cd89f455ee25c88700614fc67"
+    "utf8_bytes": 99227,
+    "sha256": "c709f93af48430d33c0fd2191053f7f6501871b2fef7f85cd00ab4a7ddcfd6d0"
   },
   "source_runtime_observed": {
     "converter_git_blob": "08f4d4e93c715d84e0239b87ae51d7b0548d7b86",
@@ -64,14 +89,14 @@
     "scope": "This dd4 job only; original bb24 Windows raw bytes remain unobserved."
   },
   "collector": {
-    "workflow_sha256": "791fe3e020437304e0e3c616c16434be93f8cf6b6da31917c269a19a2b1a87b2",
-    "script_sha256": "bd0dff5acae3c55a9adb86e2560f049a5abe54eb5a3dc719d1d73385e1851045",
+    "workflow_sha256": "a5305f5bff43bfc90c72f5449750545e3e71c6a34006523874df2053cd07f697",
+    "script_sha256": "721048b8f026dc8db5fe63c120363e3600bbeb99dd6bd96929e7b18c72fa65d0",
     "stdlib_only": true,
     "repository_permission": "contents:read actions:read",
     "archive_request_token": "GitHub API only; never forwarded to signed archive host",
     "maximum_seconds": 180,
     "job_minutes": 5,
-    "maximum_archive_bytes": 22361,
+    "maximum_archive_bytes": 26296,
     "maximum_members": 512,
     "maximum_expanded_bytes": 33554432,
     "all_member_crc_read": true,
@@ -896,5 +921,13 @@
   ],
   "prior_pattern": "7ba12ae8e182a36f7d2615b5822d0c0af2dd0cd2",
   "execution": "NOT_RUN; executor unavailable; immutable source review only",
-  "publication": "Unreferenced candidate; root must freshly verify branch absence/no PR and review before publication."
+  "publication": "UNREFERENCED_CONTROL_UPDATE; root must require current diagnostic branch a2177dd54d9dcb19bdfa0391cb7b0828bbffae39, no open PR and review exact delta.",
+  "prior_collection": {
+    "source": "dd4ec4e9dde3db27dff61e92b9b18077c776206f",
+    "run": 47107993903,
+    "collector": "a2177dd54d9dcb19bdfa0391cb7b0828bbffae39",
+    "collector_run": 47114380007,
+    "result": "COLLECTED_ORIGINAL_FAILURE",
+    "proof": "c43b1a1e69f7e9d49b3192d3e6ccd260029be9cd"
+  }
 }

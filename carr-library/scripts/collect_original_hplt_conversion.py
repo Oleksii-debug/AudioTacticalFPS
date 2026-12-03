@@ -1,4 +1,4 @@
-"""Read exact original HPLT conversion diagnostics; never run a model or converter."""
+"""Read exact original HPLT readiness diagnostics; never launch or adopt a server."""
 from __future__ import annotations
 import hashlib
 import importlib.metadata
@@ -15,40 +15,60 @@ import urllib.request
 import zipfile
 
 REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
-RUN = 47107993903
-JOB = 144258805246
-ARTIFACT = 15721477189
-SOURCE = "dd4ec4e9dde3db27dff61e92b9b18077c776206f"
+RUN = 47118830252
+JOB = 144297069417
+ARTIFACT = 15730280017
+SOURCE = "566a1d319c0ef8a1e658db0b7d5042f852e94132"
 BRANCH = "verification/res09-hplt-runtime-20261203"
-PRODUCT = "272a99082b3487ef4a8724b039acf0cc98dbda85"
-ARCHIVE_SHA256 = "0b908a2e1d43662d12f0a17d7f7417406b4bae9e5787cec6a14b53508d85d134"
-ARCHIVE_BYTES = 22361
+PRODUCT = "e132e4c99a66b2941668d6d960fcfe0a83be4fb6"
+ARCHIVE_SHA256 = "e74178e8730d1d8dfd46fa09c65c04c37a101097f4c506977b16f1e5af4a14c5"
+ARCHIVE_BYTES = 26296
 ARTIFACT_NAME = "res09-hplt-runtime-" + SOURCE
 PREFIX = "actual-runtime/original/"
 SELECTED = {
     "actual-runtime/original/invocation.json": {
         "bytes": 1266,
-        "sha256": "40b929e46022254869844e4d9fc67da7dff8372e724c1a99df30a0762bbe697d"
+        "sha256": "f086fb84cd841d1651b45111945db26236c07575961d6bd8c82f48a275646c49"
     },
     "actual-runtime/original/qualification.json": {
-        "bytes": 5537,
-        "sha256": "315dd4ea0bcd466340091f1daa51c17f399613d07c5eb27e93ceee4a20a234f3"
+        "bytes": 6928,
+        "sha256": "5e50d92345b513b01639c5b95a9be5d4d5dadf0361629ec111ce1fa5487d9bbd"
     },
     "actual-runtime/original/conversion.process.json": {
-        "bytes": 1231,
-        "sha256": "59d13549c951b9ff0334e9b98c8413b65debae8196fe3637d68376d174d18d41"
+        "bytes": 1228,
+        "sha256": "9092f164910a473994a7f665a1f8ba736a740b49311d872543bd0c307eda757d"
+    },
+    "actual-runtime/original/server-ready.json": {
+        "bytes": 1092,
+        "sha256": "e823471ff47591fb25c82f95c3aaa34a944798d031c8ffbfec6ef2e2e56f3bb2"
     },
     "actual-runtime/original/conversion.stdout.log": {
+        "bytes": 81,
+        "sha256": "79c2177d44a89a338b9304943736506643a4f2bbbf87545beecba5fbe23d196c"
+    },
+    "actual-runtime/original/conversion.stderr.log": {
         "bytes": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
-    "actual-runtime/original/conversion.stderr.log": {
-        "bytes": 2041,
-        "sha256": "ae4d64f9d6cef6210f4b55dd100caac8519480c96434b40a8570f2daa703d6d4"
+    "actual-runtime/original/server.stdout.log": {
+        "bytes": 48,
+        "sha256": "1c062856508dae48c2c8d20ca77cbf19995a3f2e08d64bbdc9b2196f571bcd0a"
+    },
+    "actual-runtime/original/server.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-runtime/original/inference-trace.jsonl": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "actual-runtime/original/converted/conversion.json": {
+        "bytes": 7317,
+        "sha256": "56957428969d559179f2b439519cfaf6d5315122e994775917581786a73b2194"
     },
     "contracts/source-qualification.json": {
-        "bytes": 14790,
-        "sha256": "055ec2d101a14ff22589661c8acaa6feee1afa6d4ea530205b35a8fcf43a1c8c"
+        "bytes": 14802,
+        "sha256": "f67d12a50bd6be212e2b6894f235ebe576ead842b59c8be09ad0e0f61b4db6d8"
     }
 }
 DEADLINE = time.monotonic() + 180
@@ -178,7 +198,7 @@ def main():
                             and hashlib.sha256(payload).hexdigest() == expected["sha256"],
                             "The original selected diagnostic differs from its primary-log hash: " + item.filename)
                     payloads[item.filename] = payload
-        require(set(payloads) == set(SELECTED), "The six exact original members are incomplete.")
+        require(set(payloads) == set(SELECTED), "The exact eleven original members are incomplete.")
         qualification = json.loads(payloads[PREFIX + "qualification.json"].decode("utf-8"))
         invocation = json.loads(payloads[PREFIX + "invocation.json"].decode("utf-8"))
         process = json.loads(payloads[PREFIX + "conversion.process.json"].decode("utf-8"))
@@ -187,17 +207,17 @@ def main():
         require(qualification["schema"] == "res09-hplt-source-qualification/1"
                 and qualification["status"] == "FAIL"
                 and qualification["family"] == "hplt-v2-opus-en-uk-ct2-float32-1"
-                and qualification["conversion"] == "NOT_RUN"
+                and qualification["conversion"] == "COMPLETE"
                 and qualification["application_path"] == "NOT_RUN"
                 and qualification["linguistic_quality"] == qualification["holdout_quality"] == "NOT_REVIEWED"
                 and qualification["installed_runtime"] == "NOT_RUN"
                 and source["commit"] == PRODUCT
-                and source["tree"] == "38c4234264cd866e89f638db5a6137bdbd88509c"
+                and source["tree"] == "e5ea7c65b0628b9ccc3d5e8a29881cc0d5a89e76"
                 and source["application_source_tree"] == "0b27803b2fce1f5b19f05d207a040ceb7c72d724"
                 and source["clean"] is True and source["application_installed"] is False
                 and invocation["source"] == source
                 and invocation["source_lock_sha256"] == "71b213cb7a479a4e125df8f096e49b4b5c1a39f23c87524eb9346ae7698e2ccf",
-                "Original failure does not identify the exact pre-inference conversion boundary.")
+                "Original failure does not identify the exact pre-inference readiness boundary.")
         require(source_gate["status"] == "PASS"
                 and source_gate["totals"] == dict(modules=4, passed=28, failed=0, skipped=0)
                 and source_gate["identity_before"] == source_gate["identity_after"]
@@ -218,7 +238,7 @@ def main():
                 and command[9] == "convert" and command[10] == "--assets"
                 and command[12] == "--conversion" and command[14] == "--lock",
                 "The original command is not the observed isolated conversion.")
-        require(type(process["returncode"]) is int and process["returncode"] == 1
+        require(type(process["returncode"]) is int and process["returncode"] == 0
                 and process["owned_family_settled"] is True
                 and type(process["pid"]) is int and process["pid"] > 0,
                 "The original conversion did not record the observed exit and settlement.")
@@ -227,6 +247,36 @@ def main():
             require(process[label]["bytes"] == expected["bytes"]
                     and process[label]["sha256"] == expected["sha256"],
                     "The original conversion stream differs from its process receipt.")
+        conversion = json.loads(payloads[PREFIX + "converted/conversion.json"].decode("utf-8"))
+        ready = json.loads(payloads[PREFIX + "server-ready.json"].decode("utf-8"))
+        require(qualification.get("conversion_process") == process
+                and qualification.get("error") ==
+                    "ValueError: Readiness is not from this exact bound child."
+                and qualification["conversion_sha256"] ==
+                    SELECTED[PREFIX + "converted/conversion.json"]["sha256"]
+                and conversion["schema"] == "res09-hplt-conversion/1"
+                and conversion["status"] == "CONVERSION_COMPLETE"
+                and conversion["family"] == qualification["family"]
+                and conversion["source_lock_sha256"] == invocation["source_lock_sha256"]
+                and conversion["runtime"] == source_gate["runtime"]
+                and set(conversion["converted"]) == {"en-uk", "uk-en"}
+                and conversion["linguistic_quality"] == "NOT_REVIEWED",
+                "The original successful conversion and later readiness refusal disagree.")
+        require(ready["schema"] == "res09-hplt-owned-server/1"
+                and ready["status"] == "BOUND" and ready["family"] == qualification["family"]
+                and ready["conversion_sha256"] == qualification["conversion_sha256"]
+                and ready["runtime"] == conversion["runtime"]
+                and type(ready["pid"]) is int and ready["pid"] > 0,
+                "The original readiness document differs from its pinned conversion.")
+        # This is an original rejected document, not new server authority.
+        # The original qualifier did not retain the leader PID on this failure.
+        report["readiness_admission"] = "ORIGINAL_REFUSAL_PRESERVED"
+        report["server_leader_pid"] = "NOT_RECORDED"
+        report["server_process_receipt_paths"] = [
+            item["path"] for item in inventory
+            if PurePosixPath(item["path"]).name == "server.process.json"]
+        report["original_server_ready"] = ready
+        report["original_conversion"] = conversion
         report["members"] = inventory
         report["original_process"] = process
         report["original_status"] = qualification["status"]
