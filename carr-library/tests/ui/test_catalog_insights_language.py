@@ -1,4 +1,5 @@
 """Localized catalog commands with real scoped services; reports retain original data."""
+from dataclasses import asdict, replace
 from string import Formatter
 import sys
 import threading
@@ -7,6 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from carr_library.catalog import insights
 from carr_library.research.export_file import ExportReceipt
 from carr_library.ui import catalog_insights_actions as ui
 from carr_library.ui.studio_dialog_language import dialog_translator
@@ -56,7 +58,20 @@ def test_language_change_updates_existing_action_but_preserves_report_data(catal
     assert dialogs.choices[-1][0] == 'Область звіту'
     assert dialogs.choices[-1][2][0] == 'Усі джерела цієї бібліотеки'
     assert dialogs.choices[-1][2][index] == f'Колекція {index}: {name}'
-    assert name in original_report and dialogs.shown[-1][1] == original_report
+    report = dialogs.shown[-1][1]
+    assert name in original_report and name in report
+    assert report != original_report
+    assert 'Колекція: ' + name in report
+    assert 'не є новою перевіркою автентичності джерела' in report
+    if command == 'overview':
+        assert 'Видань джерел: 1.' in report
+        assert 'Активних одиниць тексту: 1; проіндексованих одиниць тексту: 1.' in report
+        assert 'Мову не вказано: джерел — 1.' in report
+    else:
+        assert 'ID джерела: ' + case.edition in report and 'Історія' in report
+        assert 'Автори: Не записано' in report
+        assert 'Не вигадуйте метадані, щоб очистити цей список.' in report
+        assert 'Додайте відомі імена авторів у розділі «Книжки й колекції».' in report
     assert dialogs.shown[-1][0] == ('Огляд бібліотеки' if command == 'overview'
         else 'Перелік перевірок метаданих та індексації джерел')
     assert case.frame.jobs[-1] == ('Підготовка огляду бібліотеки' if command == 'overview'
@@ -64,6 +79,7 @@ def test_language_change_updates_existing_action_but_preserves_report_data(catal
     assert case.frame.origin.value == 'UNSAVED PRIVATE DRAFT' and case.frame.origin.focused
     assert case.library.evidence(case.workspace, case.topic) == evidence
     case.assert_private_content_absent(original_report)
+    case.assert_private_content_absent(report)
 
 
 @pytest.mark.parametrize('index', range(3))
@@ -185,3 +201,69 @@ def test_translation_is_captured_before_worker_without_native_parent_access(cata
     assert calls and len(case.frame.errors) == 1
     assert str(case.frame.errors[0]) == 'Вибрана бібліотека або тема змінилася. Відкрийте команду знову.'
     assert case.frame.messages[-1].startswith('Огляд бібліотеки — не завершено:')
+
+
+@pytest.mark.parametrize('formatter', [insights.format_overview, insights.format_checklist])
+def test_display_translation_never_treats_metadata_or_unknown_warnings_as_captions(catalog_case, formatter):
+    from carr_library.research.literature_matrix import render_literature_matrix
+
+    case = catalog_case
+    source = insights.analyze_catalog(case.library, case.workspace, collection=case.collection)
+    warning = ('3 stored evidence record(s) could not be linked to a source. '
+               'Their counts, topics and tags are omitted; inspect Evidence and Notes.')
+    row = replace(source.sources[0], title='Untitled source', authors=('Not recorded',),
+                  language='Unknown language', collections=('Languages:',),
+                  issues=tuple(insights.ISSUE_LABELS))
+    analysis = replace(source, workspace_name='Library overview',
+                       collection_name='No checklist items were found in this scope.',
+                       sources=(row,), warnings=(warning, 'Library overview', 'Original {diagnostic} & path'))
+    before = asdict(analysis)
+    default_report = formatter(analysis)
+    exports = {kind: render_literature_matrix(analysis, format=kind) for kind in ('csv', 'markdown', 'text')}
+    translate = dialog_translator(SimpleNamespace(ui_language='uk'), ui._UK)
+    report = formatter(analysis, translate=translate)
+    assert 'Бібліотека: Library overview' in report
+    assert 'Колекція: No checklist items were found in this scope.' in report
+    assert '\n\nLibrary overview\n\nOriginal {diagnostic} & path' in report
+    assert 'Збережених записів джерельних свідчень, які не вдалося пов’язати з джерелом: 3.' in report
+    if formatter is insights.format_overview:
+        assert 'Unknown language: джерел — 1.' in report
+        assert 'Languages:: джерел — 1.' in report
+    else:
+        assert '\n\n1. Untitled source\nID джерела: ' + row.edition_id in report
+        assert '\nАвтори: Not recorded\n' in report
+        assert all(translate(label) in report for label in insights.ISSUE_LABELS.values())
+    assert asdict(analysis) == before
+    assert formatter(analysis) == default_report
+    assert formatter(analysis, translate=dialog_translator(SimpleNamespace(ui_language='en'), ui._UK)) == default_report
+    assert {kind: render_literature_matrix(analysis, format=kind) for kind in exports} == exports
+
+
+@pytest.mark.parametrize('formatter', [insights.format_overview, insights.format_checklist])
+def test_empty_real_catalog_has_localized_fixed_explanation(catalog_case, formatter):
+    case = catalog_case
+    workspace = case.library.create_workspace('Empty {raw library}')
+    analysis = insights.analyze_catalog(case.library, workspace)
+    translate = dialog_translator(SimpleNamespace(ui_language='uk'), ui._UK)
+    report = formatter(analysis, translate=translate)
+    assert 'Бібліотека: Empty {raw library}' in report
+    assert 'Область: усі джерела цієї бібліотеки.' in report
+    assert 'У цій області немає джерел. Імпортуйте джерело або виберіть іншу колекцію.' in report
+    assert insights.NOTICE not in report
+    assert 'Тексти джерел і дослідницькі нотатки не включено.' in report
+    assert analysis.sources == ()
+
+
+def test_complete_real_catalog_has_localized_empty_checklist(catalog_case):
+    case = catalog_case
+    analysis = insights.analyze_catalog(case.library, case.workspace)
+    complete = next(row for row in analysis.sources if row.title == 'Complete source')
+    collection = case.library.create_collection(case.workspace, 'Complete {user collection}')
+    with case.library.catalog_transaction(case.workspace) as catalog:
+        catalog.assign(collection, complete.edition_id)
+    analysis = insights.analyze_catalog(case.library, case.workspace, collection=collection)
+    assert len(analysis.sources) == 1 and analysis.sources[0].issues == ()
+    translate = dialog_translator(SimpleNamespace(ui_language='uk'), ui._UK)
+    report = insights.format_checklist(analysis, translate=translate)
+    assert 'Колекція: Complete {user collection}' in report
+    assert report.endswith('У цій області не знайдено пунктів для перевірки.')

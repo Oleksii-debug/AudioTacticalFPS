@@ -54,6 +54,40 @@ _UK = {
 }
 
 
+
+_UK.update({
+    "Library: {name}": "Бібліотека: {name}",
+    "Collection: {name}": "Колекція: {name}",
+    "Scope: all sources in this library.": "Область: усі джерела цієї бібліотеки.",
+    "This report describes catalog metadata and stored research links. Recorded PDF reviews are not a fresh check of source authenticity, quotation text or printed page numbers. Source text and research notes are not included.": "Цей звіт описує метадані каталогу й збережені дослідницькі посилання. Збережені результати перевірок PDF не є новою перевіркою автентичності джерела, тексту цитат чи друкованих номерів сторінок. Тексти джерел і дослідницькі нотатки не включено.",
+    "{count} stored evidence record(s) could not be linked to a source. Their counts, topics and tags are omitted; inspect Evidence and Notes.": "Збережених записів джерельних свідчень, які не вдалося пов’язати з джерелом: {count}. Їхні кількісні показники, теми й мітки пропущено; перевірте розділ «Джерельні свідчення й нотатки».",
+    "Source editions: {count}.": "Видань джерел: {count}.",
+    "Active text units: {active}; indexed text units: {indexed}.": "Активних одиниць тексту: {active}; проіндексованих одиниць тексту: {indexed}.",
+    "Physical PDF pages: {pages}; unpaginated logical segments: {segments}.": "Фізичних сторінок PDF: {pages}; логічних фрагментів без пагінації: {segments}.",
+    "Physical pages with a matching active review record: {count}.": "Фізичних сторінок із відповідним чинним записом перевірки: {count}.",
+    "Saved evidence links in visible topics: {count}.": "Збережених посилань на джерельні свідчення у видимих темах: {count}.",
+    "Sources used in visible research topics: {count}.": "Джерел, використаних у видимих дослідницьких темах: {count}.",
+    "Sources outside active collections: {count}.": "Джерел поза активними колекціями: {count}.",
+    "Sources with checklist items: {count}.": "Джерел із пунктами для перевірки: {count}.",
+    "Languages:": "Мови:",
+    "Unknown language": "Мову не вказано",
+    "{name}: {count} source(s).": "{name}: джерел — {count}.",
+    "Active collection membership (a source can belong to several):": "Належність до активних колекцій (джерело може належати до кількох):",
+    "No sources in this scope. Import a source or choose another collection.": "У цій області немає джерел. Імпортуйте джерело або виберіть іншу колекцію.",
+    "Missing authors or language mean no value is recorded; they do not prove an error. Collection membership is optional. Do not invent metadata to clear this list.": "Відсутність авторів або мови означає, що значення не записано; це не доводить наявності помилки. Належність до колекції необов’язкова. Не вигадуйте метадані, щоб очистити цей список.",
+    "{number}. {title}\nSource ID: {identity}\nAuthors: {authors}\n{actions}": "{number}. {title}\nID джерела: {identity}\nАвтори: {authors}\n{actions}",
+    "Untitled source": "Джерело без назви",
+    "Not recorded": "Не записано",
+    "No checklist items were found in this scope.": "У цій області не знайдено пунктів для перевірки.",
+    "Add a source title in Books and Collections.": "Додайте назву джерела в розділі «Книжки й колекції».",
+    "Add author names if known in Books and Collections.": "Додайте відомі імена авторів у розділі «Книжки й колекції».",
+    "Add a language code if known in Books and Collections.": "Додайте відомий код мови в розділі «Книжки й колекції».",
+    "No active text is available. Check or resume its import.": "Активний текст недоступний. Перевірте або продовжте його імпорт.",
+    "Some active text units are absent from the search index.": "Деяких активних одиниць тексту немає в пошуковому індексі.",
+    "Some PDF pages have no matching active review record.": "Для деяких сторінок PDF немає відповідного чинного запису перевірки.",
+    "Assign this source to a collection if useful for your research.": "Додайте це джерело до колекції, якщо це корисно для вашого дослідження.",
+})
+
 FORMATS = (
     ('csv', 'CSV table (*.csv)', 'csv', 'CSV files (*.csv)|*.csv'),
     ('markdown', 'Markdown table (*.md)', 'md', 'Markdown files (*.md)|*.md'),
@@ -227,10 +261,11 @@ class CatalogInsightsActions:
             collection = self._choose_scope(scope)
             if collection is None:
                 return
+            translate = self._t
 
             def operation():
                 analysis = self._analyze(scope, collection)
-                text = formatter(analysis)
+                text = formatter(analysis, translate=translate)
                 self._context(scope, cancellable=True)
                 return _Report(analysis, text)
 

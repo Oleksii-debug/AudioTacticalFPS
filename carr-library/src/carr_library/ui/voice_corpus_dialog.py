@@ -75,6 +75,9 @@ _UK = {
     "Reviewed copy saved. {path}": "Перевірену копію збережено. {path}",
     "Save the reviewed copy before closing?": "Зберегти перевірену копію перед закриттям?",
     "Unsaved corpus review": "Незбережена перевірка корпусу",
+    "&Yes": "Так (&Y)",
+    "&No": "Ні (&N)",
+    "&Cancel": "Скасувати (&C)",
     "Previous candidate": "Попередній зразок",
     "Next candidate": "Наступний зразок",
     "Find next pending": "Знайти наступний неперевірений зразок",
@@ -412,6 +415,7 @@ def show_voice_corpus_review(studio, review):
             chooser = wx.MessageDialog(dialog, t('Save the reviewed copy before closing?'),
                                        t('Unsaved corpus review'), wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION)
             try:
+                chooser.SetYesNoCancelLabels(t('&Yes'), t('&No'), t('&Cancel'))
                 result = chooser.ShowModal()
             finally:
                 chooser.Destroy()

@@ -246,6 +246,7 @@ def review_wx(monkeypatch, run, *, file_result=1, message_result=4, path='review
     def prompt(parent, message, title, style):
         control = Control(parent)
         control.message, control.title, control.style = message, title, style
+        control.SetYesNoCancelLabels = lambda *labels: setattr(control, 'yes_no_cancel_labels', labels)
         control.ShowModal = lambda: message_result
         wx.prompts.append(control)
         return control
@@ -308,15 +309,19 @@ def test_native_review_labels_shortcut_and_real_copy_preserve_user_data(monkeypa
 @pytest.mark.parametrize(('answer', 'file_result', 'closed', 'saved'), [
     (5, 1, False, False), (3, 1, True, False), (4, 1, True, True), (4, 5, False, False),
 ])
-def test_translated_unsaved_prompt_preserves_save_discard_cancel(monkeypatch, tmp_path, answer, file_result, closed, saved):
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_translated_unsaved_prompt_preserves_save_discard_cancel(monkeypatch, tmp_path, answer, file_result, closed, saved, language):
     review, row, original = real_review(tmp_path)
     review.dirty = True
     target = tmp_path / 'Reviewed {user}.json'
     wx = review_wx(monkeypatch, lambda wx: wx.buttons[-1].click(),
                    file_result=file_result, message_result=answer, path=target)
-    ui.show_voice_corpus_review(studio('uk'), review)
-    assert wx.prompts[0].message == 'Зберегти перевірену копію перед закриттям?'
-    assert wx.prompts[0].title == 'Незбережена перевірка корпусу'
+    ui.show_voice_corpus_review(studio(language), review)
+    assert wx.prompts[0].message == ('Зберегти перевірену копію перед закриттям?' if language == 'uk'
+        else 'Save the reviewed copy before closing?')
+    assert wx.prompts[0].title == ('Незбережена перевірка корпусу' if language == 'uk' else 'Unsaved corpus review')
+    assert wx.prompts[0].yes_no_cancel_labels == (('Так (&Y)', 'Ні (&N)', 'Скасувати (&C)')
+        if language == 'uk' else ('&Yes', '&No', '&Cancel'))
     assert wx.prompts[0].style == wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION
     assert wx.prompts[0].destroyed
     assert bool(wx.dialog.ended) is closed and target.exists() is saved
