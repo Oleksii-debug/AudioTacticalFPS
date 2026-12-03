@@ -119,3 +119,69 @@ def test_known_silence_and_bilingual_wer_use_production_scorer():
     bilingual = quality.review_recognized_words('українська мова English speech', 'українська English speech')
     assert bilingual['reference_words'] == 4 and bilingual['deletions'] == 1
     assert bilingual['word_error_rate'] == .25
+
+
+def vad_pair():
+    from copy import deepcopy
+    cases, baseline = matrix()
+    vad = deepcopy(baseline)
+    for row in vad:
+        row['vad_filter'] = True
+    quality_path = HERE / 'transcription_quality.py'
+    if not quality_path.is_file():
+        quality_path = HERE.parents[2] / 'src/carr_library/transcription_quality.py'
+    return cases, baseline, vad, S.load('quality_for_vad_test', quality_path)
+
+
+def set_text(row, text):
+    row['transcript'] = text
+    row['segments'] = [dict(start=0., end=1., text=text)] if text else []
+
+
+def test_vad_pairs_by_identity_and_keeps_silence_insertions():
+    cases, baseline, vad, quality = vad_pair()
+    set_text(baseline[-1], 'hallucination')
+    set_text(vad[0], '')
+    comparison = S.compare_vad(cases, cases, baseline, list(reversed(vad)), quality)
+    keyed = {r['case']: r for r in comparison if r['selected_language'] == 'auto'}
+    assert len(comparison) == 9
+    assert keyed['silence']['delta_errors'] == -1
+    assert keyed['silence']['baseline_wer'] is None and keyed['silence']['vad_wer'] is None
+    assert keyed['uk-clean']['delta_errors'] == 1
+    assert keyed['uk-clean']['vad_wer'] == 1
+
+
+@pytest.mark.parametrize('field,value', [('vad_filter', False), ('vad_filter', 1), ('audio_sha256', 'other'),
+    ('selected_language', 'de'), ('condition_on_previous_text', True), ('beam_size', 1)])
+def test_vad_mismatched_decoder_or_input_rejected(field, value):
+    cases, baseline, vad, quality = vad_pair()
+    vad[0][field] = value
+    with pytest.raises(ValueError):
+        S.compare_vad(cases, cases, baseline, vad, quality)
+
+
+def test_vad_different_receipts_rejected():
+    from copy import deepcopy
+    cases, baseline, vad, quality = vad_pair()
+    different = deepcopy(cases)
+    different['uk-clean']['frames'] += 1
+    with pytest.raises(ValueError, match='receipts differ'):
+        S.compare_vad(cases, different, baseline, vad, quality)
+
+
+def test_vad_missing_or_duplicate_pair_rejected():
+    cases, baseline, vad, quality = vad_pair()
+    with pytest.raises(ValueError):
+        S.compare_vad(cases, cases, baseline, vad[:-1], quality)
+    vad[-1] = vad[0]
+    with pytest.raises(ValueError):
+        S.compare_vad(cases, cases, baseline, vad, quality)
+
+
+def test_vad_boundary_fail_kept_separate_from_word_score():
+    cases, baseline, vad, quality = vad_pair()
+    vad[0]['segments'][0]['end'] = 2.1
+    rows = S.compare_vad(cases, cases, baseline, vad, quality)
+    assert rows[0]['vad_boundary'] == 'FAIL'
+    assert rows[0]['baseline_boundary'] == 'PASS'
+    assert rows[0]['delta_errors'] == 0

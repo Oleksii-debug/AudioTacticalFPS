@@ -8,7 +8,7 @@ on:
         type: boolean
         default: true
   push:
-    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203']
+    branches: ['resonance/res07-companion-recovery-*', 'resonance/res07-product-final-20261203', 'resonance/res07-stress-convergence-20261203-r12']
     paths:
       - '.github/workflows/res07-public-windows-runtime.yml'
       - 'carr-library/scripts/public_windows_asr_probe.py'
@@ -96,6 +96,17 @@ jobs:
             '--source-commit', $env:PROBE_SOURCE_SHA
           )
           python -B scripts/public_windows_asr_robustness.py @stressArguments
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Repeat the matched PCM stress matrix with local VAD enabled
+        if: env.PROBE_RUN_INFERENCE == 'true'
+        run: |
+          $vadArguments = @(
+            '--work-dir', (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work'),
+            '--evidence-dir', (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence'),
+            '--source-commit', $env:PROBE_SOURCE_SHA,
+            '--vad'
+          )
+          python -B scripts/public_windows_asr_robustness.py @vadArguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain public observations and generated or attributed corpus audio only
         if: always()

@@ -112,7 +112,7 @@ def finite_number(value):
         return False
 
 
-def check_observations(cases, observations):
+def check_observations(cases, observations, *, vad_filter=False):
     """Validate complete identities and measure boundary overrun separately from WER."""
     expected = {(name, language) for name, modes in PLAN.items() for language in modes}
     if set(cases) != set(PLAN) or type(observations) is not list or len(observations) != len(expected):
@@ -133,7 +133,7 @@ def check_observations(cases, observations):
         duration = case['frames'] / RATE
         if (row.get('audio_sha256') != case['sha256'] or row.get('reference') != case['reference']
                 or row.get('inference_completed') is not True or type(row.get('beam_size')) is not int
-                or row['beam_size'] != BEAM or row.get('vad_filter') is not False
+                or row['beam_size'] != BEAM or row.get('vad_filter') is not vad_filter
                 or row.get('condition_on_previous_text') is not False):
             raise ValueError('Stress observation source or decoder settings differ.')
         if (not finite_number(row.get('duration')) or row['duration'] <= 0 or abs(row['duration'] - duration) > 0.020000001
@@ -158,6 +158,30 @@ def check_observations(cases, observations):
     return checked
 
 
+def compare_vad(cases, baseline_cases, baseline_rows, vad_rows, quality):
+    """Pair only identical PCM/reference receipts; report differences, not acceptance."""
+    if cases != baseline_cases:
+        raise ValueError('VAD and baseline PCM receipts differ.')
+    baseline = check_observations(cases, baseline_rows)
+    candidate = check_observations(cases, vad_rows, vad_filter=True)
+    key = lambda row: (row['case'], row['selected_language'])
+    lookup = {key(row): row for row in baseline}
+    result = []
+    for row in candidate:
+        old = lookup[key(row)]
+        def score(item):
+            return quality.review_recognized_words(item['reference'], item['transcript'],
+                                                   allow_empty_reference=item['case'] == 'silence')
+        before, after = score(old), score(row)
+        result.append({'case': row['case'], 'selected_language': row['selected_language'],
+                       'audio_sha256': row['audio_sha256'], 'reference_words': before['reference_words'],
+                       'baseline_errors': before['word_errors'], 'vad_errors': after['word_errors'],
+                       'delta_errors': after['word_errors'] - before['word_errors'],
+                       'baseline_wer': before['word_error_rate'], 'vad_wer': after['word_error_rate'],
+                       'baseline_boundary': old['boundary_check'], 'vad_boundary': row['boundary_check']})
+    return result
+
+
 def inputs(base, evidence, source_commit):
     previous = json.loads((evidence / 'fleurs-uk-quality.json').read_text(encoding='utf-8'))
     english = json.loads((evidence / 'generated-public-english.json').read_text(encoding='utf-8'))
@@ -180,7 +204,7 @@ def inputs(base, evidence, source_commit):
 
 def target(base, args):
     evidence, work = args.evidence_dir, args.work_dir
-    output = evidence / 'robustness'
+    output = evidence / ('robustness-vad' if args.vad else 'robustness')
     report = {'status': 'RUNNING', 'observations': [], 'source_commit': args.source_commit}
     try:
         if sys.platform != 'win32' or sys.version_info[:3] != (3, 11, 18):
@@ -212,17 +236,17 @@ def target(base, args):
             for selected in modes:
                 started = time.monotonic()
                 generated, info = model.transcribe(str(audio), language=None if selected == 'auto' else selected,
-                    task='transcribe', beam_size=BEAM, vad_filter=False, condition_on_previous_text=False)
+                    task='transcribe', beam_size=BEAM, vad_filter=args.vad, condition_on_previous_text=False)
                 segments = [{'start': s.start, 'end': s.end, 'text': s.text} for s in generated]
                 elapsed = time.monotonic() - started
                 report['observations'].append({'case': name, 'selected_language': selected, 'beam_size': BEAM,
-                    'vad_filter': False, 'condition_on_previous_text': False, 'inference_completed': True,
+                    'vad_filter': args.vad, 'condition_on_previous_text': False, 'inference_completed': True,
                     'audio_sha256': base.sha(audio), 'reference': metadata[name]['reference'], 'segments': segments,
                     'transcript': ' '.join(s['text'].strip() for s in segments).strip(), 'duration': info.duration,
                     'elapsed_seconds': elapsed, 'detected_language': info.language,
                     'language_probability': info.language_probability})
                 base.write_json(output / 'inference.json', report)
-        check_observations(metadata, report['observations'])
+        check_observations(metadata, report['observations'], vad_filter=args.vad)
         base.require_bundled_native_modules(report, Path(sys.executable).parent, phase='stress_inference')
         report['status'] = 'PASS'
     except BaseException as error:
@@ -234,10 +258,10 @@ def target(base, args):
 
 def host(base, args):
     evidence, work = args.evidence_dir, args.work_dir
-    output = evidence / 'robustness'
+    output = evidence / ('robustness-vad' if args.vad else 'robustness')
     output.mkdir()
     report = {'status': 'RUNNING', 'source_commit': args.source_commit, 'supplied_worker_execution': 'NOT_RUN',
-              'full_quality_acceptance': 'NOT_CLAIMED', 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
+              'full_quality_acceptance': 'NOT_CLAIMED', 'vad_filter': args.vad, 'network_policy': 'Python audit and offline environment; native egress NOT_RUN'}
     try:
         if subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() != args.source_commit:
             raise ValueError('Stress QA needs the exact source checkout.')
@@ -265,6 +289,8 @@ def host(base, args):
         environment.update(OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', PYTHONUTF8='1')
         command = [str(runtime / 'python.exe'), '-B', '-I', str(Path(__file__).resolve()), '--target',
                    '--work-dir', str(work), '--evidence-dir', str(evidence), '--source-commit', args.source_commit]
+        if args.vad:
+            command.append('--vad')
         with (output / 'inference.log').open('w', encoding='utf-8') as log:
             subprocess.run(command, cwd=evidence, env=environment, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1200)
         observed = json.loads((output / 'inference.json').read_text(encoding='utf-8'))
@@ -279,10 +305,22 @@ def host(base, args):
             audio = output / (name + '.wav')
             if case['reference'] != expected_refs[name] or base.sha(audio) != case['sha256'] or inspect_pcm(audio) != case['frames']:
                 raise ValueError('Public stress audio or reference differs from its receipt.')
-        checked = check_observations(cases, observed['observations'])
+        checked = check_observations(cases, observed['observations'], vad_filter=args.vad)
         quality = load('stress_quality', ROOT / 'src/carr_library/transcription_quality.py')
         for row in checked:
             row['word_review'] = quality.review_recognized_words(row['reference'], row['transcript'], allow_empty_reference=row['case'] == 'silence')
+        if args.vad:
+            baseline_dir = evidence / 'robustness'
+            baseline_cases = json.loads((baseline_dir / 'cases.json').read_text(encoding='utf-8'))
+            baseline = json.loads((baseline_dir / 'inference.json').read_text(encoding='utf-8'))
+            for name, case in cases.items():
+                audio = baseline_dir / (name + '.wav')
+                if base.sha(audio) != case['sha256'] or inspect_pcm(audio) != case['frames']:
+                    raise ValueError('Baseline PCM changed before VAD comparison.')
+            if baseline.get('status') != 'PASS' or baseline.get('source_commit') != args.source_commit:
+                raise ValueError('VAD comparison requires a completed baseline on the same source commit.')
+            report['vad_comparison'] = compare_vad(cases, baseline_cases, baseline['observations'],
+                                                   observed['observations'], quality)
         verify_model()
         if (base.sha(uk), base.sha(en)) != source_hashes or base.inventory(runtime) != before or builder.NATIVE.verify_native_runtime(native_root) != native:
             raise ValueError('Public inputs or runtime changed during stress QA.')
@@ -306,6 +344,7 @@ def host(base, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', action='store_true')
+    parser.add_argument('--vad', action='store_true', help='Repeat the baseline PCM matrix with local VAD enabled.')
     parser.add_argument('--work-dir', required=True, type=lambda s: Path(s).absolute())
     parser.add_argument('--evidence-dir', required=True, type=lambda s: Path(s).absolute())
     parser.add_argument('--source-commit', required=True)
