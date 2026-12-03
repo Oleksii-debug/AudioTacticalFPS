@@ -31,13 +31,25 @@ The approved owner source snapshot
 contains source, documentation and a source inventory. Its README explicitly
 leaves binary/model archives and existing private recordings/profiles in local
 storage. Its multilingual documentation identifies the C++ runtime as local
-OmniVoiceCpp/OmniVoiceVulkan. No versioned download source for the exact three
-DLLs and two GGUFs was found in these admitted sources.
+OmniVoiceCpp/OmniVoiceVulkan.
 
-The exact current adapter and the source snapshot share the loader/catalog
-identities. They do not establish a public native package download. This probe
-therefore requires an already available exact toolkit, checks it before Piper
-preparation, and never guesses a mirror or substitutes a newer model.
+A subsequent read-only check identified exact public weights at the publisher's
+immutable revision 361609388ae572a820d085185bbbe2a2aac4b30e:
+the [base LFS pointer](https://huggingface.co/Serveurperso/OmniVoice-GGUF/raw/361609388ae572a820d085185bbbe2a2aac4b30e/omnivoice-base-Q4_K_M.gguf)
+declares 407,485,216 bytes and the production base SHA256;
+the [tokenizer LFS pointer](https://huggingface.co/Serveurperso/OmniVoice-GGUF/raw/361609388ae572a820d085185bbbe2a2aac4b30e/omnivoice-tokenizer-Q4_K_M.gguf)
+declares 252,474,112 bytes and the production tokenizer SHA256. Only the small
+pointer/metadata documents were read; the weights were not downloaded.
+
+The remaining native-package blocker is the exact three Windows DLLs and toolkit
+environment. The upstream [omnivoice.cpp source commit](https://github.com/ServeurpersoCom/omnivoice.cpp/commit/a5bd24f6b675335d1c9c0e945793d0de9fabe9a4)
+matches the historically named revision, but its public releases API returned an
+empty list on 3 December 2026. Source identity alone does not establish the three
+existing DLL byte identities. The exact current adapter and the owner snapshot
+share the loader/catalog identities. This probe requires an already available
+exact toolkit, checks it before Piper preparation, and never guesses a binary
+mirror, recompiles a replacement, or substitutes a newer model. The existing
+personal/noncommercial admission remains unchanged.
 
 | Required component | Existing SHA256 |
 | --- | --- |
