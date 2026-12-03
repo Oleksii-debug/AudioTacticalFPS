@@ -33,23 +33,24 @@ import prepare_res02_omnivoice_cpu as producer
 import prepare_res02_omnivoice_models as models
 import res02_omnivoice_reader_probe as reader
 import res02_omnivoice_cpu_phases as phases
+import res02_omnivoice_cpu_affinity as affinity
 from res02_omnivoice_cpu_abi import verify_layout
 from res02_omnivoice_cpu_pe import inspect_file, require_runtime
 
 REPOSITORY = 'Oleksii-debug/AudioTacticalFPS'
-PRODUCER_RUN = 47145374195
+PRODUCER_RUN = 47179611532
 PRODUCER_ATTEMPT = 1
-PRODUCER_HEAD = 'dcdf454a207f839ebf4d53418222d64097c25526'
-PRODUCER_TREE = 'eaca6c6e041835a1a0bc31f66174be4f71f673de'
-PRODUCER_BRANCH = 'verification/res02-omnivoice-cpu-source-20261203'
+PRODUCER_HEAD = '681cb9cbe8cd6f577a69ed70f2888e07efa15835'
+PRODUCER_TREE = '81f99b660b812b4226767f0235f8173711ad7fbd'
+PRODUCER_BRANCH = 'verification/res02-omnivoice-cpu-affinity-20261203'
 PRODUCER_WORKFLOW = '.github/workflows/res02-omnivoice-cpu-source.yml'
 ARTIFACT_NAME = 'res02-omnivoice-cpu-observations-' + PRODUCER_HEAD
-# Observed from the successful immutable dcdf run; fresh authenticated API
+# Observed from the successful immutable exact-affinity681 run; fresh authenticated API
 # metadata and every downloaded byte must still match before native admission.
-OBSERVED_ARTIFACT = (15747965505, 3996960,
-    'd1641ed1b83b34d0108917815dbce6c969270a4d501fb048f2e735418bbc0e41')
-OBSERVED_DLL = (2370048,
-    'b119b3335bb17a4d16971ccf6165e32b7981a7f3f01b6a44210817d4c7765665')
+OBSERVED_ARTIFACT = (15762049416, 4097064,
+    '63af43977b59b9ba9fec1d96975a1902739359fe38700073b599f0d169907001')
+OBSERVED_DLL = (2370560,
+    'af769930f9ceca667433017fdfc81baaefb2a90827d91c9e8909dfb8d2ddbd91')
 PRODUCER_PRODUCT = ('4fb660975d74a13e4d20b484bfb60d2715fb83b4',
                     'b2bfcb0af1de76898336dca9b1e9c1aa2c60d42c',
                     'c0bbd74f553e238af8c39d2030144f75dd8e7620')
@@ -66,10 +67,13 @@ MAX_PCM = 120 * 24000 * 2 + 65536
 SELECTED = ('qualification.json', 'build-a-receipt.json', 'build-b-receipt.json',
             *(name + '/' + file for name in ('build-a', 'build-b')
               for file in ('libomnivoice.dll', 'pe-observation.json',
-                           'abi-layout.json', 'native-abi.json')))
+                           'abi-layout.json', 'native-abi.json',
+                           'source-derivative.json', 'native-affinity.json',
+                           'backend-original.h', 'backend-affinity.h', 'backend-affinity.patch')))
 TEXT = 'На горі стоїть ста́рий за́мок. На дверях висить нови́й замо́к.'
 CONTRACTS = (
     ('tests/packaging/test_res02_omnivoice_cpu_producer.py', 39),
+    ('tests/packaging/test_res02_omnivoice_cpu_affinity.py', 10),
     ('tests/packaging/test_res02_omnivoice_models.py', 22),
     ('tests/packaging/test_res02_omnivoice_cpu_inference_worker.py', 32),
     ('tests/reader/test_res02_omnivoice_reader_probe.py', 26),
@@ -109,7 +113,8 @@ def binding(product, control_commit):
     admitted = models._admit(product, control_commit)
     for name in ('qualify_res02_omnivoice_cpu_inference.py',
                  'res02_omnivoice_cpu_inference_worker.py',
-                 'res02_omnivoice_cpu_phases.py'):
+                 'res02_omnivoice_cpu_phases.py',
+                 'res02_omnivoice_cpu_affinity.py'):
         reader.checked_source(admitted.control, HERE / name)
     return admitted
 
@@ -359,6 +364,81 @@ def source_tuple(row, expected):
             'The original receipt has another committed source identity.')
 
 
+def validate_affinity_derivative(package, row, qualification, artifact, native):
+    """Require the actual fixed derivative and both native count witnesses."""
+    definition = affinity.definition()
+    original = row['source']
+    require(original['files'].get(definition['changed_path']) == definition['original_git_blob']
+            and type(original.get('bytes')) is int,
+            'The derivative original header or source-byte inventory changed.')
+    files = dict(original['files'])
+    files[definition['changed_path']] = definition['derived_git_blob']
+    expected = dict(kind=definition['kind'], variant=definition['variant'],
+                    upstream_commit=definition['upstream_commit'],
+                    upstream_tree=definition['upstream_tree'], definition=definition,
+                    files=files,
+                    bytes=original['bytes'] + definition['derived']['bytes'] - definition['original']['bytes'])
+    require(qualification.get('derivative') == definition
+            and row.get('derivative') == expected
+            and producer.read_json(package / 'source-derivative.json', MAX_JSON) == expected,
+            'The exact one-header derivative identity differs from the qualified source.')
+    for filename, expected_row in (
+            ('backend-original.h', definition['original']),
+            ('backend-affinity.h', definition['derived']),
+            ('backend-affinity.patch', definition['patch'])):
+        require(file_row(package / filename, 128 * 1024) == expected_row,
+                'The original/derived header or exact patch bytes changed.')
+    count = producer.read_json(package / 'native-affinity.json', MAX_JSON)
+    count_abi = count.get('native_abi', {})
+    require(count == row.get('native_affinity')
+            and type(count.get('schema')) is int and count['schema'] == 1
+            and count.get('kind') == 'omnivoice-native-configured-cpu-count'
+            and count.get('status') == 'AFFINITY_CONTRACT_PASS'
+            and count.get('runtime') == artifact and count.get('runtime_after') == artifact
+            and type(count_abi) is dict
+            and type(count_abi.get('pid')) is int and count_abi['pid'] > 0
+            and {key: value for key, value in count_abi.items() if key != 'pid'}
+                == {key: value for key, value in native.items() if key != 'pid'}
+            and count.get('model_input') == 'ABSENT'
+            and count.get('model_inference') == 'NOT_RUN'
+            and count.get('active_worker_thread_count') == 'NOT_OBSERVED'
+            and count.get('application_build_install') == 'NOT_RUN'
+            and count.get('product_runtime_admission') == 'NOT_GRANTED',
+            'The actual affinity witness is missing or belongs to another runtime.')
+    mask = count.get('original_process_mask')
+    require(type(mask) is int and 0 < mask < 2**64
+            and type(count.get('restored_process_mask')) is int
+            and count['restored_process_mask'] == mask,
+            'The affinity witness did not restore its actual original allowance.')
+    expected_masks = list(dict.fromkeys((mask & -mask, mask)))
+    observations = count.get('observations')
+    require(type(observations) is list and len(observations) == len(expected_masks),
+            'Every required native affinity observation must be present exactly once.')
+    logical = None
+    for observed, selected in zip(observations, expected_masks):
+        require(type(observed) is dict
+                and type(observed.get('process_mask')) is int and observed['process_mask'] == selected
+                and type(observed.get('permitted_cpu_count')) is int
+                and observed['permitted_cpu_count'] == selected.bit_count()
+                and observed.get('initialization_return') == 'NULL',
+                'The native count observation differs from its admitted mask.')
+        expected_threads = affinity.expected_count(observed.get('logical_processors'), selected)
+        require(type(observed.get('configured_ggml_threads')) is int
+                and observed['configured_ggml_threads'] == expected_threads
+                and type(observed.get('expected_affinity_threads')) is int
+                and observed['expected_affinity_threads'] == expected_threads
+                and affinity.configured_count(observed.get('messages')) == expected_threads,
+                'The actual configured count differs from the derivative contract.')
+        if logical is None:
+            logical = observed['logical_processors']
+        require(observed['logical_processors'] == logical
+                and type(observed.get('expected_missing_model_error')) is str
+                and 'absent-affinity-observer-model.gguf' in observed['expected_missing_model_error']
+                and 'pipeline_tts_load failed' in observed['expected_missing_model_error'],
+                'The count witness did not reach its exact model-free native boundary.')
+    return dict(derivative=expected, native_affinity=count)
+
+
 def validate_producer(directory):
     qualification = producer.read_json(directory / 'qualification.json', MAX_JSON)
     require(qualification.get('schema') == 1
@@ -403,7 +483,9 @@ def validate_producer(directory):
                 and native.get('version') == lock['upstream']['version']
                 and native.get('model_inference') == 'NOT_RUN',
                 'The actual original C layout/native ABI observation differs.')
-        admitted[label] = dict(artifact=observed, image=image, layout=layout, native=native)
+        derivative = validate_affinity_derivative(package, row, qualification, observed, native)
+        admitted[label] = dict(artifact=observed, image=image, layout=layout, native=native,
+                               **derivative)
     require(admitted['build-a']['artifact'] == admitted['build-b']['artifact'],
             'The actual two original DLL builds do not reproduce identical bytes.')
     return dict(status='AUTHENTICATED_PRODUCER_ARTIFACT_OBSERVED', builds=admitted,
@@ -624,6 +706,17 @@ def qualify(args):
         report['archive_inventory'] = extract_artifact(
             archive, directory, report['producer_api']['archive'], admitted=admitted, check=check)
         report['producer_observation'] = validate_producer(directory)
+        # These are the original authenticated receipt values, admitted and
+        # recomputed before any model acquisition or candidate DLL invocation.
+        original_native = dict(schema=1, producer_run=PRODUCER_RUN,
+            producer_head=PRODUCER_HEAD, producer_tree=PRODUCER_TREE,
+            artifact=report['producer_api']['artifact'],
+            builds={label: dict(artifact=row['artifact'], native_abi=row['native'],
+                                native_affinity=row['native_affinity'])
+                    for label, row in report['producer_observation']['builds'].items()})
+        producer.write_json(output / 'original-producer-native-observations.json', original_native)
+        print('OMNI_ORIGINAL_PRODUCER_OBSERVATIONS ' +
+              json.dumps(original_native, ensure_ascii=True, sort_keys=True), flush=True)
         model_directory = work / 'public-models'
         report['model_preparation'] = models.prepare(model_directory, product=admitted.product,
             control_commit=args.control_commit, accept_personal_noncommercial_public=True,

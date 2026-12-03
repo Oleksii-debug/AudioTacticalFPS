@@ -48,5 +48,28 @@
     "profile": "new-independent-artifact-only",
     "model_inference": "NOT_RUN",
     "old_kx47_assets_unchanged": true
+  },
+  "derivative": {
+    "schema": 1,
+    "kind": "omnivoice-cpu-affinity-derivative",
+    "variant": "windows-process-affinity-v1",
+    "upstream_commit": "a5bd24f6b675335d1c9c0e945793d0de9fabe9a4",
+    "upstream_tree": "70180d528ffb2b8d2e6cdadf16faaa97dcd8eeaf",
+    "upstream_component_version": "a5bd24f6b675 (2026-11-13)",
+    "changed_path": "src/backend.h",
+    "original_git_blob": "2b7dcc0148fed4902ae7cd9c30d6d2c96ba4246c",
+    "original": {
+      "bytes": 6892,
+      "sha256": "dab81824fe530bd6c1408af1c09a38e98daf9ed2e0224cb72ce2fbc587ac20f0"
+    },
+    "derived": {
+      "bytes": 7973,
+      "sha256": "8225af7d865729ea1e3f8a3ab2a53a4e6b674c415d057fd02bf9840845136787"
+    },
+    "patch": {
+      "bytes": 8374,
+      "sha256": "1627acc45f5eedc10176bf974baf14b9d3ebb5be8f5c23d1b5e6a551abc1d938"
+    },
+    "scope": "Cap existing CPU heuristic to observed Windows process-affinity bits; fail if unavailable; no ABI or non-Windows scheduling change"
   }
 }

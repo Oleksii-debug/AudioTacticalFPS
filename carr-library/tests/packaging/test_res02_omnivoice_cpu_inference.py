@@ -44,9 +44,9 @@ setup = load('_res02_actual_model_file_helpers', ROOT / 'packaging/setup_local_m
 
 
 def original_run():
-    return dict(id=47145374195, run_attempt=1,
-                head_sha='dcdf454a207f839ebf4d53418222d64097c25526',
-                head_branch='verification/res02-omnivoice-cpu-source-20261203',
+    return dict(id=47179611532, run_attempt=1,
+                head_sha='681cb9cbe8cd6f577a69ed70f2888e07efa15835',
+                head_branch='verification/res02-omnivoice-cpu-affinity-20261203',
                 event='push', path='.github/workflows/res02-omnivoice-cpu-source.yml',
                 status='completed', conclusion='success',
                 repository={'full_name': 'Oleksii-debug/AudioTacticalFPS'},
@@ -55,11 +55,11 @@ def original_run():
 
 def original_artifact(raw=None):
     # Literal observed API identity; only transfer-unit cases substitute inert bytes.
-    size, digest = (3996960, 'd1641ed1b83b34d0108917815dbce6c969270a4d501fb048f2e735418bbc0e41')
+    size, digest = (4097064, '63af43977b59b9ba9fec1d96975a1902739359fe38700073b599f0d169907001')
     if raw is not None:
         size, digest = len(raw), sha256(raw).hexdigest()
-    return dict(id=15747965505, name='res02-omnivoice-cpu-observations-'
-                'dcdf454a207f839ebf4d53418222d64097c25526',
+    return dict(id=15762049416, name='res02-omnivoice-cpu-observations-'
+                '681cb9cbe8cd6f577a69ed70f2888e07efa15835',
                 expired=False, size_in_bytes=size, digest='sha256:' + digest,
                 workflow_run={key: original_run()[key] for key in ('id', 'head_sha', 'head_branch')})
 
@@ -149,9 +149,9 @@ class SourceAndSelectionTests(TempCase):
                 probe.validate_run(changed)
 
     def test_artifact_must_have_authenticated_finite_digest_and_origin(self):
-        self.assertEqual(probe.validate_artifact(original_artifact())['id'], 15747965505)
+        self.assertEqual(probe.validate_artifact(original_artifact())['id'], 15762049416)
         for key, value in (('id', True), ('id', 718), ('expired', True), ('size_in_bytes', 0),
-                           ('size_in_bytes', 3996961), ('digest', 'sha256:' + '0' * 64),
+                           ('size_in_bytes', 4097065), ('digest', 'sha256:' + '0' * 64),
                            ('size_in_bytes', probe.MAX_ZIP + 1),
                            ('digest', 'sha256:' + 'A' * 64), ('digest', None),
                            ('name', 'arbitrary local receipt'),
@@ -242,13 +242,13 @@ class ApiTests(TempCase):
                 def json(self, path):
                     if '/artifacts?' in path:
                         return dict(artifacts=[original_artifact()], total_count=1)
-                    if path == '/actions/artifacts/15747965505':
+                    if path == '/actions/artifacts/15762049416':
                         row = original_artifact()
                         if change == 'metadata':
                             row['digest'] = 'sha256:' + '0' * 64
                         return row
                     row = original_run()
-                    if path == '/actions/runs/47145374195':
+                    if path == '/actions/runs/47179611532':
                         state['runs'] += 1
                         if change == 'rerun' and state['runs'] == 2:
                             row['run_attempt'] = 2
@@ -410,17 +410,44 @@ class ProducerReceiptTests(TempCase):
             source_lock=lock, source_lock_sha256=probe.producer.digest(probe.producer.LOCK_PATH),
             upstream=source(lock['upstream']['commit'], lock['upstream']['tree']),
             ggml=source(lock['ggml']['commit'], lock['ggml']['tree']), builds=[])
+        definition = probe.affinity.definition()
+        qualification['derivative'] = definition
+        original = qualification['upstream']
+        original['files'][definition['changed_path']] = definition['original_git_blob']
+        original['bytes'] += definition['original']['bytes']
         for name in ('build-a', 'build-b'):
             package = directory / name
             package.mkdir()
             (package / 'libomnivoice.dll').write_bytes(producer_tests.pe_image())
             image = probe.inspect_file(package / 'libomnivoice.dll', exports=True)
             layout = expected_layout()
-            native = dict(result='NATIVE_ABI_PASS', runtime=image, layout=layout,
+            native = dict(pid=123, result='NATIVE_ABI_PASS', runtime=image, layout=layout,
                           version=lock['upstream']['version'], model_inference='NOT_RUN')
             row = dict(name=name, source=qualification['upstream'], ggml=qualification['ggml'],
                        artifact=probe.file_row(package / 'libomnivoice.dll', probe.MAX_DLL),
                        image=image, native=native)
+            files = dict(original['files'])
+            files[definition['changed_path']] = definition['derived_git_blob']
+            derivative = dict(kind=definition['kind'], variant=definition['variant'],
+                upstream_commit=definition['upstream_commit'], upstream_tree=definition['upstream_tree'],
+                definition=definition, files=files,
+                bytes=original['bytes'] + definition['derived']['bytes'] - definition['original']['bytes'])
+            count = dict(schema=1, kind='omnivoice-native-configured-cpu-count',
+                status='AFFINITY_CONTRACT_PASS', runtime=row['artifact'], runtime_after=row['artifact'],
+                native_abi=dict(native, pid=456), original_process_mask=3, restored_process_mask=3,
+                observations=[dict(process_mask=mask, permitted_cpu_count=mask.bit_count(),
+                    logical_processors=8, configured_ggml_threads=threads,
+                    expected_affinity_threads=threads, initialization_return='NULL',
+                    expected_missing_model_error='pipeline_tts_load failed: absent-affinity-observer-model.gguf',
+                    messages=[dict(level=0, text=f'[Load] LM backend: CPU (CPU threads: {threads})')])
+                    for mask, threads in ((1, 1), (3, 2))],
+                model_input='ABSENT', model_inference='NOT_RUN', active_worker_thread_count='NOT_OBSERVED',
+                application_build_install='NOT_RUN', product_runtime_admission='NOT_GRANTED')
+            row.update(derivative=derivative, native_affinity=count)
+            for filename in ('backend-original.h', 'backend-affinity.h', 'backend-affinity.patch'):
+                (package / filename).write_bytes((probe.affinity.DATA / filename).read_bytes())
+            probe.producer.write_json(package / 'source-derivative.json', derivative)
+            probe.producer.write_json(package / 'native-affinity.json', count)
             qualification['builds'].append(row)
             for file, value in (('pe-observation.json', image), ('abi-layout.json', layout),
                                 ('native-abi.json', native)):
@@ -439,6 +466,11 @@ class ProducerReceiptTests(TempCase):
         self.assertEqual(value['builds']['build-a']['artifact'], value['builds']['build-b']['artifact'])
         self.assertTrue(value['qualification_only'])
         self.assertFalse(value['product_runtime_admission'])
+        for row in value['builds'].values():
+            counts = row['native_affinity']['observations']
+            self.assertEqual([(item['process_mask'], item['configured_ggml_threads'])
+                              for item in counts], [(1, 1), (3, 2)])
+            self.assertEqual(row['derivative']['definition'], probe.affinity.definition())
         identity = probe.OBSERVED_DLL
         for changed in ((identity[0] + 1, identity[1]), (identity[0], '0' * 64)):
             with self.subTest(identity=changed), patch.object(probe, 'OBSERVED_DLL', changed):
@@ -462,8 +494,55 @@ class ProducerReceiptTests(TempCase):
             probe.validate_producer(directory)
         path.write_bytes(original)
         layout = directory / 'build-a/abi-layout.json'
+        old_layout = layout.read_bytes()
         layout.write_text('{"synthetic":"wrong layout"}', encoding='utf-8')
         with self.assertRaisesRegex(ValueError, 'Compiled C ABI layout'):
+            probe.validate_producer(directory)
+        layout.write_bytes(old_layout)
+        files = ('qualification.json', 'build-a-receipt.json',
+                 'build-a/source-derivative.json', 'build-a/native-affinity.json')
+        originals = {name: (directory / name).read_bytes() for name in files}
+        pristine = json.loads(original)
+        mutations = (
+            lambda q, row, count: q['derivative'].update(variant='unqualified-derivative'),
+            lambda q, row, count: row['source']['files'].update({'src/backend.h': '0' * 40}),
+            lambda q, row, count: row['derivative']['files'].update(synthetic='0' * 40),
+            lambda q, row, count: count.update(status='ORIGINAL_COUNT_OBSERVED'),
+            lambda q, row, count: count.update(restored_process_mask=1),
+            lambda q, row, count: count['observations'].pop(),
+            lambda q, row, count: count['observations'][0].update(process_mask=2),
+            lambda q, row, count: count['observations'][0].update(logical_processors=0),
+            lambda q, row, count: count['observations'][0].update(configured_ggml_threads=2),
+            lambda q, row, count: count['observations'][0].update(expected_affinity_threads=True),
+            lambda q, row, count: count['observations'][0]['messages'][0].update(
+                text='[Load] LM backend: CPU (CPU threads: 2)'),
+            lambda q, row, count: count['native_abi'].update(version='unqualified native ABI'),
+            lambda q, row, count: count.update(model_inference='PASS'),
+            lambda q, row, count: count.update(runtime={'bytes': 1, 'sha256': '0' * 64}),
+        )
+        for index, change in enumerate(mutations):
+            with self.subTest(derivative_or_count=index):
+                changed = copy.deepcopy(pristine)
+                row = changed['builds'][0]
+                count = row['native_affinity']
+                change(changed, row, count)
+                payloads = (changed, row, row['derivative'], count)
+                try:
+                    for name, payload in zip(files, payloads):
+                        (directory / name).write_text(json.dumps(payload), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        probe.validate_producer(directory)
+                finally:
+                    for name, payload in originals.items():
+                        (directory / name).write_bytes(payload)
+        count_path = directory / 'build-a/native-affinity.json'
+        count_path.unlink()
+        with self.assertRaises(FileNotFoundError):
+            probe.validate_producer(directory)
+        count_path.write_bytes(originals['build-a/native-affinity.json'])
+        patch_path = directory / 'build-b/backend-affinity.patch'
+        patch_path.write_bytes(patch_path.read_bytes() + b'not the qualified patch')
+        with self.assertRaisesRegex(ValueError, 'patch bytes changed'):
             probe.validate_producer(directory)
 
     def test_duplicate_receipt_keys_are_not_silently_overwritten(self):

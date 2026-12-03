@@ -1,0 +1,11 @@
+# Exact-affinity producer input for the unchanged CPU inference
+
+The producer at `681cb9cbe8cd6f577a69ed70f2888e07efa15835` completed run `47179611532`, attempt 1. Both 39+10 source jobs passed. Its two independent builds produced identical 2,370,560-byte DLLs with SHA256 `af769930f9ceca667433017fdfc81baaefb2a90827d91c9e8909dfb8d2ddbd91`. The real ABI and model-free native affinity guards passed before the producer admitted equality. The original full primary logs are preserved at proof commit `c506edc7a6c9e8f84967649227383d0aa04811dc`.
+
+The new consumer authenticates that one exact Actions run and complete ZIP, then checks both original ABI/count receipts, the one-header source derivative, its exact original/derived/patch bytes, and both actual DLLs. It independently recomputes each expected count as the minimum of the existing logical-CPU heuristic and the recorded permitted affinity bit count. It also requires the one-bit/original-mask sequence, restoration, exact native log count, repeated ABI equality, and the expected absent-model refusal. Missing or inconsistent evidence fails before model acquisition or any candidate DLL invocation.
+
+After these checks it writes and prints the original native receipt values, including actual masks/counts. Those numeric members were uploaded by the producer but were not printed in its primary log; this source preparation does not invent them. There is no separate collector, rebuild or inference in this rebind preparation.
+
+The exact successful producer affinity helper and its complete ten source contracts join the existing 148. Existing receipt contracts now cover malformed derivative inventories, counts, log operands, missing receipts, restoration and ABI substitution using explicit inert PE fixtures. The source gate requires all 158 without skips. The only workflow edit is its displayed count.
+
+The product checkout, model files, authored public Piper reference, Ukrainian request, inference worker, one-CPU owned process budget and 600-second deadline remain unchanged. The earlier original-DLL timeout remains a real failed outcome. A successful source/ABI producer does not establish that synthesis is faster, intelligible, or ready for product registration. New inference remains NOT_RUN until this exact consumer executes.
