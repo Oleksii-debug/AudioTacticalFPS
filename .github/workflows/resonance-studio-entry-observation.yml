@@ -1,0 +1,200 @@
+name: Observe real model-free Audio Studio entry and constructor status
+on:
+  push:
+    branches: ['resonance/studio-entry-observation-7c61-20261203']
+    paths:
+      - .github/workflows/resonance-studio-entry-observation.yml
+      - .github/scripts/studio_entry_observation.py
+permissions:
+  contents: read
+concurrency:
+  group: studio-entry-observation-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  native-entry-only:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_SHA: 7c61dc7f2cb20c1d89b816a57cd7427ea6633bf6
+      PRODUCT_TREE: 9876c1e935cbf3e73c760da64a07b7027de41523
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Preserve exact source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_SHA }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind original Studio entry source and ten actual observer contracts
+        env:
+          ACTUAL_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:ACTUAL_RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Use a disposable hosted native desktop.' }
+          if ((git -C product rev-parse HEAD).Trim() -cne $env:PRODUCT_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed product source.' }
+          if ((git -C product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Unexpected fixed product tree.' }
+          if ((git -C diagnostic rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Unexpected diagnostic source.' }
+          foreach ($repo in @('product','diagnostic')) {
+            if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Begin with both exact source trees.' }
+          }
+          if ((git hash-object diagnostic/.github/scripts/studio_entry_observation.py).Trim() -cne '8cbece084fd5f6dc24ca860970e9476884f8a432' -or $LASTEXITCODE -ne 0) { throw 'The exact entry observer changed.' }
+          if ((git hash-object product/carr-library/scripts/windows_local_companion_gui_smoke.py).Trim() -cne '2791de9b993ce9ac3f583e5312af509939dabfb9' -or $LASTEXITCODE -ne 0) { throw 'The real native observation utility changed.' }
+          python -I -B -X utf8 -c "import pathlib,struct,sys; assert sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8; p=pathlib.Path('diagnostic/.github/scripts/studio_entry_observation.py'); compile(p.read_bytes(),str(p),'exec')"
+          if ($LASTEXITCODE -ne 0) { throw 'Actual host or diagnostic syntax failed.' }
+          $work = Join-Path $env:RUNNER_TEMP 'resonance-studio-entry-observation'
+          if (Test-Path -LiteralPath $work) { throw 'Use a new diagnostic workspace.' }
+          New-Item -ItemType Directory -Path $work | Out-Null
+          New-Item -ItemType Directory -Path (Join-Path $work 'wheelhouse') | Out-Null
+          "STUDIO_ENTRY_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          python -I -B -X utf8 diagnostic/.github/scripts/studio_entry_observation.py --selftest 2>&1 |
+            Tee-Object (Join-Path $work 'entry-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All ten strict delegation/exception/future/source contracts must pass.' }
+      - name: Prepare the original eighteen source dependencies without owner packages or models
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wheels = Join-Path $env:STUDIO_ENTRY_WORK 'wheelhouse'
+          python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock --dest $wheels
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source dependency profile could not be acquired.' }
+          python -m pip --isolated install --no-index --find-links $wheels --no-deps --require-hashes -r product/carr-library/packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { throw 'The exact source dependency profile did not install.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'Source dependency closure is inconsistent.' }
+          python -m pip --isolated install --only-binary=:all: pytest==9.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned source test tooling failed.' }
+          Push-Location product/carr-library
+          try {
+            python -I -B -X utf8 scripts/ci_check.py tests/ui/test_local_companion_native_contracts.py 2>&1 |
+              Tee-Object (Join-Path $env:STUDIO_ENTRY_WORK 'shared-native-contracts.txt')
+            if ($LASTEXITCODE -ne 0) { throw 'The unchanged strict source policy rejected shared native contracts.' }
+          } finally { Pop-Location }
+          python -I -B -X utf8 -c "import pathlib,re,sys; t=pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'); rows=re.findall(r'^PASS: tests/ui/test_local_companion_native_contracts\.py: junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(\d+),',t,re.M); assert rows==[('94','0','0','0')],rows" (Join-Path $env:STUDIO_ENTRY_WORK 'shared-native-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'Exactly94 real source calls must pass without skips.' }
+      - name: Observe both actual native Studio entry paths and normal close without a model pack
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = $env:STUDIO_ENTRY_WORK
+          $python = [IO.Path]::GetFullPath((Get-Command python).Source)
+          $programs = @($python, (Join-Path (Split-Path $python) 'pythonw.exe')) | ForEach-Object { [IO.Path]::GetFullPath($_) }
+          $rules = @()
+          $before = $null
+          $after = $null
+          $primary = $null
+          $cleanup = [System.Collections.Generic.List[string]]::new()
+          $savedLocal, $savedRoaming, $savedOverride = $env:LOCALAPPDATA, $env:APPDATA, $env:WIN_PD_OVERRIDE_LOCAL_APPDATA
+          $originalProfiles = @(Get-NetFirewallProfile -PolicyStore PersistentStore | Sort-Object Name | Select-Object Name,Enabled)
+          function Observe-Policy {
+            if ((Get-Service MpsSvc -ErrorAction Stop).Status -ne 'Running') { throw 'Windows Firewall is not active.' }
+            $profiles = @(Get-NetFirewallProfile -PolicyStore ActiveStore -ErrorAction Stop)
+            if ($profiles.Count -ne 3 -or (@($profiles.Name | Sort-Object) -join ',') -cne 'Domain,Private,Public' -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count) { throw 'All three exact firewall profiles must be enabled.' }
+            $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $rules -ErrorAction Stop)
+            if ($active.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or [string]$_.Profile -cne 'Any' }).Count) { throw 'Both owned outbound-deny rules must remain exact.' }
+            $observed = @($active | Get-NetFirewallApplicationFilter | ForEach-Object { [IO.Path]::GetFullPath($_.Program) } | Sort-Object)
+            if (@(Compare-Object ($programs | Sort-Object) $observed).Count) { throw 'The native diagnostic interpreter identities differ.' }
+            $addresses = @($active | Get-NetFirewallAddressFilter)
+            $ports = @($active | Get-NetFirewallPortFilter)
+            if ($addresses.Count -ne 2 -or @($addresses | Where-Object { (@($_.LocalAddress) -join ',') -cne 'Any' -or (@($_.RemoteAddress) -join ',') -cne 'Any' }).Count) { throw 'The address scope changed.' }
+            if ($ports.Count -ne 2 -or @($ports | Where-Object { [string]$_.Protocol -cne 'Any' -or (@($_.LocalPort) -join ',') -cne 'Any' -or (@($_.RemotePort) -join ',') -cne 'Any' }).Count) { throw 'The protocol/port scope changed.' }
+            return [ordered]@{ profiles=@($profiles | Sort-Object Name | Select-Object Name,Enabled); programs=$observed; rule_count=2; address='Any'; protocol='Any'; ports='Any' }
+          }
+          try {
+            foreach ($program in $programs) {
+              if (-not (Test-Path -LiteralPath $program -PathType Leaf)) { throw 'The original source interpreter pair is absent.' }
+              $name = 'resonance-studio-entry-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Program $program -Direction Outbound -Action Block -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+            }
+            $before = Observe-Policy
+            foreach ($language in @('en','uk')) {
+              $account = Join-Path $work ('account-' + $language)
+              $env:LOCALAPPDATA = Join-Path $account 'Local'
+              $env:APPDATA = Join-Path $account 'Roaming'
+              $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $env:LOCALAPPDATA
+              New-Item -ItemType Directory -Path $env:LOCALAPPDATA,$env:APPDATA | Out-Null
+              $arguments = @('-I','-B','-X','utf8','diagnostic/.github/scripts/studio_entry_observation.py',
+                '--product','product/carr-library','--utility','product/carr-library/scripts/windows_local_companion_gui_smoke.py',
+                '--work',(Join-Path $work $language),'--language',$language,
+                '--output',(Join-Path $work ('studio-entry-' + $language + '.json')))
+              & $python @arguments 2>&1 | Tee-Object (Join-Path $work ('studio-entry-' + $language + '.txt'))
+              if ($LASTEXITCODE -ne 0) { throw ('Actual native entry observation or normal cleanup failed: ' + $language) }
+            }
+            $after = Observe-Policy
+          } catch { $primary = $_ } finally {
+            if ($null -eq $after -and $rules.Count -eq 2) {
+              try { $after = Observe-Policy } catch { $cleanup.Add('Final policy observation: ' + $_.Exception.Message) }
+            }
+            foreach ($rule in $rules) {
+              try {
+                Remove-NetFirewallRule -Name $rule -ErrorAction Stop
+                foreach ($store in @('PersistentStore','ActiveStore')) {
+                  if (@(Get-NetFirewallRule -PolicyStore $store -Name $rule -ErrorAction SilentlyContinue).Count) { throw 'An owned rule remains.' }
+                }
+              } catch { $cleanup.Add('Owned rule cleanup: ' + $_.Exception.Message) }
+            }
+            $env:LOCALAPPDATA, $env:APPDATA, $env:WIN_PD_OVERRIDE_LOCAL_APPDATA = $savedLocal, $savedRoaming, $savedOverride
+            try {
+              $current = @(Get-NetFirewallProfile -PolicyStore PersistentStore | Sort-Object Name | Select-Object Name,Enabled)
+              if (($current | ConvertTo-Json -Compress) -cne ($originalProfiles | ConvertTo-Json -Compress)) { throw 'An original profile changed.' }
+            } catch { $cleanup.Add('Original policy readback: ' + $_.Exception.Message) }
+            [ordered]@{ before=$before; after=$after; cleanup=@($cleanup); source_commit=$env:PRODUCT_SHA;
+              diagnostic_commit=$env:GITHUB_SHA; status=$(if ($null -eq $primary -and $cleanup.Count -eq 0) {'PASS'} else {'FAIL'}) } |
+              ConvertTo-Json -Depth 8 | Out-File (Join-Path $work 'firewall.json') -Encoding utf8
+          }
+          if ($null -ne $primary) { throw $primary }
+          if ($cleanup.Count) { throw 'Owned policy cleanup or original state readback failed.' }
+      - name: Retain bounded source-bound entry and constructor observations on every outcome
+        if: always()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $retain = @'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ.get('STUDIO_ENTRY_WORK',os.environ['RUNNER_TEMP']))
+          for name in ('studio-entry-en.json','studio-entry-uk.json','studio-entry-en.txt',
+                       'studio-entry-uk.txt','entry-contracts.txt','shared-native-contracts.txt','firewall.json'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'}))
+                  continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or getattr(before,'st_file_attributes',0)&1024 or before.st_size>1048576:
+                  raise ValueError('Unexpected observation file identity or bound.')
+              with path.open('rb') as stream:
+                  held=os.fstat(stream.fileno());raw=stream.read(1048577);after=os.fstat(stream.fileno())
+              current=path.lstat()
+              identity=lambda value:(value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns)
+              if identity(before)!=identity(held) or identity(held)!=identity(after) or identity(after)!=identity(current) or len(raw)!=before.st_size:
+                  raise ValueError('An observation changed during its held read.')
+              if name.endswith('.json'):
+                  if len(raw)>262144: raise ValueError('Bounded complete JSON exceeded its limit.')
+                  text=raw.decode('utf-8-sig');json.loads(text)
+              else:
+                  text=raw[-32768:].decode('utf-8',errors='replace')
+              print(json.dumps({'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                  'source_commit':os.environ['PRODUCT_SHA'],'diagnostic_commit':os.environ['GITHUB_SHA'],
+                  'content':text},ensure_ascii=True))
+          '@
+          $retain | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Bounded original observation retention failed.' }
+          foreach ($repo in @('product','diagnostic')) {
+            if (Test-Path -LiteralPath $repo) {
+              if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'The diagnostic changed a source checkout.' }
+            }
+          }
