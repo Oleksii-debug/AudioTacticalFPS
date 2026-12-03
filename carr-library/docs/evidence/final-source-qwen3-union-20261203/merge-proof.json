@@ -132,21 +132,32 @@
   "qualification": {
     "complete_previous_product": "c737 at e469: Linux220/7728PASS/1exactskip; Windows242/10096PASS/7exactskips. This does not accept added source.",
     "new_source_gate": "NOT_RUN",
-    "new_qwen3_initial16": "Corrected6f8 selected by b8b7, actual result pending.",
+    "new_qwen3_initial16": "Corrected6f8 selected by b8b7, run47140591649:16PASS/0FAIL/0SKIP onLinux144374684637 andWindows144374684477; originalfull log proof85185be5b9b8b76a0f4c474d7f8768dee8126767. This does not qualify the new UI or model.",
     "model_quality": "NOT_ACCEPTED",
     "installed_family": "NOT_PREPARED",
     "application_build_install": "NOT_RUN"
   },
   "intended_next_gate": {
-    "unique_modules": 249,
-    "common": 216,
+    "unique_modules": 252,
+    "common": 219,
     "linux": 2,
     "windows": 2,
     "media": 22,
     "loopback": 4,
     "mixed": 3,
-    "full_linux": 225,
-    "full_windows": 247
+    "full_linux": 228,
+    "full_windows": 250
   },
-  "scope": "Unreleased source candidate for complete regression qualification. Does not register a profile, acquire a model, execute an application installer or accept translation quality."
+  "scope": "Unreleased source candidate for complete regression qualification. Does not register a profile, acquire a model, execute an application installer or accept translation quality.",
+  "classification_correction": "The complete c737-to-c85 test-path audit found nine changed modules. The DER oracle is already selected. The other eight are explicitly added: three canonical new modules, the existing changed completion-receipt module, two Qwen3 modules and two existing changed localized UI modules. All244 prior modules and30 exact mixed node obligations remain.",
+  "additional_whole_modules": [
+    "tests/audio/test_res03_dialogue_admission.py",
+    "tests/audio/test_res04_dshow_inventory_authority.py",
+    "tests/audio/test_res12_read_descriptor_adoption.py",
+    "tests/audio/test_res03_completion_receipt.py",
+    "tests/assistant/test_translation_qwen3_wire.py",
+    "tests/loopback/test_translation_qwen3_adapter.py",
+    "tests/ui/test_api_connections_locale.py",
+    "tests/ui/test_translation_locale.py"
+  ]
 }
