@@ -1,0 +1,67 @@
+name: RES12 nontruncating native lock qualification
+on:
+  pull_request:
+    branches: [resonance/cloud-handoff]
+    paths: ['.github/workflows/res12-nontruncating-13f10f2.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 13f10f2e71d97118f2bfa9919ecf2324a944b6aa
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Verify source and install test dependencies only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 13f10f2e71d97118f2bfa9919ecf2324a944b6aa
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/operations/_locks.py)" = 341380d41e9c6c459ebefda7067779c9fef91bcd
+          test "$(git rev-parse HEAD:carr-library/tests/test_res12_native_lock_nontruncating.py)" = eb82c8a9562fe4c60570631c01e2f4532df5248c
+          python -c "import sys, subprocess, tomllib; p=tomllib.load(open('pyproject.toml','rb'))['project']; subprocess.check_call([sys.executable,'-m','pip','install',*p['dependencies'],*p['optional-dependencies']['test'],*p['optional-dependencies']['sync']])"
+      - name: Run existing resource contracts on both systems
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py tests/test_res12_resource_boundaries.py
+      - name: POSIX acquisition regressions
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python -m pytest -ra -q tests/test_res12_native_lock_nontruncating.py --junitxml=lock.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('lock.xml').findall('.//testcase')
+          assert len(cases) == 7, len(cases)
+          assert not any(c.find(t) is not None for c in cases for t in ('failure','error','skipped'))
+          print('Exact production POSIX lock cases: 7 PASS')
+          PY
+      - name: Negative control on actual original source
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          git restore --source=33c2b7091a08893f562e0d82f5c544a17ab8aba5 -- src/carr_library/operations/_locks.py
+          test "$(git hash-object src/carr_library/operations/_locks.py)" = 7f38fb21d69d99f18b93d43ee4b0d92ae01ed3be
+          status=0
+          python -m pytest -ra -q 'tests/test_res12_native_lock_nontruncating.py::test_late_foreign_leaf[regular]' 'tests/test_res12_native_lock_nontruncating.py::test_late_foreign_leaf[hardlink]' tests/test_res12_native_lock_nontruncating.py::test_existing_empty_mode_preserved --junitxml=baseline.xml || status=$?
+          test "$status" = 1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse('baseline.xml').findall('.//testcase')
+          assert len(cases) == 3 and all(c.find('failure') is not None for c in cases)
+          assert not any(c.find(t) is not None for c in cases for t in ('error','skipped'))
+          print('Expected original acquisition regressions: 3 FAIL')
+          PY
