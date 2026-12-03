@@ -2,6 +2,7 @@
 from array import array
 import ctypes
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -41,20 +42,18 @@ def profile(folder, engine, assets, settings, *, license='synthetic-fixture', **
 
 @pytest.fixture
 def actual_fluid_profile(tmp_path):
-    library = Path('/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4')
-    soundfont = Path('/usr/share/sounds/sf2/TimGM6mb.sf2')
-    if not library.is_file() or not soundfont.is_file():
-        pytest.skip('Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.')
-    font_bytes = soundfont.read_bytes()
-    assert hashlib.sha256(font_bytes).hexdigest() == 'c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854'
-    settings = dict(api_source_revision=music.FLUIDSYNTH_API_SOURCE, backend='library',
-                    library='libfluidsynth.so', soundfont='instrument.sf2', runtime_version='2.4.4',
-                    runtime_license='LGPL-2.1-or-later', timeout_seconds=60,
-                    output_rights_notice='TimGM6mb GPL-2.0-only. Private local fixture; asset is not published.')
-    return profile(tmp_path / 'fluid-profile', 'fluidsynth',
-        {'libfluidsynth.so': library.read_bytes(), 'instrument.sf2': font_bytes,
-         'soundfont-license.txt': Path('/usr/share/doc/timgm6mb-soundfont/copyright').read_bytes()},
-        settings, license='GPL-2.0-only')
+    if sys.platform != 'linux':
+        pytest.skip('Actual FluidSynth shared-library fixture requires Linux.')
+    # Reuse the reviewed native qualification fixture. It observes the actual
+    # installed library and CLI version through both production guards, checks
+    # the fixed SoundFont bytes, and retains both original license notices.
+    fixture_path = Path(__file__).with_name('test_res05_native_fluidsynth_profile.py')
+    spec = importlib.util.spec_from_file_location('res05_actual_fluid_assets', fixture_path)
+    assert spec is not None and spec.loader is not None
+    native = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(native)
+    assets = native.native_assets.__wrapped__(tmp_path)
+    return native.profile(tmp_path / 'fluid-profile', assets, 'library')
 
 
 def test_actual_fluidsynth_renders_original_midi_and_resumes(tmp_path, actual_fluid_profile, ffmpeg):
