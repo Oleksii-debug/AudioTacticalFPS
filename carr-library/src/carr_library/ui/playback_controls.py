@@ -179,8 +179,8 @@ class PlaybackWorkspace:
             def checked():
                 if monotonic_ns() >= until:
                     raise TimeoutError('Restoring the checked playlist reached its selected time allowance.')
-                if not self.current():
-                    raise InterruptedError('The original playback scope is no longer selected.')
+                # The UI selection can remain unchanged while its directory is replaced.
+                self.guard()
                 return False
             try:
                 self.player.restore_configuration(self.snapshot, cancelled=checked)
