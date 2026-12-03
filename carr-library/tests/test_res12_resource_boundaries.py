@@ -111,23 +111,31 @@ def test_snapshot_stop_during_native_probe_preserves_receipt(tmp_path, monkeypat
     identity = 'a' * 32
     receipt = coordinator.leases_root / (identity + '.json')
     receipt.write_bytes(b'{}')
+    lock_path = receipt.with_suffix('.lock')
+    seed = NativeLock(lock_path, retain_path=True)
+    assert seed.acquire()
+    seed.release()
+    lock_identity = broker._slot_identity(lock_path)
     stopped = False
     original = NativeLock.acquire
 
     def acquire(lock):
         nonlocal stopped
         acquired = original(lock)
-        if lock.path == receipt.with_suffix('.lock') and acquired:
+        if lock.path == lock_path and acquired:
             stopped = True
         return acquired
 
     monkeypatch.setattr(NativeLock, 'acquire', acquire)
     with pytest.raises(models.ResourceCancelled):
         coordinator.snapshot(cancelled=lambda: stopped)
+    assert stopped
     assert receipt.read_bytes() == b'{}'
-    assert not receipt.with_suffix('.lock').exists()
+    assert broker._slot_identity(lock_path) == lock_identity
+    monkeypatch.setattr(NativeLock, 'acquire', original)
     assert coordinator.snapshot()['leases'] == []
-    assert not receipt.exists()
+    assert receipt.read_bytes() == b'{}'
+    assert broker._slot_identity(lock_path) == lock_identity
 
 
 def test_snapshot_stop_during_live_read_preserves_owner(tmp_path, monkeypatch):
@@ -212,28 +220,35 @@ def test_reserve_stop_before_duplicate_dispatch_preserves_existing_lease(tmp_pat
     assert coordinator.snapshot()['leases'] == []
 
 
-def test_disappearing_native_lock_reaps_only_unowned_receipt(tmp_path, monkeypatch):
+def test_disappearing_legacy_native_lock_preserves_ambiguous_receipt(tmp_path, monkeypatch):
     coordinator = _coordinator(tmp_path)
     identity = 'b' * 32
     receipt = coordinator.leases_root / (identity + '.json')
     receipt.write_bytes(b'{}')
-    owner = NativeLock(receipt.with_suffix('.lock'))
+    owner = NativeLock(receipt.with_suffix('.lock'), retain_path=True)
     assert owner.acquire()
-    original = broker.regular
+    original = broker._slot_identity
     released = False
 
-    def checked(path, **kwargs):
+    def checked(path):
         nonlocal released
         if Path(path) == owner.path and not released:
             owner.release()
-            owner.path.unlink(missing_ok=True)
+            owner.path.unlink()
             released = True
-        return original(path, **kwargs)
+        return original(path)
 
-    monkeypatch.setattr(broker, 'regular', checked)
+    monkeypatch.setattr(broker, '_slot_identity', checked)
     try:
-        assert coordinator.snapshot()['leases'] == []
-        assert released and not receipt.exists()
+        with pytest.raises(models.ResourceStateError, match='Legacy resource receipt has no native lock'):
+            coordinator.snapshot()
+        assert released
+        assert receipt.read_bytes() == b'{}'
+        assert not owner.path.exists()
+        with pytest.raises(models.ResourceStateError, match='Legacy resource receipt has no native lock'):
+            coordinator.snapshot()
+        assert receipt.read_bytes() == b'{}'
+        assert not owner.path.exists()
     finally:
         owner.release()
 
