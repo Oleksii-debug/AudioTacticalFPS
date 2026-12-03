@@ -28,9 +28,11 @@
   "correction": "Remove inherited PSModulePath only from the child environment. Use the system Windows PowerShell executable for the NVDA listener identity probe. Preserve original commands, pinned compiler verification, NVDA process/version/hash ownership, deadlines and failure gates.",
   "tests": [
     "tests/packaging/test_assemble_owner_delivery.py",
-    "tests/ui/test_res13_nvda_receipt_admission.py"
+    "tests/ui/test_res13_nvda_receipt_admission.py",
+    "tests/ui/test_nvda_observation_contract.py"
   ],
   "source_execution": "NOT_RUN",
   "native_execution": "NOT_RUN",
-  "scope": "Regression code and preserved observed failure; no inherited final release or accessibility PASS."
+  "scope": "Regression code and preserved observed failure; no inherited final release or accessibility PASS.",
+  "same_boundary_preventive_correction": "The actual keyboard/speech probe's Get-CimInstance process-ownership guard uses the same child-shell environment isolation; both existing-instance refusals remain mandatory. Its queued bf0 run has not supplied a failure or PASS."
 }

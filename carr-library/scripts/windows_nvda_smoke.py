@@ -99,8 +99,12 @@ def no_existing_nvda(executable):
     # Normal NVDA launch replaces an existing instance. Never do so, even in CI.
     command = ("@(Get-CimInstance Win32_Process -Filter \"Name = 'nvda.exe' OR "
                "Name = 'nvda_noUIAccess.exe' OR Name = 'nvda_slave.exe'\").Count")
-    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-                            capture_output=True, text=True, timeout=15, check=True)
+    # A pwsh parent may pass incompatible module paths through Python.
+    powershell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    environment = {key: value for key, value in os.environ.items()
+                   if key.upper() != "PSMODULEPATH"}
+    result = subprocess.run([str(powershell), "-NoProfile", "-NonInteractive", "-Command", command],
+                            env=environment, capture_output=True, text=True, timeout=15, check=True)
     if result.stdout.strip() != "0":
         raise RuntimeError("An NVDA process already exists; no instance will be replaced.")
     running = subprocess.run([str(executable), "--check-running"], timeout=15,

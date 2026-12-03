@@ -9,6 +9,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/windows_nvda_smoke.py'
@@ -119,6 +121,49 @@ class StartupIdentityTests(unittest.TestCase):
             # Original NVDA's documented fallback is recorded, never replaced
             # with a synthetic driver. Queue qualification is separate from audio.
             probe.validate_startup({**row, 'synthesizer': 'silence'}, **kwargs)
+
+
+class ExistingNvdaProcessTests(unittest.TestCase):
+    def test_system_shell_isolated_from_pwsh_and_both_existing_instance_checks_run(self):
+        inherited = {"SystemRoot": str(SCRIPT.parent / "synthetic Windows"),
+                     "PSModulePath": "PowerShell 7 modules", "ProgramFiles": "kept"}
+        before = dict(inherited)
+        launch = Mock(side_effect=[SimpleNamespace(stdout="0\n"), SimpleNamespace(returncode=1)])
+        processes = SimpleNamespace(run=launch, DEVNULL=-3)
+        with patch.object(probe, "os", SimpleNamespace(environ=inherited)), \
+                patch.object(probe, "subprocess", processes):
+            probe.no_existing_nvda(Path("selected-nvda.exe"))
+        self.assertEqual(inherited, before)
+        self.assertEqual(launch.call_count, 2)
+        first, second = launch.call_args_list
+        self.assertEqual(first.args[0][0], str(Path(inherited["SystemRoot"]) /
+            "System32/WindowsPowerShell/v1.0/powershell.exe"))
+        self.assertFalse(any(key.upper() == "PSMODULEPATH" for key in first.kwargs["env"]))
+        self.assertEqual(first.kwargs["env"]["ProgramFiles"], "kept")
+        self.assertTrue(first.kwargs["check"])
+        self.assertEqual(first.kwargs["timeout"], 15)
+        self.assertEqual(second.args[0], ["selected-nvda.exe", "--check-running"])
+
+    def test_nonempty_or_unreadable_process_inventory_still_refuses_nvda_start(self):
+        for output in ("1\n", "2\n", "", "unreadable"):
+            with self.subTest(output=output):
+                launch = Mock(return_value=SimpleNamespace(stdout=output))
+                with patch.object(probe, "os", SimpleNamespace(environ={"SystemRoot": "Windows"})), \
+                        patch.object(probe, "subprocess", SimpleNamespace(run=launch, DEVNULL=-3)):
+                    with self.assertRaisesRegex(RuntimeError, "already exists"):
+                        probe.no_existing_nvda(Path("selected-nvda.exe"))
+                self.assertEqual(launch.call_count, 1)
+
+    def test_nvda_check_running_failure_remains_a_refusal(self):
+        for result in (0, 2, -1):
+            with self.subTest(result=result):
+                launch = Mock(side_effect=[SimpleNamespace(stdout="0"),
+                                           SimpleNamespace(returncode=result)])
+                with patch.object(probe, "os", SimpleNamespace(environ={"SystemRoot": "Windows"})), \
+                        patch.object(probe, "subprocess", SimpleNamespace(run=launch, DEVNULL=-3)):
+                    with self.assertRaisesRegex(RuntimeError, "existing or unidentifiable"):
+                        probe.no_existing_nvda(Path("selected-nvda.exe"))
+                self.assertEqual(launch.call_count, 2)
 
 
 if __name__ == '__main__':
