@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 import wave
@@ -78,6 +79,19 @@ if mode == 'failure':
 '''
 
 
+def python_child_options(options):
+    # The synthetic peer is this test interpreter, not the admitted native
+    # binary. Hosted shared-Python builds may need their own local libpython.
+    # Preserve the captured production environment unchanged for assertions.
+    result = dict(options)
+    if sys.platform.startswith('linux'):
+        library = sysconfig.get_config_var('LIBDIR')
+        if library:
+            environment = options.get('env')
+            result['env'] = dict(os.environ if environment is None else environment, LD_LIBRARY_PATH=library)
+    return result
+
+
 def write_wav(path, *, frames=80000, rate=16000, channels=1):
     with wave.open(str(path), 'wb') as output:
         output.setnchannels(channels)
@@ -116,7 +130,7 @@ def environment(tmp_path, monkeypatch, project):
         calls.append((tuple(args), kwargs))
         assert args[0] == str(executable)
         assert kwargs['owned_tree'] is True
-        return actual_run([sys.executable, str(worker), *args[1:]], **kwargs)
+        return actual_run([sys.executable, str(worker), *args[1:]], **python_child_options(kwargs))
     monkeypatch.setattr(native.capture_process, 'run_process', protocol)
     def seal(mode='success'):
         model.write_text(json.dumps({'mode': mode}), encoding='utf-8')
@@ -485,7 +499,7 @@ def test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder
     def routed(args, **kwargs):
         if args[0] == str(decoder):
             decoded_calls.append(tuple(args))
-            return env['process_runner']([sys.executable, str(decoder_script), *args[1:]], **kwargs)
+            return env['process_runner']([sys.executable, str(decoder_script), *args[1:]], **python_child_options(kwargs))
         return native_runner(args, **kwargs)
     monkeypatch.setattr(native.capture_process, 'run_process', routed)
     revised = env['run']()
