@@ -140,6 +140,112 @@ jobs:
           & (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/invoke-acestep-offline.ps1') -Phase render -HostPython $env:ACE_HOST_PYTHON -Diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') -Product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') -Work $env:ACE_WORK -Companion $env:ACE_COMPANION -Evidence $env:ACE_EVIDENCE
           $result = Get-Content (Join-Path $env:ACE_EVIDENCE 'actual-inference.json') -Raw | ConvertFrom-Json
           if ($result.status -ne 'PASS' -or $result.product_sha -ne $env:PRODUCT_REF -or $result.actual_inferences -ne 1 -or $result.frames -ne 480000 -or $result.runtime_unchanged -ne $true -or $result.audio_runtime_unchanged -ne $true -or $result.verified_packaged_python_files -lt 1) { throw 'Actual production inference proof is incomplete.' }
+      - name: Retain exact bounded text receipts in the job log
+        if: always()
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $code = @'
+          import hashlib, json, os, pathlib, stat
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'ace-cpu-evidence'
+          names = (
+              'source.json', 'controller-python.json', 'initial-resources.json',
+              'product-wheel.json', 'required-contracts.txt',
+              'prepare-runtime.json', 'prepare-runtime.txt',
+              'imports-socket.txt', 'imports-firewall.json',
+              'native-imports.json', 'native-imports.txt', 'pcm-files.json',
+              'prepare-complete.json', 'prepare-complete.txt',
+              'render-socket.txt', 'render-firewall.json',
+              'actual-inference.json', 'actual-inference.txt',
+              'actual-worker-observations.json',
+          )
+          remaining = 2 * 1024**2
+          rows = []
+          def emit(row):
+              global remaining
+              encoded = json.dumps(row, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
+              if len(encoded) + 1 > remaining - 65536:
+                  row = {key: value for key, value in row.items()
+                         if key not in ('content', 'tail')}
+                  row['display'] = 'OMITTED_AT_TOTAL_LOG_BOUND'
+                  encoded = json.dumps(row, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
+              if len(encoded) + 1 > remaining:
+                  raise RuntimeError('The fixed ACE text receipt inventory exceeds its log bound.')
+              print(encoded, flush=True)
+              remaining -= len(encoded) + 1
+              return {key: value for key, value in row.items() if key not in ('content', 'tail')}
+          def identity(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+                      info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          def ordinary(info):
+              return (stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                      and not getattr(info, 'st_file_attributes', 0) & 0x400)
+          emit({'scope': 'ACE_TEXT_OBSERVATIONS_ONLY',
+                'diagnostic_commit': os.environ['GITHUB_SHA'],
+                'product_commit': os.environ['PRODUCT_REF'],
+                'native_result': 'RETAINED_ACTUAL_REPORTS_ONLY',
+                'binary_publication': 'NOT_PERFORMED'})
+          root_before = None
+          if os.path.lexists(root):
+              root_before = root.lstat()
+              if (not stat.S_ISDIR(root_before.st_mode)
+                      or getattr(root_before, 'st_file_attributes', 0) & 0x400):
+                  raise RuntimeError('The fixed ACE evidence directory is not an ordinary directory.')
+          for name in names:
+              path = root / name
+              row = {'path': name}
+              try:
+                  if root_before is None or not os.path.lexists(path):
+                      row['display'] = 'NOT_PRODUCED'
+                  else:
+                      before = path.lstat()
+                      if not ordinary(before) or not 0 <= before.st_size <= 16 * 1024**2:
+                          raise RuntimeError('The text receipt is not an ordinary bounded file.')
+                      flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
+                      descriptor = os.open(path, flags)
+                      digest, used, first, tail = hashlib.sha256(), 0, bytearray(), bytearray()
+                      with os.fdopen(descriptor, 'rb') as stream:
+                          if identity(os.fstat(stream.fileno())) != identity(before):
+                              raise RuntimeError('The text receipt changed before its held read.')
+                          for block in iter(lambda: stream.read(65536), b''):
+                              used += len(block)
+                              if used > before.st_size:
+                                  raise RuntimeError('The text receipt grew during its held read.')
+                              digest.update(block)
+                              if len(first) < 128 * 1024:
+                                  first.extend(block[:128 * 1024 - len(first)])
+                              tail.extend(block)
+                              del tail[:-32768]
+                          if (used != before.st_size
+                                  or identity(os.fstat(stream.fileno())) != identity(before)
+                                  or identity(path.lstat()) != identity(before)):
+                              raise RuntimeError('The text receipt changed during its held read.')
+                      now = root.lstat()
+                      if (now.st_dev, now.st_ino) != (root_before.st_dev, root_before.st_ino):
+                          raise RuntimeError('The evidence directory changed during retention.')
+                      row.update(bytes=used, sha256=digest.hexdigest())
+                      if name.endswith('.json') and used <= len(first):
+                          try:
+                              content = json.loads(bytes(first).decode('utf-8-sig'))
+                              encoded = json.dumps(content, ensure_ascii=True, allow_nan=False)
+                              if len(encoded) <= 128 * 1024:
+                                  row.update(display='COMPLETE_JSON', content=content)
+                              else:
+                                  row.update(display='BOUNDED_TEXT_TAIL', tail=bytes(tail).decode('utf-8', 'replace'))
+                          except (ValueError, UnicodeError):
+                              row.update(display='BOUNDED_INVALID_JSON_TAIL', tail=bytes(tail).decode('utf-8', 'replace'))
+                      else:
+                          row.update(display='BOUNDED_TEXT_TAIL', tail=bytes(tail).decode('utf-8', 'replace'))
+              except Exception as error:
+                  row.update(display='OBSERVATION_FAILED',
+                             error=(type(error).__name__ + ': ' + str(error))[:2048])
+              rows.append(emit(row))
+          emit({'scope': 'ACE_TEXT_RECEIPT_INVENTORY', 'files': rows,
+                'native_result': 'NO_RESULT_CREATED_BY_RETENTION'})
+          '@
+          python -I -B -X utf8 -c $code
+          if ($LASTEXITCODE -ne 0) { throw 'The bounded ACE text retention failed; the original native result remains unchanged.' }
       - name: Preserve bounded text observations only
         if: always()
         uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808
