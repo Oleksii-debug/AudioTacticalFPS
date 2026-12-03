@@ -216,7 +216,7 @@ jobs:
       - name: Exercise companion packaging boundaries with synthetic wheels
         if: ${{ !cancelled() && steps.companion_dependencies.outcome == 'success' }}
         run: |
-          python -m pytest -q -rs --junitxml=ci-results/res07-source/companion.xml tests/packaging/test_supplied_asr_companion.py
+          python -m pytest -q -rs --junitxml=ci-results/res07-source/companion.xml tests/packaging/test_supplied_asr_companion.py tests/packaging/test_res14_wheel_admission.py
       - name: Retain source contract evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
