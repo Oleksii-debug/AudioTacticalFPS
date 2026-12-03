@@ -59,7 +59,8 @@ jobs:
         run: |
           set -euo pipefail
           cd product/carr-library
-          python -m pytest -q --import-mode=importlib tests/loopback/test_translation_qwen_adapter.py --junitxml="$GITHUB_WORKSPACE/qwen-translation-evidence/protocol.xml" 2>&1 | tee "$GITHUB_WORKSPACE/qwen-translation-evidence/protocol.txt"
+          export RES09_PREFLIGHT_PRODUCT="$GITHUB_WORKSPACE/product"
+          python -m pytest -q --import-mode=importlib tests/loopback/test_translation_qwen_adapter.py "$GITHUB_WORKSPACE/diagnostic/carr-library/tests/assistant/test_res09_qwen_ci_controller.py" --junitxml="$GITHUB_WORKSPACE/qwen-translation-evidence/protocol.xml" 2>&1 | tee "$GITHUB_WORKSPACE/qwen-translation-evidence/protocol.txt"
       - name: Run owned real CPU translation on the unchanged public64-case corpus
         run: |
           set -euo pipefail

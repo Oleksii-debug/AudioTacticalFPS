@@ -137,6 +137,81 @@ def settle(process):
     return process.returncode
 
 
+def source_environment(product):
+    environment = {key: value for key, value in os.environ.items()
+                   if not any(term in key.upper() for term in ('TOKEN', 'SECRET', 'PASSWORD', 'API_KEY'))}
+    environment.update(OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1',
+        HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1',
+        PYTHONDONTWRITEBYTECODE='1',
+        PYTHONPATH=os.pathsep.join(str(product / root) for root in ('carr-library/src', 'carr-library')))
+    return environment
+
+
+def print_failure_log(path):
+    """Expose the bounded public probe traceback without interpreting log commands."""
+    limit = 32 * 1024
+    with path.open('rb') as stream:
+        size = stream.seek(0, os.SEEK_END)
+        stream.seek(max(0, size - limit))
+        raw = stream.read(limit)
+    print('PUBLIC_PROBE_FAILURE_LOG', json.dumps({'file': path.name, 'bytes': size,
+        'tail_bytes': len(raw), 'truncated': size > limit,
+        'text': raw.decode('utf-8', errors='replace')}, ensure_ascii=True), flush=True)
+
+
+def import_preflight(product, source_commit, environment, output):
+    # -P excludes the implicit current directory, which would otherwise hide the
+    # missing bootstrap root for -c while the real script still fails to import it.
+    code = '''
+import importlib, json, sys
+from pathlib import Path
+product = Path(sys.argv[1]).resolve(strict=True)
+sys.path.insert(0, str(product / 'carr-library/scripts'))
+probe = importlib.import_module('res09_qwen_runtime_probe')
+names = ('carr_library.application', 'carr_library.providers',
+    'carr_library.assistant.translation', 'carr_library.assistant.translation_state',
+    'carr_library.assistant.translation_structure', 'carr_library.assistant.translation_qwen',
+    'res09_quality_cases')
+modules = tuple(importlib.import_module(name) for name in names)
+hashes = probe.bind_source(product, sys.argv[2], modules)
+import bootstrap.vendor.cairn_extractors.hasher
+origins = {}
+for name, module in sorted(sys.modules.items()):
+    if name == 'carr_library' or name.startswith('carr_library.') or name == 'bootstrap' or name.startswith('bootstrap.'):
+        file = getattr(module, '__file__', None)
+        paths = (file,) if file is not None else tuple(getattr(module, '__path__', ()))
+        if not paths:
+            raise RuntimeError('Preflight cannot bind an application module origin: ' + name)
+        expected = 'carr-library/bootstrap/' if name.startswith('bootstrap') else 'carr-library/src/carr_library/'
+        relatives = [Path(path).resolve(strict=True).relative_to(product).as_posix() for path in paths]
+        if any(not (relative + ('/' if file is None else '')).startswith(expected) for relative in relatives):
+            raise RuntimeError('Preflight loaded an application module from another origin: ' + name)
+        origins[name] = {'kind': 'module' if file is not None else 'namespace', 'paths': relatives}
+print(json.dumps({'status': 'SOURCE_IMPORTS_PASS', 'source_commit': sys.argv[2],
+                  'module_sha256': hashes, 'origins': origins}, sort_keys=True))
+'''
+    path = output / 'source-import-preflight.log'
+    process = None
+    try:
+        with path.open('xb') as stream:
+            process = subprocess.Popen([sys.executable, '-B', '-P', '-c', code,
+                str(product), source_commit], cwd=product / 'carr-library', env=environment,
+                stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
+            result = process.wait(timeout=60)
+        require(result == 0, 'Fresh application source imports failed before model download.')
+        require(path.stat().st_size <= 256 * 1024, 'Source import evidence exceeds its bound.')
+        receipt = json.loads(path.read_text(encoding='utf-8'))
+        require(receipt['status'] == 'SOURCE_IMPORTS_PASS' and receipt['source_commit'] == source_commit,
+                'Source import receipt differs from the requested checkpoint.')
+        return receipt
+    except BaseException:
+        if path.exists():
+            print_failure_log(path)
+        raise
+    finally:
+        settle(process)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--product', type=Path, required=True)
@@ -165,6 +240,10 @@ def main(argv=None):
         raise KeyboardInterrupt('Owned qualification interrupted by signal ' + str(signum))
     signal.signal(signal.SIGTERM, interrupted)
     try:
+        environment = source_environment(product)
+        report['source_import_preflight'] = import_preflight(product, head, environment, args.output)
+        save(destination, report)
+        print('SOURCE_IMPORTS_PASS', head, flush=True)
         for definition in ASSETS:
             row = prepare_asset(args.assets, definition)
             report['assets'].append(row)
@@ -173,12 +252,7 @@ def main(argv=None):
         binary = extract_runtime(args.assets / 'runtime.zip', runtime)
         runtime_before = inventory(runtime)
         report['runtime_inventory'] = runtime_before
-        environment = {key: value for key, value in os.environ.items()
-                       if not any(term in key.upper() for term in ('TOKEN', 'SECRET', 'PASSWORD', 'API_KEY'))}
-        environment.update(LD_LIBRARY_PATH=str(binary.parent), OMP_NUM_THREADS='2',
-            OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', HF_HUB_OFFLINE='1',
-            TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1',
-            PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=str(product / 'carr-library/src'))
+        environment['LD_LIBRARY_PATH'] = str(binary.parent)
         version = subprocess.run([str(binary), '--version'], capture_output=True, timeout=20,
                                  check=True, env=environment)
         (args.output / 'runtime-version.txt').write_bytes(version.stdout + version.stderr)
@@ -221,13 +295,20 @@ def main(argv=None):
                     '--product', str(product), '--source-commit', head, '--origin', origin,
                     '--output', str(args.output / name), '--allow-loopback', *extra]
                 start = time.monotonic()
-                with (args.output / (name + '.log')).open('wb') as log:
-                    probe = subprocess.Popen(command, cwd=product / 'carr-library', env=environment,
-                        stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
-                    result = probe.wait(timeout=3600 if not extra else 660)
+                log_path = args.output / (name + '.log')
+                try:
+                    with log_path.open('wb') as log:
+                        probe = subprocess.Popen(command, cwd=product / 'carr-library', env=environment,
+                            stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+                        result = probe.wait(timeout=3600 if not extra else 660)
+                except BaseException:
+                    print_failure_log(log_path)
+                    raise
                 report['probes'].append({'name': name, 'exit_code': result,
                                          'seconds': round(time.monotonic() - start, 3)})
                 save(destination, report)
+                if result != 0:
+                    print_failure_log(log_path)
                 require(result == 0, 'Actual application probe failed: ' + name)
                 require(server.poll() is None, 'Owned server exited during application inference.')
                 for review_path in sorted((args.output / name).glob('*/quality-review.json')):
