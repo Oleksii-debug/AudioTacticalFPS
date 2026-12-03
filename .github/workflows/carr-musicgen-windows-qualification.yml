@@ -10,6 +10,9 @@ on:
       - carr-library/scripts/musicgen-windows-build.json
       - carr-library/scripts/repack_audiocraft_inference.py
       - carr-library/scripts/check_audiocraft_inference_wheel.py
+      - carr-library/scripts/build_ffmpeg6_msvc_sdk.py
+      - carr-library/scripts/check_ffmpeg6_msvc_sdk.py
+      - carr-library/scripts/ffmpeg6-msvc-source.json
       - carr-library/scripts/check_musicgen_*.py
       - .github/workflows/carr-musicgen-windows-qualification.yml
   workflow_dispatch:
@@ -62,14 +65,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -B -m unittest discover -s scripts -p check_audiocraft_inference_wheel.py -v 2>&1 | Tee-Object 'musicgen-windows-results/inference-wheel-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Prepare complete pinned Python and unchanged native dependency sources with MSVC
+          python -B -m unittest discover -s scripts -p check_ffmpeg6_msvc_sdk.py -v 2>&1 | Tee-Object 'musicgen-windows-results/source-sdk-contracts.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build the source-bound core SDK, complete Python and unchanged native dependency sources
         id: runtime
-        timeout-minutes: 35
+        timeout-minutes: 60
         shell: cmd
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64
           if errorlevel 1 exit /b %ERRORLEVEL%
-          python -X utf8 -B scripts\prepare_musicgen_windows_runtime.py --source-root "%GITHUB_WORKSPACE%\carr-library" --source-commit "%GITHUB_SHA%" --root "%RUNNER_TEMP%\carr-musicgen-inference" --work "%RUNNER_TEMP%\carr-musicgen-build" > musicgen-windows-results\runtime-prepare.txt 2>&1
+          python -X utf8 -B scripts\prepare_musicgen_windows_runtime.py --source-root "%GITHUB_WORKSPACE%\carr-library" --source-commit "%GITHUB_SHA%" --root "%RUNNER_TEMP%\carr-musicgen-inference" --work "%RUNNER_TEMP%\carr-musicgen-build" --sdk-profile source-msvc --msys2-root "C:\msys64" > musicgen-windows-results\runtime-prepare.txt 2>&1
           set "MUSICGEN_PREPARE_EXIT=%ERRORLEVEL%"
           type musicgen-windows-results\runtime-prepare.txt
           exit /b %MUSICGEN_PREPARE_EXIT%
@@ -145,6 +150,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -I -B -X utf8 scripts/musicgen_qualification.py audit-import --source-root "$env:GITHUB_WORKSPACE/carr-library" --root $root 2>&1 | Tee-Object 'musicgen-windows-results/real-worker-import.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 scripts/prepare_musicgen_windows_runtime.py --capture-code (Join-Path (Get-Location) 'musicgen-windows-results/runtime-code.json') --source-root "$env:GITHUB_WORKSPACE/carr-library" --source-commit $env:GITHUB_SHA --root $root --work "$env:RUNNER_TEMP/carr-musicgen-build" 2>&1 | Tee-Object 'musicgen-windows-results/code-before-assets.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Acquire only six accepted pinned model and tokenizer assets after real imports
         id: assets
         timeout-minutes: 12
@@ -168,6 +175,8 @@ jobs:
           })
           if ($reports.Count -ne 1 -or $reports[0].actual_musicgen_inference -ne 'PASS' -or $reports[0].windows_inference -ne 'PASS' -or $reports[0].frames -ne 96000 -or $reports[0].sample_rate -ne 48000) { throw 'Genuine Windows adapter receipt is missing.' }
           $reports[0] | ConvertTo-Json -Depth 20 | Set-Content 'musicgen-windows-results/actual-windows-inference.json' -Encoding utf8
+          & (Join-Path $root 'runtime/python.exe') -I -B -X utf8 scripts/prepare_musicgen_windows_runtime.py --verify-code (Join-Path (Get-Location) 'musicgen-windows-results/runtime-code.json') --source-root "$env:GITHUB_WORKSPACE/carr-library" --source-commit $env:GITHUB_SHA --root $root --work "$env:RUNNER_TEMP/carr-musicgen-build" 2>&1 | Tee-Object 'musicgen-windows-results/code-after-render.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Read back exact policy and restore the runner's prior profiles
         if: always()
         timeout-minutes: 5
@@ -220,7 +229,30 @@ jobs:
           New-Item -ItemType Directory 'musicgen-windows-results' -Force | Out-Null
           $runtime = Join-Path $env:RUNNER_TEMP 'carr-musicgen-inference/windows-runtime-provenance.json'
           if (Test-Path -LiteralPath $runtime) { Copy-Item -LiteralPath $runtime 'musicgen-windows-results/runtime-provenance.json' }
-          [ordered]@{source_commit=$env:GITHUB_SHA;source_workflow='carr-musicgen-windows-qualification.yml';scope='Explicit inference distribution, original MusicGen worker and model assets';installed_desktop='NOT_RUN';listening='NOT_RUN';long_form='NOT_RUN';runtime_distribution_clearance='NOT_RUN';binary_model_audio_uploads='NONE'} | ConvertTo-Json | Set-Content 'musicgen-windows-results/scope.json' -Encoding utf8
+          $code = @'
+          import json, os, pathlib
+          result = pathlib.Path('musicgen-windows-results')
+          build = pathlib.Path(os.environ['RUNNER_TEMP']) / 'carr-musicgen-build'
+          logs = build / 'ffmpeg6-build/logs'
+          tails = []
+          for index, path in enumerate(sorted(logs.glob('*.txt'))):
+              if index >= 64:
+                  raise ValueError('Unexpected SDK diagnostic file count')
+              with path.open('rb') as incoming:
+                  incoming.seek(max(0, path.stat().st_size - 65536))
+                  tail = incoming.read(65536)
+              (result / ('sdk-' + path.name)).write_bytes(tail)
+              tails.append({'name':path.name,'original_bytes':path.stat().st_size,'retained_tail_bytes':len(tail)})
+          (result / 'sdk-log-inventory.json').write_text(json.dumps(tails,indent=2)+'\n',encoding='utf-8')
+          manifest = build / 'ffmpeg6-sdk/ffmpeg6-msvc-sdk.json'
+          if manifest.exists():
+              if manifest.stat().st_size > 4 * 1024**2:
+                  raise ValueError('Oversized SDK receipt')
+              (result / 'source-sdk.json').write_bytes(manifest.read_bytes())
+          '@
+          $code | python -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [ordered]@{source_commit=$env:GITHUB_SHA;source_workflow='carr-musicgen-windows-qualification.yml';scope='Explicit inference distribution, source-bound core MSVC SDK, original MusicGen worker and model assets';installed_desktop='NOT_RUN';listening='NOT_RUN';long_form='NOT_RUN';runtime_distribution_clearance='NOT_RUN';binary_model_audio_uploads='NONE'} | ConvertTo-Json | Set-Content 'musicgen-windows-results/scope.json' -Encoding utf8
       - name: Upload only text qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

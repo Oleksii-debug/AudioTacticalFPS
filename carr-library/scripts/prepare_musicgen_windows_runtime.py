@@ -38,7 +38,7 @@ MAX_EXPANDED_BYTES = 512 * 1024**2
 MAX_MEMBERS = 50000
 HOSTS = frozenset(("github.com", "release-assets.githubusercontent.com",
                   "objects.githubusercontent.com", "files.pythonhosted.org",
-                  "download.pytorch.org", "download-r2.pytorch.org", "www.gyan.dev"))
+                  "download.pytorch.org", "download-r2.pytorch.org", "www.gyan.dev", "ffmpeg.org"))
 PYTHON_SHA256 = "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
 PYAV_REVISION = "de5a3b365fe6e0f5dd7398f1c34a4bfb736d5f4b"
 AUDIOCRAFT_REVISION = "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d"
@@ -241,6 +241,36 @@ def load_qualification(source):
     return module
 
 
+
+def load_source_sdk(source):
+    path = source / "scripts" / "build_ffmpeg6_msvc_sdk.py"
+    spec = importlib.util.spec_from_file_location("_musicgen_source_sdk", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def prepare_source_sdk(source, work, python, env, source_commit, msys2_root):
+    """Build the fixed core SDK with the already admitted physical Python prefix."""
+    module = load_source_sdk(source)
+    pin = module.source_lock()
+    archive = work / "archives" / "ffmpeg-6.0.tar.xz"
+    observed = download(pin, archive)
+    output = work / "ffmpeg6-sdk"
+    run([python, "-I", "-B", "-X", "utf8", source / "scripts" / "build_ffmpeg6_msvc_sdk.py",
+         "--source-archive", archive, "--source-commit", source_commit,
+         "--msys2-root", msys2_root, "--work", work / "ffmpeg6-build", "--output", output],
+        cwd=work, env=env, timeout=1860)
+    selected_hash = digest(output / module.MANIFEST)
+    admitted, report = module.verify_sdk(output, expected_manifest_sha256=selected_hash)
+    if report["builder"]["source_commit"] != source_commit:
+        raise ValueError("The selected source SDK was built by a different product checkout.")
+    emit({"stage": "source_sdk_admitted", "manifest_sha256": selected_hash,
+          "actual_pyav_import": "NOT_RUN", "actual_musicgen_inference": "NOT_RUN"})
+    return admitted, {"profile": "source-msvc", "manifest_sha256": selected_hash,
+        "source_archive": observed, "source_commit": source_commit}
+
+
 def one_wheel(directory, name):
     wheels = list(directory.glob(name + "-*.whl"))
     if len(wheels) != 1 or not wheels[0].name.endswith("-cp311-cp311-win_amd64.whl"):
@@ -398,6 +428,12 @@ def audit_inference(args):
     provenance = json.loads(provenance_path.read_bytes())
     if provenance["source_commit"] != args.source_commit or provenance["upstream_source"] != AUDIOCRAFT_REVISION:
         raise ValueError("The runtime preparation belongs to another source.")
+    if provenance["sdk"]["profile"] == "source-msvc":
+        sdk = load_source_sdk(args.source_root)
+        _, observed = sdk.verify_sdk(root / "notices" / "ffmpeg6-sdk",
+            expected_manifest_sha256=provenance["sdk"]["manifest_sha256"])
+        if observed["builder"]["source_commit"] != args.source_commit:
+            raise ValueError("The retained SDK source receipt belongs to another checkout.")
     wheel = plain(work / "built-wheels" / INFERENCE_WHEEL, directory=False)
     identity = provenance["built_wheels"][INFERENCE_WHEEL]
     if wheel.stat().st_size != identity["bytes"] or digest(wheel) != identity["sha256"]:
@@ -420,9 +456,121 @@ def audit_inference(args):
           "actual_worker_import": "NOT_RUN", "actual_musicgen_inference": "NOT_RUN"})
 
 
+
+def code_inventory(root, manifest_module, *, omit=frozenset()):
+    """Reuse complete traversal and byte snapshots with unchanged application caps."""
+    root = manifest_module.local_path(root)
+    # This sentinel is outside root, so no regular runtime file is excluded.
+    paths = manifest_module._complete_inventory(root,
+        root.parent / ".musicgen-code-inventory-sentinel", cancelled=lambda: False)
+    if len(paths) > manifest_module.MAX_MODEL_FILES:
+        raise ValueError("The code inventory exceeds the application file budget.")
+    files, names, total = {}, {}, 0
+    for relative in sorted(paths):
+        parts = PurePosixPath(relative).parts
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            previous = names.setdefault(prefix.casefold(), prefix)
+            if previous != prefix:
+                raise ValueError("The code inventory contains Windows case aliases.")
+        if relative in omit:
+            continue
+        path = root.joinpath(*parts)
+        sha256, size = manifest_module._digest_snapshot(path, expected_root=root,
+            require_unlinked=True, max_bytes=8 * GIB - total)
+        files[relative] = {"bytes": size, "sha256": sha256}
+        total += size
+    return files
+
+
+def model_additions(root, shared):
+    return {shared.asset_target(root, row[3]).relative_to(root).as_posix() for row in shared.ASSETS} | {
+        "hf-cache/hub/models--t5-base/refs/main", "hf-cache/hub/version.txt", "local-model.json"}
+
+
+def code_payload(root, files, source_commit, shared):
+    forbidden = model_additions(root, shared) - {"hf-cache/hub/version.txt"}
+    allowed_roots = {"qualification-constraints.txt", "windows-build-recipe.json",
+        "python-provenance.json", "windows-runtime-provenance.json", "hf-cache/hub/version.txt"}
+    if (not files or forbidden & set(files)
+            or any(not name.startswith(("runtime/", "notices/")) and name not in allowed_roots for name in files)):
+        raise ValueError("Capture a complete code-only tree before acquiring model assets.")
+    if "runtime/python.exe" not in files or "windows-runtime-provenance.json" not in files:
+        raise ValueError("The complete interpreter or native preparation receipt is missing.")
+    cache = files.get("hf-cache/hub/version.txt")
+    if cache is not None and cache != {"bytes": 1, "sha256": hashlib.sha256(b"1").hexdigest()}:
+        raise ValueError("Unexpected pre-assets tokenizer cache metadata.")
+    return {"schema": "resonance.musicgen-code/1", "source_commit": source_commit,
+        "audiocraft_revision": AUDIOCRAFT_REVISION, "platform": "win_amd64",
+        "python": "3.11.18", "files": files}
+
+
+def verify_code_payload(root, report, source_commit, shared, manifest_module):
+    keys = {"schema", "source_commit", "audiocraft_revision", "platform", "python", "files"}
+    if (type(report) is not dict or set(report) != keys
+            or report["schema"] != "resonance.musicgen-code/1"
+            or report["source_commit"] != source_commit
+            or report["audiocraft_revision"] != AUDIOCRAFT_REVISION
+            or report["platform"] != "win_amd64" or report["python"] != "3.11.18"
+            or type(report["files"]) is not dict
+            or not 1 <= len(report["files"]) <= manifest_module.MAX_MODEL_FILES):
+        raise ValueError("The selected code receipt does not match this runtime profile.")
+    before = report["files"]
+    for name, row in before.items():
+        if (type(name) is not str or type(row) is not dict or set(row) != {"bytes", "sha256"}
+                or type(row["bytes"]) is not int or not 0 <= row["bytes"] <= 8 * GIB
+                or type(row["sha256"]) is not str or not re.fullmatch(r"[0-9a-f]{64}", row["sha256"])):
+            raise ValueError("The code receipt has an invalid file identity.")
+    code_payload(root, before, source_commit, shared)
+    additions = model_additions(root, shared) - set(before)
+    # Model bytes have their separate fixed-asset and complete-manifest checks.
+    # Here all other files must be the exact code snapshot taken before weights.
+    actual = code_inventory(root, manifest_module, omit=additions)
+    if actual != before or any(not (root / path).is_file() for path in additions):
+        raise ValueError("The code changed or the complete model addition set is missing.")
+    return {"status": "CODE_UNCHANGED", "checked_code_files": len(before),
+            "checked_code_bytes": sum(row["bytes"] for row in before.values()),
+            "source_commit": source_commit, "native_acceptance": "SEPARATE_RECEIPT_REQUIRED"}
+
+
+def code_receipt(args):
+    audit_inference(args)
+    root = plain(args.root, directory=True)
+    shared = load_qualification(args.source_root)
+    manifest_module, _ = shared.source_modules(args)
+    provenance = json.loads((root / "windows-runtime-provenance.json").read_bytes())
+    if provenance["sdk"]["profile"] != "source-msvc":
+        raise ValueError("The vendor qualification-only SDK cannot become a source-bound code companion.")
+    selected = plain(args.capture_code or args.verify_code)
+    if selected.is_relative_to(root):
+        raise ValueError("Keep the code receipt outside the inventoried runtime.")
+    if args.capture_code is not None:
+        if os.path.lexists(selected):
+            raise FileExistsError("A code receipt already exists.")
+        files = code_inventory(root, manifest_module)
+        report = code_payload(root, files, args.source_commit, shared)
+        raw = (json.dumps(report, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
+        if len(raw) > manifest_module.MAX_MODEL_MANIFEST_BYTES:
+            raise ValueError("The code receipt exceeds the application's manifest byte budget.")
+        with selected.open("xb") as output:
+            output.write(raw)
+        emit({"status": "CODE_CAPTURED_BEFORE_ASSETS", "files": len(files),
+              "bytes": sum(row["bytes"] for row in files.values()), "receipt_sha256": digest(selected),
+              "actual_musicgen_inference": "NOT_RUN", "distribution_qualification": "NOT_RUN"})
+    else:
+        report, receipt_sha256 = manifest_module._read_json_snapshot(selected,
+            max_bytes=manifest_module.MAX_MODEL_MANIFEST_BYTES)
+        result = verify_code_payload(root, report, args.source_commit, shared, manifest_module)
+        emit({**result, "receipt_sha256": receipt_sha256})
+
+
 def prepare(args):
     if sys.platform != "win32" or struct.calcsize("P") != 8:
         raise ValueError("Native dependency preparation requires a Windows x64 controller.")
+    if args.sdk_profile not in ("source-msvc", "official-pyav-qa"):
+        raise ValueError("Select the source MSVC SDK or the explicit vendor qualification-only profile.")
+    if args.sdk_profile == "source-msvc" and args.msys2_root is None:
+        raise ValueError("The source SDK needs the explicitly selected existing MSYS2 root.")
     source, root, work = paths(args.source_root, args.root, args.work)
     git = source_identity(source, args.source_commit)
     if shutil.disk_usage(root.parent).free < 10 * GIB:
@@ -466,7 +614,16 @@ def prepare(args):
              "assert pathlib.Path(sys.executable).parent==pathlib.Path(sys.prefix)==pathlib.Path(sys.base_prefix); "
              "print(json.dumps({'python':sys.version,'prefix':sys.prefix}))")
     interpreter = json.loads(run([python, "-I", "-B", "-X", "utf8", "-c", check], cwd=work, env=env, timeout=30))
+    if args.sdk_profile == "source-msvc":
+        # Fail the finite native source build before downloading Torch or weights.
+        vendor, sdk_identity = prepare_source_sdk(source, work, python, env,
+            args.source_commit, args.msys2_root)
+        inputs["ffmpeg6-source"] = sdk_identity["source_archive"]
+    else:
+        sdk_identity = {"profile": "official-pyav-qa", "distribution_review": "NOT_ESTABLISHED"}
     for name, row in lock["assets"].items():
+        if name == "pyav-ffmpeg" and args.sdk_profile == "source-msvc":
+            continue
         inputs[name] = download(row, archive_dir / row["filename"])
         emit({"stage": "native_input_verified", "name": name, **inputs[name]})
     constraints = root / "qualification-constraints.txt"
@@ -481,8 +638,9 @@ def prepare(args):
     run(pip + ["--index-url", "https://pypi.org/simple", "-c", constraints] +
         [archive_dir / lock["assets"][name]["filename"] for name in cpu],
         cwd=work, env=env, timeout=600)
-    vendor = work / "pyav-vendor"
-    extract(archive_dir / lock["assets"]["pyav-ffmpeg"]["filename"], vendor)
+    if args.sdk_profile == "official-pyav-qa":
+        vendor = work / "pyav-vendor"
+        extract(archive_dir / lock["assets"]["pyav-ffmpeg"]["filename"], vendor)
     av_stage = work / "av-source"
     extract(archive_dir / lock["assets"]["av"]["filename"], av_stage, prefix="av-11.0.0")
     built, repaired = work / "built-wheels", work / "repaired-wheels"
@@ -524,6 +682,12 @@ def prepare(args):
     shutil.copyfile(av_stage / "av-11.0.0" / "LICENSE.txt", notices / "pyav" / "LICENSE.txt")
     shutil.copyfile(archive_dir / lock["assets"]["av"]["filename"],
                     notices / "pyav" / "av-11.0.0-original-source.tar.gz")
+    if args.sdk_profile == "source-msvc":
+        sdk = load_source_sdk(source)
+        sdk.verify_sdk(vendor, expected_manifest_sha256=sdk_identity["manifest_sha256"])
+        retained = notices / "ffmpeg6-sdk"
+        shutil.copytree(vendor, retained)
+        sdk.verify_sdk(retained, expected_manifest_sha256=sdk_identity["manifest_sha256"])
     (root / "windows-build-recipe.json").write_bytes(raw)
     (root / "python-provenance.json").write_text(json.dumps(python_lock, indent=2) + "\n", encoding="utf-8")
     cleaned = shared.remove_redundant_bytecode(root / "runtime")
@@ -541,6 +705,7 @@ def prepare(args):
                          INFERENCE_WHEEL: inference_identity},
         "distribution_profile": {"name": INFERENCE_NAME, "version": INFERENCE_VERSION,
                                  "omitted_upstream_requirements": ["pesq"]},
+        "sdk": sdk_identity,
         "recipe_sha256": hashlib.sha256(raw).hexdigest(),
         "upstream_source": shared.AUDIOCRAFT_REVISION,
         "native_recipe": lock["pyav_recipe"], "inventory_before_manifest": inventory,
@@ -559,9 +724,19 @@ def main(argv=None):
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
-    parser.add_argument("--audit-inference", action="store_true", help="Verify the installed original source and absent PESQ before worker import.")
+    parser.add_argument("--sdk-profile", choices=("source-msvc", "official-pyav-qa"),
+                        help="Required for preparation. Vendor SDK is qualification-only.")
+    parser.add_argument("--msys2-root", type=Path,
+                        help="Existing MSYS2 tools for the source MSVC SDK profile.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--audit-inference", action="store_true", help="Verify the installed original source and absent PESQ before worker import.")
+    modes.add_argument("--capture-code", type=Path, help="Write a new external code-only receipt before assets.")
+    modes.add_argument("--verify-code", type=Path, help="Recheck that code receipt after the genuine render.")
     args = parser.parse_args(argv)
-    (audit_inference if args.audit_inference else prepare)(args)
+    if args.capture_code is not None or args.verify_code is not None:
+        code_receipt(args)
+    else:
+        (audit_inference if args.audit_inference else prepare)(args)
     return 0
 
 

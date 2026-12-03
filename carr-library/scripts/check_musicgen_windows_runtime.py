@@ -200,6 +200,105 @@ class WindowsRuntimeBuilderTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "wheel inventory"):
             builder.verify_inference_files(wheel)
 
+
+    def code_fixture(self):
+        source = SCRIPT.parent.parent
+        shared = builder.load_qualification(source)
+        manifest_module, _ = shared.source_modules(SimpleNamespace(source_root=source))
+        root = self.base / "code"
+        (root / "runtime").mkdir(parents=True)
+        (root / "runtime/python.exe").write_bytes(b"finite interpreter fixture")
+        (root / "windows-runtime-provenance.json").write_bytes(b"{}")
+        files = builder.code_inventory(root, manifest_module)
+        payload = builder.code_payload(root, files, "a" * 40, shared)
+        return root, shared, manifest_module, payload
+
+    def add_model_fixture(self, root, shared):
+        for relative in builder.model_additions(root, shared):
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"finite model-addition fixture, no inference")
+
+    def test_complete_code_snapshot_survives_only_the_known_model_additions(self):
+        root, shared, manifest_module, payload = self.code_fixture()
+        self.add_model_fixture(root, shared)
+        result = builder.verify_code_payload(root, payload, "a" * 40, shared, manifest_module)
+        self.assertEqual(result["status"], "CODE_UNCHANGED")
+        self.assertEqual(result["checked_code_files"], 2)
+        self.assertEqual(result["native_acceptance"], "SEPARATE_RECEIPT_REQUIRED")
+
+    def test_changed_added_or_removed_code_cannot_reuse_the_pre_assets_receipt(self):
+        root, shared, manifest_module, payload = self.code_fixture()
+        self.add_model_fixture(root, shared)
+        python = root / "runtime/python.exe"
+        original = python.read_bytes()
+        python.write_bytes(b"changed interpreter")
+        with self.assertRaisesRegex(ValueError, "code changed"):
+            builder.verify_code_payload(root, payload, "a" * 40, shared, manifest_module)
+        python.write_bytes(original)
+        extra = root / "runtime/unlisted.pth"
+        extra.write_bytes(b"unexpected code")
+        with self.assertRaisesRegex(ValueError, "code changed"):
+            builder.verify_code_payload(root, payload, "a" * 40, shared, manifest_module)
+        extra.unlink()
+        python.unlink()
+        with self.assertRaisesRegex(ValueError, "code changed"):
+            builder.verify_code_payload(root, payload, "a" * 40, shared, manifest_module)
+
+    def test_model_bytes_cannot_enter_the_code_only_snapshot(self):
+        root, shared, manifest_module, _ = self.code_fixture()
+        (root / "state_dict.bin").write_bytes(b"not code")
+        with self.assertRaisesRegex(ValueError, "before acquiring model"):
+            builder.code_payload(root, builder.code_inventory(root, manifest_module), "a" * 40, shared)
+
+    def test_code_readback_requires_all_expected_models_without_hashing_them_as_code(self):
+        root, shared, manifest_module, payload = self.code_fixture()
+        self.add_model_fixture(root, shared)
+        (root / "state_dict.bin").unlink()
+        with self.assertRaisesRegex(ValueError, "addition set is missing"):
+            builder.verify_code_payload(root, payload, "a" * 40, shared, manifest_module)
+
+    def test_code_snapshot_uses_real_unlinked_file_and_entry_budget_guards(self):
+        root, _, manifest_module, _ = self.code_fixture()
+        os.link(root / "runtime/python.exe", self.base / "outside-link")
+        with self.assertRaisesRegex(ValueError, "hard links"):
+            builder.code_inventory(root, manifest_module)
+        (self.base / "outside-link").unlink()
+        with patch.object(manifest_module, "MAX_MODEL_DIRECTORY_ENTRIES", 1), \
+                self.assertRaisesRegex(ValueError, "entry budget"):
+            builder.code_inventory(root, manifest_module)
+
+    def test_unreadable_code_subtree_cannot_disappear_from_the_complete_snapshot(self):
+        root, _, manifest_module, _ = self.code_fixture()
+        real_scandir = os.scandir
+        def unreadable(path):
+            if Path(path) == root / "runtime":
+                raise PermissionError("finite denied-subtree fixture")
+            return real_scandir(path)
+        with patch.object(manifest_module.os, "scandir", side_effect=unreadable), \
+                self.assertRaisesRegex(ValueError, "unreadable or incomplete"):
+            builder.code_inventory(root, manifest_module)
+
+    def test_source_sdk_must_bind_the_actual_pinned_child_and_current_product(self):
+        source = self.base / "source"
+        work = self.base / "work"
+        (work / "ffmpeg6-sdk").mkdir(parents=True)
+        (work / "ffmpeg6-sdk/ffmpeg6-msvc-sdk.json").write_bytes(b"selected receipt")
+        sdk = SimpleNamespace(source_lock=lambda: {"fixed": "source"}, MANIFEST="ffmpeg6-msvc-sdk.json",
+            verify_sdk=Mock(return_value=(work / "ffmpeg6-sdk", {"builder": {"source_commit": "b" * 40}})))
+        python = self.base / "complete/runtime/python.exe"
+        with patch.object(builder, "load_source_sdk", return_value=sdk), \
+                patch.object(builder, "download", return_value={"sha256": "c" * 64}), \
+                patch.object(builder, "run") as command, \
+                self.assertRaisesRegex(ValueError, "different product checkout"):
+            builder.prepare_source_sdk(source, work, python, {}, "a" * 40, self.base / "msys2")
+        argv = command.call_args.args[0]
+        self.assertEqual(argv[:5], [python, "-I", "-B", "-X", "utf8"])
+        self.assertEqual(argv[argv.index("--source-commit") + 1], "a" * 40)
+        self.assertEqual(command.call_args.kwargs["timeout"], 1860)
+        sdk.verify_sdk.assert_called_once_with(work / "ffmpeg6-sdk",
+            expected_manifest_sha256=hashlib.sha256(b"selected receipt").hexdigest())
+
 if __name__ == "__main__":
     unittest.main()
 
