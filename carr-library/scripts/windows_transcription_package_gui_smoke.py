@@ -29,7 +29,7 @@ from zipfile import ZipFile
 ARCHIVE_BYTES = 560754534
 ARCHIVE_SHA256 = "751c0ab7e7cc3a88b10886e164dcfb85a64f345669973b61a81769ebe8bb0548"
 MANIFEST_SHA256 = "1b0cf0b09aa47a43792c18826afaa82146378f4fab34f535272f61d23f40e3d1"
-UTILITY_GIT_BLOB = "57f53c5684050826096c12396e1b28e933309fc4"
+UTILITY_GIT_BLOB = "d711d12033fe9950f001c1239fd858828ed44fee"
 TOTAL_SECONDS = 900
 
 
@@ -45,6 +45,51 @@ def utilities():
     namespace = {"__name__": "resonance_native_window_utilities", "__file__": str(path)}
     exec(compile(canonical, str(path), "exec"), namespace)
     return namespace["NativeWindows"], namespace["installed_identity"]
+
+
+def native_window_snapshot(native, expected_owner):
+    """Bounded observation only; this never admits a window or sends input."""
+    row = {"expected_owner": int(expected_owner or 0), "foreground": None,
+           "owner_chain": []}
+    try:
+        window = native.user.GetForegroundWindow()
+        row["foreground"] = int(window or 0)
+        seen = set()
+        while window and len(row["owner_chain"]) < 8:
+            handle = int(window)
+            if handle in seen:
+                row["owner_cycle"] = True
+                break
+            seen.add(handle)
+            pid = native.process_id(window)
+            item = {"hwnd": handle, "pid": pid}
+            row["owner_chain"].append(item)
+            if pid != os.getpid():
+                item["foreign_process"] = True
+                break  # Do not read another process's title or controls.
+            item.update(class_name=native.text(window, class_name=True)[:128],
+                        title=native.text(window)[:512],
+                        enabled=bool(native.user.IsWindowEnabled(window)),
+                        visible=bool(native.user.IsWindowVisible(window)))
+            window = native.user.GetWindow(window, 4)  # GW_OWNER, read-only.
+        if window and len(row["owner_chain"]) == 8:
+            row["owner_chain_truncated"] = True
+        if row["owner_chain"] and row["owner_chain"][0]["pid"] == os.getpid():
+            row["focus"] = int(native.focus() or 0)
+    except Exception as error:
+        row["observation_error"] = (type(error).__name__ + ": " + str(error))[:1024]
+    return row
+
+
+def retain_window_snapshot(locale, observation):
+    """Keep changed observations bounded without replacing the first failure."""
+    rows = locale.setdefault("window_observations", [])
+    if rows and rows[-1] == observation:
+        return
+    if len(rows) >= 64:
+        locale["window_observations_truncated"] = True
+        return
+    rows.append(observation)
 
 
 def require_report(report):
@@ -241,10 +286,23 @@ def run_probe(args, report, persist):
             checked(name + " left the verified saved profile unchanged",
                     store.snapshot().profiles == (profile[0],))
 
+        def observe_windows(label):
+            observation = {"phase": label}
+            try:
+                owner = state["view"].dialog.GetHandle() if panel_alive() else frame.GetHandle()
+                observation.update(native_window_snapshot(native, owner))
+                if panel_alive():
+                    observation["transcription_status"] = state["view"].status.GetValue()[:2048]
+            except Exception as error:
+                observation["observation_error"] = (type(error).__name__ + ": " + str(error))[:1024]
+            retain_window_snapshot(locale, observation)
+            return observation
+
         def fail(message):
             if state["failed"]:
                 locale["errors"].append(str(message)[:2048])
                 return
+            locale["failure_window"] = observe_windows("failure: " + state["phase"])
             locale["errors"].append(str(message)[:16384])
             state["failed"] = True
             state["cleanup_deadline"] = time.monotonic() + 60
@@ -307,6 +365,7 @@ def run_probe(args, report, persist):
             target, owner = view.buttons[name], view.dialog.GetHandle()
             expected = focus(target, owner)
             yield from wait(lambda: native.focus() == expected, "native button focus: " + name)
+            observe_windows("activate: " + name)
             key(wx.WXK_SPACE, owner)
             yield from wait(lambda: True, "native button action: " + name)
 
@@ -332,6 +391,7 @@ def run_probe(args, report, persist):
         def chooser(title):
             found = {}
             def present():
+                observe_windows("chooser: " + title)
                 handle = native.chooser(state["view"].dialog.GetHandle(), translate(title))
                 if handle:
                     found["handle"] = handle

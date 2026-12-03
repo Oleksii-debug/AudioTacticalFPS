@@ -155,3 +155,249 @@ def test_actual_readonly_ledger_oracle_does_not_create_or_hide_missing_data(tmp_
     before = ledger.path.read_bytes()
     assert PROBE["read_ledger"](ledger.path) == {"approval": 1, "operation": 1}
     assert ledger.path.read_bytes() == before
+
+
+@pytest.fixture
+def accepted_qwen_translation(tmp_path):
+    """Real service/ledger/export with synthetic wire bytes; never a model claim."""
+    import json
+    from types import SimpleNamespace
+    from carr_library.application import LibraryApp
+    from carr_library.assistant.translation import TranslationService, language_approval, translation_approval
+    from carr_library.providers import ProfileStore, ProviderGateway
+    from tests.loopback.test_translation_qwen_adapter import discovery, reply, profile
+
+    source = "The library stores report QX-17."
+    translated = "Бібліотека зберігає звіт QX-17."
+    calls = []
+    class Wire:
+        def get(self, selected, route, headers, **options):
+            assert route == "/v1/models" and headers == {}
+            calls.append(("GET", route))
+            return json.dumps(discovery()).encode()
+        def post(self, selected, route, body, headers, **options):
+            assert route == "/completion" and headers == {}
+            calls.append(("POST", route))
+            assert type(body) is bytes
+            result = reply(json.loads(body.decode("utf-8")))
+            result["content"] = json.dumps({"translation": translated}, ensure_ascii=False)
+            return json.dumps(result, ensure_ascii=False).encode("utf-8")
+
+    app = LibraryApp(tmp_path / "library")
+    original = app.add_text(app.create_workspace("Native oracle fixture"), "Retained original", source)
+    source_path = app.assets.resolve(original["asset"])
+    before_source = source_path.read_bytes()
+    profiles = ProfileStore(app.root / "api-connections.json")
+    selected = profiles.save(profile())
+    ledger = BudgetLedger(app.root / "api-operations.sqlite")
+    service = TranslationService(app.root, profiles=profiles,
+                                 gateway=ProviderGateway(ledger, transport=Wire()))
+    service.refresh_languages(selected, approval=language_approval(selected))
+    permit = translation_approval(selected, source, "en", "uk", 0)
+    identity = service.submit(selected, source, "en", "uk", approval=permit)
+    assert service.resume(identity)["status"] == "complete"
+    job = service.jobs.load(identity)
+    target = tmp_path / "export"
+    service.export(identity, target)
+    assert calls == [("GET", "/v1/models"), ("POST", "/completion")]
+    assert source_path.read_bytes() == before_source
+    return SimpleNamespace(service=service, ledger=ledger, profile=selected, job=job,
+        operations=ledger.report(identity), source=source, translated=translated, export=target,
+        source_path=source_path, before_source=before_source, calls=calls)
+
+
+def test_qwen_native_oracles_admit_real_saved_gateway_receipts_and_structured_export(accepted_qwen_translation):
+    fixture = accepted_qwen_translation
+    row = PROBE["require_qwen_translation_result"](fixture.job, fixture.operations, fixture.profile,
+        fixture.source, "en", "uk", fixture.translated)
+    exported = PROBE["require_qwen_translation_export"](fixture.export, fixture.job)
+    assert row["operation_count"] == 1 and row["status"] == "PASS"
+    assert row["source"] == "en" and row["target"] == "uk"
+    assert exported["export_count"] == 1 and len(exported["export_files"]) == 7
+    assert fixture.source_path.read_bytes() == fixture.before_source
+    assert fixture.calls == [("GET", "/v1/models"), ("POST", "/completion")]
+
+
+@pytest.mark.parametrize("damage", (
+    "source", "pair", "profile", "approval", "incomplete", "display",
+    "receipt", "response-hash", "missing-operation", "uncertain", "duplicate-operation"))
+def test_qwen_native_oracle_rejects_false_completion(accepted_qwen_translation, damage):
+    from copy import deepcopy
+    fixture = accepted_qwen_translation
+    job, operations, displayed = deepcopy(fixture.job), deepcopy(fixture.operations), fixture.translated
+    if damage == "source":
+        job["source_text"] += " changed"
+    elif damage == "pair":
+        job["target_language"] = "en"
+    elif damage == "profile":
+        job["profile"]["id"] = "another-profile"
+    elif damage == "approval":
+        job["approval"]["max_calls"] = 2
+    elif damage == "incomplete":
+        job["status"] = "paused"
+    elif damage == "display":
+        displayed = fixture.source
+    elif damage == "receipt":
+        job["receipts"][0]["text"] += " changed"
+    elif damage == "response-hash":
+        job["receipts"][0]["response_sha256"] = "0" * 64
+    elif damage == "missing-operation":
+        operations.clear()
+    elif damage == "uncertain":
+        operations[0]["state"] = "uncertain"
+    else:
+        operations.append(deepcopy(operations[0]))
+    with pytest.raises(AssertionError):
+        PROBE["require_qwen_translation_result"](job, operations, fixture.profile,
+            fixture.source, "en", "uk", displayed)
+    assert fixture.service.jobs.load(fixture.job["id"]) == fixture.job
+    assert fixture.source_path.read_bytes() == fixture.before_source
+
+
+@pytest.mark.parametrize("damage", ("missing", "extra", "source", "translation", "quality", "structured", "narration"))
+def test_actual_export_is_not_accepted_when_a_member_or_provenance_changes(accepted_qwen_translation, damage):
+    from hashlib import sha256
+    import json
+    fixture = accepted_qwen_translation
+    folder = fixture.export
+    provenance = folder / "translation-provenance.json"
+    receipt = json.loads(provenance.read_text(encoding="utf-8"))
+    if damage == "missing":
+        (folder / "bilingual.txt").unlink()
+    elif damage == "extra":
+        (folder / "extra.txt").write_text("unlisted", encoding="utf-8")
+    elif damage in ("source", "translation"):
+        filename = "original.txt" if damage == "source" else "translated.txt"
+        raw = b"modified and rehashed"
+        (folder / filename).write_bytes(raw)
+        receipt["files"][filename] = sha256(raw).hexdigest()
+    elif damage == "quality":
+        receipt["automated_translation_quality"] = "PASS"
+    elif damage == "structured":
+        path = folder / "structured-translation.json"
+        value = json.loads(path.read_text(encoding="utf-8"))
+        value["documents"][0]["sections"][0]["text"] += " changed"
+        raw = json.dumps(value, ensure_ascii=False).encode("utf-8")
+        path.write_bytes(raw)
+        receipt["files"][path.name] = sha256(raw).hexdigest()
+    else:
+        from carr_library.reader.narration_text import NarrationDraft
+        draft = NarrationDraft(fixture.source, source_id="translation-source:" + fixture.job["source_sha256"])
+        draft.replace_range(0, len(draft.text), "Changed narration", reason="Synthetic negative control")
+        raw = json.dumps(draft.to_dict(), ensure_ascii=False).encode("utf-8")
+        path = folder / "translation.narration.json"
+        path.write_bytes(raw)
+        receipt["files"][path.name] = sha256(raw).hexdigest()
+    provenance.write_text(json.dumps(receipt, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(AssertionError):
+        PROBE["require_qwen_translation_export"](folder, fixture.job)
+    assert fixture.source_path.read_bytes() == fixture.before_source
+
+
+@pytest.mark.parametrize("damage", ("none", "planner", "old-account", "extra", "endpoint", "provider", "credentials"))
+def test_translation_handoff_preserves_the_owned_planner_and_all_prior_accounts(damage):
+    previous, planner = retained(), local_profile("planner")
+    from carr_library.providers import QWEN_TRANSLATION_PROVIDER
+    translated = ProviderProfile("translation-new", "Local Qwen translation", QWEN_TRANSLATION_PROVIDER,
+        "http://127.0.0.1:18089", local_planner_runtime.MODEL, ("translation",), local=True)
+    rows = [previous, planner, translated]
+    if damage == "none":
+        assert PROBE["require_qwen_translation_profile"](rows, (previous,), planner) == translated
+        return
+    if damage == "planner":
+        rows[1] = replace(planner, name="Changed planner")
+    elif damage == "old-account":
+        rows[0] = replace(previous, name="Changed old connection")
+    elif damage == "extra":
+        rows.append(replace(translated, id="extra-translator"))
+    elif damage == "endpoint":
+        rows[2] = replace(translated, endpoint="http://127.0.0.1:18090")
+    elif damage == "provider":
+        rows[2] = replace(translated, provider="openai-compatible", endpoint=local_planner_runtime.ORIGIN,
+                          capabilities=("llm",))
+    else:
+        # A foreign credential cannot be silently ignored even before a request.
+        rows[2] = replace(translated)
+        object.__setattr__(rows[2], "credential_ref", "synthetic-unexpected-reference")
+    with pytest.raises(AssertionError):
+        PROBE["require_qwen_translation_profile"](rows, (previous,), planner)
+
+
+def test_readonly_ledger_snapshot_detects_same_count_receipt_mutation(tmp_path):
+    ledger = BudgetLedger(tmp_path / "operations.sqlite")
+    connection = sqlite3.connect(ledger.path)
+    try:
+        with connection:
+            connection.execute("INSERT INTO approval VALUES (?, ?)", ("synthetic", "a" * 64))
+            connection.execute("INSERT INTO operation VALUES (?, ?, ?, ?, ?, ?)",
+                ("synthetic-operation", "synthetic", "b" * 64, 0, "complete", "c" * 64))
+        before_bytes = ledger.path.read_bytes()
+        first = PROBE["ledger_snapshot"](ledger.path)
+        assert ledger.path.read_bytes() == before_bytes
+        with connection:
+            connection.execute("UPDATE operation SET output_sha256=?", ("d" * 64,))
+        second = PROBE["ledger_snapshot"](ledger.path)
+        assert first != second
+        assert len(first["approval"]) == len(second["approval"]) == 1
+        assert len(first["operation"]) == len(second["operation"]) == 1
+    finally:
+        connection.close()
+
+
+def test_native_class_buffer_preserves_the_actual_dialog_class():
+    """Replay the observed oversize class-API failure; native execution is separate."""
+    import ctypes
+    from types import SimpleNamespace
+    observed = []
+    def read_class(window, buffer, count):
+        observed.append((window, count))
+        if count >= 32768:
+            return 0
+        buffer.value = "#32770"
+        return len(buffer.value)
+    native = object.__new__(PROBE["NativeWindows"])
+    native.c = SimpleNamespace(create_unicode_buffer=ctypes.create_unicode_buffer,
+                               get_last_error=lambda: 87)
+    native.user = SimpleNamespace(GetClassNameW=read_class)
+    assert native.text(123, class_name=True) == "#32770"
+    assert observed == [(123, 512)]
+
+
+def test_native_class_failure_propagates_its_real_error():
+    import ctypes
+    from types import SimpleNamespace
+    native = object.__new__(PROBE["NativeWindows"])
+    native.c = SimpleNamespace(create_unicode_buffer=ctypes.create_unicode_buffer,
+                               get_last_error=lambda: 1400)
+    native.user = SimpleNamespace(GetClassNameW=lambda *args: 0)
+    with pytest.raises(OSError, match="GetClassNameW") as caught:
+        native.text(123, class_name=True)
+    assert caught.value.errno == 1400
+
+
+def test_native_class_truncation_cannot_satisfy_any_chooser_predicate():
+    import ctypes
+    from types import SimpleNamespace
+    def truncated(window, buffer, count):
+        buffer.value = "x" * (count - 1)
+        return count - 1
+    native = object.__new__(PROBE["NativeWindows"])
+    native.c = SimpleNamespace(create_unicode_buffer=ctypes.create_unicode_buffer,
+                               get_last_error=lambda: 0)
+    native.user = SimpleNamespace(GetClassNameW=truncated)
+    with pytest.raises(ValueError, match="truncated"):
+        native.text(123, class_name=True)
+
+
+def test_native_empty_title_keeps_its_existing_independent_buffer():
+    import ctypes
+    from types import SimpleNamespace
+    calls = []
+    def empty_title(window, buffer, count):
+        calls.append((window, count))
+        return 0
+    native = object.__new__(PROBE["NativeWindows"])
+    native.c = SimpleNamespace(create_unicode_buffer=ctypes.create_unicode_buffer)
+    native.user = SimpleNamespace(GetWindowTextW=empty_title)
+    assert native.text(123) == ""
+    assert calls == [(123, 32768)]

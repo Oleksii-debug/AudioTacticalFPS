@@ -400,3 +400,139 @@ def test_native_origin_observations_survive_the_actual_guard_without_admitting_e
     assert report["native_closure_observations"][0]["loaded_native_modules"] == rows
     assert report["native_closure_observations"][0]["phase"] == "ACE CPU imports"
     assert report["model_inference"] == "NOT_RUN"
+
+
+def _write_openmp_fixture(builder, fixture, *, changes=None, extra=()):
+    """Real format-v2 ZIP/zstd/tar; all model/DLL/notice bytes are explicit inert fixtures."""
+    files = dict(fixture.files)
+    for name, raw in (changes or {}).items():
+        if raw is None:
+            del files[name]
+        else:
+            files[name] = raw
+    stem = fixture.pin["filename"][:-6]
+    with ZipFile(fixture.package, "w") as archive:
+        archive.writestr("metadata.json", json.dumps({"conda_pkg_format_version": 2}).encode())
+        for component in ("info", "pkg"):
+            raw_tar = io.BytesIO()
+            with builder.NATIVE.tarfile.open(fileobj=raw_tar, mode="w") as tar:
+                for name, raw in files.items():
+                    if (component == "info") != name.startswith("info/"):
+                        continue
+                    member = builder.NATIVE.tarfile.TarInfo(name)
+                    member.size = len(raw)
+                    tar.addfile(member, io.BytesIO(raw))
+                if component == "pkg":
+                    for member in extra:
+                        tar.addfile(member, io.BytesIO(b"x") if member.isfile() else None)
+            archive.writestr(component + "-" + stem + ".tar.zst",
+                             builder.NATIVE.zstandard.ZstdCompressor().compress(raw_tar.getvalue()))
+    fixture.pin["bytes"] = fixture.package.stat().st_size
+    fixture.pin["sha256"] = digest(fixture.package.read_bytes())
+
+
+@pytest.fixture
+def openmp_fixture(builder, tmp_path):
+    original = builder.inputs()[0]["openmp"]
+    pin = json.loads(json.dumps(original))
+    dll = b"MZ inert synthetic OpenMP bytes; never loaded or executed."
+    files = {
+        "Library/bin/vcomp140.dll": dll,
+        "vcomp140.dll": dll,
+        "info/licenses/LICENSE.DOCX": b"Original synthetic DOCX notice bytes.",
+        "info/licenses/LICENSE.RTF": b"Original synthetic RTF notice bytes.",
+        "info/licenses/LICENSE.TXT": b"Original synthetic plain notice bytes.",
+        "info/index.json": json.dumps({"name": pin["package"], **{
+            name: pin[name] for name in ("version", "build", "build_number", "subdir", "license")}}).encode(),
+        "info/about.json": json.dumps({"license": pin["license"], "scope": "synthetic test"}).encode(),
+        "info/unselected.txt": b"Other ordinary archive metadata is inventoried, not installed.",
+    }
+    for name, item in pin["selected_original_files"].items():
+        item["bytes"], item["sha256"] = len(files[name]), digest(files[name])
+    pin["duplicate_original_dll"].update(bytes=len(dll), sha256=digest(dll))
+    pin["original_file_count"] = len(files)
+    pin["original_file_bytes"] = sum(map(len, files.values()))
+    stage = tmp_path / "companion"
+    (stage / "runtime").mkdir(parents=True)
+    (stage / "runtime/vcruntime140.dll").write_bytes(b"Existing VC14 supplement fixture remains unchanged.")
+    fixture = SimpleNamespace(pin=pin, files=files, package=tmp_path / pin["filename"], stage=stage)
+    _write_openmp_fixture(builder, fixture)
+    return fixture
+
+
+def test_openmp_addon_retains_original_dll_all_three_notices_and_existing_supplement(builder, openmp_fixture):
+    fixture = openmp_fixture
+    original = fixture.package.read_bytes()
+    existing = (fixture.stage / "runtime/vcruntime140.dll").read_bytes()
+    report = builder._stage_openmp(fixture.package, fixture.stage, fixture.pin)
+    for name, item in fixture.pin["selected_original_files"].items():
+        assert (fixture.stage / item["destination"]).read_bytes() == fixture.files[name]
+    assert report["native_loading"] == "NOT_RUN" and report["distribution"] == "NOT_CLEARED"
+    assert report["original_dll_copies_equal"] is True
+    assert fixture.package.read_bytes() == original
+    assert (fixture.stage / "runtime/vcruntime140.dll").read_bytes() == existing
+    builder._verify_openmp(fixture.stage, fixture.pin, report)
+
+
+def test_openmp_addon_requires_the_independent_whole_archive_before_any_copy(builder, openmp_fixture):
+    fixture = openmp_fixture
+    raw = fixture.package.read_bytes()
+    fixture.package.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+    with pytest.raises(ValueError, match="OpenMP archive"):
+        builder._stage_openmp(fixture.package, fixture.stage, fixture.pin)
+    assert not (fixture.stage / "runtime/vcomp140.dll").exists()
+    assert not (fixture.stage / "notices").exists()
+
+
+@pytest.mark.parametrize("name", ("Library/bin/vcomp140.dll", "vcomp140.dll",
+                                  "info/licenses/LICENSE.DOCX", "info/licenses/LICENSE.RTF",
+                                  "info/licenses/LICENSE.TXT"))
+def test_openmp_member_pins_cannot_be_replaced_by_resealing_a_synthetic_container(builder, openmp_fixture, name):
+    fixture = openmp_fixture
+    changed = bytes([fixture.files[name][0] ^ 1]) + fixture.files[name][1:]
+    _write_openmp_fixture(builder, fixture, changes={name: changed})
+    with pytest.raises(ValueError, match="independent pin"):
+        builder._stage_openmp(fixture.package, fixture.stage, fixture.pin)
+    assert not (fixture.stage / "runtime/vcomp140.dll").exists()
+    assert not (fixture.stage / "notices").exists()
+
+
+@pytest.mark.parametrize("damage", ("missing-notice", "traversal", "alias", "link"))
+def test_openmp_incomplete_alias_or_linked_inventory_is_refused_before_install(builder, openmp_fixture, damage):
+    fixture = openmp_fixture
+    if damage == "missing-notice":
+        _write_openmp_fixture(builder, fixture, changes={"info/licenses/LICENSE.TXT": None})
+    else:
+        name = "../escape" if damage == "traversal" else "Library/bin/VCOMP140.DLL" if damage == "alias" else "linked"
+        member = builder.NATIVE.tarfile.TarInfo(name)
+        member.size = 1
+        if damage == "link":
+            member.type = builder.NATIVE.tarfile.SYMTYPE
+            member.linkname = "outside"
+            member.size = 0
+        _write_openmp_fixture(builder, fixture, extra=(member,))
+    with pytest.raises(ValueError):
+        builder._stage_openmp(fixture.package, fixture.stage, fixture.pin)
+    assert not (fixture.stage / "runtime/vcomp140.dll").exists()
+    assert not (fixture.stage / "notices").exists()
+
+
+def test_openmp_addon_never_overwrites_an_existing_runtime_file(builder, openmp_fixture):
+    fixture = openmp_fixture
+    destination = fixture.stage / "runtime/vcomp140.dll"
+    destination.write_bytes(b"Other existing runtime authority.")
+    with pytest.raises(FileExistsError):
+        builder._stage_openmp(fixture.package, fixture.stage, fixture.pin)
+    assert destination.read_bytes() == b"Other existing runtime authority."
+    assert not (fixture.stage / "notices").exists()
+
+
+@pytest.mark.parametrize("relative", ("runtime/vcomp140.dll", "notices/vcomp14/LICENSE.TXT",
+                                      "provenance/vcomp14/source.json"))
+def test_openmp_original_authority_survives_later_preparation_work(builder, openmp_fixture, relative):
+    fixture = openmp_fixture
+    report = builder._stage_openmp(fixture.package, fixture.stage, fixture.pin)
+    target = fixture.stage / relative
+    target.write_bytes(target.read_bytes() + b" changed after original admission")
+    with pytest.raises(ValueError, match="OpenMP"):
+        builder._verify_openmp(fixture.stage, fixture.pin, report)

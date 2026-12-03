@@ -26,7 +26,7 @@ import time
 PRODUCT_SHA = "0eb9fa05721885e83b79dd007ed70ddc49909e71"
 MODEL_REPOSITORY = "Nextcloud-AI/madlad400-3b-mt-ct2-int8"
 MODEL_REVISION = "aa32bbdeba7880eff2096ec044cb155a340a9400"
-SERVER_BLOB = "d6c482b18576baf26df6a320f9ae0f97f24bbfda"
+SERVER_BLOB = "2a13e731a382ff84d70bb2eefd12600094ae154d"
 SUPPORT_BLOBS = {
     "__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
     "offline_policy.py": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",

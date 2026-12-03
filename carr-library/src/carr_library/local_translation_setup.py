@@ -39,7 +39,7 @@ SOURCE_PINS = {
     "packaging/build_supplied_asr_companion.py": "da5acc4d94d260e12c4fe9475732d4858e6570f5",
     "packaging/prepare_native_runtime.py": "535b8c03046e3b803cb2411cb47fb4c80d7421c2",
     "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
-    "packaging/madlad-owner-inputs.json": "596c4122e63b56d8aa228ebf107433c8fa66da9f",
+    "packaging/madlad-owner-inputs.json": "ef8682990210316ac5bcb5356b0591d39d1f17db",
     "packaging/windows-madlad-cp311.lock": "377a5f0332fd44404b55761f5292039dc946c733",
     "packaging/native-runtime/source-lock.json": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
     "packaging/native-runtime/pe-compatibility.json": "62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32",
@@ -47,7 +47,7 @@ SOURCE_PINS = {
     "scripts/prepare_supplied_asr.py": "c49028e44f6dbb83f8dc90973e5c1bd26fd6e7a4",
     "scripts/madlad_companion.py": runtime.CONTROLLER_BLOB,
     "scripts/windows_companion_process.py": runtime.PROCESS_HELPER_BLOB,
-    "scripts/res09_madlad_diagnostic.py": "d6c482b18576baf26df6a320f9ae0f97f24bbfda",
+    "scripts/res09_madlad_diagnostic.py": "2a13e731a382ff84d70bb2eefd12600094ae154d",
     # The retained bundle publisher loads this source by its original relative path.
     "src/carr_library/file_publication.py": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
 }

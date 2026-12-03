@@ -105,3 +105,100 @@ def test_a_changed_neighbor_is_rejected_before_its_code_is_executed(probe, tmp_p
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "windows_transcription_package_gui_smoke.py"))
     with pytest.raises(ValueError, match="exact reviewed"):
         probe.utilities()
+
+
+class NativeObservation:
+    """Synthetic Win32 responses exercise diagnostics, never chooser admission."""
+    def __init__(self, records, foreground=20, focus=21):
+        from types import SimpleNamespace
+        self.records, self.foreground, self.focused = records, foreground, focus
+        self.read_titles = []
+        self.user = SimpleNamespace(
+            GetForegroundWindow=lambda: self.foreground,
+            GetWindow=lambda handle, relation: self.records[handle]["owner"],
+            IsWindowEnabled=lambda handle: self.records[handle]["enabled"],
+            IsWindowVisible=lambda handle: self.records[handle]["visible"])
+
+    def process_id(self, handle):
+        return self.records[handle]["pid"]
+
+    def text(self, handle, *, class_name=False):
+        self.read_titles.append((handle, class_name))
+        return self.records[handle]["class_name" if class_name else "title"]
+
+    def focus(self):
+        return self.focused
+
+
+def observed_windows(probe):
+    def record(title, window_class, owner):
+        return dict(pid=probe.os.getpid(), title=title, class_name=window_class,
+                    owner=owner, enabled=True, visible=True)
+    return {20: record("Choose the supplied recognition ZIP", "#32770", 10),
+            10: record("Local speech transcription", "wxWindowNR", 0)}
+
+
+def test_native_observation_preserves_exact_title_class_owner_and_focus(probe):
+    native = NativeObservation(observed_windows(probe))
+    snapshot = probe.native_window_snapshot(native, 10)
+    assert snapshot["foreground"] == 20 and snapshot["focus"] == 21
+    assert [row["hwnd"] for row in snapshot["owner_chain"]] == [20, 10]
+    assert snapshot["owner_chain"][0]["class_name"] == "#32770"
+    assert snapshot["owner_chain"][0]["title"] == "Choose the supplied recognition ZIP"
+    assert snapshot["owner_chain"][1]["class_name"] == "wxWindowNR"
+    assert snapshot["expected_owner"] == 10
+    assert "status" not in snapshot  # Diagnostics grant no native acceptance.
+
+
+def test_native_observation_keeps_an_unrecognized_real_class_instead_of_admitting_it(probe):
+    records = observed_windows(probe)
+    records[20].update(class_name="ObservedUnrecognizedClass", title="Observed title")
+    snapshot = probe.native_window_snapshot(NativeObservation(records), 10)
+    assert snapshot["owner_chain"][0]["class_name"] == "ObservedUnrecognizedClass"
+    assert snapshot["owner_chain"][0]["title"] == "Observed title"
+    assert "status" not in snapshot
+
+
+def test_native_observation_does_not_read_foreign_window_text(probe):
+    records = observed_windows(probe)
+    records[20]["pid"] = probe.os.getpid() + 1
+    native = NativeObservation(records)
+    snapshot = probe.native_window_snapshot(native, 10)
+    assert snapshot["owner_chain"] == [
+        {"hwnd": 20, "pid": probe.os.getpid() + 1, "foreign_process": True}]
+    assert native.read_titles == []
+    assert "focus" not in snapshot
+
+
+def test_native_observation_failure_cannot_replace_the_original_native_error(probe):
+    native = NativeObservation({})
+    snapshot = probe.native_window_snapshot(native, 10)
+    assert snapshot["observation_error"].startswith("KeyError:")
+    locale = {"errors": ["Original chooser timeout"]}
+    probe.retain_window_snapshot(locale, snapshot)
+    assert locale["errors"] == ["Original chooser timeout"]
+
+
+def test_native_observations_are_deduplicated_bounded_and_keep_initial_rows(probe):
+    locale = {}
+    first = {"foreground": 20, "owner_chain": [{"hwnd": 20}]}
+    probe.retain_window_snapshot(locale, first)
+    probe.retain_window_snapshot(locale, deepcopy(first))
+    assert locale["window_observations"] == [first]
+    for index in range(1, 100):
+        probe.retain_window_snapshot(locale, {"foreground": 20 + index})
+    assert len(locale["window_observations"]) == 64
+    assert locale["window_observations"][0] == first
+    assert locale["window_observations"][-1] == {"foreground": 83}
+    assert locale["window_observations_truncated"] is True
+
+
+def test_native_observation_bounds_owner_chain_and_native_strings(probe):
+    records = {index: dict(pid=probe.os.getpid(), title="T" * 2000,
+                           class_name="C" * 1000, owner=index + 1,
+                           enabled=True, visible=True) for index in range(20, 30)}
+    snapshot = probe.native_window_snapshot(NativeObservation(records), 10)
+    assert len(snapshot["owner_chain"]) == 8
+    assert snapshot["owner_chain_truncated"] is True
+    assert all(len(row["title"]) == 512 and len(row["class_name"]) == 128
+               for row in snapshot["owner_chain"])

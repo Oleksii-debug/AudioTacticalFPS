@@ -26,6 +26,9 @@ MAX_SEGMENT_CHARS = 200
 MAX_SEGMENT_TOKENS = 256
 MAX_SEGMENT_OUTPUT_TOKENS = 768
 EOS = '</s>'
+# Exact tokenizer from the existing aa32bbde MADLAD input lock.
+TOKENIZER_BYTES = 4427844
+TOKENIZER_SHA256 = 'ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c'
 
 
 def unique(pairs):
@@ -229,6 +232,27 @@ def serve(sp, translator, port):
         server.serve_forever()
 
 
+
+def tokenizer_model_bytes(model):
+    """Read the admitted original once, before handing bytes to SentencePiece.
+
+    Its native file API rejected the verified Unicode Windows path in the
+    actual owner run. The serialized-proto API consumes these same model
+    bytes and never asks the native tokenizer to reopen a narrow path.
+    """
+    from hashlib import sha256
+    from carr_library.audio.jobs import file_identity, regular_file, verified_reader
+
+    path = Path(model) / 'spiece.model'
+    before = regular_file(path)
+    if before.st_nlink != 1 or before.st_size != TOKENIZER_BYTES:
+        raise ValueError('Tokenizer must be the exact bounded independent original file.')
+    with verified_reader(path, expected_identity=file_identity(before)) as stream:
+        raw = stream.read(TOKENIZER_BYTES + 1)
+    if len(raw) != TOKENIZER_BYTES or sha256(raw).hexdigest() != TOKENIZER_SHA256:
+        raise ValueError('Tokenizer bytes differ from the original admitted model.')
+    return raw
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', type=Path, required=True)
@@ -237,7 +261,7 @@ def main():
     args = parser.parse_args()
     import ctranslate2
     import sentencepiece
-    sp = sentencepiece.SentencePieceProcessor(model_file=str(args.model / 'spiece.model'))
+    sp = sentencepiece.SentencePieceProcessor(model_proto=tokenizer_model_bytes(args.model))
     translator = ctranslate2.Translator(str(args.model), device='cpu', compute_type='int8',
                                        intra_threads=4, inter_threads=1)
     samples = [('en', 'uk', 'Olena read 17 books in Kyiv.'),

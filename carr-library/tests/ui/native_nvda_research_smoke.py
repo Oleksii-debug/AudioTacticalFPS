@@ -95,6 +95,145 @@ def edit_text_observed(rows, *, event_kind, process_id, window_handle,
     return all(part.casefold() in text.casefold() for part in required)
 
 
+
+def named_edit_speech_observed(rows, *, event_kind, process_id, window_handle, caption):
+    """A dialog title or focus event cannot stand in for this edit's own speech."""
+    return bool(caption) and any(
+        row.get("kind") == event_kind
+        and row.get("focus", {}).get("process_id") == process_id
+        and row["focus"].get("window_handle") == window_handle
+        and row["focus"].get("role") == "EDITABLETEXT"
+        and row["focus"].get("name") == caption
+        and caption.casefold() in row.get("text", "").casefold()
+        for row in rows)
+
+
+def native_window_belongs_to(window, owner):
+    """Follow only this probe's native parent chain, without adopting a window."""
+    if owner is None:
+        return False
+    for _ in range(32):
+        if window == owner:
+            return True
+        if window is None:
+            return False
+        window = window.GetParent()
+    return False
+
+
+class NativeModalFailureUnwind:
+    """Return from one active native loop per turn, then stop owned callbacks.
+
+    wxMSW EndModal hides its dialog and calls Exit on that dialog's loop. An
+    outer modal loop is inactive while a nested reader is open. SetReturnCode
+    does not exit a loop; ScheduleExit is applied only to GetActive(), allowing
+    each ShowModal stack frame to return before the next owned timer fires.
+    """
+    def __init__(self, wx, failures, owns, *, maximum_turns=32):
+        if type(maximum_turns) is not int or not 1 <= maximum_turns <= 32:
+            raise ValueError("Native cleanup requires a bounded turn allowance.")
+        self.wx, self.failures, self.owns = wx, failures, owns
+        self.timer = None
+        self.closed = False
+        self.info = dict(started=False, finished=False, main_loop_returned=False,
+                         turns=0, maximum_turns=maximum_turns, scheduled_exits=0,
+                         stopped_timers=0, attempt_limit_reached=False, errors=[])
+
+    def _error(self, stage, error):
+        if len(self.info["errors"]) < 16:
+            self.info["errors"].append({"stage": stage,
+                "error": (type(error).__name__ + ": " + str(error))[:4096]})
+
+    def _owned_modals(self):
+        found, complete = [], True
+        try:
+            windows = tuple(self.wx.GetTopLevelWindows())
+        except BaseException as error:
+            self._error("enumerate owned windows", error)
+            return found, False
+        for window in windows:
+            try:
+                if (isinstance(window, self.wx.Dialog) and self.owns(window)
+                        and window.IsModal()):
+                    found.append(window)
+            except BaseException as error:
+                self._error("identify owned modal", error)
+                complete = False
+        return found, complete
+
+    def fail(self, reason):
+        if self.closed:
+            return
+        if self.info["started"]:
+            if not self.failures or reason != self.failures[0]:
+                self._error("additional failure during unwind", reason)
+            return
+        self.failures.append(reason)
+        self.info["started"] = True
+        self._turn()
+
+    def _turn(self):
+        if self.closed or self.info["finished"]:
+            return
+        self.timer = None
+        if self.info["turns"] >= self.info["maximum_turns"]:
+            return
+        self.info["turns"] += 1
+        modals, complete = self._owned_modals()
+        for window in modals:
+            try:
+                window.SetReturnCode(self.wx.ID_CANCEL)
+            except BaseException as error:
+                self._error("set owned modal cancellation", error)
+        # A failed return-code setter must never prevent the active loop exit.
+        observed_active = True
+        try:
+            active = self.wx.EventLoopBase.GetActive()
+        except BaseException as error:
+            self._error("observe active native loop", error)
+            active, observed_active = None, False
+        if active is None and observed_active and complete and not modals:
+            self.info["finished"] = True
+            return
+        if active is not None:
+            try:
+                active.ScheduleExit(self.wx.ID_CANCEL)
+                self.info["scheduled_exits"] += 1
+            except BaseException as error:
+                self._error("schedule active native loop exit", error)
+        if self.info["turns"] >= self.info["maximum_turns"]:
+            self.info["attempt_limit_reached"] = True
+            self._error("native unwind bound", RuntimeError(
+                "The owned native loop stack did not finish within its turn allowance."))
+            return
+        try:
+            self.timer = self.wx.CallLater(25, self._turn)
+        except BaseException as error:
+            self._error("schedule next owned unwind turn", error)
+
+    def stop(self, timers):
+        """Call after MainLoop returns and before Destroy or Yield."""
+        self.closed = True
+        pending, self.timer = self.timer, None
+        for timer in [*timers, *([pending] if pending is not None else [])]:
+            try:
+                timer.Stop()
+                self.info["stopped_timers"] += 1
+            except BaseException as error:
+                self._error("stop owned timer", error)
+        timers.clear()
+        self.info["main_loop_returned"] = True
+        if self.info["started"]:
+            try:
+                modals, complete = self._owned_modals()
+                self.info["finished"] = (complete and not modals
+                    and self.wx.EventLoopBase.GetActive() is None)
+            except BaseException as error:
+                self._error("verify native loop unwind", error)
+            if not self.info["finished"]:
+                self._error("verify native loop unwind", RuntimeError(
+                    "The owned modal stack did not fully return before teardown."))
+
 def native_caret_line(control):
     # Phoenix returns (success, column, line), not a two-value coordinate pair.
     success, _column, line = control.PositionToXY(control.GetInsertionPoint())
@@ -118,6 +257,51 @@ def native_edit_line_actions(control, value):
         if index + 1 < line_count:
             yield "down", index + 1
     require_line(line_count - 1)
+
+
+
+def control_release_observed(rows, *, observer_pid, process_id, window_handle, caption):
+    """Require a new real Ctrl-up and NVDA's cleared state at this exact edit."""
+    if not caption or type(observer_pid) is not int or observer_pid <= 0:
+        return False
+    releases = {}
+    for row in rows:
+        if (row.get("kind") == "control_key_up"
+                and row.get("pid") == observer_pid
+                and type(row.get("extended")) is bool
+                and type(row.get("scan_code")) is int
+                and row.get("vk_code") in (0x11, 0xA2, 0xA3)
+                and row.get("pressed") is False and row.get("injected") is True
+                and row.get("ignored_injected") is False
+                and type(row.get("sequence")) is int and row["sequence"] > 0):
+            releases[row["sequence"]] = row
+        elif row.get("kind") == "control_release":
+            original = releases.get(row.get("key_up_sequence"))
+            focus = row.get("focus", {})
+            modifiers = row.get("modifiers")
+            if (original is not None and row.get("pid") == observer_pid
+                    and type(row.get("sequence")) is int
+                    and row["sequence"] > original["sequence"]
+                    and all(row.get(key) == original.get(key)
+                            for key in ("pid", "vk_code", "scan_code", "extended"))
+                    and modifiers == []
+                    and focus.get("process_id") == process_id
+                    and focus.get("window_handle") == window_handle
+                    and focus.get("role") == "EDITABLETEXT"
+                    and focus.get("name") == caption):
+                return True
+    return False
+
+
+def release_owned_control(wx, simulator, foreground, control, actions):
+    """Release only the Ctrl introduced by this probe's preceding chord."""
+    focus = wx.Window.FindFocus()
+    owner = wx.GetTopLevelParent(focus) if focus is not None else None
+    if focus != control or owner is None or foreground() != owner.GetHandle():
+        raise RuntimeError("The tested edit does not own native foreground input.")
+    if not simulator.KeyUp(wx.WXK_CONTROL):
+        raise RuntimeError("Windows did not release the probe's Ctrl modifier.")
+    actions.append({"key_up": wx.WXK_CONTROL, "owned_modifier_release": True})
 
 
 def press_nvda_current_line(wx, simulator, foreground, control, actions):
@@ -326,15 +510,12 @@ def main():
         actions = []
         state = {}
 
+        unwind = NativeModalFailureUnwind(wx, failures,
+            lambda window: native_window_belongs_to(window, frame))
+        report["failure_cleanup"] = unwind.info
+
         def fail(reason):
-            failures.append(reason)
-            for window in list(wx.GetTopLevelWindows()):
-                try:
-                    if isinstance(window, wx.Dialog) and window.IsModal():
-                        window.EndModal(wx.ID_CANCEL)
-                except RuntimeError:
-                    pass
-            gui.ExitMainLoop()
+            unwind.fail(reason)
 
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
@@ -372,13 +553,8 @@ def main():
 
         def named_edit_observed(control, expected, mark_name=None):
             rows = speech_since(mark_name) if mark_name is not None else read_events(events_path)
-            return any(row["kind"] == event_kind
-                       and row.get("focus", {}).get("process_id") == os.getpid()
-                       and row["focus"]["window_handle"] == control.GetHandle()
-                       and row["focus"]["role"] == "EDITABLETEXT"
-                       and row["focus"]["name"] == expected
-                       and expected.casefold() in row["text"].casefold()
-                       for row in rows)
+            return named_edit_speech_observed(rows, event_kind=event_kind,
+                process_id=os.getpid(), window_handle=control.GetHandle(), caption=expected)
 
         def press(code, modifiers=wx.MOD_NONE):
             focus = wx.Window.FindFocus()
@@ -444,8 +620,9 @@ def main():
         def wait(predicate, label, timeout=12):
             yield (predicate, label, timeout)
 
-        def speech(mark_name, parts, label):
-            yield from wait(lambda: spoken(mark_name, parts), "NVDA speech: " + label)
+        def speech(mark_name, parts, label, *, observed=None):
+            yield from wait(lambda: spoken(mark_name, parts)
+                            and (observed is None or observed()), "NVDA speech: " + label)
             rows = speech_since(mark_name)
             report.setdefault("speech_assertions", []).append({
                 "name": label, "required_text": parts,
@@ -572,6 +749,8 @@ def main():
                 # no Word operation, import, approval or model install is run.
                 state[key + "_closed"] = False
                 def present():
+                    if unwind.closed or unwind.info["started"]:
+                        return
                     try:
                         state[key + "_return"] = show()
                     except BaseException:
@@ -625,6 +804,8 @@ def main():
             def present_observed_dialog(key, show):
                 state[key + "_closed"] = False
                 def present():
+                    if unwind.closed or unwind.info["started"]:
+                        return
                     try:
                         state[key + "_return"] = show()
                     except BaseException:
@@ -690,7 +871,6 @@ def main():
                                 key + " native caret returns to source start")
                 check(key + " native selection and caret keep the exact field value",
                       control.GetValue() == before)
-                mark(key)
                 deadline = monotonic() + 12
 
                 def remaining():
@@ -698,6 +878,24 @@ def main():
                     if seconds <= 0:
                         raise TimeoutError("NVDA speech: " + label)
                     return seconds
+
+                # wx Char batches Ctrl-up while NVDA may be re-injecting the
+                # preceding caret gesture under ignoreInjection(). Release our
+                # own Ctrl once more after the actual caret transition, then
+                # require a fresh read-only NVDA acknowledgment before any
+                # unmodified reading key. This uses the existing 12s budget.
+                release_key = key + "_ctrl_release"
+                mark(release_key)
+                release_owned_control(wx, simulator, foreground, control, actions)
+                yield from wait(lambda: control_release_observed(
+                    read_events(events_path)[marks[release_key]:],
+                    observer_pid=process.pid, process_id=os.getpid(),
+                    window_handle=control.GetHandle(), caption=caption),
+                    key + " actual NVDA Ctrl release", remaining())
+                check(key + " modifier release preserves the exact field and caret",
+                      wx.Window.FindFocus() == control and control.GetValue() == before
+                      and control.GetSelection() == (0, 0))
+                mark(key)
 
                 def scoped_rows(mark_name):
                     return [row for row in speech_since(mark_name)
@@ -842,7 +1040,8 @@ def main():
                 context = modal(captions["context"])
                 reader = next(child for child in context.GetChildren() if isinstance(child, wx.TextCtrl))
                 yield from wait(lambda: wx.Window.FindFocus() == reader, "context reading focus")
-                yield from speech("context", [captions["context"]], "original context window")
+                yield from speech("context", [captions["context"]], "original context window",
+                    observed=lambda: named_edit_observed(reader, captions["context"], "context"))
                 check("NVDA names the actual original-context reader",
                       named_edit_observed(reader, captions["context"], "context"))
                 check("original context is unmodified and read-only", RAW_SOURCE in reader.GetValue() and not reader.IsEditable())
@@ -1132,7 +1331,12 @@ def main():
 
             timers.append(wx.CallLater(300, step))
             timers.append(wx.CallLater(180000, fail, "NVDA keyboard acceptance exceeded 180 seconds."))
-            gui.MainLoop()
+            try:
+                gui.MainLoop()
+            finally:
+                unwind.stop(timers)
+                if unwind.info["errors"] and not failures:
+                    failures.append("Owned native cleanup failed; see failure_cleanup.")
             report["keyboard_events"] = actions
             report["speech_event_count"] = len([r for r in read_events(events_path)
                                                 if r["kind"] == event_kind])

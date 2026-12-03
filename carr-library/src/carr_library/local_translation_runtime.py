@@ -30,7 +30,7 @@ from .providers import LOCAL_TRANSLATION_PROVIDER, ProviderProfile
 # Neither the selected package nor a remembered hash can add an admitted value.
 QUALIFIED_MANIFESTS = frozenset()
 DIRECTORY = "tools/translation-setup"
-CONTROLLER_BLOB = "3af5c634256bb729fbb0947c156fbdd089c21744"
+CONTROLLER_BLOB = "9a3a37a6586e9133e28d0bbf174b7ed8766ad5c3"
 PROCESS_HELPER_BLOB = "b5ebe9e69ac0374a6708114f57648bf0804c38e0"
 TOOLS = ("madlad_companion.py", "madlad_companion_delivery.py", "windows_companion_process.py")
 ORIGIN = "http://127.0.0.1:5000"

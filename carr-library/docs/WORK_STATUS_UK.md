@@ -11,6 +11,19 @@
 
 Шаблон запису — `DONE | напрям і дія | коміт або PR | перевірки та результат | відкрита пов’язана дія`. У звичайному ChatGPT з доступом на читання передайте пропонований запис разом із патчем. Публікацію підтверджує посилання на GitHub.
 
+## 3 грудня 2026 — спільне виправлення Unicode, доступних назв і native-перевірок
+
+| Статус | Робота | Ревізія та фактичний доказ | Наступна умова |
+|---|---|---|---|
+| `DONE` | Повторно звірено виконаний вихідний та встановлений код попередньої спільної збірки | [7e582c90](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7e582c90d28902f7dd0e936fa2ff8a9822c62e60), [run47104864084](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47104864084): source85модулів/4001PASS, loopback3/95PASS, installed-wheel23/1630PASS;0FAIL/SKIP у цих фазах. Windows7модулів/316PASS та ISBN-EN20перевірокPASS | Окрема exact-edition-EN перевірка після34успішних умов зберегла `FAIL`: системне доступне ім'я EDIT втрачало перший буквальний `&`; подальші окремі UK probes `NOT_RUN`. Цей збій не приховано загальною кількістю PASS. |
+| `IN_PROGRESS` | Об'єднано перевірені зміни поточного коду без зміни оракулів native UI | [f3c23247](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/f3c23247451fe14e32bfc1217921f37456cb29d3): буквальний Name через наявний Windows IAccPropServices; [b4f23e3e](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b4f23e3e4800429b5acc2ffe1e7d07067e321ed5): перевірені оригінальні байти SentencePiece для Unicode-шляху; [cd8f9a2f](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/cd8f9a2f1160b66493e29f4edc7f22f5d273d665): виправлений буфер GetClassNameW та фактичний UI-сценарій Qwen | Незалежний source review виконано. Для цієї спільної ревізії обов'язкові Linux та Windows перевірки ще `NOT_RUN`; її зміни не підмінюють попередні фактичні результати. |
+| `IN_PROGRESS` | NVDA: після справжнього переміщення каретки дочікуватися фактичного відпускання власного Ctrl | [1d4eaf54](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1d4eaf5473ef9ae52f08a9442b1d4898a045b032), включає [7b0acded](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7b0acdedc46370a3a9e2f2ee50b1c021bb122d83). Попередній [встановлений run47108558073](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47108558073):83sourcePASS, повний Python3.11.18/f317,149native-умовPASS, правильна назва original-contextEDIT; далі реальний NVDA сприйняв control+NVDA+upArrow та control+downArrow, `FAIL`. Фактичне завершення вкладених циклів:3кроки, без помилок | Нові41контрактні випадки та EN/UK прогін `NOT_RUN`. Observer лише читає справжні key-up/currentModifiers/focus; не змінює NVDA чи мовлення. Первинні12секунд/180секунд залишені. |
+| `IN_PROGRESS` | ACE: окремий закріплений оригінальний OpenMP додаток зі всіма трьома notices | [fe1e5bd4](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/fe1e5bd405ea1a2d63a6bfd4c6f7e0a0477e392e), [пасивна інвентаризація47106780154](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47106780154). Збережені обидва поточні c89 діагностичні випадки;15нових додано до39наявних, очікується54. Qualifier зв'язаний з новим inputSHA256 `c65d79a7591d2e216557c51c5604acad057af303f41f005e29f2d6d137caac15` | Реальне завантаження DLL, inference та розповсюдження ще не підтверджені. Початкові44wheels/18модельних файлів, спільний VC14 і native-origin guard збережені. |
+
+Спільний source scope складається з148точних шляхів відносно початкового0eb9.
+Публічні `QUALIFIED_MANIFESTS` лишаються порожніми до проходження відповідних реальних установлених сценаріїв.
+Виконувані окремо перевірки моделей не позначають цю спільну збірку готовим продуктом.
+
 ## 3 грудня 2026 — Dordiai native child і точність вибраного профілю
 
 | Статус | Робота | Ревізія | Приймання й решта перевірок |

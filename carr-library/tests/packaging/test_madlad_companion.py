@@ -8,6 +8,7 @@ from __future__ import annotations
 import ctypes
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -454,3 +455,82 @@ def test_install_cancellation_keeps_parts_and_never_publishes_a_partial(companio
         c.delivery.install(parts / c.delivery.PART_MANIFEST, output, cancelled=lambda: cancelled[0])
     assert not output.exists() and not list(c.parent.glob("res09-install-*"))
     assert {path.name: path.read_bytes() for path in parts.iterdir()} == before
+
+
+@pytest.fixture
+def tokenizer_snapshot(tmp_path, monkeypatch):
+    """Actual original-file boundary with explicit synthetic bytes; no model execution."""
+    service = load("madlad_unicode_tokenizer_contract", ROOT / "scripts/res09_madlad_diagnostic.py")
+    model = tmp_path / "Перекладач Ω" / "model"
+    model.mkdir(parents=True)
+    path = model / "spiece.model"
+    raw = b"\x00Synthetic serialized tokenizer bytes; not an actual model.\xff"
+    path.write_bytes(raw)
+    monkeypatch.setattr(service, "TOKENIZER_BYTES", len(raw))
+    monkeypatch.setattr(service, "TOKENIZER_SHA256", sha(raw))
+    return SimpleNamespace(service=service, model=model, path=path, raw=raw, root=tmp_path)
+
+
+@pytest.mark.parametrize("folder", ("model-ascii", "Модель Ω"))
+def test_tokenizer_reads_exact_original_bytes_from_ascii_and_unicode_paths(tokenizer_snapshot, folder):
+    fixture = tokenizer_snapshot
+    model = fixture.root / folder
+    model.mkdir()
+    path = model / "spiece.model"
+    path.write_bytes(fixture.raw)
+    assert fixture.service.tokenizer_model_bytes(model) == fixture.raw
+    assert path.read_bytes() == fixture.raw
+    assert fixture.path.read_bytes() == fixture.raw
+
+
+@pytest.mark.parametrize("damage", ("changed", "short", "oversize", "hardlink"))
+def test_tokenizer_refuses_unadmitted_bytes_before_native_parsing(tokenizer_snapshot, damage):
+    fixture = tokenizer_snapshot
+    if damage == "changed":
+        fixture.path.write_bytes(bytes([fixture.raw[0] ^ 1]) + fixture.raw[1:])
+    elif damage == "short":
+        fixture.path.write_bytes(fixture.raw[:-1])
+    elif damage == "oversize":
+        fixture.path.write_bytes(fixture.raw + b"x")
+    else:
+        os.link(fixture.path, fixture.root / "linked-tokenizer.model")
+    with pytest.raises(ValueError, match="Tokenizer"):
+        fixture.service.tokenizer_model_bytes(fixture.model)
+
+
+def test_service_main_passes_only_verified_proto_bytes_to_sentencepiece(tokenizer_snapshot, monkeypatch):
+    """Run the real entrypoint with synthetic native seams, retaining its warmup flow."""
+    fixture = tokenizer_snapshot
+    observed, served = [], []
+    tokenizer, translator = object(), object()
+    def processor(*, model_proto):
+        observed.append(("tokenizer", model_proto))
+        return tokenizer
+    def translation_model(path, **options):
+        observed.append(("translator", path, options))
+        return translator
+    monkeypatch.setitem(sys.modules, "sentencepiece", SimpleNamespace(SentencePieceProcessor=processor))
+    monkeypatch.setitem(sys.modules, "ctranslate2", SimpleNamespace(Translator=translation_model))
+    monkeypatch.setattr(fixture.service, "infer",
+        lambda sp, model, text, source, target: ("Synthetic result " + target, 3, 2))
+    monkeypatch.setattr(fixture.service, "serve",
+        lambda sp, model, port: served.append((sp, model, port)))
+    evidence = fixture.root / "synthetic-startup.json"
+    monkeypatch.setattr(sys, "argv", ["res09_madlad_diagnostic.py", "--model", str(fixture.model),
+                                    "--evidence", str(evidence), "--port", "5000"])
+    fixture.service.main()
+    assert observed == [
+        ("tokenizer", fixture.raw),
+        ("translator", str(fixture.model),
+         {"device": "cpu", "compute_type": "int8", "intra_threads": 4, "inter_threads": 1})]
+    assert served == [(tokenizer, translator, 5000)]
+    assert [(row["source"], row["target"]) for row in json.loads(evidence.read_text(encoding="utf-8"))] == [
+        ("en", "uk"), ("uk", "en")]
+    assert fixture.path.read_bytes() == fixture.raw
+
+
+def test_tokenizer_byte_authority_matches_the_unchanged_original_model_input():
+    service = load("madlad_original_tokenizer_authority", ROOT / "scripts/res09_madlad_diagnostic.py")
+    pin = json.loads((ROOT / "packaging/madlad-owner-inputs.json").read_text(encoding="utf-8"))["model"]["files"]["spiece.model"]
+    assert service.TOKENIZER_BYTES == pin["maximum_bytes"] == 4427844
+    assert service.TOKENIZER_SHA256 == pin["sha256"] == "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"

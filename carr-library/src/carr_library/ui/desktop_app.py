@@ -235,8 +235,8 @@ class DesktopSearchPanel(PagedSearchPanel):
         caption = (self._caption('Search words or phrase in selected edition: {title}',
                                  title=selected.title or self._caption('Not specified'))
                    if selected is not None else self._caption('Search words or phrase'))
-        set_literal_static_text(self.field_labels['Search words or phrase'], caption)
-        self.query.SetName(caption)
+        set_literal_static_text(self.field_labels['Search words or phrase'], caption,
+                                labelled_edit=self.query)
 
     def set_selected_edition(self, edition):
         if (self.model.workspace != self.bound_workspace or

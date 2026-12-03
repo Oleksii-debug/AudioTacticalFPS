@@ -7,8 +7,9 @@ running application's production QUALIFIED_MANIFESTS.
 
 The existing owner qualifiers prove inference and native model loading.
 This probe adds the real EN/UK user flow and preserves their qualification
-limits. It does not approve a research task, claim linguistic quality, or
-claim NVDA/physical audio. Input packages and failure diagnostics stay private.
+limits. The planner flow explicitly approves only the synthetic translation
+fixtures through the actual native controls. It does not claim independent
+linguistic quality or NVDA/physical audio. Inputs and diagnostics stay private.
 """
 from __future__ import annotations
 
@@ -55,6 +56,7 @@ MODES = {
         "status": "Planner status", "choose": "Choose installed planner...",
         "chooser": "Choose the installed local planner folder",
         "start": "Start planner", "stop": "Stop planner", "close": "Close",
+        "translation": "Translate with this model...",
         "startup": 210,
         "ready_text": "Local planner is running. Open the assistant and choose the Local Qwen planner connection; "
                       "review the proposal before approving actions.",
@@ -144,6 +146,137 @@ def read_ledger(path):
         connection.close()
 
 
+
+def require_qwen_translation_profile(profiles, untouched, planner):
+    """Admit exactly one inert translation profile while retaining its owner profile."""
+    previous = {profile.id: asdict(profile) for profile in (*untouched, planner)}
+    current = {profile.id: asdict(profile) for profile in profiles}
+    if (len(current) != len(profiles)
+            or any(current.get(key) != value for key, value in previous.items())):
+        raise AssertionError("Translation handoff changed a pre-existing or planner connection.")
+    added = [profile for profile in profiles if profile.id not in previous]
+    if len(added) != 1:
+        raise AssertionError("The explicit handoff must create exactly one translation connection.")
+    profile, = added
+    if (profile.provider != "qwen-local-translation" or profile.local is not True
+            or profile.endpoint != "http://127.0.0.1:18089"
+            or profile.model != MODES["planner"]["model"]
+            or profile.capabilities != ("translation",) or profile.credential_ref is not None):
+        raise AssertionError("Translation handoff selected another provider, model or authority.")
+    return profile
+
+
+def require_qwen_translation_result(job, operations, profile, source, first, last, displayed):
+    """Bind one actual accepted model response to its exact saved input and ledger."""
+    checksum = sha256(source.encode("utf-8")).hexdigest()
+    if (type(job) is not dict or job.get("status") != "complete"
+            or job.get("schema") != "carr-translation-job/5"
+            or job.get("source_text") != source or job.get("source_sha256") != checksum
+            or (job.get("source_language"), job.get("target_language")) != (first, last)
+            or (first, last) not in (("en", "uk"), ("uk", "en"))
+            or job.get("profile") != json.loads(json.dumps(asdict(profile)))
+            or job.get("pending") is not None or job.get("allocations") != [0]
+            or type(job.get("receipts")) is not list or len(job["receipts"]) != 1):
+        raise AssertionError("The GUI did not complete the exact one-call local translation.")
+    approval = job.get("approval", {})
+    if (approval.get("job_id") != job["id"] or approval.get("max_calls") != 1
+            or approval.get("budget_micros") != 0 or approval.get("currency") != "USD"
+            or approval.get("mode") != "LOCAL_ONLY" or approval.get("allow_loopback") is not True
+            or approval.get("profile_fingerprint") != profile.fingerprint):
+        raise AssertionError("The saved translation does not have the exact native approval.")
+    receipt, = job["receipts"]
+    result = receipt.get("text")
+    if (type(result) is not str or not result.strip() or result == source
+            or displayed != result or receipt.get("index") != 0
+            or receipt.get("source_sha256") != checksum
+            or receipt.get("translation_sha256") != sha256(result.encode("utf-8")).hexdigest()
+            or receipt.get("operation_id") != job["id"] + "_0"
+            or any(not isinstance(receipt.get(key), str)
+                   or re.fullmatch("[0-9a-f]{64}", receipt[key]) is None
+                   for key in ("request_hash", "response_sha256"))):
+        raise AssertionError("The native accepted result differs from its immutable model receipt.")
+    if (approval.get("request_hashes") != [receipt["request_hash"]]
+            or operations != [{
+                "id": receipt["operation_id"], "job": job["id"], "state": "complete",
+                "request_hash": receipt["request_hash"], "estimate_micros": 0,
+                "output_sha256": receipt["response_sha256"]}]):
+        raise AssertionError("The exact model request did not settle once in the real ledger.")
+    return {"status": "PASS", "source": first, "target": last, "job_id": job["id"],
+            "operation_count": 1, "source_sha256": checksum,
+            "result_sha256": receipt["translation_sha256"],
+            "request_sha256": receipt["request_hash"],
+            "response_sha256": receipt["response_sha256"]}
+
+
+def require_qwen_translation_export(folder, job):
+    """Read the actual structured derivative; never reconstruct or repair its output."""
+    from carr_library.audio.jobs import regular_file
+    from carr_library.reader.narration_text import NarrationDraft
+    names = {"translation.narration.json", "translated.txt", "original.txt",
+             "bilingual.txt", "translation-provenance.json",
+             "structured-translation.json", "structured-bilingual.html"}
+    if {path.name for path in folder.iterdir()} != names:
+        raise AssertionError("The real export has a missing or unexpected member.")
+    raw = {}
+    for name in names:
+        path = folder / name
+        if regular_file(path).st_size > 1024 * 1024:
+            raise AssertionError("The synthetic translation export exceeded its byte allowance.")
+        raw[name] = path.read_bytes()
+    report = json.loads(raw["translation-provenance.json"].decode("utf-8"))
+    result = job["receipts"][0]["text"]
+    draft = NarrationDraft.from_dict(json.loads(raw["translation.narration.json"].decode("utf-8")),
+        source_text=job["source_text"], source_id="translation-source:" + job["source_sha256"])
+    if draft.text != result:
+        raise AssertionError("The exported narration draft differs from the accepted translation.")
+    structured = json.loads(raw["structured-translation.json"].decode("utf-8"))
+    documents = structured.get("documents")
+    if (structured.get("schema") != "carr-structured-translation-export/1"
+            or structured.get("source_is_immutable") is not True
+            or structured.get("quotation_authority") is not False
+            or type(documents) is not list or len(documents) != 1
+            or documents[0] != {**job["structure"]["documents"][0],
+                "sections": [{**job["structure"]["documents"][0]["sections"][0], "translated": result}]}):
+        raise AssertionError("The structured export differs from its original section or accepted derivative.")
+    import html
+    rendered = raw["structured-bilingual.html"].decode("utf-8")
+    if ("<p>" + html.escape(result) + "</p>" not in rendered
+            or "<pre>" + html.escape(job["source_text"]) + "</pre>" not in rendered):
+        raise AssertionError("The HTML derivative omitted its accepted translation or original.")
+    expected_files = {name: sha256(value).hexdigest() for name, value in raw.items()
+                      if name != "translation-provenance.json"}
+    if (report.get("schema") != "carr-translation-export/4"
+            or report.get("job_id") != job["id"] or report.get("files") != expected_files
+            or report.get("source_sha256") != job["source_sha256"]
+            or report.get("source_language") != job["source_language"]
+            or report.get("target_language") != job["target_language"]
+            or report.get("provider") != "qwen-local-translation"
+            or report.get("endpoint") != job["profile"]["endpoint"]
+            or report.get("model") != job["profile"]["model"]
+            or report.get("source_is_immutable") is not True
+            or report.get("quotation_authority") is not False
+            or report.get("automated_translation_quality") != "not independently qualified"
+            or report.get("local_runtime_identity") != "not attested by the local API"
+            or raw["original.txt"].decode("utf-8") != job["source_text"]
+            or raw["translated.txt"].decode("utf-8") != result
+            or raw["bilingual.txt"].decode("utf-8") !=
+               "MACHINE TRANSLATION DERIVATIVE; NOT SOURCE QUOTATION AUTHORITY\n\n"
+               + "ORIGINAL\n" + job["source_text"] + "\nTRANSLATION\n" + result):
+        raise AssertionError("The real exported derivative changed source, result or provenance.")
+    return {"export_count": 1, "export_sha256": sha256(raw["translation-provenance.json"]).hexdigest(),
+            "export_files": {name: sha256(value).hexdigest()
+            for name, value in raw.items()}, "export_bytes": sum(map(len, raw.values()))}
+
+
+def ledger_snapshot(path):
+    """Observe all completed approvals and operations without opening a writer."""
+    connection = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        return {table: connection.execute("SELECT * FROM " + table + " ORDER BY id").fetchall()
+                for table in ("approval", "operation")}
+    finally:
+        connection.close()
+
 class NativeWindows:
     """Read exact native ownership and send keys only to this process's window."""
     def __init__(self):
@@ -194,9 +327,15 @@ class NativeWindows:
             method.argtypes, method.restype = [w.HANDLE, ctypes.POINTER(ProcessEntry)], w.BOOL
 
     def text(self, window, *, class_name=False):
-        buffer = self.c.create_unicode_buffer(32768)
+        # Windows class names are bounded to 256 characters. Keep their buffer
+        # below the 16-bit byte capacity used by the native Unicode class API.
+        buffer = self.c.create_unicode_buffer(512 if class_name else 32768)
         method = self.user.GetClassNameW if class_name else self.user.GetWindowTextW
-        method(window, buffer, len(buffer))
+        copied = method(window, buffer, len(buffer))
+        if class_name and copied <= 0:
+            raise OSError(self.c.get_last_error(), "GetClassNameW did not return the actual window class.")
+        if class_name and copied >= len(buffer) - 1:
+            raise ValueError("The actual native window class was truncated.")
         return buffer.value
 
     def process_id(self, window):
@@ -398,7 +537,7 @@ def run_probe(arguments, report, persist):
     initial_sessions = session_paths()
     owned_sessions, retained_handles, timers = [], [], []
     gui_done = threading.Event()
-    state = {"panel": None, "returned": False, "phase": "creating-desktop",
+    state = {"panel": None, "translation": None, "returned": False, "phase": "creating-desktop",
              "complete": False, "failure_cleanup": False}
     # Two full UI admissions, one actual start, one close during a new start,
     # and bounded native chooser/settlement. Owner deadlines remain unchanged.
@@ -469,11 +608,29 @@ def run_probe(arguments, report, persist):
         phase("waiting-for-normal-failure-cleanup")
         window = state["panel"]
         try:
-            if window and not window.IsBeingDeleted():
+            translation = state.get("translation")
+            if translation and not translation.IsBeingDeleted():
+                foreground = native.user.GetForegroundWindow()
+                if foreground != translation.GetHandle():
+                    # Dismiss only this modal's explicitly opened native prompt.
+                    from carr_library.ui.translation_labels import UK as translation_uk
+                    prompt_t = dialog_translator(frame, translation_uk)
+                    allowed = {prompt_t(label) for label in (
+                        "Approve supported-language discovery", "Approve exact text transfer",
+                        "Choose a parent folder outside the library for a NEW translation export")}
+                    if native.process_id(foreground) != os.getpid() or native.text(foreground) not in allowed:
+                        raise AssertionError("Failure cleanup refused an unrelated native prompt.")
+                    chooser = native.chooser(translation.GetHandle(), native.text(foreground))
+                    if chooser:
+                        native.require_foreground(chooser)
+                        simulator.Char(wx.WXK_ESCAPE)
+                wx.CallAfter(translation.Close)
+            elif window and not window.IsBeingDeleted():
                 chooser = native.chooser(window.GetHandle(), translate(specification["chooser"]))
                 if chooser:
                     native.require_foreground(chooser)
                     simulator.Char(wx.WXK_ESCAPE)
+            if window and not window.IsBeingDeleted():
                 wx.CallAfter(window.Close)
         except Exception as cleanup_error:
             report["errors"].append("Normal close request: " + str(cleanup_error)[:2048])
@@ -718,6 +875,316 @@ def run_probe(arguments, report, persist):
         state.update(cancel_session=session, cancel_pid=child, cancel_handles=handles)
         return True
 
+
+    def qwen_translation_handoff(planner, child, controller, normal_handles):
+        """Operate the real modal translation workflow while the planner retains its owner."""
+        from carr_library.assistant.translation_state import TranslationStore
+        from carr_library.ui.translation_labels import UK as translation_uk
+        translation_t = dialog_translator(frame, translation_uk)
+        owner = state["panel"].session.owner
+        expected_ledger = {"approval": 0, "operation": 0}
+        result = {"status": "FAIL", "owned_pid": child, "controller_pid": controller,
+                  "cases": [], "professional_linguistic_acceptance": "NOT_ATTESTED",
+                  "translation_close_preserved_owner": False}
+        report["qwen_translation"] = result
+
+        def same_owner():
+            return (state["panel"].session.owner is owner and owner.running()
+                    and owner.ready["pid"] == child
+                    and listeners(specification["port"]) == {("127.0.0.1", child)}
+                    and all(not native.exited(handle) for handle in normal_handles))
+
+        def translation_control(label, kind):
+            matches = [item for item in children(state["translation"])
+                       if isinstance(item, kind)
+                       and item.GetName() == accessible_caption(translation_t(label))]
+            if len(matches) != 1:
+                raise AssertionError("Expected one real translation control: " + label)
+            return matches[0]
+
+        def translation_action(label):
+            target = translation_control(label, wx.Button)
+            window = state["translation"].GetHandle()
+            expected = focus_native(target, window)
+            yield from wait(lambda: native.focus() == expected, "translation button focus: " + label)
+            key(wx.WXK_SPACE, window)
+            yield from wait(lambda: True, "translation native button dispatched: " + label)
+
+        def modal_present():
+            matches = [window for window in wx.GetTopLevelWindows()
+                       if isinstance(window, wx.Dialog) and window.GetParent() is frame
+                       and window.GetTitle() == translation_t("Translation — selected text derivatives")
+                       and window.IsModal()]
+            if len(matches) > 1:
+                raise AssertionError("The explicit planner handoff opened more than one translation workspace.")
+            if not matches:
+                return False
+            state["translation"] = matches[0]
+            return native.user.GetForegroundWindow() == matches[0].GetHandle()
+
+        def native_message_text(window):
+            pending, seen, text = [window], set(), []
+            while pending:
+                parent = pending.pop()
+                child_window = native.user.GetWindow(parent, 5)  # GW_CHILD
+                while child_window:
+                    if child_window in seen or len(seen) >= 128:
+                        raise AssertionError("The native approval dialog child tree is not bounded.")
+                    seen.add(child_window)
+                    if native.process_id(child_window) != os.getpid():
+                        raise AssertionError("A native approval child belongs to another process.")
+                    if native.text(child_window, class_name=True).casefold() == "static":
+                        text.append(native.text(child_window))
+                    pending.append(child_window)
+                    child_window = native.user.GetWindow(child_window, 2)  # GW_HWNDNEXT
+            value = "\n".join(text)
+            if len(value) > 16384:
+                raise AssertionError("The native approval text exceeded the synthetic bound.")
+            return value
+
+        def confirm(title, expected, accepted):
+            observed = {}
+            def present():
+                window = native.chooser(state["translation"].GetHandle(), translation_t(title))
+                if window:
+                    observed["window"] = window
+                    return True
+                return False
+            yield from wait(present, "actual native approval: " + title)
+            window = observed["window"]
+            value = native_message_text(window)
+            checked("the native approval displays its exact selected scope",
+                    all(fragment in value for fragment in expected))
+            no = native.user.GetDlgItem(window, 7)  # Standard native IDNO.
+            checked("native approval initially focuses No", bool(no) and native.focus() == no)
+            button_handle = native.user.GetDlgItem(window, 6 if accepted else 7)  # IDYES / IDNO.
+            checked("the chosen native consent button is visible and enabled",
+                    bool(button_handle) and native.user.IsWindowVisible(button_handle)
+                    and native.user.IsWindowEnabled(button_handle)
+                    and native.user.GetAncestor(button_handle, 2) == window
+                    and native.text(button_handle, class_name=True).casefold() == "button")
+            focus_native(button_handle, window)
+            yield from wait(lambda: native.focus() == button_handle, "exact native consent focus")
+            key(wx.WXK_SPACE, window)
+            yield from wait(lambda: native.user.GetForegroundWindow() == state["translation"].GetHandle(),
+                            "native approval returned to the same translation workspace")
+            checked("consent did not replace or stop the same owned model", same_owner())
+
+        def set_text(label, value):
+            target = translation_control(label, wx.TextCtrl)
+            window = state["translation"].GetHandle()
+            expected = focus_native(target, window)
+            yield from wait(lambda: native.focus() == expected, "native translation edit focus")
+            if not wx.TheClipboard.Open():
+                raise RuntimeError("The native clipboard could not receive the synthetic translation input.")
+            try:
+                if not wx.TheClipboard.SetData(wx.TextDataObject(value)):
+                    raise RuntimeError("The exact synthetic translation input was not placed on the clipboard.")
+            finally:
+                wx.TheClipboard.Close()
+            key(ord("A"), window, wx.MOD_CONTROL)
+            key(ord("V"), window, wx.MOD_CONTROL)
+            yield from wait(lambda: target.GetValue() == value, "exact native translation input")
+
+        def choose_language(label, code):
+            target = translation_control(label, wx.Choice)
+            items = list(target.GetStrings())
+            matches = [index for index, value in enumerate(items) if value.startswith(code + " — ")]
+            checked("native Qwen language choice contains only the two explicit directions",
+                    len(items) == 2 and len(matches) == 1
+                    and {value.split(" — ", 1)[0] for value in items} == {"en", "uk"})
+            window = state["translation"].GetHandle()
+            expected = focus_native(target, window)
+            yield from wait(lambda: native.focus() == expected, "native language choice focus")
+            key(wx.WXK_HOME, window)
+            for index in range(matches[0]):
+                key(wx.WXK_DOWN, window)
+            yield from wait(lambda: target.GetSelection() == matches[0], "exact native language selection")
+
+        def choose_export(parent):
+            yield from translation_action("&Export derivative")
+            observed = {}
+            title = "Choose a parent folder outside the library for a NEW translation export"
+            def present():
+                window = native.chooser(state["translation"].GetHandle(), translation_t(title))
+                if window:
+                    observed["window"] = window
+                    return True
+                return False
+            yield from wait(present, "real new-derivative export folder chooser")
+            chooser = observed["window"]
+            key(ord("D"), chooser, wx.MOD_ALT)
+            yield from wait(lambda: native.address(chooser) is not None, "native export folder address")
+            address = native.address(chooser)
+            if not wx.TheClipboard.Open():
+                raise RuntimeError("The native export chooser could not receive its synthetic path.")
+            try:
+                if not wx.TheClipboard.SetData(wx.TextDataObject(str(parent))):
+                    raise RuntimeError("The exact synthetic export path was not placed on the clipboard.")
+            finally:
+                wx.TheClipboard.Close()
+            key(ord("A"), chooser, wx.MOD_CONTROL)
+            key(ord("V"), chooser, wx.MOD_CONTROL)
+            yield from wait(lambda: native.text(address) == str(parent), "exact native export path")
+            key(wx.WXK_RETURN, chooser)
+            yield from wait(lambda: native.user.GetForegroundWindow() == chooser
+                            and native.focus() != address, "native export folder navigation")
+            confirmation = native.confirmation(chooser)
+            focus_native(confirmation, chooser)
+            yield from wait(lambda: native.focus() == confirmation, "native export confirmation focus")
+            key(wx.WXK_SPACE, chooser)
+            yield from wait(lambda: native.user.GetForegroundWindow() == state["translation"].GetHandle(),
+                            "native export choice returned to translation")
+
+        checked("translation handoff is available only with the existing owned planner",
+                button("translation").IsEnabled() and same_owner())
+        yield from activate("translation")
+        yield from wait(modal_present, "actual translation modal from the planner button")
+        profile = require_qwen_translation_profile(store.profiles(), untouched, planner)
+        result["profile"] = asdict(profile)
+        choice = translation_control("Translation &connection; Google Basic, Advanced or local", wx.Choice)
+        checked("the handoff preselects the exact same-owner translation profile",
+                choice.GetStringSelection() == profile.name + " — " + profile.provider and same_owner())
+        checked("opening translation does not approve or send any task",
+                read_ledger(ledger.path) == expected_ledger)
+        jobs = TranslationStore(library.root)
+        checked("the fresh handoff has no saved translation", jobs.identities() == ())
+        status = translation_control("Preview, language inventory and charge status", wx.TextCtrl)
+        derivative = translation_control("Accepted translation derivative; not a source quotation", wx.TextCtrl)
+        checked("translation status and accepted derivative remain native read-only controls",
+                not status.IsEditable() and not derivative.IsEditable())
+
+        yield from translation_action("&Fetch languages")
+        yield from confirm("Approve supported-language discovery", (profile.endpoint,), False)
+        checked("declined language discovery leaves approvals and jobs unchanged",
+                read_ledger(ledger.path) == expected_ledger and jobs.identities() == ())
+        yield from translation_action("&Fetch languages")
+        yield from confirm("Approve supported-language discovery", (profile.endpoint,), True)
+        yield from wait(lambda: not frame.working
+                        and translation_control("&Source language", wx.Choice).GetCount() == 2
+                        and translation_control("Target &language", wx.Choice).GetCount() == 2,
+                        "actual owned Qwen model declaration and language cache", timeout=60)
+        expected_ledger = {"approval": 1, "operation": 1}
+        cache = plain_record(jobs.cache_path(profile))
+        cache_operation = ledger.report(cache["operation_id"])
+        checked("one approved live discovery is bound to this exact local profile",
+                read_ledger(ledger.path) == expected_ledger
+                and cache["profile_fingerprint"] == profile.fingerprint
+                and cache["endpoint"] == profile.endpoint and cache["model"] == profile.model
+                and cache_operation == [{"id": cache["operation_id"], "job": cache["operation_id"],
+                    "state": "complete", "request_hash": cache["request_hash"],
+                    "estimate_micros": 0, "output_sha256": cache["response_sha256"]}]
+                and cache["languages"] == [
+                    {"language": "en", "name": "English", "targets": ["uk"]},
+                    {"language": "uk", "name": "Українська", "targets": ["en"]}]
+                and same_owner())
+        result["language_discovery"] = {"completed_operations": 1,
+            "request_sha256": cache["request_hash"], "response_sha256": cache["response_sha256"]}
+        export_parent = output / "Похідні переклади — Ω"
+        export_parent.mkdir(exist_ok=False)
+        for first, last, source in (
+                ("en", "uk", "The library stores report QX-17."),
+                ("uk", "en", "Бібліотека зберігає звіт QX-17.")):
+            if result["cases"]:
+                yield from translation_action("&New translation")
+                yield from wait(lambda: not frame.working and choice.IsEnabled(),
+                                "new explicit translation without model restart")
+            title = "Native Qwen " + first + " to " + last
+            yield from set_text("Translation &title", title)
+            yield from set_text("Selected te&xt; originals remain unchanged", source)
+            yield from choose_language("&Source language", first)
+            yield from choose_language("Target &language", last)
+            checked("the local native account uses zero reservation without a remote price",
+                    not translation_control("Maximum approved reservation in USD; no default price", wx.TextCtrl).IsEnabled()
+                    and translation_control("Maximum approved reservation in USD; no default price", wx.TextCtrl).GetValue() == "0"
+                    and not translation_control("Optional current contract price per million characters in USD", wx.TextCtrl).IsEnabled()
+                    and translation_control("Optional current contract price per million characters in USD", wx.TextCtrl).GetValue() == "")
+            yield from translation_action("&Preview")
+            yield from wait(lambda: status.GetValue().startswith("{"), "native exact translation preview")
+            preview, _ = json.JSONDecoder().raw_decode(status.GetValue())
+            checked("preview binds source, pair, model and the single call without sending text",
+                    preview["source_sha256"] == sha256(source.encode("utf-8")).hexdigest()
+                    and preview["source"] == first and preview["target"] == last
+                    and preview["provider"] == profile.provider and preview["endpoint"] == profile.endpoint
+                    and preview["model"] == profile.model and preview["calls"] == 1
+                    and read_ledger(ledger.path) == expected_ledger and same_owner())
+            previous_jobs = set(jobs.identities())
+            consent = (profile.name, profile.endpoint, profile.model, first + " → " + last, str(len(source)))
+            yield from translation_action("T&ranslate / resume")
+            yield from confirm("Approve exact text transfer", consent, False)
+            checked("declined exact text leaves source, jobs and ledger unchanged",
+                    set(jobs.identities()) == previous_jobs
+                    and read_ledger(ledger.path) == expected_ledger
+                    and translation_control("Selected te&xt; originals remain unchanged", wx.TextCtrl).GetValue() == source)
+            yield from translation_action("T&ranslate / resume")
+            yield from confirm("Approve exact text transfer", consent, True)
+            completed = {}
+            def result_ready():
+                if frame.working:
+                    return False
+                current = set(jobs.identities()) - previous_jobs
+                if not current:
+                    return False
+                if len(current) != 1:
+                    raise AssertionError("One native approval created more than one translation job.")
+                job = jobs.load(current.pop())
+                if job["status"] != "complete":
+                    raise AssertionError("The real model translation did not finish: " + job["status"])
+                completed["job"] = job
+                return bool(derivative.GetValue()) and translation_control("&Export derivative", wx.Button).IsEnabled()
+            yield from wait(result_ready, "actual approved Qwen translation " + first + " to " + last, timeout=120)
+            job = completed["job"]
+            checked("the completed native task retains its explicitly entered title", job["title"] == title)
+            case = require_qwen_translation_result(job, ledger.report(job["id"]), profile,
+                source, first, last, derivative.GetValue())
+            case["status"] = "TRANSLATED_NOT_EXPORTED"
+            result["cases"].append(case)
+            report["task_inference"] = "PARTIAL_SYNTHETIC_QWEN_TRANSLATION"
+            checked("one real accepted native translation keeps the same model owner",
+                    same_owner() and source_path.read_bytes() == original)
+            expected_ledger = {name: count + 1 for name, count in expected_ledger.items()}
+            checked("the request settled exactly once without extra approval or retries",
+                    read_ledger(ledger.path) == expected_ledger)
+            prior_exports = set(export_parent.iterdir())
+            yield from choose_export(export_parent)
+            exported = {}
+            def export_ready():
+                if frame.working:
+                    return False
+                new = set(export_parent.iterdir()) - prior_exports
+                if not new:
+                    return False
+                if len(new) != 1:
+                    raise AssertionError("One native export created multiple destinations.")
+                destination = new.pop()
+                if not (destination / "translation-provenance.json").is_file():
+                    return False
+                exported["path"] = destination
+                return translation_control("&Export derivative", wx.Button).IsEnabled()
+            yield from wait(export_ready, "actual new translation derivative export", timeout=60)
+            case.update(require_qwen_translation_export(exported["path"], job))
+            case["source_text"], case["result_text"] = source, derivative.GetValue()
+            case["status"] = "PASS"
+            checked("export preserves the exact source, accepted result, owner and ledger",
+                    source_path.read_bytes() == original and same_owner()
+                    and translation_control("Selected te&xt; originals remain unchanged", wx.TextCtrl).GetValue() == source
+                    and read_ledger(ledger.path) == expected_ledger)
+            persist()
+        task_snapshot = ledger_snapshot(ledger.path)
+        yield from translation_action("Cl&ose")
+        yield from wait(lambda: (not state["translation"] or state["translation"].IsBeingDeleted())
+                        and idle(), "normal translation close settles without stopping its planner")
+        yield from wait(lambda: native.user.GetForegroundWindow() == state["panel"].GetHandle(),
+                        "the planner regains native foreground after translation")
+        checked("translation normal close preserves the same live owner and every accepted task",
+                same_owner() and ledger_snapshot(ledger.path) == task_snapshot
+                and require_qwen_translation_profile(store.profiles(), untouched, planner) == profile)
+        result["translation_close_preserved_owner"] = True
+        result["status"] = "PASS"
+        report["task_inference"] = "PASS_SYNTHETIC_QWEN_TRANSLATION"
+        state["expected_profiles"] = store.profiles()
+        state["expected_ledger"] = task_snapshot
+
     def sequence():
         yield from wait(lambda: native.user.GetForegroundWindow() == frame.GetHandle(),
                         "actual desktop foreground")
@@ -747,6 +1214,8 @@ def run_probe(arguments, report, persist):
         checked("model startup left research source and task approval unchanged",
                 source_path.read_bytes() == original
                 and read_ledger(ledger.path) == {"approval": 0, "operation": 0})
+        state["expected_profiles"] = store.profiles()
+        state["expected_ledger"] = ledger_snapshot(ledger.path)
         if mode == "translation":
             provider = control("Translation &connection; Google Basic, Advanced or local", wx.Choice)
             checked("the real translation account choice selects the new local profile",
@@ -756,6 +1225,7 @@ def run_probe(arguments, report, persist):
             checked("assistant review becomes available without approving an assistant task",
                     state["panel"].buttons["assistant"].IsEnabled()
                     and state["panel"].session.owner.running())
+            yield from qwen_translation_handoff(profile, child, controller, normal_handles)
         yield from activate("stop")
         yield from wait(lambda: (idle() and button("start").IsEnabled()
                                 and not button("stop").IsEnabled()
@@ -789,9 +1259,9 @@ def run_probe(arguments, report, persist):
                         "close during startup settles and closes only the owned family", timeout=60)
         owned_sessions.append(state["cancel_session"])
         checked("cancelled startup leaves no model listener", not listeners(specification["port"]))
-        checked("cancelled startup neither duplicates the profile nor approves a task",
-                require_profile(store.profiles(), untouched, mode, arguments.manifest_sha256) == profile
-                and read_ledger(ledger.path) == {"approval": 0, "operation": 0})
+        checked("cancelled startup preserves every existing profile and approved task",
+                store.profiles() == state["expected_profiles"]
+                and ledger_snapshot(ledger.path) == state["expected_ledger"])
         checked("all original research bytes remain exact", source_path.read_bytes() == original)
         checked("the desktop scope survived both model-panel lifecycles",
                 frame.library is library and frame.active == (workspace, topic) and not frame._closing)
@@ -912,7 +1382,8 @@ def main(argv=None):
               "manifest_sha256": arguments.manifest_sha256, "checks": [], "errors": [],
               "keys": [], "families": [], "phase": "preflight",
               "nvda": "NOT_RUN", "physical_audio": "NOT_RUN",
-              "task_inference": "NOT_RUN", "owner_qualification": "REQUIRED_SEPARATELY",
+              "task_inference": "NOT_COMPLETED" if arguments.mode == "planner" else "NOT_RUN",
+              "owner_qualification": "REQUIRED_SEPARATELY",
               "download_installation": "NOT_RUN", "professional_linguistic_acceptance":
               "FAIL" if arguments.mode == "translation" else "NOT_ATTESTED"}
     report_path = arguments.output / "qualification.json"

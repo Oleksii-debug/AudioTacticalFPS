@@ -75,7 +75,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     expected = search_caption('Search words or phrase in selected edition: {title}', language).format(
         title=scoped.selected.title)
     label.SetLabelText.assert_called_once_with(expected)
-    literal_update.assert_called_once_with(label, expected)
+    literal_update.assert_called_once_with(label, expected, labelled_edit=panel.query)
     panel.query.SetName.assert_called_once_with(expected)
     assert panel._selected_edition == scoped.selected
     panel.query.SetFocus.reset_mock()
@@ -90,7 +90,7 @@ def test_selected_query_updates_and_resets_the_same_native_label(scoped, languag
     expected = search_caption('Search words or phrase', language)
     assert panel.field_labels['Search words or phrase'] is label
     label.SetLabelText.assert_called_with(expected)
-    literal_update.assert_called_with(label, expected)
+    literal_update.assert_called_with(label, expected, labelled_edit=panel.query)
     panel.query.SetName.assert_called_with(expected)
     assert panel._selected_edition is None
     panel.query.ChangeValue.assert_not_called()
@@ -111,7 +111,7 @@ def test_literal_source_title_does_not_become_a_native_mnemonic(scoped, language
     label = panel.field_labels['Search words or phrase']
     label.SetLabelText.assert_called_once_with(expected)
     label.SetLabel.assert_not_called()
-    literal_update.assert_called_once_with(label, expected)
+    literal_update.assert_called_once_with(label, expected, labelled_edit=panel.query)
     panel.query.SetName.assert_called_once_with(expected)
     assert panel._selected_edition == row
 
