@@ -1,0 +1,160 @@
+name: RES-11 frozen prominence on edition holdout (no promotion)
+'on':
+  push:
+    branches:
+    - resonance/res11-frozen-prominence-edition-20261203
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: res11-model-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-model-evaluation:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force res11-model-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-model-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-model-eval-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-model-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Acquire and seal the exact approved MiniLM bundle
+      timeout-minutes: 10
+      run: |
+        $model = Join-Path $env:RUNNER_TEMP 'res11-model-eval/minilm'
+        $manifest = Join-Path $env:RUNNER_TEMP 'res11-model-eval/model-manifest.json'
+        $acquire = @'
+        import json, pathlib, runpy, shutil, sys
+        from huggingface_hub import hf_hub_download
+        helper = runpy.run_path('packaging/model_bundle.py')
+        target, manifest = map(pathlib.Path, sys.argv[1:])
+        target.mkdir(parents=True, exist_ok=False)
+        for name in sorted(helper['FILES']):
+            source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+            shutil.copyfile(source, target / name)
+        proof = helper['seal'](target)
+        with manifest.open('x', encoding='utf-8') as stream:
+            json.dump(proof, stream, sort_keys=True)
+        print(json.dumps(proof, sort_keys=True))
+        '@
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-model-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-model-results/model-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Compare predeclared prominence with unchanged baseline on frozen corpus
+      timeout-minutes: 18
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $compare = @'
+        import hashlib, json, os, pathlib, sys
+        sys.path.insert(0, str(pathlib.Path('scripts').resolve()))
+        from evaluate_retrieval import evaluate
+        from diagnose_prominence import FROZEN_PROMINENCE
+        from carr_library.semantic import APPROVED_MANIFEST
+        from carr_library.semantic_cache import model_identity
+        root = pathlib.Path('.')
+        out = root / 'res11-model-results'
+        expected = {'topic':'0bcec458ab121a008950cae05118e98488e5818e94dcb481fe425caf5336c5ac','answer':'fa53173c76cfa100227e292c17af56d9009e3ebd629b1b6aa0f22c0e28624d8e'}
+        assert FROZEN_PROMINENCE == .25
+        raws = {a:(root / f'tests/search/fixtures/res11_edition_independent_{a}_uk_en_sk.json').read_bytes() for a in expected}
+        assert {a:hashlib.sha256(raw).hexdigest() for a, raw in raws.items()} == expected
+        fixtures = {a:json.loads(raw) for a,raw in raws.items()}
+        assert fixtures['topic']['documents'] == fixtures['answer']['documents']
+        assert [(q['language'],q['text']) for q in fixtures['topic']['queries']] == [(q['language'],q['text']) for q in fixtures['answer']['queries']]
+        assert all(set(a['relevant']) <= set(t['relevant']) for a,t in zip(fixtures['answer']['queries'], fixtures['topic']['queries']))
+        model = pathlib.Path(os.environ['CARR_TEST_MODEL_DIR'])
+        summary = {'source_commit':os.environ['EXPECTED_SOURCE'],'production_change':False,'qualification':'NOT_DECIDED','selection_scope':'PREVIOUSLY_FROZEN_NOT_RETUNED','frozen_prominence':FROZEN_PROMINENCE,'axes':{}}
+        reports = {}
+        identity = None
+        for axis, raw in raws.items():
+            summary['axes'][axis] = {}
+            for name, prominence in [('baseline',None),('frozen',FROZEN_PROMINENCE)]:
+                report = evaluate(raw, model, 5, minimum_prominence=prominence)
+                assert report['fixture_sha256'] == expected[axis]
+                assert report['model'] == APPROVED_MANIFEST and report['model_identity'] == model_identity(APPROVED_MANIFEST)
+                assert report['semantic_status'] == 'EXECUTED' and report['qualification'] == 'NOT_DECIDED'
+                assert report['runtime_profile']['minimum_similarity'] == .25 and report['runtime_profile']['minimum_prominence'] == prominence
+                assert report['python_socket_policy'] == 'BLOCKED' and report['native_egress'] == 'NOT_MEASURED'
+                assert report['documents'] == 18 and report['k'] == 5
+                current = (report['model_identity'],report['harness_sha256'],report['module_sha256'],report['versions'])
+                assert identity is None or identity == current
+                identity = current
+                cases = report['modes']['semantic']['cases']
+                assert len(cases) == 24 and [r['ordinal'] for r in cases] == list(range(1,25))
+                verified = sum(r['source_verified_hits'] for r in cases)
+                evidence = report['source_evidence']['semantic']
+                assert verified == evidence['verified_hits'] and evidence['status'] == ('PASS' if verified else 'NOT_EXERCISED')
+                payload = json.dumps(report,ensure_ascii=False,allow_nan=False).encode('utf-8')
+                (out/f'{axis}-{name}.json').write_bytes(payload)
+                reports[axis,name] = report
+                summary['axes'][axis][name] = {'fixture_sha256':expected[axis],'report_sha256':hashlib.sha256(payload).hexdigest(),'semantic':report['modes']['semantic']['overall'],'by_language':report['modes']['semantic']['by_language'],'source_evidence':evidence}
+        for name in ('baseline','frozen'):
+            for mode in ('thematic','semantic'):
+                a = reports['answer',name]['modes'][mode]['cases']
+                t = reports['topic',name]['modes'][mode]['cases']
+                assert [r['returned_document_ordinals'] for r in a] == [r['returned_document_ordinals'] for r in t]
+        (out/'frozen-prominence-summary.json').write_text(json.dumps(summary,ensure_ascii=False,allow_nan=False,indent=2),encoding='utf-8')
+        print(json.dumps(summary,ensure_ascii=False,allow_nan=False,sort_keys=True))
+        '@
+        $compare | & $env:CARR_SOURCE_PYTHON -B -
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-frozen-prominence-${{ github.sha }}
+        path: carr-library/res11-model-results/
+        if-no-files-found: error
+        retention-days: 7
