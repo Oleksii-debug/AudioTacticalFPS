@@ -74,8 +74,9 @@ jobs:
           assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
           root=pathlib.Path(sys.argv[1])
           pins={
-            '.github/scripts/observe_acestep_diffusion.py':'9e9e890b2a2ceadfa5f8cd9b9d28b4b88ad4367a',
+            '.github/scripts/observe_acestep_diffusion.py':'9556f9c6097d3af329aea512e491814a7bc6d4d5',
             '.github/scripts/test_acestep_diffusion_observation.py':'914af3552e0c46fab4363ff07219d7bd912d295d',
+            '.github/scripts/test_acestep_observer_execution.py':'154c4b346429e3e60b11c2e5bed5f38fdd6a2291',
             '.github/scripts/invoke-acestep-diffusion-offline.ps1':'8c3f89a1268ab9c5addec47579c26cf3e4477d04',
             '.github/scripts/observe_acestep_latents.py':'b80b3bc82d6251706878b839600bc9bfbf9ed1f8',
             '.github/scripts/observe_acestep_signal.py':'45f3f7c6043d7ac88ed953a4b46f71740b1b1af6',
@@ -165,6 +166,14 @@ jobs:
         timeout-minutes: 8
         run: |
           & (Join-Path $env:GITHUB_WORKSPACE 'diagnostic/.github/scripts/invoke-acestep-diffusion-offline.ps1') -Phase imports -HostPython $env:ACE_HOST_PYTHON -Diagnostic (Join-Path $env:GITHUB_WORKSPACE 'diagnostic') -Product (Join-Path $env:GITHUB_WORKSPACE 'product/carr-library') -Work $env:ACE_WORK -Companion (Join-Path $env:ACE_WORK 'companion') -Evidence $env:ACE_EVIDENCE
+      - name: Require the real original thread and native child observer before model acquisition
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $threadSource=Join-Path $env:ACE_WORK 'companion/runtime/Lib/site-packages/acestep/core/generation/handler/generate_music_execute.py'
+          & $env:ACE_HOST_PYTHON -I -B -X utf8 diagnostic/.github/scripts/test_acestep_observer_execution.py --product-root product/carr-library --thread-source $threadSource --report (Join-Path $env:ACE_EVIDENCE 'execution-contracts.json') 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EVIDENCE 'execution-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All12 real original-thread/owned-child contracts must pass before the model files.' }
       - name: Stream the unchanged eighteen model files and verify the complete original seal
         timeout-minutes: 35
         run: |
@@ -218,6 +227,7 @@ jobs:
           names=('source-contract.json','source.json','initial-resources.json',
             'diffusion-authored/diffusion-child.json','diffusion-authored/load-dit.json','diffusion-authored/load-text.json',
             'diffusion-contracts.txt','latent-contracts.txt','silence-contracts.txt','product-wheel.json',
+            'execution-contracts.json','execution-contracts.txt',
             'required-contracts.txt','prepare-runtime.json','prepare-runtime.txt','native-imports.json',
             'native-imports.txt','pcm-files.json','tensor-contracts.txt','diffusion-tensor-contracts.txt',
             'imports-firewall.json','prepare-complete.json','prepare-complete.txt',

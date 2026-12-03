@@ -1,0 +1,137 @@
+name: Resonance ACE model-free observer execution
+on:
+  push:
+    branches: ['resonance/acestep-observer-execution-66aca-20261203']
+permissions:
+  contents: read
+concurrency:
+  group: resonance-ace-observer-execution-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  actual-thread-and-owned-child:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PRODUCT_REF: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+      PRODUCT_TREE: a6251f000dc59b0acb5873bf5fdfd40048a9c731
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Preserve exact original source bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Oleksii-debug/AudioTacticalFPS
+          ref: 0eb9fa05721885e83b79dd007ed70ddc49909e71
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Bind exact original process source and one small upstream thread module
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference='Stop'
+          $diag=Join-Path $env:GITHUB_WORKSPACE 'diagnostic'
+          $product=Join-Path $env:GITHUB_WORKSPACE 'product'
+          if ((git -C $diag rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or $LASTEXITCODE -ne 0) { throw 'Diagnostic source differs.' }
+          if ((git -C $product rev-parse HEAD).Trim() -cne $env:PRODUCT_REF -or $LASTEXITCODE -ne 0) { throw 'Frozen product differs.' }
+          if ((git -C $product rev-parse 'HEAD^{tree}').Trim() -cne $env:PRODUCT_TREE -or $LASTEXITCODE -ne 0) { throw 'Frozen product tree differs.' }
+          foreach($repo in @($diag,$product)) {
+            if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Both checkouts must be exact and clean.' }
+          }
+          $evidence=Join-Path $env:RUNNER_TEMP 'ace-observer-execution-evidence'
+          if (Test-Path -LiteralPath $evidence) { throw 'Use fresh owned evidence.' }
+          New-Item -ItemType Directory -Path $evidence | Out-Null
+          "ACE_EXEC_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          $code=@'
+          import hashlib,json,pathlib,struct,sys,urllib.request
+          assert sys.platform=='win32' and sys.version_info[:3]==(3,11,9) and struct.calcsize('P')==8
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          root=pathlib.Path(sys.argv[1]); evidence=pathlib.Path(sys.argv[2])
+          pins={
+            '.github/scripts/observe_acestep_diffusion.py':'9556f9c6097d3af329aea512e491814a7bc6d4d5',
+            '.github/scripts/test_acestep_observer_execution.py':'154c4b346429e3e60b11c2e5bed5f38fdd6a2291',
+            '.github/scripts/test_acestep_diffusion_observation.py':'914af3552e0c46fab4363ff07219d7bd912d295d',
+            '.github/scripts/observe_acestep_latents.py':'b80b3bc82d6251706878b839600bc9bfbf9ed1f8',
+            '.github/scripts/observe_acestep_signal.py':'45f3f7c6043d7ac88ed953a4b46f71740b1b1af6',
+          }
+          def blob(raw):
+              return hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+b'\0'+raw).hexdigest()
+          for name,expected in pins.items():
+              raw=(root/name).read_bytes()
+              assert blob(raw)==expected,name
+              compile(raw,str(root/name),'exec',dont_inherit=True,optimize=sys.flags.optimize)
+          url='https://raw.githubusercontent.com/ACE-Music/ACE-Step-1.5/ca1e85fe9430179831e6bc6be790c332190a3866/acestep/core/generation/handler/generate_music_execute.py'
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Resonance-model-free-original-source'}),timeout=20) as response:
+              assert response.status==200 and response.geturl()==url
+              raw=response.read(8193)
+          assert len(raw)==7628 and blob(raw)=='574a94c1e9882d9490409a3e7ac43c4228b48585'
+          target=evidence/'original-generate-music-execute.py'
+          with target.open('xb') as stream:
+              stream.write(raw)
+          compile(raw,str(target),'exec',dont_inherit=True,optimize=sys.flags.optimize)
+          record={'status':'SOURCE_PARSE_PASS','python':sys.version,'diagnostic_files':pins,
+                  'upstream_url':url,'upstream_bytes':len(raw),'upstream_git_blob':blob(raw),
+                  'upstream_sha256':hashlib.sha256(raw).hexdigest(),
+                  'original_full_run':47205531805,'original_full_result':'FAIL',
+                  'model_acquisition':'NOT_RUN','model_inference':'NOT_RUN'}
+          with (evidence/'source.json').open('x',encoding='ascii',newline='\n') as stream:
+              json.dump(record,stream,ensure_ascii=True,sort_keys=True,indent=2); stream.write('\n')
+          print(json.dumps(record,ensure_ascii=True,sort_keys=True))
+          '@
+          $code | python -I -B -X utf8 - $diag $evidence
+          if ($LASTEXITCODE -ne 0) { throw 'Exact source/parse acquisition failed.' }
+      - name: Require all28 retained source contracts and12 real execution contracts
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference='Stop'
+          python -I -B -X utf8 diagnostic/.github/scripts/test_acestep_diffusion_observation.py source 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EXEC_EVIDENCE 'source-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All28 original byte/file contracts must pass.' }
+          python -I -B -X utf8 diagnostic/.github/scripts/test_acestep_observer_execution.py --product-root product/carr-library --thread-source (Join-Path $env:ACE_EXEC_EVIDENCE 'original-generate-music-execute.py') --report (Join-Path $env:ACE_EXEC_EVIDENCE 'execution.json') 2>&1 |
+            Tee-Object (Join-Path $env:ACE_EXEC_EVIDENCE 'execution-contracts.txt')
+          if ($LASTEXITCODE -ne 0) { throw 'All12 original-thread/native-owned-child contracts must pass without exclusions.' }
+          foreach($repo in @('diagnostic','product')) {
+            if (@(git -C $repo status --porcelain --untracked-files=all).Count -ne 0 -or $LASTEXITCODE -ne 0) { throw 'Original source changed during the model-free proof.' }
+          }
+      - name: Retain bounded complete execution and first-failure receipts
+        if: always()
+        timeout-minutes: 1
+        run: |
+          $code=@'
+          import hashlib,json,os,pathlib,stat
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'ace-observer-execution-evidence'
+          used=0
+          for name in ('source.json','execution.json','source-contracts.txt','execution-contracts.txt'):
+              path=root/name
+              if not path.exists():
+                  print(json.dumps({'path':name,'status':'NOT_PRODUCED'},sort_keys=True)); continue
+              before=path.lstat()
+              if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or getattr(before,'st_file_attributes',0)&0x400 or before.st_size>262144:
+                  raise ValueError('Evidence is not one bounded ordinary file.')
+              with path.open('rb') as stream:
+                  held=os.fstat(stream.fileno()); raw=stream.read(262145); after=os.fstat(stream.fileno())
+              def identity(value):
+                  return (value.st_dev,value.st_ino,value.st_size,value.st_mtime_ns,value.st_ctime_ns,value.st_nlink)
+              if identity(before)!=identity(held) or identity(held)!=identity(after) or identity(after)!=identity(path.lstat()) or len(raw)!=before.st_size:
+                  raise ValueError('Evidence identity changed during retention.')
+              line=json.dumps({'path':name,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),
+                               'content':raw.decode('utf-8','backslashreplace')},ensure_ascii=True,sort_keys=True)
+              used+=len(line.encode('ascii'))+1
+              if used>1024**2: raise ValueError('Bounded execution evidence exceeded its allowance.')
+              print(line)
+          '@
+          $code | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { throw 'Original execution evidence retention failed.' }

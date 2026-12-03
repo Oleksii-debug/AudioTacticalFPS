@@ -18,6 +18,7 @@ from pathlib import Path
 import stat
 import struct
 import sys
+import threading
 import time
 import types
 
@@ -656,25 +657,40 @@ class Trace:
         return self.report
 
 
+@contextmanager
+def profile_execution(callback):
+    """Observe the original main thread and its subsequently created threads."""
+    previous, previous_thread = sys.getprofile(), threading.getprofile()
+    require(previous is None and previous_thread is None,
+            "Do not replace another active current-thread or future-thread profiler.")
+    try:
+        threading.setprofile(callback)
+        sys.setprofile(callback)
+        yield
+    finally:
+        sys.setprofile(previous)
+        threading.setprofile(previous_thread)
+
+
 def run_child(worker, package, stage):
     require(sha256(worker.encode("utf-8")).hexdigest() == WORKER_SHA, "The original worker text changed.")
     require(sys.platform == "win32" and sys.version_info[:3] == (3, 11, 18) and struct.calcsize("P") == 8
             and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,
             "Use the original isolated full f317 native worker.")
-    require(sys.getprofile() is None, "Do not replace another active profiler.")
+    require(sys.getprofile() is None and threading.getprofile() is None,
+            "Do not replace another active current-thread or future-thread profiler.")
     trace = Trace(package, stage)
-    previous, primary = sys.getprofile(), None
+    primary = None
     try:
-        sys.setprofile(trace.profile)
-        exec(compile(worker, "<string>", "exec", dont_inherit=True, optimize=sys.flags.optimize),
-             {"__name__": "__main__"})
+        with profile_execution(trace.profile):
+            exec(compile(worker, "<string>", "exec", dont_inherit=True, optimize=sys.flags.optimize),
+                 {"__name__": "__main__"})
         trace.report["original_worker_returned"] = True
     except BaseException as error:
         primary = error
         trace.report["original_error"] = {"type": type(error).__name__, "message": str(error)[:2048]}
         raise
     finally:
-        sys.setprofile(previous)
         try:
             try:
                 trace.finish()
@@ -754,7 +770,8 @@ def instrument(music, qualifier, destination, rows):
         child = bootstrap(worker, package, stage, path, expected)
         forwarded = list(command)
         forwarded[-1] = child
-        expected_command = tuple(forwarded)
+        # The unchanged engines._run normalizes each argv item with str before launch.
+        expected_command = tuple(str(item) for item in forwarded)
         row = {"worker_sha256": WORKER_SHA, "observer_sha256": expected,
                "bootstrap_sha256": sha256(child.encode("utf-8")).hexdigest(),
                "stdin_sha256": sha256(data).hexdigest(), "request": request,
